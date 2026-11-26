@@ -1,0 +1,180 @@
+import { darken, ellipse, grid, lighten, put, rect, type Grid } from './pixel';
+import type { ZonePalette } from './zones';
+
+export const TILE = 16;
+
+function seeded(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x9e3779b9) >>> 0;
+    let t = a ^ (a >>> 16);
+    t = Math.imul(t, 0x21f0aaad);
+    t ^= t >>> 15;
+    return (t >>> 0) / 4294967296;
+  };
+}
+
+/** 16x16 GBA tile. Drawn at 4x in the world. */
+export function tileGrid(ch: string, pal: ZonePalette, variant: number, roof = false): Grid {
+  const g = grid(TILE, TILE);
+  const rnd = seeded(variant * 977 + ch.charCodeAt(0) * 31 + 7);
+
+  const speckle = (base: string, n: number, spread: number) => {
+    for (let i = 0; i < n; i++) {
+      const x = Math.floor(rnd() * TILE);
+      const y = Math.floor(rnd() * TILE);
+      put(g, x, y, rnd() > 0.5 ? lighten(base, spread) : darken(base, spread));
+    }
+  };
+
+  switch (ch) {
+    case ' ':
+      rect(g, 0, 0, TILE, TILE, '#07090d');
+      break;
+
+    case '.': {
+      const base = pal.path;
+      rect(g, 0, 0, TILE, TILE, base);
+      speckle(base, 6, 0.08);
+      // pebbles
+      put(g, 4, 11, darken(base, 0.22));
+      put(g, 11, 5, lighten(base, 0.16));
+      put(g, 12, 6, darken(base, 0.14));
+      break;
+    }
+
+    case ',': {
+      const base = pal.ground;
+      rect(g, 0, 0, TILE, TILE, base);
+      speckle(base, 8, 0.07);
+      for (let i = 0; i < 3; i++) {
+        const x = 2 + Math.floor(rnd() * 12);
+        const y = 3 + Math.floor(rnd() * 11);
+        put(g, x, y, darken(pal.grass, 0.05));
+        put(g, x, y + 1, darken(pal.grass, 0.18));
+      }
+      break;
+    }
+
+    case 'g': {
+      const base = darken(pal.grass, 0.14);
+      rect(g, 0, 0, TILE, TILE, base);
+      speckle(base, 4, 0.06);
+      // dense blade tufts, light on top and dark at the root
+      for (let i = 0; i < 6; i++) {
+        const x = 1 + Math.floor(rnd() * 13);
+        const y = 5 + Math.floor(rnd() * 10);
+        rect(g, x, y - 4, 1, 5, lighten(pal.grass, 0.34));
+        rect(g, x + 2, y - 3, 1, 4, lighten(pal.grass, 0.2));
+        rect(g, x + 4, y - 2, 1, 3, lighten(pal.grass, 0.1));
+        put(g, x + 1, y, darken(base, 0.3));
+        put(g, x + 3, y, darken(base, 0.24));
+      }
+      break;
+    }
+
+    case 'w': {
+      rect(g, 0, 0, TILE, TILE, pal.water);
+      const wave = lighten(pal.water, 0.28);
+      const deep = darken(pal.water, 0.16);
+      for (let y = 2; y < TILE; y += 6) {
+        for (let x = 0; x < TILE; x++) {
+          if ((x + y) % 8 < 3) put(g, x, y, wave);
+          else if ((x + y) % 8 === 5) put(g, x, y, deep);
+        }
+      }
+      break;
+    }
+
+    case 'T': {
+      rect(g, 0, 0, TILE, TILE, pal.ground);
+      speckle(pal.ground, 4, 0.06);
+      // trunk
+      rect(g, 7, 10, 3, 6, '#5a3a22');
+      rect(g, 7, 10, 1, 6, '#3f2716');
+      // canopy: three overlapping rounded masses
+      ellipse(g, 8, 7, 7, 6, pal.tree);
+      ellipse(g, 5, 5, 4, 3, lighten(pal.tree, 0.18));
+      ellipse(g, 11, 8, 4, 3, darken(pal.tree, 0.22));
+      put(g, 4, 3, lighten(pal.tree, 0.3));
+      put(g, 12, 10, darken(pal.tree, 0.3));
+      break;
+    }
+
+    case 'H': {
+      rect(g, 0, 0, TILE, TILE, pal.wall);
+      if (roof) {
+        rect(g, 0, 0, TILE, TILE, darken(pal.wall, 0.42));
+        rect(g, 0, 0, TILE, 5, darken(pal.wall, 0.55));
+        for (let x = 0; x < TILE; x += 4) {
+          rect(g, x, 0, 1, TILE, darken(pal.wall, 0.62));
+          rect(g, x + 1, 1, 2, 1, lighten(pal.wall, 0.08));
+        }
+        rect(g, 0, 5, TILE, 1, darken(pal.wall, 0.7));
+      } else {
+        for (let y = 3; y < TILE; y += 5) rect(g, 0, y, TILE, 1, darken(pal.wall, 0.2));
+        rect(g, 0, 1, TILE, 1, lighten(pal.wall, 0.2));
+        if (variant === 3) {
+          rect(g, 4, 5, 8, 7, '#2b4358');
+          rect(g, 5, 6, 6, 5, '#5f97b8');
+          rect(g, 7, 5, 1, 7, '#20303d');
+          rect(g, 4, 8, 8, 1, '#20303d');
+          rect(g, 5, 6, 2, 2, '#9fd0e6');
+        }
+      }
+      break;
+    }
+
+    case 'D': {
+      rect(g, 0, 0, TILE, TILE, '#4a3120');
+      rect(g, 1, 0, 1, TILE, '#33200f');
+      rect(g, 5, 0, 1, TILE, '#33200f');
+      rect(g, 9, 0, 1, TILE, '#33200f');
+      rect(g, 13, 0, 1, TILE, '#33200f');
+      rect(g, 0, 0, TILE, 1, '#5c3f26');
+      put(g, 11, 8, '#e0c070');
+      put(g, 11, 9, '#b8964c');
+      break;
+    }
+
+    case 'R': {
+      rect(g, 0, 0, TILE, TILE, pal.ground);
+      ellipse(g, 8, 9, 6, 4, '#8b8b8b');
+      ellipse(g, 6, 8, 3, 2, lighten('#8b8b8b', 0.24));
+      ellipse(g, 10, 11, 3, 2, darken('#8b8b8b', 0.28));
+      break;
+    }
+
+    case 'F': {
+      rect(g, 0, 0, TILE, TILE, pal.ground);
+      const blooms: [number, number, string][] = [
+        [3, 5, '#ffd9e6'],
+        [10, 3, '#ffe9a8'],
+        [11, 10, '#c9a6ff'],
+        [5, 11, '#ffd9e6'],
+      ];
+      for (const [x, y, c] of blooms) {
+        put(g, x, y, c);
+        put(g, x + 1, y, lighten(c, 0.2));
+        put(g, x, y + 1, darken(c, 0.25));
+        put(g, x, y + 2, darken(pal.grass, 0.1));
+      }
+      break;
+    }
+
+    case '~': {
+      const wood = '#9a7448';
+      rect(g, 0, 0, TILE, TILE, wood);
+      for (let y = 3; y < TILE; y += 4) rect(g, 0, y, TILE, 1, darken(wood, 0.3));
+      rect(g, 0, 0, TILE, 1, lighten(wood, 0.16));
+      put(g, 3, 1, '#6b4a2a');
+      put(g, 12, 7, '#6b4a2a');
+      break;
+    }
+
+    default:
+      rect(g, 0, 0, TILE, TILE, pal.ground);
+  }
+
+  return g;
+}

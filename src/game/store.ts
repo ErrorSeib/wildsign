@@ -1,0 +1,1528 @@
+import type { Species } from './creatures';
+import {
+  DEX_COUNT,
+  KEEPERS,
+  SECRET_STARTER,
+  STARTERS,
+  WILDSIGN,
+  getSpecies,
+  speciesByName,
+} from './creatures';
+import { canFuse, fuseKeepers, missingKeepers } from './legendaries';
+import type { Creature } from './creature';
+import {
+  clearStatus,
+  displayName,
+  giveXp,
+  healHp,
+  makeCreature,
+  movesOf,
+  refreshMoves,
+  restCreature,
+  reviveCreature,
+  speciesOf,
+  statsOf,
+  xpGain,
+  xpNeeded,
+} from './creature';
+import type { Move, StatusName } from './moves';
+import { MOVES, STATUS_INFO, STRUGGLE } from './moves';
+import type { Item } from './items';
+import { ITEMS, TYPE_DEVICE, getItem } from './items';
+import type { Interactable, TrainerDef, Zone } from './zones';
+import { START_POS, START_ZONE, WALKABLE, ZONES, tileAt } from './zones';
+import type { Dir } from './zones';
+import type { Stages } from './engine';
+import { calcDamage, catchChance, chooseFoeMove, newStages, speedOf } from './engine';
+import { effWord } from './types';
+
+export const SAVE_KEY = 'wildsign-save-v1';
+
+export interface SaveData {
+  version: 1;
+  name: string;
+  look: number;
+  money: number;
+  zone: string;
+  x: number;
+  y: number;
+  dir: Dir;
+  party: Creature[];
+  box: Creature[];
+  bag: Record<string, number>;
+  flags: Record<string, boolean | number | string>;
+  seen: number[];
+  caught: number[];
+  playtimeSec: number;
+}
+
+export type Screen = 'title' | 'world' | 'battle';
+export type MenuKind = 'none' | 'party' | 'bag' | 'dex' | 'shop' | 'help';
+
+export interface Roamer {
+  uid: string;
+  speciesId: number;
+  level: number;
+  x: number;
+  y: number;
+  homeX: number;
+  homeY: number;
+  radius: number;
+  steps: number;
+}
+
+export interface DialogState {
+  name?: string;
+  lines: string[];
+  index: number;
+  choices?: { label: string; value: string }[];
+  onChoose?: (value: string) => void;
+  onDone?: () => void;
+}
+
+export interface BattleState {
+  kind: 'wild' | 'trainer';
+  foe: Creature;
+  foeName: string;
+  foeTeam: Creature[];
+  foeIndex: number;
+  trainer?: TrainerDef;
+  activeIndex: number;
+  stages: { player: Stages; foe: Stages };
+  log: string[];
+  queue: string[];
+  phase: 'busy' | 'choose' | 'bag' | 'party' | 'over';
+  mustSwitch: boolean;
+  xpPool: number;
+  over?: {
+    result: 'win' | 'lose' | 'run' | 'caught';
+    title: string;
+    subtitle: string;
+    lines: string[];
+    caughtName?: string;
+  };
+}
+
+const DELTA: Record<Dir, [number, number]> = {
+  up: [0, -1],
+  down: [0, 1],
+  left: [-1, 0],
+  right: [1, 0],
+};
+
+const STAT_LABEL: Record<string, string> = {
+  atk: 'Attack',
+  def: 'Defence',
+  spd: 'Speed',
+};
+
+const COUNTER: Partial<Record<string, string>> = {
+  Verdant: 'Emberling',
+  Ember: 'Finlet',
+  Tide: 'Spriglet',
+  Volt: 'Fluffin',
+};
+
+const SHOP_STOCK = [
+  'field_orb',
+  'salve',
+  'poultice',
+  'antidote',
+  'burn_balm',
+  'wake_bell',
+  'loosen_herb',
+  'thaw_draught',
+];
+
+export class Game {
+  version = 0;
+  screen: Screen = 'title';
+  save: SaveData | null = null;
+  player = { x: START_POS.x, y: START_POS.y, dir: 'down' as Dir };
+  zoneId: string = START_ZONE;
+  dialog: DialogState | null = null;
+  battle: BattleState | null = null;
+  menu: MenuKind = 'none';
+  shopStock: string[] = [];
+  toast: string | null = null;
+  toastTimer: number | null = null;
+  roamers: Roamer[] = [];
+
+  private listeners = new Set<() => void>();
+  private flushTimer: number | null = null;
+  private pendingAfter: (() => void) | null = null;
+
+  subscribe = (cb: () => void): (() => void) => {
+    this.listeners.add(cb);
+    return () => {
+      this.listeners.delete(cb);
+    };
+  };
+
+  getSnapshot = (): number => this.version;
+
+  touch(): void {
+    this.version += 1;
+    this.listeners.forEach((l) => l());
+  }
+
+  get s(): SaveData {
+    if (!this.save) throw new Error('No save loaded');
+    return this.save;
+  }
+
+  zone(): Zone {
+    return ZONES[this.zoneId];
+  }
+
+  // ------------------------------------------------------------- lifecycle
+  hasSave(): boolean {
+    try {
+      return !!localStorage.getItem(SAVE_KEY);
+    } catch {
+      return false;
+    }
+  }
+
+  newGame(opts?: { name?: string; look?: number }): void {
+    this.save = {
+      version: 1,
+      name: opts?.name?.trim() || 'Wren',
+      look: opts?.look ?? 0,
+      money: 500,
+      zone: START_ZONE,
+      x: START_POS.x,
+      y: START_POS.y,
+      dir: 'down',
+      party: [],
+      box: [],
+      bag: { field_orb: 3, salve: 2 },
+      flags: {},
+      seen: [],
+      caught: [],
+      playtimeSec: 0,
+    };
+    this.zoneId = START_ZONE;
+    this.player = { x: START_POS.x, y: START_POS.y, dir: 'down' };
+    this.screen = 'world';
+    this.menu = 'none';
+    this.battle = null;
+    this.dialog = null;
+    this.spawnRoamers();
+    this.touch();
+    this.say([
+      'ALDER HOLLOW. Population 214, and one of them is expecting you.',
+      `Rook's workshop is the one with the warm windows, up past the bridge, ${this.s.name}.`,
+      'Move with the arrow keys or WASD. Space or Enter to talk.',
+    ]);
+  }
+
+  continueGame(): void {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw) as SaveData;
+      data.look = data.look ?? 0;
+      this.save = data;
+      this.zoneId = data.zone;
+      this.player = { x: data.x, y: data.y, dir: data.dir };
+      this.screen = 'world';
+      this.menu = 'none';
+      this.battle = null;
+      this.dialog = null;
+      this.spawnRoamers();
+      this.touch();
+    } catch {
+      this.toast = 'That save could not be read.';
+      this.touch();
+    }
+  }
+
+  saveGame(): void {
+    if (!this.save) return;
+    try {
+      const payload = JSON.parse(JSON.stringify(this.save)) as SaveData;
+      localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+    } catch {
+      /* storage may be unavailable */
+    }
+  }
+
+  toTitle(): void {
+    this.screen = 'title';
+    this.battle = null;
+    this.dialog = null;
+    this.menu = 'none';
+    this.touch();
+  }
+
+  showToast(text: string): void {
+    this.toast = text;
+    if (this.toastTimer) window.clearTimeout(this.toastTimer);
+    this.toastTimer = window.setTimeout(() => {
+      this.toast = null;
+      this.touch();
+    }, 2600);
+    this.touch();
+  }
+
+  // ---------------------------------------------------------------- dialog
+  say(
+    lines: string[],
+    opts?: {
+      name?: string;
+      choices?: { label: string; value: string }[];
+      onChoose?: (v: string) => void;
+      onDone?: () => void;
+    },
+  ): void {
+    this.dialog = {
+      name: opts?.name,
+      lines: lines.length ? lines : ['...'],
+      index: 0,
+      choices: opts?.choices,
+      onChoose: opts?.onChoose,
+      onDone: opts?.onDone,
+    };
+    this.touch();
+  }
+
+  advanceDialog(): void {
+    const d = this.dialog;
+    if (!d) return;
+    const atLast = d.index >= d.lines.length - 1;
+    if (atLast && d.choices) return;
+    if (!atLast) {
+      d.index += 1;
+      this.touch();
+      return;
+    }
+    const done = d.onDone;
+    this.dialog = null;
+    this.touch();
+    done?.();
+  }
+
+  chooseDialog(value: string): void {
+    const d = this.dialog;
+    if (!d) return;
+    const cb = d.onChoose;
+    this.dialog = null;
+    this.touch();
+    cb?.(value);
+  }
+
+  // ------------------------------------------------------------- inventory
+  giveItem(id: string, count = 1): void {
+    this.s.bag[id] = (this.s.bag[id] ?? 0) + count;
+    this.touch();
+  }
+
+  countOf(id: string): number {
+    return this.s.bag[id] ?? 0;
+  }
+
+  buy(id: string): void {
+    const item = getItem(id);
+    if (item.price <= 0) return;
+    if (this.s.money < item.price) {
+      this.showToast('Not enough money.');
+      return;
+    }
+    this.s.money -= item.price;
+    this.giveItem(id, 1);
+    this.showToast(`Bought ${item.name}.`);
+  }
+
+  bagEntries(kind?: Item['kind']): { item: Item; count: number }[] {
+    return Object.keys(this.s.bag)
+      .filter((id) => (this.s.bag[id] ?? 0) > 0 && ITEMS[id])
+      .filter((id) => !kind || ITEMS[id].kind === kind)
+      .map((id) => ({ item: ITEMS[id], count: this.s.bag[id] }))
+      .sort((a, b) => a.item.name.localeCompare(b.item.name));
+  }
+
+  healParty(): void {
+    this.s.party.forEach(restCreature);
+    this.touch();
+  }
+
+  useHealOn(uid: string): void {
+    const c = this.s.party.find((x) => x.uid === uid);
+    if (!c || c.hp <= 0) return;
+    const max = statsOf(c).maxHp;
+    const missing = max - c.hp;
+    if (missing <= 0) {
+      this.showToast(`${displayName(c)} is unhurt.`);
+      return;
+    }
+    const pick = ['salve', 'poultice', 'grand_elixir'].find((id) => {
+      const it = ITEMS[id];
+      return (this.s.bag[id] ?? 0) > 0 && (it.heal ?? 0) >= missing;
+    }) ?? ['grand_elixir', 'poultice', 'salve'].find((id) => (this.s.bag[id] ?? 0) > 0);
+    if (!pick) {
+      this.showToast('No healing items left.');
+      return;
+    }
+    const item = ITEMS[pick];
+    this.s.bag[pick] -= 1;
+    healHp(c, item.healPct ? max : item.heal ?? 0);
+    this.showToast(`${displayName(c)} used a ${item.name}.`);
+    this.touch();
+  }
+
+  useStatusOn(uid: string): void {
+    const c = this.s.party.find((x) => x.uid === uid);
+    if (!c || !c.status) return;
+    const pick = Object.keys(ITEMS).find((id) => {
+      const it = ITEMS[id];
+      if (it.kind !== 'status' || (this.s.bag[id] ?? 0) <= 0) return false;
+      return it.cures === 'all' || (Array.isArray(it.cures) && it.cures.includes(c.status!));
+    });
+    if (!pick) {
+      this.showToast('Nothing to cure that with.');
+      return;
+    }
+    const item = ITEMS[pick];
+    this.s.bag[pick] -= 1;
+    clearStatus(c);
+    this.showToast(`${displayName(c)} used a ${item.name}.`);
+    this.touch();
+  }
+
+  useReviveOn(uid: string): void {
+    const c = this.s.party.find((x) => x.uid === uid);
+    if (!c || c.hp > 0) return;
+    const pick = ['revive', 'spark'].find((id) => (this.s.bag[id] ?? 0) > 0);
+    if (!pick) {
+      this.showToast('No revives left.');
+      return;
+    }
+    const item = ITEMS[pick];
+    this.s.bag[pick] -= 1;
+    reviveCreature(c, item.revive ?? 0.5);
+    this.showToast(`${displayName(c)} is back on its feet.`);
+    this.touch();
+  }
+
+  // ------------------------------------------------------------- movement
+  move(dir: Dir): void {
+    if (this.screen !== 'world' || this.dialog || this.battle || this.menu !== 'none') return;
+    this.player.dir = dir;
+    const [dx, dy] = DELTA[dir];
+    const nx = this.player.x + dx;
+    const ny = this.player.y + dy;
+    const zone = this.zone();
+
+    const warp = zone.warps.find((w) => w.x === nx && w.y === ny);
+    if (warp) {
+      this.doWarp(warp.to, warp.tx, warp.ty);
+      return;
+    }
+    if (!WALKABLE.has(tileAt(zone, nx, ny))) {
+      this.touch();
+      return;
+    }
+    if (this.objectAt(nx, ny)) {
+      this.touch();
+      return;
+    }
+    this.player.x = nx;
+    this.player.y = ny;
+    this.touch();
+
+    const nudged = this.roamers.find((r) => r.x === nx && r.y === ny);
+    if (nudged) {
+      this.roamers = this.roamers.filter((r) => r !== nudged);
+      this.startRoamerBattle(nudged);
+      return;
+    }
+
+    if (tileAt(zone, nx, ny) === 'g' && zone.encounters?.length) {
+      const rate = zone.encounterRate ?? 0.14;
+      if (Math.random() < rate) {
+        this.startWildBattle();
+        return;
+      }
+    }
+    this.tickRoamers();
+  }
+
+  interact(): void {
+    if (this.dialog) {
+      this.advanceDialog();
+      return;
+    }
+    if (this.screen !== 'world' || this.battle || this.menu !== 'none') return;
+    const [dx, dy] = DELTA[this.player.dir];
+    const tx = this.player.x + dx;
+    const ty = this.player.y + dy;
+    const zone = this.zone();
+    const obj = this.objectAt(tx, ty);
+    if (obj) {
+      this.talkTo(obj);
+      return;
+    }
+    const warp = zone.warps.find((w) => w.x === tx && w.y === ty);
+    if (warp) {
+      this.doWarp(warp.to, warp.tx, warp.ty);
+    }
+  }
+
+  objectAt(x: number, y: number): Interactable | undefined {
+    return this.zone().objects.find((o) => {
+      if (o.x !== x || o.y !== y) return false;
+      if (o.kind === 'item' && this.s.flags[`item_${this.zoneId}_${o.id}`]) return false;
+      return true;
+    });
+  }
+
+  doWarp(to: string, tx: number, ty: number): void {
+    this.zoneId = to;
+    this.player = { x: tx, y: ty, dir: this.player.dir };
+    this.s.zone = to;
+    this.s.x = tx;
+    this.s.y = ty;
+    this.spawnRoamers();
+    this.saveGame();
+    this.touch();
+  }
+
+  // -------------------------------------------------------- visible roamers
+  spawnRoamers(): void {
+    const zone = ZONES[this.zoneId];
+    const defs = zone?.roamers ?? [];
+    this.roamers = defs.map((r, i) => ({
+      uid: `${this.zoneId}-${i}`,
+      speciesId: speciesByName(r.species).id,
+      level: r.min + Math.floor(Math.random() * (r.max - r.min + 1)),
+      x: r.x,
+      y: r.y,
+      homeX: r.x,
+      homeY: r.y,
+      radius: r.radius,
+      steps: 0,
+    }));
+  }
+
+  private startRoamerBattle(r: Roamer): void {
+    const foe = makeCreature(r.speciesId, r.level);
+    this.beginBattle({ kind: 'wild', foe, foeTeam: [foe] });
+  }
+
+  private tickRoamers(): void {
+    if (!this.roamers.length) return;
+    const zone = this.zone();
+    const next: Roamer[] = [];
+    for (const r of this.roamers) {
+      r.steps += 1;
+      if (r.steps > 16) {
+        if (!this.roamers.some((o) => o !== r)) {
+          this.showToast('Something slipped away into the grass.');
+        }
+        continue;
+      }
+      if (Math.random() < 0.6) {
+        const dirs: [number, number][] = [
+          [0, -1],
+          [0, 1],
+          [-1, 0],
+          [1, 0],
+        ];
+        const [dx, dy] = dirs[Math.floor(Math.random() * dirs.length)];
+        const nx = r.x + dx;
+        const ny = r.y + dy;
+        const inRange =
+          Math.abs(nx - r.homeX) <= r.radius && Math.abs(ny - r.homeY) <= r.radius;
+        if (inRange && WALKABLE.has(tileAt(zone, nx, ny)) && !this.objectAt(nx, ny)) {
+          r.x = nx;
+          r.y = ny;
+        }
+      }
+      if (r.x === this.player.x && r.y === this.player.y) {
+        this.roamers = next;
+        this.startRoamerBattle(r);
+        return;
+      }
+      next.push(r);
+    }
+    this.roamers = next;
+  }
+
+  // ------------------------------------------------------------ interaction
+  talkTo(obj: Interactable): void {
+    switch (obj.kind) {
+      case 'sign':
+        this.say(obj.lines ?? ['...']);
+        break;
+      case 'npc':
+        this.say(obj.lines ?? ['...'], { name: obj.name });
+        break;
+      case 'mender':
+        this.healParty();
+        this.say([...(obj.lines ?? []), 'There. Every one of them mended, and no charge for it.'], {
+          name: obj.name,
+        });
+        break;
+      case 'shop':
+        this.menu = 'shop';
+        this.shopStock = SHOP_STOCK;
+        this.touch();
+        break;
+      case 'item': {
+        const key = `item_${this.zoneId}_${obj.id}`;
+        if (this.s.flags[key]) {
+          this.say(['Nothing left here.']);
+          return;
+        }
+        this.s.flags[key] = true;
+        const count = obj.count ?? 1;
+        this.giveItem(obj.itemId ?? 'salve', count);
+        const item = getItem(obj.itemId ?? 'salve');
+        this.say([...(obj.lines ?? []), `You found ${count}× ${item.name}.`]);
+        break;
+      }
+      case 'trainer': {
+        const def = obj.trainer!;
+        if (this.s.flags[`beat_${def.id}`]) {
+          this.say(def.after ?? [`${def.name} nods at you.`], { name: def.name });
+          return;
+        }
+        this.say(def.intro, {
+          name: def.title ? `${def.title} ${def.name}` : def.name,
+          onDone: () => this.startTrainerBattle(def),
+        });
+        break;
+      }
+      case 'script':
+        this.runScript(obj);
+        break;
+    }
+  }
+
+  runScript(obj: Interactable): void {
+    switch (obj.script) {
+      case 'rook':
+        this.rookScript();
+        break;
+      case 'juno':
+        this.junoScript();
+        break;
+      case 'hatch':
+        this.hatchScript();
+        break;
+      default:
+        this.say(['Nothing happens.']);
+    }
+  }
+
+  hasStarter(): boolean {
+    return typeof this.s.flags.starter === 'string';
+  }
+
+  rookScript(): void {
+    if (!this.hasStarter()) {
+      const found = !!this.s.flags.foundHatch;
+      const choices = STARTERS.map((st) => ({
+        label: `${st.label} — ${st.blurb}`,
+        value: st.species,
+      }));
+      if (found) {
+        choices.push({
+          label: 'Coilit — Volt. Something under the millrace is awake.',
+          value: SECRET_STARTER,
+        });
+      }
+      this.say(
+        [
+          `There you are, ${this.s.name}. Shut the door, the draught gets into the solder.`,
+          'Sit down. No — stand. Standing is traditional.',
+          'Three devices, three creatures. One each. Pick the one that looks back at you.',
+          found
+            ? '...and I hear you found the fourth hatch. That one was never meant to be offered. It is awake, and it has chosen to wait for you.'
+            : 'Take your time. They are not going anywhere. Neither am I.',
+        ],
+        { name: 'Rook', choices, onChoose: (v) => this.chooseStarter(v) },
+      );
+      return;
+    }
+    if (!this.s.flags.junoBeaten) {
+      this.say(
+        [
+          'Juno has been pacing outside for an hour. She will not wait forever.',
+          'Go on. She picked her creature before you even woke up.',
+        ],
+        { name: 'Rook' },
+      );
+      return;
+    }
+    if (!this.s.flags.sigilHollow) {
+      this.s.flags.sigilHollow = true;
+      this.giveItem('field_orb', 5);
+      this.giveItem('salve', 2);
+      this.say(
+        [
+          'You beat her. Good. She needed it more than you did.',
+          'Here. The Hollow Sigil. It was mine when I was your age, and it has been sitting in a drawer feeling sorry for itself.',
+          'There are eight of those in Vespera. Eight Warden houses, eight sigils, and a road north that the Ashguild has shut.',
+          'Take five more orbs. And listen — devices are not the only thing that catches a creature. Being worth following is the other thing.',
+          `That is the whole of stage one, ${this.s.name}. The road to Slagmoor opens in stage two.`,
+        ],
+        { name: 'Rook' },
+      );
+      this.saveGame();
+      return;
+    }
+    this.say(
+      [
+        'The road to Slagmoor is still shut. Ashguild has the foundry, and the foundry has the bridge.',
+        'Stage two. Go and look at the millrace while you wait.',
+      ],
+      { name: 'Rook' },
+    );
+  }
+
+  chooseStarter(speciesName: string): void {
+    const species = speciesByName(speciesName);
+    const creature = makeCreature(species.id, 5);
+    this.s.party.push(creature);
+    this.s.flags.starter = species.name;
+    this.recordSeen(species.id);
+    this.recordCaught(species.id);
+    const device = TYPE_DEVICE[species.types[0]];
+    this.giveItem(device, 5);
+    this.giveItem('field_orb', 5);
+    this.giveItem('salve', 3);
+    this.saveGame();
+    this.say(
+      [
+        `${species.name}. ${species.flavor}`,
+        `The ${getItem(device).name} is tuned to it. Three will do a better job than one plain orb, so use the right one.`,
+        `Juno is outside, ${this.s.name}. Try not to lose to her on your first day.`,
+      ],
+      { name: 'Rook' },
+    );
+  }
+
+  junoScript(): void {
+    if (!this.hasStarter()) {
+      this.say(["Rook's been waiting on you all morning. Go on in."], { name: 'Juno' });
+      return;
+    }
+    if (this.s.flags.junoBeaten) {
+      this.say(
+        [
+          'Fine. You win. For now.',
+          "I'm going north the moment that road opens. Don't be slow about it.",
+        ],
+        { name: 'Juno' },
+      );
+      return;
+    }
+    const mine = speciesOf(this.s.party[0]);
+    const counterName = mine ? COUNTER[mine.types[0]] ?? 'Fluffin' : 'Fluffin';
+    this.say(
+      [
+        `Finally, ${this.s.name}! Rook gave you one too, did he? Let me see it.`,
+        `I picked ${counterName} on purpose. Nothing personal.`,
+      ],
+      {
+        name: 'Juno',
+        onDone: () =>
+          this.startTrainerBattle({
+            id: 'juno_1',
+            name: 'Juno',
+            title: 'Rival',
+            team: [{ species: counterName, level: 7 }],
+            intro: ['Do not go easy on me. I will know.'],
+            defeat: [
+              'Unbelievable. On your first day.',
+              'Fine! I am going to train until the grass is taller than you.',
+            ],
+            win: ['Ha! Rook is going to hear about this one.'],
+            reward: 400,
+            after: ['I am not done. I am just resting.'],
+          }),
+      },
+    );
+  }
+
+  hatchScript(): void {
+    if (this.hasStarter()) {
+      this.say([
+        'The hatch has gone quiet.',
+        'Whatever was humming in there has stopped.',
+      ]);
+      return;
+    }
+    if (this.s.flags.foundHatch) {
+      this.say(['The hatch hums. It sounds like something waiting to be asked.']);
+      return;
+    }
+    this.s.flags.foundHatch = true;
+    this.say([
+      'A hatch, rusted half-shut, set into the millrace wall.',
+      'It is humming. Not the wheel — the hatch itself, like a wasp in a jar.',
+      'Something under the town is awake, and it has been for a long time.',
+      'You should tell Rook.',
+    ]);
+    this.saveGame();
+  }
+
+  // --------------------------------------------------------------- menus
+  openMenu(kind: MenuKind, stock?: string[]): void {
+    this.menu = kind;
+    if (stock) this.shopStock = stock;
+    this.touch();
+  }
+
+  closeMenu(): void {
+    this.menu = 'none';
+    this.touch();
+  }
+
+  // --------------------------------------------------------------- battles
+  startWildBattle(): void {
+    const zone = this.zone();
+    if (!zone.encounters?.length) return;
+    const total = zone.encounters.reduce((sum, e) => sum + e.weight, 0);
+    let roll = Math.random() * total;
+    let pick = zone.encounters[0];
+    for (const e of zone.encounters) {
+      roll -= e.weight;
+      if (roll <= 0) {
+        pick = e;
+        break;
+      }
+    }
+    const level = pick.min + Math.floor(Math.random() * (pick.max - pick.min + 1));
+    const foe = makeCreature(speciesByName(pick.species).id, level);
+    this.beginBattle({ kind: 'wild', foe, foeTeam: [foe] });
+  }
+
+  startTrainerBattle(def: TrainerDef): void {
+    const team = def.team.map((t) => makeCreature(speciesByName(t.species).id, t.level));
+    this.beginBattle({ kind: 'trainer', foe: team[0], foeTeam: team, trainer: def });
+  }
+
+  private beginBattle(opts: {
+    kind: 'wild' | 'trainer';
+    foe: Creature;
+    foeTeam: Creature[];
+    trainer?: TrainerDef;
+  }): void {
+    const party = this.s.party;
+    let activeIndex = party.findIndex((c) => c.hp > 0);
+    if (activeIndex < 0) {
+      this.healParty();
+      activeIndex = 0;
+    }
+    this.recordSeen(opts.foe.speciesId);
+    this.battle = {
+      kind: opts.kind,
+      foe: opts.foe,
+      foeName: `Wild ${speciesOf(opts.foe).name}`,
+      foeTeam: opts.foeTeam,
+      foeIndex: 0,
+      trainer: opts.trainer,
+      activeIndex,
+      stages: { player: newStages(), foe: newStages() },
+      log: [],
+      queue: [],
+      phase: 'busy',
+      mustSwitch: false,
+      xpPool: 0,
+    };
+    this.screen = 'battle';
+    this.menu = 'none';
+    this.dialog = null;
+    const active = party[activeIndex];
+    const intro =
+      opts.kind === 'trainer'
+        ? [`${opts.trainer!.title ?? 'Trainer'} ${opts.trainer!.name} wants to battle!`]
+        : [`A wild ${speciesOf(opts.foe).name} appeared!`];
+    this.touch();
+    this.pushLines([...intro, `Go on, ${displayName(active)}!`], () => {
+      if (this.battle) {
+        this.battle.phase = 'choose';
+        this.touch();
+      }
+    });
+  }
+
+  private pushLines(lines: string[], after?: () => void): void {
+    const b = this.battle;
+    if (!b) return;
+    b.queue.push(...lines);
+    if (after) this.pendingAfter = after;
+    this.touch();
+    this.startFlush();
+  }
+
+  private startFlush(): void {
+    if (this.flushTimer !== null) return;
+    this.flushTimer = window.setInterval(() => {
+      const b = this.battle;
+      if (!b) {
+        this.stopFlush();
+        return;
+      }
+      if (b.queue.length) {
+        const line = b.queue.shift()!;
+        b.log.push(line);
+        if (b.log.length > 80) b.log.shift();
+        this.touch();
+        return;
+      }
+      this.stopFlush();
+      const after = this.pendingAfter;
+      this.pendingAfter = null;
+      after?.();
+    }, 620);
+  }
+
+  private stopFlush(): void {
+    if (this.flushTimer !== null) {
+      window.clearInterval(this.flushTimer);
+      this.flushTimer = null;
+    }
+  }
+
+  private recordSeen(id: number): void {
+    if (!this.s.seen.includes(id)) this.s.seen.push(id);
+  }
+
+  private recordCaught(id: number): void {
+    this.recordSeen(id);
+    if (!this.s.caught.includes(id)) this.s.caught.push(id);
+  }
+
+  private isPlayerFirst(): boolean {
+    const b = this.battle!;
+    const active = this.s.party[b.activeIndex];
+    const p = speedOf(active, b.stages.player);
+    const f = speedOf(b.foe, b.stages.foe);
+    if (p === f) return Math.random() < 0.5;
+    return p > f;
+  }
+
+  useBattleMove(index: number): void {
+    const b = this.battle;
+    if (!b || b.phase !== 'choose') return;
+    const active = this.s.party[b.activeIndex];
+    const move = movesOf(active)[index];
+    if (!move) return;
+    if ((active.pp[move.id] ?? 0) <= 0 && move.id !== 'struggle') return;
+    b.phase = 'busy';
+    b.queue = [];
+    const lines: string[] = [];
+    const foeMove = chooseFoeMove(b.foe, active);
+    const playerFirst = this.isPlayerFirst();
+
+    const doPlayer = () => {
+      if (active.hp <= 0) return;
+      this.performMove(active, displayName(active), b.foe, b.foeName, move, b.stages.player, b.stages.foe, lines, true);
+    };
+    const doFoe = () => {
+      if (b.foe.hp <= 0) return;
+      this.performMove(b.foe, b.foeName, active, displayName(active), foeMove, b.stages.foe, b.stages.player, lines, false);
+    };
+
+    if (playerFirst) {
+      doPlayer();
+      if (b.foe.hp > 0) doFoe();
+    } else {
+      doFoe();
+      if (active.hp > 0) doPlayer();
+    }
+    if (active.hp > 0 && b.foe.hp > 0) this.endOfTurnTicks(active, b.foe, lines);
+    this.pushLines(lines, () => this.resolveFaints());
+  }
+
+  struggle(): void {
+    const b = this.battle;
+    if (!b || b.phase !== 'choose') return;
+    const active = this.s.party[b.activeIndex];
+    b.phase = 'busy';
+    b.queue = [];
+    const lines: string[] = [];
+    const foeMove = chooseFoeMove(b.foe, active);
+    const playerFirst = this.isPlayerFirst();
+    const doPlayer = () => {
+      if (active.hp <= 0) return;
+      this.performMove(active, displayName(active), b.foe, b.foeName, STRUGGLE, b.stages.player, b.stages.foe, lines, false);
+    };
+    const doFoe = () => {
+      if (b.foe.hp <= 0) return;
+      this.performMove(b.foe, b.foeName, active, displayName(active), foeMove, b.stages.foe, b.stages.player, lines, false);
+    };
+    if (playerFirst) {
+      doPlayer();
+      if (b.foe.hp > 0) doFoe();
+    } else {
+      doFoe();
+      if (active.hp > 0) doPlayer();
+    }
+    if (active.hp > 0 && b.foe.hp > 0) this.endOfTurnTicks(active, b.foe, lines);
+    this.pushLines(lines, () => this.resolveFaints());
+  }
+
+  private performMove(
+    user: Creature,
+    userName: string,
+    target: Creature,
+    targetName: string,
+    move: Move,
+    userStages: Stages,
+    targetStages: Stages,
+    lines: string[],
+    isPlayer: boolean,
+  ): void {
+    if (user.hp <= 0) return;
+    if (user.status === 'sleep') {
+      if (user.statusTurns <= 1) {
+        clearStatus(user);
+        lines.push(`${userName} woke up!`);
+      } else {
+        user.statusTurns -= 1;
+        lines.push(`${userName} is fast asleep.`);
+        return;
+      }
+    }
+    if (user.status === 'paralysis' && Math.random() < 0.25) {
+      lines.push(`${userName} is paralysed and cannot move!`);
+      return;
+    }
+    lines.push(`${userName} used ${move.name}!`);
+    if (isPlayer && move.id !== 'struggle') {
+      user.pp[move.id] = Math.max(0, (user.pp[move.id] ?? 0) - 1);
+    }
+    if (Math.random() * 100 > move.acc) {
+      lines.push(`${userName}'s attack missed.`);
+      return;
+    }
+
+    if (move.kind === 'heal') {
+      const healed = healHp(user, Math.floor(statsOf(user).maxHp * (move.heal ?? 0.33)));
+      lines.push(`${userName} recovered ${healed} HP.`);
+      return;
+    }
+    if (move.kind === 'buff') {
+      if (move.id === 'wither') {
+        targetStages.atk = Math.max(-3, targetStages.atk - (move.stages ?? 1));
+        lines.push(`${targetName}'s ${STAT_LABEL[move.stat ?? 'atk']} fell!`);
+      } else {
+        const key = move.stat ?? 'atk';
+        userStages[key] = Math.min(3, userStages[key] + (move.stages ?? 1));
+        lines.push(`${userName}'s ${STAT_LABEL[key]} rose!`);
+      }
+      return;
+    }
+    if (move.kind === 'status') {
+      this.tryApplyStatus(target, targetName, move.status!, lines);
+      return;
+    }
+    if (move.kind === 'debuff') {
+      const key = move.stat ?? 'atk';
+      targetStages[key] = Math.max(-3, targetStages[key] - (move.stages ?? 1));
+      lines.push(`${targetName}'s ${STAT_LABEL[key]} fell!`);
+      return;
+    }
+
+    // damaging moves
+    const { damage, eff, crit } = calcDamage(user, target, move, userStages, targetStages);
+    target.hp = Math.max(0, target.hp - damage);
+    lines.push(`${targetName} took ${damage} damage.`);
+    if (crit) lines.push('A critical hit!');
+    const word = effWord(eff);
+    if (word) lines.push(word);
+    if (move.drain) {
+      const healed = healHp(user, Math.floor(damage * move.drain));
+      if (healed > 0) lines.push(`${userName} drained ${healed} HP.`);
+    }
+    if (move.recoil) {
+      const recoil = Math.max(1, Math.floor(damage * move.recoil));
+      user.hp = Math.max(0, user.hp - recoil);
+      lines.push(`${userName} is hurt by recoil!`);
+    }
+    if (move.status && target.hp > 0) {
+      const chance = move.statusChance ?? 100;
+      if (Math.random() * 100 < chance) {
+        this.tryApplyStatus(target, targetName, move.status, lines);
+      }
+    }
+  }
+
+  private tryApplyStatus(
+    target: Creature,
+    targetName: string,
+    status: StatusName,
+    lines: string[],
+  ): void {
+    if (target.status) {
+      lines.push(`${targetName} is already suffering.`);
+      return;
+    }
+    target.status = status;
+    target.statusTurns = status === 'sleep' ? 1 + Math.floor(Math.random() * 3) : 0;
+    const verb: Record<StatusName, string> = {
+      burn: 'was burned!',
+      poison: 'was poisoned!',
+      sleep: 'fell asleep!',
+      paralysis: 'was paralysed!',
+      frostbite: 'was frostbitten!',
+    };
+    lines.push(`${targetName} ${verb[status]}`);
+  }
+
+  private endOfTurnTicks(active: Creature, foe: Creature, lines: string[]): void {
+    const pairs: [Creature, string][] = [
+      [active, displayName(active)],
+      [foe, this.battle!.foeName],
+    ];
+    for (const [c, name] of pairs) {
+      if (c.hp <= 0) continue;
+      if (c.status === 'burn' || c.status === 'frostbite') {
+        const dmg = Math.max(1, Math.floor(statsOf(c).maxHp / 16));
+        c.hp = Math.max(0, c.hp - dmg);
+        lines.push(`${name} is hurt by ${c.status === 'burn' ? 'its burn' : 'the frost'}!`);
+      } else if (c.status === 'poison') {
+        const dmg = Math.max(1, Math.floor(statsOf(c).maxHp / 8));
+        c.hp = Math.max(0, c.hp - dmg);
+        lines.push(`${name} is hurt by poison!`);
+      }
+    }
+  }
+
+  private resolveFaints(): void {
+    const b = this.battle;
+    if (!b) return;
+    const active = this.s.party[b.activeIndex];
+
+    if (b.foe.hp <= 0) {
+      b.xpPool += xpGain(b.foe, b.kind === 'trainer');
+      const faintLine = `${b.foeName} fainted!`;
+      if (b.kind === 'trainer' && b.foeIndex < b.foeTeam.length - 1) {
+        b.foeIndex += 1;
+        b.foe = b.foeTeam[b.foeIndex];
+        b.stages.foe = newStages();
+        this.recordSeen(b.foe.speciesId);
+        b.phase = 'busy';
+        this.pushLines([faintLine, `${b.trainer!.name} sent out ${displayName(b.foe)}!`], () => {
+          if (this.battle) {
+            this.battle.phase = 'choose';
+            this.touch();
+          }
+        });
+        return;
+      }
+      b.phase = 'busy';
+      this.pushLines([faintLine], () => this.finishBattle('win'));
+      return;
+    }
+
+    if (active.hp <= 0) {
+      const faintLine = `${displayName(active)} fainted!`;
+      const alive = this.s.party.findIndex((c) => c.hp > 0);
+      if (alive >= 0) {
+        b.mustSwitch = true;
+        this.pushLines([faintLine], () => {
+          if (this.battle) {
+            this.battle.phase = 'party';
+            this.touch();
+          }
+        });
+        return;
+      }
+      b.phase = 'busy';
+      this.pushLines([faintLine], () => this.finishBattle('lose'));
+      return;
+    }
+
+    if (b.phase !== 'over') {
+      b.phase = 'choose';
+      this.touch();
+    }
+  }
+
+  private finishBattle(result: 'win' | 'lose' | 'run' | 'caught'): void {
+    const b = this.battle;
+    if (!b) return;
+    b.phase = 'over';
+    const lines: string[] = [];
+    let title = '';
+    let subtitle = '';
+    let caughtName: string | undefined;
+
+    if (result === 'win') {
+      title = 'Battle won';
+      if (b.trainer) {
+        subtitle = `You defeated ${b.trainer.title ?? 'Trainer'} ${b.trainer.name}.`;
+        this.s.money += b.trainer.reward;
+        this.s.flags[`beat_${b.trainer.id}`] = true;
+        lines.push(`You received ₽${b.trainer.reward}.`);
+        lines.push(...b.trainer.defeat);
+      } else {
+        subtitle = `${b.foeName} was defeated.`;
+      }
+      const pool = b.xpPool;
+      this.s.party.forEach((c, i) => {
+        if (c.hp <= 0) return;
+        const share = i === b.activeIndex ? pool : Math.floor(pool * 0.5);
+        if (share <= 0) return;
+        const res = giveXp(c, share);
+        if (res.levelsGained > 0) {
+          lines.push(`${displayName(c)} grew to Lv. ${c.level}!`);
+          for (const m of res.newMoves) lines.push(`${displayName(c)} learned ${m}.`);
+        }
+      });
+      if (b.trainer?.id === 'juno_1') {
+        this.s.flags.junoBeaten = true;
+        lines.push('Rook is watching from the workshop door. He does not clap, but he nods.');
+      }
+    } else if (result === 'caught') {
+      title = 'Gotcha!';
+      caughtName = b.foeName.replace(/^Wild /, '');
+      subtitle = `${caughtName} was caught.`;
+    } else if (result === 'run') {
+      title = 'Got away';
+      subtitle = 'You slipped back out of the grass.';
+    } else {
+      title = 'You blacked out';
+      subtitle = 'Rook finds you on the path and carries you home.';
+      const lost = Math.floor(this.s.money * 0.1);
+      this.s.money -= lost;
+      lines.push(lost > 0 ? `You dropped ₽${lost} on the way.` : 'Nothing lost but pride.');
+    }
+
+    b.over = { result, title, subtitle, lines, caughtName };
+    this.touch();
+  }
+
+  endBattle(): void {
+    const b = this.battle;
+    if (!b || !b.over) return;
+    const result = b.over.result;
+    this.battle = null;
+    this.stopFlush();
+    this.pendingAfter = null;
+    this.screen = 'world';
+    if (result === 'lose') {
+      this.s.party.forEach(restCreature);
+      this.s.zone = START_ZONE;
+      this.zoneId = START_ZONE;
+      this.player = { x: START_POS.x, y: START_POS.y, dir: 'down' };
+      this.s.x = START_POS.x;
+      this.s.y = START_POS.y;
+    }
+    this.saveGame();
+    this.touch();
+    this.checkEvolution();
+  }
+
+  // ------------------------------------------------------------- catching
+  attemptCatch(deviceId: string): void {
+    const b = this.battle;
+    if (!b || b.phase !== 'choose') return;
+    const item = getItem(deviceId);
+    if ((this.s.bag[deviceId] ?? 0) <= 0) return;
+    if (b.kind === 'trainer') {
+      b.phase = 'busy';
+      this.pushLines(["You can't catch another trainer's creature!"], () => {
+        if (this.battle) {
+          this.battle.phase = 'choose';
+          this.touch();
+        }
+      });
+      return;
+    }
+    this.s.bag[deviceId] -= 1;
+    b.phase = 'busy';
+    b.queue = [];
+    const lines = [`You used one ${item.name}!`];
+    const chance = catchChance(b.foe, deviceId);
+    const success = Math.random() < chance;
+    if (success) {
+      lines.push('One... two... three...');
+      lines.push(`Gotcha! ${displayName(b.foe)} was caught!`);
+      this.recordCaught(b.foe.speciesId);
+      const target = b.foe;
+      if (this.s.party.length < 6) {
+        this.s.party.push(target);
+        lines.push(`${displayName(target)} joined your party.`);
+      } else {
+        this.s.box.push(target);
+        lines.push(`${displayName(target)} was sent to the box.`);
+      }
+      this.pushLines(lines, () => this.finishBattle('caught'));
+    } else {
+      lines.push('The device cracked open!');
+      const active = this.s.party[b.activeIndex];
+      if (b.foe.hp > 0 && active.hp > 0) {
+        this.performMove(
+          b.foe,
+          b.foeName,
+          active,
+          displayName(active),
+          chooseFoeMove(b.foe, active),
+          b.stages.foe,
+          b.stages.player,
+          lines,
+          false,
+        );
+      }
+      if (active.hp > 0 && b.foe.hp > 0) this.endOfTurnTicks(active, b.foe, lines);
+      this.pushLines(lines, () => this.resolveFaints());
+    }
+  }
+
+  // -------------------------------------------------------------- switching
+  switchTo(index: number): void {
+    const b = this.battle;
+    if (!b) return;
+    const forced = b.mustSwitch;
+    if (b.phase !== 'choose' && !(forced && b.phase === 'party')) return;
+    const target = this.s.party[index];
+    if (!target || target.hp <= 0 || index === b.activeIndex) return;
+    b.activeIndex = index;
+    b.stages.player = newStages();
+    b.mustSwitch = false;
+    b.phase = 'busy';
+    b.queue = [];
+    const lines = [`Go on, ${displayName(target)}!`];
+    if (!forced) {
+      this.performMove(
+        b.foe,
+        b.foeName,
+        target,
+        displayName(target),
+        chooseFoeMove(b.foe, target),
+        b.stages.foe,
+        b.stages.player,
+        lines,
+        false,
+      );
+      if (target.hp > 0 && b.foe.hp > 0) this.endOfTurnTicks(target, b.foe, lines);
+    }
+    this.pushLines(lines, () => {
+      if (this.battle) {
+        this.battle.phase = 'choose';
+        this.touch();
+      }
+    });
+  }
+
+  useBattleItem(itemId: string): void {
+    const b = this.battle;
+    if (!b || b.phase !== 'choose') return;
+    const item = getItem(itemId);
+    if ((this.s.bag[itemId] ?? 0) <= 0) return;
+    if (item.kind === 'device') {
+      this.attemptCatch(itemId);
+      return;
+    }
+    const active = this.s.party[b.activeIndex];
+    if (active.hp <= 0) return;
+    b.phase = 'busy';
+    b.queue = [];
+    this.s.bag[itemId] -= 1;
+    const lines = [`You used one ${item.name}!`];
+    if (item.kind === 'heal') {
+      const max = statsOf(active).maxHp;
+      const healed = healHp(active, item.healPct ? max : item.heal ?? 0);
+      lines.push(`${displayName(active)} recovered ${healed} HP.`);
+    } else if (item.kind === 'status') {
+      if (active.status) {
+        clearStatus(active);
+        lines.push(`${displayName(active)} is feeling better.`);
+      } else {
+        lines.push('But nothing happened.');
+      }
+    } else if (item.kind === 'revive') {
+      lines.push('But nothing happened.');
+    }
+    if (b.foe.hp > 0 && active.hp > 0) {
+      this.performMove(
+        b.foe,
+        b.foeName,
+        active,
+        displayName(active),
+        chooseFoeMove(b.foe, active),
+        b.stages.foe,
+        b.stages.player,
+        lines,
+        false,
+      );
+    }
+    if (active.hp > 0 && b.foe.hp > 0) this.endOfTurnTicks(active, b.foe, lines);
+    this.pushLines(lines, () => this.resolveFaints());
+  }
+
+  flee(): void {
+    const b = this.battle;
+    if (!b || b.phase !== 'choose') return;
+    b.phase = 'busy';
+    b.queue = [];
+    if (b.kind === 'trainer') {
+      this.pushLines(["There is no running from a fight you started!"], () => {
+        if (this.battle) {
+          this.battle.phase = 'choose';
+          this.touch();
+        }
+      });
+      return;
+    }
+    if (Math.random() < 0.8) {
+      this.pushLines(['Got away safely!'], () => this.finishBattle('run'));
+      return;
+    }
+    const lines = ["Couldn't get away!"];
+    const active = this.s.party[b.activeIndex];
+    if (b.foe.hp > 0 && active.hp > 0) {
+      this.performMove(
+        b.foe,
+        b.foeName,
+        active,
+        displayName(active),
+        chooseFoeMove(b.foe, active),
+        b.stages.foe,
+        b.stages.player,
+        lines,
+        false,
+      );
+    }
+    if (active.hp > 0 && b.foe.hp > 0) this.endOfTurnTicks(active, b.foe, lines);
+    this.pushLines(lines, () => this.resolveFaints());
+  }
+
+  // ------------------------------------------------------------- evolution
+  checkEvolution(): void {
+    const next = this.s.party.find((c) => {
+      const sp = speciesOf(c);
+      return c.hp > 0 && sp.evolvesAt !== undefined && c.level >= sp.evolvesAt;
+    });
+    if (!next) return;
+    const fromSpecies = speciesOf(next);
+    const intoId = fromSpecies.evoInto;
+    if (!intoId) return;
+    this.say([`What? ${displayName(next)} is evolving!`], {
+      onDone: () => {
+        next.speciesId = intoId;
+        const learned = refreshMoves(next);
+        this.recordSeen(intoId);
+        this.recordCaught(intoId);
+        const into = speciesOf(next);
+        this.say(
+          [
+            `${fromSpecies.name} evolved into ${into.name}!`,
+            ...learned.map((m) => `It learned ${m}.`),
+          ],
+          {
+            onDone: () => {
+              this.saveGame();
+              this.checkEvolution();
+            },
+          },
+        );
+      },
+    });
+  }
+
+  // ------------------------------------------------------------- utilities
+  activeCreature(): Creature | undefined {
+    if (!this.battle) return undefined;
+    return this.s.party[this.battle.activeIndex];
+  }
+
+  partyAlive(): number {
+    return this.s.party.filter((c) => c.hp > 0).length;
+  }
+
+  partyIsFull(): boolean {
+    return this.s.party.length >= 6;
+  }
+
+  speciesById(id: number): Species {
+    return getSpecies(id);
+  }
+
+  dexList(): Species[] {
+    return this.s.caught
+      .slice()
+      .sort((a, b) => a - b)
+      .map((id) => this.speciesById(id))
+      .filter((sp) => !sp.legendary);
+  }
+
+  legendaryList(): Species[] {
+    return KEEPERS;
+  }
+
+  keepersCaught(): number {
+    return KEEPERS.filter((sp) => this.s.caught.includes(sp.id)).length;
+  }
+
+  wildsignCaught(): boolean {
+    return this.s.caught.includes(WILDSIGN.id);
+  }
+
+  canFuseNow(): boolean {
+    return canFuse([...this.s.party, ...this.s.box]);
+  }
+
+  missingForFusion(): string[] {
+    return missingKeepers([...this.s.party, ...this.s.box]);
+  }
+
+  /** Split the three keepers back out of the Wildsign at the Cairn. */
+  fuseLegendaries(): void {
+    const all = [...this.s.party, ...this.s.box];
+    const result = fuseKeepers(all);
+    if (!result) {
+      this.showToast('All three keepers have to be with you.');
+      return;
+    }
+    this.s.party = this.s.party.filter((c) => !result.consumed.includes(c.uid));
+    this.s.box = this.s.box.filter((c) => !result.consumed.includes(c.uid));
+    if (this.s.party.length < 6) this.s.party.push(result.wildsign);
+    else this.s.box.push(result.wildsign);
+    this.recordCaught(result.wildsign.speciesId);
+    this.saveGame();
+    this.say([
+      'Sunder sets itself down first. Hush follows, and the room goes quiet enough to hurt.',
+      'Wander arrives last, because of course it does.',
+      'The three of them fit together like they were never apart. The Wildsign opens its eyes.',
+    ]);
+  }
+
+  seenList(): Species[] {
+    return this.s.seen
+      .slice()
+      .sort((a, b) => a - b)
+      .map((id) => this.speciesById(id));
+  }
+
+  usableMoves(c: Creature): Move[] {
+    const moves = movesOf(c);
+    return moves.length ? moves : [STRUGGLE];
+  }
+
+  movePp(c: Creature, moveId: string): number {
+    return c.pp[moveId] ?? 0;
+  }
+
+  totalSpecies(): number {
+    return DEX_COUNT;
+  }
+
+  xpFraction(c: Creature): number {
+    return Math.min(1, c.xp / xpNeeded(c.level));
+  }
+}
+
+export const game = new Game();
+
+export const TYPE_ITEMS = TYPE_DEVICE;
+export const STATUS_LIST = Object.keys(STATUS_INFO) as StatusName[];
+export const MOVE_NAMES = Object.keys(MOVES);
+export const ALL_ITEMS = ITEMS;
