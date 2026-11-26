@@ -1,8 +1,22 @@
 # PROGRESS
 
-Last updated: v0.8.0 (playtest pass).
+Last updated: v0.12.0 (eight-town pre-release).
 
-## Where the game is
+## Where the game is now
+
+One run, eight towns, eight sigils, a final boss. `npm run play` proves it end to end: starter →
+Juno → Hollow sigil → Millrace → Slagmoor → Cairn Hollow → the three Keepers → the Wildsign →
+Ashgate → Foundry Yard → counting room → **north road → Bellwether, Saltmarch, Coppervale,
+Highfen, Thornhollow → Vesper Keep → Provost Aurel Vane → chapter two ends**, `sigils 8 / 8`.
+
+Every town sells 18 kinds, mends a party, has people to talk to, a hidden cache and a Warden
+gating the next road. The bot now asserts the shop and the mender in each new town for real
+(damage a creature, pay the mender, check it is whole).
+
+Pre-release **v0.12.0-pre.1** is on GitHub with a CI-built zip of source + `dist/`; the source
+history is on branch `freebuff/b41d45a065e6e4fc70ab34ee`.
+
+## Where the game was at v0.8.0
 
 Playable from the title screen to an ending, and now proven so by a bot rather than by hand:
 
