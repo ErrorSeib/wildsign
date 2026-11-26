@@ -95,23 +95,9 @@ export const sfx = {
     tone({ hz: 660, ms: 40, vol: 0.025 });
   },
 
-  confirm(): void {
-    tone({ hz: 700, ms: 50, vol: 0.035 });
-    tone({ hz: 1040, ms: 70, vol: 0.035, at: 55 });
-  },
-
-  cancel(): void {
-    tone({ hz: 430, to: 280, ms: 90, vol: 0.035 });
-  },
-
   hit(): void {
     noise(80, 0.05);
     tone({ hz: 190, to: 95, ms: 100, type: 'sawtooth', vol: 0.045 });
-  },
-
-  heavy(): void {
-    noise(150, 0.08);
-    tone({ hz: 150, to: 60, ms: 200, type: 'sawtooth', vol: 0.06 });
   },
 
   faint(): void {
@@ -124,11 +110,6 @@ export const sfx = {
     tone({ hz: 1180, ms: 130, vol: 0.035, at: 155 });
   },
 
-  coin(): void {
-    tone({ hz: 1180, ms: 50, vol: 0.035 });
-    tone({ hz: 1560, ms: 90, vol: 0.035, at: 50 });
-  },
-
   levelUp(): void {
     [523, 659, 784, 1046].forEach((hz, i) =>
       tone({ hz, ms: 130, type: 'triangle', vol: 0.05, at: i * 90 }),
@@ -139,12 +120,5 @@ export const sfx = {
     [784, 988, 1174, 1568].forEach((hz, i) =>
       tone({ hz, ms: 150, type: 'square', vol: 0.045, at: i * 105 }),
     );
-  },
-
-  encounter(): void {
-    tone({ hz: 210, ms: 55, vol: 0.045 });
-    tone({ hz: 270, ms: 55, vol: 0.045, at: 50 });
-    tone({ hz: 340, ms: 70, vol: 0.045, at: 100 });
-    tone({ hz: 90, to: 55, ms: 320, type: 'sawtooth', vol: 0.04, at: 140 });
   },
 };

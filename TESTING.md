@@ -94,6 +94,17 @@ the last blocked line, so it is usually a one-line fix.
 - [x] Map tab renders a 540×480 schematic with seven zone labels, the current zone outlined and
       the player dot on it (screenshot `shots/map.png`).
 
+## Battle juice (v0.7.1, asserted in the browser against the DOM)
+
+- [x] One exchange where both sides lose HP: `.battle-foe.struck` **and** `.battle-player.struck`
+      are present, and two `.dmg-pop` nodes read `−9` and `−7`.
+- [x] Damage to the player only: one pop, player struck, foe not.
+- [x] A heal: `+N` with `.dmg-pop.heal`, and **no** `struck` on either side.
+- [x] A different foe uid at lower HP: no pop at all (the phantom-hit case).
+- [x] Sprite count stays at one per side across a full pop cycle (the keyed-remount leak).
+- [x] `.battle-screen` still runs `battle-in` after deleting the overridden duplicate rule.
+- [x] Screenshot mid-flash: `shots/hit-flash.png`.
+
 ## Not yet tested (do not claim these work)
 
 - [ ] The soundtrack by ear: correct pitches, tempo and whether it is pleasant. Only the

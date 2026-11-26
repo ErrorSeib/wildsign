@@ -2,11 +2,27 @@ import { useEffect, useRef, useState } from 'react';
 import { displayName, speciesOf, statsOf } from '../game/creature';
 import { sfx } from '../game/sfx';
 import { game } from '../game/store';
+import type { BattleEvent } from '../game/store';
 import { TYPE_STYLE } from '../game/types';
 import { HpBar, StatusChip, TypeChips, XpBar } from './bits';
 import { CreatureSprite } from './sprites';
 
 type Panel = 'main' | 'moves' | 'bag' | 'party';
+
+/** One floating number. `heal` decides both its colour and whether it shakes. */
+interface Pop {
+  id: number;
+  side: 'foe' | 'me';
+  amount: number;
+  heal: boolean;
+}
+
+const CUE_SOUND: Record<BattleEvent, () => void> = {
+  levelUp: sfx.levelUp,
+  faint: sfx.faint,
+  capture: sfx.caught,
+  heal: sfx.heal,
+};
 
 export function BattleView() {
   const b = game.battle;
@@ -21,10 +37,7 @@ export function BattleView() {
 
   const [panel, setPanel] = useState<Panel>('main');
   const [bagTab, setBagTab] = useState<'items' | 'devices'>('items');
-  const [hit, setHit] = useState<'foe' | 'me' | null>(null);
-  const [pop, setPop] = useState<{ side: 'foe' | 'me'; amount: number; heal: boolean } | null>(
-    null,
-  );
+  const [pops, setPops] = useState<{ foe: Pop | null; me: Pop | null }>({ foe: null, me: null });
   const [idle, setIdle] = useState(0);
 
   // Creatures breathe: the second frame of every sprite is a one-pixel shift.
@@ -32,26 +45,40 @@ export function BattleView() {
     const t = window.setInterval(() => setIdle((f) => (f ? 0 : 1)), 720);
     return () => window.clearInterval(t);
   }, []);
-  const prevHp = useRef({ foe: b.foe.hp, me: active.hp });
-
-  // Flash and shake whoever just lost health, and float the number that did it.
+  // Flash and shake whoever just changed health, and float the number that did
+  // it. Identities are part of the comparison: a trainer's next creature starts
+  // on a different uid, so it cannot inherit the last one's HP and print a hit
+  // that never happened. Both sides are checked because one exchange changes
+  // both in the same render.
+  const seen = useRef({ foe: b.foe.uid, me: active.uid, foeHp: b.foe.hp, meHp: active.hp });
+  const popId = useRef(0);
   useEffect(() => {
-    const prev = prevHp.current;
-    const foeDelta = b.foe.hp - prev.foe;
-    const meDelta = active.hp - prev.me;
-    prevHp.current = { foe: b.foe.hp, me: active.hp };
-    const side = foeDelta !== 0 ? 'foe' : meDelta !== 0 ? 'me' : null;
-    if (!side) return;
-    const delta = side === 'foe' ? foeDelta : meDelta;
-    setHit(side);
-    setPop({ side, amount: Math.abs(delta), heal: delta > 0 });
-    const a = window.setTimeout(() => setHit(null), 340);
-    const c = window.setTimeout(() => setPop(null), 820);
-    return () => {
-      window.clearTimeout(a);
-      window.clearTimeout(c);
-    };
-  }, [b.foe.hp, active.hp]);
+    const prev = seen.current;
+    seen.current = { foe: b.foe.uid, me: active.uid, foeHp: b.foe.hp, meHp: active.hp };
+    const fresh: Pop[] = [];
+    if (prev.foe === b.foe.uid && prev.foeHp !== b.foe.hp) {
+      const delta = b.foe.hp - prev.foeHp;
+      fresh.push({ id: (popId.current += 1), side: 'foe', amount: Math.abs(delta), heal: delta > 0 });
+    }
+    if (prev.me === active.uid && prev.meHp !== active.hp) {
+      const delta = active.hp - prev.meHp;
+      fresh.push({ id: (popId.current += 1), side: 'me', amount: Math.abs(delta), heal: delta > 0 });
+    }
+    if (!fresh.length) return;
+    // The punch lands when the damage does, not when the button was pressed.
+    if (fresh.some((p) => !p.heal)) sfx.hit();
+    setPops((p) => ({
+      foe: fresh.find((x) => x.side === 'foe') ?? p.foe,
+      me: fresh.find((x) => x.side === 'me') ?? p.me,
+    }));
+  }, [b.foe.uid, b.foe.hp, active.uid, active.hp]);
+
+  // One sweep clears every number together; a new hit restarts it.
+  useEffect(() => {
+    if (!pops.foe && !pops.me) return;
+    const t = window.setTimeout(() => setPops({ foe: null, me: null }), 820);
+    return () => window.clearTimeout(t);
+  }, [pops]);
 
   // B backs out of an open panel, exactly like the GBA cancel button.
   useEffect(() => {
@@ -70,16 +97,8 @@ export function BattleView() {
   // The engine raises explicit cues; this only plays the ones it has not played.
   const playedCues = useRef(0);
   useEffect(() => {
-    const cues = b.events;
-    if (cues.length < playedCues.current) playedCues.current = 0;
-    for (let i = playedCues.current; i < cues.length; i++) {
-      const cue = cues[i];
-      if (cue === 'levelUp') sfx.levelUp();
-      else if (cue === 'faint') sfx.faint();
-      else if (cue === 'capture') sfx.caught();
-      else sfx.heal();
-    }
-    playedCues.current = cues.length;
+    for (let i = playedCues.current; i < b.events.length; i++) CUE_SOUND[b.events[i]]();
+    playedCues.current = b.events.length;
   }, [b.events.length]);
 
   useEffect(() => {
@@ -108,27 +127,31 @@ export function BattleView() {
         <HpBar hp={b.foe.hp} max={foeStats.maxHp} />
       </div>
 
-      <div className={`battle-foe ${hit === 'foe' ? 'struck' : ''}`}>
-        <CreatureSprite species={foeSpecies} className="battle-sprite foe-sprite" frame={idle} />
-        {pop && pop.side === 'foe' ? (
-          <span className={`dmg-pop${pop.heal ? ' heal' : ''}`}>
-            {pop.heal ? '+' : '−'}
-            {pop.amount}
+      <div className={`battle-foe ${pops.foe && !pops.foe.heal ? 'struck' : ''}`}>
+        <CreatureSprite
+          species={foeSpecies}
+          className="battle-sprite foe-sprite"
+          frame={idle}
+        />
+        {pops.foe ? (
+          <span className={`dmg-pop${pops.foe.heal ? ' heal' : ''}`}>
+            {pops.foe.heal ? '+' : '−'}
+            {pops.foe.amount}
           </span>
         ) : null}
       </div>
 
-      <div className={`battle-player ${hit === 'me' ? 'struck' : ''}`}>
+      <div className={`battle-player ${pops.me && !pops.me.heal ? 'struck' : ''}`}>
         <CreatureSprite
           species={activeSpecies}
           className="battle-sprite player-sprite"
           frame={idle}
           flip
         />
-        {pop && pop.side === 'me' ? (
-          <span className={`dmg-pop${pop.heal ? ' heal' : ''}`}>
-            {pop.heal ? '+' : '−'}
-            {pop.amount}
+        {pops.me ? (
+          <span className={`dmg-pop${pops.me.heal ? ' heal' : ''}`}>
+            {pops.me.heal ? '+' : '−'}
+            {pops.me.amount}
           </span>
         ) : null}
       </div>
@@ -212,11 +235,8 @@ export function BattleView() {
                   <button
                     key={m.id}
                     className={`move-btn ${spent ? 'spent' : ''}`}
-                    disabled={spent || outOfPp}
-                    onClick={() => {
-                      sfx.hit();
-                      game.useBattleMove(i);
-                    }}
+                    disabled={spent}
+                    onClick={() => game.useBattleMove(i)}
                   >
                     <span className="move-swatch" style={{ background: TYPE_STYLE[m.type].main }} />
                     <span className="move-body">
@@ -307,7 +327,7 @@ export function BattleView() {
         </div>
       ) : null}
 
-      {(panel === 'party' || b.phase === 'party') && (b.phase === 'choose' || b.phase === 'party') ? (
+      {b.phase === 'party' || (panel === 'party' && b.phase === 'choose') ? (
         <div className="panel-card">
           <div className="card-head">
             <span className="card-title">Party</span>

@@ -18,7 +18,9 @@ interface Theme {
   vol: number;
 }
 
-const THEMES: Record<string, Theme> = {
+export type MusicTheme = 'town' | 'route' | 'moor' | 'gate' | 'interior' | 'battle';
+
+const THEMES: Record<MusicTheme, Theme> = {
   town: { root: 220, steps: [0, 4, 7, 4, 9, 7, 4, 2], beat: 400, bass: [0, 5], vol: 0.014 },
   route: { root: 196, steps: [0, 7, 5, 7, 3, 7, 5, 2], beat: 350, bass: [0, 3], vol: 0.013 },
   moor: { root: 174, steps: [0, 3, 5, 3, 7, 5, 3, 1], beat: 470, bass: [0, 4], vol: 0.012 },
@@ -28,7 +30,7 @@ const THEMES: Record<string, Theme> = {
 };
 
 let timer: number | null = null;
-let theme: string | null = null;
+let theme: MusicTheme | null = null;
 let step = 0;
 let bar = 0;
 
@@ -69,12 +71,12 @@ function clear(): void {
 }
 
 export const music = {
-  get theme(): string | null {
+  get theme(): MusicTheme | null {
     return theme;
   },
 
   /** Switch tracks. Passing null (title screen, mute) stops the music. */
-  update(next: string | null): void {
+  update(next: MusicTheme | null): void {
     if (next === theme && (timer !== null || next === null || sfx.muted)) return;
     clear();
     theme = next;
@@ -82,7 +84,6 @@ export const music = {
     bar = 0;
     if (!next || sfx.muted) return;
     const t = THEMES[next];
-    if (!t) return;
     play(t);
     timer = window.setInterval(() => play(t), t.beat);
   },

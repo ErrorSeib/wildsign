@@ -1689,25 +1689,6 @@ img.pixel,
   animation: struck-shake 0.32s steps(4), struck-flash 0.32s steps(4);
 }
 
-@keyframes battle-in {
-  0% {
-    opacity: 0;
-    transform: scale(1.06);
-  }
-  40% {
-    opacity: 1;
-    transform: scale(0.99);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-.battle-screen {
-  animation: battle-in 360ms steps(5);
-}
-
 @keyframes zone-in {
   0% {
     opacity: 1;

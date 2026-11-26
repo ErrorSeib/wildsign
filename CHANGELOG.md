@@ -1,5 +1,35 @@
 # CHANGELOG
 
+## [0.7.1] — game-feel review
+
+A fresh-eyes pass over the battle juice. It was doing more work than it needed to and
+animating less than it looked like it did.
+
+### Fixed
+- **Your own creature never showed a damage number.** One exchange changes both sides' HP in
+  the same render, and the effect picked `foe` first, so the player's hit was always skipped.
+  Both sides are compared independently now.
+- **Healing shook the creature like a hit.** A positive delta ran the same flash-and-shake as
+  damage. Green numbers no longer shake.
+- **A trainer's next creature could produce a phantom hit.** HP was compared across different
+  creatures, so sending out a fresh one with lower HP than the last one's remainder flashed and
+  printed damage that never happened. Comparisons are keyed by creature uid.
+- **The hit sound fired on the button press**, before the move was known to land, so it played
+  on misses and status moves. It now plays when damage actually lands.
+- Keying the sprite to restart its shake leaked an `<img>` into the DOM on every hit (1 → 2 → 3
+  visible sprites). The key was unnecessary: the pop unmounts on its own, which restarts it.
+
+### Changed
+- The flash/pop effect is one state object, one sweep timer and one effect, down from two
+  states, two timers, a cleanup and a ref. Cue playback is a `Record<BattleEvent, fn>` instead
+  of an if-chain whose `else` meant "heal".
+- Removed five sounds nothing calls: `confirm`, `cancel`, `heavy`, `coin`, `encounter`.
+- Removed the dead first `.battle-screen` rule and its `@keyframes battle-in` — both were
+  overridden by a second definition later in the file.
+- `music.update` takes a `MusicTheme` union, so the unreachable `if (!t) return` is gone.
+- Dropped the impossible `cues.length < played` reset, the redundant `spent || outOfPp`
+  disabled check, and a doubled battle-panel condition.
+
 ## [0.7.0] — autonomous session 1, iteration 8: the playthrough pass
 
 A bot now plays the game from the title screen to the end of the built content in one command
