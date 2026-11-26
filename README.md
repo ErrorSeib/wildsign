@@ -7,6 +7,10 @@ something that used to be whole.
 In the fiction the creatures are **Undermon**; in code and filenames they are still
 `creature`/`Species`, and the save key is unchanged so old runs keep loading.
 
+**Pre-release v0.12.0-pre.1** is published with a zip of the source and the built game:
+see [Releases](https://github.com/kidseib/wildsign/releases/tag/v0.12.0-pre.1). Install
+instructions are in `INSTALL.md` inside the zip or on the source branch.
+
 ## Play
 
 ```bash
@@ -57,8 +61,7 @@ On-screen D-pad, A and B buttons work with a mouse or touch.
 ## Status
 
 Playable from the title screen through all eight towns to the end of chapter two, proven in one
-bot run (`npm run play`). Not yet released; the new northern towns need a visual landmark pass,
-and the post-game is thin.
+bot run (`npm run play`). Published as pre-release **v0.12.0-pre.1**; the new northern towns
+still need a visual landmark pass, and the post-game is thin.
 
-See `SYNC.md` for the state of this repository: the source history lives in the development
-checkpoint and needs one credentialed push to appear here.
+See `SYNC.md` for where the source branch, the release and the build workflow live.
