@@ -81,7 +81,9 @@ A build is "release quality" when all of these are true:
 13. A run can be exported to a file and loaded again, so one browser profile is not a single
     point of failure.
 14. Every route between towns has at least two trainers, so travel is a series of encounters
-    rather than a corridor (five exist across eleven zones).
+    rather than a corridor (ten exist; both early routes carry two).
+15. Catching pays: a first entry earns a survey bounty and every 25 entries earns a milestone,
+    so completing the guide funds the orbs it consumes.
 
 ## Explicitly out of scope (discussed and deferred)
 
