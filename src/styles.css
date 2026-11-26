@@ -410,6 +410,21 @@ img.pixel,
   justify-content: center;
   transition: left 0.22s steps(3), top 0.22s steps(3);
 }
+.entity::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 2px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.24);
+  z-index: 0;
+}
+.entity > * {
+  position: relative;
+  z-index: 1;
+}
 .entity img {
   width: 64px;
   height: 64px;

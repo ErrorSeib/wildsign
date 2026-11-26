@@ -14,8 +14,20 @@ function seeded(seed: number): () => number {
   };
 }
 
+/** Neighbour bits for shorelines: 1 up, 2 right, 4 down, 8 left. */
+export const EDGE_UP = 1;
+export const EDGE_RIGHT = 2;
+export const EDGE_DOWN = 4;
+export const EDGE_LEFT = 8;
+
 /** 16x16 GBA tile. Drawn at 4x in the world. */
-export function tileGrid(ch: string, pal: ZonePalette, variant: number, roof = false): Grid {
+export function tileGrid(
+  ch: string,
+  pal: ZonePalette,
+  variant: number,
+  roof = false,
+  edges = 0,
+): Grid {
   const g = grid(TILE, TILE);
   const rnd = seeded(variant * 977 + ch.charCodeAt(0) * 31 + 7);
 
@@ -87,37 +99,75 @@ export function tileGrid(ch: string, pal: ZonePalette, variant: number, roof = f
           else if ((x + y) % 8 === 5) put(g, x, y, deep);
         }
       }
+      // Bank wherever the water meets land, so a river has a shore instead of
+      // ending in a straight edge.
+      const bank = lighten(pal.path, 0.06);
+      const bankDark = darken(pal.path, 0.18);
+      const lip = darken(pal.water, 0.38);
+      if (edges & EDGE_UP) {
+        rect(g, 0, 0, TILE, 2, bank);
+        rect(g, 0, 1, TILE, 1, bankDark);
+        rect(g, 0, 2, TILE, 1, lip);
+      }
+      if (edges & EDGE_RIGHT) {
+        rect(g, TILE - 2, 0, 2, TILE, bank);
+        rect(g, TILE - 2, 0, 1, TILE, bankDark);
+        rect(g, TILE - 3, 0, 1, TILE, lip);
+      }
+      if (edges & EDGE_DOWN) {
+        rect(g, 0, TILE - 2, TILE, 2, bank);
+        rect(g, 0, TILE - 2, TILE, 1, bankDark);
+        rect(g, 0, TILE - 3, TILE, 1, lip);
+      }
+      if (edges & EDGE_LEFT) {
+        rect(g, 0, 0, 2, TILE, bank);
+        rect(g, 1, 0, 1, TILE, bankDark);
+        rect(g, 2, 0, 1, TILE, lip);
+      }
       break;
     }
 
     case 'T': {
       rect(g, 0, 0, TILE, TILE, pal.ground);
       speckle(pal.ground, 4, 0.06);
-      // trunk
-      rect(g, 7, 10, 3, 6, '#5a3a22');
-      rect(g, 7, 10, 1, 6, '#3f2716');
-      // canopy: three overlapping rounded masses
-      ellipse(g, 8, 7, 7, 6, pal.tree);
-      ellipse(g, 5, 5, 4, 3, lighten(pal.tree, 0.18));
-      ellipse(g, 11, 8, 4, 3, darken(pal.tree, 0.22));
-      put(g, 4, 3, lighten(pal.tree, 0.3));
-      put(g, 12, 10, darken(pal.tree, 0.3));
+      // Variants shift the canopy, so a row of trees is not machine-stamped.
+      const cx = 7 + (variant % 2);
+      const cy = variant === 2 ? 6 : 7;
+      const rx = 6 + (variant === 1 ? 1 : 0);
+      const ry = 5 + (variant === 2 ? 1 : 0);
+      // Trunk first, then a cast shadow, then the canopy on top.
+      rect(g, cx - 1, cy + 3, 3, 6, '#5a3a22');
+      rect(g, cx - 1, cy + 3, 1, 6, '#3f2716');
+      ellipse(g, cx + 1, cy + ry - 1, rx, Math.max(2, ry - 2), darken(pal.grass, 0.32));
+      ellipse(g, cx, cy, rx, ry, pal.tree);
+      ellipse(g, cx - 2, cy - 2, 4, 3, lighten(pal.tree, 0.18));
+      ellipse(g, cx + 3, cy + 1, 4, 3, darken(pal.tree, 0.22));
+      put(g, cx - 3, cy - 4, lighten(pal.tree, 0.3));
+      put(g, cx + 4, cy + 3, darken(pal.tree, 0.3));
       break;
     }
 
     case 'H': {
       rect(g, 0, 0, TILE, TILE, pal.wall);
       if (roof) {
-        rect(g, 0, 0, TILE, TILE, darken(pal.wall, 0.42));
-        rect(g, 0, 0, TILE, 5, darken(pal.wall, 0.55));
-        for (let x = 0; x < TILE; x += 4) {
-          rect(g, x, 0, 1, TILE, darken(pal.wall, 0.62));
-          rect(g, x + 1, 1, 2, 1, lighten(pal.wall, 0.08));
+        const shingle = darken(pal.wall, 0.46);
+        rect(g, 0, 0, TILE, TILE, shingle);
+        // Staggered shingle courses with a lit top and a shadowed lip.
+        for (let ry = 0; ry < TILE; ry += 4) {
+          rect(g, 0, ry, TILE, 1, darken(shingle, 0.3));
+          rect(g, 0, ry + 1, TILE, 1, lighten(shingle, 0.14));
+          const off = ((ry / 4) | 0) % 2 ? 2 : 0;
+          for (let x = off; x < TILE; x += 4) rect(g, x, ry + 2, 1, 2, darken(shingle, 0.22));
         }
-        rect(g, 0, 5, TILE, 1, darken(pal.wall, 0.7));
+        // Ridge cap and the eave that overhangs the wall below.
+        rect(g, 0, 0, TILE, 1, lighten(shingle, 0.3));
+        rect(g, 0, TILE - 3, TILE, 3, darken(shingle, 0.5));
+        rect(g, 0, TILE - 1, TILE, 1, darken(shingle, 0.62));
       } else {
-        for (let y = 3; y < TILE; y += 5) rect(g, 0, y, TILE, 1, darken(pal.wall, 0.2));
-        rect(g, 0, 1, TILE, 1, lighten(pal.wall, 0.2));
+        // Planked wall with a lit top edge and a baseboard shadow.
+        for (let y = 4; y < TILE - 2; y += 4) rect(g, 0, y, TILE, 1, darken(pal.wall, 0.14));
+        rect(g, 0, 0, TILE, 1, lighten(pal.wall, 0.24));
+        rect(g, 0, TILE - 2, TILE, 2, darken(pal.wall, 0.32));
         if (variant === 3) {
           rect(g, 4, 5, 8, 7, '#2b4358');
           rect(g, 5, 6, 6, 5, '#5f97b8');

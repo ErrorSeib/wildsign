@@ -10,11 +10,12 @@ export function tileImage(
   pal: ZonePalette,
   variant: number,
   roof: boolean,
+  edges = 0,
 ): string {
-  const key = `${zoneId}|${ch}|${variant}|${roof ? 1 : 0}`;
+  const key = `${zoneId}|${ch}|${variant}|${roof ? 1 : 0}|${edges}`;
   const hit = cache.get(key);
   if (hit) return hit;
-  const url = toDataUrl(tileGrid(ch, pal, variant, roof));
+  const url = toDataUrl(tileGrid(ch, pal, variant, roof, edges));
   cache.set(key, url);
   return url;
 }

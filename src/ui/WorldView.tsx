@@ -65,6 +65,13 @@ export function WorldView() {
               const midWall =
                 ch === 'H' && tileAt(zone, x, y - 1) === 'H' && tileAt(zone, x, y + 1) === 'H';
               const variant = midWall ? 3 : (x * 7 + y * 13) % 3;
+              const edges =
+                ch === 'w'
+                  ? (tileAt(zone, x, y - 1) !== 'w' ? 1 : 0) |
+                    (tileAt(zone, x + 1, y) !== 'w' ? 2 : 0) |
+                    (tileAt(zone, x, y + 1) !== 'w' ? 4 : 0) |
+                    (tileAt(zone, x - 1, y) !== 'w' ? 8 : 0)
+                  : 0;
               return (
                 <div
                   key={`${x}-${y}`}
@@ -72,7 +79,7 @@ export function WorldView() {
                   style={{
                     left: x * TILE,
                     top: y * TILE,
-                    backgroundImage: `url(${tileImage(zone.id, ch, palette, variant, roof)})`,
+                    backgroundImage: `url(${tileImage(zone.id, ch, palette, variant, roof, edges)})`,
                   }}
                 />
               );
