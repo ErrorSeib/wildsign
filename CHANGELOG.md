@@ -1,5 +1,25 @@
 # CHANGELOG
 
+## [0.13.0] — the roads get company
+
+Travel between towns was a corridor: a handful of one-off fights and then empty grass. Every
+route now has more people on it, and everyone you beat can be fought again.
+
+### Added
+- **Ten new trainers**, two on every route: **Sedge** and **Orla** on Millrace Path, **Brannoc**
+  and **Tilda** on Slagmoor Road, **Pilgrims Ost and Vey** at Cairn Hollow, **Grit** and **Anvil**
+  in the Foundry Yard, **Fen** and **Corvin** at the Ashgate. Each has a written intro, defeat,
+  win and after-line, and a team in its road's level band.
+- **A five-tier rematch ladder** for every trainer. A beaten trainer offers a rematch; each win
+  moves them up a tier, adding three levels to every creature and 35% to the purse. Tier 5 is
+  repeatable, so a route stays worth walking after the story has moved on.
+- The playthrough bot takes two rematches and asserts the tier counter.
+
+### Checks
+`tsc` clean; `npm test` **381 checks** (new: 26 trainers, unique trainer ids, every route carries
+at least two, the ladder clamps at five); build clean; `npm run play` completes with 8/8 sigils
+and the rematch ladder verified.
+
 ## [0.12.1] — a cleaner speed, guide and save file
 
 A review pass over the three systems added late in 0.12.0. No content changed.

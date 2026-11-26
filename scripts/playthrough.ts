@@ -785,6 +785,12 @@ async function main(): Promise<void> {
     log('fusion skipped — keepers', game.keepersCaught());
   }
 
+  // 10b. a rematch ladder: the same pilgrim, three levels harder each win.
+  await talk('pilgrim_ost', { zone: 'cairn_hollow', fight: { quiet: true } });
+  await talk('pilgrim_ost', { zone: 'cairn_hollow', fight: { quiet: true } });
+  await talk('pilgrim_ost', { zone: 'cairn_hollow', fight: { quiet: true } });
+  check('two rematches climb the tier ladder', game.rematchTier('pilgrim_ost') === 2);
+
   // 11. the gate and the foundry sigil
   if (game.s.flags.wildsignMade) {
     await goToZone('foundry_yard', 'the Foundry Yard');

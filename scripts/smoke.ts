@@ -384,13 +384,19 @@ check('start position walkable', WALKABLE.has(ZONES[START_ZONE].tiles[START_POS.
 // --- trainers and move slots -------------------------------------------------
 {
   const trainers = Object.values(ZONES).flatMap((z) => z.objects.filter((o) => o.kind === 'trainer'));
-  check('at least ten trainers in the valley', trainers.length >= 10);
+  check('twenty-six trainers in the valley', trainers.length >= 26, String(trainers.length));
   check(
-    'both early routes carry two trainers',
-    ['millrace_path', 'slagmoor_road'].every(
-      (id) => ZONES[id].objects.filter((o) => o.kind === 'trainer').length >= 2,
-    ),
+    'every route carries at least two trainers',
+    Object.values(ZONES)
+      .filter((z) => z.kind === 'route')
+      .every((z) => z.objects.filter((o) => o.kind === 'trainer').length >= 2),
   );
+  const trainerIds = trainers.map((o) => o.trainer!.id);
+  check('trainer ids are unique', new Set(trainerIds).size === trainerIds.length);
+  check('a fresh trainer sits at rematch tier zero', game.rematchTier('mira') === 0);
+  game.s.flags['rematch_mira'] = 99;
+  check('the rematch ladder stops at five', game.rematchTier('mira') === 5);
+  delete game.s.flags['rematch_mira'];
   check(
     'no trainer stands on a warp or another object',
     Object.values(ZONES).every((z) => {

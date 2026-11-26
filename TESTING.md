@@ -258,3 +258,11 @@ proven by construction, and `npm run play` exercises the queue but not the wall-
 - [x] Browser, Instant speed: a wild battle's two intro lines and a four-line turn land in the
       same call with `queue 0` and no timer; Normal/Fast pacing is exercised by `npm run play`.
 - [x] Visual check of the new always-visible **Battles** card at 1440x900 (screenshot `shots/settings-battles.png`).
+
+## v0.13.0 — trainers and the rematch ladder
+
+- [x] `npm test` 381 checks: 26 trainers, unique ids, every route has at least two, tier clamp.
+- [x] `npm run play`: Ost fought, then two rematches; `game.rematchTier('pilgrim_ost') === 2`;
+      full run still 8/8 sigils, exit 0.
+- [x] `npx tsc --noEmit` clean; `npm run build` clean.
+- [ ] Hand-played feel of the 10 new trainer placements (walking past them, not only standing).

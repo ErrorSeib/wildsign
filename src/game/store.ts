@@ -103,6 +103,8 @@ export interface BattleState {
   foeTeam: Creature[];
   foeIndex: number;
   trainer?: TrainerDef;
+  /** 1–5 for a rematch; the level bump and purse are derived from it. */
+  rematchTier?: number;
   activeIndex: number;
   stages: { player: Stages; foe: Stages };
   log: string[];
@@ -745,28 +747,30 @@ export class Game {
       case 'trainer': {
         const def = obj.trainer!;
         if (this.s.flags[`beat_${def.id}`]) {
-          // Once the Wildsign walks, the wardens and road folk will test you again.
-          if (this.s.flags.wildsignMade) {
-            this.say(
-              [
-                `${def.name} sees the mark of the hollows on you and straightens up.`,
-                'Word travels. If you have come this far, you can come at me again.',
-              ],
-              {
-                name: def.name,
-                choices: [
-                  { label: 'Ask for a rematch', value: 'again' },
-                  { label: 'Leave them be', value: 'later' },
-                ],
-                onChoose: (v) => {
-                  if (v === 'again') this.startTrainerBattle(def, true);
-                  else this.say(def.after ?? [`${def.name} nods at you.`], { name: def.name });
+          const tier = this.rematchTier(def.id);
+          const next = Math.min(5, tier + 1);
+          this.say(
+            [
+              `${def.name} straightens up when they see you.`,
+              tier < 5
+                ? `"Again, then. Same crew, ${next * 3} levels of hard living since last time."`
+                : '"Nothing left to prove, and here you are anyway."',
+            ],
+            {
+              name: def.name,
+              choices: [
+                {
+                  label: next > tier ? `Rematch (tier ${next} of 5)` : 'Rematch (tier 5)',
+                  value: 'again',
                 },
+                { label: 'Leave them be', value: 'later' },
+              ],
+              onChoose: (v) => {
+                if (v === 'again') this.startTrainerBattle(def, next);
+                else this.say(def.after ?? [`${def.name} nods at you.`], { name: def.name });
               },
-            );
-            return;
-          }
-          this.say(def.after ?? [`${def.name} nods at you.`], { name: def.name });
+            },
+          );
           return;
         }
         this.say(def.intro, {
@@ -1150,13 +1154,20 @@ export class Game {
     this.beginBattle({ kind: 'wild', foe, foeTeam: [foe] });
   }
 
-  startTrainerBattle(def: TrainerDef, rematch = false): void {
-    // A rematch is the same person six levels deeper, paying for the trouble.
+  /** How many rematches this trainer has won. Capped so the loop stays a fight. */
+  rematchTier(id: string): number {
+    return Math.min(5, Number(this.s.flags[`rematch_${id}`] ?? 0));
+  }
+
+  startTrainerBattle(def: TrainerDef, rematchTier = 0): void {
+    // Every win on the ladder is three levels and a third more purse.
     const team = def.team.map((t) =>
-      makeCreature(speciesByName(t.species).id, rematch ? t.level + 6 : t.level),
+      makeCreature(speciesByName(t.species).id, t.level + rematchTier * 3),
     );
-    const trainer = rematch ? { ...def, reward: Math.round(def.reward * 1.6) } : def;
-    this.beginBattle({ kind: 'trainer', foe: team[0], foeTeam: team, trainer });
+    const trainer = rematchTier
+      ? { ...def, reward: Math.round(def.reward * (1 + 0.35 * rematchTier)) }
+      : def;
+    this.beginBattle({ kind: 'trainer', foe: team[0], foeTeam: team, trainer, rematchTier });
   }
 
   private beginBattle(opts: {
@@ -1164,6 +1175,7 @@ export class Game {
     foe: Creature;
     foeTeam: Creature[];
     trainer?: TrainerDef;
+    rematchTier?: number;
   }): void {
     const party = this.s.party;
     let activeIndex = party.findIndex((c) => c.hp > 0);
@@ -1180,6 +1192,7 @@ export class Game {
       foeTeam: opts.foeTeam,
       foeIndex: 0,
       trainer: opts.trainer,
+      rematchTier: opts.rematchTier,
       activeIndex,
       stages: { player: newStages(), foe: newStages() },
       log: [],
@@ -1546,6 +1559,10 @@ export class Game {
         subtitle = `You defeated ${b.trainer.title ?? 'Trainer'} ${b.trainer.name}.`;
         this.s.money += b.trainer.reward;
         this.s.flags[`beat_${b.trainer.id}`] = true;
+        if (b.rematchTier) {
+          this.s.flags[`rematch_${b.trainer.id}`] = b.rematchTier;
+          lines.push(`Rematch ${b.rematchTier} of 5. They will be ready again.`);
+        }
         lines.push(`You received ₽${b.trainer.reward}.`);
         lines.push(...b.trainer.defeat);
         if (b.trainer.sigil && !this.s.flags[b.trainer.sigil.flag]) {
