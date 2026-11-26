@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { displayName, speciesOf, statsOf } from '../game/creature';
-import { SPECIES, speciesByName } from '../game/creatures';
+import { SPECIES, getSpecies, speciesByName } from '../game/creatures';
 import { getItem } from '../game/items';
 import { journalState } from '../game/journal';
 import { game } from '../game/store';
@@ -39,6 +39,10 @@ for (const zone of Object.values(ZONES)) {
 }
 
 const GUIDE = SPECIES.filter((sp) => !sp.legendary);
+/** The pre-evolution of each species, so the guide does not scan every entry per card. */
+const EVOLVES_FROM = new Map(
+  SPECIES.filter((sp) => sp.evoInto).map((sp) => [sp.evoInto!, sp] as const),
+);
 
 /** Playtime, as a player would read it off a save slot. */
 function clock(seconds: number): string {
@@ -147,6 +151,8 @@ function ZoneMap() {
 export function MenuOverlay() {
   const s = game.s;
   const [dexFilter, setDexFilter] = useState<'all' | 'caught' | 'missing'>('all');
+  const caught = new Set(s.caught);
+  const caughtCount = game.guideCaughtCount();
   const tab: Tab =
     game.menu === 'bag' ||
     game.menu === 'dex' ||
@@ -234,7 +240,7 @@ export function MenuOverlay() {
                   <div className="journal-stat">
                     <span>Caught</span>
                     <strong>
-                      {s.caught.length}/{game.totalSpecies()}
+                      {game.guideCaughtCount()}/{game.totalSpecies()}
                     </strong>
                   </div>
                   <div className="journal-stat">
@@ -395,7 +401,7 @@ export function MenuOverlay() {
               <div className="menu-section">
                 <strong className="card-title">Field guide</strong>
                 <span>
-                  Seen {s.seen.length} · Caught {s.caught.length} of {GUIDE.length}
+                  Seen {game.guideSeenCount()} · Caught {caughtCount} of {GUIDE.length}
                 </span>
               </div>
               <div className="dex-filters">
@@ -408,24 +414,20 @@ export function MenuOverlay() {
                     {f === 'all'
                       ? `All ${GUIDE.length}`
                       : f === 'caught'
-                        ? `Caught ${s.caught.length}`
-                        : `Missing ${GUIDE.length - s.caught.length}`}
+                        ? `Caught ${caughtCount}`
+                        : `Missing ${GUIDE.length - caughtCount}`}
                   </button>
                 ))}
               </div>
               <div className="dex-grid">
-                {GUIDE.filter((sp) =>
-                  dexFilter === 'caught'
-                    ? s.caught.includes(sp.id)
-                    : dexFilter === 'missing'
-                      ? !s.caught.includes(sp.id)
-                      : true,
+                {GUIDE.filter(
+                  (sp) => dexFilter === 'all' || caught.has(sp.id) === (dexFilter === 'caught'),
                 ).map((sp) => {
-                  const isCaught = s.caught.includes(sp.id);
+                  const isCaught = caught.has(sp.id);
                   const isSeen = isCaught || s.seen.includes(sp.id);
                   const homes = HOMES.get(sp.id) ?? [];
-                  const into = sp.evoInto ? SPECIES.find((x) => x.id === sp.evoInto) : undefined;
-                  const from = SPECIES.find((x) => x.evoInto === sp.id);
+                  const into = sp.evoInto ? getSpecies(sp.evoInto) : undefined;
+                  const from = EVOLVES_FROM.get(sp.id);
                   return (
                     <div key={sp.id} className={`dex-card${isCaught ? '' : ' uncaught'}`}>
                       {isSeen ? (

@@ -246,3 +246,15 @@ proven by construction, and `npm run play` exercises the queue but not the wall-
 - [ ] `npm run play:full` after the expansion: it now has 17 zones and six more trainers to fight
       and catch through, which exceeds the 5-minute command limit here. It passed at v0.8.0.
 - [ ] A hand-played pass of the new towns for pacing and visual density.
+
+## v0.12.1 — battle speed, guide and save review
+
+- [x] `npx tsc --noEmit` clean; `npm test` 368 checks; `npm run build` clean.
+- [x] `npm run play` after the turn-loop refactor: 36 checks, no failures, `sigils 8 / 8`.
+- [x] Browser: a `.wsave` exports as `WILDSIGN1:{...}` plain JSON and re-imports; a hand-made
+      base64 file from the v0.9 format also imports; garbage is refused.
+- [x] Browser: with four legendary ids pushed into `caught`, the guide reports 1 caught of 151
+      (not 5), and seen likewise.
+- [x] Browser, Instant speed: a wild battle's two intro lines and a four-line turn land in the
+      same call with `queue 0` and no timer; Normal/Fast pacing is exercised by `npm run play`.
+- [x] Visual check of the new always-visible **Battles** card at 1440x900 (screenshot `shots/settings-battles.png`).

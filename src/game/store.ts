@@ -38,6 +38,7 @@ import { prefs } from './prefs';
 import { effWord } from './types';
 
 export const SAVE_KEY = 'wildsign-save-v1';
+const SAVE_HEADER = 'WILDSIGN1:';
 
 export interface Settings {
   /** 0 slow, 1 normal, 2 fast, 3 instant. */
@@ -162,6 +163,17 @@ const SHOP_STOCK = [
   'spark',
 ];
 
+/** Saves are editable text, so keep the two fields that can break a run sane. */
+function sanitiseSave(data: SaveData): SaveData {
+  data.look = data.look ?? 0;
+  const speed = Math.trunc(Number(data.settings?.textSpeed));
+  data.settings = {
+    textSpeed: Number.isFinite(speed) ? Math.max(0, Math.min(3, speed)) : 1,
+    reducedMotion: !!data.settings?.reducedMotion,
+  };
+  return data;
+}
+
 export class Game {
   version = 0;
   screen: Screen = 'title';
@@ -250,71 +262,64 @@ export class Game {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return;
-      const data = JSON.parse(raw) as SaveData;
-      data.look = data.look ?? 0;
-      // Saves written before settings existed still load with the defaults.
-      data.settings = { ...DEFAULT_SETTINGS, ...(data.settings ?? {}) };
-      this.save = data;
-      this.zoneId = data.zone;
-      this.player = { x: data.x, y: data.y, dir: data.dir };
-      this.screen = 'world';
-      this.menu = 'none';
-      this.battle = null;
-      this.dialog = null;
-      this.spawnRoamers();
-      this.touch();
+      this.adoptSave(sanitiseSave(JSON.parse(raw) as SaveData));
     } catch {
       this.toast = 'That save could not be read.';
       this.touch();
     }
   }
 
+  /** Everything that has to happen when a save becomes the live run. */
+  private adoptSave(data: SaveData): void {
+    this.save = data;
+    this.zoneId = data.zone;
+    this.player = { x: data.x, y: data.y, dir: data.dir };
+    this.screen = 'world';
+    this.menu = 'none';
+    this.battle = null;
+    this.dialog = null;
+    this.stopFlush();
+    this.pendingAfter = null;
+    this.spawnRoamers();
+    this.touch();
+  }
+
   saveGame(): void {
     if (!this.save) return;
     try {
-      const payload = JSON.parse(JSON.stringify(this.save)) as SaveData;
-      localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+      localStorage.setItem(SAVE_KEY, JSON.stringify(this.save));
     } catch {
       /* storage may be unavailable */
     }
   }
 
-  /** A portable copy of the run, safe to keep in a text file. */
+  /** A portable copy of the run: one header, then the save as plain JSON. */
   exportSave(): string | null {
     if (!this.save) return null;
-    const json = JSON.stringify(this.save);
-    return `WILDSIGN1:${btoa(unescape(encodeURIComponent(json)))}`;
+    return `${SAVE_HEADER}${JSON.stringify(this.save)}`;
   }
 
-  /** Restores a run from exportSave. Rejects anything that is not one. */
+  /** Restores a run from exportSave, including the base64 files v0.9.x wrote. */
   importSave(text: string): boolean {
     try {
       const trimmed = text.trim();
-      if (!trimmed.startsWith('WILDSIGN1:')) throw new Error('not a wildsign save');
-      const json = decodeURIComponent(escape(atob(trimmed.slice('WILDSIGN1:'.length))));
+      if (!trimmed.startsWith(SAVE_HEADER)) throw new Error('not a wildsign save');
+      const payload = trimmed.slice(SAVE_HEADER.length).trim();
+      const json = payload.startsWith('{')
+        ? payload
+        : decodeURIComponent(escape(atob(payload)));
       const data = JSON.parse(json) as SaveData;
       if (data.version !== 1) throw new Error('unknown version');
       if (!Array.isArray(data.party) || !Array.isArray(data.box) || !data.bag) {
         throw new Error('missing fields');
       }
       if (typeof data.zone !== 'string' || !ZONES[data.zone]) throw new Error('unknown zone');
-      data.look = data.look ?? 0;
-      data.settings = { ...DEFAULT_SETTINGS, ...(data.settings ?? {}) };
-      this.save = data;
-      this.zoneId = data.zone;
-      this.player = { x: data.x, y: data.y, dir: data.dir };
-      this.screen = 'world';
-      this.menu = 'none';
-      this.battle = null;
-      this.dialog = null;
-      this.spawnRoamers();
+      this.adoptSave(sanitiseSave(data));
       this.saveGame();
       this.showToast(`Loaded ${data.name}'s run.`);
-      this.touch();
       return true;
     } catch {
       this.showToast('That save file could not be read.');
-      this.touch();
       return false;
     }
   }
@@ -1216,24 +1221,45 @@ export class Game {
 
   private startFlush(): void {
     if (this.flushTimer !== null) return;
+    if (prefs.get().battleSpeed === 4) {
+      this.drainFlush();
+      return;
+    }
     this.flushTimer = window.setInterval(() => {
-      const b = this.battle;
-      if (!b) {
+      if (!this.battle) {
         this.stopFlush();
         return;
       }
-      if (b.queue.length) {
-        const line = b.queue.shift()!;
-        b.log.push(line);
-        if (b.log.length > 80) b.log.shift();
+      if (this.battle.queue.length) {
+        this.pushLine(this.battle.queue.shift()!);
         this.touch();
         return;
       }
-      this.stopFlush();
-      const after = this.pendingAfter;
-      this.pendingAfter = null;
-      after?.();
+      this.finishFlush();
     }, Math.round(620 / prefs.get().battleSpeed));
+  }
+
+  /** "Instant" means the whole exchange lands in one frame, not a fast timer. */
+  private drainFlush(): void {
+    const b = this.battle;
+    if (!b) return;
+    while (b.queue.length) this.pushLine(b.queue.shift()!);
+    this.touch();
+    this.finishFlush();
+  }
+
+  private pushLine(line: string): void {
+    const b = this.battle;
+    if (!b) return;
+    b.log.push(line);
+    if (b.log.length > 80) b.log.splice(0, b.log.length - 80);
+  }
+
+  private finishFlush(): void {
+    this.stopFlush();
+    const after = this.pendingAfter;
+    this.pendingAfter = null;
+    after?.();
   }
 
   private stopFlush(): void {
@@ -1267,51 +1293,53 @@ export class Game {
     const active = this.s.party[b.activeIndex];
     const move = movesOf(active)[index];
     if (!move) return;
-    if ((active.pp[move.id] ?? 0) <= 0 && move.id !== 'struggle') return;
-    b.phase = 'busy';
-    b.queue = [];
-    const lines: string[] = [];
-    const foeMove = chooseFoeMove(b.foe, active);
-    const playerFirst = this.isPlayerFirst();
-
-    const doPlayer = () => {
-      if (active.hp <= 0) return;
-      this.performMove(active, displayName(active), b.foe, b.foeName, move, b.stages.player, b.stages.foe, lines, true);
-    };
-    const doFoe = () => {
-      if (b.foe.hp <= 0) return;
-      this.performMove(b.foe, b.foeName, active, displayName(active), foeMove, b.stages.foe, b.stages.player, lines, false);
-    };
-
-    if (playerFirst) {
-      doPlayer();
-      if (b.foe.hp > 0) doFoe();
-    } else {
-      doFoe();
-      if (active.hp > 0) doPlayer();
-    }
-    if (active.hp > 0 && b.foe.hp > 0) this.endOfTurnTicks(active, b.foe, lines);
-    this.pushLines(lines, () => this.resolveFaints());
+    if ((active.pp[move.id] ?? 0) <= 0) return;
+    this.takeTurn(active, move, true);
   }
 
+  /** No moves with PP left: one last swing that costs nothing. */
   struggle(): void {
     const b = this.battle;
     if (!b || b.phase !== 'choose') return;
-    const active = this.s.party[b.activeIndex];
+    this.takeTurn(this.s.party[b.activeIndex], STRUGGLE, false);
+  }
+
+  /** Both sides act once, faster first, then statuses tick and faints resolve. */
+  private takeTurn(active: Creature, move: Move, spendPp: boolean): void {
+    const b = this.battle!;
     b.phase = 'busy';
     b.queue = [];
     const lines: string[] = [];
     const foeMove = chooseFoeMove(b.foe, active);
-    const playerFirst = this.isPlayerFirst();
     const doPlayer = () => {
       if (active.hp <= 0) return;
-      this.performMove(active, displayName(active), b.foe, b.foeName, STRUGGLE, b.stages.player, b.stages.foe, lines, false);
+      this.performMove(
+        active,
+        displayName(active),
+        b.foe,
+        b.foeName,
+        move,
+        b.stages.player,
+        b.stages.foe,
+        lines,
+        spendPp,
+      );
     };
     const doFoe = () => {
       if (b.foe.hp <= 0) return;
-      this.performMove(b.foe, b.foeName, active, displayName(active), foeMove, b.stages.foe, b.stages.player, lines, false);
+      this.performMove(
+        b.foe,
+        b.foeName,
+        active,
+        displayName(active),
+        foeMove,
+        b.stages.foe,
+        b.stages.player,
+        lines,
+        false,
+      );
     };
-    if (playerFirst) {
+    if (this.isPlayerFirst()) {
       doPlayer();
       if (b.foe.hp > 0) doFoe();
     } else {
@@ -1331,7 +1359,7 @@ export class Game {
     userStages: Stages,
     targetStages: Stages,
     lines: string[],
-    isPlayer: boolean,
+    spendPp: boolean,
   ): void {
     if (user.hp <= 0) return;
     if (user.status === 'sleep') {
@@ -1349,7 +1377,7 @@ export class Game {
       return;
     }
     lines.push(`${userName} used ${move.name}!`);
-    if (isPlayer && move.id !== 'struggle') {
+    if (spendPp) {
       user.pp[move.id] = Math.max(0, (user.pp[move.id] ?? 0) - 1);
     }
     if (Math.random() * 100 > move.acc) {
@@ -1641,6 +1669,7 @@ export class Game {
       const isNewEntry = !this.s.caught.includes(b.foe.speciesId);
       const speciesId = b.foe.speciesId;
       this.recordCaught(speciesId);
+      const entries = this.guideCaughtCount();
       if (isNewEntry) {
         // The survey pays for a first sighting; without it the guide is a hobby
         // that costs orbs and returns nothing.
@@ -1657,11 +1686,11 @@ export class Game {
         [151, 9000],
       ] as const) {
         const flag = `dex_milestone_${at}`;
-        if (this.s.caught.length >= at && !this.s.flags[flag]) {
+        if (entries >= at && !this.s.flags[flag]) {
           this.s.flags[flag] = true;
           this.s.money += purse;
           lines.push(
-            `${this.s.caught.length} entries in the guide. The survey sends ₽${purse} and a note that says only: keep going.`,
+            `${entries} entries in the guide. The survey sends ₽${purse} and a note that says only: keep going.`,
           );
         }
       }
@@ -1867,12 +1896,13 @@ export class Game {
     return getSpecies(id);
   }
 
-  dexList(): Species[] {
-    return this.s.caught
-      .slice()
-      .sort((a, b) => a - b)
-      .map((id) => this.speciesById(id))
-      .filter((sp) => !sp.legendary);
+  /** Guide progress counts the 151 ordinary species, never the legendaries. */
+  guideCaughtCount(): number {
+    return this.s.caught.filter((id) => !getSpecies(id).legendary).length;
+  }
+
+  guideSeenCount(): number {
+    return this.s.seen.filter((id) => !getSpecies(id).legendary).length;
   }
 
   legendaryList(): Species[] {
@@ -1951,13 +1981,6 @@ export class Game {
       'Wander arrives last, because of course it does.',
       'The three of them fit together like they were never apart. The Wildsign opens its eyes.',
     ]);
-  }
-
-  seenList(): Species[] {
-    return this.s.seen
-      .slice()
-      .sort((a, b) => a - b)
-      .map((id) => this.speciesById(id));
   }
 
   usableMoves(c: Creature): Move[] {

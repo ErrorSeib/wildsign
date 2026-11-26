@@ -1,5 +1,31 @@
 # CHANGELOG
 
+## [0.12.1] — a cleaner speed, guide and save file
+
+A review pass over the three systems added late in 0.12.0. No content changed.
+
+### Changed
+- **Instant battle speed is now instant**: it drains the whole exchange in one frame instead of
+  stepping a line every 155 ms. Normal and Fast are unchanged. The setting also moved out of the
+  save-only section into an always-visible **Battles** card, because it belongs to the machine,
+  not to one run.
+- **`.wsave` files are plain JSON** after the `WILDSIGN1:` header, so a save can be opened and
+  read in any editor. Files downloaded by v0.9.x–v0.12.0 (base64) still import; anything else is
+  refused with the same notice.
+- **Guide counts are species counts**: the header, filters, journal and catch milestones now
+  count the 151 ordinary Undermon and never the four legendaries. Before this, catching the
+  Keepers could push "Caught" past 151, show a negative Missing count and trigger the 151-entry
+  milestone early.
+- Battle speed options and labels come from one place (`BATTLE_SPEEDS`), typed so the setting
+  and the buttons cannot drift apart.
+
+### Removed
+- `continueGame` and `importSave` had two copies of the save-adoption sequence; both now use
+  `adoptSave`, with one `sanitiseSave` for the fields that can break a run.
+- A redundant deep clone on every save write, the unused `dexList`/`seenList`, the dead Struggle
+  branch in the move picker, and the duplicated turn loop (moves and Struggle now share
+  `takeTurn`).
+
 ## [0.12.0] — eight towns, eight sigils, one Provost
 
 The game had two towns and two of its eight named sigils. Chapter two now exists end to end.

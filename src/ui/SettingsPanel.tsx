@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { ChangeEvent } from 'react';
-import type { WindowScale } from '../game/prefs';
-import { prefs } from '../game/prefs';
+import type { BattleSpeed, WindowScale } from '../game/prefs';
+import { BATTLE_SPEEDS, prefs } from '../game/prefs';
 import { game } from '../game/store';
 
 const SCALES: { value: WindowScale; label: string }[] = [
@@ -12,6 +12,7 @@ const SCALES: { value: WindowScale; label: string }[] = [
 ];
 
 const SPEEDS = ['Slow', 'Normal', 'Fast', 'Instant'];
+const BATTLE_LABELS: Record<BattleSpeed, string> = { 1: 'Normal', 2: 'Fast', 4: 'Instant' };
 
 /** The browser's own fullscreen; the document is the only source of truth. */
 function useFullscreen(): [boolean, () => void] {
@@ -146,6 +147,25 @@ export function SettingsPanel() {
         <p className="opt-note">Synthesised, with no audio files. Remembered per machine.</p>
       </section>
 
+      <section className="set-card">
+        <h3>Battles</h3>
+        <div className="set-label">Battle speed</div>
+        <div className="opt-row">
+          {BATTLE_SPEEDS.map((speed) => (
+            <button
+              key={speed}
+              className={`mini-btn${p.battleSpeed === speed ? ' on' : ''}`}
+              onClick={() => prefs.set({ battleSpeed: speed })}
+            >
+              {BATTLE_LABELS[speed]}
+            </button>
+          ))}
+        </div>
+        <p className="opt-note">
+          Instant lands a whole exchange in one frame. Remembered per machine, like the sound.
+        </p>
+      </section>
+
       {settings ? (
         <section className="set-card">
           <h3>Text and motion</h3>
@@ -161,19 +181,6 @@ export function SettingsPanel() {
               </button>
             ))}
           </div>
-          <div className="set-label">Battle speed</div>
-          <div className="opt-row">
-            {([1, 2, 4] as const).map((speed, i) => (
-              <button
-                key={speed}
-                className={`mini-btn${p.battleSpeed === speed ? ' on' : ''}`}
-                onClick={() => prefs.set({ battleSpeed: speed })}
-              >
-                {['Normal', 'Fast', 'Instant'][i]}
-              </button>
-            ))}
-          </div>
-
           <div className="set-label">Animation</div>
           <div className="opt-row">
             <button

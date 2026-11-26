@@ -10,14 +10,17 @@
 /** Fit the window, snap to whole pixels, or lock to a fixed multiple. */
 export type WindowScale = 'fit' | 'whole' | 1 | 2;
 
+/** How many battle-log lines land per 620 ms. 4 means the whole exchange at once. */
+export const BATTLE_SPEEDS = [1, 2, 4] as const;
+export type BattleSpeed = (typeof BATTLE_SPEEDS)[number];
+
 export interface Prefs {
   windowScale: WindowScale;
   /** Turn off nearest-neighbour scaling, for a softer picture. */
   smoothPixels: boolean;
   music: boolean;
   effects: boolean;
-  /** Battle log pacing: 1 normal (620ms a line), 2 fast, 4 instant. */
-  battleSpeed: 1 | 2 | 4;
+  battleSpeed: BattleSpeed;
 }
 
 const KEY = 'wildsign-prefs-v1';
