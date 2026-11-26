@@ -66,9 +66,11 @@ export const ITEMS: Record<string, Item> = {
   },
 
   field_orb: {
-    // The ending needs three mandatory catches; at 120 a bad run of luck could
-    // spend the whole valley's money and still come up short.
-    id: 'field_orb', name: 'Field Orb', kind: 'device', price: 90, devicePower: 1,
+    // The ending needs three mandatory catches, and filling the field guide
+    // needs a few hundred more. At 120 a bad run of luck could spend the whole
+    // valley's money and still come up short; at 60, a catch costs a purse and
+    // an afternoon, which is the intended shape of the dex.
+    id: 'field_orb', name: 'Field Orb', kind: 'device', price: 60, devicePower: 1,
     desc: 'A plain capture device. Works on anything, especially nothing.',
   },
   verdant_snare: {

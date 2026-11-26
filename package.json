@@ -1,7 +1,7 @@
 {
   "name": "wildsign",
   "private": true,
-  "version": "0.7.3",
+  "version": "0.8.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "esbuild scripts/smoke.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/smoke.mjs --log-level=error && node node_modules/.cache/smoke.mjs",
-    "play": "esbuild scripts/playthrough.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/play.mjs --log-level=error && node node_modules/.cache/play.mjs"
+    "play": "esbuild scripts/playthrough.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/play.mjs --log-level=error && node node_modules/.cache/play.mjs",
+    "play:full": "esbuild scripts/playthrough.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/play.mjs --log-level=error && node node_modules/.cache/play.mjs --full"
   },
   "dependencies": {
     "react": "18.3.1",

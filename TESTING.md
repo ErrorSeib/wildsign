@@ -10,8 +10,28 @@ verified.
 | Types | `npx tsc --noEmit` | clean (v0.7.2) |
 | Build | `npm run build` | clean, 288 kB js (92.8 kB gzip), 31.4 kB css |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
-| Smoke suite | `npm test` | 188 checks pass, including the map invariants below |
+| Smoke suite | `npm test` | 258 checks pass, including the map invariants below |
 | Full playthrough | `npm run play` | complete, exit 0 (v0.7.2) |
+
+## Full completionist playtest (v0.8.0)
+
+`npm run play:full` drives the shipping store through everything the game offers, in one run:
+
+- [x] Title → creator → starter → rival → sigil → moor → keepers → Wildsign → foundry → the
+      counting room, then walks the whole way home again.
+- [x] **Blackout**: loses to Carver on purpose with one creature and five in the box, then
+      asserts the party is mended, the purse is docked and the player is back in Alder Hollow.
+- [x] **Shop**: buys one of every kind on Seppa's stall and checks money and bag move.
+- [x] **Box**: catches past a full party, checks the overflow lands in the box, that withdraw is
+      refused at 6/6, that a party member can be boxed, and that a boxed creature can be taken
+      back.
+- [x] **Every trainer**: all five (Mira, Tam, Carver, Coyle, Serle) beaten; flags asserted.
+- [x] **Every wild species**: caught in its zone from the real encounter tables.
+- [x] **Dex closure**: every non-legendary species is caught or is the evolution of something
+      caught. The run ends with 103 species caught and all 151 obtainable.
+
+Last run: 0 failures, ~970+ battles, ~2.5 minutes. Log kept as `/tmp/full4.log` for that run only;
+rerun the npm script to reproduce (seeded, so it is deterministic).
 
 ## Settings screen (v0.7.3)
 

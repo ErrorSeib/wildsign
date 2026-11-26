@@ -392,6 +392,25 @@ export const ZONES: Record<string, Zone> = {
       { species: 'Bubblit', min: 5, max: 6, weight: 5 },
       { species: 'Thistlewick', min: 5, max: 6, weight: 3 },
       { species: 'Petalpuff', min: 5, max: 6, weight: 2 },
+      // The rest of the valley's greens and shallows: every line has a home.
+      { species: 'Fernick', min: 3, max: 5, weight: 5 },
+      { species: 'Acorny', min: 3, max: 5, weight: 5 },
+      { species: 'Rootling', min: 3, max: 5, weight: 4 },
+      { species: 'Stalklet', min: 4, max: 6, weight: 4 },
+      { species: 'Vinesque', min: 4, max: 6, weight: 3 },
+      { species: 'Sunbloom', min: 5, max: 6, weight: 2 },
+      { species: 'Crabble', min: 4, max: 6, weight: 5 },
+      { species: 'Eelip', min: 4, max: 6, weight: 4 },
+      { species: 'Gulpip', min: 4, max: 6, weight: 4 },
+      { species: 'Rayfin', min: 4, max: 6, weight: 4 },
+      { species: 'Coralit', min: 5, max: 6, weight: 3 },
+      { species: 'Puddlet', min: 3, max: 5, weight: 4 },
+      { species: 'Depthlamp', min: 5, max: 6, weight: 2 },
+      { species: 'Krakenet', min: 5, max: 6, weight: 2 },
+      { species: 'Foamwright', min: 5, max: 6, weight: 2 },
+      { species: 'Pipwing', min: 4, max: 6, weight: 4 },
+      { species: 'Driftling', min: 4, max: 6, weight: 3 },
+      { species: 'Breezlet', min: 5, max: 6, weight: 2 },
     ],
     objects: [
       {
@@ -545,6 +564,19 @@ export const ZONES: Record<string, Zone> = {
       { species: 'Zaplet', min: 8, max: 10, weight: 8 },
       { species: 'Thistlewick', min: 9, max: 11, weight: 6 },
       { species: 'Boughbeast', min: 9, max: 11, weight: 4 },
+      // Broken ground and old workings, where the moor's stone lives.
+      { species: 'Gritling', min: 7, max: 9, weight: 7 },
+      { species: 'Cobblet', min: 7, max: 9, weight: 6 },
+      { species: 'Flintlet', min: 8, max: 10, weight: 5 },
+      { species: 'Marlbug', min: 8, max: 10, weight: 4 },
+      { species: 'Quarrycub', min: 8, max: 10, weight: 4 },
+      { species: 'Gneissel', min: 9, max: 10, weight: 3 },
+      { species: 'Basaltine', min: 9, max: 10, weight: 2 },
+      { species: 'Coalit', min: 7, max: 9, weight: 5 },
+      { species: 'Sootling', min: 8, max: 10, weight: 3 },
+      { species: 'Scoria', min: 9, max: 10, weight: 2 },
+      { species: 'Coilit', min: 8, max: 10, weight: 4 },
+      { species: 'Battic', min: 8, max: 10, weight: 3 },
     ],
     objects: [
       {
@@ -774,6 +806,18 @@ export const ZONES: Record<string, Zone> = {
       { species: 'Thistlevine', min: 11, max: 13, weight: 10 },
       { species: 'Kitewing', min: 10, max: 13, weight: 8 },
       { species: 'Sootclaw', min: 11, max: 14, weight: 6 },
+      // The hollow is cold stone and long shadows.
+      { species: 'Snowlet', min: 9, max: 11, weight: 5 },
+      { species: 'Icikle', min: 9, max: 11, weight: 4 },
+      { species: 'Flurrit', min: 10, max: 12, weight: 4 },
+      { species: 'Chillbug', min: 10, max: 12, weight: 3 },
+      { species: 'Frostcub', min: 11, max: 12, weight: 3 },
+      { species: 'Shadeling', min: 9, max: 11, weight: 4 },
+      { species: 'Hollowling', min: 10, max: 12, weight: 4 },
+      { species: 'Veilpup', min: 10, max: 12, weight: 3 },
+      { species: 'Dimmoth', min: 11, max: 12, weight: 2 },
+      { species: 'Swifttail', min: 10, max: 12, weight: 3 },
+      { species: 'Cloudpup', min: 10, max: 12, weight: 3 },
     ],
     objects: [
       {
@@ -860,10 +904,13 @@ export const ZONES: Record<string, Zone> = {
       'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
       'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
       'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
-      'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+      'TTTTTTTTTTTTTT,TTTTTTTTTTTTTTT',
     ],
     warps: [
       { x: 13, y: 4, to: 'counting_room', tx: 6, ty: 7, label: 'the counting room' },
+      // The way back out through the gate. Without this the yard is a trap:
+      // every other edge tile is a tree.
+      { x: 14, y: 15, to: 'ashgate', tx: 26, ty: 8, label: 'the gate' },
     ],
     encounters: [
       { species: 'Slagmaw', min: 14, max: 17, weight: 16 },
@@ -872,6 +919,26 @@ export const ZONES: Record<string, Zone> = {
       { species: 'Ashwarden', min: 15, max: 18, weight: 8 },
       { species: 'Loamling', min: 14, max: 16, weight: 8 },
       { species: 'Cinderpup', min: 15, max: 17, weight: 4 },
+      // The Ember starter's own line lives in the heat too: a save that did not
+      // pick it still has to be able to finish the guide.
+      { species: 'Emberling', min: 14, max: 16, weight: 3 },
+      // Furnace heat and slag heaps: the rarest things in the valley live in
+      // the yard, and they are all at the top of their lines' levels.
+      { species: 'Wickling', min: 14, max: 16, weight: 5 },
+      { species: 'Kindlet', min: 14, max: 16, weight: 3 },
+      { species: 'Charco', min: 15, max: 17, weight: 3 },
+      { species: 'Hearthbug', min: 15, max: 17, weight: 2 },
+      { species: 'Obsidrake', min: 16, max: 17, weight: 2 },
+      { species: 'Monolith', min: 16, max: 17, weight: 2 },
+      { species: 'Capacitoad', min: 14, max: 16, weight: 2 },
+      { species: 'Dynamo', min: 15, max: 17, weight: 2 },
+      { species: 'Thundershrike', min: 16, max: 17, weight: 2 },
+      { species: 'Voltmane', min: 16, max: 17, weight: 2 },
+      { species: 'Arcwyrm', min: 16, max: 17, weight: 2 },
+      { species: 'Glacierine', min: 16, max: 17, weight: 2 },
+      { species: 'Rimecolossus', min: 16, max: 17, weight: 2 },
+      { species: 'Umbrawraith', min: 16, max: 17, weight: 2 },
+      { species: 'Nightwarden', min: 16, max: 17, weight: 2 },
     ],
     objects: [
       {
@@ -1028,6 +1095,18 @@ export const ZONES: Record<string, Zone> = {
       { species: 'Loamling', min: 12, max: 14, weight: 10 },
       { species: 'Ashwarden', min: 13, max: 15, weight: 6 },
       { species: 'Charhide', min: 13, max: 15, weight: 5 },
+      // The frontier side of the bar: wind off the high country, and things
+      // that only come out past the last lit window.
+      { species: 'Staticub', min: 11, max: 13, weight: 4 },
+      { species: 'Pylonlet', min: 12, max: 14, weight: 3 },
+      { species: 'Joulet', min: 12, max: 14, weight: 2 },
+      { species: 'Glaciern', min: 12, max: 14, weight: 3 },
+      { species: 'Snowveil', min: 12, max: 14, weight: 2 },
+      { species: 'Permafrost', min: 13, max: 14, weight: 2 },
+      { species: 'Sablet', min: 12, max: 14, weight: 3 },
+      { species: 'Grimlet', min: 13, max: 14, weight: 2 },
+      { species: 'Nocturne', min: 13, max: 14, weight: 2 },
+      { species: 'Aetherplume', min: 13, max: 14, weight: 2 },
     ],
     objects: [
       {

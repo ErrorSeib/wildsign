@@ -1460,6 +1460,11 @@ export class Game {
         }
       } else {
         subtitle = `${b.foeName} was defeated.`;
+        // A wild win pays a little: without it, filling the field guide is
+        // impossible on trainer money alone.
+        const purse = 6 + b.foe.level * 2;
+        this.s.money += purse;
+        lines.push(`You found ₽${purse} on the path.`);
       }
       const pool = b.xpPool;
       this.s.party.forEach((c, i) => {
@@ -1515,6 +1520,27 @@ export class Game {
     this.saveGame();
     this.touch();
     this.checkEvolution();
+  }
+
+  /** Send a party member to the box. The party is never left empty. */
+  depositCreature(uid: string): void {
+    const at = this.s.party.findIndex((c) => c.uid === uid);
+    if (at < 0 || this.s.party.length <= 1) return;
+    const [moved] = this.s.party.splice(at, 1);
+    this.s.box.push(moved);
+    this.saveGame();
+    this.touch();
+  }
+
+  /** Bring a boxed creature back, if there is room for it. */
+  withdrawCreature(uid: string): void {
+    if (this.s.party.length >= 6) return;
+    const at = this.s.box.findIndex((c) => c.uid === uid);
+    if (at < 0) return;
+    const [moved] = this.s.box.splice(at, 1);
+    this.s.party.push(moved);
+    this.saveGame();
+    this.touch();
   }
 
   // ------------------------------------------------------------- catching

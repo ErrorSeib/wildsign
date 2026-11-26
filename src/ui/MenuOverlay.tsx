@@ -239,7 +239,10 @@ export function MenuOverlay() {
             <>
               <div className="menu-section">
                 <strong className="card-title">Your team</strong>
-                <span>{s.party.length} of 6 slots</span>
+                <span>
+                  {s.party.length} of 6 slots
+                  {s.box.length > 0 ? ` · ${s.box.length} in the box` : ''}
+                </span>
               </div>
               {s.party.length === 0 ? (
                 <p className="empty">You have no creatures yet. Rook is waiting in his workshop.</p>
@@ -290,7 +293,52 @@ export function MenuOverlay() {
                           >
                             Revive
                           </button>
+                          <button
+                            className="mini-btn"
+                            disabled={s.party.length <= 1}
+                            onClick={() => game.depositCreature(c.uid)}
+                          >
+                            Box
+                          </button>
                         </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              <div className="menu-section">
+                <strong className="card-title">The box</strong>
+                <span>
+                  {s.box.length} resting · {s.party.length} of 6 carried
+                </span>
+              </div>
+              {s.box.length === 0 ? (
+                <p className="empty">
+                  Nothing in the box. A catch with a full party waits here until you make room.
+                </p>
+              ) : (
+                <div className="box-grid">
+                  {s.box.map((c) => {
+                    const sp = speciesOf(c);
+                    return (
+                      <div key={c.uid} className="box-card">
+                        <CreatureSprite species={sp} className="box-sprite" />
+                        <div className="box-info">
+                          <div className="party-name">
+                            {displayName(c)} <span className="lv">Lv {c.level}</span>
+                          </div>
+                          <TypeChips types={sp.types} small />
+                          <div className="party-hp">
+                            {c.hp}/{statsOf(c).maxHp} HP
+                          </div>
+                        </div>
+                        <button
+                          className="mini-btn"
+                          disabled={s.party.length >= 6}
+                          onClick={() => game.withdrawCreature(c.uid)}
+                        >
+                          Take
+                        </button>
                       </div>
                     );
                   })}

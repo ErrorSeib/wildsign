@@ -1100,18 +1100,31 @@ img.pixel,
 }
 .party-card {
   display: grid;
-  grid-template-columns: 132px 1fr auto;
-  gap: 14px;
+  grid-template-columns: 104px minmax(0, 1fr);
+  grid-template-areas:
+    'sprite info'
+    'actions actions';
+  gap: 10px 14px;
   padding: 12px;
   background: var(--panel-2);
   border: 3px solid var(--edge);
+  align-content: start;
+}
+.party-card > .party-sprite {
+  grid-area: sprite;
+}
+.party-card > .party-info {
+  grid-area: info;
+}
+.party-card > .party-actions {
+  grid-area: actions;
 }
 .party-card.down {
   opacity: 0.72;
 }
 .party-sprite {
-  width: 128px;
-  height: 128px;
+  width: 96px;
+  height: 96px;
   align-self: center;
 }
 .party-info {
@@ -1146,11 +1159,53 @@ img.pixel,
   font-size: var(--t-xs);
   color: #7f8f9f;
   line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 .party-actions {
   display: grid;
-  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
   align-content: start;
+}
+
+/* The box: three across, one row per handful, same card language as the party. */
+.box-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.box-card {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--panel-2);
+  border: 2px solid var(--edge);
+}
+.box-sprite {
+  width: 48px;
+  height: 48px;
+}
+.box-info {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  font-size: var(--t-sm);
+}
+.box-info .party-name {
+  font-size: 14px;
+}
+.box-info .party-hp {
+  font-size: 11px;
+  white-space: nowrap;
+}
+.box-card .mini-btn {
+  padding: 6px 8px;
+  font-size: 10px;
 }
 
 .bag-menu {

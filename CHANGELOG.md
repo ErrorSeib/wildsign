@@ -1,5 +1,42 @@
 # CHANGELOG
 
+## [0.8.0] — the playtest pass
+
+A bot now plays the whole game the way a completionist would: blackout, shop, box, every
+trainer, every wild species. It found three things that made the game unfinishable, and two
+that made it feel unfinished.
+
+### Fixed
+- **The Foundry Yard was a cell.** Every border tile is a tree and the only warp in was the
+  Ashgate gate, so a player who walked into the yard could never leave: no way back to a
+  mender, no way home. There is now a gate in the south tree line back to the Ashgate, and the
+  playthrough walks from the counting room to Alder Hollow to prove it.
+- **106 of the 151 dex species could not be obtained at all.** Sixty-six evolution lines had no
+  wild home — every Frost and Gloom line among them — and the Ember starter's line only
+existed as a gift you cannot pick twice. The five encounter tables now carry every line's base
+  form, level-banded to their zone; the Field Guide can be finished on one save.
+- The bot's own story loop called `talk('carver')` from wherever it happened to be, which is
+  Alder Hollow after a blackout. Caught by the new loss test.
+
+### Added
+- **The box, with a face.** Caught creatures past six went to a box nobody could see. The Party
+  tab now lists them with a Take button, and each party member has a Box button; the header
+  reports the count, and the party can never be emptied.
+- **Wild battles pay a purse** (₽6 + 2×level). Trainer money alone could not fund a field guide.
+- **`npm run play:full`**: the same bot with the completionist pass — take a blackout on
+  purpose, buy from the stall, box and withdraw, beat all five trainers, catch every wild
+  species, then check the dex closes by evolution.
+
+### Changed
+- Field Orb ₽90 → ₽60, so a catch costs a purse rather than a chapter.
+- Party cards are two-column with a four-button action row; the old three-column card collapsed
+  once a fourth button existed.
+
+### Checks
+`npx tsc --noEmit` clean, `npm test` 258 checks (was 188), build 292.8 kB js / 93.6 kB gzip.
+`npm run play`: complete, exit 0. `npm run play:full`: **complete, 0 failures** — 5/5 trainers,
+103 species caught, 96 in the box, `endingChapterOne`, all 151 dex species obtainable.
+
 ## [0.7.3] — settings
 
 The pause menu's Options tab was four buttons in two columns. It is now a settings screen for

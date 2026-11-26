@@ -19,6 +19,8 @@ npm run play     # a bot plays the game start to finish; non-zero exit if it can
 npm run build    # typecheck + production build into dist/
 npm run preview  # serve the production build
 npm test         # headless smoke suite (data, zones, gate, fusion, save)
+npm run play     # a bot plays the story start to finish
+npm run play:full # ...and also loses, shops, boxes, beats every trainer, catches every species
 ```
 
 There is no backend. Saves live in `localStorage` under `wildsign-save-v1`.
@@ -53,11 +55,16 @@ actually exposes:
 Display and audio preferences live in `localStorage` under `wildsign-prefs-v1`. Text speed and
 motion ride in the save, so they travel with the playthrough.
 
+Wild battles pay a small purse (₽6 + 2×level) and a Field Orb costs ₽60, which is what makes
+catching a full guide affordable.
+
 ## What is in the game
 
 - **151 creatures** in the field guide across 83 evolution lines (15 three-stage, 38
   two-stage, 30 single-stage), plus four legendaries: Sunder, Hush, Wander and the fused
-  **Wildsign**.
+  **Wildsign**. Every line's base form lives in the wild, so one save can finish the guide.
+- **Six carried, the rest in the box.** The Party tab lists boxed creatures and swaps either way;
+  a catch with a full party goes straight to the box.
 - **8 types** with an effectiveness chart, statuses, and a capture device tuned to each type.
 - **7 areas** on one seamless outdoor grid: Alder Hollow, Rook's Workshop, Millrace Path,
   Slagmoor Road, Slagmoor, Cairn Hollow and The Ashgate.

@@ -185,11 +185,51 @@ for (const zone of Object.values(ZONES)) {
     for (let x = 0; x < zone.tiles[y].length; x++) {
       if (!WALKABLE.has(zone.tiles[y][x]) || zone.tiles[y][x] === 'v') continue;
       if (zone.objects.some((o) => o.x === x && o.y === y)) continue;
+      // A warp tile is a passage: the BFS leaves the zone instead of standing on it.
+      if (zone.warps.some((w) => w.x === x && w.y === y)) continue;
       if (!reached.has(`${zone.id}:${x}:${y}`)) islands++;
     }
   }
 }
 check('no unreachable floor', islands === 0, `${islands} tiles`);
+
+// Every zone has to be leavable. The Foundry Yard shipped with a wall of trees
+// on every edge and one warp in, which made it a cell.
+const stuck = Object.values(ZONES).filter((z) => {
+  if (z.warps.length > 0) return false;
+  if (!z.world) return true;
+  return !Object.values(ZONES).some(
+    (other) =>
+      other.world &&
+      other.id !== z.id &&
+      other.world.x + other.tiles[0].length >= z.world.x &&
+      other.world.x <= z.world.x + z.tiles[0].length &&
+      other.world.y + other.tiles.length >= z.world.y &&
+      other.world.y <= z.world.y + z.tiles.length,
+  );
+});
+check('every zone can be left', stuck.length === 0, stuck.map((z) => z.id).join(','));
+
+// A single save must be able to finish the field guide: every evolution line's
+// base form has to live somewhere in the wild, gifts and starters included.
+const wildHome = new Set<number>();
+for (const zone of Object.values(ZONES)) {
+  for (const e of zone.encounters ?? []) wildHome.add(speciesByName(e.species).id);
+  for (const r of zone.roamers ?? []) wildHome.add(speciesByName(r.species).id);
+  for (const o of zone.objects) if (o.species) wildHome.add(speciesByName(o.species).id);
+}
+const lineBases = new Map<number, { name: string; stage: number }>();
+for (const sp of SPECIES) {
+  if (sp.legendary) continue;
+  const seen = lineBases.get(sp.line);
+  if (!seen || sp.stage < seen.stage) lineBases.set(sp.line, { name: sp.name, stage: sp.stage });
+}
+const homeless: string[] = [];
+for (const base of lineBases.values()) {
+  const sp = speciesByName(base.name);
+  if (!wildHome.has(sp.id)) homeless.push(sp.name);
+}
+check('every line has a wild base', homeless.length === 0, homeless.join(','));
 
 // atmosphere: every outdoor zone is dressed, and tint alpha stays subtle
 let undressed = 0;

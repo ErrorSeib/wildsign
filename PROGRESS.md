@@ -1,6 +1,6 @@
 # PROGRESS
 
-Last updated: v0.7.3 (settings screen).
+Last updated: v0.8.0 (playtest pass).
 
 ## Where the game is
 

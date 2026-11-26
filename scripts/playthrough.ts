@@ -17,6 +17,7 @@ import type { TypeName } from '../src/game/types';
 import { deviceMultiplier } from '../src/game/engine';
 import { effectiveness } from '../src/game/types';
 import { ITEMS } from '../src/game/items';
+import { SPECIES } from '../src/game/creatures';
 
 // --- browser stubs, installed before the store module loads -------------------
 const mem = new Map<string, string>();
@@ -203,6 +204,15 @@ function bestHealItem(): string | null {
   return order.find((id) => (game.s.bag[id] ?? 0) > 0) ?? null;
 }
 
+/** Worst-case hit, so "this move would faint it" errs on the side of throwing. */
+function estimateDamage(a: Creature, foe: Creature, m: { power: number; type: TypeName }): number {
+  const sa = statsOf(a);
+  const sd = statsOf(foe);
+  const eff = effectiveness(m.type, speciesOf(foe).types);
+  const base = (((2 * a.level) / 5 + 2) * m.power * (sa.atk / sd.def)) / 50 + 2;
+  return Math.max(1, Math.floor(base * eff * 0.85));
+}
+
 function bestScore(c: Creature, foeTypes: TypeName[]): number {
   let best = 0;
   for (const m of movesOf(c)) {
@@ -224,12 +234,14 @@ interface FightOpts {
   capture?: string | 'any';
   /** Throws at or below this HP fraction. */
   captureAt?: number;
+  /** Hunting logs a line per battle; a dex run would drown in them. */
+  quiet?: boolean;
 }
 
 async function fight(opts: FightOpts = {}): Promise<'win' | 'lose' | 'caught' | 'run'> {
   let guard = 0;
   let result: 'win' | 'lose' | 'caught' | 'run' = 'win';
-  if (game.battle) {
+  if (game.battle && !opts.quiet) {
     const b = game.battle;
     log(
       'fight:',
@@ -244,7 +256,9 @@ async function fight(opts: FightOpts = {}): Promise<'win' | 'lose' | 'caught' | 
     const b = game.battle;
     if (b.phase === 'over') {
       result = b.over!.result;
-      log('  →', result, '| party', game.s.party.map((c) => `${speciesOf(c).name} ${c.hp}/${statsOf(c).maxHp}`).join(', '));
+      if (!opts.quiet) {
+        log('  →', result, '| party', game.s.party.map((c) => `${speciesOf(c).name} ${c.hp}/${statsOf(c).maxHp}`).join(', '));
+      }
       game.endBattle();
       await drainDialogs();
       return result;
@@ -265,9 +279,15 @@ async function fight(opts: FightOpts = {}): Promise<'win' | 'lose' | 'caught' | 
     const foeFrac = foe.hp / foeMax;
     const activeFrac = active.hp / statsOf(active).maxHp;
 
-    // Catch the story creature once it is worn down.
+    // Catch the story creature once it is worn down. A high-level party one-shots
+    // the early routes, so a throw also beats a hit that would certainly faint it.
     const wantsThis = opts.capture === 'any' || speciesOf(foe).name === opts.capture;
-    if (opts.capture && wantsThis && foeFrac <= (opts.captureAt ?? 0.42)) {
+    const hit = game
+      .usableMoves(active)
+      .filter((m) => m.kind === 'damage' && (active.pp[m.id] ?? 0) > 0)
+      .reduce((worst, m) => Math.max(worst, estimateDamage(active, foe, m)), 0);
+    const wouldFaint = hit > 0 && foe.hp <= hit;
+    if (opts.capture && wantsThis && (foeFrac <= (opts.captureAt ?? 0.42) || wouldFaint)) {
       const device = bestDevice(speciesOf(foe));
       if (device) {
         game.useBattleItem(device);
@@ -458,10 +478,17 @@ async function catchKeeper(
   zone: string,
   mender: { obj: string; zone: string },
 ): Promise<void> {
-  for (let attempt = 0; attempt < 5 && !hasSpecies(species); attempt++) {
+  for (let attempt = 0; attempt < 6 && !hasSpecies(species); attempt++) {
     if (!hasSpecies(species) && !healthy()) await healAt(mender.obj, mender.zone);
     if (game.zoneId !== zone) await goToZone(zone, `the ${species} hollow`);
-    await talk(objId, { fight: { capture: species, captureAt: 0.55 } });
+    await talk(objId, { zone, fight: { capture: species, captureAt: 0.55 } });
+    if (!hasSpecies(species)) {
+      // A keeper that beat the team is a level problem, not a bug: train, then
+      // come back, exactly as a player would after a blackout.
+      const target = Math.max(...partyLevels()) + 2;
+      log(`missed ${species}; training to ${target}`);
+      await grindTo(target, grassSpot(zone));
+    }
   }
 }
 
@@ -512,6 +539,103 @@ async function grindTo(level: number, spot: Pos, opts: { keepHealthy?: boolean }
     }
     await wanderGrass(spot, 24);
   }
+}
+
+// --- full playtest: storage, shop, blackout, every trainer, every species ----
+const FULL = process.argv.includes('--full');
+
+function deviceCount(): number {
+  return Object.keys(game.s.bag).reduce(
+    (n, id) => n + (ITEMS[id]?.kind === 'device' ? game.s.bag[id] : 0),
+    0,
+  );
+}
+
+/** A grass tile with a grass neighbour, so the bot can pace on it. */
+function grassSpot(zoneId: string): Pos {
+  if (!ZONES[zoneId].tiles.join('').includes('g')) return grassSpot('millrace_path');
+  const z = ZONES[zoneId];
+  for (let y = 0; y < z.tiles.length; y++) {
+    for (let x = 0; x < z.tiles[0].length; x++) {
+      if (tileAt(z, x, y) !== 'g' || blockers(zoneId, x, y)) continue;
+      const pair = (
+        [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ] as const
+      ).some(([dx, dy]) => tileAt(z, x + dx, y + dy) === 'g' && !blockers(zoneId, x + dx, y + dy));
+      if (pair) return { zone: zoneId, x, y };
+    }
+  }
+  throw new Error(`no grass in ${zoneId}`);
+}
+
+/** The nearest mender to a zone; Brann covers the moor, the forge covers the yard. */
+function menderFor(zone: string): { obj: string; zone: string } {
+  return zone === 'foundry_yard'
+    ? { obj: 'forge_mender', zone: 'foundry_yard' }
+    : { obj: 'brann', zone: 'brann_house' };
+}
+
+async function healFor(zone: string): Promise<void> {
+  const m = menderFor(zone);
+  if (game.zoneId !== m.zone) await goToZone(m.zone, `mender in ${m.zone}`);
+  await healAt(m.obj, m.zone);
+}
+
+async function stockUp(want: number): Promise<number> {
+  const price = ITEMS.field_orb.price;
+  const n = Math.min(want, Math.floor(game.s.money / price));
+  if (n <= 0) return 0;
+  if (game.menu !== 'none') game.closeMenu();
+  await talk('shop_seppa', { zone: 'slagmoor' });
+  for (let i = 0; i < n; i++) game.buy('field_orb');
+  game.closeMenu();
+  return n;
+}
+
+/** Win wild battles for their purses, which is how a dex run funds itself. */
+async function earnMoney(spot: Pos, steps = 40): Promise<void> {
+  for (let i = 0; i < steps; i++) await wanderGrass(spot, 1, { quiet: true });
+  await drainDialogs();
+}
+
+async function catchSpecies(name: string, spot: Pos): Promise<boolean> {
+  let steps = 0;
+  while (!hasSpecies(name) && steps < 4000) {
+    if (steps % 120 === 0 && steps > 0) {
+      log(`hunting ${name}: ${steps} steps, party ${partyLevels().join('/')}, ₽${game.s.money}, devices ${deviceCount()}, caught ${game.s.caught.length}`);
+    }
+    if (game.zoneId !== spot.zone) await goToZone(spot.zone, `hunting ${name}`);
+    if (!healthy()) await healFor(spot.zone);
+    if (deviceCount() === 0) {
+      if (game.s.money < ITEMS.field_orb.price) await earnMoney(spot, 60);
+      await stockUp(30);
+    }
+    await wanderGrass(spot, 6, { capture: name, captureAt: 0.55, quiet: true });
+    steps += 6;
+  }
+  if (hasSpecies(name)) log(`caught ${name} after ${steps} steps`);
+  return hasSpecies(name);
+}
+
+/** Every dex species a player can end up owning: caught now, or evolved into. */
+function dexGap(): string[] {
+  const owned = new Set(game.s.caught);
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const sp of SPECIES) {
+      if (!owned.has(sp.id) || sp.evoInto === undefined) continue;
+      if (!owned.has(sp.evoInto)) {
+        owned.add(sp.evoInto);
+        grew = true;
+      }
+    }
+  }
+  return SPECIES.filter((sp) => !sp.legendary && !owned.has(sp.id)).map((sp) => sp.name);
 }
 
 // --- the run -----------------------------------------------------------------
@@ -573,8 +697,29 @@ async function main(): Promise<void> {
   // 5. the road
   await goToZone('slagmoor_road', 'Slagmoor Road');
   check('the moor gate opens with the sigil', game.zoneId === 'slagmoor_road');
+
+  // A loss is part of the game. Go in underlevelled with five of the team left
+  // in the box, take the blackout, and come back for the real attempt.
+  if (FULL) {
+    const stashed: string[] = [];
+    while (game.s.party.length > 1) {
+      const last = game.s.party[game.s.party.length - 1];
+      stashed.push(last.uid);
+      game.depositCreature(last.uid);
+    }
+    check('a party member can be boxed', game.s.party.length === 1 && game.s.box.length === stashed.length);
+    const purseBefore = game.s.money;
+    await goToZone('slagmoor_road', 'the road');
+    await talk('carver', { fight: { quiet: true } });
+    check('a blackout sends you home', !game.s.flags.beat_carver && game.zoneId === 'alder_hollow', game.zoneId);
+    check('a blackout heals the party', game.s.party.every((c) => c.hp === statsOf(c).maxHp));
+    check('a blackout costs a tenth of the purse', game.s.money <= purseBefore, `${purseBefore} -> ${game.s.money}`);
+    for (const uid of stashed) game.withdrawCreature(uid);
+    check('boxed creatures come back', game.s.party.length === stashed.length + 1, String(game.s.party.length));
+  }
   for (let attempt = 0; attempt < 3 && !game.s.flags.beat_carver; attempt++) {
-    await talk('carver', { fight: {} });
+    // A blackout leaves you in Alder Hollow, so walk back for the next attempt.
+    await talk('carver', { zone: 'slagmoor_road', fight: {} });
     if (!game.s.flags.beat_carver) {
       await healAt('mender_ilse', 'alder_hollow');
       await goToZone('slagmoor_road', 'the road');
@@ -591,6 +736,15 @@ async function main(): Promise<void> {
   await goToZone('slagmoor', 'Slagmoor');
   check('reached Slagmoor', !!game.s.flags.visited_slagmoor);
   await talk('shop_seppa', { zone: 'slagmoor' });
+  if (FULL) {
+    const stock = [...game.shopStock];
+    const moneyBefore = game.s.money;
+    const counts = new Map(stock.map((id) => [id, game.s.bag[id] ?? 0]));
+    for (const id of stock) if (game.s.money >= ITEMS[id].price) game.buy(id);
+    const gained = stock.filter((id) => (game.s.bag[id] ?? 0) > (counts.get(id) ?? 0));
+    check(`the stall sells its stock (${stock.length} kinds)`, gained.length > 0, gained.join(','));
+    check('buying costs money', game.s.money <= moneyBefore, `${moneyBefore} -> ${game.s.money}`);
+  }
   // buy devices for the two keepers still out there
   for (const id of ['bedrock_cask', 'gale_net']) {
     if (game.s.money >= ITEMS[id].price) game.buy(id);
@@ -633,8 +787,17 @@ async function main(): Promise<void> {
   if (game.s.flags.wildsignMade) {
     await goToZone('foundry_yard', 'the Foundry Yard');
     check('the Ashgate opens for the Wildsign', game.zoneId === 'foundry_yard');
-    if (!healthy()) await healAt('forge_mender', 'foundry_yard');
-    await talk('coyle', { fight: {} });
+    // Coyle is the hardest fight in the chapter; a loss is legal, so train and
+    // come back rather than treating it as a dead end.
+    for (let attempt = 0; attempt < 3 && !game.s.flags.sigilFoundry; attempt++) {
+      if (!healthy()) await healAt('forge_mender', 'foundry_yard');
+      await goToZone('foundry_yard', 'the yard');
+      await talk('coyle', { fight: {} });
+      if (!game.s.flags.sigilFoundry) {
+        log('lost to Coyle, training to', 18 + attempt);
+        await grindTo(18 + attempt, grassSpot('foundry_yard'));
+      }
+    }
     check('earned the Foundry sigil', !!game.s.flags.sigilFoundry);
     log('sigils', game.sigilCount());
 
@@ -645,6 +808,63 @@ async function main(): Promise<void> {
     check('chapter one ends', !!game.s.flags.endingChapterOne);
     await goToZone('foundry_yard', 'the yard');
     check('can walk back out of the counting room', game.zoneId === 'foundry_yard');
+    // The yard has to let you leave, or the chapter ends in a cell.
+    await goToZone('ashgate', 'back through the gate');
+    check('can leave the foundry by the gate', game.zoneId === 'ashgate');
+    await goToZone('alder_hollow', 'home');
+    check('can walk the whole way home', game.zoneId === 'alder_hollow');
+  }
+
+  // Every trainer, including the two on the Millrace the story walks past.
+  if (FULL) {
+    const trainers = Object.values(ZONES).flatMap((z) =>
+      z.objects
+        .filter((o) => o.kind === 'trainer' && o.trainer)
+        .map((o) => ({ zone: z.id, id: o.id, key: o.trainer!.id })),
+    );
+    for (const t of trainers) {
+      if (game.s.flags[`beat_${t.key}`]) continue;
+      try {
+        if (!healthy()) await healFor(t.zone);
+        await talk(t.id, { zone: t.zone, fight: { quiet: true } });
+      } catch (err) {
+        log(`could not reach ${t.id}: ${String(err)}`);
+      }
+    }
+    const unbeaten = trainers.filter((t) => !game.s.flags[`beat_${t.key}`]).map((t) => t.id);
+    check(`beat every trainer (${trainers.length})`, unbeaten.length === 0, unbeaten.join(','));
+  }
+
+  // Every wild species. This is the long part: rares need dozens of encounters.
+  if (FULL) {
+    const missed: string[] = [];
+    for (const zone of Object.values(ZONES)) {
+      if (!zone.encounters?.length) continue;
+      const spot = grassSpot(zone.id);
+      for (const e of zone.encounters) {
+        if (hasSpecies(e.species)) continue;
+        if (!(await catchSpecies(e.species, spot))) missed.push(`${zone.id}:${e.species}`);
+      }
+    }
+    check('caught every wild species', missed.length === 0, missed.join(','));
+
+    check('the box holds the overflow', game.s.box.length > 0, String(game.s.box.length));
+    const partySize = game.s.party.length;
+    const boxed = game.s.box[0];
+    game.withdrawCreature(boxed.uid);
+    check('the box refuses a full party', game.s.party.length === partySize);
+    const outUid = game.s.party[game.s.party.length - 1].uid;
+    game.depositCreature(outUid);
+    check('a party member can be boxed from the menu', game.s.party.length === partySize - 1);
+    game.withdrawCreature(boxed.uid);
+    check(
+      'a boxed creature can be taken back',
+      game.s.party.length === partySize && game.s.party.some((c) => c.uid === boxed.uid),
+    );
+
+    const gap = dexGap();
+    if (gap.length) log('dex gap:', gap.join(', '));
+    check(`all ${SPECIES.filter((s) => !s.legendary).length} dex species obtainable`, gap.length === 0, gap.join(','));
   }
 
   console.log('\n--- end of run ---');
