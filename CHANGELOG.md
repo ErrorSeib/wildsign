@@ -1,5 +1,24 @@
 # CHANGELOG
 
+## [0.4.0] — autonomous session 1, iteration 5
+
+### Added
+- **Atmosphere.** Every zone now carries a mood: a soft-light colour wash, a vignette, and
+  one of three particle layers — pollen in the hollows, drizzle on the moor road, drifting
+  ash over the moor and the Ashgate. Tints stay under 0.2 alpha so the tiles keep their own
+  colours.
+- **Procedural soundtrack** (`src/game/music.ts`): one looping arpeggio per kind of place —
+  town, route, moor, gate, interior — and a faster theme for battles. Built from oscillators
+  on the existing audio context, so there are still no audio files. Follows the sound toggle
+  and stops on the title screen.
+
+### Fixed
+- **The game was half size on ordinary laptops.** Scaling snapped to 0.5 / 1 / 2, so a
+  1366×768 window (1.0 would not fit) dropped all the way to half. It now fits the window in
+  sixteenths and stays crisp through nearest-neighbour rendering: 1366×768 renders at 0.9375
+  and fills the screen.
+- The HUD sound button now goes through the store, so muting stops the music too.
+
 ## [0.3.0] — autonomous session 1, iteration 4
 
 ### Added

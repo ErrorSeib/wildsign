@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { music } from './game/music';
 import { sfx } from './game/sfx';
 import { game } from './game/store';
 import { ZONES } from './game/zones';
@@ -123,9 +124,11 @@ function useStageScale(): number {
   const [scale, setScale] = useState(1);
   useEffect(() => {
     const update = () => {
-      // Snap to whole multiples so the 4x pixel grid never lands on half pixels.
-      const s = Math.min(window.innerWidth / 1320, (window.innerHeight - 24) / 770);
-      setScale(s >= 2 ? 2 : s >= 1 ? 1 : 0.5);
+      // Fit the window, snapped to sixteenths. Whole-number scaling kept the
+      // pixels even but dropped to half size on ordinary 1366x768 laptops; the
+      // art is nearest-neighbour, so a fractional scale stays crisp.
+      const raw = Math.min(window.innerWidth / 1320, (window.innerHeight - 24) / 770);
+      setScale(Math.max(0.5, Math.min(2.5, Math.floor(raw * 16) / 16)));
     };
     update();
     window.addEventListener('resize', update);
@@ -151,6 +154,31 @@ export function App() {
     game.menu === 'journal' ||
     game.menu === 'options';
   const zoneId = game.screen === 'world' ? game.zone().id : '';
+
+  // Soundtrack: one loop per kind of place, and a different one for battles.
+  const muted = sfx.muted;
+  useEffect(() => {
+    if (game.screen === 'battle') {
+      music.update('battle');
+      return;
+    }
+    if (game.screen !== 'world') {
+      music.update(null);
+      return;
+    }
+    const z = game.zone();
+    const track =
+      z.id === 'ashgate'
+        ? 'gate'
+        : z.kind === 'interior'
+          ? 'interior'
+          : z.id === 'slagmoor' || z.id === 'cairn_hollow' || z.id === 'slagmoor_road'
+            ? 'moor'
+            : z.kind === 'town'
+              ? 'town'
+              : 'route';
+    music.update(track);
+  }, [zoneId, game.screen, muted]);
   // Fade whenever a transition involves an interior; outdoor seams are walkable.
   const lastZone = useRef('');
   const outdoorNow = game.screen === 'world' ? !!game.zone().world : false;

@@ -20,22 +20,10 @@ const mem = new Map<string, string>();
   removeItem: (k: string) => void mem.delete(k),
 };
 (globalThis as Record<string, unknown>).window = globalThis;
-(globalThis as Record<string, unknown>).AudioContext = class {
-  createOscillator() {
-    return { connect() {}, start() {}, stop() {}, frequency: { value: 0 }, type: 'square' };
-  }
-  createGain() {
-    return { connect() {}, gain: { value: 0, setValueAtTime() {}, linearRampToValueAtTime() {} } };
-  }
-  get currentTime() {
-    return 0;
-  }
-  get destination() {
-    return {};
-  }
-};
+// No AudioContext in node: sfx and music no-op, which is what we want to test here.
 
 const { game } = await import('../src/game/store');
+const { music } = await import('../src/game/music');
 
 let pass = 0;
 const failures: string[] = [];
@@ -90,6 +78,25 @@ for (const [id, zone] of Object.entries(ZONES)) {
     check(`${id}: roamer ${r.species}`, !!speciesByName(r.species));
   }
 }
+
+// atmosphere: every outdoor zone is dressed, and tint alpha stays subtle
+let undressed = 0;
+let tooStrong = 0;
+for (const [id, zone] of Object.entries(ZONES)) {
+  if (!zone.mood) undressed++;
+  else if (zone.mood.alpha > 0.2) tooStrong++;
+  check(`${id}: weather is a known kind`, !zone.mood?.weather || ['rain', 'ash', 'motes'].includes(zone.mood.weather));
+}
+check('every zone has a mood', undressed === 0, `${undressed} missing`);
+check('no tint is heavy-handed', tooStrong === 0, `${tooStrong} over 0.2`);
+
+// --- music ---
+music.update('town');
+check('music starts a theme', music.theme === 'town');
+music.update('town');
+check('music keeps one theme', music.theme === 'town');
+music.update(null);
+check('music stops on null', music.theme === null);
 
 // --- journal -----------------------------------------------------------------
 const empty = journalState({ flags: {}, caught: 0, partySize: 1, keepersCaught: 0 });

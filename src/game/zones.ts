@@ -70,6 +70,16 @@ export interface RoamerDef {
   radius: number;
 }
 
+export type Weather = 'rain' | 'ash' | 'motes';
+
+export interface ZoneMood {
+  /** Colour wash laid over the map. */
+  tint: string;
+  /** 0–1; keep it subtle, the tiles are already coloured. */
+  alpha: number;
+  weather?: Weather;
+}
+
 export interface Zone {
   id: string;
   name: string;
@@ -79,6 +89,8 @@ export interface Zone {
   /** A seam that refuses passage until a story flag is set. */
   requires?: { flag: string; lines: string[] };
   palette: ZonePalette;
+  /** Atmosphere: a tint over the whole view and an optional particle layer. */
+  mood?: ZoneMood;
   tiles: string[];
   warps: WarpDef[];
   objects: Interactable[];
@@ -144,6 +156,7 @@ export const ZONES: Record<string, Zone> = {
   // ------------------------------------------------------------------ town
   alder_hollow: {
     id: 'alder_hollow',
+    mood: { tint: '#ffd9a0', alpha: 0.1, weather: 'motes' },
     world: { x: 0, y: 0 },
     name: 'Alder Hollow',
     kind: 'town',
@@ -276,6 +289,7 @@ export const ZONES: Record<string, Zone> = {
   // ------------------------------------------------------------- workshop
   workshop: {
     id: 'workshop',
+    mood: { tint: '#ffb75e', alpha: 0.13 },
     name: "Rook's Workshop",
     kind: 'interior',
     palette: workshopPalette,
@@ -318,6 +332,7 @@ export const ZONES: Record<string, Zone> = {
   // ----------------------------------------------------------------- route
   millrace_path: {
     id: 'millrace_path',
+    mood: { tint: '#a8d4e0', alpha: 0.08, weather: 'motes' },
     world: { x: 30, y: 0 },
     name: 'Millrace Path',
     kind: 'route',
@@ -461,6 +476,7 @@ export const ZONES: Record<string, Zone> = {
   },
   slagmoor_road: {
     id: 'slagmoor_road',
+    mood: { tint: '#8f96b0', alpha: 0.14, weather: 'rain' },
     world: { x: 30, y: -24 },
     name: 'Slagmoor Road',
     kind: 'route',
@@ -595,6 +611,7 @@ export const ZONES: Record<string, Zone> = {
   },
   slagmoor: {
     id: 'slagmoor',
+    mood: { tint: '#a49a94', alpha: 0.18, weather: 'ash' },
     world: { x: 30, y: -42 },
     name: 'Slagmoor',
     kind: 'town',
@@ -707,6 +724,7 @@ export const ZONES: Record<string, Zone> = {
   },
   cairn_hollow: {
     id: 'cairn_hollow',
+    mood: { tint: '#bcc9dd', alpha: 0.12 },
     world: { x: 0, y: -47 },
     name: 'Cairn Hollow',
     kind: 'route',
@@ -805,6 +823,7 @@ export const ZONES: Record<string, Zone> = {
   },
   ashgate: {
     id: 'ashgate',
+    mood: { tint: '#d29a72', alpha: 0.15, weather: 'ash' },
     world: { x: 60, y: -38 },
     name: 'The Ashgate',
     kind: 'route',
@@ -910,6 +929,7 @@ export const ZONES: Record<string, Zone> = {
   },
   brann_house: {
     id: 'brann_house',
+    mood: { tint: '#ffb75e', alpha: 0.12 },
     name: "Brann's House",
     kind: 'interior',
     palette: workshopPalette,
@@ -954,6 +974,7 @@ export const ZONES: Record<string, Zone> = {
   },
   quarry_office: {
     id: 'quarry_office',
+    mood: { tint: '#ffc98a', alpha: 0.1 },
     name: 'Quarry Office',
     kind: 'interior',
     palette: workshopPalette,

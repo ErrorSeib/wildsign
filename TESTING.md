@@ -43,7 +43,22 @@ verified.
 - [x] Reduced motion: `.frame` gains `reduced` after a toggle and loses it on toggle back.
 - [x] Legacy saves with no `settings` block load with the defaults (asserted in `npm test`).
 
+## Verified this iteration
+
+- [x] Mood and weather render per zone: `.mood` + `.weather.motes|rain|ash` present in Alder
+      Hollow, Slagmoor Road, Slagmoor and Cairn Hollow; computed styles show the gradient
+      layers and running animation.
+- [x] Weather is deliberately light — rain at 0.22 alpha reads as drizzle at 1:1
+      (`shots/mood-moor-road.png`).
+- [x] Display scaling: a 1366×768 window renders at 0.9375 and fills the screen
+      (`shots/laptop-1366.png`), pixels still crisp.
+- [x] Music module: theme switching and stop-on-null asserted in `npm test` (no AudioContext
+      in node, so the notes themselves are not audio-tested).
+
 ## Not yet tested (do not claim these work)
+
+- [ ] The soundtrack by ear: correct pitches, tempo and whether it is pleasant. Only the
+      state machine is tested.
 
 
 - [ ] Catching a Keeper (the throw, the 3-device maths, the Keeper disappearing from the map).

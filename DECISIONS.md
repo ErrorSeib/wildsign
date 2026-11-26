@@ -66,3 +66,9 @@ Text speed and reduced motion are stored in the save file rather than in `localS
 except for sound, which already had its own key. The trade-off: settings do not apply on the
 title screen before a save is loaded. The benefit: a fresh save always starts from known
 defaults, and `continueGame()` merges missing fields so older saves keep working.
+
+## D14 — Fractional display scale beats whole-number scale
+Pixel art usually wants integer scaling, but at 1366×768 an integer scale is 1.0 and does not
+fit (the frame is 1320×770 with margins), so the old code fell to 0.5 and shrank the game to a
+postage stamp. Snapping to sixteenths with nearest-neighbour rendering keeps pixels sharp
+enough while filling the window, which matters far more on a laptop.

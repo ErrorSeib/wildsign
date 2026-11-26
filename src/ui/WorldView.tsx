@@ -298,6 +298,19 @@ export function WorldView({ running = false }: { running?: boolean }) {
           );
         })}
 
+        {zone.mood ? (
+          <>
+            <div
+              className="mood"
+              style={{ '--tint': zone.mood.tint, '--alpha': zone.mood.alpha } as CSSProperties}
+            />
+            {zone.mood.weather ? (
+              <div className={`weather ${zone.mood.weather}`} aria-hidden="true" />
+            ) : null}
+            <div className="vignette" aria-hidden="true" />
+          </>
+        ) : null}
+
         <div className="world-hud">
           <div className="hud-panel hud-left">
             <div className="hud-zone">{zone.name}</div>
@@ -310,7 +323,10 @@ export function WorldView({ running = false }: { running?: boolean }) {
             <button
               className={`hud-btn hud-sound ${muted ? 'off' : ''}`}
               title={muted ? 'Sound off' : 'Sound on'}
-              onClick={() => setMuted(sfx.toggle())}
+              onClick={() => {
+                game.toggleSound();
+                setMuted(sfx.muted);
+              }}
             >
               ♪
             </button>

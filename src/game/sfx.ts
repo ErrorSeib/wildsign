@@ -34,6 +34,11 @@ function audio(): AudioContext | null {
   return ctx;
 }
 
+/** Shared context, so the soundtrack and the effects share one output. */
+export function audioContext(): AudioContext | null {
+  return audio();
+}
+
 function tone({ hz, to, ms = 90, type = 'square', vol = 0.05, at = 0 }: Tone): void {
   const c = audio();
   if (!c) return;
