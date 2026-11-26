@@ -419,7 +419,13 @@ export class Game {
       this.doWarp(warp.to, warp.tx, warp.ty);
       return;
     }
-    if (!WALKABLE.has(tileAt(zone, nx, ny))) {
+    const next = tileAt(zone, nx, ny);
+    if (!WALKABLE.has(next)) {
+      this.touch();
+      return;
+    }
+    // Ledges are one-way: hop down over them, never climb back up.
+    if (next === 'v' && dir !== 'down') {
       this.touch();
       return;
     }
@@ -429,16 +435,28 @@ export class Game {
     }
     this.player.x = nx;
     this.player.y = ny;
+    // A ledge is hopped over, never stood on. That is what makes it one-way:
+    // from below, the ledge tile itself refuses an upward step.
+    if (tileAt(zone, nx, ny) === 'v') {
+      const bx = nx;
+      const by = ny + 1;
+      if (WALKABLE.has(tileAt(zone, bx, by)) && !this.objectAt(bx, by)) {
+        this.player.x = bx;
+        this.player.y = by;
+      }
+    }
     this.touch();
 
-    const nudged = this.roamers.find((r) => r.x === nx && r.y === ny);
+    const px = this.player.x;
+    const py = this.player.y;
+    const nudged = this.roamers.find((r) => r.x === px && r.y === py);
     if (nudged) {
       this.roamers = this.roamers.filter((r) => r !== nudged);
       this.startRoamerBattle(nudged);
       return;
     }
 
-    if (tileAt(zone, nx, ny) === 'g' && zone.encounters?.length) {
+    if (tileAt(zone, px, py) === 'g' && zone.encounters?.length) {
       const rate = zone.encounterRate ?? 0.14;
       if (Math.random() < rate) {
         this.startWildBattle();

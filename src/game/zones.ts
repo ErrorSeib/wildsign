@@ -78,7 +78,7 @@ export interface Zone {
   roamers?: RoamerDef[];
 }
 
-export const WALKABLE = new Set(['.', ',', 'g', 'F', '~', 'P']);
+export const WALKABLE = new Set(['.', ',', 'g', 'F', '~', 'P', 'v']);
 
 export function tileAt(zone: Zone, x: number, y: number): string {
   if (y < 0 || y >= zone.tiles.length) return ' ';
@@ -304,24 +304,24 @@ export const ZONES: Record<string, Zone> = {
     encounterRate: 0.16,
     tiles: [
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
-      'Tgg,,,gg,,,,,,gg,,,,,,,,gg,,,T',
-      'Tgg,,,gg,,,,,,gg,,,,,,,,gg,,,T',
-      'T,,,,,,,,RR,,,,,,,,,,,,,,,,,,T',
-      'T,,gg,,,,,,,,,,gg,,,,,gg,,,,,T',
-      'T,,gg,,,,,,,,,,gg,,,,,gg,,,,,T',
-      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
-      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
-      'T,,,,,gg,,,,,gg,,,,,,gg,,,,,,T',
-      'T,,,,,gg,,,,,gg,,,,,,gg,,,,,,T',
-      'Twwwwww,,,,,,wwwwwwwwwww,,,,,T',
-      'Twwwwww,,,,,,wwwwwwwwwww,,,,,T',
-      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
-      'T,,RR,,,,,RR,,,,,,,,,,,,RR,,,T',
-      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
-      'T,,,,gg,,,,,,,,gg,,,,,,,,gg,,T',
-      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
-      'T,,RR,,,,,,,,RR,,,,,,,,RR,,,,T',
-      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,ww,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,ww,,,,,,,,,,T',
+      'T,..........................,T',
+      'T,,,,,,,,,,,,,,,,ww,,,,,,,,,,T',
+      'T,,ggg.ggggggggggww,ggggggg,,T',
+      'T,,ggg.ggggggggggww,gTTTTgg,,T',
+      'T................ww,gT,TTgg,,T',
+      'T,,ggg.ggggggggggww,gTTTTgg,,T',
+      'T,,ggg.ggggggggggww,gg,gggg,,T',
+      'T,,,,,,,,vvvvvv,,ww,,,,,,,,,,T',
+      'T,,,,,,,,......,,ww,ggggggg,,T',
+      'T,,,,,,,,......,,,w,,,TTTT,,,T',
+      'T,..............,ww,,,T,,T,,,T',
+      'T,,,,,,,,,,,,,,,,ww,,,T,TT,,,T',
+      'T,,,,,,,,,,,,,,,,ww,,,T,TT,,,T',
+      'T,,,,,,,,,,,,,,,,~~,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,ww,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,ww,,,,,,,,,,T',
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
     ],
     warps: [{ x: 1, y: 7, to: 'alder_hollow', tx: 18, ty: 7, label: 'Alder Hollow' }],
@@ -414,8 +414,8 @@ export const ZONES: Record<string, Zone> = {
       },
       {
         id: 'warden_post',
-        x: 18,
-        y: 2,
+        x: 26,
+        y: 4,
         kind: 'npc',
         name: 'Road Warden',
         dir: 'down',

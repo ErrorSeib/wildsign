@@ -217,6 +217,21 @@ export function tileGrid(
       break;
     }
 
+    case 'v': {
+      // A raised bank: lit lip along the top, dark face under it, the lower
+      // ground falling away below.
+      rect(g, 0, 0, TILE, TILE, pal.ground);
+      speckle(pal.ground, 4, 0.06);
+      const lip = lighten(pal.path, 0.2);
+      const face = darken(pal.path, 0.45);
+      rect(g, 0, 0, TILE, 3, lip);
+      rect(g, 0, 3, TILE, 1, face);
+      for (let x = 1; x < TILE; x += 5) put(g, x, 1, darken(lip, 0.3));
+      rect(g, 0, 4, TILE, 2, darken(pal.ground, 0.34));
+      rect(g, 0, 6, TILE, 2, darken(pal.ground, 0.16));
+      break;
+    }
+
     case 'R': {
       rect(g, 0, 0, TILE, TILE, pal.ground);
       ellipse(g, 8, 9, 6, 4, '#8b8b8b');
