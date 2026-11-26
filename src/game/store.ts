@@ -34,6 +34,7 @@ import { START_POS, START_ZONE, WALKABLE, ZONES, tileAt } from './zones';
 import type { Dir } from './zones';
 import type { Stages } from './engine';
 import { calcDamage, catchChance, chooseFoeMove, newStages, speedOf } from './engine';
+import { prefs } from './prefs';
 import { effWord } from './types';
 
 export const SAVE_KEY = 'wildsign-save-v1';
@@ -1167,7 +1168,7 @@ export class Game {
       const after = this.pendingAfter;
       this.pendingAfter = null;
       after?.();
-    }, 620);
+    }, Math.round(620 / prefs.get().battleSpeed));
   }
 
   private stopFlush(): void {

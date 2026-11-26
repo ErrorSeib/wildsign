@@ -1,5 +1,29 @@
 # CHANGELOG
 
+## [0.9.0] — battle pacing and a field guide that helps
+
+Two of the highest-value items from the improvement review: the thing players feel every
+thirty seconds, and the thing that turns the 151-species guide into a plan.
+
+### Added
+- **Battle speed**: Normal / Fast / Instant, in Settings. Battle lines used to take 620 ms
+each, so a single exchange cost two to three seconds; Fast halves it, Instant quarters it. It
+is remembered per machine with the other display preferences.
+- **The field guide now lists all 151 species**, not only the ones caught. Unseen species are
+a numbered `???` slot, seen ones show their art, and caught ones show **where they live**,
+**what they evolve into and at what level**, or which species they evolved from. All of it is
+built from the zone tables at load, so it can never drift from the encounter data.
+- **Guide filters**: All / Caught / Missing with live counts.
+
+### Changed
+- Seen-but-uncaught entries explain themselves (`Evolves from Thistlevine`) instead of saying
+  “not found”.
+
+### Checks
+`npx tsc --noEmit` clean, `npm test` 258 checks, build 294.3 kB js / 94.1 kB gzip. Browser at
+1440×900: 151 cards render, 145 `???` slots, habitat and evolution notes read correctly for
+caught species, and the Caught filter narrows the grid to 4.
+
 ## [0.8.0] — the playtest pass
 
 A bot now plays the whole game the way a completionist would: blackout, shop, box, every

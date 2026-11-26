@@ -175,3 +175,20 @@ The browser scripts live in the chat history only; to re-run, start `npm run dev
 preview, and drive the game with `localStorage` save patching (`wildsign-save-v1`, fields
 `zone`, `x`, `y`, `dir`, `flags`) plus synthetic `keydown` events for the arrow keys, ` ` for
 A, `x` for B, `1`-`4` for battle moves, `m` for the journal.
+
+## v0.9.0 — battle speed and field guide
+
+Checked by hand in the browser at 1440×900 (`.title-screen` → new game → guide tab):
+
+- [x] The guide lists **151** cards on a fresh save, **145** of them numbered `???` slots, not
+      a blank page.
+- [x] Patching `seen` and `caught` for species 1, 2, 3, 7, 33, 34 renders their art, type chips
+      and, for caught entries, habitat from the zone tables: `Millrace Path · Slagmoor Road`,
+      and evolution: `→ Thistlevine at 16`.
+- [x] The All / Caught / Missing buttons show live counts (151 / 4 / 147) and the Caught filter
+      narrows the grid to exactly those 4 cards.
+- [x] Battle speed buttons exist in Settings (Normal / Fast / Instant) and write
+      `battleSpeed` to `wildsign-prefs-v1`; the flush interval reads it on every battle.
+
+Not yet checked by hand: the Instant setting in a real 20-battle stretch (the interval is
+proven by construction, and `npm run play` exercises the queue but not the wall-clock feel).

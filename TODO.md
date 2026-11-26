@@ -19,11 +19,16 @@ Ordered by player-visible impact per unit of risk. Strike through when done.
 
 ## P2 — systems
 - [x] Options tab: text speed, reduced motion, sound (persisted in the save).
-- [ ] A repeatable source of money. Trainer rewards are one-time, so the orb economy is finite.
+- [x] A repeatable source of money: wild wins pay `6 + 2*level`, so the orb economy cannot
+      dead-end.
+- [ ] Battle speed toggle (Normal / Fast / Instant) and it persists — done in v0.9.0, keep the
+      setting in the docs in sync.
 - [x] Catch rates that make the story catches possible (keepers 60/255, orbs ₽90).
 - [x] Every tuned device purchasable (both shops stock all eight).
 - [ ] Remappable keys.
-- [ ] Save slots (currently one autosave slot).
+- [ ] Save slots and save export/import (currently one autosave slot).
+- [ ] Remappable keys.
+- [ ] Two more trainers per route (five across eleven zones is thin).
 - [ ] Battle: a proper "run" formula display, and a way to see the effectiveness chart
       in-game (the Guide tab has types but not the full matrix).
 - [ ] Dex completion rewards (per-species first-catch money/items).
@@ -35,7 +40,7 @@ Ordered by player-visible impact per unit of risk. Strike through when done.
 - [ ] Title screen art pass; credits.
 - [x] Battle intro flash.
 - [ ] Trainer-class battle intros.
-- [ ] Dex filters (type, caught/uncaught) once the list is long enough to need them.
+- [x] Dex filters (All / Caught / Missing) and habitat + evolution on caught entries.
 
 ## P4 — performance
 - [ ] Profile `WorldView` with two zones; memoise tile layers per zone so a camera pan does

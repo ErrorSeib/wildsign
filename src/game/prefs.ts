@@ -16,12 +16,20 @@ export interface Prefs {
   smoothPixels: boolean;
   music: boolean;
   effects: boolean;
+  /** Battle log pacing: 1 normal (620ms a line), 2 fast, 4 instant. */
+  battleSpeed: 1 | 2 | 4;
 }
 
 const KEY = 'wildsign-prefs-v1';
 const LEGACY_MUTE = 'wildsign-muted';
 
-const DEFAULTS: Prefs = { windowScale: 'fit', smoothPixels: false, music: true, effects: true };
+const DEFAULTS: Prefs = {
+  windowScale: 'fit',
+  smoothPixels: false,
+  music: true,
+  effects: true,
+  battleSpeed: 1,
+};
 
 function load(): Prefs {
   try {

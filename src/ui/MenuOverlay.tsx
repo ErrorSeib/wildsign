@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { displayName, speciesOf, statsOf } from '../game/creature';
+import { SPECIES, speciesByName } from '../game/creatures';
 import { getItem } from '../game/items';
 import { journalState } from '../game/journal';
 import { game } from '../game/store';
@@ -21,6 +23,22 @@ const TABS: { id: Tab; label: string }[] = [
 ];
 
 const MAP_SCALE = 6;
+
+/** Where each species lives, for the guide. Built once from the zone tables. */
+const HOMES = new Map<number, string[]>();
+for (const zone of Object.values(ZONES)) {
+  const note = (name: string) => {
+    const sp = speciesByName(name);
+    const list = HOMES.get(sp.id) ?? [];
+    if (!list.includes(zone.name)) list.push(zone.name);
+    HOMES.set(sp.id, list);
+  };
+  for (const e of zone.encounters ?? []) note(e.species);
+  for (const r of zone.roamers ?? []) note(r.species);
+  for (const o of zone.objects) if (o.species) note(o.species);
+}
+
+const GUIDE = SPECIES.filter((sp) => !sp.legendary);
 
 /** Playtime, as a player would read it off a save slot. */
 function clock(seconds: number): string {
@@ -128,6 +146,7 @@ function ZoneMap() {
 
 export function MenuOverlay() {
   const s = game.s;
+  const [dexFilter, setDexFilter] = useState<'all' | 'caught' | 'missing'>('all');
   const tab: Tab =
     game.menu === 'bag' ||
     game.menu === 'dex' ||
@@ -376,21 +395,76 @@ export function MenuOverlay() {
               <div className="menu-section">
                 <strong className="card-title">Field guide</strong>
                 <span>
-                  Seen {s.seen.length} · Caught {game.dexList().length} of {game.totalSpecies()}
+                  Seen {s.seen.length} · Caught {s.caught.length} of {GUIDE.length}
                 </span>
               </div>
-              <div className="dex-grid">
-                {game.dexList().map((sp) => (
-                  <div key={sp.id} className="dex-card">
-                    <CreatureSprite species={sp} className="dex-sprite" />
-                    <span className="dex-name">{sp.name}</span>
-                    <span className="dex-no">#{String(sp.id).padStart(3, '0')}</span>
-                    <TypeChips types={sp.types} small />
-                  </div>
+              <div className="dex-filters">
+                {(['all', 'caught', 'missing'] as const).map((f) => (
+                  <button
+                    key={f}
+                    className={`mini-btn${dexFilter === f ? ' on' : ''}`}
+                    onClick={() => setDexFilter(f)}
+                  >
+                    {f === 'all'
+                      ? `All ${GUIDE.length}`
+                      : f === 'caught'
+                        ? `Caught ${s.caught.length}`
+                        : `Missing ${GUIDE.length - s.caught.length}`}
+                  </button>
                 ))}
-                {game.dexList().length === 0 ? (
-                  <p className="empty">Nothing caught yet. The Millrace Path is full of things.</p>
-                ) : null}
+              </div>
+              <div className="dex-grid">
+                {GUIDE.filter((sp) =>
+                  dexFilter === 'caught'
+                    ? s.caught.includes(sp.id)
+                    : dexFilter === 'missing'
+                      ? !s.caught.includes(sp.id)
+                      : true,
+                ).map((sp) => {
+                  const isCaught = s.caught.includes(sp.id);
+                  const isSeen = isCaught || s.seen.includes(sp.id);
+                  const homes = HOMES.get(sp.id) ?? [];
+                  const into = sp.evoInto ? SPECIES.find((x) => x.id === sp.evoInto) : undefined;
+                  const from = SPECIES.find((x) => x.evoInto === sp.id);
+                  return (
+                    <div key={sp.id} className={`dex-card${isCaught ? '' : ' uncaught'}`}>
+                      {isSeen ? (
+                        <CreatureSprite species={sp} className="dex-sprite" />
+                      ) : (
+                        <div className="dex-unknown">?</div>
+                      )}
+                      <div className="dex-head">
+                        <span className="dex-name">{isSeen ? sp.name : '???'}</span>
+                        <span className="dex-no">#{String(sp.id).padStart(3, '0')}</span>
+                      </div>
+                      {isSeen ? <TypeChips types={sp.types} small /> : null}
+                      {isCaught ? (
+                        <>
+                          <span className="dex-note">
+                            {homes.length > 0
+                              ? homes.join(' · ')
+                              : from
+                                ? `Evolves from ${from.name} at ${from.evolvesAt}`
+                                : 'Not found in the wild'}
+                          </span>
+                          {into && sp.evolvesAt ? (
+                            <span className="dex-note">
+                              → {into.name} at {sp.evolvesAt}
+                            </span>
+                          ) : null}
+                        </>
+                      ) : (
+                        <span className="dex-note">
+                          {homes.length > 0
+                            ? 'Out there somewhere'
+                            : from
+                              ? `Evolves from ${from.name}`
+                              : 'Not yet found'}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
 
               <div className="dex-keepers">

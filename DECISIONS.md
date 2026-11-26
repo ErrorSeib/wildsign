@@ -101,3 +101,16 @@ enough while filling the window, which matters far more on a laptop.
 where the gate is one tile in a zone you can still walk around. `WarpDef.requires` lets a single
 door argue with the player, so the rest of the zone keeps working and the refusal can be narrated
 in the fiction (the bar lifting on its own) rather than as a locked door.
+
+## D16 — Battle speed lives with the display preferences, not the save
+Text speed is per-save because it is a reading preference for that run. Battle speed is a
+machine-level patience setting: someone replaying the game on the same laptop should not have
+to set it again. It sits in `wildsign-prefs-v1` with window scale and audio, and the battle
+flush reads it each time a queue starts, so a change applies to the current battle.
+
+## D17 — The guide shows every species from the first minute
+A guide that only lists what you already caught cannot tell you what is left, which is the
+only question a completionist has. All 151 slots are always drawn: unseen ones are a numbered
+`???`, seen ones show their art, caught ones add habitat and evolution. Habitat text is derived
+from `ZONES` encounter tables at module load instead of being written into the species data, so
+moving a species to a new route updates the guide automatically and the two can never disagree.

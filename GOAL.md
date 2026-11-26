@@ -29,6 +29,11 @@ UI. Not a tech demo — a game with authored routes, towns with opinions, and a 
 ### Mechanics
 - Turn-based battles: moves with PP, type effectiveness, STAB, stages, statuses, switching,
   running, catching, trainer teams, XP share, level-up move learning, evolution.
+- **Battle pacing is adjustable** (Normal 620 ms a line, Fast 310, Instant 155) and remembered
+  per machine: a thousand-battle post-game must not be gated behind reading speed.
+- **The field guide is a plan, not a trophy case**: all 151 entries are always listed, unseen
+  ones as numbered slots, and a caught entry names its habitat and its evolution (into what,
+  at what level, or from what).
 - **One-way ledges**: a ledge is hopped over, never stood on, so it is genuinely one-way.
 - **Seamless outdoor world**: outdoor zones share one tile grid; walking across a boundary is
   an ordinary step, the camera pans, both zones are drawn. Interiors are entered through
@@ -68,6 +73,15 @@ A build is "release quality" when all of these are true:
 7. The game holds 60fps while walking with two zones rendered.
 8. Documentation (this file, PROGRESS, CHANGELOG, TODO, KNOWN_ISSUES, TESTING, DECISIONS)
    is current and honest.
+9. The guide lists all 151 species at every stage of a run, shows habitat and evolution for
+   caught species, and its data is derived from the encounter tables rather than hand-written.
+10. Battle pacing can be changed to Fast or Instant from Settings and survives a reload.
+11. All eight sigils named by the story exist, each with its Warden and its house; two exist.
+12. Money has a repeatable source, so the orb economy cannot dead-end (wild wins pay).
+13. A run can be exported and restored, so one browser profile is not a single point of
+    failure (not yet built).
+14. Every route between towns has at least two trainers, so travel is a series of encounters
+    rather than a corridor (five exist across eleven zones).
 
 ## Explicitly out of scope (discussed and deferred)
 

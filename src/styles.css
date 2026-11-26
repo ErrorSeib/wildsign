@@ -1256,6 +1256,37 @@ img.pixel,
   width: 96px;
   height: 96px;
 }
+.dex-filters {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.dex-card.uncaught {
+  opacity: 0.55;
+}
+.dex-unknown {
+  width: 96px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+  font-family: var(--pixel);
+  font-size: 36px;
+  color: #3d4a5a;
+  border: 2px dashed #2b3846;
+}
+.dex-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.dex-note {
+  font-size: 10px;
+  line-height: 1.3;
+  color: #8fa0b3;
+  text-align: center;
+}
 .dex-name {
   font-size: var(--l-xs);
 }

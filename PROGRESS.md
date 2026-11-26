@@ -57,3 +57,13 @@ npm run dev        # http://localhost:3000
 ```
 
 Read `GOAL.md`, then `TODO.md`. Check `git log --oneline | head` for the last checkpoint.
+
+## v0.9.0 — battle pacing, and a guide worth opening
+
+- **Battle speed** (Normal / Fast / Instant) in Settings, persisted per machine. Line delay is
+  `620 / battleSpeed` ms, read when a queue starts.
+- **Field guide rebuilt**: all 151 entries always listed (numbered `???` for unseen), habitat
+  and evolution for caught species, and All / Caught / Missing filters with live counts.
+  Habitats come from the zone tables at load, so they cannot drift from the encounter data.
+- Checks: `tsc` clean, 258 smoke checks, build 294.3 kB, browser check of 151 cards / filters /
+  habitat text at 1440×900.

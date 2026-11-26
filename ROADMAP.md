@@ -42,7 +42,11 @@ wild creatures, trainers, dialog with choices.
 ## M7 — Usability and accessibility (🟡)
 - ✅ On-screen D-pad and A/B buttons, keyboard bindings, mute toggle.
 - ✅ First-time hints (grass, battle controls).
-- ⬜ Settings screen (text speed, reduced motion), remappable keys.
+- ✅ Settings screen: window scale, pixel smoothing, fullscreen, frame-sync readout, music and
+  effects split, text speed, reduced motion, **battle speed**.
+- ✅ Field guide lists all 151 with habitat, evolution and All/Caught/Missing filters.
+- ⬜ Remappable keys.
+- ⬜ Save slots and export/import.
 
 ## M8 — Testing and bug fixing (🟡)
 - ✅ Reachability passes over the world graph.

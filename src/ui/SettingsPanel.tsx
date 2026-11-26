@@ -142,6 +142,19 @@ export function SettingsPanel() {
               </button>
             ))}
           </div>
+          <div className="set-label">Battle speed</div>
+          <div className="opt-row">
+            {([1, 2, 4] as const).map((speed, i) => (
+              <button
+                key={speed}
+                className={`mini-btn${p.battleSpeed === speed ? ' on' : ''}`}
+                onClick={() => prefs.set({ battleSpeed: speed })}
+              >
+                {['Normal', 'Fast', 'Instant'][i]}
+              </button>
+            ))}
+          </div>
+
           <div className="set-label">Animation</div>
           <div className="opt-row">
             <button
