@@ -76,6 +76,8 @@ export interface Zone {
   kind: 'town' | 'route' | 'interior';
   /** Outdoor zones are laid out in one shared tile grid; interiors have none. */
   world?: { x: number; y: number };
+  /** A seam that refuses passage until a story flag is set. */
+  requires?: { flag: string; lines: string[] };
   palette: ZonePalette;
   tiles: string[];
   warps: WarpDef[];
@@ -462,6 +464,14 @@ export const ZONES: Record<string, Zone> = {
     world: { x: 30, y: -24 },
     name: 'Slagmoor Road',
     kind: 'route',
+    requires: {
+      flag: 'sigilHollow',
+      lines: [
+        'The road climbs into a barricade of Ashguild timber, painted grey and watched.',
+        'A warden behind it looks at your coat, sees no sigil on it, and does not move.',
+        '"No sigil, no moor. Road is shut until a house vouches for you."',
+      ],
+    },
     palette: routePalette,
     encounterRate: 0.15,
     tiles: [
@@ -514,7 +524,7 @@ export const ZONES: Record<string, Zone> = {
         script: 'keeper',
         name: 'Hush',
         species: 'Hush',
-        level: 15,
+        level: 13,
         lines: [
           'The summit is quieter than it should be. No wind, no birds, not even the grass.',
           'Hush is standing in the middle of it, and the quiet is coming off it in rings.',
@@ -769,7 +779,7 @@ export const ZONES: Record<string, Zone> = {
         script: 'keeper',
         name: 'Sunder',
         species: 'Sunder',
-        level: 16,
+        level: 14,
         lines: [
           'Something is folded into the west hollow of the stone, and it is not a creature shape at all.',
           'It unfolds. Slate plates, a jaw like a door, and the whole plateau goes quiet.',
@@ -869,7 +879,7 @@ export const ZONES: Record<string, Zone> = {
         script: 'keeper',
         name: 'Wander',
         species: 'Wander',
-        level: 18,
+        level: 16,
         lines: [
           'Every road out of the Ashgate has something walking it, and this one is walking the grass.',
           'Wander has been going back and forth along the fence since before the gate was barred.',

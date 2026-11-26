@@ -1,0 +1,57 @@
+# DECISIONS
+
+Significant technical and design calls, with the reasoning. Later entries supersede earlier
+ones where they conflict.
+
+## D1 — Original game, not a reskin of a commercial ROM
+Considered and rejected: recompiling a GBA title and reskinning it. It cannot ship legally and
+inherits upstream constraints. Instead the whole engine is original: 16px tiles at 4x,
+generated pixel art, no borrowed assets.
+
+## D2 — Generated art, no binary assets
+All tiles and creatures are drawn procedurally in `pixel.ts` / `tileArt.ts` / `creatureArt.ts`
+into data URLs and cached. Consequences: no licensing questions, tiny repository, and adding a
+tile is code rather than an asset pipeline. Cost: art changes are code review, not painting.
+
+## D3 — Animation by pre-baked strips, not React state
+Animated tiles are rendered once as a 3-frame horizontal strip and played with CSS
+`background-position` + `steps(1)`. A 60x20 map never re-renders per frame for animation.
+
+## D4 — The world is one grid (supersedes the original per-zone camera)
+Outdoor zones declare `world: {x, y}` offsets into a shared tile grid. A step that leaves a
+zone continues into whichever zone owns the next tile (`stepIntoWorld`), so there is no
+teleport and no wipe at outdoor seams. The camera settles against the band of zones that fills
+the view on both axes — clamping to a single zone's rectangle is what produced a 20-tile snap
+at a boundary. Interiors keep the old fade.
+
+## D5 — Ledges hop over, they are never stood on
+A ledge tile refuses entry from every direction except down, and the move lands the player on
+the tile beyond it. That makes the one-way rule structural rather than a special case for
+walking up.
+
+## D6 — Journal aims are data, chapters are the extension point
+`journal.ts` holds chapters of goals; each goal names a flag or a counter plus a threshold.
+`journalState(ctx)` shows the first unfinished chapter. Adding stage three is a data edit; no
+UI change. This was a deliberate prerequisite for the eight-sigil arc.
+
+## D7 — Battle sounds are engine events, not text matches
+`BattleState.events` receives `levelUp | faint | heal | capture` at the moment the effect is
+applied; the view plays the ones it has not played yet. Rewording a log line cannot break it,
+and repeats cannot double-fire.
+
+## D8 — Stage gating lives on the zone, not in a script
+`Zone.requires = {flag, lines}` is checked in `stepIntoWorld`. The moor road needs
+`sigilHollow`. This keeps the gate next to the map it guards instead of buried in a dialog
+tree, and it applies however the player approaches.
+
+## D9 — Keepers are static encounters, not roamers
+Roamers despawn after 16 player steps; a legendary must not. Keepers are map objects with
+`species`/`level`, rendered as creature sprites, cleared when caught, repeatable until then.
+
+## D10 — Story voice
+Rook is warm, practical and tired; the Wardens speak in institutional certainty; the Ashguild
+is present mostly as absence (a shut road, a fenced foundry). No chosen-one framing.
+
+## D11 — Balance defaults (open to change)
+Starters at level 5, rival at 7, first route 3-6, moor 7-15, keepers 14/13/16. The intent is
+that a player who fights the four optional trainers arrives at the Keepers around level 12-13.

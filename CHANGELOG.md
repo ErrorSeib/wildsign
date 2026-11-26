@@ -1,0 +1,41 @@
+# CHANGELOG
+
+## [0.2.0] — autonomous session 1
+
+### Added
+- **Slagmoor** (town, 30x20): quarry settlement with a fenced stack-yard, terrace and ledge,
+  second mender (Brann), shop (Seppa), Foreman Odda, Greta, Warden Holt, sign, hidden cache.
+- **Cairn Hollow** (shrine, 30x18): fenced plateau, the Cairn of stacked slate with three
+  hollows, Pilgrim Mab, encounter table, hidden device cache.
+- **The Ashgate** (route, 30x16): road, grass, barred gate, Gate-warden Serle (trainer),
+  Warden at the gate, sign.
+- **The Cairn script**: explains the sigils, fuses Sunder + Hush + Wander into the Wildsign
+  when all three are held, otherwise names the missing Keeper.
+- **Three static Keeper encounters** rendered as creature sprites, cleared once caught.
+- **Stage gate**: the moor road refuses passage until the Hollow sigil is earned, with the
+  Ashguild barricade dialogue.
+- **Journal chapter two** (six aims) as data only.
+- `visited_<zone>` flags recorded on every zone change.
+- **First-time hints**: tall grass, battle controls.
+- Full documentation set: GOAL, ROADMAP, PROGRESS, CHANGELOG, TODO, NEEDS_USER,
+  KNOWN_ISSUES, TESTING, DECISIONS.
+
+### Changed
+- Outdoor zones now carry `world` offsets in one shared tile grid; boundary warps replaced by
+  real walkable seams; `move()` continues into the neighbouring zone in world space.
+- `WorldView` renders every zone the camera can see; the camera settles against the band of
+  zones that fills the view on both axes; `.map.world` pans in 3 steps over 180ms.
+- Keeper levels rebalanced 16/15/18 → 14/13/16 for the stage-two curve.
+- Fence tile joins runs (edge bits inverted from the water-shore logic).
+
+### Fixed
+- Battle sounds no longer depend on regex-matching log text; the engine raises explicit cues.
+- Z-index regression where the HUD painted over menus.
+- Cairn rendered as a person sprite; now a stone sprite with three hollows.
+
+## [0.1.x] — earlier sessions
+- Creature guide regenerated to the agreed 30/50/19 evolution split (83 lines).
+- Starter trio differentiated (quadruped / biped / serpent silhouettes).
+- Animated tiles, game-feel pass (HP tween, hit shake, wipes, vignette), journal, sfx kit.
+- Millrace Path redesigned; Slagmoor Road added; Alder Hollow widened to 30x18.
+- One-way ledges implemented and verified.

@@ -1,0 +1,83 @@
+# WILDSIGN — Project Goal (source of truth)
+
+This file is the authoritative statement of what WILDSIGN is meant to be. If context is
+lost, read this first, then `PROGRESS.md`, then `TODO.md`.
+
+## Vision
+
+A creature-capture RPG about a valley where the Wardens cut **eight sigils** out of something
+that was whole, and the road north has been shut by the people who hold the foundry.
+You are Rook's apprentice. You pick one of three creatures, beat your rival, and then go and
+find out what the sigils were for.
+
+It must read as an authentic Game Boy Advance-era pixel game: 16px tiles drawn at 4x, 16x32
+walkers, 64x64 creatures, a 20 x 11.25 tile widescreen view, stepped camera movement, chunky
+UI. Not a tech demo — a game with authored routes, towns with opinions, and a proper ending.
+
+## Hard requirements carried through the whole project
+
+### Content
+- **151 creatures** in the field guide (`DEX_COUNT` = 151), all original names and designs.
+- **4 legendaries** outside the guide: the three Keepers — **Sunder, Hush, Wander** — and the
+  fused **Wildsign**.
+- Evolution structure: **83 lines** = 15 three-stage (45 species, 29.8%), 38 two-stage
+  (76 species, 50.3%), 30 single-stage (30 species, 19.9%).
+- **8 types**: Verdant, Tide, Ember, Volt, Stone, Gale, Gloom, Frost — with an effectiveness
+  chart, status effects, and type-tuned capture devices.
+- **8 device types** (one neutral + one per type), **3 healing tiers**, status cures, revives.
+
+### Mechanics
+- Turn-based battles: moves with PP, type effectiveness, STAB, stages, statuses, switching,
+  running, catching, trainer teams, XP share, level-up move learning, evolution.
+- **One-way ledges**: a ledge is hopped over, never stood on, so it is genuinely one-way.
+- **Seamless outdoor world**: outdoor zones share one tile grid; walking across a boundary is
+  an ordinary step, the camera pans, both zones are drawn. Interiors are entered through
+  doors and may fade.
+- **Journal aims as data**: goals declare a flag or a counter; new chapters are data edits.
+- Save/load to `localStorage` under `wildsign-save-v1`.
+
+### World
+- Alder Hollow (town) → Rook's Workshop (interior) → Millrace Path (route) →
+  Slagmoor Road (route) → Slagmoor (quarry town) → Cairn Hollow (shrine) and The Ashgate
+  (gated frontier).
+- Wild zones with authored encounter tables, visible roamers, trainers, NPCs, signs, items.
+- The **Cairn** is the only place the three Keepers can be put back together; the fusion is
+  wired to `canFuseNow()` and produces the Wildsign.
+- Story gate: the moor is closed until the player earns the Hollow sigil.
+
+### Presentation
+- Every tile and creature is generated pixel art (`pixel.ts`), no external art assets.
+- Animated tiles (grass, water, flowers) pre-baked into 3-frame strips, played by CSS.
+- WebAudio synthesised sound effects; no audio files, no external licences.
+- Battle and zone transitions are wipes, not cuts.
+
+## Acceptance criteria
+
+A build is "release quality" when all of these are true:
+
+1. A new player can start, choose a starter, win the first rival fight, earn the sigil, cross
+   into the moor, reach Slagmoor, find the Cairn and fight a Keeper without a dead end or a
+   missing interaction.
+2. Every warp and world seam is walkable in both directions and no object, item or NPC is
+   unreachable (checked by a reachability pass, not by eye).
+3. No runtime console errors during a scripted playthrough.
+4. Battle, catch, level-up, evolution, healing, shopping, saving and loading all work from the
+   UI, not just the store.
+5. The journal shows the current chapter and completes aims as they are achieved.
+6. `npm run build` (tsc + vite) is clean.
+7. The game holds 60fps while walking with two zones rendered.
+8. Documentation (this file, PROGRESS, CHANGELOG, TODO, KNOWN_ISSUES, TESTING, DECISIONS)
+   is current and honest.
+
+## Explicitly out of scope (discussed and deferred)
+
+- Native Linux/Windows/Android builds: planned as Tauri 2 + GitHub Actions, not started.
+  Requires Rust toolchain and Android SDK locally — noted in `NEEDS_USER.md`.
+- A reskin/recompilation of an existing commercial game — rejected; this is an original game.
+- Public hosting/deployment — not authorised.
+
+## Non-negotiables
+
+- Never reduce scope to declare completion.
+- Never claim untested behaviour as verified.
+- Never publish, spend money, or make public anything without permission.

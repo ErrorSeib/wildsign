@@ -1,0 +1,46 @@
+# TESTING
+
+What has actually been run, and what has only been assumed. Do not treat an unlisted item as
+verified.
+
+## Static checks (run every iteration)
+
+| check | command | result |
+| --- | --- | --- |
+| Types | `npx tsc --noEmit` | clean (iteration 12) |
+| Build | `npm run build` | clean, 266 kB js / 27 kB css |
+| Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
+| World reachability | python BFS over the shared grid | 2 479 tiles reachable, 0 unreachable objects |
+
+## Scripted browser checks (Playwright against the dev server)
+
+- [x] Alder Hollow ↔ Millrace: four single steps, camera moves 64px per step, both zones
+      drawn, no wipe.
+- [x] Millrace ↔ Slagmoor Road: vertical seam, camera 256 → 320 → 384 px, no snap.
+- [x] Slagmoor ↔ Cairn Hollow, Slagmoor ↔ Ashgate: continuous.
+- [x] Rook's Workshop: still fades (`.zone-wipe` present) and centres.
+- [x] Moor gate locked without `sigilHollow` (dialog shown, zone unchanged).
+- [x] Moor gate open with `sigilHollow` (zone becomes `slagmoor_road`).
+- [x] Cairn: first talk sets `foundCairn`, second explains the missing keepers.
+- [x] Keeper encounter: dialogue → battle screen "Wild Sunder Lv 14".
+- [x] Battle faint: "Wild Mossip fainted!" resolves to a win with an empty console.
+- [x] Journal renders 8 aims, identical text to before the data refactor.
+- [x] Ledge: down hops over it, up is refused.
+
+## Not yet tested (do not claim these work)
+
+- [ ] Fusion with all three keepers actually producing the Wildsign in-game.
+- [ ] Catching a Keeper (the throw, the 3-device maths, the Keeper disappearing from the map).
+- [ ] Evolution triggering in a real battle after a level-up.
+- [ ] Shop purchase flow through the UI.
+- [ ] Save/load across a page reload mid-battle.
+- [ ] Triggering the battle-control hint toast on a first-ever battle.
+- [ ] Long-session performance and memory.
+- [ ] Any Android / desktop build.
+
+## How to reproduce the automated checks
+
+The browser scripts live in the chat history only; to re-run, start `npm run dev`, open the
+preview, and drive the game with `localStorage` save patching (`wildsign-save-v1`, fields
+`zone`, `x`, `y`, `dir`, `flags`) plus synthetic `keydown` events for the arrow keys, ` ` for
+A, `x` for B, `1`-`4` for battle moves, `m` for the journal.

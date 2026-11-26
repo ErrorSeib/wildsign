@@ -260,6 +260,13 @@ export class Game {
     this.touch();
   }
 
+  /** A one-time nudge, so the game teaches itself instead of assuming. */
+  hintOnce(key: string, text: string): void {
+    if (this.s.flags[`hint_${key}`]) return;
+    this.s.flags[`hint_${key}`] = true;
+    this.showToast(text);
+  }
+
   showToast(text: string): void {
     this.toast = text;
     if (this.toastTimer) window.clearTimeout(this.toastTimer);
@@ -462,6 +469,9 @@ export class Game {
 
     const px = this.player.x;
     const py = this.player.y;
+    if (tileAt(this.zone(), px, py) === 'g') {
+      this.hintOnce('grass', 'Something is moving in the grass. Keep walking to meet it.');
+    }
     const nudged = this.roamers.find((r) => r.x === px && r.y === py);
     if (nudged) {
       this.roamers = this.roamers.filter((r) => r !== nudged);
@@ -514,6 +524,10 @@ export class Game {
         wy < z.world.y + z.tiles.length,
     );
     if (!next?.world) return false;
+    if (next.requires && !this.s.flags[next.requires.flag]) {
+      this.say(next.requires.lines);
+      return true;
+    }
     const lx = wx - next.world.x;
     const ly = wy - next.world.y;
     const t = next.tiles[ly][lx];
@@ -950,6 +964,7 @@ export class Game {
       activeIndex = 0;
     }
     this.recordSeen(opts.foe.speciesId);
+    this.hintOnce('battle', 'Press 1-4 to pick a move. Devices live in the Bag.');
     this.battle = {
       kind: opts.kind,
       foe: opts.foe,
