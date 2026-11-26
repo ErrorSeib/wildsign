@@ -14,7 +14,7 @@ export function DialogBox() {
 
   useEffect(() => {
     if (shown >= line.length) return;
-    const t = setTimeout(() => setShown((s) => s + 2), 16);
+    const t = setTimeout(() => setShown((s) => s + 2), 18);
     return () => clearTimeout(t);
   }, [shown, line]);
 

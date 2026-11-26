@@ -7,10 +7,10 @@ import { tileAt } from '../game/zones';
 import { CreatureSprite, PersonSprite } from './sprites';
 import { tileImage } from './tiles';
 
-/** The frame is a 4x scale of a 240x160 GBA screen. */
+/** A 4x scale of a 320x180 widescreen screen: 20 x 11.25 tiles of 16px. */
 const TILE = 64;
-const VIEW_W = 15;
-const VIEW_H = 10;
+const VIEW_W = 20;
+const VIEW_H = 11;
 
 type Dir4 = 'up' | 'down' | 'left' | 'right';
 

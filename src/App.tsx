@@ -66,7 +66,7 @@ function useKeyboard(): void {
       if (dir) {
         e.preventDefault();
         const now = performance.now();
-        if (now - lastMove > 92) {
+        if (now - lastMove > 190) {
           lastMove = now;
           game.move(dir);
         }
@@ -91,7 +91,7 @@ function useStageScale(): number {
   useEffect(() => {
     const update = () => {
       // Snap to whole multiples so the 4x pixel grid never lands on half pixels.
-      const s = Math.min(window.innerWidth / 1000, (window.innerHeight - 24) / 690);
+      const s = Math.min(window.innerWidth / 1320, (window.innerHeight - 24) / 770);
       setScale(s >= 2 ? 2 : s >= 1 ? 1 : 0.5);
     };
     update();
@@ -111,7 +111,7 @@ export function App() {
 
   return (
     <div className="app">
-      <div className="stage" style={{ width: 960 * scale, height: 640 * scale }}>
+      <div className="stage" style={{ width: 1280 * scale, height: 720 * scale }}>
         <div className="frame" style={{ transform: `scale(${scale})` }}>
         {game.screen === 'title' ? <TitleScreen /> : null}
         {game.screen === 'world' ? <WorldView /> : null}

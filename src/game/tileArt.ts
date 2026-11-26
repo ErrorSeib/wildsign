@@ -57,18 +57,22 @@ export function tileGrid(ch: string, pal: ZonePalette, variant: number, roof = f
     }
 
     case 'g': {
-      const base = darken(pal.grass, 0.14);
-      rect(g, 0, 0, TILE, TILE, base);
-      speckle(base, 4, 0.06);
-      // dense blade tufts, light on top and dark at the root
-      for (let i = 0; i < 6; i++) {
-        const x = 1 + Math.floor(rnd() * 13);
-        const y = 5 + Math.floor(rnd() * 10);
-        rect(g, x, y - 4, 1, 5, lighten(pal.grass, 0.34));
-        rect(g, x + 2, y - 3, 1, 4, lighten(pal.grass, 0.2));
-        rect(g, x + 4, y - 2, 1, 3, lighten(pal.grass, 0.1));
-        put(g, x + 1, y, darken(base, 0.3));
-        put(g, x + 3, y, darken(base, 0.24));
+      // Tall grass is drawn as dense tufts over the normal ground, so a patch
+      // blends into the field instead of reading as a filled rectangle.
+      rect(g, 0, 0, TILE, TILE, pal.grass);
+      speckle(pal.grass, 4, 0.06);
+      const dark = darken(pal.grass, 0.3);
+      const light = lighten(pal.grass, 0.28);
+      for (let i = 0; i < 11; i++) {
+        const x = Math.floor(rnd() * 14);
+        const y = 3 + Math.floor(rnd() * 12);
+        const h = 3 + Math.floor(rnd() * 3);
+        rect(g, x, y - h, 1, h, light);
+        put(g, x, y, dark);
+        if (x + 2 < TILE) {
+          rect(g, x + 2, y - h + 1, 1, Math.max(1, h - 1), darken(pal.grass, 0.06));
+          put(g, x + 2, y, dark);
+        }
       }
       break;
     }
