@@ -5,7 +5,7 @@
  *
  *   npm test
  */
-import { ZONES, START_POS, START_ZONE, WALKABLE } from '../src/game/zones';
+import { ZONES, START_POS, START_ZONE, WALKABLE, tileAt } from '../src/game/zones';
 import { SPECIES, DEX_COUNT, KEEPER_NAMES, speciesByName } from '../src/game/creatures';
 import { ITEMS } from '../src/game/items';
 import { journalState } from '../src/game/journal';
@@ -79,6 +79,116 @@ for (const [id, zone] of Object.entries(ZONES)) {
     check(`${id}: roamer ${r.species}`, known(r.species));
   }
 }
+
+// --- tile authoring ----------------------------------------------------------
+// The vocabulary is deliberately small; a character outside it would silently
+// draw as ground, so the maps are checked against it.
+const AUTHORED = new Set(' .,gwHDFvR=cfskb~T');
+const usedChars = new Set<string>();
+for (const zone of Object.values(ZONES)) {
+  for (const row of zone.tiles) for (const ch of row) usedChars.add(ch);
+}
+const unknownChars = [...usedChars].filter((c) => !AUTHORED.has(c));
+check('every tile character is authored', unknownChars.length === 0, unknownChars.join(','));
+
+const DIRS: [number, number][] = [
+  [0, -1],
+  [1, 0],
+  [0, 1],
+  [-1, 0],
+];
+let badLedge = 0;
+let orphanFence = 0;
+let strandedSteps = 0;
+for (const zone of Object.values(ZONES)) {
+  const objectAt = (x: number, y: number) => zone.objects.some((o) => o.x === x && o.y === y);
+  for (let y = 0; y < zone.tiles.length; y++) {
+    for (let x = 0; x < zone.tiles[y].length; x++) {
+      const ch = zone.tiles[y][x];
+      if (ch === 'v') {
+        const below = tileAt(zone, x, y + 1);
+        if (!WALKABLE.has(below) || objectAt(x, y + 1)) badLedge++;
+      }
+      if (ch === '=') {
+        const joins = DIRS.some(([dx, dy]) => tileAt(zone, x + dx, y + dy) === '=');
+        const corner = DIRS.some(([dx, dy]) => tileAt(zone, x + dx * 2, y + dy * 2) === '=');
+        if (!joins && !corner) orphanFence++;
+      }
+      if (ch === 's') {
+        const leads = ['D', 's', '~', 'v'].some((want) =>
+          DIRS.some(([dx, dy]) => tileAt(zone, x + dx, y + dy) === want),
+        );
+        if (!leads) strandedSteps++;
+      }
+    }
+  }
+}
+check('every ledge has a landing', badLedge === 0, `${badLedge} without`);
+check('every fence post joins a run', orphanFence === 0, `${orphanFence} orphaned`);
+check('every step leads somewhere', strandedSteps === 0, `${strandedSteps} stranded`);
+
+// Everything walkable should be reachable from the start. Story gates are
+// ignored here on purpose: gated floor is still authored floor.
+const reached = new Set<string>([`${START_ZONE}:${START_POS.x}:${START_POS.y}`]);
+const frontier: [string, number, number][] = [[START_ZONE, START_POS.x, START_POS.y]];
+while (frontier.length) {
+  const [z, x, y] = frontier.shift()!;
+  const zone = ZONES[z];
+  for (const [dx, dy] of DIRS) {
+    const nx = x + dx;
+    const ny = y + dy;
+    let next: [string, number, number] | null = null;
+    if (zone.world && (nx < 0 || ny < 0 || nx >= zone.tiles[0].length || ny >= zone.tiles.length)) {
+      const wx = zone.world.x + nx;
+      const wy = zone.world.y + ny;
+      const nz = Object.values(ZONES).find(
+        (c) =>
+          c.world &&
+          wx >= c.world.x &&
+          wx < c.world.x + c.tiles[0].length &&
+          wy >= c.world.y &&
+          wy < c.world.y + c.tiles.length,
+      );
+      if (nz?.world) {
+        const lx = wx - nz.world.x;
+        const ly = wy - nz.world.y;
+        if (WALKABLE.has(nz.tiles[ly][lx])) next = [nz.id, lx, ly];
+      }
+    } else {
+      const warp = zone.warps.find((w) => w.x === nx && w.y === ny);
+      if (warp) {
+        next = [warp.to, warp.tx, warp.ty];
+      } else {
+        const blocked = (bx: number, by: number) =>
+          !WALKABLE.has(tileAt(zone, bx, by)) ||
+          zone.objects.some((o) => o.x === bx && o.y === by);
+        const t = tileAt(zone, nx, ny);
+        // A ledge is only crossed downward, and you land one tile past it.
+        if (t === 'v') {
+          if (dy === 1 && !blocked(nx, ny + 1)) next = [z, nx, ny + 1];
+        } else if (!blocked(nx, ny)) {
+          next = [z, nx, ny];
+        }
+      }
+    }
+    if (!next) continue;
+    const k = `${next[0]}:${next[1]}:${next[2]}`;
+    if (reached.has(k)) continue;
+    reached.add(k);
+    frontier.push(next);
+  }
+}
+let islands = 0;
+for (const zone of Object.values(ZONES)) {
+  for (let y = 0; y < zone.tiles.length; y++) {
+    for (let x = 0; x < zone.tiles[y].length; x++) {
+      if (!WALKABLE.has(zone.tiles[y][x]) || zone.tiles[y][x] === 'v') continue;
+      if (zone.objects.some((o) => o.x === x && o.y === y)) continue;
+      if (!reached.has(`${zone.id}:${x}:${y}`)) islands++;
+    }
+  }
+}
+check('no unreachable floor', islands === 0, `${islands} tiles`);
 
 // atmosphere: every outdoor zone is dressed, and tint alpha stays subtle
 let undressed = 0;

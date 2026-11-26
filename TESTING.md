@@ -7,12 +7,25 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (iteration 8, v0.7.0) |
+| Types | `npx tsc --noEmit` | clean (v0.7.2) |
 | Build | `npm run build` | clean, 285 kB js (92 kB gzip), 30 kB css |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
-| World reachability | python BFS over the shared grid | 2 479 tiles reachable, 0 unreachable objects |
-| Smoke suite | `npm test` | 180 checks pass |
-| Full playthrough | `npm run play` | complete, exit 0 (v0.7.0) |
+| Smoke suite | `npm test` | 185 checks pass, including the map invariants below |
+| Full playthrough | `npm run play` | complete, exit 0 (v0.7.2) |
+
+## Map authoring invariants (in `npm test`)
+
+The five tile characters are small enough to misuse silently, so the suite checks the maps
+rather than trusting a read-through:
+
+- every character drawn from `zone.tiles` is in the authored vocabulary;
+- every ledge has a walkable, object-free landing directly below;
+- every fence post touches a fence or a fence corner;
+- every step touches a door, another step, a bridge or a ledge;
+- every walkable tile is reachable from `START_POS`, with ledges crossed only downward and
+  warps followed. Ledge tiles themselves are exempt: you hop over them, never stand on them.
+
+This replaced the one-off `scripts/audit.ts`, which found the Millrace tree-line hole at (22,7).
 
 ## Full playthrough (the important one)
 

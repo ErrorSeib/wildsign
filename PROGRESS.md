@@ -1,6 +1,6 @@
 # PROGRESS
 
-Last updated: iteration 8 (autonomous session 1), v0.7.0.
+Last updated: v0.7.2 (tile review).
 
 ## Where the game is
 

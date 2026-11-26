@@ -361,7 +361,7 @@ export const ZONES: Record<string, Zone> = {
       'T,ff,,,,,,,,=====ww,,,,,,,,,,T',
       'T,,ggg.ggggggggggww,ggggggg,,T',
       'T,,ggg.ggggggggggww,gTTTTgg,,T',
-      '.................ww,gT,TTgg,,T',
+      '.................ww,gTTTTgg,,T',
       'T,,ggg.ggggggggggww,gTTTTgg,,T',
       'T,,ggg.ggggggggggww,gg,gggg,,T',
       'T,,,,,,c,vvvvvv,cww,,,,,,,,,,T',

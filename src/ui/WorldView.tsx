@@ -9,7 +9,7 @@ import { ZONES, tileAt } from '../game/zones';
 import type { Zone } from '../game/zones';
 import { speciesByName } from '../game/creatures';
 import { CreatureSprite, PersonSprite } from './sprites';
-import { ANIMATED, tileImage, tileStrip } from './tiles';
+import { TILE_ANIM, TILE_EDGED, tileImage, tileStrip } from './tiles';
 
 /** A 4x scale of a 320x180 widescreen screen: 20 x 11.25 tiles of 16px. */
 const TILE = 64;
@@ -168,15 +168,16 @@ export function WorldView({ running = false }: { running?: boolean }) {
         const roof = ch === 'H' && tileAt(layer, x, y - 1) !== 'H';
         const midWall =
           ch === 'H' && tileAt(layer, x, y - 1) === 'H' && tileAt(layer, x, y + 1) === 'H';
+        // 0-2 seed the tile's speckle. Walls reserve 3 for the lit window.
         const variant = midWall ? 3 : (x * 7 + y * 13) % 3;
-        const edged = ch === 'w' || ch === 'g' || ch === '=';
-        const edges = edged
+        const edges = TILE_EDGED.has(ch)
           ? (tileAt(layer, x, y - 1) !== ch ? 1 : 0) |
             (tileAt(layer, x + 1, y) !== ch ? 2 : 0) |
             (tileAt(layer, x, y + 1) !== ch ? 4 : 0) |
             (tileAt(layer, x - 1, y) !== ch ? 8 : 0)
           : 0;
-        const moving = ANIMATED.has(ch);
+        const loop = TILE_ANIM[ch];
+        const moving = loop !== undefined;
         const image = moving
           ? tileStrip(layer.id, ch, layer.palette, variant, roof, edges, 3)
           : tileImage(layer.id, ch, layer.palette, variant, roof, edges);
@@ -186,7 +187,7 @@ export function WorldView({ running = false }: { running?: boolean }) {
           backgroundImage: `url(${image})`,
           ...(moving
             ? {
-                '--dur': ch === 'w' ? '1500ms' : ch === 'g' ? '2400ms' : '1900ms',
+                '--dur': `${loop}ms`,
                 '--delay': `-${(x * 137 + y * 89) % 1700}ms`,
               }
             : {}),

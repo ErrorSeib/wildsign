@@ -1,5 +1,36 @@
 # CHANGELOG
 
+## [0.7.2] — tile review: fence, ledge, scree, flowers, steps
+
+A pass over the five outdoor tile types, looking for drawing code that did the same thing twice
+and for map authoring that had quietly gone wrong.
+
+### Fixed
+- **A one-tile hole in the Millrace tree line.** A single path tile sat at (22,7), walled in by
+  trees on all four sides: invisible in play, but a tan gap in a green clump. Now trees.
+- Nothing else. The audit found no ledge without a landing, no orphan fence post, no step that
+  leads nowhere, and no walkable tile that cannot be reached from the start — including one-way
+  ledge hops, which could have stranded a pocket.
+
+### Changed
+- `'F'` (meadow) and `'f'` (planted bed) each drew their own flower. They share one `bloom`
+  routine now; the difference is only how many are scattered, and F's are a little taller.
+- Nine cases opened with the same "fill the tile, then dust it" pair. That is one `fill(color,
+  n, spread)` helper.
+- `tileImage` and `tileStrip` each repeated the cache lookup, key format and store; both go
+  through one `cached(key, build)`.
+- Which tiles move and how fast lived in two places (`ANIMATED` plus a duration ternary in
+  `WorldView`). It is one `TILE_ANIM` map now, and the same idea for neighbour-aware art is
+  `TILE_EDGED`.
+- The throwaway `scripts/audit.ts` is gone. Its useful invariants are five checks in `npm test`,
+  so a bad map fails the suite instead of needing a script to be remembered.
+- `variant` 3 means "lit window" on walls; that overload now says so where it is set.
+
+### Checks
+`npx tsc --noEmit` clean. `npm test` 185 checks (was 180). `npm run build` 284.60 kB js,
+91.80 kB gzip. `npm run play` complete, exit 0. Tile art looked at in Alder Hollow (fenced bed,
+scree, bridge) and Millrace (tall grass, ledge, scree, flowers): no seams, no stray ground.
+
 ## [0.7.1] — game-feel review
 
 A fresh-eyes pass over the battle juice. It was doing more work than it needed to and

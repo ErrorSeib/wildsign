@@ -40,6 +40,21 @@ export function tileGrid(
     }
   };
 
+  /** A ground tile: flat colour, optionally dusted. Most outdoor tiles start here. */
+  const fill = (color: string, n = 0, spread = 0.07): void => {
+    rect(g, 0, 0, TILE, TILE, color);
+    if (n) speckle(color, n, spread);
+  };
+
+  /** One flower: a stem, a two-pixel head and a shadowed petal, on a 1px sway. */
+  const bloom = (x: number, y: number, color: string, sway: number): void => {
+    rect(g, x, y + 1, 1, 3, darken(pal.grass, 0.04));
+    put(g, x + sway, y, color);
+    put(g, x + 1 + sway, y, lighten(color, 0.3));
+    put(g, x + sway, y - 1, darken(color, 0.12));
+    put(g, x, y + 1, lighten(pal.grass, 0.1));
+  };
+
   switch (ch) {
     case ' ':
       rect(g, 0, 0, TILE, TILE, '#07090d');
@@ -47,8 +62,7 @@ export function tileGrid(
 
     case '.': {
       const base = pal.path;
-      rect(g, 0, 0, TILE, TILE, base);
-      speckle(base, 6, 0.08);
+      fill(base, 6, 0.08);
       // pebbles
       put(g, 4, 11, darken(base, 0.22));
       put(g, 11, 5, lighten(base, 0.16));
@@ -58,8 +72,7 @@ export function tileGrid(
 
     case ',': {
       const base = pal.ground;
-      rect(g, 0, 0, TILE, TILE, base);
-      speckle(base, 8, 0.07);
+      fill(base, 8, 0.07);
       for (let i = 0; i < 3; i++) {
         const x = 2 + Math.floor(rnd() * 12);
         const y = 3 + Math.floor(rnd() * 11);
@@ -220,8 +233,7 @@ export function tileGrid(
     case 'v': {
       // A bank you hop down: grass overhang on top, exposed soil face under it,
       // and shadow pooled at the foot. Reads as a drop in the ground, not a prop.
-      rect(g, 0, 0, TILE, TILE, pal.ground);
-      speckle(pal.ground, 4, 0.05);
+      fill(pal.ground, 4, 0.05);
       const turf = lighten(pal.grass, 0.04);
       const turfLit = lighten(pal.grass, 0.34);
       const soil = '#6f4d33';
@@ -246,7 +258,7 @@ export function tileGrid(
     }
 
     case 'R': {
-      rect(g, 0, 0, TILE, TILE, pal.ground);
+      fill(pal.ground);
       ellipse(g, 8, 9, 6, 4, '#8b8b8b');
       ellipse(g, 6, 8, 3, 2, lighten('#8b8b8b', 0.24));
       ellipse(g, 10, 11, 3, 2, darken('#8b8b8b', 0.28));
@@ -254,20 +266,16 @@ export function tileGrid(
     }
 
     case 'F': {
-      rect(g, 0, 0, TILE, TILE, pal.ground);
+      // Meadow: a few flowers scattered over open ground.
+      fill(pal.ground);
       const blooms: [number, number, string][] = [
         [3, 5, '#ffd9e6'],
         [10, 3, '#ffe9a8'],
         [11, 10, '#c9a6ff'],
         [5, 11, '#ffd9e6'],
       ];
-      const bob = frame === 1 ? -1 : 0;
-      for (const [x, y, c] of blooms) {
-        put(g, x, y + bob, c);
-        put(g, x + 1, y + bob, lighten(c, 0.2));
-        put(g, x, y + 1 + bob, darken(c, 0.25));
-        put(g, x, y + 2, darken(pal.grass, 0.1));
-      }
+      const sway = frame === 1 ? -1 : 0;
+      for (const [x, y, c] of blooms) bloom(x, y, c, sway);
       break;
     }
 
@@ -275,8 +283,7 @@ export function tileGrid(
       // Split-rail fence. Rails only run toward neighbouring fence, and every
       // tile keeps a post, so a boundary turns a corner instead of stamping
       // identical posts in a row.
-      rect(g, 0, 0, TILE, TILE, pal.ground);
-      speckle(pal.ground, 4, 0.05);
+      fill(pal.ground, 4, 0.05);
       const rail = '#a97f4d';
       const railDark = darken(rail, 0.34);
       const railLit = lighten(rail, 0.2);
@@ -313,8 +320,7 @@ export function tileGrid(
 
     case 'c': {
       // A cluster rather than one boulder, so a run of them reads as scree.
-      rect(g, 0, 0, TILE, TILE, pal.ground);
-      speckle(pal.ground, 4, 0.06);
+      fill(pal.ground, 4, 0.06);
       const rock = '#8d8b86';
       const rockDark = darken(rock, 0.36);
       ellipse(g, 6, 10, 5, 4, rockDark);
@@ -331,30 +337,21 @@ export function tileGrid(
     }
 
     case 'f': {
-      // A planted clump: several blooms per tile so a bed reads as one mass,
-      // and the whole clump sways a pixel between frames.
-      rect(g, 0, 0, TILE, TILE, pal.ground);
-      speckle(pal.ground, 5, 0.06);
-      const leaf = darken(pal.grass, 0.04);
+      // A planted bed: nine blooms so the tile reads as one mass.
+      fill(pal.ground, 5, 0.06);
       const sway = frame === 1 ? -1 : frame === 2 ? 1 : 0;
       const petals = ['#ffd9e6', '#ffe9a8', '#c9a6ff', '#ffb3c7', '#f2eeff'];
       for (let i = 0; i < 9; i++) {
         const x = 1 + Math.floor(rnd() * 12);
         const y = 3 + Math.floor(rnd() * 10);
-        const c = petals[i % petals.length];
-        rect(g, x, y + 1, 1, 3, leaf);
-        put(g, x + sway, y, c);
-        put(g, x + 1 + sway, y, lighten(c, 0.3));
-        put(g, x + sway, y - 1, darken(c, 0.12));
-        put(g, x, y + 1, lighten(pal.grass, 0.1));
+        bloom(x, y, petals[i % petals.length], sway);
       }
       break;
     }
 
     case 's': {
       // Worn stone steps: lit tread, shadowed riser, grass cheeks at the sides.
-      rect(g, 0, 0, TILE, TILE, pal.ground);
-      speckle(pal.ground, 4, 0.05);
+      fill(pal.ground, 4, 0.05);
       const stone = '#9a968c';
       const stoneLit = lighten(stone, 0.24);
       const stoneDark = darken(stone, 0.42);
