@@ -39,6 +39,9 @@ Not a tech demo — a game with authored routes, towns with opinions, and a prop
 
 - Turn-based battles: moves with PP, type effectiveness, STAB, stages, statuses, switching, running,
   catching, trainer teams, XP share, level-up move learning, evolution.
+- **Wild Mercy is a real alternative to fighting**: Soothe a wild Undermon for three turns, then
+  Spare it. A wary foe still gets its turn; a calm one lowers its guard. The first peaceful
+  observation of a species pays a survey note, so the pacifist path is not a dead end.
 - **Battle pacing is adjustable** (Normal 620 ms a line, Fast 310, Instant 155) and remembered per
   machine: a thousand-battle post-game must not be gated behind reading speed.
 - **Weather is mechanical**: rain favours Tide/Frost, ashfall favours Ember/Stone, and motes favour
@@ -81,10 +84,15 @@ Not a tech demo — a game with authored routes, towns with opinions, and a prop
 ### Presentation
 
 - Every tile and creature is generated pixel art (`pixel.ts`), no external art assets.
+- Creatures carry species markings and stage-one silhouette features; townsfolk get deterministic
+  skin, hair, hat and outfit variation; houses get timber frames, stone footings, framed windows,
+  flower boxes, glazed doors, roof detail and chimneys; towns get non-blocking street props.
 - Animated tiles (grass, water, flowers) pre-baked into 3-frame strips, played by CSS.
 - WebAudio synthesised music and sound effects; no audio files, no external licences.
 - Battle and zone transitions are wipes, not cuts; weather, vignette, camera pan and battle juice.
 - A title screen with New game / Continue / Settings, and a credits screen at the end.
+- **Standing priority:** gameplay and feel, then art/presentation, then sound. Presentation work must
+  not delay a playable, tested loop.
 
 ## Acceptance criteria
 
@@ -126,6 +134,37 @@ A build is "release quality" when all of these are true:
 20. The title screen and credits contain no stale chapter-one-only copy.
 21. Movement, confirm, cancel, menu and run can each be remapped from Settings; a conflicting key is
     rejected, Reset defaults restores all original aliases, and bindings survive a reload.
+22. Wild battles have a working Mercy path: Soothe builds calm, a wary foe still acts, Spare at full
+    calm ends the encounter without a capture or faint, and the first peaceful observation of a
+    species pays once.
+23. A fifth move arriving prompts a real forget/replace choice, and the resulting moveset is stored
+    on the creature rather than derived only from species and level.
+24. Help shows the full eight-type effectiveness matrix and the escape/run formula; it is not only a
+    prose summary.
+25. Trainer-class battles (Warden, Ace, Pilgrim) open with distinct authored framing rather than one
+    generic intro.
+26. Battle status is conveyed by shape/icon as well as colour, and touch layouts expose the 1–4 move
+    shortcuts.
+27. Every release checkpoint has passing typecheck, smoke suite, production build and scripted
+    campaign playthrough, current docs/changelog, and a pushed Git commit.
+
+## Release quality bar
+
+A build is not finished because every menu exists. It must be intentionally playable end to end:
+
+- The opening ten minutes teach movement, catching, battle, Mercy and saving without a wiki.
+- Every route has a reason to walk it; every town has a shop, mender, people and a landmark; every
+  battle command has a readable result.
+- No placeholder screens, dead interactions, silent move changes, unreachable content or stale copy.
+- A new player can recover from a loss, a bad save or a mis-thrown device without losing the run.
+- The game holds its frame budget, has no unhandled runtime errors, and saves on the transitions that
+  matter.
+- The final pass is judged by a human playing, not only by the bot completing the campaign.
+
+Each development iteration records a short self-assessment (feature completeness, entertainment,
+mechanical depth, visual quality, UX, performance, stability, content, polish and vision alignment)
+with specific reasons for the weakest scores; the next iteration starts from the weakest area that
+block release.
 
 ## Explicitly out of scope (discussed and deferred)
 

@@ -63,6 +63,23 @@ export interface Interactable {
   sprite?: 'stone';
 }
 
+export type DecorKind =
+  | 'barrel'
+  | 'crate'
+  | 'bench'
+  | 'planter'
+  | 'lamp'
+  | 'laundry'
+  | 'well'
+  | 'stall';
+
+export interface DecorDef {
+  id: string;
+  x: number;
+  y: number;
+  kind: DecorKind;
+}
+
 export interface EncounterDef {
   species: string;
   min: number;
@@ -103,6 +120,8 @@ export interface Zone {
   tiles: string[];
   warps: WarpDef[];
   objects: Interactable[];
+  /** Non-blocking scenery. Kept out of `objects` so it cannot block a path. */
+  decor?: DecorDef[];
   encounters?: EncounterDef[];
   encounterRate?: number;
   roamers?: RoamerDef[];
@@ -2044,6 +2063,79 @@ const BASE_ZONES: Record<string, Zone> = {
 };
 
 export const ZONES: Record<string, Zone> = { ...BASE_ZONES, ...NORTH_ZONES };
+
+/**
+ * Street dressing lives separately from interactables: props are visual only, so
+ * they can sit beside a route without making it unwalkable or blocking a door.
+ */
+const TOWN_DECOR: Record<string, DecorDef[]> = {
+  alder_hollow: [
+    { id: 'barrel_harlow', x: 2, y: 12, kind: 'barrel' },
+    { id: 'crate_workshop', x: 2, y: 5, kind: 'crate' },
+    { id: 'bench_green', x: 12, y: 12, kind: 'bench' },
+    { id: 'planter_ilse', x: 14, y: 6, kind: 'planter' },
+    { id: 'lamp_crossing', x: 12, y: 7, kind: 'lamp' },
+    { id: 'laundry_east', x: 27, y: 6, kind: 'laundry' },
+    { id: 'well_west', x: 25, y: 12, kind: 'well' },
+  ],
+  slagmoor: [
+    { id: 'barrel_shop', x: 17, y: 6, kind: 'barrel' },
+    { id: 'crate_quarry', x: 2, y: 6, kind: 'crate' },
+    { id: 'bench_moor', x: 20, y: 12, kind: 'bench' },
+    { id: 'planter_brann', x: 7, y: 10, kind: 'planter' },
+    { id: 'lamp_office', x: 14, y: 7, kind: 'lamp' },
+    { id: 'laundry_slag', x: 27, y: 10, kind: 'laundry' },
+  ],
+  bellwether: [
+    { id: 'barrel_market', x: 8, y: 7, kind: 'barrel' },
+    { id: 'crate_market', x: 21, y: 7, kind: 'crate' },
+    { id: 'bench_bell', x: 12, y: 15, kind: 'bench' },
+    { id: 'planter_inn', x: 18, y: 13, kind: 'planter' },
+    { id: 'lamp_highstreet', x: 13, y: 8, kind: 'lamp' },
+    { id: 'stall_bell', x: 8, y: 8, kind: 'stall' },
+  ],
+  saltmarch: [
+    { id: 'barrel_dock', x: 6, y: 7, kind: 'barrel' },
+    { id: 'crate_dock', x: 22, y: 7, kind: 'crate' },
+    { id: 'lamp_channel', x: 13, y: 8, kind: 'lamp' },
+    { id: 'planter_tide', x: 6, y: 13, kind: 'planter' },
+    { id: 'laundry_salt', x: 22, y: 14, kind: 'laundry' },
+    { id: 'stall_salt', x: 8, y: 8, kind: 'stall' },
+  ],
+  coppervale: [
+    { id: 'barrel_smelt', x: 7, y: 8, kind: 'barrel' },
+    { id: 'crate_yard', x: 21, y: 8, kind: 'crate' },
+    { id: 'lamp_road', x: 13, y: 8, kind: 'lamp' },
+    { id: 'planter_copper', x: 6, y: 12, kind: 'planter' },
+    { id: 'bench_copper', x: 12, y: 11, kind: 'bench' },
+    { id: 'stall_copper', x: 8, y: 8, kind: 'stall' },
+  ],
+  highfen: [
+    { id: 'barrel_fen', x: 8, y: 10, kind: 'barrel' },
+    { id: 'crate_fen', x: 20, y: 10, kind: 'crate' },
+    { id: 'bench_fen', x: 12, y: 11, kind: 'bench' },
+    { id: 'planter_fen', x: 7, y: 10, kind: 'planter' },
+    { id: 'lamp_fen', x: 13, y: 8, kind: 'lamp' },
+  ],
+  thornhollow: [
+    { id: 'barrel_orchard', x: 7, y: 12, kind: 'barrel' },
+    { id: 'crate_orchard', x: 18, y: 12, kind: 'crate' },
+    { id: 'planter_thorn', x: 10, y: 13, kind: 'planter' },
+    { id: 'lamp_thorn', x: 13, y: 12, kind: 'lamp' },
+    { id: 'bench_thorn', x: 7, y: 17, kind: 'bench' },
+  ],
+  vesper_keep: [
+    { id: 'lamp_keep', x: 12, y: 12, kind: 'lamp' },
+    { id: 'planter_keep', x: 6, y: 12, kind: 'planter' },
+    { id: 'crate_keep', x: 22, y: 12, kind: 'crate' },
+    { id: 'bench_keep', x: 7, y: 16, kind: 'bench' },
+  ],
+};
+
+for (const [id, decor] of Object.entries(TOWN_DECOR)) {
+  const zone = ZONES[id];
+  if (zone) zone.decor = decor;
+}
 
 export function zoneOf(id: string): Zone {
   const z = ZONES[id];

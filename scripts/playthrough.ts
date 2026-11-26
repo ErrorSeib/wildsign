@@ -238,9 +238,11 @@ interface FightOpts {
   quiet?: boolean;
 }
 
-async function fight(opts: FightOpts = {}): Promise<'win' | 'lose' | 'caught' | 'run'> {
+async function fight(
+  opts: FightOpts = {},
+): Promise<'win' | 'lose' | 'caught' | 'run' | 'spared'> {
   let guard = 0;
-  let result: 'win' | 'lose' | 'caught' | 'run' = 'win';
+  let result: 'win' | 'lose' | 'caught' | 'run' | 'spared' = 'win';
   if (game.battle && !opts.quiet) {
     const b = game.battle;
     log(

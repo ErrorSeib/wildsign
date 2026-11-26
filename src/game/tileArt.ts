@@ -1,4 +1,4 @@
-import { darken, ellipse, grid, lighten, put, rect, type Grid } from './pixel';
+import { darken, ellipse, grid, lighten, mix, put, rect, type Grid } from './pixel';
 import type { ZonePalette } from './zones';
 
 export const TILE = 16;
@@ -188,11 +188,13 @@ export function tileGrid(
 
     case 'H': {
       rect(g, 0, 0, TILE, TILE, pal.wall);
+      const timber = mix(pal.wall, '#3a2717', 0.72);
+      const timberDark = darken(timber, 0.24);
       if (roof) {
         const shingle = darken(pal.wall, 0.46);
         rect(g, 0, 0, TILE, TILE, shingle);
         // Staggered shingle courses with a lit top and a shadowed lip.
-        for (let ry = 0; ry < TILE; ry += 4) {
+        for (let ry = 1; ry < TILE; ry += 4) {
           rect(g, 0, ry, TILE, 1, darken(shingle, 0.3));
           rect(g, 0, ry + 1, TILE, 1, lighten(shingle, 0.14));
           const off = ((ry / 4) | 0) % 2 ? 2 : 0;
@@ -202,31 +204,124 @@ export function tileGrid(
         rect(g, 0, 0, TILE, 1, lighten(shingle, 0.3));
         rect(g, 0, TILE - 3, TILE, 3, darken(shingle, 0.5));
         rect(g, 0, TILE - 1, TILE, 1, darken(shingle, 0.62));
+        // Rafter tails break the eave into an actual overhang.
+        for (let x = 1; x < TILE; x += 4) {
+          rect(g, x, TILE - 4, 2, 3, timber);
+          put(g, x, TILE - 4, lighten(timber, 0.18));
+        }
+        // Bargeboards only appear where the roof ends, so terraces stay joined.
+        if (edges & EDGE_LEFT) {
+          rect(g, 0, 0, 2, TILE, timber);
+          rect(g, 1, 0, 1, TILE, timberDark);
+        }
+        if (edges & EDGE_RIGHT) {
+          rect(g, TILE - 2, 0, 2, TILE, timber);
+          rect(g, TILE - 3, 0, 1, TILE, timberDark);
+        }
+        // One weathered chimney and one attic window per roof run at most.
+        if (edges & EDGE_LEFT) {
+          rect(g, 9, 0, 4, 7, mix(pal.wall, '#8c6a55', 0.5));
+          rect(g, 8, 0, 6, 2, darken(timber, 0.12));
+          rect(g, 9, 2, 3, 1, '#2b2621');
+          put(g, 9, 3, '#2b2621');
+        }
+        if (edges & EDGE_RIGHT) {
+          rect(g, 4, 2, 7, 5, timberDark);
+          rect(g, 5, 3, 5, 3, '#5f97b8');
+          put(g, 6, 3, '#b8e2ef');
+          rect(g, 4, 6, 7, 1, timber);
+        }
+        if (variant === 0) {
+          put(g, 3, TILE - 5, mix(pal.tree, shingle, 0.35));
+          put(g, 4, TILE - 4, mix(pal.tree, shingle, 0.5));
+          put(g, 12, TILE - 6, mix(pal.tree, shingle, 0.4));
+        }
       } else {
-        // Planked wall with a lit top edge and a baseboard shadow.
+        // Timber-framed wall: plaster panels between a beam frame, a stone
+        // footing where the house meets the ground, and a proud window sill.
         for (let y = 4; y < TILE - 2; y += 4) rect(g, 0, y, TILE, 1, darken(pal.wall, 0.14));
         rect(g, 0, 0, TILE, 1, lighten(pal.wall, 0.24));
-        rect(g, 0, TILE - 2, TILE, 2, darken(pal.wall, 0.32));
+        rect(g, 0, 1, TILE, 2, timber);
+        rect(g, 0, 2, TILE, 1, timberDark);
+        if (edges & EDGE_LEFT) {
+          rect(g, 0, 0, 2, TILE, timber);
+          rect(g, 1, 0, 1, TILE, timberDark);
+        }
+        if (edges & EDGE_RIGHT) {
+          rect(g, TILE - 2, 0, 2, TILE, timber);
+          rect(g, TILE - 3, 0, 1, TILE, timberDark);
+        }
+        // Thin studs at every tile seam break long walls into bays instead of
+        // one flat plank run.
+        rect(g, 0, 2, 1, 10, timberDark);
+        rect(g, TILE - 1, 2, 1, 10, timberDark);
+        if (edges & EDGE_DOWN) {
+          const footing = mix(pal.path, '#77736a', 0.55);
+          rect(g, 0, 12, TILE, 4, footing);
+          rect(g, 0, 12, TILE, 1, lighten(footing, 0.18));
+          rect(g, 2, 14, 4, 1, darken(footing, 0.18));
+          rect(g, 9, 13, 3, 1, darken(footing, 0.22));
+        }
         if (variant === 3) {
-          rect(g, 4, 5, 8, 7, '#2b4358');
-          rect(g, 5, 6, 6, 5, '#5f97b8');
-          rect(g, 7, 5, 1, 7, '#20303d');
-          rect(g, 4, 8, 8, 1, '#20303d');
-          rect(g, 5, 6, 2, 2, '#9fd0e6');
+          const wx = 3;
+          const wy = 3;
+          rect(g, wx - 1, wy - 1, 12, 10, timberDark);
+          rect(g, wx, wy, 10, 8, '#2b4358');
+          rect(g, wx + 1, wy + 1, 8, 6, '#5f97b8');
+          rect(g, wx + 1, wy + 1, 8, 1, '#b8e2ef');
+          rect(g, wx + 4, wy + 1, 1, 6, '#20303d');
+          rect(g, wx + 1, wy + 4, 8, 1, '#20303d');
+          rect(g, wx - 1, wy + 8, 12, 2, timber);
+          rect(g, wx, wy + 10, 10, 4, '#6b4327');
+          rect(g, wx, wy + 10, 10, 1, '#8f5e35');
+          for (const [fx, fy, fc] of [
+            [4, 12, '#ffd9e6'],
+            [7, 11, '#ffe9a8'],
+            [10, 12, '#c9a6ff'],
+            [12, 13, '#ffd9e6'],
+          ] as [number, number, string][]) {
+            put(g, fx, fy, fc);
+            put(g, fx, fy + 1, darken(fc, 0.22));
+          }
+        } else if (variant === 1 && edges & EDGE_RIGHT) {
+          // A wall lantern beside a door or alley, with a warm pool below it.
+          rect(g, 11, 3, 2, 7, timberDark);
+          rect(g, 10, 4, 4, 4, '#3a2d24');
+          rect(g, 11, 5, 2, 2, '#f0c46a');
+          put(g, 13, 7, 'rgba(240,196,106,0.55)');
+          put(g, 12, 8, '#b8964c');
+        } else if (variant === 2 && edges & EDGE_LEFT) {
+          // Ivy creeping up the cool side of a house.
+          const ivy = mix(pal.tree, pal.grass, 0.45);
+          for (let i = 0; i < 5; i++) {
+            put(g, 2 + (i % 2), 5 + i * 2, ivy);
+            put(g, 4 + (i % 2), 6 + i * 2, lighten(ivy, 0.22));
+          }
         }
       }
       break;
     }
 
     case 'D': {
-      rect(g, 0, 0, TILE, TILE, '#4a3120');
-      rect(g, 1, 0, 1, TILE, '#33200f');
-      rect(g, 5, 0, 1, TILE, '#33200f');
-      rect(g, 9, 0, 1, TILE, '#33200f');
-      rect(g, 13, 0, 1, TILE, '#33200f');
-      rect(g, 0, 0, TILE, 1, '#5c3f26');
-      put(g, 11, 8, '#e0c070');
-      put(g, 11, 9, '#b8964c');
+      // Door: frame, lintel, boards, handles, a little sky-lit pane and a step.
+      rect(g, 0, 0, TILE, TILE, pal.wall);
+      const door = '#503525';
+      const doorDark = '#33200f';
+      const trim = '#9a7448';
+      rect(g, 1, 1, 14, 14, doorDark);
+      rect(g, 2, 2, 12, 12, door);
+      rect(g, 2, 2, 12, 1, '#6b4a2a');
+      for (let x = 5; x < 14; x += 4) rect(g, x, 2, 1, 12, doorDark);
+      rect(g, 2, 8, 12, 1, trim);
+      rect(g, 3, 12, 3, 1, '#b8964c');
+      rect(g, 10, 12, 3, 1, '#b8964c');
+      rect(g, 3, 3, 4, 4, '#2b4358');
+      rect(g, 4, 4, 2, 2, '#5f97b8');
+      put(g, 4, 4, '#b8e2ef');
+      put(g, 10, 7, '#e0c070');
+      put(g, 10, 8, '#b8964c');
+      rect(g, 0, 14, 16, 2, mix(pal.path, '#77736a', 0.45));
+      rect(g, 0, 14, 16, 1, lighten(mix(pal.path, '#77736a', 0.45), 0.2));
       break;
     }
 

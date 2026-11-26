@@ -1,6 +1,6 @@
 # PROGRESS
 
-Last updated: v0.18.0 (remappable movement, confirm, cancel, menu and run).
+Last updated: v0.19.0 (wild Mercy, generated art-detail pass and roadmap consolidation).
 
 ## Where the game is now
 
@@ -21,11 +21,13 @@ release check.
 - **8** types, **8** capture devices, **3** healing tiers, status cures, revives.
 - **17** areas: 8 towns, 5 routes, 4 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
-- **438** smoke checks; build ≈ 350 kB (≈ 111 kB gzip).
+- **445** smoke checks; build **365.55 kB** (116.48 kB gzip), CSS **39.77 kB** (8.89 kB gzip).
 - Save/export/import; box sort/release; weather HUD and 1.5x boosts; level-up/evolution drop notices.
 
 ## What was completed recently (details in CHANGELOG)
 
+- Wild-battle **Mercy**: three Soothe turns and a Spare alternative to KOing or catching a wild
+  Undermon, with type-specific calming prose, a calm meter, and a first-spare survey note.
 - v0.18.0 — remappable movement/confirm/cancel/menu/run bindings, conflict rejection, reset defaults,
   dynamic Help and reload persistence; browser-tested in the world, dialogs, menus and battle panels.
 - v0.17.0 — autosave plus three manual snapshot slots, title-screen load picker, guarded New Game,
@@ -59,7 +61,7 @@ release check.
 ```bash
 npm ci
 npm run build      # tsc --noEmit && vite build
-npm test           # 438 headless checks
+npm test           # 445 headless checks
 npm run play       # campaign to credits, exits non-zero on failure
 npm run play:trainers
 npm run play:full  # every trainer and every wild species (~80s)

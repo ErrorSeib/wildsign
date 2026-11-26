@@ -1,5 +1,28 @@
 # CHANGELOG
 
+## [0.19.0] — the wild can be spared
+
+The battle loop now has an Undertale-shaped choice inside it. A wild Undermon can be calmed with
+Soothe instead of damaged, then left alive with Spare. It is deliberately a slower route than
+fighting or catching, and the first peaceful observation of each species pays a small survey note.
+
+### Added
+- **Mercy panel.** The old Run button opens Mercy. Soothe builds calm for three turns; while a foe
+  is wary it still gets a turn, but at full calm it lowers its guard. Spare ends the encounter
+  peacefully and returns to the world without a faint, capture or XP award.
+- **Type-specific calming prose.** Verdant gets moss, Tide a hum, Ember lowered shoulders, Volt a
+  slow beat, Stone patience, Gale breath, Gloom eye contact and Frost open hands.
+- **A first-spare survey note.** Each species pays once for a peaceful observation, tracked with a
+  `spared_<id>` flag, so pacifism has an economy without becoming a grind.
+- **First wild-battle teaching line.** The battle log explains Soothe and Spare once per run.
+
+### Checks
+`npx tsc --noEmit` clean; `npm test` **445 checks** (up from 438); browser-checked the Mercy panel,
+the three-step calm meter, the gold-ready Spare button and a `Spared` result. The party took damage
+during the wary turns, confirming Soothe is not a free action; a Spare at 0/3 calm logged that the
+foe was not ready and returned to the choose phase. Trainer-battle Mercy and the repeat-spare
+currency guard remain unhand-tested.
+
 ## [0.18.0] — controls that fit the player
 
 Movement, confirm, cancel, menu and run were fixed in the input handler and documented as the only

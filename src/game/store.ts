@@ -36,7 +36,7 @@ import type { Stages } from './engine';
 import { calcDamage, catchChance, chooseFoeMove, newStages, speedOf } from './engine';
 import { keyText } from './keys';
 import { prefs } from './prefs';
-import { effWord } from './types';
+import { effWord, type TypeName } from './types';
 import { WEATHER_LABEL, WEATHER_OPEN } from './weather';
 
 /** The pre-slot single autosave, copied into a slot the first time v0.17 runs. */
@@ -126,6 +126,25 @@ export interface DialogState {
 /** Sound cues the battle raises at the moment they happen, not by reading text. */
 export type BattleEvent = 'levelUp' | 'faint' | 'heal' | 'capture';
 
+/** Three calm turns are enough for a wild Undermon to accept being spared. */
+export const MERCY_CALM = 3;
+
+/** Each type gets a different way of being calmed; the words are the mechanic. */
+const SOOTHE_LINES: Record<TypeName, (name: string) => string> = {
+  Verdant: (name) =>
+    `You crouch low and hold out an open hand. ${name} sniffs the moss on your sleeve.`,
+  Tide: (name) => `You hum a slow tide-note. ${name}'s fins go still.`,
+  Ember: (name) =>
+    `You let your shoulders drop. ${name}'s embers dim to a low, steady orange.`,
+  Volt: (name) => `You tap one slow beat on the path. ${name}'s sparks gutter and settle.`,
+  Stone: (name) => `You sit down and wait. ${name} stops grinding its plates.`,
+  Gale: (name) => `You breathe out, long and even. ${name}'s circling slows.`,
+  Gloom: (name) =>
+    `You meet its eyes and do not look away. ${name}'s shadow loosens its grip.`,
+  Frost: (name) =>
+    `You hold your hands where it can see them. ${name}'s frost softens at the edges.`,
+};
+
 export interface BattleState {
   kind: 'wild' | 'trainer';
   foe: Creature;
@@ -136,6 +155,8 @@ export interface BattleState {
   /** 1–5 for a rematch; the level bump and purse are derived from it. */
   rematchTier?: number;
   activeIndex: number;
+  /** How many calm turns a wild foe has accepted; trainers never build calm. */
+  calm: number;
   stages: { player: Stages; foe: Stages };
   log: string[];
   queue: string[];
@@ -144,7 +165,7 @@ export interface BattleState {
   xpPool: number;
   events: BattleEvent[];
   over?: {
-    result: 'win' | 'lose' | 'run' | 'caught';
+    result: 'win' | 'lose' | 'run' | 'caught' | 'spared';
     title: string;
     subtitle: string;
     lines: string[];
@@ -1342,6 +1363,7 @@ export class Game {
       trainer: opts.trainer,
       rematchTier: opts.rematchTier,
       activeIndex,
+      calm: 0,
       stages: { player: newStages(), foe: newStages() },
       log: [],
       queue: [],
@@ -1360,6 +1382,10 @@ export class Game {
         : [`A wild ${speciesOf(opts.foe).name} appeared!`];
     const weather = this.zone().mood?.weather;
     if (weather) intro.push(WEATHER_OPEN[weather]);
+    if (opts.kind === 'wild' && !this.s.flags.mercyHint) {
+      this.s.flags.mercyHint = true;
+      intro.push('A wild Undermon is not a monster. You can Soothe it until it is calm enough to Spare.');
+    }
     this.touch();
     this.pushLines([...intro, `Go on, ${displayName(active)}!`], () => {
       if (this.battle) {
@@ -1704,7 +1730,7 @@ export class Game {
     }
   }
 
-  private finishBattle(result: 'win' | 'lose' | 'run' | 'caught'): void {
+  private finishBattle(result: 'win' | 'lose' | 'run' | 'caught' | 'spared'): void {
     const b = this.battle;
     if (!b) return;
     b.phase = 'over';
@@ -1763,6 +1789,10 @@ export class Game {
     } else if (result === 'run') {
       title = 'Got away';
       subtitle = 'You slipped back out of the grass.';
+    } else if (result === 'spared') {
+      title = 'Spared';
+      subtitle = `${b.foeName} was left in peace.`;
+      lines.push('No one was hurt.');
     } else {
       title = 'You blacked out';
       subtitle = 'Rook finds you on the path and carries you home.';
@@ -2020,6 +2050,118 @@ export class Game {
     }
     if (active.hp > 0 && b.foe.hp > 0) this.endOfTurnTicks(active, b.foe, lines);
     this.pushLines(lines, () => this.resolveFaints());
+  }
+
+  /** True when a wild foe has settled enough to leave without a fight. */
+  canSpare(): boolean {
+    const b = this.battle;
+    return !!b && b.phase === 'choose' && b.kind === 'wild' && b.calm >= MERCY_CALM;
+  }
+
+  canSoothe(): boolean {
+    const b = this.battle;
+    return !!b && b.phase === 'choose' && b.kind === 'wild' && b.calm < MERCY_CALM;
+  }
+
+  /**
+   * Undertale's ACT, translated to a creature-catching world: a non-damaging
+   * action that changes the encounter instead of the health bar. A wild foe
+   * still gets its turn while it is wary; at full calm it lowers its guard.
+   */
+  soothe(): void {
+    const b = this.battle;
+    if (!b || b.phase !== 'choose') return;
+    if (b.kind === 'trainer') {
+      b.phase = 'busy';
+      this.pushLines(['There is no wild Undermon here to calm.'], () => {
+        if (this.battle) {
+          this.battle.phase = 'choose';
+          this.touch();
+        }
+      });
+      return;
+    }
+    b.phase = 'busy';
+    b.queue = [];
+    b.calm = Math.min(MERCY_CALM, b.calm + 1);
+    const foeSpecies = speciesOf(b.foe);
+    const foeName = foeSpecies.name;
+    const lines = [SOOTHE_LINES[foeSpecies.types[0]](foeName)];
+    if (b.calm >= MERCY_CALM) {
+      lines.push(`${foeName} lowers its guard. It is ready to be spared.`);
+    } else if (b.calm === MERCY_CALM - 1) {
+      lines.push(`${foeName} is beginning to trust you.`);
+    } else {
+      lines.push(`${foeName} is watching you more closely.`);
+    }
+    const active = this.s.party[b.activeIndex];
+    if (b.calm < MERCY_CALM && b.foe.hp > 0 && active.hp > 0) {
+      this.performMove(
+        b.foe,
+        b.foeName,
+        active,
+        displayName(active),
+        chooseFoeMove(b.foe, active),
+        b.stages.foe,
+        b.stages.player,
+        lines,
+        false,
+      );
+    }
+    if (active.hp > 0 && b.foe.hp > 0) this.endOfTurnTicks(active, b.foe, lines);
+    this.pushLines(lines, () => this.resolveFaints());
+  }
+
+  /** End a wild encounter peacefully. A failed spare costs the turn. */
+  spare(): void {
+    const b = this.battle;
+    if (!b || b.phase !== 'choose') return;
+    if (b.kind === 'trainer') {
+      b.phase = 'busy';
+      this.pushLines(["You can't spare a trainer's team."], () => {
+        if (this.battle) {
+          this.battle.phase = 'choose';
+          this.touch();
+        }
+      });
+      return;
+    }
+    b.phase = 'busy';
+    b.queue = [];
+    const foeName = speciesOf(b.foe).name;
+    if (b.calm < MERCY_CALM) {
+      const active = this.s.party[b.activeIndex];
+      const lines = [`You lower your hands. ${foeName} is not ready to leave yet.`];
+      if (b.foe.hp > 0 && active.hp > 0) {
+        this.performMove(
+          b.foe,
+          b.foeName,
+          active,
+          displayName(active),
+          chooseFoeMove(b.foe, active),
+          b.stages.foe,
+          b.stages.player,
+          lines,
+          false,
+        );
+      }
+      if (active.hp > 0 && b.foe.hp > 0) this.endOfTurnTicks(active, b.foe, lines);
+      this.pushLines(lines, () => this.resolveFaints());
+      return;
+    }
+    const lines = [
+      `You lower your hands and step back. ${foeName} watches you.`,
+      `${foeName} slips back into the grass.`,
+    ];
+    this.s.flags.mercySpared = Number(this.s.flags.mercySpared ?? 0) + 1;
+    const firstSpare = !this.s.flags[`spared_${b.foe.speciesId}`];
+    if (firstSpare) {
+      this.s.flags[`spared_${b.foe.speciesId}`] = true;
+      const purse = 10 + b.foe.level * 2;
+      this.s.money += purse;
+      lines.push(`The survey pays ₽${purse} for a peaceful observation.`);
+    }
+    this.pushLines(lines, () => this.finishBattle('spared'));
   }
 
   flee(): void {

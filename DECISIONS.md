@@ -1,5 +1,26 @@
 # DECISIONS
 
+## D26 — Mercy spends turns, not a separate pacifist save
+
+The battle system is still Pokémon-shaped, so Mercy had to live inside its turn economy. Soothe is a
+non-damaging action that raises a visible calm counter; a wary wild Undermon still takes its turn,
+and at three calm it lowers its guard. Spare is then a second action, not a free escape. This makes
+the peaceful route a deliberate slower choice rather than a button that skips encounters.
+
+Spare does not award XP or a capture, because those are the rewards for the other two routes. It
+pays a small first-observation survey note per species and records `mercySpared`, so pacifism has an
+economy without becoming a repeatable grind. Trainers never build calm: their team is recalled, not
+wild, and the panel says so. The first wild battle teaches the verb once per run.
+
+## D27 — Detail is generated, not imported
+
+The v0.19 art pass stayed inside the existing procedural pipeline: species markings and stage-one
+features in `creatureArt`, deterministic skin/hat variation for townsfolk, timber/stone facade and
+roof detail in `tileArt`, and a separate non-colliding `decor` list with a small prop generator.
+Nothing depends on an external sprite sheet, so the repository remains asset-light and every change
+is reviewable as code. Street props deliberately do not enter collision: a barrel beside a door must
+not close the route, and scenery is not worth a reachability regression.
+
 ## D25 — Keys belong to the machine, and a conflict is refused
 
 Movement, confirm, cancel, menu and run were fixed in `App.useKeyboard`, the Help copy and the

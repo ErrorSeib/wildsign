@@ -5,11 +5,11 @@ import { prefs } from '../game/prefs';
 import { stepMs } from '../game/motion';
 import { game } from '../game/store';
 import { TYPE_STYLE } from '../game/types';
-import { LOOKS } from '../game/looks';
+import { LOOKS, npcHat, npcSkin } from '../game/looks';
 import { ZONES, tileAt } from '../game/zones';
 import type { Zone } from '../game/zones';
 import { speciesByName } from '../game/creatures';
-import { CreatureSprite, PersonSprite } from './sprites';
+import { CreatureSprite, PersonSprite, PropSprite } from './sprites';
 import { tileLook, tileStrip, zoneMapImage } from './tiles';
 
 /** A 4x scale of a 320x180 widescreen screen: 20 x 11.25 tiles of 16px. */
@@ -203,6 +203,20 @@ export function WorldView({ running = false }: { running?: boolean }) {
       })
     : [zone];
 
+  const decorOf = (layer: Zone): ReactNode =>
+    layer.decor?.map((d) => (
+      <div
+        key={d.id}
+        className="prop"
+        style={{
+          transform: `translate3d(${d.x * TILE}px, ${d.y * TILE}px, 0)`,
+          zIndex: 10 + d.y,
+        }}
+      >
+        <PropSprite kind={d.kind} />
+      </div>
+    )) ?? null;
+
   const objectsOf = (layer: Zone): ReactNode =>
     layer.objects
       .filter((o) => {
@@ -268,6 +282,8 @@ export function WorldView({ running = false }: { running?: boolean }) {
             <PersonSprite
               shirt={o.color}
               hair={o.hair}
+              hat={npcHat(o.id)}
+              skin={npcSkin(o.id)}
               dir={((o as { dir?: string }).dir as Dir4) ?? 'down'}
               size={TILE}
             />
@@ -302,6 +318,7 @@ export function WorldView({ running = false }: { running?: boolean }) {
               }}
             >
               {overlayTilesOf(layer)}
+              {decorOf(layer)}
               {objectsOf(layer)}
 
               {here
@@ -346,6 +363,7 @@ export function WorldView({ running = false }: { running?: boolean }) {
                     shirt={look.shirt}
                     hair={look.hair}
                     hat={look.hat}
+                    skin={look.skin}
                     dir={facing}
                     frame={step}
                     size={TILE}

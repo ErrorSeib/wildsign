@@ -17,7 +17,7 @@ function cached(key: string, build: () => string): string {
 export const TILE_ANIM: Record<string, number> = { g: 2400, w: 1500, F: 1900, f: 1900 };
 
 /** Tiles whose art depends on which sides are not the same tile. */
-export const TILE_EDGED = new Set(['w', 'g', '=']);
+export const TILE_EDGED = new Set(['w', 'g', '=', 'H']);
 
 /** The per-cell art inputs, shared by the baked map and the animated overlays. */
 export function tileLook(zone: Zone, x: number, y: number) {
@@ -25,7 +25,9 @@ export function tileLook(zone: Zone, x: number, y: number) {
   const roof = ch === 'H' && tileAt(zone, x, y - 1) !== 'H';
   const midWall =
     ch === 'H' && tileAt(zone, x, y - 1) === 'H' && tileAt(zone, x, y + 1) === 'H';
-  const variant = midWall ? 3 : (x * 7 + y * 13) % 3;
+  const base = x * 7 + y * 13;
+  const variant =
+    ch === 'H' && midWall ? base % 4 : midWall ? 3 : base % 3;
   const edges = TILE_EDGED.has(ch)
     ? (tileAt(zone, x, y - 1) !== ch ? 1 : 0) |
       (tileAt(zone, x + 1, y) !== ch ? 2 : 0) |

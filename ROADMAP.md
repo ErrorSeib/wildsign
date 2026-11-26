@@ -3,8 +3,13 @@
 Milestones are ordered, but work is expected to jump back when testing exposes something.
 Status legend: ✅ done · 🟡 in progress · ⬜ not started · ⛔ blocked
 
+**Standing priority:** gameplay and feel first, art/presentation second, sound third. Polish work
+still has to ship, but it must not delay the playable loop.
+
 ## M1 — Recover context and assess (✅)
-Documentation set created, project audited, goals consolidated into `GOAL.md`.
+Documentation set created, project audited, goals consolidated into `GOAL.md`. The private GitHub
+repository (`kidseib/wildsign`) is the source of record; the playable source history is the
+`freebuff/b41d45a065e6e4fc70ab34ee` development branch.
 
 ## M2 — Stable technical foundation (✅)
 - Vite + React + TypeScript, no runtime dependencies beyond React.
@@ -15,7 +20,8 @@ Documentation set created, project audited, goals consolidated into `GOAL.md`.
 
 ## M3 — Core gameplay (✅)
 Battles, catching, XP, levels, evolution, items, shop, mender, party, bag, journal, roaming wild
-creatures, trainers, dialog with choices.
+creatures, trainers, dialog with choices. Wild battles now also have the Undertale-shaped **Mercy**
+path: Soothe three times, then Spare.
 
 ## M4 — Requested features (✅)
 - 151-creature guide with the agreed 30/50/19 evolution split.
@@ -27,6 +33,7 @@ creatures, trainers, dialog with choices.
 - Interiors beyond Rook's Workshop (Brann's House, Quarry Office).
 - All eight sigils, one per town (Hollow, Foundry, Bell, Salt, Copper, Fen, Thorn, Keep).
 - Save export/import, battle speed, guide habitats/evolution, rematch ladder.
+- Wild Mercy: type-specific Soothe prose, a calm meter, Spare results, first-spare survey notes.
 
 ## M5 — Content and depth (✅)
 - 17 areas: 8 towns, 5 routes, 4 interiors.
@@ -35,13 +42,19 @@ creatures, trainers, dialog with choices.
 - The foundry beyond the Ashgate, the Counting Room choice, and the northern reach: five Warden towns,
   Vesper Keep, the Provost, and a chapter-two credits screen.
 - Box overflow, sorting and release; survey bounties and guide milestones fund the late game.
+- First-spare observations add a non-violent economic path without replacing catching.
 
 ## M6 — Visual and audio quality (🟡)
 - ✅ Animated tiles, creature idle breathing, hit shake/flash, vignette, wipes, title art.
 - ✅ Synthesised SFX with an explicit battle cue queue and per-place music.
 - ✅ Weather (rain, ash, motes) in the world and in battle, with HUD, opening line, move markers.
+- ✅ Generated-art detail pass: species markings and stage-one features; deterministic townsfolk
+  skin/hair/hat variation; timber-framed houses, stone footings, framed windows, flower boxes,
+  glazed doors, roof rafters, chimneys and dormers; 45 non-blocking street props.
 - ⬜ Title-screen art pass beyond the current critter line-up; credits are in.
 - ⬜ Trainer-class battle intro variations (currently one generic trainer intro).
+- ⬜ Mercy/sound feedback pass: a dedicated spare cue and a calmer battle-music state.
+- ⬜ README screenshots refreshed from the current build.
 
 ## M7 — Usability and accessibility (🟡)
 - ✅ On-screen D-pad and A/B buttons, keyboard bindings, mute toggle.
@@ -54,27 +67,58 @@ creatures, trainers, dialog with choices.
   defaults (v0.18.0).
 - ✅ Autosave plus three manual save slots with a title-screen picker (v0.17.0).
 - ⬜ In-game full type chart and run formula (Help lists what each type beats, not the matrix).
+- ⬜ Colour-independent status cues in battle (status names exist; add shapes/icons).
+- ⬜ Text-size option independent of window scale.
+- ⬜ On-screen prompts for the 1–4 battle keys on touch layouts.
 
 ## M8 — Testing and bug fixing (🟡)
 - ✅ Reachability passes over the world graph.
-- ✅ `npm test` — 438 headless data/logic checks.
+- ✅ `npm test` — 445 headless data/logic checks.
 - ✅ `npm run play` — full campaign, 8/8 sigils, credits seen.
 - ✅ `npm run play:trainers` — campaign plus every one of 36 trainers.
 - ✅ `npm run play:full` — every trainer and every wild species, box overflow and release.
-- ✅ Browser checks of battle, weather, evolutions, box management, save export/import, credits.
+- ✅ Browser checks of battle, weather, evolutions, box management, save export/import, credits,
+  the Mercy panel, the three-step calm meter, Spared results and a failed Spare.
 - ⬜ Automated browser UI tests; current browser checks are scripted manual sessions.
+- ⬜ Trainer-battle Mercy refusal, repeat-spare currency suppression and first-spare flag reload.
 - ⬜ Independent balance pass by a human player.
 
-## M9 — Performance (⬜)
-- ⬜ Profile two-zone rendering; memoise the tile layer so a camera pan does not rebuild every tile.
-- ⬜ Measure `WorldView` under a 96-card box and a weather overlay; record numbers in `TESTING.md`.
+## M9 — Performance (🟡)
+- ✅ Baked zone maps removed per-step tile rebuilds; measured 60 FPS idle / 55 walking in the cloud
+  browser after v0.16.1.
+- ✅ Two-zone profiling recorded in `TESTING.md`; extra React memo boundaries were measured and
+  reverted because they did not help.
+- ⬜ Profile a 96-card box, a weather overlay and a fresh-tab two-zone pan; record numbers.
+- ⬜ Verify creature sprite data-URL cache hit rate across battles.
 - ⬜ Verify hint/sparkle timers do not leak across zone changes.
 
 ## M10 — Release polish (🟡)
 - ✅ Ending credits with run statistics.
 - ✅ Title copy updated to the eight-sigil build; no chapter-one-only wording.
-- ⬜ Save slots and a title-screen Continue/slot picker.
+- ✅ Save slots and a title-screen Continue/slot picker.
 - ✅ Replayable credits (journal entry after completion).
-- ⬜ README screenshots refreshed from the current build.
+- ⬜ Move replacement choice when a fifth move arrives (needs a stored moveset).
+- ⬜ Merge the development branch into `main` so the default branch is playable.
+- ⬜ Final human playtest, balance pass and README media refresh.
 - ⛔ Native packaging (Tauri 2) — blocked on toolchain, see `NEEDS_USER.md`.
-- ⬜ Merge the development branch into `main` (user action; see `NEEDS_USER.md`).
+
+## M11 — Continuous gameplay-depth queue (next)
+Ordered by player impact, not by implementation convenience:
+
+1. **Move replacement choice.** Stop silently dropping the oldest move; let the player choose.
+2. **Full type matrix and run formula in Help.** Make the battle maths inspectable.
+3. **Trainer-class intro variations.** Wardens, Aces and Pilgrims should not open identically.
+4. **Trainer-battle Mercy refusal UI** and repeat-spare guard coverage.
+5. **Status icons and touch battle-key prompts.** Accessibility without changing the rules.
+6. **Automated browser smoke tests** for the title → creator → first battle → save/load path.
+7. **More route texture:** authored micro-scenes, signs and optional encounters where routes currently
+   repeat their trainer/grass pattern.
+8. **Post-game rematch framing:** make the ladder visible in the journal and reward tier progress.
+9. **Optional battle presentation pass:** class-specific trainer intro poses, a Mercy sound cue,
+   calmer battle variation.
+10. **Title-screen art pass** and refreshed README screenshots.
+
+## Release gate
+A checkpoint is only called stable when `npx tsc --noEmit`, `npm test`, `npm run build` and
+`npm run play` pass, docs/changelog are current, and the working tree is committed and pushed. The
+game must never end a session broken, mid-edit or with an untested claim in place of a result.

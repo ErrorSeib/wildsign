@@ -2,6 +2,8 @@ import type { Species } from '../game/creatures';
 import { creatureGrid, personSheet } from '../game/creatureArt';
 import type { Look } from '../game/looks';
 import { toDataUrl } from '../game/pixel';
+import type { DecorKind } from '../game/zones';
+import { propGrid } from './propArt';
 
 const cache = new Map<string, string>();
 
@@ -42,10 +44,16 @@ export function CreatureSprite({
  * A 16x32 walker drawn from a 3x3 sheet (three directions, three frames).
  * `size` is the width in CSS pixels; height is twice that.
  */
+export function PropSprite({ kind }: { kind: DecorKind }) {
+  const src = imageUrl(`d${kind}`, () => toDataUrl(propGrid(kind)));
+  return <img src={src} alt="" className="pixel prop-img" draggable={false} />;
+}
+
 export function PersonSprite({
   shirt = '#4a6fa5',
   hair = '#2f2a26',
   hat,
+  skin,
   dir = 'down',
   frame = 0,
   size = 64,
@@ -54,13 +62,14 @@ export function PersonSprite({
   shirt?: string;
   hair?: string;
   hat?: string;
+  skin?: string;
   dir?: 'up' | 'down' | 'left' | 'right';
   frame?: number;
   size?: number;
   className?: string;
 }) {
-  const look: Look = { label: 'p', shirt, hair, hat };
-  const src = imageUrl(`p${shirt}${hair}${hat ?? ''}`, () => toDataUrl(personSheet(look)));
+  const look: Look = { label: 'p', shirt, hair, hat, skin };
+  const src = imageUrl(`p${shirt}${hair}${hat ?? ''}${skin ?? ''}`, () => toDataUrl(personSheet(look)));
   const h = size * 2;
   const row = DIR_ROW[dir] ?? 0;
   return (

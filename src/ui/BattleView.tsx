@@ -3,14 +3,14 @@ import { displayName, speciesOf, statsOf } from '../game/creature';
 import { actionForCode } from '../game/keys';
 import { prefs } from '../game/prefs';
 import { sfx } from '../game/sfx';
-import { game } from '../game/store';
+import { MERCY_CALM, game } from '../game/store';
 import type { BattleEvent } from '../game/store';
 import { TYPE_STYLE } from '../game/types';
 import { WEATHER_BOOST, WEATHER_NAME } from '../game/weather';
 import { HpBar, StatusChip, TypeChips, XpBar } from './bits';
 import { CreatureSprite } from './sprites';
 
-type Panel = 'main' | 'moves' | 'bag' | 'party';
+type Panel = 'main' | 'moves' | 'bag' | 'party' | 'mercy';
 
 /** One floating number. `heal` decides both its colour and whether it shakes. */
 interface Pop {
@@ -109,6 +109,7 @@ export function BattleView() {
 
   const moves = game.usableMoves(active);
   const outOfPp = moves.every((m) => game.movePp(active, m.id) <= 0);
+  const spareReady = b.kind === 'wild' && b.calm >= MERCY_CALM;
   const dark = TYPE_STYLE[foeSpecies.types[0]].dark;
   const gradient = `linear-gradient(180deg, ${dark} 0 18%, #18242f 18% 70%, #101820 70% 100%)`;
   const weather = game.zone().mood?.weather;
@@ -225,8 +226,12 @@ export function BattleView() {
           >
             Party
           </button>
-          <button className="battle-btn" disabled={b.phase !== 'choose'} onClick={() => game.flee()}>
-            Run
+          <button
+            className={`battle-btn${spareReady ? ' mercy-ready' : ''}`}
+            disabled={b.phase !== 'choose'}
+            onClick={() => setPanel(panel === 'mercy' ? 'main' : 'mercy')}
+          >
+            Mercy
           </button>
         </div>
       </div>
@@ -341,6 +346,74 @@ export function BattleView() {
                 <p className="empty">No capture devices left.</p>
               ) : null}
             </div>
+          </div>
+        </div>
+      ) : null}
+
+      {panel === 'mercy' && b.phase === 'choose' ? (
+        <div className="panel-card mercy-card">
+          <div className="card-head">
+            <span className="card-title">Mercy</span>
+            <span className="card-meta">
+              {b.kind === 'wild' ? `${b.calm}/${MERCY_CALM} calm` : 'Trainer battle'}
+            </span>
+            <button className="mini-btn" onClick={() => setPanel('main')}>
+              Back
+            </button>
+          </div>
+          <div className="card-body mercy-body">
+            {b.kind === 'wild' ? (
+              <>
+                <p className="mercy-copy">
+                  {spareReady
+                    ? `${foeSpecies.name} has lowered its guard. It is waiting for you to decide.`
+                    : `Slow your breathing and give ${foeSpecies.name} a reason not to fight. It will still answer while it is wary.`}
+                </p>
+                <div
+                  className="mercy-pips"
+                  aria-label={`${b.calm} of ${MERCY_CALM} calm`}
+                >
+                  {Array.from({ length: MERCY_CALM }, (_, i) => (
+                    <span key={i} className={`pip${i < b.calm ? ' on' : ''}`} />
+                  ))}
+                </div>
+                <div className="mercy-actions">
+                  <button
+                    className="btn"
+                    disabled={b.calm >= MERCY_CALM}
+                    onClick={() => game.soothe()}
+                  >
+                    Soothe
+                  </button>
+                  <button
+                    className={`btn${spareReady ? ' btn-primary' : ''}`}
+                    onClick={() => game.spare()}
+                  >
+                    Spare
+                  </button>
+                  <button className="btn" onClick={() => game.flee()}>
+                    Run
+                  </button>
+                </div>
+              </>
+            ) : (
+              <>
+                <p className="mercy-copy">
+                  This trainer's team is not wild. There is nothing here to calm or spare.
+                </p>
+                <div className="mercy-actions">
+                  <button className="btn" disabled>
+                    Soothe
+                  </button>
+                  <button className="btn" disabled>
+                    Spare
+                  </button>
+                  <button className="btn" onClick={() => game.flee()}>
+                    Run
+                  </button>
+                </div>
+              </>
+            )}
           </div>
         </div>
       ) : null}

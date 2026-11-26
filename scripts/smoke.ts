@@ -433,6 +433,31 @@ check('prefs persist', storedPrefs.windowScale === 2 && storedPrefs.music === fa
 prefs.set({ music: true, windowScale: 'fit', smoothPixels: false });
 check('prefs reset cleanly', prefs.get().music === true && prefs.get().windowScale === 'fit');
 
+// --- wild mercy --------------------------------------------------------------
+prefs.set({ battleSpeed: 4 });
+game.s.party = [makeCreature(speciesByName('Spriglet').id, 12)];
+game.doWarp('millrace_path', 15, 1);
+game.startWildBattle();
+check('a wild battle starts in choose phase', game.battle?.phase === 'choose');
+if (game.battle) {
+  game.battle.foe = makeCreature(speciesByName('Mossip').id, 2);
+  game.battle.foeName = 'Wild Mossip';
+  game.battle.calm = 0;
+  game.soothe();
+  check('soothe builds calm instead of damage', game.battle.calm === 1);
+  game.soothe();
+  game.soothe();
+  check('a wild foe becomes spareable after three soothes', game.canSpare());
+  const purseBefore = game.s.money;
+  game.spare();
+  check('sparing ends the encounter peacefully', game.battle.over?.result === 'spared');
+  check('the first spare of a species pays a survey note', game.s.money > purseBefore);
+  check('sparing is recorded in the run flags', Number(game.s.flags.mercySpared) === 1);
+  game.endBattle();
+  check('sparing returns to the world', game.screen === 'world');
+}
+prefs.set({ battleSpeed: 1 });
+
 // --- remappable controls ----------------------------------------------------
 const defaultKeyList = Object.values(DEFAULT_KEYS).flat();
 check(

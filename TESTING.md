@@ -8,10 +8,33 @@ verified.
 | check | command | result |
 | --- | --- | --- |
 | Types | `npx tsc --noEmit` | clean (v0.18.0) |
-| Build | `npm run build` | clean, 350.01 kB js (111.27 kB gzip), 39.04 kB css (8.77 kB gzip) |
+| Build | `npm run build` | clean, 365.55 kB js (116.48 kB gzip), 39.77 kB css (8.89 kB gzip) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
-| Smoke suite | `npm test` | 438 checks pass, including the map, save-slot and key-binding invariants below |
+| Smoke suite | `npm test` | 445 checks pass, including the map, save-slot, key-binding and wild-mercy invariants below |
 | Full playthrough | `npm run play` | complete, exit 0 (v0.18.0) |
+
+## Wild-battle Mercy (v0.19.0)
+
+Run against the cloud-browser dev preview at 1440×900, with a party and zone injected through the
+real store so the battle could be reached without walking a route:
+
+- [x] **Panel and teaching line.** A wild Pebblit battle opened with the one-time line explaining
+      Soothe and Spare; the Mercy button opened a panel reading `0/3 calm` with Soothe, Spare and Run.
+- [x] **Calm meter.** Three Soothe clicks moved the pips to 1, 2 and 3; the foe used Pebble Toss on
+      the wary turns and the party lost 6 HP, so the action is not free. At 3/3 the copy changed to
+      `Pebblit has lowered its guard`, the pips turned gold and Spare became the primary button.
+- [x] **Spare result.** Spare produced the `SPARED` result card (`Wild Pebblit was left in peace.` /
+      `No one was hurt.`), paid the first-spare survey note (₽18 at level 4), and set the run's
+      `mercySpared` flag.
+- [x] **Failed Spare.** At 0/3 calm, Spare logged `Finlet is not ready to leave yet.`, let the foe
+      answer with Ripple Slap, and returned to `choose` with no fake result card.
+- [x] **Smoke coverage.** The 445-check suite now asserts a wild battle reaches `choose`, each Soothe
+      adds calm, three Soothes make `canSpare()` true, Spare ends with `result === 'spared'`, and the
+      result returns to the world.
+
+Not hand-tested: Mercy in a trainer battle, repeat-spare currency suppression through the UI, and
+the first-spare flag surviving a reload. The UI pass used a level-12 party injected into the dev
+preview, not a normal route encounter.
 
 ## Remappable controls (v0.18.0)
 
@@ -85,6 +108,39 @@ Run in the cloud browser at the dev-server preview, 1440×900 stage, software re
 Not tested: a physical low-end Android/Tauri device, a sustained pan across a whole route, frame
 timing with a 96-card box, or whether the static weather reads as intended in motion to a human.
 The FPS reading is a browser frame sample, not a GPU profile.
+
+## Two-zone WorldView profiling (v0.18.0)
+
+Run against the dev preview in the cloud browser at 1440×900 CSS pixels and device scale factor
+1. The stage scale was 1.0625 and the browser held 60 fps idle. The only outdoor view that holds
+two zones at once is the Slagmoor Road ↔ Slagmoor seam at x=15. The run started at Slagmoor Road
+(15,3), held ArrowUp for 1.7 s, and ended at Slagmoor (15,14); the camera moved from y=-26 to
+y=-33 and both `.map.world` layers stayed mounted throughout. Both baked zone images and both
+overlay lists were warmed before timing. Deltas came from `requestAnimationFrame`, with
+`longtask` and `long-animation-frame` observers alongside.
+
+| variant | runs | frames | median | p95 | mean | frames >33 ms |
+| --- | --- | --- | --- | --- | --- | --- |
+| existing baked map + cached overlays | 3 | 80–83 | 16.7 ms | 33.4 ms | 23.5–24.2 ms | 33–35 |
+| existing, fresh tab | 1 | 63 | 33.3 ms | 50.0 ms | 30.4 ms | 34 |
+| overlay-list `React.memo` | 3 | 57–65 | 16.8–33.3 ms | 50.0–83.3 ms | 29.7–33.3 ms | 27–36 |
+| full tile-layer `React.memo` | 1 idle | 14 / 1.2 s | 66.7 ms | 199.9 ms | 80.9 ms | — |
+
+- Two-zone idle held 60 fps (mean 16.7 ms, p95 16.7 ms, no frame over 33 ms). A one-zone Alder
+  Hollow pan measured mean 20.6 ms, p95 33.4 ms and 16/68 frames over 33 ms, so the transition
+  itself already loses frames without a second zone.
+- The first baseline tab and the later fresh tab differ by about 7 ms/frame. The memo runs are
+  only comparable with the fresh baseline in the same session, where they were no faster and
+  their p95 was worse.
+- No `longtask` entries occurred; the few long-animation-frame entries attributed 0–8.3 ms to
+  scripts. React reconciliation is not the limiting path; painting and compositing the two
+  large animated maps is.
+- The full tile-layer boundary (background and overlays in a memoized child) cut fresh idle to
+  about 12 fps, so it was reverted immediately. The overlay-only memo left frame timing unchanged
+  to worse and was also reverted.
+
+Conclusion: `zoneMapImage` and `TILE_OVERLAYS` already perform the useful tile-layer memoization;
+another React memo boundary does not measurably help. No source change was kept.
 
 ## Full completionist playtest (v0.8.0)
 

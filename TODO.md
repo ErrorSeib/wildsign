@@ -5,7 +5,9 @@ bottom as a record.
 
 ## P0 — correctness / blockers
 
-- [x] Headless smoke suite (`npm test`, now 438 checks).
+- [x] Headless smoke suite (`npm test`, now 445 checks).
+- [x] Wild-battle Mercy path with Soothe/Spare, calm meter and first-spare survey note.
+- [ ] Browser coverage for trainer-battle Mercy refusal and repeat-spare currency suppression.
 - [x] Scripted full playthrough (`npm run play`): starter → eight sigils → Provost → credits.
 - [x] Reachability and warp coverage in the smoke suite; all 17 areas enterable.
 - [x] Battle/catch/level/evolution/heal/shop/save/export verified from the browser.
@@ -14,18 +16,21 @@ bottom as a record.
 
 ## P1 — systems players will miss in a full release
 
+- [ ] **Move replacement choice** when a fifth move arrives. This needs a stored per-creature moveset;
+      current sets are derived from species + level, so a prompt alone would not be honest. Highest
+      gameplay priority: it changes how every long-lived creature is built.
+- [ ] **Full type matrix and run formula** in Help; the current Help says what each type beats but
+      does not show the 8×8 grid or the escape calculation.
 - [x] **Save slots** (three manual slots + autosave) and a title-screen slot picker; old
       `wildsign-save-v1` saves migrate automatically.
 - [x] **Remappable keys** for movement, confirm, cancel, menu and run; conflicts rejected, defaults
       reset in Settings.
-- [ ] **Move replacement choice** when a fifth move arrives. This needs a stored per-creature moveset;
-      current sets are derived from species + level, so a prompt alone would not be honest.
-- [ ] **Full type matrix and run formula** in Help; the current Help says what each type beats but
-      does not show the 8×8 grid or the escape calculation.
 
 ## P2 — content and polish
 
 - [x] Replayable credits: a “View credits” button in the journal after `creditsSeen`.
+- [x] Generated-art detail pass: creature markings, townsfolk variation, facade/roof detail and 45
+      non-colliding street props across the towns.
 - [ ] Trainer-class battle intro variations (Warden, Ace, Pilgrim) instead of one generic trainer line.
 - [ ] Fix the one Slagmoor scenery door (third house) or make it an interior.
 - [ ] Alder/Millrace water seam: shared channel or a deliberate embankment; currently a map redesign.
@@ -38,6 +43,7 @@ bottom as a record.
 - [ ] Text-size option independent of window scale.
 - [ ] Reduced-motion coverage for weather overlays and credits.
 - [ ] On-screen prompts for the 1–4 battle keys on touch layouts.
+- [ ] Dedicated Mercy/Spare sound cue and a calmer battle-music state (sound is third priority).
 
 ## P4 — performance
 

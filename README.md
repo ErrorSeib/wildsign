@@ -14,7 +14,7 @@ npm run dev      # http://localhost:3000
 ```
 
 ```bash
-npm test          # 438 headless data/logic checks
+npm test          # 445 headless data/logic checks
 npm run play      # a bot plays the campaign to the credits
 npm run play:trainers # ...and beats every one of the 36 trainers
 npm run play:full # ...and catches every wild species
@@ -81,6 +81,9 @@ Text speed and motion ride in the save; display, audio, box-sort and key-binding
   Keepers and the Wildsign cannot be released, so the fusion cannot be stranded.
 - Turn-based battles with PP, STAB, stages, statuses, switching, catching, trainer teams and XP share.
   Level-ups and evolutions name every move learned and every move dropped.
+- **Wild Mercy**: Soothe a wild Undermon for three turns, then Spare it instead of fainting or
+  catching it. Each type has its own calming response; the first peaceful observation of a species
+  pays a small survey note.
 - **Field guide** with all 151 entries, habitat and evolution, and All/Caught/Missing filters; survey
   bounties and 25/50/100/151 milestones pay.
 - **Ending credits** with the run's trainer name, playtime, sigils, guide count, lead creature and
@@ -101,6 +104,7 @@ is next, and `TESTING.md` what has actually been verified.
 ## Status
 
 The two-chapter campaign is complete and playable from the title screen to the credits: eight
-sigils, 36 trainers, 151 guide species, weather, box management and save export/import. Not yet
-released: one autosave slot, no key remapping, and no native builds. `KNOWN_ISSUES.md` has the
-honest gaps; `TESTING.md` says what was actually verified.
+sigils, 36 trainers, 151 guide species, weather, wild Mercy, box management, remappable controls,
+four save slots and save export/import. Not yet released: native builds, automated browser tests, a
+final human balance pass, move-replacement choice, and a refresh of the title art/screenshots.
+`KNOWN_ISSUES.md` has the honest gaps; `TESTING.md` says what was actually verified.
