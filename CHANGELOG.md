@@ -1,5 +1,40 @@
 # CHANGELOG
 
+## [0.12.0] — eight towns, eight sigils, one Provost
+
+The game had two towns and two of its eight named sigils. Chapter two now exists end to end.
+
+### Added
+- **Six new towns**, each a complete stop on the northern road: **Bellwether** (market and
+  bell), **Saltmarch** (tide flats and boardwalks), **Coppervale** (smelter and scree),
+  **Highfen** (ponds and reeds), **Thornhollow** (orchard rows) and **Vesper Keep** (the
+  Ashguild seat). Every one has a **shop** (all 18 stock kinds), a **mender**, three people
+  with their own lines, a sign, a hidden cache, wild grass with its own encounter table, and a
+  **Warden** who holds a sigil.
+- **The sigil loop**: each town's north gate is a warp that refuses until that town's Warden is
+  beaten (`sigilBell`, `sigilSalt`, `sigilCopper`, `sigilFen`, `sigilThorn`). The HUD and journal
+  count them automatically.
+- **The final boss**: Provost **Aurel Vane** in Vesper Keep, a six-creature team from level 24 to
+  27, with a written intro, a defeat that ends chapter two, and the eighth sigil (`sigilKeep`).
+- **The north road** opens from the Foundry Yard only after the counting-room ledger is closed
+  (`endingChapterOne`), with a refusal notice before that.
+- **Journal stage four** tracks the north road, each of the five sigils and the Provost.
+- The playthrough bot now walks the whole thing: north road → five Wardens → Vesper Keep →
+  Provost, and asserts `sigils 8/8`.
+
+### Checks
+`tsc` clean; `npm test` **368 checks** (the zone invariants now cover all 17 areas: exits,
+object tiles, item ids, weather kinds, reachability); build clean; `npm run play` completes the
+full story including all eight sigils in one run, ending at Vesper Keep with a level 25-29 party.
+Browser: Bellwether renders with its shop, mender, three NPCs, Warden and gated north road;
+shop opens 18 kinds, the mender heals a wiped party, and the box takes a seventh creature and
+refuses to withdraw into a full party.
+
+### Known gaps
+The new towns are functional and written but visually plain (flat house blocks, no interiors);
+a landmark pass is next.
+
+
 ## [0.11.0] — Poketales: Undermon
 
 The game and its creatures get the names they will ship under.

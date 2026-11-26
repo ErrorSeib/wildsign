@@ -13,9 +13,9 @@ Ordered by player-visible impact per unit of risk. Strike through when done.
 ## P1 — content the game currently promises
 - [x] Slagmoor interiors: Brann's House and the Quarry Office.
 - [x] Cassiel's counting room and an explicit end-of-chapter beat (stage three).
-- [ ] Six more sigils and the Warden houses that hold them — the story names eight.
+- [x] All eight sigils, one per town, with the eighth held by the final boss.
 - [x] Something for the Wildsign to unlock: it lifts the Ashgate bar to the Foundry Yard.
-- [ ] Chapter two: the north road the ending opens.
+- [x] Chapter two: the north road, five Warden towns and the Provost.
 
 ## P2 — systems
 - [x] Options tab: text speed, reduced motion, sound (persisted in the save).

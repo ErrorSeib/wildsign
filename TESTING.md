@@ -228,3 +228,21 @@ proven by construction, and `npm run play` exercises the queue but not the wall-
       `dex_milestone_25` set.
 - [x] `tsc` clean, 267 smoke checks, build 300.3 kB.
 - [ ] The 50/100/151 milestones (same code path, only 25 was exercised).
+
+## v0.12.0 — eight towns, start to finish
+
+- [x] `npm run play` on the committed build: starter → Juno → Hollow sigil → moor → Keepers →
+      fusion → Ashgate → Foundry sigil → counting room → **north road → five Warden towns →
+      Vesper Keep → Provost**, exit 0, `sigils 8 / 8`.
+- [x] Each of the five northern towns, inside that run: the shop opens with **18 kinds** and its
+      mender restores a deliberately damaged creature to full HP (real assertions, not a pass).
+- [x] Browser, towns 1 and 2: Alder Hollow's Harlow opens 18 kinds and Mender Ilse heals a
+      damaged party; Slagmoor's Seppa opens 18 kinds and Mender Brann heals.
+- [x] Browser: Bellwether renders with eight interactables (sign, shop, mender, three NPCs,
+      Warden, hidden cache) and two warps, the north one gated on `sigilBell`.
+- [x] Browser: Vesper Keep shows the keep gate behind the Provost; its shop, mender, three NPCs,
+      boss and cache are all present.
+- [x] `npm test` 368 checks, including flood-fill reachability of every new town and item ids.
+- [ ] `npm run play:full` after the expansion: it now has 17 zones and six more trainers to fight
+      and catch through, which exceeds the 5-minute command limit here. It passed at v0.8.0.
+- [ ] A hand-played pass of the new towns for pacing and visual density.

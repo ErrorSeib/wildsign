@@ -99,3 +99,13 @@ Read `GOAL.md`, then `TODO.md`. Check `git log --oneline | head` for the last ch
 - All player-facing uses of “creature” now say **Undermon**, with grammar fixed by hand.
 - The Wildsign stays as the legendary's name; storage keys and filenames are unchanged so old
   saves and `.wsave` exports still load.
+
+## v0.12.0 — the northern reach
+
+- Six new towns (Bellwether, Saltmarch, Coppervale, Highfen, Thornhollow, Vesper Keep), each
+  with shop, mender, three NPCs, a sign, a cache, encounters and a Warden.
+- Sigil loop: five new sigils gate the road north; the Provost holds the eighth.
+- Final boss: Aurel Vane, six creatures L24-27, ending dialogue for chapter two.
+- Journal stage four; Foundry north road gated on `endingChapterOne`.
+- `npm run play` now proves the whole game: 8/8 sigils, Provost beaten, no failures.
+- 368 smoke checks; build clean.

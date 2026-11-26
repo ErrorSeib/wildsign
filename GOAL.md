@@ -46,9 +46,14 @@ UI. Not a tech demo — a game with authored routes, towns with opinions, and a 
 - Save/load to `localStorage` under `wildsign-save-v1`.
 
 ### World
-- Alder Hollow (town) → Rook's Workshop (interior) → Millrace Path (route) →
-  Slagmoor Road (route) → Slagmoor (quarry town) → Cairn Hollow (shrine) and The Ashgate
-  (gated frontier).
+- **Eight towns**, each with a shop, a mender, people to talk to and a reason to exist:
+  Alder Hollow (home), Slagmoor (quarry), Bellwether (market and bell), Saltmarch (tide flats),
+  Coppervale (smelter), Highfen (fresh water), Thornhollow (orchard) and Vesper Keep (the
+  Ashguild seat, where the Provost holds the eighth sigil).
+- Routes and shrines between them: Millrace Path, Slagmoor Road, Cairn Hollow, The Ashgate,
+  the Foundry Yard, plus interiors.
+- **One sigil per town**, eight in total. Each town's Warden must be beaten before its north
+  gate opens; the eighth is held by the final boss.
 - Wild zones with authored encounter tables, visible roamers, trainers, NPCs, signs, items.
 - The **Cairn** is the only place the three Keepers can be put back together; the fusion is
   wired to `canFuseNow()` and produces the Wildsign.
@@ -80,7 +85,7 @@ A build is "release quality" when all of these are true:
 9. The guide lists all 151 species at every stage of a run, shows habitat and evolution for
    caught species, and its data is derived from the encounter tables rather than hand-written.
 10. Battle pacing can be changed to Fast or Instant from Settings and survives a reload.
-11. All eight sigils named by the story exist, each with its Warden and its house; two exist.
+11. All eight sigils exist, each with its Warden and its town; the last is held by the boss.
 12. Money has a repeatable source, so the orb economy cannot dead-end (wild wins pay).
 13. A run can be exported to a file and loaded again, so one browser profile is not a single
     point of failure.

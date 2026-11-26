@@ -83,6 +83,19 @@ export const CHAPTERS: Chapter[] = [
       { id: 'end-chapter', label: 'Decide what the Wildsign is worth', flag: 'endingChapterOne' },
     ],
   },
+  {
+    id: 'stage-four',
+    title: 'Stage four \u2014 the northern reach',
+    goals: [
+      { id: 'north-road', label: 'Take the north road out of the foundry', flag: 'visited_bellwether' },
+      { id: 'sigil-bell', label: 'Earn the Bell sigil', flag: 'sigilBell' },
+      { id: 'sigil-salt', label: 'Earn the Salt sigil', flag: 'sigilSalt' },
+      { id: 'sigil-copper', label: 'Earn the Copper sigil', flag: 'sigilCopper' },
+      { id: 'sigil-fen', label: 'Earn the Fen sigil', flag: 'sigilFen' },
+      { id: 'sigil-thorn', label: 'Earn the Thorn sigil', flag: 'sigilThorn' },
+      { id: 'sigil-keep', label: 'Take the eighth sigil from the Provost', flag: 'sigilKeep' },
+    ],
+  },
 ];
 
 function counterValue(ctx: JournalContext, key: CounterKey): number {

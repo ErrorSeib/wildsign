@@ -572,8 +572,10 @@ function grassSpot(zoneId: string): Pos {
   throw new Error(`no grass in ${zoneId}`);
 }
 
-/** The nearest mender to a zone; Brann covers the moor, the forge covers the yard. */
+/** Each northern town mends its own; the moor and the yard keep their own medics. */
 function menderFor(zone: string): { obj: string; zone: string } {
+  const own = ZONES[zone]?.objects.find((o) => o.kind === 'mender');
+  if (own) return { obj: own.id, zone };
   return zone === 'foundry_yard'
     ? { obj: 'forge_mender', zone: 'foundry_yard' }
     : { obj: 'brann', zone: 'brann_house' };
@@ -813,6 +815,56 @@ async function main(): Promise<void> {
     check('can leave the foundry by the gate', game.zoneId === 'ashgate');
     await goToZone('alder_hollow', 'home');
     check('can walk the whole way home', game.zoneId === 'alder_hollow');
+
+    // 13. the northern reach: five Warden houses and the Provost.
+    await goToZone('bellwether', 'the north road');
+    check('the north road opens after the ledger closes', game.zoneId === 'bellwether');
+    const north: { town: string; shop: string; warden: string; sigil: string; level: number }[] = [
+      { town: 'bellwether', shop: 'bell_shop', warden: 'bell_warden', sigil: 'sigilBell', level: 18 },
+      { town: 'saltmarch', shop: 'salt_shop', warden: 'salt_warden', sigil: 'sigilSalt', level: 20 },
+      { town: 'coppervale', shop: 'copper_shop', warden: 'copper_warden', sigil: 'sigilCopper', level: 22 },
+      { town: 'highfen', shop: 'fen_shop', warden: 'fen_warden', sigil: 'sigilFen', level: 24 },
+      { town: 'thornhollow', shop: 'thorn_shop', warden: 'thorn_warden', sigil: 'sigilThorn', level: 26 },
+    ];
+    for (const stop of north) {
+      await goToZone(stop.town, stop.town);
+      await talk(stop.shop, { zone: stop.town });
+      const shopOpen = game.menu === 'shop' && game.shopStock.length;
+      if (game.menu !== 'none') game.closeMenu();
+      // Hurt someone, then pay the town's mender a visit.
+      game.s.party[0].hp = 1;
+      await healFor(stop.town);
+      const mended = game.s.party.every((c) => c.hp === statsOf(c).maxHp);
+      const zoneDef = ZONES[stop.town];
+      check(
+        `${stop.town}: shop (${shopOpen} kinds) and mender work`,
+        shopOpen > 0 && mended && zoneDef.objects.some((o) => o.kind === 'mender'),
+      );
+      for (let attempt = 0; attempt < 4 && !game.s.flags[stop.sigil]; attempt++) {
+        await goToZone(stop.town, stop.town);
+        await talk(stop.warden, { zone: stop.town, fight: {} });
+        if (!game.s.flags[stop.sigil]) {
+          log(`lost to ${stop.warden}, training to ${stop.level + attempt}`);
+          await grindTo(stop.level + attempt, grassSpot(stop.town));
+        }
+      }
+      check(`earned ${stop.sigil}`, !!game.s.flags[stop.sigil], stop.town);
+    }
+
+    await goToZone('vesper_keep', 'Vesper Keep');
+    check('reached Vesper Keep', game.zoneId === 'vesper_keep');
+    await healFor('vesper_keep');
+    for (let attempt = 0; attempt < 5 && !game.s.flags.beat_aurel; attempt++) {
+      await talk('provost', { zone: 'vesper_keep', fight: {} });
+      if (!game.s.flags.beat_aurel) {
+        log('lost to the Provost, training to', 28 + attempt * 2);
+        await healFor('vesper_keep');
+        await grindTo(28 + attempt * 2, grassSpot('thornhollow'));
+        await goToZone('vesper_keep', 'the Keep');
+      }
+    }
+    check('beat the Provost of the Ashguild', !!game.s.flags.beat_aurel);
+    check('all eight sigils', game.sigilCount() === 8, String(game.sigilCount()));
   }
 
   // Every trainer, including the two on the Millrace the story walks past.

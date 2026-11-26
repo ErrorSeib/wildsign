@@ -1,3 +1,5 @@
+import { NORTH_ZONES } from './north';
+
 export type Dir = 'up' | 'down' | 'left' | 'right';
 
 export interface ZonePalette {
@@ -167,7 +169,8 @@ const moorPalette: ZonePalette = {
   sky: '#131a16',
 };
 
-export const ZONES: Record<string, Zone> = {
+/** The valley as it was built in chapter one; the north is merged in below. */
+const BASE_ZONES: Record<string, Zone> = {
   // ------------------------------------------------------------------ town
   alder_hollow: {
     id: 'alder_hollow',
@@ -1027,6 +1030,20 @@ export const ZONES: Record<string, Zone> = {
       'TTTTTTTTTTTTTT,TTTTTTTTTTTTTTT',
     ],
     warps: [
+      {
+        x: 14,
+        y: 0,
+        to: 'bellwether',
+        tx: 14,
+        ty: 18,
+        requires: {
+          flag: 'endingChapterOne',
+          lines: [
+            'The north gate is shut with a guild chain. Beyond it the road keeps going, pale and straight.',
+            'A notice is nailed to the gate: BY ORDER OF THE PROVOST, NO ROAD NORTH UNTIL THE LEDGER IS CLOSED.',
+          ],
+        },
+      },
       { x: 13, y: 4, to: 'counting_room', tx: 6, ty: 7, label: 'the counting room' },
       // The way back out through the gate. Without this the yard is a trap:
       // every other edge tile is a tree.
@@ -1485,6 +1502,8 @@ export const ZONES: Record<string, Zone> = {
     ],
   },
 };
+
+export const ZONES: Record<string, Zone> = { ...BASE_ZONES, ...NORTH_ZONES };
 
 export function zoneOf(id: string): Zone {
   const z = ZONES[id];

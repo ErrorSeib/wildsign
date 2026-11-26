@@ -26,13 +26,13 @@ wild creatures, trainers, dialog with choices.
 - ✅ Journal aims as data with per-chapter evaluation.
 - ✅ Keeper fusion wired at the Cairn.
 - ✅ Interiors beyond Rook's Workshop (Brann's House, Quarry Office).
-- 🟡 Two of eight sigils (Hollow, Foundry). The other six need Warden houses.
+- ✅ All eight sigils, one per town (Hollow, Foundry, Bell, Salt, Copper, Fen, Thorn, Keep).
 
 ## M5 — Content and depth (🟡)
-- ✅ 7 areas: 2 towns, 4 routes, 1 interior.
+- ✅ 17 areas: 8 towns, 5 routes, 4 interiors, one shrine.
 - ✅ 3 static Keeper encounters, 4 trainers, ~20 NPCs, signs, hidden items.
 - ✅ The foundry beyond the Ashgate, and an end-of-chapter beat in the Counting Room.
-- ⬜ Post-fusion content (the Wildsign has nothing to do yet).
+- ✅ Post-fusion arc: the north road, five Warden towns and the Provost.
 
 ## M6 — Visual and audio quality (🟡)
 - ✅ Animated tiles, creature idle breathing, hit shake/flash, vignette, wipes.

@@ -73,10 +73,12 @@ catching a full guide affordable.
 - **Six carried, the rest in the box.** The Party tab lists boxed creatures and swaps either way;
   a catch with a full party goes straight to the box.
 - **8 types** with an effectiveness chart, statuses, and a capture device tuned to each type.
-- **11 areas** on one seamless outdoor grid: Alder Hollow, Rook's Workshop, Millrace Path,
-  Slagmoor Road, Slagmoor, Cairn Hollow, The Ashgate and the Foundry Yard, plus interiors.
+- **Eight towns** — Alder Hollow, Slagmoor, Bellwether, Saltmarch, Coppervale, Highfen,
+  Thornhollow and Vesper Keep — each with a shop, a mender, people to talk to and a Warden.
+  Routes, shrines and interiors connect them: 17 areas in all.
 - **Story**: pick a starter, beat your rival, earn the Hollow sigil, cross the moor, find the
-  Cairn, and put the three Keepers back together.
+  Cairn, put the three Keepers back together, then take the north road through five Warden
+  towns to Vesper Keep and the Provost who holds the eighth sigil.
 - Turn-based battles with PP, STAB, stages, switching, catching, trainer teams and XP share.
 - Journal with chaptered aims, a Guide tab for the field guide, a shop, menders, hidden items.
 

@@ -126,3 +126,15 @@ existing run and every exported `.wsave`.
 Note for release: “Poketales” is close to a well-known trademark. Nothing is published, so this
 costs nothing today; if the game is ever released, get a name check first. The whole brand lives
 in one logo block and the page title, so a swap is small.
+
+## D19 — The northern towns are one screen each, gated by sigil warps
+A town needs a shop, a mender, people and a Warden; it does not need a maze. Each northern town
+is a single 30x20 screen with a four-tile high street, houses to either side, a landmark, and the
+gate at the top of the road. The gate is a `WarpDef` on the border tile with `requires`, which
+the movement code checks before walkability, so the road can end in a tree-that-is-a-gate and
+refuse with in-fiction lines. This reuses three systems that already existed (warps with
+requirements, town palettes, the trainer/sigil payload) instead of inventing a new travel layer.
+
+Maps are generated from a base street plus rectangular patches. That guarantees 30-wide rows and
+a continuous south-to-north road, which the smoke suite verifies by flood fill from the arrival
+tile: no town can ship with an unreachable shop, mender or cache.
