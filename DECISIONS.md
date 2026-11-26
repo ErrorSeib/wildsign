@@ -72,3 +72,9 @@ Pixel art usually wants integer scaling, but at 1366×768 an integer scale is 1.
 fit (the frame is 1320×770 with margins), so the old code fell to 0.5 and shrank the game to a
 postage stamp. Snapping to sixteenths with nearest-neighbour rendering keeps pixels sharp
 enough while filling the window, which matters far more on a laptop.
+
+## D15 — Per-warp requirements, not per-zone gates
+`Zone.requires` blocks a whole seam; that was right for the moor road but wrong for the Ashgate,
+where the gate is one tile in a zone you can still walk around. `WarpDef.requires` lets a single
+door argue with the player, so the rest of the zone keeps working and the refusal can be narrated
+in the fiction (the bar lifting on its own) rather than as a locked door.

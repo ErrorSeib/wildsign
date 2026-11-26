@@ -1,6 +1,6 @@
 # PROGRESS
 
-Last updated: iteration 15 (autonomous session 1).
+Last updated: iteration 16 (autonomous session 1).
 
 ## Where the game is
 
@@ -24,7 +24,7 @@ the party or box, the Cairn fuses them into the Wildsign.
 - Species 155 total: 151 in the guide + Sunder, Hush, Wander, Wildsign.
 - 83 evolution lines: 15 three-stage, 38 two-stage, 30 single-stage.
 - 8 types, 8 capture devices, 3 healing tiers.
-- 9 zones (2 towns, 4 routes, 3 interiors), 2 479 walkable outdoor tiles reachable from spawn.
+- 10 zones (2 towns, 5 routes, 3 interiors), two sigils, one fusion payoff.
 
 ## What was completed this session (see CHANGELOG for the full list)
 
@@ -36,8 +36,8 @@ the party or box, the Cairn fuses them into the Wildsign.
 
 ## Immediate next work
 
-1. Battle feedback polish (damage popups, hit flashes, reduced-motion aware shake).
-2. Post-fusion payoff: something for the Wildsign to unlock.
+1. More of the eight sigils (two exist; Cassiel's counting-room is the obvious next door).
+2. Battle feedback: damage popups are in; effectiveness callouts and a turn-order hint next.
 2. A third settlement / the foundry beyond the Ashgate.
 3. Save slots (the Options tab has room for it; the save layer assumes one slot today).
 4. Second and third sigils — the world has one of its eight.

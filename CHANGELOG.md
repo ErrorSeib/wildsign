@@ -1,5 +1,25 @@
 # CHANGELOG
 
+## [0.5.0] — autonomous session 1, iteration 6
+
+### Added
+- **The Foundry Yard**, behind the Ashgate. The gate was barred scenery; it is now a door that
+  refuses you until the Wildsign exists and lifts the bar itself once it does. Beyond it: a
+  soot-dark yard with its own palette, ash weather, encounters at 14–18, a forge-mender, a
+  prentice who explains Cassiel, two hidden caches and **Foundry-warden Coyle**.
+- **A second sigil.** Trainers can now carry `sigil` data; beating Coyle records
+  `sigilFoundry`, hands over the token in the battle summary, and the HUD counts sigils from
+  flags instead of assuming there is exactly one (2 / 8 after Coyle).
+- Journal: stage two gains "Open the Ashgate and take the Foundry Sigil".
+
+### Fixed
+- **Camera could drift into empty space.** When two zones shared an x range but not a y range,
+  the band clamp used both and let the view sit in the gap between them (visible as a black
+  band in the Foundry Yard). Bands now only widen a limit with zones that also cover the other
+  axis.
+- The world viewport is 712px inside the frame border, eight short of eleven 64px tiles, which
+  left a sliver of background at map edges. Camera bounds now keep one spare tile.
+
 ## [0.4.0] — autonomous session 1, iteration 5
 
 ### Added

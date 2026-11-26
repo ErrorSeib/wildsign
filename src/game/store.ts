@@ -451,6 +451,11 @@ export class Game {
 
     const warp = zone.warps.find((w) => w.x === nx && w.y === ny);
     if (warp) {
+      if (warp.requires && !this.s.flags[warp.requires.flag]) {
+        this.say(warp.requires.lines);
+        this.touch();
+        return;
+      }
       this.doWarp(warp.to, warp.tx, warp.ty);
       return;
     }
@@ -1332,6 +1337,10 @@ export class Game {
         this.s.flags[`beat_${b.trainer.id}`] = true;
         lines.push(`You received ₽${b.trainer.reward}.`);
         lines.push(...b.trainer.defeat);
+        if (b.trainer.sigil && !this.s.flags[b.trainer.sigil.flag]) {
+          this.s.flags[b.trainer.sigil.flag] = true;
+          lines.push(...b.trainer.sigil.lines);
+        }
       } else {
         subtitle = `${b.foeName} was defeated.`;
       }
@@ -1633,6 +1642,12 @@ export class Game {
 
   keepersCaught(): number {
     return KEEPERS.filter((sp) => this.s.caught.includes(sp.id)).length;
+  }
+
+  /** How many sigils are recorded: flags named sigilSomething. */
+  sigilCount(): number {
+    return Object.keys(this.s.flags).filter((k) => k.startsWith('sigil') && this.s.flags[k])
+      .length;
   }
 
   setTextSpeed(speed: number): void {

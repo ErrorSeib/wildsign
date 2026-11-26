@@ -69,13 +69,14 @@ for (const [id, zone] of Object.entries(ZONES)) {
     const t = zone.tiles[o.y]?.[o.x];
     check(`${id}/${o.id}: on map`, !!t);
     if (o.kind === 'item') check(`${id}/${o.id}: item exists`, !!ITEMS[o.itemId ?? '']);
-    if (o.species) check(`${id}/${o.id}: species resolves`, !!speciesByName(o.species));
+    if (o.species) check(`${id}/${o.id}: species resolves`, SPECIES.some((sp) => sp.name === o.species));
   }
+  const known = (name: string) => SPECIES.some((sp) => sp.name === name);
   for (const e of zone.encounters ?? []) {
-    check(`${id}: encounter ${e.species}`, !!speciesByName(e.species));
+    check(`${id}: encounter ${e.species}`, known(e.species));
   }
   for (const r of zone.roamers ?? []) {
-    check(`${id}: roamer ${r.species}`, !!speciesByName(r.species));
+    check(`${id}: roamer ${r.species}`, known(r.species));
   }
 }
 
@@ -109,13 +110,14 @@ const allDone = journalState({
     foundCairn: true,
     junoBeaten: true,
     beat_mira: true,
+    sigilFoundry: true,
   },
   caught: 5,
   partySize: 6,
   keepersCaught: 3,
 });
 check('chapter advances when stage one closes', allDone.chapter.id === 'stage-two', allDone.chapter.id);
-check('stage two has six aims', allDone.total === 6, String(allDone.total));
+check('stage two has seven aims', allDone.total === 7, String(allDone.total));
 
 // --- fusion ------------------------------------------------------------------
 const trio = KEEPER_NAMES.map((n) => makeCreature(speciesByName(n).id, 20));

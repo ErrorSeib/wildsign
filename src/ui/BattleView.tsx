@@ -22,6 +22,9 @@ export function BattleView() {
   const [panel, setPanel] = useState<Panel>('main');
   const [bagTab, setBagTab] = useState<'items' | 'devices'>('items');
   const [hit, setHit] = useState<'foe' | 'me' | null>(null);
+  const [pop, setPop] = useState<{ side: 'foe' | 'me'; amount: number; heal: boolean } | null>(
+    null,
+  );
   const [idle, setIdle] = useState(0);
 
   // Creatures breathe: the second frame of every sprite is a one-pixel shift.
@@ -31,15 +34,23 @@ export function BattleView() {
   }, []);
   const prevHp = useRef({ foe: b.foe.hp, me: active.hp });
 
-  // Flash and shake whoever just lost health, so a hit lands as an event.
+  // Flash and shake whoever just lost health, and float the number that did it.
   useEffect(() => {
     const prev = prevHp.current;
-    const side = b.foe.hp < prev.foe ? 'foe' : active.hp < prev.me ? 'me' : null;
+    const foeDelta = b.foe.hp - prev.foe;
+    const meDelta = active.hp - prev.me;
     prevHp.current = { foe: b.foe.hp, me: active.hp };
+    const side = foeDelta !== 0 ? 'foe' : meDelta !== 0 ? 'me' : null;
     if (!side) return;
+    const delta = side === 'foe' ? foeDelta : meDelta;
     setHit(side);
-    const t = window.setTimeout(() => setHit(null), 340);
-    return () => window.clearTimeout(t);
+    setPop({ side, amount: Math.abs(delta), heal: delta > 0 });
+    const a = window.setTimeout(() => setHit(null), 340);
+    const c = window.setTimeout(() => setPop(null), 820);
+    return () => {
+      window.clearTimeout(a);
+      window.clearTimeout(c);
+    };
   }, [b.foe.hp, active.hp]);
 
   // B backs out of an open panel, exactly like the GBA cancel button.
@@ -99,6 +110,12 @@ export function BattleView() {
 
       <div className={`battle-foe ${hit === 'foe' ? 'struck' : ''}`}>
         <CreatureSprite species={foeSpecies} className="battle-sprite foe-sprite" frame={idle} />
+        {pop && pop.side === 'foe' ? (
+          <span className={`dmg-pop${pop.heal ? ' heal' : ''}`}>
+            {pop.heal ? '+' : '−'}
+            {pop.amount}
+          </span>
+        ) : null}
       </div>
 
       <div className={`battle-player ${hit === 'me' ? 'struck' : ''}`}>
@@ -108,6 +125,12 @@ export function BattleView() {
           frame={idle}
           flip
         />
+        {pop && pop.side === 'me' ? (
+          <span className={`dmg-pop${pop.heal ? ' heal' : ''}`}>
+            {pop.heal ? '+' : '−'}
+            {pop.amount}
+          </span>
+        ) : null}
       </div>
 
       <div className="battle-info player-info">

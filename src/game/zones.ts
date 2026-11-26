@@ -18,6 +18,8 @@ export interface WarpDef {
   tx: number;
   ty: number;
   label?: string;
+  /** A door that argues with you until the story says otherwise. */
+  requires?: { flag: string; lines: string[] };
 }
 
 export interface TrainerDef {
@@ -29,6 +31,8 @@ export interface TrainerDef {
   defeat: string[];
   win: string[];
   reward: number;
+  /** A sigil this warden hands over the first time you beat them. */
+  sigil?: { flag: string; name: string; lines: string[] };
   after?: string[];
 }
 
@@ -139,6 +143,17 @@ const routePalette: ZonePalette = {
   tree: '#234a29',
   wall: '#6d5a44',
   sky: '#141d16',
+};
+
+const foundryPalette: ZonePalette = {
+  ground: '#4a4038',
+  groundAlt: '#423a33',
+  path: '#6d5c49',
+  grass: '#6b5a42',
+  water: '#4a5a63',
+  tree: '#33302b',
+  wall: '#2f2a25',
+  sky: '#8a7f74',
 };
 
 const moorPalette: ZonePalette = {
@@ -821,6 +836,145 @@ export const ZONES: Record<string, Zone> = {
       },
     ],
   },
+  foundry_yard: {
+    id: 'foundry_yard',
+    mood: { tint: '#e08a52', alpha: 0.16, weather: 'ash' },
+    world: { x: 60, y: -60 },
+    name: 'The Foundry Yard',
+    kind: 'route',
+    palette: foundryPalette,
+    encounterRate: 0.16,
+    tiles: [
+      'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,HHHHHHHHHHHH,,,,,,,,,,,,T',
+      'T,,,,HHHHHHHHHHHH,,,,,,,,c,,,T',
+      'T,,,,HHHHHHHHDHHH,,,=========T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,========,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,gggggg,,,c,,,,,,gggggg,,,T',
+      'T,,,gggggg,,,,,,,,,,gggggg,,,T',
+      'T,,,gggggg,,,,,,,,,,gggggg,,cT',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+    ],
+    warps: [
+      { x: 13, y: 4, to: 'ashgate', tx: 26, ty: 8, label: "the gate" },
+    ],
+    encounters: [
+      { species: 'Slagmaw', min: 14, max: 17, weight: 16 },
+      { species: 'Charhide', min: 14, max: 17, weight: 14 },
+      { species: 'Cindertail', min: 15, max: 17, weight: 10 },
+      { species: 'Ashwarden', min: 15, max: 18, weight: 8 },
+      { species: 'Loamling', min: 14, max: 16, weight: 8 },
+      { species: 'Cinderpup', min: 15, max: 17, weight: 4 },
+    ],
+    objects: [
+      {
+        id: 'coyle',
+        x: 14,
+        y: 9,
+        kind: 'trainer',
+        name: 'Coyle',
+        dir: 'down',
+        color: '#5b3a2e',
+        hair: '#8a8378',
+        trainer: {
+          id: 'coyle',
+          name: 'Coyle',
+          title: 'Foundry-warden',
+          team: [
+            { species: 'Slagmaw', level: 15 },
+            { species: 'Charhide', level: 16 },
+            { species: 'Ashwarden', level: 17 },
+          ],
+          intro: [
+            'You came through the gate with the Wildsign on you. Nobody has done that in nine years.',
+            'Cassiel will want to know. Before he does, I want to know what it can take.',
+          ],
+          defeat: [
+            'Ha. It takes a beating and keeps standing. That is the whole test.',
+            'Take the Foundry Sigil. Two of eight. The other six are not going to come this easy.',
+            'Cassiel keeps the counting-room upstairs. He is not a warden, he is a landlord, and landlords do not fight fair.',
+          ],
+          win: ['Come back when the thing in your ribs is not still growing.'],
+          reward: 900,
+          sigil: {
+            flag: 'sigilFoundry',
+            name: 'Foundry Sigil',
+            lines: [
+              'Coyle presses a warm iron token into your palm. It is still hot.',
+              'You received the Foundry Sigil.',
+            ],
+          },
+          after: [
+            'The counting-room door is locked from the inside. Cassiel does not come down for anyone.',
+          ],
+        },
+      },
+      {
+        id: 'forge_mender',
+        x: 23,
+        y: 12,
+        kind: 'mender',
+        name: 'Mender Ash',
+        dir: 'left',
+        color: '#6b4a35',
+        hair: '#d9cbb4',
+        lines: [
+          'Sit. The yard eats boots and it will eat your creatures too if you let it.',
+          "There. Not a scratch. Rook's work is neat and his salves are better than anything Cassiel sells.",
+        ],
+      },
+      {
+        id: 'prentice',
+        x: 21,
+        y: 6,
+        kind: 'npc',
+        name: 'Foundry prentice',
+        dir: 'down',
+        color: '#4a4a55',
+        hair: '#3a3028',
+        lines: [
+          'I sweep the yard. Twelve hours, then I sweep the yard again.',
+          'The machines used to make the devices everyone carries. Then Cassiel counted them, and now nobody makes anything at all.',
+          'You have the Wildsign. That means the Keepers are gone, which means the machines have nothing left to guard.',
+        ],
+      },
+      {
+        id: 'yard_sign',
+        x: 16,
+        y: 13,
+        kind: 'sign',
+        lines: [
+          'FOUNDRY YARD. No carts past the marker. No exceptions, no arguments, no Ashguild business.',
+          'Someone has scratched underneath: "the gate only opens for the animal".',
+        ],
+      },
+      {
+        id: 'yard_cache',
+        x: 5,
+        y: 12,
+        kind: 'item',
+        itemId: 'cinder_capsule',
+        count: 2,
+        hidden: true,
+      },
+      {
+        id: 'yard_salve',
+        x: 26,
+        y: 9,
+        kind: 'item',
+        itemId: 'salve',
+        count: 1,
+        hidden: true,
+      },
+    ],
+  },
   ashgate: {
     id: 'ashgate',
     mood: { tint: '#d29a72', alpha: 0.15, weather: 'ash' },
@@ -847,7 +1001,24 @@ export const ZONES: Record<string, Zone> = {
       'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
     ],
-    warps: [],
+    warps: [
+      {
+        x: 27,
+        y: 8,
+        to: 'foundry_yard',
+        tx: 14,
+        ty: 14,
+        label: 'the gate',
+        requires: {
+          flag: 'wildsignMade',
+          lines: [
+            'The bar is iron, the lock is Ashguild, and neither of them cares who you are.',
+            'Somewhere behind your ribs the Wildsign shifts, and the bar lifts out of its cradle on its own.',
+            'The Warden at the gate has stopped talking. He is looking at your hands.',
+          ],
+        },
+      },
+    ],
     roamers: [{ species: 'Ashwarden', min: 13, max: 15, x: 18, y: 5, radius: 3 }],
     encounters: [
       { species: 'Warblewing', min: 11, max: 14, weight: 16 },
@@ -906,8 +1077,8 @@ export const ZONES: Record<string, Zone> = {
       },
       {
         id: 'gate_warden',
-        x: 26,
-        y: 8,
+        x: 25,
+        y: 10,
         kind: 'npc',
         name: 'Warden at the gate',
         dir: 'left',

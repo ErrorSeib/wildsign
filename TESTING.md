@@ -55,6 +55,17 @@ verified.
 - [x] Music module: theme switching and stop-on-null asserted in `npm test` (no AudioContext
       in node, so the notes themselves are not audio-tested).
 
+## Verified this iteration
+
+- [x] Ashgate refuses without `wildsignMade` (dialog, zone unchanged) and opens with it
+      (warp lands in `foundry_yard`).
+- [x] Foundry-warden Coyle: full battle won, `beat_coyle` and `sigilFoundry` set, ₽900 paid,
+      summary includes the sigil lines, `sigilCount()` returns 2.
+- [x] Camera coverage: nine positions including every map edge of the foundry, the ashgate
+      north/south edges, cairn and millrace corners — the map fills the viewport at all of them.
+- [x] Damage popup appears with the right number (`−9`, `−2`) on a hit.
+- [x] Grass rustle element appears with the player's tile coordinates when stepping into grass.
+
 ## Not yet tested (do not claim these work)
 
 - [ ] The soundtrack by ear: correct pitches, tempo and whether it is pleasant. Only the

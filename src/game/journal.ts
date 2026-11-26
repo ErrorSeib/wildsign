@@ -68,6 +68,11 @@ export const CHAPTERS: Chapter[] = [
       { id: 'moor-battles', label: 'Win five battles on the moor', counter: 'wardensBeaten', atLeast: 5, note: 'beaten' },
       { id: 'keepers', label: 'Catch all three Keepers', counter: 'keepersCaught', atLeast: 3, note: 'of', of: 3 },
       { id: 'wildsign', label: 'Put the Keepers back together at the Cairn', flag: 'wildsignMade' },
+      {
+        id: 'foundry',
+        label: 'Open the Ashgate and take the Foundry Sigil',
+        flag: 'sigilFoundry',
+      },
     ],
   },
 ];

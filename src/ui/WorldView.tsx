@@ -74,10 +74,13 @@ function cameraFor(zone: Zone, px: number, py: number): { camX: number; camY: nu
     return { hits, covered: reach >= hi };
   };
 
+  // The frame is 720 tall but the viewport inside its border is 712, which is
+  // less than eleven 64px tiles. Clamping to a whole tile would leave a sliver
+  // of background at a map edge, so the bounds keep one spare tile.
   const limits = (spans: { lo: number; hi: number }[], size: number) => {
     const lo = Math.min(...spans.map((s) => s.lo));
     const hi = Math.max(...spans.map((s) => s.hi));
-    return { lo, hi: Math.max(lo, hi - size) };
+    return { lo, hi: Math.max(lo, hi - size - 1) };
   };
 
   const centreX = x0 + px - Math.floor(VIEW_W / 2);
@@ -85,18 +88,33 @@ function cameraFor(zone: Zone, px: number, py: number): { camX: number; camY: nu
 
   // Settle the camera against the zones that actually fill the view, so a pan
   // across a seam never has to snap back inside a single zone's rectangle.
-  let camY = clamp(centreY, y0, Math.max(y0, y0 + rows - VIEW_H));
-  let camX = clamp(centreX, x0, Math.max(x0, x0 + cols - VIEW_W));
+  let camY = clamp(centreY, y0, Math.max(y0, y0 + rows - VIEW_H - 1));
+  let camX = clamp(centreX, x0, Math.max(x0, x0 + cols - VIEW_W - 1));
   for (let i = 0; i < 3; i++) {
+    // Only zones that also cover the other axis may widen the range: two zones
+    // sharing an x range but not a y range must not let the camera drift into
+    // the empty band between them.
     const across = band(spanX, camX, camX + VIEW_W);
     if (across.covered) {
-      const l = limits(across.hits.map(spanY), VIEW_H);
-      camY = clamp(centreY, l.lo, l.hi);
+      const over = across.hits.filter((z) => {
+        const s = spanY(z);
+        return s.lo < camY + VIEW_H && s.hi > camY;
+      });
+      if (over.length) {
+        const l = limits(over.map(spanY), VIEW_H);
+        camY = clamp(centreY, l.lo, l.hi);
+      }
     }
     const down = band(spanY, camY, camY + VIEW_H);
     if (down.covered) {
-      const l = limits(down.hits.map(spanX), VIEW_W);
-      camX = clamp(centreX, l.lo, l.hi);
+      const over = down.hits.filter((z) => {
+        const s = spanX(z);
+        return s.lo < camX + VIEW_W && s.hi > camX;
+      });
+      if (over.length) {
+        const l = limits(over.map(spanX), VIEW_W);
+        camX = clamp(centreX, l.lo, l.hi);
+      }
     }
   }
   return { camX, camY };
@@ -105,7 +123,7 @@ function cameraFor(zone: Zone, px: number, py: number): { camX: number; camY: nu
 export function WorldView({ running = false }: { running?: boolean }) {
   const zone = game.zone();
   const { camX, camY } = cameraFor(zone, game.player.x, game.player.y);
-  const sigils = game.s.flags.sigilHollow ? 1 : 0;
+  const sigils = game.sigilCount();
 
   const [muted, setMuted] = useState(sfx.muted);
   const [idle, setIdle] = useState(0);
@@ -114,7 +132,20 @@ export function WorldView({ running = false }: { running?: boolean }) {
     return () => window.clearInterval(t);
   }, []);
   const facing = ((game.player as unknown as { dir?: Dir4 }).dir ?? 'down') as Dir4;
-  const step = useWalk(`${game.player.x}:${game.player.y}`, running);
+  const posKey = `${game.player.x}:${game.player.y}`;
+  const step = useWalk(posKey, running);
+
+  // Walking through tall grass kicks up a little burst of leaves.
+  const [rustle, setRustle] = useState<{ x: number; y: number; key: string } | null>(null);
+  const wasAt = useRef(posKey);
+  useEffect(() => {
+    if (wasAt.current === posKey) return;
+    wasAt.current = posKey;
+    if (tileAt(zone, game.player.x, game.player.y) !== 'g') return;
+    setRustle({ x: game.player.x, y: game.player.y, key: posKey });
+    const t = window.setTimeout(() => setRustle(null), 380);
+    return () => window.clearTimeout(t);
+  }, [posKey, zone]);
   const look = LOOKS[game.s.look] ?? LOOKS[0];
 
   // Every outdoor zone the camera can see; an interior is always alone.
@@ -274,6 +305,14 @@ export function WorldView({ running = false }: { running?: boolean }) {
                     </div>
                   ))
                 : null}
+
+              {here && rustle ? (
+                <div
+                  key={rustle.key}
+                  className="rustle"
+                  style={{ left: rustle.x * TILE, top: rustle.y * TILE, zIndex: 18 + rustle.y }}
+                />
+              ) : null}
 
               {here ? (
                 <div
