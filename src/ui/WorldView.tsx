@@ -6,6 +6,7 @@ import { game } from '../game/store';
 import { TYPE_STYLE } from '../game/types';
 import { LOOKS } from '../game/looks';
 import { tileAt } from '../game/zones';
+import { speciesByName } from '../game/creatures';
 import { CreatureSprite, PersonSprite } from './sprites';
 import { ANIMATED, tileImage, tileStrip } from './tiles';
 
@@ -102,7 +103,11 @@ export function WorldView({ running = false }: { running?: boolean }) {
           )}
 
           {zone.objects
-            .filter((o) => !(o.kind === 'item' && game.s.flags[`item_${zone.id}_${o.id}`]))
+            .filter((o) => {
+              if (o.kind === 'item' && game.s.flags[`item_${zone.id}_${o.id}`]) return false;
+              if (o.species && game.s.caught.includes(speciesByName(o.species).id)) return false;
+              return true;
+            })
             .map((o) => {
               const left = o.x * TILE;
               const top = o.y * TILE;
@@ -111,6 +116,36 @@ export function WorldView({ running = false }: { running?: boolean }) {
                 return (
                   <div key={o.id} className="sparkle" style={{ left, top, zIndex: z }}>
                     ✦
+                  </div>
+                );
+              }
+              if (o.sprite === 'stone') {
+                return (
+                  <div
+                    key={o.id}
+                    className="cairn-obj"
+                    style={{ left, top: top - TILE * 0.7, zIndex: z }}
+                  >
+                    <span className="cairn-stone c" />
+                    <span className="cairn-stone b" />
+                    <span className="cairn-stone a" />
+                    <span className="cairn-hollows" />
+                  </div>
+                );
+              }
+              if (o.species) {
+                return (
+                  <div
+                    key={o.id}
+                    className="entity roamer"
+                    style={{ left, top: top - TILE, zIndex: z }}
+                    title={o.name}
+                  >
+                    <CreatureSprite
+                      species={speciesByName(o.species)}
+                      className="roamer-sprite"
+                      frame={idle}
+                    />
                   </div>
                 );
               }

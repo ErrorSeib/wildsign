@@ -1898,3 +1898,50 @@ img.pixel,
 .party-strip {
   z-index: 10;
 }
+
+/* The Cairn: stacked slate with three hollows cut into the top stone. */
+.cairn-obj {
+  position: absolute;
+  width: 64px;
+  height: 78px;
+  pointer-events: none;
+}
+.cairn-stone {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 4px;
+}
+.cairn-stone.a {
+  bottom: 0;
+  width: 56px;
+  height: 20px;
+  background: linear-gradient(#8d8b86, #66645f);
+  box-shadow: inset 0 3px 0 #a8a6a2, 0 4px 0 #35342f;
+}
+.cairn-stone.b {
+  bottom: 19px;
+  width: 46px;
+  height: 18px;
+  background: linear-gradient(#96948f, #6d6b66);
+  box-shadow: inset 0 3px 0 #b2b0ac, 0 3px 0 #35342f;
+}
+.cairn-stone.c {
+  bottom: 36px;
+  width: 38px;
+  height: 16px;
+  background: linear-gradient(#9e9c97, #737169);
+  box-shadow: inset 0 3px 0 #bab8b4;
+}
+.cairn-hollows {
+  position: absolute;
+  bottom: 41px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 30px;
+  height: 8px;
+  background:
+    radial-gradient(circle at 4px 4px, #26241f 3px, transparent 3.5px),
+    radial-gradient(circle at 15px 4px, #26241f 3px, transparent 3.5px),
+    radial-gradient(circle at 26px 4px, #26241f 3px, transparent 3.5px);
+}

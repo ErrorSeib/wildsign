@@ -505,6 +505,7 @@ export class Game {
     this.s.zone = to;
     this.s.x = tx;
     this.s.y = ty;
+    this.s.flags[`visited_${to}`] = true;
     this.spawnRoamers();
     this.saveGame();
     this.touch();
@@ -632,6 +633,12 @@ export class Game {
         break;
       case 'hatch':
         this.hatchScript();
+        break;
+      case 'cairn':
+        this.cairnScript();
+        break;
+      case 'keeper':
+        this.keeperScript(obj);
         break;
       default:
         this.say(['Nothing happens.']);
@@ -789,6 +796,63 @@ export class Game {
       'You should tell Rook.',
     ]);
     this.saveGame();
+  }
+
+  /** A keeper standing in its hollow: one encounter, and it stays until caught. */
+  keeperScript(obj: Interactable): void {
+    const species = speciesByName(obj.species ?? 'Sunder');
+    if (this.s.caught.includes(species.id) || this.s.flags[`keeper_gone_${species.id}`]) {
+      this.say(['The hollow is empty. Whatever stood here has gone with you, or gone for good.']);
+      return;
+    }
+    const name = obj.name ?? species.name;
+    const fight = () => {
+      const foe = makeCreature(species.id, obj.level ?? 16);
+      this.beginBattle({ kind: 'wild', foe, foeTeam: [foe] });
+    };
+    if (this.s.flags[`seen_keeper_${species.id}`]) {
+      this.say(['It has not moved. It is waiting to see what you decide.'], { name, onDone: fight });
+      return;
+    }
+    this.s.flags[`seen_keeper_${species.id}`] = true;
+    this.saveGame();
+    this.say(obj.lines ?? ['Something old is standing here.'], { name, onDone: fight });
+  }
+
+  /** The Cairn is the only place the three keepers can be put back together. */
+  cairnScript(): void {
+    if (!this.s.flags.foundCairn) {
+      this.s.flags.foundCairn = true;
+      this.say([
+        'A cairn of stacked slate, shoulder-high, worn smooth on every face but the top one.',
+        'The top stone has three hollows cut into it, each the size of a curled-up creature.',
+        'The Wardens cut their eight sigils out of whatever stood here first. This is the stump of it.',
+      ]);
+      this.saveGame();
+      return;
+    }
+    if (this.wildsignCaught()) {
+      this.say(['The hollows are filled. The stone is warm and says nothing, which is its way.']);
+      return;
+    }
+    if (this.canFuseNow()) {
+      this.fuseLegendaries();
+      this.s.flags.wildsignMade = true;
+      this.saveGame();
+      return;
+    }
+    const missing = this.missingForFusion();
+    this.say(
+      missing.length === 3
+        ? [
+            'The three hollows are empty, and they are the wrong shape for anything you are carrying.',
+            'Sunder, Hush and Wander. Three keepers. The old stories are very clear about the number.',
+          ]
+        : [
+            `Two hollows are filled by the look of you. The third wants ${missing.join(' and ')}.`,
+            'Bring all three here at once, and do not ask me what happens next.',
+          ],
+    );
   }
 
   // --------------------------------------------------------------- menus

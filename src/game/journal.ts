@@ -58,6 +58,18 @@ export const CHAPTERS: Chapter[] = [
       { id: 'juno', label: 'Beat Juno at the Millrace lock', flag: 'junoBeaten' },
     ],
   },
+  {
+    id: 'stage-two',
+    title: 'Stage two — Slagmoor',
+    goals: [
+      { id: 'reach-slagmoor', label: 'Climb the road to Slagmoor', flag: 'visited_slagmoor' },
+      { id: 'reach-cairn', label: 'Find the Cairn above the moor', flag: 'foundCairn' },
+      { id: 'serle', label: 'Get past Gate-warden Serle', flag: 'beat_serle' },
+      { id: 'moor-battles', label: 'Win five battles on the moor', counter: 'wardensBeaten', atLeast: 5, note: 'beaten' },
+      { id: 'keepers', label: 'Catch all three Keepers', counter: 'keepersCaught', atLeast: 3, note: 'of', of: 3 },
+      { id: 'wildsign', label: 'Put the Keepers back together at the Cairn', flag: 'wildsignMade' },
+    ],
+  },
 ];
 
 function counterValue(ctx: JournalContext, key: CounterKey): number {
