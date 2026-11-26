@@ -751,6 +751,58 @@ img.pixel,
   background-size: 12px 12px;
   pointer-events: none;
 }
+/* The same rain/ash/motes drift as the world, under the HUD instead of over it. */
+.battle-screen > .weather {
+  z-index: 1;
+  opacity: 0.45;
+}
+.battle-weather {
+  position: absolute;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 7px 12px;
+  background: rgba(10, 18, 24, 0.82);
+  border: 3px solid var(--seam);
+  box-shadow: var(--raise);
+  font-family: var(--pixel);
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  pointer-events: none;
+  z-index: 4;
+}
+.battle-weather.rain {
+  border-color: #79b4d6;
+}
+.battle-weather.ash {
+  border-color: #d8a477;
+}
+.battle-weather.motes {
+  border-color: #d8cf86;
+}
+.battle-weather .bw-name {
+  color: #f7f1e3;
+}
+.battle-weather .bw-sep {
+  color: var(--muted);
+}
+.battle-weather .bw-boost {
+  color: #f2d27a;
+}
+.move-btn.boosted {
+  border-color: #a8894a;
+  box-shadow:
+    0 0 0 1px rgba(242, 210, 122, 0.25),
+    var(--raise);
+}
+.move-boost {
+  color: #f2d27a;
+}
 
 .battle-info {
   position: absolute;

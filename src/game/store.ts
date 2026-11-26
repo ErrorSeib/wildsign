@@ -36,7 +36,7 @@ import type { Stages } from './engine';
 import { calcDamage, catchChance, chooseFoeMove, newStages, speedOf } from './engine';
 import { prefs } from './prefs';
 import { effWord } from './types';
-import { WEATHER_LABEL } from './weather';
+import { WEATHER_LABEL, WEATHER_OPEN } from './weather';
 
 export const SAVE_KEY = 'wildsign-save-v1';
 const SAVE_HEADER = 'WILDSIGN1:';
@@ -1211,6 +1211,8 @@ export class Game {
       opts.kind === 'trainer'
         ? [`${opts.trainer!.title ?? 'Trainer'} ${opts.trainer!.name} wants to battle!`]
         : [`A wild ${speciesOf(opts.foe).name} appeared!`];
+    const weather = this.zone().mood?.weather;
+    if (weather) intro.push(WEATHER_OPEN[weather]);
     this.touch();
     this.pushLines([...intro, `Go on, ${displayName(active)}!`], () => {
       if (this.battle) {
@@ -1442,7 +1444,8 @@ export class Game {
     if (crit) lines.push('A critical hit!');
     const word = effWord(eff);
     if (word) lines.push(word);
-    if (boosted && weather) lines.push(`${WEATHER_LABEL[weather]} boosts ${move.type} moves!`);
+    if (boosted && weather)
+      lines.push(`${WEATHER_LABEL[weather]} boosts ${move.type} moves (1.5×)!`);
     if (move.drain) {
       const healed = healHp(user, Math.floor(damage * move.drain));
       if (healed > 0) lines.push(`${userName} drained ${healed} HP.`);

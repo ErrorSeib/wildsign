@@ -1,5 +1,30 @@
 # CHANGELOG
 
+## [0.14.2] — the sky is in the fight
+
+Weather already reached the damage formula (1.5× to both sides since 0.13.1), but a battle only
+mentioned it in one log line after a matching hit. It now looks and reads like a battlefield
+condition instead of scenery.
+
+### Changed
+- **Battle HUD badge** names the sky and its types (`Motes · Verdant / Gloom ×1.5`), with a
+  colour-coded border for rain, ashfall and motes.
+- **The world's rain, ash and motes drift over the battle screen too**, dimmed beneath the HUD.
+- **Every fight opens by stating the condition**: `Rain is falling. Tide and Frost moves hit 1.5×
+  harder here.` Trainer and wild fights both get it.
+- **Matching damaging moves are marked in the move panel**: `×1.5 boosted` and a gold border, so
+  the choice is visible before committing to it.
+- **Boost log lines carry the number**: `The motes boosts Verdant moves (1.5×)!`
+
+No multipliers changed; the story balance was tuned with the same 1.5× both ways.
+
+### Checks
+Smoke is **406 checks**, now covering all three skies and both favoured types each, plus the
+existing dry-versus-wet damage comparison. `npm run play` still finishes 8/8 sigils and
+`npm run play:trainers` still beats all 36 trainers. Forced browser fights in Slagmoor Road,
+Foundry Yard and Millrace Path showed the matching badges, overlays and opening lines; a Verdant
+move in the motes logged `The motes boosts Verdant moves (1.5×)!`.
+
 ## [0.14.1] — nothing lost quietly
 
 Moves can still fall out of the four slots, but the game now says so everywhere it happens.

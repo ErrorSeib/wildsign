@@ -4,6 +4,7 @@ import { sfx } from '../game/sfx';
 import { game } from '../game/store';
 import type { BattleEvent } from '../game/store';
 import { TYPE_STYLE } from '../game/types';
+import { WEATHER_BOOST, WEATHER_NAME } from '../game/weather';
 import { HpBar, StatusChip, TypeChips, XpBar } from './bits';
 import { CreatureSprite } from './sprites';
 
@@ -110,10 +111,25 @@ export function BattleView() {
   const outOfPp = moves.every((m) => game.movePp(active, m.id) <= 0);
   const dark = TYPE_STYLE[foeSpecies.types[0]].dark;
   const gradient = `linear-gradient(180deg, ${dark} 0 18%, #18242f 18% 70%, #101820 70% 100%)`;
+  const weather = game.zone().mood?.weather;
+  const boostedTypes = weather ? WEATHER_BOOST[weather] : [];
 
   return (
     <div className="battle-screen" style={{ background: gradient }}>
       <div className="battle-glow" />
+      {weather ? <div className={`weather ${weather}`} aria-hidden="true" /> : null}
+      {weather ? (
+        <div
+          className={`battle-weather ${weather}`}
+          title={`${WEATHER_NAME[weather]}: ${boostedTypes.join(' and ')} moves do 1.5× damage.`}
+        >
+          <span className="bw-name">{WEATHER_NAME[weather]}</span>
+          <span className="bw-sep">·</span>
+          <span className="bw-boost">
+            {boostedTypes.join(' / ')} ×1.5
+          </span>
+        </div>
+      ) : null}
 
       <div className="battle-info foe-info">
         <div className="info-row">
@@ -231,10 +247,11 @@ export function BattleView() {
               {moves.map((m, i) => {
                 const pp = game.movePp(active, m.id);
                 const spent = pp <= 0;
+                const boosted = boostedTypes.includes(m.type) && m.power > 0;
                 return (
                   <button
                     key={m.id}
-                    className={`move-btn ${spent ? 'spent' : ''}`}
+                    className={`move-btn ${spent ? 'spent' : ''}${boosted ? ' boosted' : ''}`}
                     disabled={spent}
                     onClick={() => game.useBattleMove(i)}
                   >
@@ -243,6 +260,7 @@ export function BattleView() {
                       <span className="move-name">{m.name}</span>
                       <span className="move-meta">
                         {m.power > 0 ? `${m.power} power` : 'no damage'} · {m.acc}% acc
+                        {boosted ? <span className="move-boost"> · ×1.5 boosted</span> : null}
                       </span>
                     </span>
                     <span className="move-pp">

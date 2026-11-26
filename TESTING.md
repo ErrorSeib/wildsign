@@ -299,3 +299,19 @@ proven by construction, and `npm run play` exercises the queue but not the wall-
       `It forgot Vine Snap and Mend in the change.`
 - [x] `npx tsc --noEmit` clean; `npm run build` clean.
 - [ ] No forget/replace choice yet; the newest four level moves still win. Not hand-played.
+
+## v0.14.2 — weather visible in battle
+
+- [x] `npm test` 406 checks: every sky favours two types, each of those types gains damage under
+      that sky, and rain-vs-dry remains a 1.5× gap.
+- [x] Browser, Millrace Path (motes): badge read `Motes · Verdant / Gloom ×1.5`; opening log read
+      `Motes are drifting. Verdant and Gloom moves hit 1.5× harder here.`; the move panel marked
+      both Verdant damaging moves `×1.5 boosted`.
+- [x] Browser, Slagmoor Road (rain) and Foundry Yard (ash): matching badges, overlays and opening
+      lines for `Tide / Frost` and `Ember / Stone`.
+- [x] Browser, motes battle: a Verdant hit logged `The motes boosts Verdant moves (1.5×)!`.
+- [x] `npm run play`: complete, 8/8 sigils. `npm run play:trainers`: complete,
+      `beat every trainer (36)`.
+- [x] `npx tsc --noEmit` and `npm run build` clean.
+- [ ] Ash and rain damage numbers not separately browser-inspected (formula path is shared with
+      motes and covered by smoke checks). Balance is bot-level, not hand-played.

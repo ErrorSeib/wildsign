@@ -21,6 +21,7 @@ import { giveXp, makeCreature, refreshMoves } from '../src/game/creature';
 import { MOVES } from '../src/game/moves';
 import { calcDamage, newStages } from '../src/game/engine';
 import { WEATHER_BOOST, weatherMultiplier } from '../src/game/weather';
+import type { TypeName } from '../src/game/types';
 import { prefs } from '../src/game/prefs';
 
 // --- browser stubs, installed before the store module loads -------------------
@@ -73,6 +74,29 @@ check('no weather favours nothing', weatherMultiplier(undefined, 'Tide') === 1);
       'rain raises a matching hit by half',
       wet.damage / dry.damage > 1.45 && wet.boosted && !dry.boosted,
       `${dry.damage} -> ${wet.damage}`,
+    );
+  }
+}
+// Every sky has to actually reach the damage formula, not just the world tint.
+for (const [sky, types] of Object.entries(WEATHER_BOOST) as [
+  'rain' | 'ash' | 'motes',
+  TypeName[],
+][]) {
+  for (const type of types) {
+    const mv = Object.values(MOVES).find(
+      (m) => m.kind === 'damage' && m.type === type && (m.power ?? 0) > 0,
+    );
+    const atk = makeCreature(speciesByName('Gulpip').id, 24);
+    const def = makeCreature(speciesByName('Pebblit').id, 24);
+    const rng = Math.random;
+    Math.random = () => 0.5;
+    const plain = mv && calcDamage(atk, def, mv, newStages(), newStages());
+    const favoured = mv && calcDamage(atk, def, mv, newStages(), newStages(), sky);
+    Math.random = rng;
+    check(
+      `${sky} makes ${type} hit 1.5× harder`,
+      !!plain && !!favoured && favoured.boosted && favoured.damage > plain.damage,
+      plain && favoured ? `${plain.damage} -> ${favoured.damage}` : 'no move',
     );
   }
 }
