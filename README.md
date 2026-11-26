@@ -16,6 +16,7 @@ npm run dev      # http://localhost:3000
 ```bash
 npm run build    # typecheck + production build into dist/
 npm run preview  # serve the production build
+npm test         # headless smoke suite (data, zones, gate, fusion, save)
 ```
 
 There is no backend. Saves live in `localStorage` under `wildsign-save-v1`.

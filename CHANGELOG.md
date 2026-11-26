@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## [0.2.2] — autonomous session 1, iteration 3
+
+### Added
+- **`npm test`** — a headless smoke suite (`scripts/smoke.ts`) that runs the real store in
+  node with a localStorage stub: 126 checks covering species data (151/155, the 83-line
+  30/38/15 split, every evolution pointing one stage forward), every warp target and object
+  placement, every encounter and roamer species name, journal chapter progression, the fusion
+  maths, the moor gate in both states, seam movement in both directions, and the save format.
+
+### Fixed
+- The suite immediately caught the developer's own test assumptions (intro dialog blocking
+  movement, `beat_*` flag needed for the stage-one journal chapter) — recorded so the checks
+  stay honest.
+
 ## [0.2.1] — autonomous session 1, iteration 2
 
 ### Added

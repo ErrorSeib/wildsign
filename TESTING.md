@@ -11,6 +11,7 @@ verified.
 | Build | `npm run build` | clean, 266 kB js / 27 kB css |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
 | World reachability | python BFS over the shared grid | 2 479 tiles reachable, 0 unreachable objects |
+| Smoke suite | `npm test` | 126 checks pass |
 
 ## Scripted browser checks (Playwright against the dev server)
 

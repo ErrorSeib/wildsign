@@ -3,8 +3,8 @@
 Ordered by player-visible impact per unit of risk. Strike through when done.
 
 ## P0 — correctness / blockers
-- [ ] Full fresh-save playthrough as an automated smoke test (start → starter → Juno → sigil →
-      moor → Slagmoor → Cairn → Keeper battle) so regressions are caught without a human.
+- [x] Headless smoke suite (`npm test`, 126 checks). Still missing: a scripted playthrough of
+      the full story beats (starter → Juno → sigil) — those remain browser-verified by hand.
 - [x] Verify the fusion end-to-end in-game (done: party of 4 → Wildsign, `wildsignMade`).
 - [ ] Confirm no black gaps at every camera extremity in all six outdoor zones.
 

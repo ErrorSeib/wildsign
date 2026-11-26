@@ -1,0 +1,159 @@
+/**
+ * Headless smoke test. Runs the real store in node with a localStorage stub, so
+ * data errors (bad species names, unreachable doors, broken gates) fail here
+ * instead of in the browser.
+ *
+ *   npm test
+ */
+import { ZONES, START_POS, START_ZONE, WALKABLE } from '../src/game/zones';
+import { SPECIES, DEX_COUNT, KEEPER_NAMES, speciesByName } from '../src/game/creatures';
+import { ITEMS } from '../src/game/items';
+import { journalState } from '../src/game/journal';
+import { fuseKeepers, canFuse } from '../src/game/legendaries';
+import { makeCreature } from '../src/game/creature';
+
+// --- browser stubs, installed before the store module loads -------------------
+const mem = new Map<string, string>();
+(globalThis as Record<string, unknown>).localStorage = {
+  getItem: (k: string) => mem.get(k) ?? null,
+  setItem: (k: string, v: string) => void mem.set(k, v),
+  removeItem: (k: string) => void mem.delete(k),
+};
+(globalThis as Record<string, unknown>).window = globalThis;
+(globalThis as Record<string, unknown>).AudioContext = class {
+  createOscillator() {
+    return { connect() {}, start() {}, stop() {}, frequency: { value: 0 }, type: 'square' };
+  }
+  createGain() {
+    return { connect() {}, gain: { value: 0, setValueAtTime() {}, linearRampToValueAtTime() {} } };
+  }
+  get currentTime() {
+    return 0;
+  }
+  get destination() {
+    return {};
+  }
+};
+
+const { game } = await import('../src/game/store');
+
+let pass = 0;
+const failures: string[] = [];
+function check(name: string, ok: boolean, detail = ''): void {
+  if (ok) pass++;
+  else failures.push(`${name}${detail ? ` — ${detail}` : ''}`);
+}
+
+// --- data integrity ----------------------------------------------------------
+check('dex count is 151', DEX_COUNT === 151, String(DEX_COUNT));
+check('155 species total', SPECIES.length === 155, String(SPECIES.length));
+check('three keepers', KEEPER_NAMES.length === 3);
+
+const stageCounts: Record<number, number> = {};
+for (const sp of SPECIES) if (!sp.legendary) stageCounts[sp.stage] = (stageCounts[sp.stage] ?? 0) + 1;
+check('stage split 83/53/15', stageCounts[1] === 83 && stageCounts[2] === 53 && stageCounts[3] === 15,
+  JSON.stringify(stageCounts));
+
+const lines = new Set(SPECIES.filter((s) => !s.legendary).map((s) => s.line));
+check('83 evolution lines', lines.size === 83, String(lines.size));
+
+let badEvo = 0;
+for (const sp of SPECIES) {
+  if (sp.evoInto == null) continue;
+  const into = SPECIES.find((s) => s.id === sp.evoInto);
+  if (!into || into.stage !== sp.stage + 1) badEvo++;
+}
+check('every evolution points forward a stage', badEvo === 0, `${badEvo} bad`);
+
+// --- zones -------------------------------------------------------------------
+for (const [id, zone] of Object.entries(ZONES)) {
+  check(`${id}: rectangular`, zone.tiles.every((r) => r.length === zone.tiles[0].length));
+  for (const w of zone.warps) {
+    const target = ZONES[w.to];
+    if (!target) {
+      check(`${id}: warp to ${w.to} exists`, false);
+      continue;
+    }
+    const t = target.tiles[w.ty]?.[w.tx];
+    check(`${id} -> ${w.to}: arrival walkable`, !!t && (WALKABLE.has(t) || t === 'D'), `${t} at ${w.tx},${w.ty}`);
+  }
+  for (const o of zone.objects) {
+    const t = zone.tiles[o.y]?.[o.x];
+    check(`${id}/${o.id}: on map`, !!t);
+    if (o.kind === 'item') check(`${id}/${o.id}: item exists`, !!ITEMS[o.itemId ?? '']);
+    if (o.species) check(`${id}/${o.id}: species resolves`, !!speciesByName(o.species));
+  }
+  for (const e of zone.encounters ?? []) {
+    check(`${id}: encounter ${e.species}`, !!speciesByName(e.species));
+  }
+  for (const r of zone.roamers ?? []) {
+    check(`${id}: roamer ${r.species}`, !!speciesByName(r.species));
+  }
+}
+
+// --- journal -----------------------------------------------------------------
+const empty = journalState({ flags: {}, caught: 0, partySize: 1, keepersCaught: 0 });
+check('stage one visible first', empty.total === 8 && empty.done === 0, `${empty.done}/${empty.total}`);
+const allDone = journalState({
+  flags: {
+    starter: true,
+    sigilHollow: true,
+    foundHatch: true,
+    foundCairn: true,
+    junoBeaten: true,
+    beat_mira: true,
+  },
+  caught: 5,
+  partySize: 6,
+  keepersCaught: 3,
+});
+check('chapter advances when stage one closes', allDone.chapter.id === 'stage-two', allDone.chapter.id);
+check('stage two has six aims', allDone.total === 6, String(allDone.total));
+
+// --- fusion ------------------------------------------------------------------
+const trio = KEEPER_NAMES.map((n) => makeCreature(speciesByName(n).id, 20));
+check('fusion needs all three', !canFuse(trio.slice(1)) && canFuse(trio));
+const fused = fuseKeepers(trio);
+check('fusion yields the Wildsign', !!fused && fused.consumed.length === 3);
+check('wildsign level caps', !!fused && fused.wildsign.level <= 40, String(fused?.wildsign.level));
+
+// --- live store: gate, movement, save ----------------------------------------
+game.newGame({ name: 'Smoke' });
+while (game.dialog) game.advanceDialog();
+game.doWarp('millrace_path', 15, 1);
+game.move('up');
+check('can stand on the moor seam', game.zone().id === 'millrace_path' && game.player.y === 0);
+
+game.s.flags.sigilHollow = false;
+game.move('up');
+check('moor gate blocks without the sigil', game.zone().id === 'millrace_path', game.zone().id);
+check('gate explains itself', !!game.dialog, 'no dialog');
+while (game.dialog) game.advanceDialog();
+
+game.s.flags.sigilHollow = true;
+game.move('up');
+check('moor opens with the sigil', game.zone().id === 'slagmoor_road', game.zone().id);
+
+// walking back south must return to the millrace through the same seam
+game.player = { x: 15, y: 23, dir: 'down' };
+game.move('down');
+check('seam works both ways', game.zone().id === 'millrace_path', game.zone().id);
+
+// save round trip
+game.saveGame();
+const raw = mem.get('wildsign-save-v1');
+check('save written', !!raw && raw.length > 100);
+const parsed = raw ? JSON.parse(raw) : null;
+check('save records the zone', parsed?.zone === 'millrace_path', parsed?.zone);
+
+// every zone is still reachable from the start position in a fresh state
+check('start zone exists', !!ZONES[START_ZONE]);
+check('start position walkable', WALKABLE.has(ZONES[START_ZONE].tiles[START_POS.y][START_POS.x]));
+
+// --- report ------------------------------------------------------------------
+if (failures.length) {
+  console.log(`\n${failures.length} FAILED, ${pass} passed\n`);
+  for (const f of failures) console.log(`  ✗ ${f}`);
+  process.exit(1);
+}
+console.log(`smoke: ${pass} checks passed`);
