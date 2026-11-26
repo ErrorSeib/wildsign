@@ -1,5 +1,25 @@
 # CHANGELOG
 
+## [0.15.0] — room in the box
+
+The full playthrough ends with nearly a hundred creatures in the box and no way to find or shed
+the duplicates. The party screen's box section now has both.
+
+### Added
+- **Sort**: `Dex`, `Level` and `A–Z`, applied over the whole box. The choice is remembered in the
+  machine preferences, so it survives closing the menu and reloading.
+- **Release**: every card has a Release button. It arms an inline confirmation (`Release Gulpip?
+  This cannot be undone.`) with Release/Keep before anything is removed; a successful release
+  reports `Gulpip was released.`
+- **Story pieces are locked**: the three keepers and the Wildsign show a disabled Release button
+  and are refused by the store, so the Cairn fusion cannot be stranded by accident.
+
+### Checks
+`npm test` stays **406 checks**. The full bot run still reaches the box overflow check and now
+releases a spare, keeping the keepers safe. In the browser a four-card box was sorted by level and
+name, a duplicate released through the confirmation, and the keeper's Release button was disabled;
+a seeded **96-card box** rendered all 96 cards, scrolled to the bottom and sorted by Level and Dex.
+
 ## [0.14.2] — the sky is in the fight
 
 Weather already reached the damage formula (1.5× to both sides since 0.13.1), but a battle only

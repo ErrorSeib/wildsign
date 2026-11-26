@@ -1670,6 +1670,26 @@ export class Game {
     this.touch();
   }
 
+  /**
+   * Let a boxed creature go. The keepers and the Wildsign are refused: they are
+   * one-of-a-kind story pieces, and losing one would strand the Cairn fusion.
+   */
+  releaseCreature(uid: string): boolean {
+    const at = this.s.box.findIndex((c) => c.uid === uid);
+    if (at < 0) return false;
+    const c = this.s.box[at];
+    const sp = speciesOf(c);
+    if (sp.legendary || KEEPERS.some((k) => k.id === sp.id)) {
+      this.showToast(`${sp.name} cannot be released.`);
+      return false;
+    }
+    this.s.box.splice(at, 1);
+    this.saveGame();
+    this.touch();
+    this.showToast(`${displayName(c)} was released.`);
+    return true;
+  }
+
   // ------------------------------------------------------------- catching
   attemptCatch(deviceId: string): void {
     const b = this.battle;

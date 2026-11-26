@@ -17,7 +17,7 @@ import type { TypeName } from '../src/game/types';
 import { deviceMultiplier } from '../src/game/engine';
 import { effectiveness } from '../src/game/types';
 import { ITEMS } from '../src/game/items';
-import { SPECIES } from '../src/game/creatures';
+import { KEEPERS, SPECIES } from '../src/game/creatures';
 
 // --- browser stubs, installed before the store module loads -------------------
 const mem = new Map<string, string>();
@@ -921,6 +921,22 @@ async function main(): Promise<void> {
       'a boxed creature can be taken back',
       game.s.party.length === partySize && game.s.party.some((c) => c.uid === boxed.uid),
     );
+
+    const spare = game.s.box.find((c) => {
+      const sp = speciesOf(c);
+      return !sp.legendary && !KEEPERS.some((k) => k.id === sp.id);
+    });
+    if (spare) {
+      const uid = spare.uid;
+      check(
+        'a boxed creature can be released',
+        game.releaseCreature(uid) && !game.s.box.some((c) => c.uid === uid),
+      );
+    } else {
+      check('a releaseable boxed creature exists', false, `${game.s.box.length} boxed`);
+    }
+    const keeper = game.s.box.find((c) => KEEPERS.some((k) => k.id === speciesOf(c).id));
+    if (keeper) check('a keeper cannot be released', !game.releaseCreature(keeper.uid));
 
     const gap = dexGap();
     if (gap.length) log('dex gap:', gap.join(', '));

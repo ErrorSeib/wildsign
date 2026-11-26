@@ -315,3 +315,19 @@ proven by construction, and `npm run play` exercises the queue but not the wall-
 - [x] `npx tsc --noEmit` and `npm run build` clean.
 - [ ] Ash and rain damage numbers not separately browser-inspected (formula path is shared with
       motes and covered by smoke checks). Balance is bot-level, not hand-played.
+
+## v0.15.0 — box sort and release
+
+- [x] `npm run play:full` (79 s): complete, `the box holds the overflow` and
+      `a boxed creature can be released` both pass. Keeper refusal was checked separately in the
+      browser.
+- [x] Browser, four-card box: `Level` ordered Sunder 20 / Spriglet 12 / Pebblit 7 / Gulpip 5;
+      `A–Z` ordered Gulpip / Pebblit / Spriglet / Sunder; Dex order checked at default.
+- [x] Browser release: armed `Release Pebblit? This cannot be undone.`, confirmed, box went 4 → 3,
+      toast read `Pebblit was released.`
+- [x] Browser keeper: Sunder's Release button was disabled.
+- [x] Browser, seeded 96-card box: all 96 cards rendered, menu body scrolled to 5044 px, Level and
+      Dex sorting both worked.
+- [x] `npm test` 406 checks; `npx tsc --noEmit` and `npm run build` clean.
+- [ ] No bulk "release all duplicates" action; release is one card at a time. Sort is only in the
+      box, not the party list. Not hand-played.

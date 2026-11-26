@@ -14,6 +14,9 @@ export type WindowScale = 'fit' | 'whole' | 1 | 2;
 export const BATTLE_SPEEDS = [1, 2, 4] as const;
 export type BattleSpeed = (typeof BATTLE_SPEEDS)[number];
 
+/** Order of the box grid. */
+export type BoxSort = 'dex' | 'level' | 'name';
+
 export interface Prefs {
   windowScale: WindowScale;
   /** Turn off nearest-neighbour scaling, for a softer picture. */
@@ -21,6 +24,7 @@ export interface Prefs {
   music: boolean;
   effects: boolean;
   battleSpeed: BattleSpeed;
+  boxSort: BoxSort;
 }
 
 const KEY = 'wildsign-prefs-v1';
@@ -32,6 +36,7 @@ const DEFAULTS: Prefs = {
   music: true,
   effects: true,
   battleSpeed: 1,
+  boxSort: 'dex',
 };
 
 function load(): Prefs {

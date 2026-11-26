@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { displayName, speciesOf, statsOf } from '../game/creature';
-import { SPECIES, getSpecies, speciesByName } from '../game/creatures';
+import { KEEPERS, SPECIES, getSpecies, speciesByName } from '../game/creatures';
+import type { BoxSort } from '../game/prefs';
+import { prefs } from '../game/prefs';
 import { getItem } from '../game/items';
 import { journalState } from '../game/journal';
 import { game } from '../game/store';
@@ -151,6 +153,16 @@ function ZoneMap() {
 export function MenuOverlay() {
   const s = game.s;
   const [dexFilter, setDexFilter] = useState<'all' | 'caught' | 'missing'>('all');
+  const [boxSort, setBoxSort] = useState<BoxSort>(prefs.get().boxSort);
+  const [releaseUid, setReleaseUid] = useState<string | null>(null);
+  const boxed = [...s.box].sort((a, b) => {
+    const sa = speciesOf(a);
+    const sb = speciesOf(b);
+    if (boxSort === 'level') return b.level - a.level || sa.id - sb.id;
+    if (boxSort === 'name') return displayName(a).localeCompare(displayName(b)) || b.level - a.level;
+    return sa.id - sb.id || b.level - a.level;
+  });
+  const releaseTarget = releaseUid ? s.box.find((c) => c.uid === releaseUid) : undefined;
   const caught = new Set(s.caught);
   const caughtCount = game.guideCaughtCount();
   const tab: Tab =
@@ -342,32 +354,84 @@ export function MenuOverlay() {
                   Nothing in the box. A catch with a full party waits here until you make room.
                 </p>
               ) : (
-                <div className="box-grid">
-                  {s.box.map((c) => {
-                    const sp = speciesOf(c);
-                    return (
-                      <div key={c.uid} className="box-card">
-                        <CreatureSprite species={sp} className="box-sprite" />
-                        <div className="box-info">
-                          <div className="party-name">
-                            {displayName(c)} <span className="lv">Lv {c.level}</span>
+                <>
+                  <div className="box-tools">
+                    <span className="box-tools-label">Sort</span>
+                    {(
+                      [
+                        ['dex', 'Dex'],
+                        ['level', 'Level'],
+                        ['name', 'A–Z'],
+                      ] as [BoxSort, string][]
+                    ).map(([key, label]) => (
+                      <button
+                        key={key}
+                        className={`mini-btn${boxSort === key ? ' on' : ''}`}
+                        onClick={() => {
+                          setBoxSort(key);
+                          prefs.set({ boxSort: key });
+                        }}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                  {releaseTarget ? (
+                    <div className="box-release-bar">
+                      <span>
+                        Release {displayName(releaseTarget)}? This cannot be undone.
+                      </span>
+                      <button
+                        className="mini-btn danger"
+                        onClick={() => {
+                          if (game.releaseCreature(releaseTarget.uid)) setReleaseUid(null);
+                        }}
+                      >
+                        Release
+                      </button>
+                      <button className="mini-btn" onClick={() => setReleaseUid(null)}>
+                        Keep
+                      </button>
+                    </div>
+                  ) : null}
+                  <div className="box-grid">
+                    {boxed.map((c) => {
+                      const sp = speciesOf(c);
+                      const locked = sp.legendary || KEEPERS.some((k) => k.id === sp.id);
+                      return (
+                        <div key={c.uid} className="box-card">
+                          <CreatureSprite species={sp} className="box-sprite" />
+                          <div className="box-info">
+                            <div className="party-name">
+                              {displayName(c)} <span className="lv">Lv {c.level}</span>
+                            </div>
+                            <TypeChips types={sp.types} small />
+                            <div className="party-hp">
+                              {c.hp}/{statsOf(c).maxHp} HP
+                            </div>
                           </div>
-                          <TypeChips types={sp.types} small />
-                          <div className="party-hp">
-                            {c.hp}/{statsOf(c).maxHp} HP
+                          <div className="box-actions">
+                            <button
+                              className="mini-btn"
+                              disabled={s.party.length >= 6}
+                              onClick={() => game.withdrawCreature(c.uid)}
+                            >
+                              Take
+                            </button>
+                            <button
+                              className="mini-btn danger"
+                              disabled={locked}
+                              title={locked ? `${sp.name} cannot be released.` : undefined}
+                              onClick={() => setReleaseUid(c.uid)}
+                            >
+                              Release
+                            </button>
                           </div>
                         </div>
-                        <button
-                          className="mini-btn"
-                          disabled={s.party.length >= 6}
-                          onClick={() => game.withdrawCreature(c.uid)}
-                        >
-                          Take
-                        </button>
-                      </div>
-                    );
-                  })}
-                </div>
+                      );
+                    })}
+                  </div>
+                </>
               )}
             </>
           ) : null}
