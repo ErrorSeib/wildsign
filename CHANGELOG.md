@@ -1,5 +1,41 @@
 # CHANGELOG
 
+## [0.7.0] — autonomous session 1, iteration 8: the playthrough pass
+
+A bot now plays the game from the title screen to the end of the built content in one command
+(`npm run play`), using the real store: real movement, real gates, real battles, real catch
+maths. Everything below was found by running it, not by reading code.
+
+### Added
+- **The Counting Room**, the finale the last two iterations kept promising. The foundry door
+  that used to warp you back to the Ashgate now opens onto Cassiel's office: a ledger with the
+  Wildsign already written into it, a cache, and Cassiel himself. He is not a warden and does
+  not fight \u2014 he offers \u20b95,000 for the Wildsign and means it. Selling it takes the creature
+  and pays; keeping it earns three Warden Seals and his resignation. Either way the chapter
+  ends (`endingChapterOne`), and the journal rolls on to **stage three**.
+- `scripts/playthrough.ts` + `npm run play`: a seeded bot that walks the actual maps with BFS,
+  heals at menders, buys devices, grinds when a fight is out of reach, catches the keepers,
+  fuses them, opens the Ashgate and finishes the chapter. 21 assertions, exits non-zero on any
+  failure.
+- Warden Seal is now obtainable: Rook hands one over with the Hollow Sigil. It was in the item
+  table from the start and never appeared in a real save.
+- Playtime is tracked (a once-a-second tick that deliberately does not re-render) and shown in
+  the journal.
+
+### Fixed
+- **The keepers were effectively uncatchable.** Their `catchRate` was 3/255, which with a Field
+  Orb at one HP is 1.2% \u2014 clamped to the 2% floor. The fusion that ends the game sat behind
+  roughly thirty-five orbs. They are 60/255 now: a tuned device at half health is about 47%,
+  a plain orb about 16%.
+- **Tuned devices were sold nowhere.** The eight type devices existed, and only the starter's
+  five ever reached a player. Both shops now stock all eight, plus Panacea and Spark.
+- **The journal's sigil count was hardcoded** to `flags.sigilHollow ? 1 : 0`, so the Foundry
+  Sigil showed as 1/8 there while the HUD correctly said 2/8. It reads `game.sigilCount()`.
+- Field Orbs cost \u20b990 instead of \u20b9120: the ending needs three mandatory catches and the
+  economy has no repeatable income.
+- Cassiel stands beside the counter, not behind it \u2014 two tall sprites on one column read as
+  one person with two heads.
+
 ## [0.6.0] — autonomous session 1, iteration 7
 
 ### Added

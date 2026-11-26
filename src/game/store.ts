@@ -139,6 +139,8 @@ const COUNTER: Partial<Record<string, string>> = {
   Volt: 'Fluffin',
 };
 
+// Tuned devices have to be buyable somewhere or the whole type-device system is
+// decoration: before this, only the starter's five ever existed in a real save.
 const SHOP_STOCK = [
   'field_orb',
   'salve',
@@ -148,6 +150,16 @@ const SHOP_STOCK = [
   'wake_bell',
   'loosen_herb',
   'thaw_draught',
+  'verdant_snare',
+  'cinder_capsule',
+  'tide_orb',
+  'volt_coil',
+  'bedrock_cask',
+  'gale_net',
+  'frost_prism',
+  'gloom_lantern',
+  'panacea',
+  'spark',
 ];
 
 export class Game {
@@ -720,6 +732,9 @@ export class Game {
       case 'keeper':
         this.keeperScript(obj);
         break;
+      case 'cassiel':
+        this.cassielScript();
+        break;
       default:
         this.say(['Nothing happens.']);
     }
@@ -769,12 +784,16 @@ export class Game {
       this.s.flags.sigilHollow = true;
       this.giveItem('field_orb', 5);
       this.giveItem('salve', 2);
+      // The Warden Seal existed in the item table but was never obtainable.
+      // This is the moment the moor opens, so it is the moment it is for.
+      this.giveItem('warden_seal', 1);
       this.say(
         [
           'You beat her. Good. She needed it more than you did.',
           'Here. The Hollow Sigil. It was mine when I was your age, and it has been sitting in a drawer feeling sorry for itself.',
           'There are eight of those in Vespera. Eight Warden houses, eight sigils, and a road north that the Ashguild has shut.',
-          'Take five more orbs. And listen — devices are not the only thing that catches a creature. Being worth following is the other thing.',
+          'Take five more orbs, and this. A Warden Seal \u2014 a last resort, and it does not miss, so do not spend it on something that does not matter.',
+          'And listen — devices are not the only thing that catches a creature. Being worth following is the other thing.',
           `That is the whole of stage one, ${this.s.name}. The road to Slagmoor opens in stage two.`,
         ],
         { name: 'Rook' },
@@ -933,6 +952,105 @@ export class Game {
             'Bring all three here at once, and do not ask me what happens next.',
           ],
     );
+  }
+
+  /**
+   * The end of the chapter. Cassiel is not a warden and does not fight: he
+   * offers a price, and the only thing at stake is whether the Wildsign is a
+   * creature or an entry in a ledger.
+   */
+  cassielScript(): void {
+    if (this.s.flags.endingChapterOne) {
+      this.say(
+        this.s.flags.endingChapterOne === 'sold'
+          ? [
+              'The north road is open. I said it would be, and I keep the things I say.',
+              'The column is closed. Eight thousand and six, and one that I will not write down.',
+            ]
+          : [
+              'You are still carrying it. I can hear it, if that is the word.',
+              'Go on then. The road north is open, and I have run out of things to count.',
+            ],
+        { name: 'Cassiel' },
+      );
+      return;
+    }
+    if (!this.s.flags.cassielMet) {
+      this.s.flags.cassielMet = true;
+      this.saveGame();
+      this.say(
+        [
+          'Come in. Shut it. The yard has a draught that could strip a bolt.',
+          'You are Rook\u2019s. I can tell by the coat \u2014 he never could mend a hem.',
+          'Nine years I have counted every device that crosses this valley. Eight thousand and six. Then you walk through my gate with a thing that does not need one.',
+          'The Wildsign. The Wardens cut their eight sigils out of it and told the valley it was a story. It is not a story. It is standing in my counting room, and it is looking at me.',
+          'I will give you five thousand for it. That is not an insult \u2014 it is the price of every road in Vespera. Take it, and the north opens tomorrow morning.',
+          'Or keep it, and I will spend the rest of my life counting something I cannot count.',
+        ],
+        {
+          name: 'Cassiel',
+          choices: [
+            { label: 'Sell him the Wildsign \u2014 \u20b95,000', value: 'sell' },
+            { label: 'Keep it. It is not his to count.', value: 'keep' },
+          ],
+          onChoose: (v) => this.cassielChoice(v),
+        },
+      );
+      return;
+    }
+    this.say(
+      [
+        'You have the look of someone who has not decided yet.',
+        'The offer stands. It will stand until the snow does not.',
+      ],
+      {
+        name: 'Cassiel',
+        choices: [
+          { label: 'Sell him the Wildsign \u2014 \u20b95,000', value: 'sell' },
+          { label: 'Keep it. It is not his to count.', value: 'keep' },
+        ],
+        onChoose: (v) => this.cassielChoice(v),
+      },
+    );
+  }
+
+  private cassielChoice(value: string): void {
+    const all = [...this.s.party, ...this.s.box];
+    const wildsign = all.find((c) => c.speciesId === WILDSIGN.id);
+    if (value === 'sell' && wildsign) {
+      this.s.party = this.s.party.filter((c) => c.uid !== wildsign.uid);
+      this.s.box = this.s.box.filter((c) => c.uid !== wildsign.uid);
+      this.s.money += 5000;
+      this.s.flags.endingChapterOne = 'sold';
+      this.saveGame();
+      this.say(
+        [
+          'He does not count the coins out. He writes one line in the ledger and closes it.',
+          '"Wildsign \u2014 1. Paid." The nib goes through the paper.',
+          'You feel it go the way you feel a door close in another room.',
+          'The north road is open. There is a cart waiting at the gate before you are down the stairs.',
+          'END OF CHAPTER ONE.',
+        ],
+        { name: 'Cassiel' },
+      );
+      return;
+    }
+    if (value === 'keep') {
+      this.s.flags.endingChapterOne = 'kept';
+      this.giveItem('warden_seal', 3);
+      this.saveGame();
+      this.say(
+        [
+          'Cassiel looks at the Wildsign for a long moment, and then at the ledger, and then at nothing.',
+          '"Then I will have to count it," he says, "and I do not know the number."',
+          'He takes three seals out of the drawer and puts them on the counter. Warden seals. The last of the old stock.',
+          'You received 3\u00d7 Warden Seal.',
+          'The north road is open. Not because he opened it. Because there is nothing left at this end to close.',
+          'END OF CHAPTER ONE.',
+        ],
+        { name: 'Cassiel' },
+      );
+    }
   }
 
   // --------------------------------------------------------------- menus
@@ -1665,6 +1783,16 @@ export class Game {
   toggleSound(): void {
     sfx.toggle();
     this.touch();
+  }
+
+  /**
+   * Counts time in the world and in battle. Deliberately does not touch(), so a
+   * once-a-second tick does not re-render the map; the save picks the number up
+   * on its next write.
+   */
+  tickPlaytime(): void {
+    if (!this.save || this.screen === 'title') return;
+    this.save.playtimeSec += 1;
   }
 
   /** Dev-only helper so automated playtests can grant creatures. */

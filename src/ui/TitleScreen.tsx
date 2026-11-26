@@ -31,7 +31,7 @@ export function TitleScreen() {
           </button>
         ) : null}
       </div>
-      <p className="title-foot">Stage one — Alder Hollow and the Millrace Path</p>
+      <p className="title-foot">Two sigils, three keepers, and a road north</p>
       {creating ? <CharacterCreator onCancel={() => setCreating(false)} /> : null}
     </div>
   );

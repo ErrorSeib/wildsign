@@ -75,6 +75,14 @@ export const CHAPTERS: Chapter[] = [
       },
     ],
   },
+  {
+    id: 'stage-three',
+    title: 'Stage three \u2014 the counting room',
+    goals: [
+      { id: 'counting-room', label: 'Climb to the counting room above the yard', flag: 'cassielMet' },
+      { id: 'end-chapter', label: 'Decide what the Wildsign is worth', flag: 'endingChapterOne' },
+    ],
+  },
 ];
 
 function counterValue(ctx: JournalContext, key: CounterKey): number {

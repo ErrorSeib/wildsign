@@ -1,5 +1,28 @@
 # DECISIONS
 
+## D16 — The keepers are story catches, not legendary dice rolls
+
+At `catchRate: 3` a keeper at one HP with a Field Orb was a 1.2% throw, clamped to the 2%
+floor. The fusion is the end of the game, and the game asked for roughly thirty-five orbs to
+see it. Keepers are now 60/255 (≈16% per Field Orb at half health, ≈47% with the tuned
+device), and Rook hands over one Warden Seal — an item that existed in the table and was
+never obtainable — so a player who has done the work is not stopped by a coin flip.
+
+## D17 — The playthrough bot is part of the test suite, not a demo
+
+`npm run play` runs the real store in node: real `move()`, real warps, real gates, real battle
+resolution, real catch maths. `Math.random` is seeded and the battle queue is flushed off the
+event loop, but nothing is mocked. It found six shipping defects on its first runs (catch rate,
+unsold devices, the journal's hardcoded sigil count, a dead `playtimeSec`, an unreachable
+ending, an unobtainable item). It is the only check that proves the game can be finished.
+
+## D18 — The chapter ends with a choice, not a boss
+
+Cassiel does not fight. He offers ₽5,000 for the Wildsign and means it; selling removes the
+creature and pays, keeping it earns three Warden Seals. Both set `endingChapterOne`, both open
+the north road, and neither is "wrong". A game about whether a creature is a creature should
+not answer that question with a damage roll.
+
 Significant technical and design calls, with the reasoning. Later entries supersede earlier
 ones where they conflict.
 

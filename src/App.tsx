@@ -180,6 +180,12 @@ export function App() {
               : 'route';
     music.update(track);
   }, [zoneId, game.screen, muted]);
+  // One tick a second, kept off the render path (see Game.tickPlaytime).
+  useEffect(() => {
+    const id = window.setInterval(() => game.tickPlaytime(), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
   // Fade whenever a transition involves an interior; outdoor seams are walkable.
   const lastZone = useRef('');
   const outdoorNow = game.screen === 'world' ? !!game.zone().world : false;

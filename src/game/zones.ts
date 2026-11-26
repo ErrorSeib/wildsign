@@ -863,7 +863,7 @@ export const ZONES: Record<string, Zone> = {
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
     ],
     warps: [
-      { x: 13, y: 4, to: 'ashgate', tx: 26, ty: 8, label: "the gate" },
+      { x: 13, y: 4, to: 'counting_room', tx: 6, ty: 7, label: 'the counting room' },
     ],
     encounters: [
       { species: 'Slagmaw', min: 14, max: 17, weight: 16 },
@@ -912,7 +912,7 @@ export const ZONES: Record<string, Zone> = {
             ],
           },
           after: [
-            'The counting-room door is locked from the inside. Cassiel does not come down for anyone.',
+            'The counting room is up past the furnace. Cassiel does not come down for anyone, so you will have to go up.',
           ],
         },
       },
@@ -1196,6 +1196,62 @@ export const ZONES: Record<string, Zone> = {
         count: 2,
         hidden: true,
         lines: ['A drawer that has been shut for a while.'],
+      },
+    ],
+  },
+
+  counting_room: {
+    id: 'counting_room',
+    mood: { tint: '#d9a06a', alpha: 0.15 },
+    name: 'The Counting Room',
+    kind: 'interior',
+    palette: workshopPalette,
+    tiles: [
+      'HHHHHHHHHHHH',
+      'H,,,,,,,,,,H',
+      'H,kkkk,,,,,H',
+      'H,,,,,,,,,,H',
+      'H,,,,,RR,,,H',
+      'H,,,,,,,,,,H',
+      'H,,,,,,,,,,H',
+      'H.....D....H',
+      'HHHHHHHHHHHH',
+    ],
+    warps: [{ x: 6, y: 7, to: 'foundry_yard', tx: 13, ty: 5, label: 'the yard' }],
+    objects: [
+      {
+        id: 'cassiel',
+        // Side-on, not directly above the counter: two tall sprites stacked on
+        // the same column read as one person with two heads.
+        x: 7,
+        y: 3,
+        kind: 'script',
+        script: 'cassiel',
+        name: 'Cassiel',
+        dir: 'left',
+        color: '#3b3b46',
+        hair: '#c9c1b0',
+      },
+      {
+        id: 'counting_ledger',
+        x: 3,
+        y: 2,
+        kind: 'sign',
+        lines: [
+          'A ledger the size of a door, and every page is a column of numbers.',
+          'Devices in. Devices out. Devices owed. The last page is blank except for one line: \u201cWildsign \u2014 1.\u201d',
+          'Under the desk, a strongbox with three locks and no keyhole. The count is scratched into the lid: eight thousand and six.',
+        ],
+      },
+      {
+        id: 'counting_cache',
+        x: 9,
+        y: 2,
+        kind: 'item',
+        itemId: 'grand_elixir',
+        count: 1,
+        hidden: true,
+        lines: ['Tucked behind the ledger, a bottle with a season written on the cork.'],
       },
     ],
   },

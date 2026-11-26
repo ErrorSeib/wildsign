@@ -31,7 +31,7 @@ wild creatures, trainers, dialog with choices.
 ## M5 — Content and depth (🟡)
 - ✅ 7 areas: 2 towns, 4 routes, 1 interior.
 - ✅ 3 static Keeper encounters, 4 trainers, ~20 NPCs, signs, hidden items.
-- ⬜ A third settlement and the foundry beyond the Ashgate.
+- ✅ The foundry beyond the Ashgate, and an end-of-chapter beat in the Counting Room.
 - ⬜ Post-fusion content (the Wildsign has nothing to do yet).
 
 ## M6 — Visual and audio quality (🟡)
@@ -48,7 +48,7 @@ wild creatures, trainers, dialog with choices.
 - ✅ Reachability passes over the world graph.
 - ✅ Manual scripted browser checks of warps, seams, dialogs, battles.
 - ⬜ Automated smoke test in CI.
-- ⬜ Full playthrough test from a fresh save.
+- ✅ Full playthrough test from a fresh save (`npm run play`, v0.7.0).
 
 ## M9 — Performance (⬜)
 - ⬜ Profile two-zone rendering; memoise the tile layer.

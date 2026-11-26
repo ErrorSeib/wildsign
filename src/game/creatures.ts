@@ -379,7 +379,9 @@ const LEGENDARY_DEFS: LegendaryDef[] = [
     name: 'Sunder',
     types: ['Stone'],
     base: [130, 120, 145, 70],
-    catchRate: 3,
+    // Story creatures, not slot machines: at 3/255 the fusion was a 2% dice
+    // roll at one HP, which put the whole ending behind ~35 orbs.
+    catchRate: 60,
     arch: 'quad',
     flavor:
       'The anchor of the first Seal. It has been holding still for twenty years and would like to stop.',
@@ -389,7 +391,7 @@ const LEGENDARY_DEFS: LegendaryDef[] = [
     name: 'Hush',
     types: ['Gloom'],
     base: [120, 125, 105, 120],
-    catchRate: 3,
+    catchRate: 60,
     arch: 'blob',
     flavor:
       'The sound the valley did not make. It speaks only in the voices of people who are gone.',
@@ -399,7 +401,7 @@ const LEGENDARY_DEFS: LegendaryDef[] = [
     name: 'Wander',
     types: ['Gale'],
     base: [115, 120, 95, 145],
-    catchRate: 3,
+    catchRate: 60,
     arch: 'avian',
     flavor:
       'The wind that refused to be shut in. It has been circling the same hill for two decades.',
@@ -409,7 +411,7 @@ const LEGENDARY_DEFS: LegendaryDef[] = [
     name: 'Wildsign',
     types: ['Stone', 'Gloom', 'Gale'],
     base: [150, 145, 140, 135],
-    catchRate: 2,
+    catchRate: 25,
     arch: 'biped',
     flavor:
       'Sunder, Hush and Wander, put back together. The thing the eight sigils were cut from.',

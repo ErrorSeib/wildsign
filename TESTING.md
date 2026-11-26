@@ -7,11 +7,34 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (iteration 12) |
-| Build | `npm run build` | clean, 266 kB js / 27 kB css |
+| Types | `npx tsc --noEmit` | clean (iteration 8, v0.7.0) |
+| Build | `npm run build` | clean, 285 kB js (92 kB gzip), 30 kB css |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
 | World reachability | python BFS over the shared grid | 2 479 tiles reachable, 0 unreachable objects |
-| Smoke suite | `npm test` | 126 checks pass |
+| Smoke suite | `npm test` | 180 checks pass |
+| Full playthrough | `npm run play` | complete, exit 0 (v0.7.0) |
+
+## Full playthrough (the important one)
+
+`npm run play` drives the real `Game` in node with seeded `Math.random`, a fast battle queue and
+a BFS walker over the same tile/collision/door rules the browser uses. It is not a mock: every
+battle, catch and gate is the shipping code. The last run asserted, in order:
+
+- [x] Title \u2192 character creator \u2192 Alder Hollow.
+- [x] Rook's three-way choice; starter joins with its tuned device.
+- [x] Caught wild creatures in the Millrace grass until the party had five.
+- [x] Beat Juno (level 7 counter-pick) \u2014 took a real loss on an earlier attempt and a retrain.
+- [x] Hollow Sigil from Rook; the moor seam opens with it and refuses without it.
+- [x] Beat Carver on the switchbacks.
+- [x] Caught **Hush** at the summit with the tuned device, using the Warden Seal.
+- [x] Slagmoor reached, shop used, devices bought.
+- [x] Cairn found; **Sunder** caught; **Wander** caught at the Ashgate after beating Serle.
+- [x] Fusion at the Cairn: `wildsignMade`.
+- [x] Ashgate lifts for the Wildsign; Foundry Yard; Coyle beaten; `sigilFoundry`; 2/8 sigils.
+- [x] Counting Room reached, Cassiel's choice taken (`endingChapterOne`), walked back out.
+
+Run it after any change to zones, gates, battles or the economy. A failure names the tile and
+the last blocked line, so it is usually a one-line fix.
 
 ## Scripted browser checks (Playwright against the dev server)
 
@@ -77,7 +100,10 @@ verified.
       state machine is tested.
 
 
-- [ ] Catching a Keeper (the throw, the 3-device maths, the Keeper disappearing from the map).
+- [ ] Catching a Keeper through the *UI* (the bot calls the same store methods the buttons do,
+      but nobody has clicked Bag \u2192 device \u2192 target in the browser since the catch-rate change).
+- [ ] Cassiel's sell branch (the bot only takes "keep"): money, Wildsign removal, re-visit text.
+- [ ] The counting-room cache and ledger lines via the UI.
 - [ ] Evolution triggering in a real battle after a level-up.
 - [ ] Shop purchase flow through the UI.
 - [ ] Save/load across a page reload mid-battle.

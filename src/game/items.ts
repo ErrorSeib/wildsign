@@ -66,7 +66,9 @@ export const ITEMS: Record<string, Item> = {
   },
 
   field_orb: {
-    id: 'field_orb', name: 'Field Orb', kind: 'device', price: 120, devicePower: 1,
+    // The ending needs three mandatory catches; at 120 a bad run of luck could
+    // spend the whole valley's money and still come up short.
+    id: 'field_orb', name: 'Field Orb', kind: 'device', price: 90, devicePower: 1,
     desc: 'A plain capture device. Works on anything, especially nothing.',
   },
   verdant_snare: {

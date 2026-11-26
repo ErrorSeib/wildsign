@@ -22,6 +22,14 @@ const TABS: { id: Tab; label: string }[] = [
 
 const MAP_SCALE = 6;
 
+/** Playtime, as a player would read it off a save slot. */
+function clock(seconds: number): string {
+  const total = Math.max(0, Math.floor(seconds));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}` : `${m}m`;
+}
+
 /** A schematic of the outdoor world, drawn from the zones' own grid offsets. */
 function ZoneMap() {
   const outdoor = Object.values(ZONES).filter((z) => z.world);
@@ -195,7 +203,11 @@ export function MenuOverlay() {
                 <aside className="journal-side">
                   <div className="journal-stat">
                     <span>Sigils</span>
-                    <strong>{flags['sigilHollow'] ? 1 : 0}/8</strong>
+                    <strong>{game.sigilCount()}/8</strong>
+                  </div>
+                  <div className="journal-stat">
+                    <span>Time</span>
+                    <strong>{clock(s.playtimeSec)}</strong>
                   </div>
                   <div className="journal-stat">
                     <span>Caught</span>
@@ -214,10 +226,6 @@ export function MenuOverlay() {
                   <div className="journal-stat">
                     <span>Wardens</span>
                     <strong>{wardensBeaten}</strong>
-                  </div>
-                  <div className="journal-stat">
-                    <span>Purse</span>
-                    <strong>₽{s.money}</strong>
                   </div>
                 </aside>
               </div>

@@ -91,6 +91,26 @@ for (const [id, zone] of Object.entries(ZONES)) {
 check('every zone has a mood', undressed === 0, `${undressed} missing`);
 check('no tint is heavy-handed', tooStrong === 0, `${tooStrong} over 0.2`);
 
+// the counting room is the end of the chapter: reachable, and it returns
+check('counting room exists', !!ZONES.counting_room);
+check(
+  'the foundry door leads to the counting room',
+  ZONES.foundry_yard.warps.some((w) => w.to === 'counting_room'),
+);
+check('the counting room has a way out', ZONES.counting_room.warps.some((w) => w.to === 'foundry_yard'));
+check(
+  'Cassiel stands in the counting room',
+  ZONES.counting_room.objects.some((o) => o.script === 'cassiel'),
+);
+
+// keepers are story catches, not a 2% dice roll at one HP
+const keeperRates = KEEPER_NAMES.map((n) => speciesByName(n).catchRate);
+check('keepers are catchable by design', keeperRates.every((r) => r >= 30), keeperRates.join(','));
+check(
+  'a tuned device is sold somewhere',
+  Object.keys(ITEMS).some((id) => ITEMS[id].kind === 'device' && ITEMS[id].price > 0),
+);
+
 // --- music ---
 music.update('town');
 check('music starts a theme', music.theme === 'town');
@@ -118,6 +138,28 @@ const allDone = journalState({
 });
 check('chapter advances when stage one closes', allDone.chapter.id === 'stage-two', allDone.chapter.id);
 check('stage two has seven aims', allDone.total === 7, String(allDone.total));
+const finished = journalState({
+  flags: {
+    starter: true,
+    sigilHollow: true,
+    foundHatch: true,
+    foundCairn: true,
+    junoBeaten: true,
+    beat_mira: true,
+    beat_tam: true,
+    beat_carver: true,
+    beat_coyle: true,
+    sigilFoundry: true,
+    visited_slagmoor: true,
+    beat_serle: true,
+    wildsignMade: true,
+  },
+  caught: 5,
+  partySize: 6,
+  keepersCaught: 3,
+});
+check('the counting room is the last chapter', finished.chapter.id === 'stage-three', finished.chapter.id);
+check('stage three has two aims', finished.total === 2, String(finished.total));
 
 // --- fusion ------------------------------------------------------------------
 const trio = KEEPER_NAMES.map((n) => makeCreature(speciesByName(n).id, 20));

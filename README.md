@@ -11,6 +11,8 @@ something that used to be whole.
 ```bash
 npm ci
 npm run dev      # http://localhost:3000
+npm test         # 181 headless data/logic checks
+npm run play     # a bot plays the game start to finish; non-zero exit if it cannot
 ```
 
 ```bash
