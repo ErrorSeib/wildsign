@@ -5,3 +5,6 @@ shots/
 .DS_Store
 art-preview.png
 map-preview.png
+
+# Release artifacts are uploaded to GitHub, not committed
+release/
