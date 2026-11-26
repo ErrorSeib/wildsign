@@ -168,6 +168,18 @@ frame rate. The particle texture still distinguishes rain, ash and motes, and th
 If a later device budget allows, motion can return as a small canvas particle system rather than a
 full-screen paint.
 
+## D24 — Four saves: one live autosave, three manual snapshots
+
+The single autosave was both the recovery copy and the only run. A write error, a new game or two
+tabs could take it. The autosave now stays the live run, while Slots 1–3 are explicit snapshots
+that autosave never touches; loading a snapshot mirrors it forward into the autosave without
+rewriting the snapshot. New Game announces and guards autosave replacement, and writes the new run
+at the creator finish so a closed tab does not lose the character. Storage moved from one
+`wildsign-save-v1` key to `wildsign-save-v2:auto|1|2|3`; the old key is copied to the autosave on
+first read. If a v2 autosave already exists and differs, the legacy copy goes into an empty manual
+slot rather than being deleted. Export/import remain the off-machine path and load into the
+autosave only.
+
 ## D22 — Weather is a rule with a face
 
 The 1.5x multiplier existed in `calcDamage` before the battle screen acknowledged it, which made it

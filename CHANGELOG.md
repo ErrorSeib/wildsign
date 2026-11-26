@@ -1,5 +1,36 @@
 # CHANGELOG
 
+## [0.17.0] — room for more than one run
+
+One autosave was the biggest remaining way to lose a run: starting over replaced it, and a bad
+patch could take the only copy with it. There are now three manual snapshot slots beside the
+autosave, and the title screen shows every slot before you load it.
+
+### Added
+- **Three manual slots + autosave.** Settings → Save file saves a snapshot to Slot 1, 2 or 3, with
+  a confirmation before overwriting an occupied slot. The autosave keeps following the live run;
+  manual slots only change when the player asks.
+- **Title-screen slot picker.** “Load a run” lists the autosave and all three slots with trainer,
+  playtime, zone, sigils, caught count and save time.
+- **New Game is immediate and guarded.** A new run writes its autosave at the character-creator
+  finish, so a closed tab does not lose the name; if an autosave already exists, the title asks
+  before replacing it and confirms that manual slots are untouched.
+
+### Migration
+- The old `wildsign-save-v1` key is read once and moved to the v2 autosave slot. If a v2 autosave
+  already exists, a differing legacy copy is preserved in an empty manual slot instead of being
+  deleted. Saves without a settings block still receive the defaults.
+- Export/import still use `WILDSIGN1:` files and load into the autosave without touching manual
+  slots.
+
+### Checks
+`npm test` **429 checks** (up from 406), including slot switching, manual-vs-autosave isolation,
+legacy key migration, export/import and slot summaries; `npm run play` still reaches all eight
+sigils and the credits; build 346.03 kB (109.65 kB gzip), CSS 38.24 kB (8.60 kB gzip). In the cloud
+browser the title picker listed the migrated autosave, Settings saved and confirmed-overwrote Slot
+1, loading Slot 1 restored its 500₽ snapshot while Slot 2 stayed at 2,222₽, and New Game showed the
+autosave-replacement guard.
+
 ## [0.16.1] — a walk that faces forward, and a camera that keeps up
 
 The walk cycle was wrong in both directions: the side-view art faces right, but it was mirrored on

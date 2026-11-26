@@ -1,6 +1,6 @@
 # PROGRESS
 
-Last updated: v0.16.1 (walk cycle, smooth camera and FPS counter).
+Last updated: v0.17.0 (autosave plus three manual slots and a title-screen picker).
 
 ## Where the game is now
 
@@ -21,11 +21,13 @@ release check.
 - **8** types, **8** capture devices, **3** healing tiers, status cures, revives.
 - **17** areas: 8 towns, 5 routes, 4 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
-- **406** smoke checks; build ≈ 340 kB (≈ 108 kB gzip).
+- **429** smoke checks; build ≈ 346 kB (≈ 110 kB gzip).
 - Save/export/import; box sort/release; weather HUD and 1.5x boosts; level-up/evolution drop notices.
 
 ## What was completed recently (details in CHANGELOG)
 
+- v0.17.0 — autosave plus three manual snapshot slots, title-screen load picker, guarded New Game,
+  immediate first autosave and migration of the old single-save key.
 - v0.16.1 — fixed side-view moonwalking, steady held-key walking/running, transform-based camera,
   baked zone maps and a toggleable FPS counter; Alder Hollow went from ~11 FPS idle to 60 idle / 55
   walking in the cloud browser.
@@ -41,7 +43,8 @@ release check.
 
 ## Known weak points (see KNOWN_ISSUES / TODO)
 
-1. One save slot; export/import is the only recovery path.
+1. The autosave is still one live run; manual slots only protect explicit checkpoints, and two tabs
+   can race on the autosave. Export/import remains the off-machine backup.
 2. No remappable keys.
 3. No forget/replace choice when a fifth move arrives (both paths do name the dropped move).
 4. Frame rate is verified in the cloud browser only (60 idle / 55 walking after v0.16.1); a physical

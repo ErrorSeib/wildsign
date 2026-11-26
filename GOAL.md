@@ -54,7 +54,8 @@ Not a tech demo — a game with authored routes, towns with opinions, and a prop
 - **Seamless outdoor world**: outdoor zones share one tile grid; walking across a boundary is an
   ordinary step, the camera pans, both zones are drawn. Interiors are entered through doors and fade.
 - **Journal aims as data**: goals declare a flag or a counter; new chapters are data edits.
-- Save/load to `localStorage` under `wildsign-save-v1`, plus a plain-JSON `.wsave` export/import.
+- Save/load to `localStorage` with an autosave and three manual slots, a title-screen slot picker,
+  plus a plain-JSON `.wsave` export/import. Old single-key saves migrate automatically.
 - **The ending lands**: the Provost's defeat shows a one-time credits screen with the run's own
   trainer name, playtime, sigils, guide count, lead creature and Wildsign state.
 

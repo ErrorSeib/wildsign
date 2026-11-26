@@ -38,7 +38,33 @@ import { prefs } from './prefs';
 import { effWord } from './types';
 import { WEATHER_LABEL, WEATHER_OPEN } from './weather';
 
-export const SAVE_KEY = 'wildsign-save-v1';
+/** The pre-slot single autosave, copied into a slot the first time v0.17 runs. */
+export const LEGACY_SAVE_KEY = 'wildsign-save-v1';
+export const SAVE_SLOT_PREFIX = 'wildsign-save-v2:';
+export const MANUAL_SLOTS = ['1', '2', '3'] as const;
+export type ManualSlot = (typeof MANUAL_SLOTS)[number];
+export type SaveSlot = 'auto' | ManualSlot;
+export const SAVE_SLOTS: readonly SaveSlot[] = ['auto', ...MANUAL_SLOTS];
+export const SLOT_LABELS: Record<SaveSlot, string> = {
+  auto: 'Autosave',
+  '1': 'Slot 1',
+  '2': 'Slot 2',
+  '3': 'Slot 3',
+};
+export function slotKey(slot: SaveSlot): string {
+  return `${SAVE_SLOT_PREFIX}${slot}`;
+}
+export interface SaveSlotSummary {
+  slot: SaveSlot;
+  label: string;
+  empty: boolean;
+  name?: string;
+  playtimeSec?: number;
+  zone?: string;
+  sigils?: number;
+  caught?: number;
+  savedAt?: number;
+}
 const SAVE_HEADER = 'WILDSIGN1:';
 
 export interface Settings {
@@ -68,6 +94,8 @@ export interface SaveData {
   caught: number[];
   playtimeSec: number;
   settings: Settings;
+  /** Last time this slot was written; optional so older saves stay loadable. */
+  savedAt?: number;
 }
 
 export type Screen = 'title' | 'world' | 'battle';
@@ -174,6 +202,9 @@ function sanitiseSave(data: SaveData): SaveData {
     textSpeed: Number.isFinite(speed) ? Math.max(0, Math.min(3, speed)) : 1,
     reducedMotion: !!data.settings?.reducedMotion,
   };
+  const savedAt = Number(data.savedAt);
+  if (Number.isFinite(savedAt) && savedAt > 0) data.savedAt = savedAt;
+  else delete data.savedAt;
   return data;
 }
 
@@ -221,12 +252,92 @@ export class Game {
   }
 
   // ------------------------------------------------------------- lifecycle
-  hasSave(): boolean {
+  /**
+   * Copy the one-key v0.16 save into the new slot layout exactly once. If the
+   * autosave already exists, preserve a differing legacy copy in an empty
+   * manual slot rather than deleting a run that might not be the same one.
+   */
+  private migrateLegacySave(): void {
     try {
-      return !!localStorage.getItem(SAVE_KEY);
+      const legacy = localStorage.getItem(LEGACY_SAVE_KEY);
+      if (!legacy) return;
+      const auto = localStorage.getItem(slotKey('auto'));
+      if (!auto) {
+        localStorage.setItem(slotKey('auto'), legacy);
+        localStorage.removeItem(LEGACY_SAVE_KEY);
+        return;
+      }
+      if (auto === legacy) {
+        localStorage.removeItem(LEGACY_SAVE_KEY);
+        return;
+      }
+      for (const slot of MANUAL_SLOTS) {
+        if (!localStorage.getItem(slotKey(slot))) {
+          localStorage.setItem(slotKey(slot), legacy);
+          localStorage.removeItem(LEGACY_SAVE_KEY);
+          return;
+        }
+      }
     } catch {
-      return false;
+      /* storage may be unavailable */
     }
+  }
+
+  /** Parse a slot defensively; one broken slot must not take down the title. */
+  private readSlot(slot: SaveSlot): SaveData | null {
+    try {
+      const raw = localStorage.getItem(slotKey(slot));
+      if (!raw) return null;
+      const data = JSON.parse(raw) as SaveData;
+      if (
+        !data ||
+        data.version !== 1 ||
+        typeof data.name !== 'string' ||
+        typeof data.zone !== 'string' ||
+        !ZONES[data.zone] ||
+        !Array.isArray(data.party) ||
+        !Array.isArray(data.box) ||
+        !data.flags ||
+        typeof data.flags !== 'object' ||
+        !data.bag ||
+        typeof data.bag !== 'object'
+      ) {
+        return null;
+      }
+      return sanitiseSave(data);
+    } catch {
+      return null;
+    }
+  }
+
+  hasSave(slot: SaveSlot = 'auto'): boolean {
+    this.migrateLegacySave();
+    return this.readSlot(slot) !== null;
+  }
+
+  hasAnySave(): boolean {
+    return this.saveSlots().some((slot) => !slot.empty);
+  }
+
+  /** The title picker's read-only view of every slot. */
+  saveSlots(): SaveSlotSummary[] {
+    this.migrateLegacySave();
+    return SAVE_SLOTS.map((slot) => {
+      const data = this.readSlot(slot);
+      if (!data) return { slot, label: SLOT_LABELS[slot], empty: true };
+      const flags = data.flags ?? {};
+      return {
+        slot,
+        label: SLOT_LABELS[slot],
+        empty: false,
+        name: data.name,
+        playtimeSec: data.playtimeSec ?? 0,
+        zone: ZONES[data.zone]?.name ?? data.zone,
+        sigils: Object.keys(flags).filter((key) => key.startsWith('sigil') && flags[key]).length,
+        caught: data.caught?.length ?? 0,
+        savedAt: data.savedAt,
+      };
+    });
   }
 
   newGame(opts?: { name?: string; look?: number }): void {
@@ -255,6 +366,9 @@ export class Game {
     this.battle = null;
     this.dialog = null;
     this.spawnRoamers();
+    // Write the new run immediately: a closed tab before the first zone change
+    // should not lose the name and look the player just chose.
+    this.saveGame();
     this.touch();
     this.say([
       'ALDER HOLLOW. Population 214, and one of them is expecting you.',
@@ -263,11 +377,18 @@ export class Game {
     ]);
   }
 
-  continueGame(): void {
+  continueGame(slot: SaveSlot = 'auto'): void {
+    this.migrateLegacySave();
+    const data = this.readSlot(slot);
+    if (!data) {
+      this.showToast(`No save in ${SLOT_LABELS[slot]}.`);
+      return;
+    }
     try {
-      const raw = localStorage.getItem(SAVE_KEY);
-      if (!raw) return;
-      this.adoptSave(sanitiseSave(JSON.parse(raw) as SaveData));
+      this.adoptSave(data);
+      // Loading a manual snapshot becomes the live run and is mirrored to the
+      // autosave. The manual slot itself is left untouched.
+      this.saveGame();
     } catch {
       this.toast = 'That save could not be read.';
       this.touch();
@@ -298,9 +419,24 @@ export class Game {
   saveGame(): void {
     if (!this.save) return;
     try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(this.save));
+      this.save.savedAt = Date.now();
+      localStorage.setItem(slotKey('auto'), JSON.stringify(this.save));
     } catch {
       /* storage may be unavailable */
+    }
+  }
+
+  /** Write a manual snapshot without disturbing the autosave or other slots. */
+  saveToSlot(slot: ManualSlot): boolean {
+    if (!this.save) return false;
+    try {
+      const snapshot = { ...this.save, savedAt: Date.now() };
+      localStorage.setItem(slotKey(slot), JSON.stringify(snapshot));
+      this.showToast(`Saved to Slot ${slot}.`);
+      return true;
+    } catch {
+      this.showToast('That slot could not be written.');
+      return false;
     }
   }
 

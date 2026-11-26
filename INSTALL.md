@@ -3,10 +3,11 @@
 A browser creature-capture RPG. Everything is original: the engine, the pixel art and the
 synthesised audio. No external assets, no backend, no accounts.
 
-- **Version:** 0.12.0 (pre-release)
+- **Version:** 0.17.0 (pre-release)
 - **Needs:** Node.js 20 or newer, and npm. Nothing else.
-- **Save data:** the browser's `localStorage` (`wildsign-save-v1`); a run can also be downloaded
-  to a `.wsave` file from **Settings → Save file**.
+- **Save data:** the browser's `localStorage` (one autosave plus three manual slots); a run can also
+  be downloaded to a `.wsave` file from **Settings → Save file**. Old single-key saves migrate
+  automatically.
 
 The zip contains two ways to play: the **prebuilt game** (`dist/`) and the **full source**.
 

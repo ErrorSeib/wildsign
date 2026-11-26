@@ -1951,8 +1951,14 @@ img.pixel,
   bottom: 64px;
   transform: translateX(-50%);
   display: flex;
-  gap: 16px;
+  gap: 12px;
   z-index: 4;
+}
+.title-actions .btn {
+  flex: 0 0 auto;
+  padding-left: 20px;
+  padding-right: 20px;
+  white-space: nowrap;
 }
 .title-foot {
   position: absolute;
@@ -1966,6 +1972,125 @@ img.pixel,
   text-transform: uppercase;
   color: #6d8092;
   z-index: 4;
+}
+
+/* ------------------------------------------------------------- save slots */
+.slot-card {
+  width: min(760px, 92vw);
+}
+.slot-list {
+  display: grid;
+  gap: 10px;
+}
+.slot-row {
+  display: grid;
+  grid-template-columns: 152px minmax(0, 1fr) 60px;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--panel-2);
+  border: 3px solid var(--seam);
+  color: var(--text);
+  font-family: var(--font);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: var(--raise);
+}
+.slot-row:hover:not(:disabled) {
+  background: var(--panel-3);
+  border-color: var(--gold);
+}
+.slot-row:disabled {
+  opacity: 0.52;
+  cursor: default;
+  box-shadow: none;
+}
+.slot-label {
+  font-family: var(--pixel);
+  font-size: var(--l-sm);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.slot-title {
+  display: block;
+  font-family: var(--pixel);
+  font-size: var(--l-md);
+  letter-spacing: 0.02em;
+}
+.slot-body {
+  min-width: 0;
+}
+.slot-meta {
+  display: block;
+  margin-top: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+  color: var(--muted);
+}
+.slot-action {
+  justify-self: end;
+  font-family: var(--pixel);
+  font-size: var(--l-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.slot-note {
+  margin: 14px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.slot-confirm-copy {
+  margin: 0 0 10px;
+  font-size: var(--t-sm);
+  line-height: 1.55;
+}
+.save-slot-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 4px;
+}
+.save-slot-row {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.save-slot-label {
+  font-family: var(--pixel);
+  font-size: var(--l-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.save-slot-meta {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  color: var(--muted);
+}
+.save-slot-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 8px;
+  border: 2px solid var(--gold);
+  background: var(--panel-2);
+  font-size: 12px;
+}
+.save-slot-confirm span {
+  flex: 1 1 220px;
 }
 
 /* ------------------------------------------------------------------ motion */

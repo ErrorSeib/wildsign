@@ -5,7 +5,7 @@ bottom as a record.
 
 ## P0 — correctness / blockers
 
-- [x] Headless smoke suite (`npm test`, now 406 checks).
+- [x] Headless smoke suite (`npm test`, now 429 checks).
 - [x] Scripted full playthrough (`npm run play`): starter → eight sigils → Provost → credits.
 - [x] Reachability and warp coverage in the smoke suite; all 17 areas enterable.
 - [x] Battle/catch/level/evolution/heal/shop/save/export verified from the browser.
@@ -14,8 +14,8 @@ bottom as a record.
 
 ## P1 — systems players will miss in a full release
 
-- [ ] **Save slots** (three manual slots + autosave) and a title-screen slot picker. The save layer
-      currently assumes one `wildsign-save-v1` key; export/import already handles backup.
+- [x] **Save slots** (three manual slots + autosave) and a title-screen slot picker; old
+      `wildsign-save-v1` saves migrate automatically.
 - [ ] **Remappable keys** for movement, confirm, cancel, menu and run; conflicts rejected, defaults
       reset in Settings.
 - [ ] **Move replacement choice** when a fifth move arrives. This needs a stored per-creature moveset;
@@ -65,3 +65,5 @@ bottom as a record.
 - [x] Save export/import; instant battle speed; ending credits.
 - [x] Side-view walk facing, steady held-key cadence, transform-based camera, baked zone maps and a
       toggleable FPS counter (v0.16.1).
+- [x] Autosave plus three manual slots, title-screen picker, guarded New Game and legacy-save
+      migration (v0.17.0).

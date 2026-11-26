@@ -4,8 +4,9 @@ Honest list of what is broken, thin, or unverified. Newest first.
 
 ## Open
 
-1. **One save slot.** Autosave plus a `.wsave` export/import; there is no slot picker and no manual
-   save. Losing browser storage without an export loses the run. Planned in `TODO.md` P1.
+1. **The autosave is still one live run.** Starting a new game replaces it after a confirmation;
+   manual slots protect only the checkpoints the player explicitly saves. There is no slot delete or
+   rename, and two tabs can still race on the autosave. Export remains the off-machine backup.
 2. **No remappable keys.** Movement, confirm, cancel, menu and run are fixed; arrows/WASD, Space/Enter,
    X/Esc and Shift are documented. Accessibility gap, planned in P1.
 3. **No forget/replace choice for moves.** The four newest level moves are the set. A fifth arrival
@@ -31,6 +32,8 @@ Honest list of what is broken, thin, or unverified. Newest first.
 
 ## Resolved (kept for reference)
 
+- One save slot → autosave plus three manual snapshots, a title-screen picker, guarded New Game and
+  automatic migration of the old `wildsign-save-v1` key.
 - `WorldView` rebuilt every tile on each camera step → zone tiles are baked into one image with only
   animated overlays left as DOM; full-map filter and animated weather removed from the hot path.
 - Side-view characters moonwalked → only `left` mirrors the art.

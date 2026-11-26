@@ -2,7 +2,9 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { ChangeEvent } from 'react';
 import type { BattleSpeed, WindowScale } from '../game/prefs';
 import { BATTLE_SPEEDS, prefs } from '../game/prefs';
-import { game } from '../game/store';
+import { MANUAL_SLOTS, game } from '../game/store';
+import type { ManualSlot } from '../game/store';
+import { formatPlaytime } from './SaveSlots';
 
 const SCALES: { value: WindowScale; label: string }[] = [
   { value: 'fit', label: 'Fit' },
@@ -40,6 +42,9 @@ export function SettingsPanel() {
   const p = useSyncExternalStore(prefs.subscribe, prefs.get);
   const [fullscreen, toggleFullscreen] = useFullscreen();
   const settings = game.save?.settings;
+  const canSaveSlots = !!settings && game.screen !== 'title';
+  const slots = canSaveSlots ? game.saveSlots() : [];
+  const [confirmSlot, setConfirmSlot] = useState<ManualSlot | null>(null);
 
   const downloadSave = () => {
     const text = game.exportSave();
@@ -239,13 +244,70 @@ export function SettingsPanel() {
               <input type="file" accept=".wsave,text/plain" onChange={loadSave} />
             </label>
           </div>
+
+          {canSaveSlots ? (
+            <>
+              <div className="set-label">Manual slots</div>
+              <p className="opt-note">
+                The autosave follows this run. Slots 1–3 only change when you save here, so an old
+                checkpoint cannot be overwritten by a new game or a bad battle.
+              </p>
+              <div className="save-slot-list">
+                {MANUAL_SLOTS.map((slot) => {
+                  const info = slots.find((s) => s.slot === slot);
+                  const occupied = !!info && !info.empty;
+                  return (
+                    <div key={slot} className="save-slot-row">
+                      <span className="save-slot-label">Slot {slot}</span>
+                      <span className="save-slot-meta">
+                        {occupied
+                          ? `${info.name} · ${formatPlaytime(info.playtimeSec ?? 0)} · ${
+                              info.sigils ?? 0
+                            }/8 sigils`
+                          : 'Empty'}
+                      </span>
+                      <button
+                        className="mini-btn"
+                        onClick={() => {
+                          if (occupied) setConfirmSlot(slot);
+                          else {
+                            setConfirmSlot(null);
+                            game.saveToSlot(slot);
+                          }
+                        }}
+                      >
+                        {occupied ? 'Overwrite' : 'Save'}
+                      </button>
+                    </div>
+                  );
+                })}
+              </div>
+              {confirmSlot ? (
+                <div className="save-slot-confirm">
+                  <span>Replace Slot {confirmSlot}? Its checkpoint cannot be recovered.</span>
+                  <button
+                    className="mini-btn"
+                    onClick={() => {
+                      game.saveToSlot(confirmSlot);
+                      setConfirmSlot(null);
+                    }}
+                  >
+                    Replace
+                  </button>
+                  <button className="mini-btn" onClick={() => setConfirmSlot(null)}>
+                    Cancel
+                  </button>
+                </div>
+              ) : null}
+            </>
+          ) : null}
         </section>
       ) : null}
 
       <p className="settings-foot">
         {game.save
-          ? `Text speed and motion are saved with ${game.save.name}, written whenever you change zone or finish a battle.`
-          : 'Text speed and motion are stored with a playthrough, so they appear once a game is running. The save is written whenever you change zone or finish a battle.'}
+          ? `Text speed and motion are saved with ${game.save.name}. The autosave is written whenever you change zone or finish a battle; manual slots only change from this screen.`
+          : 'Text speed and motion are stored with a playthrough, so they appear once a game is running. The autosave is written whenever you change zone or finish a battle.'}
       </p>
     </div>
   );

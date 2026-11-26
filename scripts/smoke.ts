@@ -34,7 +34,7 @@ const mem = new Map<string, string>();
 (globalThis as Record<string, unknown>).window = globalThis;
 // No AudioContext in node: sfx and music no-op, which is what we want to test here.
 
-const { game } = await import('../src/game/store');
+const { game, LEGACY_SAVE_KEY, slotKey } = await import('../src/game/store');
 const { music } = await import('../src/game/music');
 
 let pass = 0;
@@ -426,19 +426,120 @@ check('prefs persist', storedPrefs.windowScale === 2 && storedPrefs.music === fa
 prefs.set({ music: true, windowScale: 'fit', smoothPixels: false });
 check('prefs reset cleanly', prefs.get().music === true && prefs.get().windowScale === 'fit');
 
-// an old save without a settings block still loads
-const legacy = JSON.parse(mem.get('wildsign-save-v1')!);
-delete legacy.settings;
-mem.set('wildsign-save-v1', JSON.stringify(legacy));
-game.continueGame();
-check('legacy save migrates settings', game.s.settings?.textSpeed === 1 && game.s.settings.reducedMotion === false);
+// --- save slots --------------------------------------------------------------
+check('new games write the autosave immediately', !!mem.get(slotKey('auto')));
+check('no legacy single-save key remains', !mem.get(LEGACY_SAVE_KEY));
 
-// save round trip
+game.s.money = 1234;
+game.s.flags.sigilHollow = true;
 game.saveGame();
-const raw = mem.get('wildsign-save-v1');
-check('save written', !!raw && raw.length > 100);
-const parsed = raw ? JSON.parse(raw) : null;
-check('save records the zone', parsed?.zone === 'millrace_path', parsed?.zone);
+check(
+  'autosave writes the v2 auto slot',
+  JSON.parse(mem.get(slotKey('auto'))!).money === 1234,
+);
+const autoBeforeSlotSave = mem.get(slotKey('auto'));
+check('saving to manual slot 1 succeeds', game.saveToSlot('1'));
+const slot1 = JSON.parse(mem.get(slotKey('1'))!);
+check('slot 1 captured the run', slot1.money === 1234 && slot1.name === 'Smoke');
+check(
+  'saving a manual slot does not rewrite autosave',
+  mem.get(slotKey('auto')) === autoBeforeSlotSave,
+);
+
+// Autosave can move on without touching a manual checkpoint.
+game.s.money = 4321;
+game.saveGame();
+check('autosave moves with the live run', JSON.parse(mem.get(slotKey('auto'))!).money === 4321);
+check(
+  'manual snapshot does not follow autosave',
+  JSON.parse(mem.get(slotKey('1'))!).money === 1234,
+);
+
+// A second snapshot and a switch back proves the slots are independent.
+game.s.money = 777;
+game.saveToSlot('2');
+game.continueGame('1');
+check('loading slot 1 restores its run', game.s.money === 1234);
+check(
+  'loading a manual slot mirrors it into autosave',
+  JSON.parse(mem.get(slotKey('auto'))!).money === 1234,
+);
+check(
+  'loading slot 1 leaves slot 2 alone',
+  JSON.parse(mem.get(slotKey('2'))!).money === 777,
+);
+
+const summaries = game.saveSlots();
+check(
+  'four save slots are listed',
+  summaries.length === 4 && summaries.map((s) => s.slot).join(',') === 'auto,1,2,3',
+);
+check(
+  'slot summaries identify the runs',
+  summaries.find((s) => s.slot === 'auto')?.name === 'Smoke' &&
+    summaries.find((s) => s.slot === '1')?.name === 'Smoke',
+);
+check(
+  'slot summaries carry progress',
+  (summaries.find((s) => s.slot === '1')?.sigils ?? 0) >= 1 &&
+    typeof summaries.find((s) => s.slot === '1')?.savedAt === 'number',
+);
+check(
+  'empty slots are marked empty',
+  summaries.filter((s) => !s.empty).length === 3 &&
+    summaries.find((s) => s.slot === '3')?.empty === true,
+);
+check('hasSave targets one slot', game.hasSave('1') && !game.hasSave('3'));
+
+// Export/import keeps working through the slot layer.
+const exported = game.exportSave() ?? '';
+check('export still produces a header', exported.startsWith('WILDSIGN1:'));
+game.s.money = 555;
+game.saveGame();
+check('import restores a portable save', game.importSave(exported));
+check('import restores the exported run', game.s.money === 1234);
+check(
+  'import lands in the autosave',
+  JSON.parse(mem.get(slotKey('auto'))!).money === 1234,
+);
+check(
+  'import leaves manual slots alone',
+  JSON.parse(mem.get(slotKey('2'))!).money === 777,
+);
+
+// A pre-v0.17 save (single key, no settings block) moves into the autosave once.
+const legacyData = JSON.parse(mem.get(slotKey('auto'))!) as Record<string, unknown>;
+legacyData.name = 'Oldtimer';
+delete legacyData.settings;
+delete legacyData.savedAt;
+for (const slot of ['auto', '1', '2', '3'] as const) mem.delete(slotKey(slot));
+mem.set(LEGACY_SAVE_KEY, JSON.stringify(legacyData));
+const migrated = game.saveSlots();
+check('old single save becomes the autosave slot', migrated[0].name === 'Oldtimer');
+check('legacy key removed after migration', !mem.get(LEGACY_SAVE_KEY));
+check(
+  'legacy migration does not invent manual slots',
+  migrated.filter((slot) => !slot.empty).length === 1,
+);
+game.continueGame('auto');
+check(
+  'legacy save loads without a settings block',
+  game.s.name === 'Oldtimer' &&
+    game.s.settings.textSpeed === 1 &&
+    game.s.settings.reducedMotion === false,
+);
+
+// If a v2 autosave already exists, a differing legacy copy must not be deleted.
+const existingAuto = mem.get(slotKey('auto'))!;
+mem.set(
+  LEGACY_SAVE_KEY,
+  JSON.stringify({ ...JSON.parse(existingAuto), name: 'Older' }),
+);
+const preserved = game.saveSlots();
+check(
+  'a differing legacy save is kept in a manual slot',
+  preserved.find((slot) => slot.slot === '1')?.name === 'Older' && !mem.get(LEGACY_SAVE_KEY),
+);
 
 // every zone is still reachable from the start position in a fresh state
 check('start zone exists', !!ZONES[START_ZONE]);

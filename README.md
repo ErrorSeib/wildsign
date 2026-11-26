@@ -23,8 +23,9 @@ npm run preview   # serve the production build
 ```
 
 In the fiction the creatures are **Undermon**; in code and filenames they are still
-`creature`/`Species`, and the save key is unchanged so old runs keep loading. There is no backend.
-Saves live in `localStorage` under `wildsign-save-v1`, with a `.wsave` export in Settings.
+`creature`/`Species`; the old save key still loads. There is no backend. Saves live in
+`localStorage`: one autosave and three manual snapshot slots (`wildsign-save-v2:*`), with a `.wsave`
+export in Settings.
 
 ## Controls
 

@@ -8,10 +8,33 @@ verified.
 | check | command | result |
 | --- | --- | --- |
 | Types | `npx tsc --noEmit` | clean (v0.16.1) |
-| Build | `npm run build` | clean, 340.33 kB js (108.06 kB gzip), 36.33 kB css (8.30 kB gzip) |
+| Build | `npm run build` | clean, 346.03 kB js (109.65 kB gzip), 38.24 kB css (8.60 kB gzip) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
-| Smoke suite | `npm test` | 406 checks pass, including the map invariants below |
+| Smoke suite | `npm test` | 429 checks pass, including the map and save-slot invariants below |
 | Full playthrough | `npm run play` | complete, exit 0 (v0.16.1) |
+
+## Save slots and migration (v0.17.0)
+
+Run against the dev-server preview at 1440×900, with the browser carrying a v0.16 single save:
+
+- [x] **Legacy migration on load**: after the reload only `wildsign-save-v2:auto` remained; the old
+      `wildsign-save-v1` key was gone and the title offered Continue and Load a run.
+- [x] **Title picker**: Autosave showed trainer, 0m playtime, Alder Hollow, 0/8 sigils and 1 caught.
+      Slots 1–3 showed Empty and were disabled.
+- [x] **Manual save**: Settings → Save file → Slot 1 wrote a snapshot, showed `Saved to Slot 1.`, and
+      replaced the row with Wren, playtime and sigils. The autosave key did not change at that click.
+- [x] **Overwrite guard**: pressing Overwrite on Slot 1 showed `Replace Slot 1? Its checkpoint cannot
+      be recovered.` and did not touch the stored `savedAt` until Replace was pressed.
+- [x] **Slot switching**: with autosave at 2,222₽, Slot 1 at 500₽ and Slot 2 at 2,222₽, loading Slot 1
+      from the title picker restored 500₽, mirrored 500₽ into the autosave, and left Slot 2 at 2,222₽.
+- [x] **New Game guard and flow**: with an autosave present, New Game showed `Start over?`, named
+      the autosave, and said Slots 1–3 were untouched. Start new opened the creator; Begin created a
+      fresh 500₽ autosave, while Slot 2 stayed at 2,222₽ and Slot 3 stayed empty.
+- [x] **Smoke coverage**: 429 checks now include immediate autosave on new game, manual-vs-autosave
+      isolation, loading a manual slot, slot summaries, hasSave targeting, export/import across the
+      slot layer, and migration of a v1 save with its settings block removed.
+
+Not tested: storage-quota failure, two tabs autosaving at once, and slot deletion (there is no UI).
 
 ## Movement and frame-rate pass (v0.16.1)
 
@@ -197,7 +220,7 @@ the last blocked line, so it is usually a one-line fix.
 ## How to reproduce the automated checks
 
 The browser scripts live in the chat history only; to re-run, start `npm run dev`, open the
-preview, and drive the game with `localStorage` save patching (`wildsign-save-v1`, fields
+preview, and drive the game with `localStorage` save patching (`wildsign-save-v2:auto`, fields
 `zone`, `x`, `y`, `dir`, `flags`) plus synthetic `keydown` events for the arrow keys, ` ` for
 A, `x` for B, `1`-`4` for battle moves, `m` for the journal.
 
