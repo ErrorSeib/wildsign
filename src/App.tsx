@@ -1,4 +1,4 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { sfx } from './game/sfx';
 import { game } from './game/store';
 import type { Dir } from './game/zones';
@@ -23,15 +23,25 @@ const KEY_DIRS: Record<string, Dir> = {
   D: 'right',
 };
 
-function useKeyboard(): void {
+function useKeyboard(): boolean {
+  const [running, setRunning] = useState(false);
+  const runRef = useRef(false);
+
   useEffect(() => {
     let lastMove = 0;
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+      const back =
+        e.key === 'x' || e.key === 'X' || e.key === 'Backspace' || e.key === 'Escape';
+      if (e.key === 'Shift') {
+        runRef.current = true;
+        setRunning(true);
+        return;
+      }
       const dlg = game.dialog;
       if (dlg) {
-        if (e.key === ' ' || e.key === 'Enter') {
+        if (back || e.key === ' ' || e.key === 'Enter') {
           e.preventDefault();
           game.advanceDialog();
           return;
@@ -43,7 +53,7 @@ function useKeyboard(): void {
         return;
       }
       if (game.menu !== 'none') {
-        if (e.key === 'Escape') game.closeMenu();
+        if (back) game.closeMenu();
         return;
       }
       if (game.screen === 'battle') {
@@ -67,7 +77,8 @@ function useKeyboard(): void {
       if (dir) {
         e.preventDefault();
         const now = performance.now();
-        if (now - lastMove > 190) {
+        const gap = runRef.current ? 112 : 190;
+        if (now - lastMove > gap) {
           lastMove = now;
           game.move(dir);
         }
@@ -88,13 +99,23 @@ function useKeyboard(): void {
       const btn = target?.closest('button') as HTMLButtonElement | null;
       if (btn && !btn.disabled) sfx.cursor();
     };
+    const onUp = (e: KeyboardEvent) => {
+      if (e.key === 'Shift') {
+        runRef.current = false;
+        setRunning(false);
+      }
+    };
     window.addEventListener('keydown', onKey);
+    window.addEventListener('keyup', onUp);
     window.addEventListener('click', onClick);
     return () => {
       window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keyup', onUp);
       window.removeEventListener('click', onClick);
     };
   }, []);
+
+  return running;
 }
 
 function useStageScale(): number {
@@ -115,7 +136,7 @@ function useStageScale(): number {
 export function App() {
   useSyncExternalStore(game.subscribe, game.getSnapshot);
   const scale = useStageScale();
-  useKeyboard();
+  const running = useKeyboard();
 
   const menuOpen =
     game.menu === 'party' ||
@@ -130,7 +151,7 @@ export function App() {
       <div className="stage" style={{ width: 1280 * scale, height: 720 * scale }}>
         <div className="frame" style={{ transform: `scale(${scale})` }}>
         {game.screen === 'title' ? <TitleScreen /> : null}
-        {game.screen === 'world' ? <WorldView /> : null}
+        {game.screen === 'world' ? <WorldView running={running} /> : null}
         {game.screen === 'battle' ? <BattleView /> : null}
         {menuOpen ? <MenuOverlay /> : null}
         {game.menu === 'shop' ? <ShopOverlay /> : null}

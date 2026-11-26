@@ -35,6 +35,20 @@ export function BattleView() {
     return () => window.clearTimeout(t);
   }, [b.foe.hp, active.hp]);
 
+  // B backs out of an open panel, exactly like the GBA cancel button.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'x' || e.key === 'X' || e.key === 'Escape' || e.key === 'Backspace') {
+        if (panel !== 'main') {
+          e.preventDefault();
+          setPanel('main');
+        }
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [panel]);
+
   const lastLog = b.log[b.log.length - 1] ?? '';
   useEffect(() => {
     if (/grew to level/i.test(lastLog)) sfx.levelUp();

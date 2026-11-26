@@ -19,20 +19,20 @@ function clamp(v: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, v));
 }
 
-function useWalk(posKey: string): number {
+function useWalk(posKey: string, running: boolean): number {
   const [step, setStep] = useState(0);
   const prev = useRef(posKey);
   useEffect(() => {
     if (prev.current === posKey) return;
     prev.current = posKey;
     setStep((s) => (s === 1 ? 2 : 1));
-    const t = setTimeout(() => setStep(0), 220);
+    const t = setTimeout(() => setStep(0), running ? 112 : 220);
     return () => clearTimeout(t);
-  }, [posKey]);
+  }, [posKey, running]);
   return step;
 }
 
-export function WorldView() {
+export function WorldView({ running = false }: { running?: boolean }) {
   const zone = game.zone();
   const cols = zone.tiles[0].length;
   const rows = zone.tiles.length;
@@ -45,11 +45,11 @@ export function WorldView() {
 
   const [muted, setMuted] = useState(sfx.muted);
   const facing = ((game.player as unknown as { dir?: Dir4 }).dir ?? 'down') as Dir4;
-  const step = useWalk(`${game.player.x}:${game.player.y}`);
+  const step = useWalk(`${game.player.x}:${game.player.y}`, running);
   const look = LOOKS[game.s.look] ?? LOOKS[0];
 
   return (
-    <div className="world-screen">
+    <div className={`world-screen ${running ? 'running' : ''}`}>
       <div className="map-viewport">
         <div
           className="map"
@@ -212,6 +212,16 @@ export function WorldView() {
               ▼
             </button>
           </div>
+          <button
+            className="action-btn b-btn"
+            title="Back"
+            onClick={() => {
+              if (game.dialog) game.advanceDialog();
+              else if (game.menu !== 'none') game.closeMenu();
+            }}
+          >
+            B
+          </button>
           <button className="action-btn" onClick={() => game.interact()}>
             A
           </button>

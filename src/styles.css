@@ -1833,3 +1833,23 @@ img.pixel,
 .journal-stat strong {
   font-size: 24px;
 }
+
+/* ---------- running and the B button ---------- */
+
+.world-screen.running .map {
+  transition-duration: 0.12s;
+}
+
+.world-screen.running .entity {
+  transition-duration: 0.12s;
+}
+
+.b-btn {
+  position: absolute;
+  right: 40px;
+  bottom: 140px;
+  width: 96px;
+  height: 96px;
+  background: #2b3a4d;
+  color: #cfe1f2;
+}
