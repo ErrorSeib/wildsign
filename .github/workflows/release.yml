@@ -1,0 +1,47 @@
+name: Pre-release zip
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    name: Build and attach the zip
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck and test
+        run: |
+          npx tsc --noEmit
+          npm test
+
+      - name: Build
+        run: npm run build
+
+      - name: Pack source and build
+        run: |
+          mkdir -p release
+          zip -r "release/poketales-undermon-${GITHUB_REF_NAME}.zip" \
+            $(git ls-files) INSTALL.md dist
+          unzip -l "release/poketales-undermon-${GITHUB_REF_NAME}.zip" | tail -3
+
+      - name: Attach the zip to the release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release/*.zip
+          prerelease: true
+          make_latest: false
+          fail_on_unmatched_files: true
