@@ -370,6 +370,35 @@ export function tileGrid(
       break;
     }
 
+    case 'b': {
+      // A bunk seen from above: frame, mattress, pillow at the head.
+      rect(g, 0, 0, TILE, TILE, pal.wall);
+      rect(g, 1, 1, 14, 14, '#5a3a22');
+      rect(g, 2, 2, 12, 12, '#e6dfd0');
+      rect(g, 2, 2, 12, 5, '#f2ecdf');
+      rect(g, 4, 3, 5, 3, '#ffffff');
+      rect(g, 4, 3, 5, 1, '#d8d2c4');
+      rect(g, 2, 7, 12, 7, '#7c5a76');
+      rect(g, 2, 7, 12, 1, '#95708f');
+      for (let x = 3; x < 14; x += 4) rect(g, x, 8, 1, 6, '#6a4a64');
+      rect(g, 0, 0, TILE, 1, darken(pal.wall, 0.3));
+      break;
+    }
+
+    case 'k': {
+      // A crate or counter: slatted lid, iron band, shadow at the foot.
+      rect(g, 0, 0, TILE, TILE, pal.wall);
+      rect(g, 1, 3, 14, 10, '#9a7448');
+      rect(g, 1, 3, 14, 2, '#b28a5a');
+      rect(g, 1, 11, 14, 2, '#6b4a2a');
+      for (let x = 3; x < 14; x += 4) rect(g, x, 5, 1, 5, '#7c5a38');
+      rect(g, 1, 7, 14, 1, '#4a3120');
+      rect(g, 6, 5, 4, 3, '#3a3a3a');
+      rect(g, 7, 6, 2, 1, '#8a8a8a');
+      rect(g, 1, 13, 14, 2, darken(pal.wall, 0.34));
+      break;
+    }
+
     case '~': {
       const wood = '#9a7448';
       rect(g, 0, 0, TILE, TILE, wood);

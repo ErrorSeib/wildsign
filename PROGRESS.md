@@ -1,6 +1,6 @@
 # PROGRESS
 
-Last updated: iteration 12 (autonomous session 1).
+Last updated: iteration 13 (autonomous session 1).
 
 ## Where the game is
 
@@ -24,7 +24,7 @@ the party or box, the Cairn fuses them into the Wildsign.
 - Species 155 total: 151 in the guide + Sunder, Hush, Wander, Wildsign.
 - 83 evolution lines: 15 three-stage, 38 two-stage, 30 single-stage.
 - 8 types, 8 capture devices, 3 healing tiers.
-- 7 zones (2 towns, 4 routes, 1 interior), 2 479 walkable world tiles reachable from spawn.
+- 9 zones (2 towns, 4 routes, 3 interiors), 2 479 walkable outdoor tiles reachable from spawn.
 
 ## What was completed this session (see CHANGELOG for the full list)
 
@@ -36,10 +36,10 @@ the party or box, the Cairn fuses them into the Wildsign.
 
 ## Immediate next work
 
-1. Slagmoor interiors (mender's house, quarry office) so the town has inside spaces.
-2. A settings panel (text speed, reduced motion) and persisted mute.
-3. Automated smoke test + full fresh-save playthrough.
-4. Post-fusion payoff: something for the Wildsign to unlock.
+1. Automated smoke test script (the dev handle now makes this possible).
+2. Settings panel (text speed, reduced motion) with persisted mute.
+3. Post-fusion payoff: something for the Wildsign to unlock.
+4. A third settlement / the foundry beyond the Ashgate.
 
 ## How to resume
 

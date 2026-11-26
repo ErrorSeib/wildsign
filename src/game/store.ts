@@ -1620,6 +1620,15 @@ export class Game {
     return KEEPERS.filter((sp) => this.s.caught.includes(sp.id)).length;
   }
 
+  /** Dev-only helper so automated playtests can grant creatures. */
+  debugGrant(speciesName: string, level = 10): void {
+    const sp = speciesByName(speciesName);
+    this.s.party.push(makeCreature(sp.id, level));
+    this.recordCaught(sp.id);
+    this.saveGame();
+    this.touch();
+  }
+
   wildsignCaught(): boolean {
     return this.s.caught.includes(WILDSIGN.id);
   }

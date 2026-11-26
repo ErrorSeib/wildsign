@@ -8,8 +8,7 @@ Honest list of what is broken, thin, or unverified. Newest first.
    stops at the tree line; the Millrace's stream runs north-south. The walk across the seam is
    seamless but the water is not. Fixing it properly means a shared channel in both maps, which
    would cut the Millrace's west route — needs a map redesign, not a patch.
-2. **Slagmoor has no interiors.** The town's houses are scenery; only Rook's Workshop is
-   enterable. Doors that do nothing are a placeholder smell.
+2. **One Slagmoor house still has a dead door** — the third house's door is scenery.
 3. **The Wildsign has no payoff.** It can be fused and caught, but nothing in the world reacts
    to it yet.
 4. **Only one of eight sigils exists.** Rook says eight houses hold eight sigils; the game has

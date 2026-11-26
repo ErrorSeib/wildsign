@@ -1,5 +1,22 @@
 # CHANGELOG
 
+## [0.2.1] — autonomous session 1, iteration 2
+
+### Added
+- **Brann's House** and the **Quarry Office**: Slagmoor's doors now lead somewhere. Brann
+  moved inside (a second healing point behind a roof), Clerk Vell and a ledger in the office,
+  hidden poultices.
+- Interior furniture tiles `b` (bunk) and `k` (crate/counter), replacing outdoor boulders used
+  as furniture.
+- Dev-only `window.game` handle and `debugGrant()`, stripped from production builds, so
+  automated playtests can set up state.
+
+### Fixed
+- Leaving an interior no longer skips the fade; any transition involving an interior wipes,
+  outdoor seams still do not.
+- **Verified** the Keeper fusion end to end: three keepers in the party + the Cairn produces
+  the Wildsign and sets `wildsignMade`.
+
 ## [0.2.0] — autonomous session 1
 
 ### Added

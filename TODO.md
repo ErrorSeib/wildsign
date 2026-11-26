@@ -5,12 +5,11 @@ Ordered by player-visible impact per unit of risk. Strike through when done.
 ## P0 — correctness / blockers
 - [ ] Full fresh-save playthrough as an automated smoke test (start → starter → Juno → sigil →
       moor → Slagmoor → Cairn → Keeper battle) so regressions are caught without a human.
-- [ ] Verify the fusion end-to-end in-game (give a debug save with all three keepers).
+- [x] Verify the fusion end-to-end in-game (done: party of 4 → Wildsign, `wildsignMade`).
 - [ ] Confirm no black gaps at every camera extremity in all six outdoor zones.
 
 ## P1 — content the game currently promises
-- [ ] Slagmoor interiors: a mender's house and a quarry office (the town has doors but no
-      insides).
+- [x] Slagmoor interiors: Brann's House and the Quarry Office.
 - [ ] Seven more sigils and the Warden houses that hold them — the story names eight.
 - [ ] Something for the Wildsign to unlock (post-fusion payoff).
 - [ ] A third settlement beyond the Ashgate, or an explicit "end of chapter two" beat.

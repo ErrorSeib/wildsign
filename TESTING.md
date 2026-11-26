@@ -27,9 +27,16 @@ verified.
 - [x] Journal renders 8 aims, identical text to before the data refactor.
 - [x] Ledge: down hops over it, up is refused.
 
+## Verified this iteration
+
+- [x] Fusion: `debugGrant('Sunder'|'Hush'|'Wander')` → `canFuseNow()` true → talking to the
+      Cairn replaces all three with the Wildsign, sets `wildsignMade`, caught count rises.
+- [x] Slagmoor doors: (4,4) → Brann's House with a fade, (6,6) → back to Slagmoor, (13,4) →
+      Quarry Office.
+- [x] Brann heals inside his house (dialog + `healParty`).
+
 ## Not yet tested (do not claim these work)
 
-- [ ] Fusion with all three keepers actually producing the Wildsign in-game.
 - [ ] Catching a Keeper (the throw, the 3-device maths, the Keeper disappearing from the map).
 - [ ] Evolution triggering in a real battle after a level-up.
 - [ ] Shop purchase flow through the UI.

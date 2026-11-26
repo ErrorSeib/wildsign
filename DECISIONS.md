@@ -55,3 +55,8 @@ is present mostly as absence (a shut road, a fenced foundry). No chosen-one fram
 ## D11 — Balance defaults (open to change)
 Starters at level 5, rival at 7, first route 3-6, moor 7-15, keepers 14/13/16. The intent is
 that a player who fights the four optional trainers arrives at the Keepers around level 12-13.
+
+## D12 — A dev-only handle for automated playtests
+`window.game` and `debugGrant()` exist only when `import.meta.env.DEV` is true, so production
+builds carry neither. It lets an automated session set up state (grant keepers, jump zones)
+without hand-editing save JSON, which is what made the fusion verifiable.

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { sfx } from './game/sfx';
 import { game } from './game/store';
+import { ZONES } from './game/zones';
 import type { Dir } from './game/zones';
 import { BattleView } from './ui/BattleView';
 import { DialogBox } from './ui/DialogBox';
@@ -133,6 +134,10 @@ function useStageScale(): number {
   return scale;
 }
 
+function zonesWorld(id: string): boolean {
+  return !!ZONES[id]?.world;
+}
+
 export function App() {
   useSyncExternalStore(game.subscribe, game.getSnapshot);
   const scale = useStageScale();
@@ -145,6 +150,12 @@ export function App() {
     game.menu === 'help' ||
     game.menu === 'journal';
   const zoneId = game.screen === 'world' ? game.zone().id : '';
+  // Fade whenever a transition involves an interior; outdoor seams are walkable.
+  const lastZone = useRef('');
+  const outdoorNow = game.screen === 'world' ? !!game.zone().world : false;
+  const fadeIn =
+    !!zoneId && (!outdoorNow || (lastZone.current !== '' && !zonesWorld(lastZone.current)));
+  if (zoneId) lastZone.current = zoneId;
 
   return (
     <div className="app">
@@ -156,7 +167,7 @@ export function App() {
         {menuOpen ? <MenuOverlay /> : null}
         {game.menu === 'shop' ? <ShopOverlay /> : null}
         {game.dialog ? <DialogBox /> : null}
-        {zoneId && !game.zone().world ? <div key={zoneId} className="zone-wipe" /> : null}
+        {fadeIn ? <div key={zoneId} className="zone-wipe" /> : null}
           {game.toast ? <div className="toast">{game.toast}</div> : null}
         </div>
       </div>
