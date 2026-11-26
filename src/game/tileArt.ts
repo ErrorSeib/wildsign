@@ -218,17 +218,30 @@ export function tileGrid(
     }
 
     case 'v': {
-      // A raised bank: lit lip along the top, dark face under it, the lower
-      // ground falling away below.
+      // A bank you hop down: grass overhang on top, exposed soil face under it,
+      // and shadow pooled at the foot. Reads as a drop in the ground, not a prop.
       rect(g, 0, 0, TILE, TILE, pal.ground);
-      speckle(pal.ground, 4, 0.06);
-      const lip = lighten(pal.path, 0.2);
-      const face = darken(pal.path, 0.45);
-      rect(g, 0, 0, TILE, 3, lip);
-      rect(g, 0, 3, TILE, 1, face);
-      for (let x = 1; x < TILE; x += 5) put(g, x, 1, darken(lip, 0.3));
-      rect(g, 0, 4, TILE, 2, darken(pal.ground, 0.34));
-      rect(g, 0, 6, TILE, 2, darken(pal.ground, 0.16));
+      speckle(pal.ground, 4, 0.05);
+      const turf = lighten(pal.grass, 0.04);
+      const turfLit = lighten(pal.grass, 0.34);
+      const soil = '#6f4d33';
+      rect(g, 0, 0, TILE, 5, turf);
+      for (let x = 1; x < TILE; x += 4) {
+        put(g, x, 0, turfLit);
+        put(g, x + 1, 1, lighten(pal.grass, 0.18));
+        put(g, x + 2, 0, lighten(pal.grass, 0.1));
+      }
+      rect(g, 0, 5, TILE, 1, darken(pal.grass, 0.5));
+      rect(g, 0, 6, TILE, 7, soil);
+      rect(g, 0, 6, TILE, 1, lighten(soil, 0.24));
+      for (let i = 0; i < 6; i++) {
+        const cx = 1 + ((i * 5) % 14);
+        rect(g, cx, 7 + (i % 3), 1, 2 + (i % 2), darken(soil, 0.3));
+      }
+      put(g, 3, 11, lighten(soil, 0.16));
+      put(g, 11, 10, lighten(soil, 0.1));
+      rect(g, 0, 13, TILE, 3, darken(pal.ground, 0.34));
+      rect(g, 0, 13, TILE, 1, darken(pal.ground, 0.46));
       break;
     }
 
@@ -255,6 +268,105 @@ export function tileGrid(
         put(g, x, y + 1 + bob, darken(c, 0.25));
         put(g, x, y + 2, darken(pal.grass, 0.1));
       }
+      break;
+    }
+
+    case '=': {
+      // Split-rail fence. Rails only run toward neighbouring fence, and every
+      // tile keeps a post, so a boundary turns a corner instead of stamping
+      // identical posts in a row.
+      rect(g, 0, 0, TILE, TILE, pal.ground);
+      speckle(pal.ground, 4, 0.05);
+      const rail = '#a97f4d';
+      const railDark = darken(rail, 0.34);
+      const railLit = lighten(rail, 0.2);
+      // An edge bit means the neighbour is NOT fence, so a rail is drawn where
+      // the bit is clear: runs join up, and a lone post stays a lone post.
+      for (const ry of [4, 10]) {
+        if (!(edges & EDGE_LEFT)) {
+          rect(g, 0, ry, 8, 2, rail);
+          rect(g, 0, ry, 8, 1, railLit);
+          rect(g, 0, ry + 1, 8, 1, railDark);
+        }
+        if (!(edges & EDGE_RIGHT)) {
+          rect(g, 8, ry, 8, 2, rail);
+          rect(g, 8, ry, 8, 1, railLit);
+          rect(g, 8, ry + 1, 8, 1, railDark);
+        }
+      }
+      if (!(edges & EDGE_UP)) {
+        rect(g, 6, 0, 2, 8, rail);
+        rect(g, 6, 0, 1, 8, railLit);
+      }
+      if (!(edges & EDGE_DOWN)) {
+        rect(g, 6, 8, 2, 8, rail);
+        rect(g, 6, 8, 1, 8, railLit);
+      }
+      rect(g, 6, 2, 4, 13, rail);
+      rect(g, 6, 2, 1, 13, railLit);
+      rect(g, 9, 2, 1, 13, railDark);
+      rect(g, 6, 2, 4, 1, lighten(rail, 0.35));
+      rect(g, 6, 14, 4, 1, darken(rail, 0.5));
+      rect(g, 6, 15, 4, 1, darken(pal.ground, 0.34));
+      break;
+    }
+
+    case 'c': {
+      // A cluster rather than one boulder, so a run of them reads as scree.
+      rect(g, 0, 0, TILE, TILE, pal.ground);
+      speckle(pal.ground, 4, 0.06);
+      const rock = '#8d8b86';
+      const rockDark = darken(rock, 0.36);
+      ellipse(g, 6, 10, 5, 4, rockDark);
+      ellipse(g, 6, 9, 5, 4, rock);
+      ellipse(g, 5, 8, 2, 2, lighten(rock, 0.3));
+      ellipse(g, 11, 12, 4, 3, rockDark);
+      ellipse(g, 11, 11, 4, 3, lighten(rock, 0.06));
+      ellipse(g, 10, 10, 2, 1, lighten(rock, 0.32));
+      ellipse(g, 12, 6, 3, 2, darken(rock, 0.18));
+      put(g, 12, 5, lighten(rock, 0.22));
+      put(g, 4, 13, darken(pal.ground, 0.3));
+      put(g, 13, 14, darken(pal.ground, 0.3));
+      break;
+    }
+
+    case 'f': {
+      // A planted clump: several blooms per tile so a bed reads as one mass,
+      // and the whole clump sways a pixel between frames.
+      rect(g, 0, 0, TILE, TILE, pal.ground);
+      speckle(pal.ground, 5, 0.06);
+      const leaf = darken(pal.grass, 0.04);
+      const sway = frame === 1 ? -1 : frame === 2 ? 1 : 0;
+      const petals = ['#ffd9e6', '#ffe9a8', '#c9a6ff', '#ffb3c7', '#f2eeff'];
+      for (let i = 0; i < 9; i++) {
+        const x = 1 + Math.floor(rnd() * 12);
+        const y = 3 + Math.floor(rnd() * 10);
+        const c = petals[i % petals.length];
+        rect(g, x, y + 1, 1, 3, leaf);
+        put(g, x + sway, y, c);
+        put(g, x + 1 + sway, y, lighten(c, 0.3));
+        put(g, x + sway, y - 1, darken(c, 0.12));
+        put(g, x, y + 1, lighten(pal.grass, 0.1));
+      }
+      break;
+    }
+
+    case 's': {
+      // Worn stone steps: lit tread, shadowed riser, grass cheeks at the sides.
+      rect(g, 0, 0, TILE, TILE, pal.ground);
+      speckle(pal.ground, 4, 0.05);
+      const stone = '#9a968c';
+      const stoneLit = lighten(stone, 0.24);
+      const stoneDark = darken(stone, 0.42);
+      for (let i = 0; i < 4; i++) {
+        const y = 2 + i * 3;
+        rect(g, 2, y, 12, 2, stone);
+        rect(g, 2, y, 12, 1, stoneLit);
+        rect(g, 2, y + 2, 12, 1, stoneDark);
+        put(g, 5 + ((i * 5) % 7), y + 1, darken(stone, 0.2));
+      }
+      rect(g, 0, 0, 2, TILE, darken(pal.ground, 0.24));
+      rect(g, 14, 0, 2, TILE, darken(pal.ground, 0.24));
       break;
     }
 

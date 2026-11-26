@@ -78,7 +78,7 @@ export interface Zone {
   roamers?: RoamerDef[];
 }
 
-export const WALKABLE = new Set(['.', ',', 'g', 'F', '~', 'P', 'v']);
+export const WALKABLE = new Set(['.', ',', 'g', 'F', 'f', 's', '~', 'P', 'v']);
 
 export function tileAt(zone: Zone, x: number, y: number): string {
   if (y < 0 || y >= zone.tiles.length) return ' ';
@@ -133,18 +133,18 @@ export const ZONES: Record<string, Zone> = {
       'T,HHHHHH,,,HHHHHH,,,,HHHHHH,,T',
       'T,HHHHHH,,,HHHHHH,,,,HHHHHH,,T',
       'T,HHHHDH,,,HHHHDH,,,,HHHHDH,,T',
-      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,ss,,,,,,ss,,,,,,,ss,,,,T',
       'T,,F,,,,..,,,,F,,,,,,,F,,..,,T',
       'T.......~~...................T',
       'Twwwwwww~~wwwwwwwwwwwwwwwwwwwT',
       'Twwwwwww~~wwwwwwwwwwwwwwwwwwwT',
-      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,ff,,,,,,,,ff,,,,T',
       'T,RR,,,,,,,,,,,,RR,,,,RR,,,,,T',
       'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
-      'T,,,,,,TTTT,,,,,,,,TTTT,,,,,,T',
-      'T,,F,,,,,,,,,,F,,,,,,,,,,F,,,T',
-      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
-      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,========,c,,,,,,,,c,,,,TTT,T',
+      'T,=ffffff,,,vvvvvvvsc,,,,TTT,T',
+      'T,=ffffff=,,,,,,,,,,,,,,,,,,,T',
+      'T,========,,,,,,,,,,,,,,,TTT,T',
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
     ],
     warps: [
@@ -305,21 +305,21 @@ export const ZONES: Record<string, Zone> = {
     tiles: [
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
       'T,,,,,,,,,,,,,,,,ww,,,,,,,,,,T',
-      'T,,,,,,,,,,,,,,,,ww,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,ww,,,,sss,,,T',
       'T,..........................,T',
-      'T,,,,,,,,,,,,,,,,ww,,,,,,,,,,T',
+      'T,ff,,,,,,,,=====ww,,,,,,,,,,T',
       'T,,ggg.ggggggggggww,ggggggg,,T',
       'T,,ggg.ggggggggggww,gTTTTgg,,T',
       'T................ww,gT,TTgg,,T',
       'T,,ggg.ggggggggggww,gTTTTgg,,T',
       'T,,ggg.ggggggggggww,gg,gggg,,T',
-      'T,,,,,,,,vvvvvv,,ww,,,,,,,,,,T',
+      'T,,,,,,c,vvvvvv,cww,,,,,,,,,,T',
       'T,,,,,,,,......,,ww,ggggggg,,T',
       'T,,,,,,,,......,,,w,,,TTTT,,,T',
       'T,..............,ww,,,T,,T,,,T',
       'T,,,,,,,,,,,,,,,,ww,,,T,TT,,,T',
       'T,,,,,,,,,,,,,,,,ww,,,T,TT,,,T',
-      'T,,,,,,,,,,,,,,,,~~,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,f,s~~s,f,,,,,,,T',
       'T,,,,,,,,,,,,,,,,ww,,,,,,,,,,T',
       'T,,,,,,,,,,,,,,,,ww,,,,,,,,,,T',
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',

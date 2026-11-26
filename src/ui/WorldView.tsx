@@ -73,7 +73,7 @@ export function WorldView({ running = false }: { running?: boolean }) {
               const midWall =
                 ch === 'H' && tileAt(zone, x, y - 1) === 'H' && tileAt(zone, x, y + 1) === 'H';
               const variant = midWall ? 3 : (x * 7 + y * 13) % 3;
-              const edged = ch === 'w' || ch === 'g';
+              const edged = ch === 'w' || ch === 'g' || ch === '=';
               const edges = edged
                 ? (tileAt(zone, x, y - 1) !== ch ? 1 : 0) |
                   (tileAt(zone, x + 1, y) !== ch ? 2 : 0) |

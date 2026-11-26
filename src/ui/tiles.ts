@@ -43,4 +43,4 @@ export function tileStrip(
 }
 
 /** Tiles that move: swaying grass, flowing water, nodding flowers. */
-export const ANIMATED = new Set(['g', 'w', 'F']);
+export const ANIMATED = new Set(['g', 'w', 'F', 'f']);
