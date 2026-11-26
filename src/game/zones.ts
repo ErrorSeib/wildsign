@@ -74,6 +74,8 @@ export interface Zone {
   id: string;
   name: string;
   kind: 'town' | 'route' | 'interior';
+  /** Outdoor zones are laid out in one shared tile grid; interiors have none. */
+  world?: { x: number; y: number };
   palette: ZonePalette;
   tiles: string[];
   warps: WarpDef[];
@@ -140,6 +142,7 @@ export const ZONES: Record<string, Zone> = {
   // ------------------------------------------------------------------ town
   alder_hollow: {
     id: 'alder_hollow',
+    world: { x: 0, y: 0 },
     name: 'Alder Hollow',
     kind: 'town',
     palette: townPalette,
@@ -151,7 +154,7 @@ export const ZONES: Record<string, Zone> = {
       'T,HHHHDH,,,HHHHDH,,,,HHHHDH,,T',
       'T,,,,,ss,,,,,,ss,,,,,,,ss,,,,T',
       'T,,F,,,,..,,,,F,,,,,,,F,,..,,T',
-      'T.......~~...................T',
+      'T.......~~....................',
       'Twwwwwww~~wwwwwwwwwwwwwwwwwwwT',
       'Twwwwwww~~wwwwwwwwwwwwwwwwwwwT',
       'T,,,,,,,,,,,,ff,,,,,,,,ff,,,,T',
@@ -165,7 +168,6 @@ export const ZONES: Record<string, Zone> = {
     ],
     warps: [
       { x: 6, y: 4, to: 'workshop', tx: 6, ty: 6, label: "Rook's Workshop" },
-      { x: 28, y: 7, to: 'millrace_path', tx: 1, ty: 7, label: 'Millrace Path' },
     ],
     objects: [
       {
@@ -314,19 +316,20 @@ export const ZONES: Record<string, Zone> = {
   // ----------------------------------------------------------------- route
   millrace_path: {
     id: 'millrace_path',
+    world: { x: 30, y: 0 },
     name: 'Millrace Path',
     kind: 'route',
     palette: routePalette,
     encounterRate: 0.16,
     tiles: [
-      'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+      'TTTTTTTTTTTTTTT.TTTTTTTTTTTTTT',
       'T,,,,,,,,,,,,,,,,ww,,,,,,,,,,T',
-      'T,,,,,,,,,,,,,,,,ww,,,,sss,,,T',
+      'T,,,,,,,,,,,,,sssww,,,,,,,,,,T',
       'T,..........................,T',
       'T,ff,,,,,,,,=====ww,,,,,,,,,,T',
       'T,,ggg.ggggggggggww,ggggggg,,T',
       'T,,ggg.ggggggggggww,gTTTTgg,,T',
-      'T................ww,gT,TTgg,,T',
+      '.................ww,gT,TTgg,,T',
       'T,,ggg.ggggggggggww,gTTTTgg,,T',
       'T,,ggg.ggggggggggww,gg,gggg,,T',
       'T,,,,,,c,vvvvvv,cww,,,,,,,,,,T',
@@ -340,8 +343,7 @@ export const ZONES: Record<string, Zone> = {
       'T,,,,,,,,,,,,,,,,ww,,,,,,,,,,T',
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
     ],
-    warps: [{ x: 1, y: 7, to: 'alder_hollow', tx: 18, ty: 7, label: 'Alder Hollow' },
-      { x: 24, y: 1, to: 'slagmoor_road', tx: 15, ty: 21, label: 'Slagmoor Road' }],
+    warps: [],
     roamers: [
       { species: 'Petalpuff', min: 6, max: 7, x: 8, y: 5, radius: 3 },
       { species: 'Boughbeast', min: 7, max: 7, x: 8, y: 12, radius: 4 },
@@ -457,12 +459,13 @@ export const ZONES: Record<string, Zone> = {
   },
   slagmoor_road: {
     id: 'slagmoor_road',
+    world: { x: 30, y: -24 },
     name: 'Slagmoor Road',
     kind: 'route',
     palette: routePalette,
     encounterRate: 0.15,
     tiles: [
-      'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+      'TTTTTTTTTTTTTTT.TTTTTTTTTTTTTT',
       'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
       'T,,,,,,,,,,,,,,,,,,,,F,TTTT,,T',
       'T,,,,,,,,,,,,,,,,,,........,,T',
@@ -485,12 +488,9 @@ export const ZONES: Record<string, Zone> = {
       'T,,R,,,,,,,,,,...,,,,,ww,,,,,T',
       'T,,,,,,,,,,,,,...,,,,,ww,,,,,T',
       'T,,,,,,,,,,,R,...,,,,,,,,,,,,T',
-      'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+      'TTTTTTTTTTTTTTT.TTTTTTTTTTTTTT',
     ],
-    warps: [
-      { x: 15, y: 22, to: 'millrace_path', tx: 24, ty: 2, label: 'Millrace Path' },
-      { x: 15, y: 2, to: 'slagmoor', tx: 15, ty: 17, label: 'Slagmoor' },
-    ],
+    warps: [],
     roamers: [
       { species: 'Boughbeast', min: 9, max: 10, x: 11, y: 17, radius: 3 },
       { species: 'Pebblit', min: 8, max: 10, x: 24, y: 8, radius: 3 },
@@ -585,6 +585,7 @@ export const ZONES: Record<string, Zone> = {
   },
   slagmoor: {
     id: 'slagmoor',
+    world: { x: 30, y: -42 },
     name: 'Slagmoor',
     kind: 'town',
     palette: moorPalette,
@@ -596,25 +597,21 @@ export const ZONES: Record<string, Zone> = {
       'T,HHDHH,,,,HHDHH,,,,HHDHH,,,,T',
       'T,,ss,,,,,,,ss,,,,,,,ss,,,,,,T',
       'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
-      'T............................T',
+      '.............................T',
       'T,========,,,,,,,,,,,,,,,,,,,T',
       'T,=cccccc=,,,,,cc,,,,,,,,,,,,T',
       'T,=,,,,,,,,,,,,,,,,,,,,,ff,,,T',
       'T,=cccccc=,,,,,,,,,,,,,,,,,,,T',
-      'T,========,,,,,,,,,,,,,,,,,,,T',
+      'T,========,,,,,,,,,,,,,,,,,,,.',
       'T,,,,,,,,cvvvvvvvvvsc,,,,,,,,T',
       'T,,,,,,,,,,,,,,.,,,,,,,,,,,,,T',
       'T,,c,,ff,,,,,,,.,,,,,,,,,,c,,T',
       'T,,,c,,,,,,,,,,.,,,,,,,,,,,,,T',
       'T,,,,,,,,,,,,,...,,,,,,,,,,,,T',
       'T,,,,,,,,,,,,,,.,,,,,,,,,,,,,T',
-      'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+      'TTTTTTTTTTTTTTT.TTTTTTTTTTTTTT',
     ],
-    warps: [
-      { x: 15, y: 18, to: 'slagmoor_road', tx: 15, ty: 3, label: 'Slagmoor Road' },
-      { x: 1, y: 7, to: 'cairn_hollow', tx: 27, ty: 12, label: 'The Cairn' },
-      { x: 28, y: 12, to: 'ashgate', tx: 2, ty: 8, label: 'Ashgate' },
-    ],
+    warps: [],
     objects: [
       {
         id: 'mender_brann',
@@ -701,6 +698,7 @@ export const ZONES: Record<string, Zone> = {
   },
   cairn_hollow: {
     id: 'cairn_hollow',
+    world: { x: 0, y: -47 },
     name: 'Cairn Hollow',
     kind: 'route',
     palette: moorPalette,
@@ -718,14 +716,14 @@ export const ZONES: Record<string, Zone> = {
       'T,ggggggggggg,,,,.,,gggggggg,T',
       'T,ggggggggggg,,,,.,,gggggggg,T',
       'T,ggggggggggg,,,,.,,gggggggg,T',
-      'T,,,,,,,.....................T',
+      'T,,,,,,,......................',
       'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
       'T,,,,c,,,,,,,,,,,,,,,,,,c,,,,T',
       'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
       'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
     ],
-    warps: [{ x: 28, y: 12, to: 'slagmoor', tx: 2, ty: 7, label: 'Slagmoor' }],
+    warps: [],
     roamers: [{ species: 'Mothlet', min: 10, max: 12, x: 8, y: 9, radius: 3 }],
     encounters: [
       { species: 'Mothlet', min: 9, max: 12, weight: 16 },
@@ -798,6 +796,7 @@ export const ZONES: Record<string, Zone> = {
   },
   ashgate: {
     id: 'ashgate',
+    world: { x: 60, y: -38 },
     name: 'The Ashgate',
     kind: 'route',
     palette: moorPalette,
@@ -811,7 +810,7 @@ export const ZONES: Record<string, Zone> = {
       'T,,gggggggggg,,,gggggggggc,,,T',
       'T,cgggggggggg,c,ggggggggg,,=,T',
       'T,,gggggggggg,,,ggggggggg,,=,T',
-      'T..........................=.T',
+      '...........................=.T',
       'T,,gggggggggg,,,ggggggggg,,=,T',
       'T,cgggggggggg,c,ggggggggg,,=,T',
       'T,,gggggggggg,,,ggggggggg,,,,T',
@@ -820,7 +819,7 @@ export const ZONES: Record<string, Zone> = {
       'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
     ],
-    warps: [{ x: 1, y: 8, to: 'slagmoor', tx: 27, ty: 12, label: 'Slagmoor' }],
+    warps: [],
     roamers: [{ species: 'Ashwarden', min: 13, max: 15, x: 18, y: 5, radius: 3 }],
     encounters: [
       { species: 'Warblewing', min: 11, max: 14, weight: 16 },

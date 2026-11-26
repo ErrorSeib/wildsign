@@ -418,6 +418,15 @@ export class Game {
     const ny = this.player.y + dy;
     const zone = this.zone();
 
+    // Outdoors the maps are one grid: walking off an edge steps into whichever
+    // zone owns the next tile, so the player and camera stay continuous.
+    if (
+      zone.world &&
+      (nx < 0 || ny < 0 || nx >= zone.tiles[0].length || ny >= zone.tiles.length)
+    ) {
+      if (this.stepIntoWorld(zone, nx, ny, dir)) return;
+    }
+
     const warp = zone.warps.find((w) => w.x === nx && w.y === ny);
     if (warp) {
       this.doWarp(warp.to, warp.tx, warp.ty);
@@ -489,6 +498,43 @@ export class Game {
     if (warp) {
       this.doWarp(warp.to, warp.tx, warp.ty);
     }
+  }
+
+  /** One step across a zone boundary, expressed in world tiles. */
+  private stepIntoWorld(from: Zone, nx: number, ny: number, dir: Dir): boolean {
+    if (!from.world) return false;
+    const wx = from.world.x + nx;
+    const wy = from.world.y + ny;
+    const next = Object.values(ZONES).find(
+      (z) =>
+        z.world !== undefined &&
+        wx >= z.world.x &&
+        wx < z.world.x + z.tiles[0].length &&
+        wy >= z.world.y &&
+        wy < z.world.y + z.tiles.length,
+    );
+    if (!next?.world) return false;
+    const lx = wx - next.world.x;
+    const ly = wy - next.world.y;
+    const t = next.tiles[ly][lx];
+    if (!WALKABLE.has(t) || (t === 'v' && dir !== 'down')) {
+      this.touch();
+      return true;
+    }
+    if (next.objects.some((o) => o.x === lx && o.y === ly)) {
+      this.touch();
+      return true;
+    }
+    this.zoneId = next.id;
+    this.player = { x: lx, y: ly, dir };
+    this.s.zone = next.id;
+    this.s.x = lx;
+    this.s.y = ly;
+    this.s.flags[`visited_${next.id}`] = true;
+    this.spawnRoamers();
+    this.saveGame();
+    this.touch();
+    return true;
   }
 
   objectAt(x: number, y: number): Interactable | undefined {

@@ -1945,3 +1945,8 @@ img.pixel,
     radial-gradient(circle at 15px 4px, #26241f 3px, transparent 3.5px),
     radial-gradient(circle at 26px 4px, #26241f 3px, transparent 3.5px);
 }
+
+/* Outdoor zones share one world grid, so the camera is the thing that moves. */
+.map.world {
+  transition: left 0.18s steps(3), top 0.18s steps(3);
+}

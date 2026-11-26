@@ -156,7 +156,7 @@ export function App() {
         {menuOpen ? <MenuOverlay /> : null}
         {game.menu === 'shop' ? <ShopOverlay /> : null}
         {game.dialog ? <DialogBox /> : null}
-        {zoneId ? <div key={zoneId} className="zone-wipe" /> : null}
+        {zoneId && !game.zone().world ? <div key={zoneId} className="zone-wipe" /> : null}
           {game.toast ? <div className="toast">{game.toast}</div> : null}
         </div>
       </div>
