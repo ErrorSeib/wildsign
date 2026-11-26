@@ -7,9 +7,8 @@ through the GitHub API.
 ## Where the source is
 
 - Branch: `freebuff/b41d45a065e6e4fc70ab34ee`
-- Tags: v0.2.1 … v0.11.0
-- Latest: **Poketales: Undermon** rebrand (v0.11.0), five more trainers + rematches (v0.10.0),
-  guide bounties and milestones (v0.10.1)
+- Tags: v0.2.1 … v0.12.0
+- Latest: **the northern reach** (v0.12.0) — six new towns, five sigils and the Provost
 
 ## To bring it across
 
@@ -20,16 +19,14 @@ git push -u origin freebuff/b41d45a065e6e4fc70ab34ee
 git push origin --tags
 ```
 
-## State at v0.11.0
+## State at v0.12.0
 
-- 151 Undermon, 83 evolution lines, 8 types, 11 zones, 10 trainers with rematches, two sigils,
-  one fusion payoff, one ending.
-- The field guide lists all 151 with habitat and evolution; first catches and 25/50/100/151
-  milestones pay.
-- Battle speed (Normal/Fast/Instant), save download/load, settings and the box UI are in.
-- `npx tsc --noEmit` clean; `npm test` 267 checks; build ~300 kB (96 kB gzip).
-- `npm run play` completes the story; `npm run play:full` beats every trainer and catches the
-  full guide.
+- **17 areas, 8 towns, 8 sigils**, 151 Undermon, 83 evolution lines, 10 trainers + 6 Warden/boss
+  fights, one fused legendary and two chapters of story.
+- Every town has a shop (18 kinds), a mender, three or more people, a Warden and a reason: a
+  bell, salt flats, a smelter, fresh water, an orchard, the guild seat.
+- `npm run play` completes the whole game in one run, ending at Vesper Keep with `sigils 8 / 8`.
+- `npx tsc --noEmit` clean; `npm test` 368 checks; build ~321 kB (102 kB gzip).
 
 ## Naming
 
