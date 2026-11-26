@@ -11,7 +11,7 @@ something that used to be whole.
 ```bash
 npm ci
 npm run dev      # http://localhost:3000
-npm test         # 181 headless data/logic checks
+npm test         # 258 headless data/logic checks
 npm run play     # a bot plays the game start to finish; non-zero exit if it cannot
 ```
 
@@ -51,6 +51,10 @@ actually exposes:
   no V-sync or frame-cap switch to offer; the screen says so rather than faking one.
 - **Music** and **Effects** — separate switches, remembered per machine.
 - **Text speed** and **Animation** — saved with the playthrough.
+- **Battle speed** — Normal, Fast or Instant. Battle lines take 620 ms, 310 ms or 155 ms,
+  remembered per machine.
+- **Save file** — download the run as a small `.wsave` file and load it back, so clearing
+  browser storage cannot lose it.
 
 Display and audio preferences live in `localStorage` under `wildsign-prefs-v1`. Text speed and
 motion ride in the save, so they travel with the playthrough.
@@ -66,8 +70,8 @@ catching a full guide affordable.
 - **Six carried, the rest in the box.** The Party tab lists boxed creatures and swaps either way;
   a catch with a full party goes straight to the box.
 - **8 types** with an effectiveness chart, statuses, and a capture device tuned to each type.
-- **7 areas** on one seamless outdoor grid: Alder Hollow, Rook's Workshop, Millrace Path,
-  Slagmoor Road, Slagmoor, Cairn Hollow and The Ashgate.
+- **11 areas** on one seamless outdoor grid: Alder Hollow, Rook's Workshop, Millrace Path,
+  Slagmoor Road, Slagmoor, Cairn Hollow, The Ashgate and the Foundry Yard, plus interiors.
 - **Story**: pick a starter, beat your rival, earn the Hollow sigil, cross the moor, find the
   Cairn, and put the three Keepers back together.
 - Turn-based battles with PP, STAB, stages, switching, catching, trainer teams and XP share.
@@ -87,6 +91,7 @@ src/
 
 ## Status
 
-Content-complete through stage two of the planned arc. Not yet released; see `KNOWN_ISSUES.md`
-for the honest gaps (Slagmoor has no interiors, only one of eight sigils exists, no native
-builds).
+Playable from the title screen to an ending, with 151 creatures, a box, trainers, two sigils
+and a fusion payoff. Not yet released: two of the eight named sigils exist, chapter two is
+unwritten, and there are no native builds. `KNOWN_ISSUES.md` has the honest gaps; `TESTING.md`
+says what was actually verified.

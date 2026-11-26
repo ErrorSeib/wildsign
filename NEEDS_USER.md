@@ -33,8 +33,18 @@ anywhere else), that needs your go-ahead.
 - The moor gate requires the Hollow sigil (beat Juno, then talk to Rook).
 - Interiors still fade to black; outdoor seams are seamless.
 
-## Session note (iteration 18)
+## Session note (iteration 26, v0.9.1)
 
-Nothing new is needed from you. The one outstanding item is still the push:
-`git push -u origin freebuff/b41d45a065e6e4fc70ab34ee && git push --tags` from a machine with
-credentials. There are now eight tagged versions (v0.2.1 … v0.6.0) waiting locally.
+Still the same single blocker: nothing can be pushed. The repository is created and private,
+but empty; all history and 11 tags (v0.2.1 … v0.9.1) sit in the sandbox checkout only.
+
+From a machine with credentials, in the checkout:
+
+```bash
+git push -u origin freebuff/b41d45a065e6e4fc70ab34ee
+git push origin --tags
+```
+
+A fine-grained PAT with `Contents: write` on `kidseib/wildsign` is enough. Please do not paste
+it into chat; use it from your own terminal. The docs are mirrored to the repo through the
+GitHub integration so the repository is not blank.
