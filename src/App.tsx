@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { music } from './game/music';
+import type { WindowScale } from './game/prefs';
+import { prefs } from './game/prefs';
 import { sfx } from './game/sfx';
 import { game } from './game/store';
 import { ZONES } from './game/zones';
@@ -120,21 +122,24 @@ function useKeyboard(): boolean {
   return running;
 }
 
-function useStageScale(): number {
-  const [scale, setScale] = useState(1);
+function useStageScale(mode: WindowScale): number {
+  const [fit, setFit] = useState(1);
   useEffect(() => {
     const update = () => {
       // Fit the window, snapped to sixteenths. Whole-number scaling kept the
       // pixels even but dropped to half size on ordinary 1366x768 laptops; the
       // art is nearest-neighbour, so a fractional scale stays crisp.
       const raw = Math.min(window.innerWidth / 1320, (window.innerHeight - 24) / 770);
-      setScale(Math.max(0.5, Math.min(2.5, Math.floor(raw * 16) / 16)));
+      setFit(Math.max(0.5, Math.min(2.5, Math.floor(raw * 16) / 16)));
     };
     update();
     window.addEventListener('resize', update);
     return () => window.removeEventListener('resize', update);
   }, []);
-  return scale;
+  if (mode === 'whole') return Math.max(1, Math.floor(fit));
+  // A fixed size never spills past the window: the game has no scrollbars, so
+  // asking for 2x on a small screen quietly gives the largest size that fits.
+  return mode === 'fit' ? fit : Math.max(0.5, Math.min(mode, fit));
 }
 
 function zonesWorld(id: string): boolean {
@@ -143,7 +148,8 @@ function zonesWorld(id: string): boolean {
 
 export function App() {
   useSyncExternalStore(game.subscribe, game.getSnapshot);
-  const scale = useStageScale();
+  const p = useSyncExternalStore(prefs.subscribe, prefs.get);
+  const scale = useStageScale(p.windowScale);
   const running = useKeyboard();
 
   const menuOpen =
@@ -157,7 +163,7 @@ export function App() {
   const zoneId = game.screen === 'world' ? game.zone().id : '';
 
   // Soundtrack: one loop per kind of place, and a different one for battles.
-  const muted = sfx.muted;
+  const musicOn = p.music;
   useEffect(() => {
     if (game.screen === 'battle') {
       music.update('battle');
@@ -179,7 +185,7 @@ export function App() {
               ? 'town'
               : 'route';
     music.update(track);
-  }, [zoneId, game.screen, muted]);
+  }, [zoneId, game.screen, musicOn]);
   // One tick a second, kept off the render path (see Game.tickPlaytime).
   useEffect(() => {
     const id = window.setInterval(() => game.tickPlaytime(), 1000);
@@ -197,7 +203,9 @@ export function App() {
     <div className="app">
       <div className="stage" style={{ width: 1280 * scale, height: 720 * scale }}>
         <div
-          className={`frame${game.save?.settings.reducedMotion ? ' reduced' : ''}`}
+          className={`frame${game.save?.settings.reducedMotion ? ' reduced' : ''}${
+            p.smoothPixels ? ' smooth' : ''
+          }`}
           style={{ transform: `scale(${scale})` }}
         >
         {game.screen === 'title' ? <TitleScreen /> : null}

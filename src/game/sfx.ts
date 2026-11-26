@@ -3,6 +3,8 @@
  * so there are no audio files to load or ship.
  */
 
+import { prefs } from './prefs';
+
 interface Tone {
   hz: number;
   to?: number;
@@ -13,16 +15,8 @@ interface Tone {
 }
 
 let ctx: AudioContext | null = null;
-let muted = false;
-
-try {
-  muted = localStorage.getItem('wildsign-muted') === '1';
-} catch {
-  muted = false;
-}
 
 function audio(): AudioContext | null {
-  if (muted) return null;
   if (!ctx) {
     const Ctor =
       window.AudioContext ??
@@ -40,6 +34,7 @@ export function audioContext(): AudioContext | null {
 }
 
 function tone({ hz, to, ms = 90, type = 'square', vol = 0.05, at = 0 }: Tone): void {
+  if (!prefs.get().effects) return;
   const c = audio();
   if (!c) return;
   const t0 = c.currentTime + at / 1000;
@@ -59,6 +54,7 @@ function tone({ hz, to, ms = 90, type = 'square', vol = 0.05, at = 0 }: Tone): v
 }
 
 function noise(ms = 120, vol = 0.07, at = 0): void {
+  if (!prefs.get().effects) return;
   const c = audio();
   if (!c) return;
   const dur = ms / 1000;
@@ -77,20 +73,6 @@ function noise(ms = 120, vol = 0.07, at = 0): void {
 }
 
 export const sfx = {
-  get muted(): boolean {
-    return muted;
-  },
-
-  toggle(): boolean {
-    muted = !muted;
-    try {
-      localStorage.setItem('wildsign-muted', muted ? '1' : '0');
-    } catch {
-      /* storage is optional */
-    }
-    return muted;
-  },
-
   cursor(): void {
     tone({ hz: 660, ms: 40, vol: 0.025 });
   },

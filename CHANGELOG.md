@@ -1,5 +1,37 @@
 # CHANGELOG
 
+## [0.7.3] — settings
+
+The pause menu's Options tab was four buttons in two columns. It is now a settings screen for
+the options this build actually has, and it says plainly which one it does not.
+
+### Added
+- **A full settings screen**: Picture, Sound, Text and Motion, in four cards that fit the menu
+  without scrolling. Reachable from the pause menu (M → Settings) and from the title screen,
+  where it works before any save exists.
+- **Window scale** — fit, whole pixels, 1× or 2× — clamped so the 1280×720 frame never spills
+  past the window. **Pixel smoothing** swaps nearest-neighbour for a soft upscale.
+  **Fullscreen** uses the browser's own API.
+- **Music and effects are now separate switches**, saved per machine in
+  `wildsign-prefs-v1`. Saves from before the split that had sound muted migrate to both off.
+- **Frame sync** is stated, not faked: there is no render loop to cap, so the browser presents
+  every frame and there is no V-sync switch. The picture card says exactly that.
+
+### Changed
+- Title screen gains a Settings button, so scale and volume can be set before starting a game.
+- The HUD speaker button still mutes everything at once; the menu is where the two split.
+- Text speed and motion stay in the save (they describe a playthrough); display and audio moved
+  to `prefs`, which is global and readable on the title screen.
+- Removed `sfx.muted`, `sfx.toggle()` and `Game.toggleSound()`; the audio modules read `prefs`.
+  `music.update` now remembers the track while muted and resumes it on unmute.
+
+### Checks
+`npx tsc --noEmit` clean, `npm test` 188 checks (was 185), build 288.3 kB js / 92.8 kB gzip.
+Browser, at 1440×900: every control clicked — 1× gave a 1280 px stage, whole pixels 1280,
+Instant set `textSpeed` 3, Reduced set `frame.reduced`, Smooth gave `image-rendering: auto`,
+music off survived a reload. The in-game panel measured 542/542 and the title-screen panel
+455/455 scroll height, so neither scrolls.
+
 ## [0.7.2] — tile review: fence, ledge, scree, flowers, steps
 
 A pass over the five outdoor tile types, looking for drawing code that did the same thing twice

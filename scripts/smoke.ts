@@ -11,6 +11,7 @@ import { ITEMS } from '../src/game/items';
 import { journalState } from '../src/game/journal';
 import { fuseKeepers, canFuse } from '../src/game/legendaries';
 import { makeCreature } from '../src/game/creature';
+import { prefs } from '../src/game/prefs';
 
 // --- browser stubs, installed before the store module loads -------------------
 const mem = new Map<string, string>();
@@ -313,6 +314,14 @@ game.toggleMotion();
 check('motion toggles', game.s.settings.reducedMotion === true);
 game.toggleMotion();
 check('motion toggles back', game.s.settings.reducedMotion === false);
+
+// display and audio preferences belong to the machine, not to a save
+check('prefs default to fit and sound on', prefs.get().windowScale === 'fit' && prefs.get().music && prefs.get().effects);
+prefs.set({ music: false, windowScale: 2, smoothPixels: true });
+const storedPrefs = JSON.parse(mem.get('wildsign-prefs-v1') ?? '{}');
+check('prefs persist', storedPrefs.windowScale === 2 && storedPrefs.music === false && storedPrefs.smoothPixels === true);
+prefs.set({ music: true, windowScale: 'fit', smoothPixels: false });
+check('prefs reset cleanly', prefs.get().music === true && prefs.get().windowScale === 'fit');
 
 // an old save without a settings block still loads
 const legacy = JSON.parse(mem.get('wildsign-save-v1')!);

@@ -9,7 +9,6 @@ import {
   speciesByName,
 } from './creatures';
 import { canFuse, fuseKeepers, missingKeepers } from './legendaries';
-import { sfx } from './sfx';
 import type { Creature } from './creature';
 import {
   clearStatus,
@@ -1777,11 +1776,6 @@ export class Game {
   toggleMotion(): void {
     this.s.settings.reducedMotion = !this.s.settings.reducedMotion;
     this.saveGame();
-    this.touch();
-  }
-
-  toggleSound(): void {
-    sfx.toggle();
     this.touch();
   }
 

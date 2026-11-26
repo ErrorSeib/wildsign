@@ -3,7 +3,8 @@
  * oscillators, so there is nothing to download and nothing to license. It stays
  * quiet enough to sit under the sound effects rather than over them.
  */
-import { audioContext, sfx } from './sfx';
+import { prefs } from './prefs';
+import { audioContext } from './sfx';
 
 interface Theme {
   /** Root frequency in Hz. */
@@ -75,14 +76,22 @@ export const music = {
     return theme;
   },
 
-  /** Switch tracks. Passing null (title screen, mute) stops the music. */
+  /**
+   * Switch tracks. Passing null (title screen) stops the music, and so does the
+   * music preference: `theme` is still remembered, so unmuting starts the same
+   * track again rather than waiting for the next zone.
+   */
   update(next: MusicTheme | null): void {
-    if (next === theme && (timer !== null || next === null || sfx.muted)) return;
+    if (!next || !prefs.get().music) {
+      clear();
+      theme = next;
+      return;
+    }
+    if (next === theme && timer !== null) return;
     clear();
     theme = next;
     step = 0;
     bar = 0;
-    if (!next || sfx.muted) return;
     const t = THEMES[next];
     play(t);
     timer = window.setInterval(() => play(t), t.beat);

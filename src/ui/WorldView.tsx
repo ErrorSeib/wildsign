@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { displayName, speciesOf, statsOf } from '../game/creature';
-import { sfx } from '../game/sfx';
+import { prefs } from '../game/prefs';
 import { game } from '../game/store';
 import { TYPE_STYLE } from '../game/types';
 import { LOOKS } from '../game/looks';
@@ -125,7 +125,8 @@ export function WorldView({ running = false }: { running?: boolean }) {
   const { camX, camY } = cameraFor(zone, game.player.x, game.player.y);
   const sigils = game.sigilCount();
 
-  const [muted, setMuted] = useState(sfx.muted);
+  const p = useSyncExternalStore(prefs.subscribe, prefs.get);
+  const muted = !p.music && !p.effects;
   const [idle, setIdle] = useState(0);
   useEffect(() => {
     const t = window.setInterval(() => setIdle((f) => (f ? 0 : 1)), 760);
@@ -363,10 +364,7 @@ export function WorldView({ running = false }: { running?: boolean }) {
             <button
               className={`hud-btn hud-sound ${muted ? 'off' : ''}`}
               title={muted ? 'Sound off' : 'Sound on'}
-              onClick={() => {
-                game.toggleSound();
-                setMuted(sfx.muted);
-              }}
+              onClick={() => prefs.set({ music: muted, effects: muted })}
             >
               ♪
             </button>

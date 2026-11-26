@@ -8,10 +8,24 @@ verified.
 | check | command | result |
 | --- | --- | --- |
 | Types | `npx tsc --noEmit` | clean (v0.7.2) |
-| Build | `npm run build` | clean, 285 kB js (92 kB gzip), 30 kB css |
+| Build | `npm run build` | clean, 288 kB js (92.8 kB gzip), 31.4 kB css |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
-| Smoke suite | `npm test` | 185 checks pass, including the map invariants below |
+| Smoke suite | `npm test` | 188 checks pass, including the map invariants below |
 | Full playthrough | `npm run play` | complete, exit 0 (v0.7.2) |
+
+## Settings screen (v0.7.3)
+
+Clicked through against the dev server at 1440×900:
+
+- [x] Pause menu → Settings renders Picture, Sound, Text and Motion with no scrollbar (542/542).
+- [x] Title screen → Settings renders Picture and Sound with no scrollbar (455/455).
+- [x] `1×` sets the stage to 1280 px; `Whole pixels` gives 1280 at this window size.
+- [x] `Instant` sets `textSpeed` 3; `Reduced` adds `frame reduced`; `Smooth` switches
+      `image-rendering` to `auto`.
+- [x] Music off writes `wildsign-prefs-v1` and survives a reload (stage size does too).
+
+Not tested: audible output (headless), the Fullscreen button (the browser refuses it without a
+real display), and the frame-sync row, which is a readout rather than a control.
 
 ## Map authoring invariants (in `npm test`)
 

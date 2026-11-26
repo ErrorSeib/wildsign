@@ -36,6 +36,23 @@ There is no backend. Saves live in `localStorage` under `wildsign-save-v1`.
 
 On-screen D-pad, A and B buttons work with a mouse or touch.
 
+## Settings
+
+`M` → **Settings**, or the Settings button on the title screen. It covers what the build
+actually exposes:
+
+- **Window scale** — fit the window, whole-pixel scaling, or 1×/2×. No size is allowed to
+  spill past the window.
+- **Pixel smoothing** — nearest-neighbour blocks, or a soft upscale.
+- **Fullscreen** — the browser's own, with Esc to leave.
+- **Frame sync** — locked to the display. The game has no frame loop of its own, so there is
+  no V-sync or frame-cap switch to offer; the screen says so rather than faking one.
+- **Music** and **Effects** — separate switches, remembered per machine.
+- **Text speed** and **Animation** — saved with the playthrough.
+
+Display and audio preferences live in `localStorage` under `wildsign-prefs-v1`. Text speed and
+motion ride in the save, so they travel with the playthrough.
+
 ## What is in the game
 
 - **151 creatures** in the field guide across 83 evolution lines (15 three-stage, 38

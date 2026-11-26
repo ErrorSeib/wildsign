@@ -1,0 +1,174 @@
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import type { WindowScale } from '../game/prefs';
+import { prefs } from '../game/prefs';
+import { game } from '../game/store';
+
+const SCALES: { value: WindowScale; label: string }[] = [
+  { value: 'fit', label: 'Fit' },
+  { value: 'whole', label: 'Whole pixels' },
+  { value: 1, label: '1×' },
+  { value: 2, label: '2×' },
+];
+
+const SPEEDS = ['Slow', 'Normal', 'Fast', 'Instant'];
+
+/** The browser's own fullscreen; the document is the only source of truth. */
+function useFullscreen(): [boolean, () => void] {
+  const [on, setOn] = useState(() => !!document.fullscreenElement);
+
+  useEffect(() => {
+    const sync = () => setOn(!!document.fullscreenElement);
+    document.addEventListener('fullscreenchange', sync);
+    return () => document.removeEventListener('fullscreenchange', sync);
+  }, []);
+
+  const toggle = () => {
+    if (document.fullscreenElement) {
+      void document.exitFullscreen();
+      return;
+    }
+    const asked = document.documentElement.requestFullscreen?.();
+    if (asked) void asked.catch(() => undefined);
+  };
+
+  return [on, toggle];
+}
+
+export function SettingsPanel() {
+  const p = useSyncExternalStore(prefs.subscribe, prefs.get);
+  const [fullscreen, toggleFullscreen] = useFullscreen();
+  const settings = game.save?.settings;
+
+  return (
+    <div className="settings-grid">
+      <section className="set-card set-tall">
+        <h3>Picture</h3>
+        <div className="set-label">Window scale</div>
+        <div className="opt-row">
+          {SCALES.map((s) => (
+            <button
+              key={s.label}
+              className={`mini-btn${p.windowScale === s.value ? ' on' : ''}`}
+              onClick={() => prefs.set({ windowScale: s.value })}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+        <p className="opt-note">
+          Fit fills the window; whole pixels rounds down to 1× or 2× so the art stays square. No
+          size is allowed to spill past the window.
+        </p>
+
+        <div className="set-label">Pixel smoothing</div>
+        <div className="opt-row">
+          <button
+            className={`mini-btn${p.smoothPixels ? '' : ' on'}`}
+            onClick={() => prefs.set({ smoothPixels: false })}
+          >
+            Crisp
+          </button>
+          <button
+            className={`mini-btn${p.smoothPixels ? ' on' : ''}`}
+            onClick={() => prefs.set({ smoothPixels: true })}
+          >
+            Smooth
+          </button>
+        </div>
+
+        <div className="set-label">Fullscreen</div>
+        <div className="opt-row">
+          <button className="mini-btn" onClick={toggleFullscreen}>
+            {fullscreen ? 'Leave fullscreen' : 'Go fullscreen'}
+          </button>
+        </div>
+
+        <div className="set-row">
+          <span className="set-label">Frame sync</span>
+          <span className="set-value">Locked to the display</span>
+        </div>
+        <p className="opt-note">
+          No frame loop to cap: the browser presents every change, so there is no V-sync switch.
+        </p>
+      </section>
+
+      <section className="set-card">
+        <h3>Sound</h3>
+        <div className="set-label">Music</div>
+        <div className="opt-row">
+          <button
+            className={`mini-btn${p.music ? ' on' : ''}`}
+            onClick={() => prefs.set({ music: true })}
+          >
+            On
+          </button>
+          <button
+            className={`mini-btn${p.music ? '' : ' on'}`}
+            onClick={() => prefs.set({ music: false })}
+          >
+            Off
+          </button>
+        </div>
+        <div className="set-label">Effects</div>
+        <div className="opt-row">
+          <button
+            className={`mini-btn${p.effects ? ' on' : ''}`}
+            onClick={() => prefs.set({ effects: true })}
+          >
+            On
+          </button>
+          <button
+            className={`mini-btn${p.effects ? '' : ' on'}`}
+            onClick={() => prefs.set({ effects: false })}
+          >
+            Off
+          </button>
+        </div>
+        <p className="opt-note">Synthesised, with no audio files. Remembered per machine.</p>
+      </section>
+
+      {settings ? (
+        <section className="set-card">
+          <h3>Text and motion</h3>
+          <div className="set-label">Text speed</div>
+          <div className="opt-row">
+            {SPEEDS.map((label, i) => (
+              <button
+                key={label}
+                className={`mini-btn${settings.textSpeed === i ? ' on' : ''}`}
+                onClick={() => game.setTextSpeed(i)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="set-label">Animation</div>
+          <div className="opt-row">
+            <button
+              className={`mini-btn${settings.reducedMotion ? '' : ' on'}`}
+              onClick={() => settings.reducedMotion && game.toggleMotion()}
+            >
+              Full
+            </button>
+            <button
+              className={`mini-btn${settings.reducedMotion ? ' on' : ''}`}
+              onClick={() => !settings.reducedMotion && game.toggleMotion()}
+            >
+              Reduced
+            </button>
+          </div>
+          <p className="opt-note">
+            Reduced settles bobbing, tile sway, screen shake and zone wipes. Everything plays the
+            same.
+          </p>
+        </section>
+      ) : null}
+
+      <p className="settings-foot">
+        {game.save
+          ? `Text speed and motion are saved with ${game.save.name}, written whenever you change zone or finish a battle.`
+          : 'Text speed and motion are stored with a playthrough, so they appear once a game is running. The save is written whenever you change zone or finish a battle.'}
+      </p>
+    </div>
+  );
+}
