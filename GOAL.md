@@ -78,8 +78,8 @@ A build is "release quality" when all of these are true:
 10. Battle pacing can be changed to Fast or Instant from Settings and survives a reload.
 11. All eight sigils named by the story exist, each with its Warden and its house; two exist.
 12. Money has a repeatable source, so the orb economy cannot dead-end (wild wins pay).
-13. A run can be exported and restored, so one browser profile is not a single point of
-    failure (not yet built).
+13. A run can be exported to a file and loaded again, so one browser profile is not a single
+    point of failure.
 14. Every route between towns has at least two trainers, so travel is a series of encounters
     rather than a corridor (five exist across eleven zones).
 

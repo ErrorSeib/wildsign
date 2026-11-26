@@ -1256,6 +1256,14 @@ img.pixel,
   width: 96px;
   height: 96px;
 }
+.file-btn {
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+}
+.file-btn input {
+  display: none;
+}
 .dex-filters {
   display: flex;
   gap: 8px;

@@ -67,3 +67,12 @@ Read `GOAL.md`, then `TODO.md`. Check `git log --oneline | head` for the last ch
   Habitats come from the zone tables at load, so they cannot drift from the encounter data.
 - Checks: `tsc` clean, 258 smoke checks, build 294.3 kB, browser check of 151 cards / filters /
   habitat text at 1440×900.
+
+## v0.9.1 — runs can leave the browser
+
+- Settings → Save file: **Download run** (a `wildsign-<name>.wsave` text file) and **Load a
+  run** (file picker). Exported text is `WILDSIGN1:` + base64 JSON; import validates version,
+  party/box/bag and zone before replacing anything, then saves and reopens the world.
+- Verified in the browser through the real controls: download event fires, loading the file
+  restores money over a changed value, junk is refused with the current run untouched.
+- `tsc` clean, 258 smoke checks, build 296.2 kB.

@@ -279,6 +279,46 @@ export class Game {
     }
   }
 
+  /** A portable copy of the run, safe to keep in a text file. */
+  exportSave(): string | null {
+    if (!this.save) return null;
+    const json = JSON.stringify(this.save);
+    return `WILDSIGN1:${btoa(unescape(encodeURIComponent(json)))}`;
+  }
+
+  /** Restores a run from exportSave. Rejects anything that is not one. */
+  importSave(text: string): boolean {
+    try {
+      const trimmed = text.trim();
+      if (!trimmed.startsWith('WILDSIGN1:')) throw new Error('not a wildsign save');
+      const json = decodeURIComponent(escape(atob(trimmed.slice('WILDSIGN1:'.length))));
+      const data = JSON.parse(json) as SaveData;
+      if (data.version !== 1) throw new Error('unknown version');
+      if (!Array.isArray(data.party) || !Array.isArray(data.box) || !data.bag) {
+        throw new Error('missing fields');
+      }
+      if (typeof data.zone !== 'string' || !ZONES[data.zone]) throw new Error('unknown zone');
+      data.look = data.look ?? 0;
+      data.settings = { ...DEFAULT_SETTINGS, ...(data.settings ?? {}) };
+      this.save = data;
+      this.zoneId = data.zone;
+      this.player = { x: data.x, y: data.y, dir: data.dir };
+      this.screen = 'world';
+      this.menu = 'none';
+      this.battle = null;
+      this.dialog = null;
+      this.spawnRoamers();
+      this.saveGame();
+      this.showToast(`Loaded ${data.name}'s run.`);
+      this.touch();
+      return true;
+    } catch {
+      this.showToast('That save file could not be read.');
+      this.touch();
+      return false;
+    }
+  }
+
   toTitle(): void {
     this.screen = 'title';
     this.battle = null;

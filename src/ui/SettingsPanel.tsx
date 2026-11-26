@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import type { ChangeEvent } from 'react';
 import type { WindowScale } from '../game/prefs';
 import { prefs } from '../game/prefs';
 import { game } from '../game/store';
@@ -38,6 +39,24 @@ export function SettingsPanel() {
   const p = useSyncExternalStore(prefs.subscribe, prefs.get);
   const [fullscreen, toggleFullscreen] = useFullscreen();
   const settings = game.save?.settings;
+
+  const downloadSave = () => {
+    const text = game.exportSave();
+    if (!text || !game.save) return;
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `wildsign-${game.save.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.wsave`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  const loadSave = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    game.importSave(await file.text());
+  };
 
   return (
     <div className="settings-grid">
@@ -174,6 +193,25 @@ export function SettingsPanel() {
             Reduced settles bobbing, tile sway, screen shake and zone wipes. Everything plays the
             same.
           </p>
+        </section>
+      ) : null}
+
+      {settings ? (
+        <section className="set-card">
+          <h3>Save file</h3>
+          <p className="opt-note">
+            A downloaded copy keeps this run if the browser ever clears its storage, and it can
+            be loaded on another machine. Nothing leaves this computer.
+          </p>
+          <div className="opt-row">
+            <button className="mini-btn" onClick={downloadSave}>
+              Download run
+            </button>
+            <label className="mini-btn file-btn">
+              Load a run
+              <input type="file" accept=".wsave,text/plain" onChange={loadSave} />
+            </label>
+          </div>
         </section>
       ) : null}
 

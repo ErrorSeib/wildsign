@@ -1,5 +1,20 @@
 # CHANGELOG
 
+## [0.9.1] — a run you can carry out of the browser
+
+One `localStorage` key was the only copy of a playthrough. Settings now has a **Save file**
+card: *Download run* writes a small `wildsign-<name>.wsave` text file, and *Load a run* reads
+one back. The file is the save plus a `WILDSIGN1:` header; anything else is refused with a
+toast rather than half-loaded, and a loaded run is written straight back to storage and marked
+with a confirmation.
+
+### Checks
+- Store round-trip in the browser: export → change money 1234 → 1 → import → 1234 restored.
+- Malformed input rejected twice (`WILDSIGN1:not-base64` and plain text) with the run intact.
+- Through the UI: *Download run* fires a download, and loading the 342-byte file through the
+  real file input restored money 777 over 5, closed the menu, and toasted “Loaded Wren's run.”
+- `tsc` clean, 258 smoke checks, build 296.2 kB.
+
 ## [0.9.0] — battle pacing and a field guide that helps
 
 Two of the highest-value items from the improvement review: the thing players feel every

@@ -192,3 +192,15 @@ Checked by hand in the browser at 1440×900 (`.title-screen` → new game → gu
 
 Not yet checked by hand: the Instant setting in a real 20-battle stretch (the interval is
 proven by construction, and `npm run play` exercises the queue but not the wall-clock feel).
+
+## v0.9.1 — save export and import
+
+- [x] Store round-trip: export at ₽1234, mutate to ₽1, import → ₽1234.
+- [x] Refusal: `WILDSIGN1:not-base64` and `hello` both return false, toast, and leave the run
+      at its current money.
+- [x] UI path: Settings → Save file renders; *Download run* fires a browser download; loading
+      the downloaded 342-byte file through the real file input restores ₽777 over ₽5, closes
+      the menu and toasts. (The Playwright sandbox could not copy the downloaded artifact out
+      of its temp directory, so the file used was the exported text written verbatim to disk.)
+- [ ] Loading a save from a much older build (only v1 exists, so nothing to test yet).
+- [ ] Download behaviour in Firefox and Safari (only Chromium is available here).
