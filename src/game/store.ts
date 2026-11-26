@@ -80,6 +80,9 @@ export interface DialogState {
   onDone?: () => void;
 }
 
+/** Sound cues the battle raises at the moment they happen, not by reading text. */
+export type BattleEvent = 'levelUp' | 'faint' | 'heal' | 'capture';
+
 export interface BattleState {
   kind: 'wild' | 'trainer';
   foe: Creature;
@@ -94,6 +97,7 @@ export interface BattleState {
   phase: 'busy' | 'choose' | 'bag' | 'party' | 'over';
   mustSwitch: boolean;
   xpPool: number;
+  events: BattleEvent[];
   over?: {
     result: 'win' | 'lose' | 'run' | 'caught';
     title: string;
@@ -847,6 +851,7 @@ export class Game {
       stages: { player: newStages(), foe: newStages() },
       log: [],
       queue: [],
+      events: [],
       phase: 'busy',
       mustSwitch: false,
       xpPool: 0,
@@ -866,6 +871,10 @@ export class Game {
         this.touch();
       }
     });
+  }
+
+  private battleCue(kind: BattleEvent): void {
+    if (this.battle) this.battle.events.push(kind);
   }
 
   private pushLines(lines: string[], after?: () => void): void {
@@ -1022,6 +1031,7 @@ export class Game {
 
     if (move.kind === 'heal') {
       const healed = healHp(user, Math.floor(statsOf(user).maxHp * (move.heal ?? 0.33)));
+      this.battleCue('heal');
       lines.push(`${userName} recovered ${healed} HP.`);
       return;
     }
@@ -1119,6 +1129,7 @@ export class Game {
 
     if (b.foe.hp <= 0) {
       b.xpPool += xpGain(b.foe, b.kind === 'trainer');
+      this.battleCue('faint');
       const faintLine = `${b.foeName} fainted!`;
       if (b.kind === 'trainer' && b.foeIndex < b.foeTeam.length - 1) {
         b.foeIndex += 1;
@@ -1140,6 +1151,7 @@ export class Game {
     }
 
     if (active.hp <= 0) {
+      this.battleCue('faint');
       const faintLine = `${displayName(active)} fainted!`;
       const alive = this.s.party.findIndex((c) => c.hp > 0);
       if (alive >= 0) {
@@ -1190,6 +1202,7 @@ export class Game {
         if (share <= 0) return;
         const res = giveXp(c, share);
         if (res.levelsGained > 0) {
+          this.battleCue('levelUp');
           lines.push(`${displayName(c)} grew to Lv. ${c.level}!`);
           for (const m of res.newMoves) lines.push(`${displayName(c)} learned ${m}.`);
         }
@@ -1263,6 +1276,7 @@ export class Game {
     if (success) {
       lines.push('One... two... three...');
       lines.push(`Gotcha! ${displayName(b.foe)} was caught!`);
+      this.battleCue('capture');
       this.recordCaught(b.foe.speciesId);
       const target = b.foe;
       if (this.s.party.length < 6) {
@@ -1348,6 +1362,7 @@ export class Game {
     if (item.kind === 'heal') {
       const max = statsOf(active).maxHp;
       const healed = healHp(active, item.healPct ? max : item.heal ?? 0);
+      this.battleCue('heal');
       lines.push(`${displayName(active)} recovered ${healed} HP.`);
     } else if (item.kind === 'status') {
       if (active.status) {

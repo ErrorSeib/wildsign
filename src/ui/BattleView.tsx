@@ -56,13 +56,20 @@ export function BattleView() {
     return () => window.removeEventListener('keydown', onKey);
   }, [panel]);
 
-  const lastLog = b.log[b.log.length - 1] ?? '';
+  // The engine raises explicit cues; this only plays the ones it has not played.
+  const playedCues = useRef(0);
   useEffect(() => {
-    if (/grew to level/i.test(lastLog)) sfx.levelUp();
-    else if (/fainted/i.test(lastLog)) sfx.faint();
-    else if (/caught|joined your/i.test(lastLog)) sfx.caught();
-    else if (/restored|healed/i.test(lastLog)) sfx.heal();
-  }, [lastLog]);
+    const cues = b.events;
+    if (cues.length < playedCues.current) playedCues.current = 0;
+    for (let i = playedCues.current; i < cues.length; i++) {
+      const cue = cues[i];
+      if (cue === 'levelUp') sfx.levelUp();
+      else if (cue === 'faint') sfx.faint();
+      else if (cue === 'capture') sfx.caught();
+      else sfx.heal();
+    }
+    playedCues.current = cues.length;
+  }, [b.events.length]);
 
   useEffect(() => {
     if (b.phase === 'choose') setPanel('main');
@@ -246,10 +253,7 @@ export function BattleView() {
                       <button
                         key={e.item.id}
                         className="bag-row"
-                        onClick={() => {
-                          sfx.heal();
-                          game.useBattleItem(e.item.id);
-                        }}
+                        onClick={() => game.useBattleItem(e.item.id)}
                       >
                         <span className="bag-name">{e.item.name}</span>
                         <span className="bag-desc">{e.item.desc}</span>

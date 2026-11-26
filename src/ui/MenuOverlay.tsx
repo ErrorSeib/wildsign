@@ -1,5 +1,6 @@
 import { displayName, speciesOf, statsOf } from '../game/creature';
 import { getItem } from '../game/items';
+import { journalState } from '../game/journal';
 import { game } from '../game/store';
 import { TYPES, TYPE_STYLE, strongAgainst } from '../game/types';
 import { HpBar, StatusChip, TypeChips, XpBar } from './bits';
@@ -25,21 +26,14 @@ export function MenuOverlay() {
   const flags = s.flags;
   const wardensBeaten = Object.keys(flags).filter((k) => k.startsWith('beat_')).length;
   const keepers = game.keepersCaught();
-  const goals = [
-    { label: 'Choose a partner in Rook\u2019s workshop', done: !!flags['starter'] },
-    { label: 'Catch your first creature', done: s.caught.length > 0, note: `${s.caught.length}` },
-    { label: 'Fill a team of six', done: s.party.length >= 6, note: `${s.party.length}/6` },
-    {
-      label: 'Beat a Warden in a standing battle',
-      done: wardensBeaten > 0,
-      note: wardensBeaten ? `${wardensBeaten} beaten` : '',
-    },
-    { label: 'Earn the Hollow sigil', done: !!flags['sigilHollow'] },
-    { label: 'Find the lost hatchling', done: !!flags['foundHatch'] },
-    { label: 'Catch one of the three Keepers', done: keepers > 0, note: `${keepers}/3` },
-    { label: 'Beat Juno at the Millrace lock', done: !!flags['junoBeaten'] },
-  ];
-  const doneCount = goals.filter((g) => g.done).length;
+  const journal = journalState({
+    flags,
+    caught: s.caught.length,
+    partySize: s.party.length,
+    keepersCaught: keepers,
+  });
+  const goals = journal.goals;
+  const doneCount = journal.done;
 
   return (
     <div className="overlay" onClick={() => game.closeMenu()}>

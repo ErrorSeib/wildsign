@@ -1896,5 +1896,5 @@ img.pixel,
 .world-hud,
 .world-controls,
 .party-strip {
-  z-index: 40;
+  z-index: 10;
 }
