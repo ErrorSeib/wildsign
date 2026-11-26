@@ -27,6 +27,7 @@ export function tileGrid(
   variant: number,
   roof = false,
   edges = 0,
+  frame = 0,
 ): Grid {
   const g = grid(TILE, TILE);
   const rnd = seeded(variant * 977 + ch.charCodeAt(0) * 31 + 7);
@@ -70,20 +71,37 @@ export function tileGrid(
 
     case 'g': {
       // Tall grass is drawn as dense tufts over the normal ground, so a patch
-      // blends into the field instead of reading as a filled rectangle.
+      // blends into the field instead of reading as a filled rectangle. Blades
+      // lean by one pixel between frames, which is the whole wind cycle.
       rect(g, 0, 0, TILE, TILE, pal.grass);
-      speckle(pal.grass, 4, 0.06);
-      const dark = darken(pal.grass, 0.3);
-      const light = lighten(pal.grass, 0.28);
-      for (let i = 0; i < 11; i++) {
+      speckle(pal.grass, 5, 0.07);
+      const root = darken(pal.grass, 0.34);
+      const mid = lighten(pal.grass, 0.18);
+      const tip = lighten(pal.grass, 0.5);
+      const deep = darken(pal.grass, 0.12);
+      const lean = frame === 1 ? 1 : frame === 2 ? -1 : 0;
+      // Blades thin out where the patch meets open ground, so a clump fades
+      // into the field instead of ending on a straight tile edge.
+      const thin = (x: number, y: number, h: number): boolean => {
+        if (edges & EDGE_LEFT && x < 4) return true;
+        if (edges & EDGE_RIGHT && x > TILE - 5) return true;
+        if (edges & EDGE_DOWN && y > TILE - 5) return true;
+        if (edges & EDGE_UP && y - h < 4) return true;
+        return false;
+      };
+      for (let i = 0; i < 16; i++) {
         const x = Math.floor(rnd() * 14);
-        const y = 3 + Math.floor(rnd() * 12);
-        const h = 3 + Math.floor(rnd() * 3);
-        rect(g, x, y - h, 1, h, light);
-        put(g, x, y, dark);
-        if (x + 2 < TILE) {
-          rect(g, x + 2, y - h + 1, 1, Math.max(1, h - 1), darken(pal.grass, 0.06));
-          put(g, x + 2, y, dark);
+        const y = 4 + Math.floor(rnd() * 11);
+        const h = 4 + Math.floor(rnd() * 4);
+        if (thin(x, y, h)) continue;
+        rect(g, x, y - h, 1, h, mid);
+        put(g, x, y - h + 1, tip);
+        put(g, x + lean, y - h - 1, tip);
+        put(g, x, y, root);
+        if (x + 3 < TILE) {
+          rect(g, x + 3, y - h + 2, 1, Math.max(1, h - 2), deep);
+          put(g, x + lean, y - h + 1, mid);
+          put(g, x + 3, y, root);
         }
       }
       break;
@@ -95,9 +113,17 @@ export function tileGrid(
       const deep = darken(pal.water, 0.16);
       for (let y = 2; y < TILE; y += 6) {
         for (let x = 0; x < TILE; x++) {
-          if ((x + y) % 8 < 3) put(g, x, y, wave);
-          else if ((x + y) % 8 === 5) put(g, x, y, deep);
+          const p = (x + y + frame * 3) % 8;
+          if (p < 3) put(g, x, y, wave);
+          else if (p === 5) put(g, x, y, deep);
         }
+      }
+      // Highlights that drift downstream, one per frame of the loop.
+      for (let i = 0; i < 5; i++) {
+        const sx = 1 + ((i * 5 + frame * 2) % 13);
+        const sy = 2 + ((i * 7 + frame * 3) % 12);
+        put(g, sx, sy, lighten(pal.water, 0.55));
+        put(g, sx + 1, sy, lighten(pal.water, 0.36));
       }
       // Bank wherever the water meets land, so a river has a shore instead of
       // ending in a straight edge.
@@ -207,10 +233,11 @@ export function tileGrid(
         [11, 10, '#c9a6ff'],
         [5, 11, '#ffd9e6'],
       ];
+      const bob = frame === 1 ? -1 : 0;
       for (const [x, y, c] of blooms) {
-        put(g, x, y, c);
-        put(g, x + 1, y, lighten(c, 0.2));
-        put(g, x, y + 1, darken(c, 0.25));
+        put(g, x, y + bob, c);
+        put(g, x + 1, y + bob, lighten(c, 0.2));
+        put(g, x, y + 1 + bob, darken(c, 0.25));
         put(g, x, y + 2, darken(pal.grass, 0.1));
       }
       break;

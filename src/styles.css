@@ -1853,3 +1853,48 @@ img.pixel,
   background: #2b3a4d;
   color: #cfe1f2;
 }
+
+/* ---------- living tiles and DS-era depth ---------- */
+
+.tile.anim {
+  background-repeat: no-repeat;
+  background-size: 192px 64px;
+  animation: tile-frames var(--dur, 1800ms) steps(1, end) infinite;
+  animation-delay: var(--delay, 0ms);
+}
+
+@keyframes tile-frames {
+  0% {
+    background-position: 0 0;
+  }
+  34% {
+    background-position: -64px 0;
+  }
+  67% {
+    background-position: -128px 0;
+  }
+  100% {
+    background-position: -128px 0;
+  }
+}
+
+.map {
+  filter: saturate(1.08) contrast(1.05);
+}
+
+.map-viewport::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    radial-gradient(118% 96% at 50% 44%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.4) 100%),
+    linear-gradient(180deg, rgba(8, 14, 20, 0.3) 0%, rgba(0, 0, 0, 0) 15%);
+}
+
+.world-hud,
+.world-controls,
+.party-strip {
+  z-index: 40;
+}

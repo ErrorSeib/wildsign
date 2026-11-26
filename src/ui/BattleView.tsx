@@ -22,6 +22,13 @@ export function BattleView() {
   const [panel, setPanel] = useState<Panel>('main');
   const [bagTab, setBagTab] = useState<'items' | 'devices'>('items');
   const [hit, setHit] = useState<'foe' | 'me' | null>(null);
+  const [idle, setIdle] = useState(0);
+
+  // Creatures breathe: the second frame of every sprite is a one-pixel shift.
+  useEffect(() => {
+    const t = window.setInterval(() => setIdle((f) => (f ? 0 : 1)), 720);
+    return () => window.clearInterval(t);
+  }, []);
   const prevHp = useRef({ foe: b.foe.hp, me: active.hp });
 
   // Flash and shake whoever just lost health, so a hit lands as an event.
@@ -84,11 +91,16 @@ export function BattleView() {
       </div>
 
       <div className={`battle-foe ${hit === 'foe' ? 'struck' : ''}`}>
-        <CreatureSprite species={foeSpecies} className="battle-sprite foe-sprite" />
+        <CreatureSprite species={foeSpecies} className="battle-sprite foe-sprite" frame={idle} />
       </div>
 
       <div className={`battle-player ${hit === 'me' ? 'struck' : ''}`}>
-        <CreatureSprite species={activeSpecies} className="battle-sprite player-sprite" flip />
+        <CreatureSprite
+          species={activeSpecies}
+          className="battle-sprite player-sprite"
+          frame={idle}
+          flip
+        />
       </div>
 
       <div className="battle-info player-info">

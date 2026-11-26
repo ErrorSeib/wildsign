@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { displayName, speciesOf, statsOf } from '../game/creature';
 import { sfx } from '../game/sfx';
 import { game } from '../game/store';
@@ -6,7 +7,7 @@ import { TYPE_STYLE } from '../game/types';
 import { LOOKS } from '../game/looks';
 import { tileAt } from '../game/zones';
 import { CreatureSprite, PersonSprite } from './sprites';
-import { tileImage } from './tiles';
+import { ANIMATED, tileImage, tileStrip } from './tiles';
 
 /** A 4x scale of a 320x180 widescreen screen: 20 x 11.25 tiles of 16px. */
 const TILE = 64;
@@ -44,6 +45,11 @@ export function WorldView({ running = false }: { running?: boolean }) {
   const sigils = game.s.flags.sigilHollow ? 1 : 0;
 
   const [muted, setMuted] = useState(sfx.muted);
+  const [idle, setIdle] = useState(0);
+  useEffect(() => {
+    const t = window.setInterval(() => setIdle((f) => (f ? 0 : 1)), 760);
+    return () => window.clearInterval(t);
+  }, []);
   const facing = ((game.player as unknown as { dir?: Dir4 }).dir ?? 'down') as Dir4;
   const step = useWalk(`${game.player.x}:${game.player.y}`, running);
   const look = LOOKS[game.s.look] ?? LOOKS[0];
@@ -67,23 +73,30 @@ export function WorldView({ running = false }: { running?: boolean }) {
               const midWall =
                 ch === 'H' && tileAt(zone, x, y - 1) === 'H' && tileAt(zone, x, y + 1) === 'H';
               const variant = midWall ? 3 : (x * 7 + y * 13) % 3;
-              const edges =
-                ch === 'w'
-                  ? (tileAt(zone, x, y - 1) !== 'w' ? 1 : 0) |
-                    (tileAt(zone, x + 1, y) !== 'w' ? 2 : 0) |
-                    (tileAt(zone, x, y + 1) !== 'w' ? 4 : 0) |
-                    (tileAt(zone, x - 1, y) !== 'w' ? 8 : 0)
-                  : 0;
+              const edged = ch === 'w' || ch === 'g';
+              const edges = edged
+                ? (tileAt(zone, x, y - 1) !== ch ? 1 : 0) |
+                  (tileAt(zone, x + 1, y) !== ch ? 2 : 0) |
+                  (tileAt(zone, x, y + 1) !== ch ? 4 : 0) |
+                  (tileAt(zone, x - 1, y) !== ch ? 8 : 0)
+                : 0;
+              const moving = ANIMATED.has(ch);
+              const image = moving
+                ? tileStrip(zone.id, ch, palette, variant, roof, edges, 3)
+                : tileImage(zone.id, ch, palette, variant, roof, edges);
+              const style = {
+                left: x * TILE,
+                top: y * TILE,
+                backgroundImage: `url(${image})`,
+                ...(moving
+                  ? {
+                      '--dur': ch === 'w' ? '1500ms' : ch === 'g' ? '2400ms' : '1900ms',
+                      '--delay': `-${(x * 137 + y * 89) % 1700}ms`,
+                    }
+                  : {}),
+              } as CSSProperties;
               return (
-                <div
-                  key={`${x}-${y}`}
-                  className="tile"
-                  style={{
-                    left: x * TILE,
-                    top: y * TILE,
-                    backgroundImage: `url(${tileImage(zone.id, ch, palette, variant, roof, edges)})`,
-                  }}
-                />
+                <div key={`${x}-${y}`} className={moving ? 'tile anim' : 'tile'} style={style} />
               );
             }),
           )}
@@ -129,7 +142,11 @@ export function WorldView({ running = false }: { running?: boolean }) {
               style={{ left: r.x * TILE, top: r.y * TILE, zIndex: 12 + r.y }}
               title={game.speciesById(r.speciesId).name}
             >
-              <CreatureSprite species={game.speciesById(r.speciesId)} className="roamer-sprite" />
+              <CreatureSprite
+                species={game.speciesById(r.speciesId)}
+                className="roamer-sprite"
+                frame={idle}
+              />
             </div>
           ))}
 
