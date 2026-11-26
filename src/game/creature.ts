@@ -115,7 +115,7 @@ export function giveXp(c: Creature, amount: number): LevelUpResult {
     .map((id) => getMove(id).name);
   return {
     levelsGained: levels,
-    newMoves: after.filter((id) => !before.has(id)),
+    newMoves: after.filter((id) => !before.has(id)).map((id) => getMove(id).name),
     droppedMoves,
   };
 }
@@ -148,17 +148,29 @@ export function restCreature(c: Creature): void {
   for (const mv of movesOf(c)) c.pp[mv.id] = mv.pp;
 }
 
-/** Re-derive the moveset after a species change (evolution). */
-export function refreshMoves(c: Creature): string[] {
+export interface RefreshMovesResult {
+  learned: string[];
+  /** Moves the new body no longer knows. Never replaced silently. */
+  dropped: string[];
+}
+
+/**
+ * Re-derive the moveset after a species change (evolution). The caller passes
+ * the moves the creature knew before the change, because its species has
+ * already been swapped by the time this runs.
+ */
+export function refreshMoves(c: Creature, beforeMoveIds: string[]): RefreshMovesResult {
   const sp = speciesOf(c);
   const wanted = movesFor(sp, c.level).map((m) => m.moveId);
+  const before = new Set(beforeMoveIds);
   const learned: string[] = [];
   const next: Record<string, number> = {};
   for (const id of wanted) {
     const mv = getMove(id);
     next[id] = c.pp[id] ?? mv.pp;
-    if (!(id in c.pp)) learned.push(mv.name);
+    if (!before.has(id)) learned.push(mv.name);
   }
+  const dropped = beforeMoveIds.filter((id) => !(id in next)).map((id) => getMove(id).name);
   c.pp = next;
-  return learned;
+  return { learned, dropped };
 }

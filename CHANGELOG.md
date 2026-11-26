@@ -1,5 +1,26 @@
 # CHANGELOG
 
+## [0.14.1] — nothing lost quietly
+
+Moves can still fall out of the four slots, but the game now says so everywhere it happens.
+
+### Fixed
+- **Evolution no longer swaps a moveset silently.** `refreshMoves` reports both what the new body
+  learned and what it forgot, using the moves known before the species changed, and the evolution
+  dialog adds e.g. `It forgot Vine Snap and Mend in the change.`
+- **Level-up drops read plainly**: `Spriglet forgot Sprout Tap.` instead of `set aside`.
+- **Learned moves print names, not ids**: `Spriglet learned Root Quake.`, not `learned root_quake.`
+
+There is still no forget/replace prompt — the four most recent level moves remain the set — but
+neither path drops one without naming it. A choice prompt would need a stored per-creature
+moveset; it is listed in `TODO.md`.
+
+### Checks
+Smoke is **400 checks**, including a real evolution that reports every move it forgot. Forced in
+the browser: a Lv. 25→26 win shows `Spriglet learned Root Quake.` / `Spriglet forgot Sprout Tap.`
+in the win panel, and Thistlevine→Briarwold shows `It learned Rock Slam.`,
+`It learned Quarry Crush.`, `It forgot Vine Snap and Mend in the change.`
+
 ## [0.14.0] — the roads have a second shift
 
 Every route gets another pair of trainers, so each road now has four new faces of its own on top

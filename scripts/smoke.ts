@@ -6,11 +6,18 @@
  *   npm test
  */
 import { ZONES, START_POS, START_ZONE, WALKABLE, tileAt } from '../src/game/zones';
-import { SPECIES, DEX_COUNT, KEEPER_NAMES, speciesByName } from '../src/game/creatures';
+import {
+  SPECIES,
+  DEX_COUNT,
+  KEEPER_NAMES,
+  getSpecies,
+  movesFor,
+  speciesByName,
+} from '../src/game/creatures';
 import { ITEMS } from '../src/game/items';
 import { journalState } from '../src/game/journal';
 import { fuseKeepers, canFuse } from '../src/game/legendaries';
-import { giveXp, makeCreature } from '../src/game/creature';
+import { giveXp, makeCreature, refreshMoves } from '../src/game/creature';
 import { MOVES } from '../src/game/moves';
 import { calcDamage, newStages } from '../src/game/engine';
 import { WEATHER_BOOST, weatherMultiplier } from '../src/game/weather';
@@ -442,10 +449,33 @@ check('start position walkable', WALKABLE.has(ZONES[START_ZONE].tiles[START_POS.
     }),
   );
 
-  // A creature that outgrows four moves has to say which one it set aside.
+  // A creature that outgrows four moves has to say which one it forgot.
   const grown = makeCreature(1, 5);
   const res = giveXp(grown, 400000);
   check('level-ups that overflow four moves name the one dropped', res.droppedMoves.length > 0);
+
+  // Evolution re-derives the set; it must report both sides of the change.
+  const moveIds = (speciesId: number) => movesFor(getSpecies(speciesId), 30).map((m) => m.moveId);
+  const line = SPECIES.find((sp) => {
+    if (!sp.evoInto) return false;
+    const to = moveIds(sp.evoInto);
+    return moveIds(sp.id).some((id) => !to.includes(id));
+  });
+  check('a species whose evolution changes its moves exists', !!line);
+  if (line) {
+    const expected = moveIds(line.id).filter((id) => !moveIds(line.evoInto!).includes(id));
+    const evo = makeCreature(line.id, 30);
+    const beforeMoves = Object.keys(evo.pp);
+    evo.speciesId = line.evoInto!;
+    const change = refreshMoves(evo, beforeMoves);
+    check(
+      'evolution reports every move it forgot',
+      change.dropped.length === expected.length &&
+        expected.every((id) => change.dropped.includes(MOVES[id].name)),
+      change.dropped.join(','),
+    );
+    check('evolution keeps four moves', Object.keys(evo.pp).length === 4);
+  }
 }
 
 // --- report ------------------------------------------------------------------

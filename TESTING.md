@@ -286,3 +286,16 @@ proven by construction, and `npm run play` exercises the queue but not the wall-
 - [x] `npm run play:full` complete in 74 s: every trainer plus every wild species.
 - [x] `npx tsc --noEmit` clean; `npm run build` clean.
 - [ ] Hand-played walk past the ten new trainers (the bot proves reachability and fights only).
+
+## v0.14.1 — moves that fall out are named
+
+- [x] `npm test` 400 checks, including `evolution reports every move it forgot` and
+      `evolution keeps four moves`.
+- [x] Browser battle: forced a Lv. 25 Spriglet one win from Lv. 26 (Finlet, Millrace Path).
+      The win panel read `Spriglet grew to Lv. 26!`, `Spriglet learned Root Quake.`,
+      `Spriglet forgot Sprout Tap.`
+- [x] Browser evolution: Thistlevine at Lv. 40 evolved into Briarwold; the dialog read
+      `It learned Rock Slam.`, `It learned Quarry Crush.`,
+      `It forgot Vine Snap and Mend in the change.`
+- [x] `npx tsc --noEmit` clean; `npm run build` clean.
+- [ ] No forget/replace choice yet; the newest four level moves still win. Not hand-played.

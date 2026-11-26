@@ -25,6 +25,9 @@ Ordered by player-visible impact per unit of risk. Strike through when done.
       setting in the docs in sync.
 - [x] Catch rates that make the story catches possible (keepers 60/255, orbs ₽90).
 - [x] Every tuned device purchasable (both shops stock all eight).
+- [ ] Forget/replace prompt when a fifth move arrives; the set is still the newest four, so the
+      oldest retires even when a player would rather keep it. Evolution and level-ups now name
+      what was dropped.
 - [ ] Remappable keys.
 - [ ] Save slots and save export/import (currently one autosave slot).
 - [ ] Remappable keys.

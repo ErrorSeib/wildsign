@@ -1598,7 +1598,7 @@ export class Game {
           lines.push(`${displayName(c)} grew to Lv. ${c.level}!`);
           for (const m of res.newMoves) lines.push(`${displayName(c)} learned ${m}.`);
           if (res.droppedMoves.length > 0) {
-            lines.push(`${displayName(c)} set aside ${res.droppedMoves.join(' and ')}.`);
+            lines.push(`${displayName(c)} forgot ${res.droppedMoves.join(' and ')}.`);
           }
         }
       });
@@ -1884,8 +1884,9 @@ export class Game {
     if (!intoId) return;
     this.say([`What? ${displayName(next)} is evolving!`], {
       onDone: () => {
+        const beforeMoves = movesOf(next).map((m) => m.id);
         next.speciesId = intoId;
-        const learned = refreshMoves(next);
+        const { learned, dropped } = refreshMoves(next, beforeMoves);
         this.recordSeen(intoId);
         this.recordCaught(intoId);
         const into = speciesOf(next);
@@ -1893,6 +1894,9 @@ export class Game {
           [
             `${fromSpecies.name} evolved into ${into.name}!`,
             ...learned.map((m) => `It learned ${m}.`),
+            ...(dropped.length
+              ? [`It forgot ${dropped.join(' and ')} in the change.`]
+              : []),
           ],
           {
             onDone: () => {
