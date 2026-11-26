@@ -872,6 +872,8 @@ async function main(): Promise<void> {
       }
     }
     check('beat the Provost of the Ashguild', !!game.s.flags.beat_aurel);
+    check('the chapter-two credits are marked seen', !!game.s.flags.creditsSeen);
+    if (game.creditsOpen) game.closeCredits();
     check('all eight sigils', game.sigilCount() === 8, String(game.sigilCount()));
   }
 

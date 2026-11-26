@@ -7,6 +7,7 @@ import { game } from './game/store';
 import { ZONES } from './game/zones';
 import type { Dir } from './game/zones';
 import { BattleView } from './ui/BattleView';
+import { CreditsScreen } from './ui/CreditsScreen';
 import { DialogBox } from './ui/DialogBox';
 import { MenuOverlay, ShopOverlay } from './ui/MenuOverlay';
 import { TitleScreen } from './ui/TitleScreen';
@@ -41,6 +42,13 @@ function useKeyboard(): boolean {
       if (e.key === 'Shift') {
         runRef.current = true;
         setRunning(true);
+        return;
+      }
+      if (game.creditsOpen) {
+        if (back || e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          game.closeCredits();
+        }
         return;
       }
       const dlg = game.dialog;
@@ -211,6 +219,7 @@ export function App() {
         {game.screen === 'title' ? <TitleScreen /> : null}
         {game.screen === 'world' ? <WorldView running={running} /> : null}
         {game.screen === 'battle' ? <BattleView /> : null}
+        {game.creditsOpen ? <CreditsScreen /> : null}
         {menuOpen ? <MenuOverlay /> : null}
         {game.menu === 'shop' ? <ShopOverlay /> : null}
         {game.dialog ? <DialogBox /> : null}

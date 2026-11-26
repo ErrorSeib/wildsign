@@ -180,6 +180,8 @@ function sanitiseSave(data: SaveData): SaveData {
 export class Game {
   version = 0;
   screen: Screen = 'title';
+  /** The chapter-two credits, shown once when the Provost falls. */
+  creditsOpen = false;
   save: SaveData | null = null;
   player = { x: START_POS.x, y: START_POS.y, dir: 'down' as Dir };
   zoneId: string = START_ZONE;
@@ -284,6 +286,12 @@ export class Game {
     this.stopFlush();
     this.pendingAfter = null;
     this.spawnRoamers();
+    // A save that finished chapter two before credits existed still deserves its ending.
+    if (this.s.flags.sigilKeep && !this.s.flags.creditsSeen) {
+      this.s.flags.creditsSeen = true;
+      this.creditsOpen = true;
+      this.saveGame();
+    }
     this.touch();
   }
 
@@ -1632,6 +1640,7 @@ export class Game {
     const b = this.battle;
     if (!b || !b.over) return;
     const result = b.over.result;
+    const endedChapterTwo = result === 'win' && b.trainer?.id === 'aurel';
     this.battle = null;
     this.stopFlush();
     this.pendingAfter = null;
@@ -1644,9 +1653,25 @@ export class Game {
       this.s.x = START_POS.x;
       this.s.y = START_POS.y;
     }
+    if (endedChapterTwo && !this.s.flags.creditsSeen) {
+      this.s.flags.creditsSeen = true;
+      this.creditsOpen = true;
+    }
     this.saveGame();
     this.touch();
     this.checkEvolution();
+  }
+
+  closeCredits(): void {
+    if (!this.creditsOpen) return;
+    this.creditsOpen = false;
+    this.touch();
+  }
+
+  /** Reopen the chapter-two credits from the journal after they have been seen. */
+  showCredits(): void {
+    this.creditsOpen = true;
+    this.touch();
   }
 
   /** Send a party member to the box. The party is never left empty. */

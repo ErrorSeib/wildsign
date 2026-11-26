@@ -331,3 +331,24 @@ proven by construction, and `npm run play` exercises the queue but not the wall-
 - [x] `npm test` 406 checks; `npx tsc --noEmit` and `npm run build` clean.
 - [ ] No bulk "release all duplicates" action; release is one card at a time. Sort is only in the
       box, not the party list. Not hand-played.
+
+## v0.16.0 — credits and documentation recovery
+
+- [x] `npm test` 406 checks; `npx tsc --noEmit` clean.
+- [x] `npm run play` completes; the run log shows `the chapter-two credits are marked seen` and
+      `all eight sigils`.
+- [x] Browser: forced the Provost win/`endBattle()` path; the credits overlay opened with trainer,
+      playtime, sigils, guide, lead and Wildsign stats. **Return to the valley** closed it and set
+      `creditsOpen` false.
+- [x] Browser: title footer reads “Eight sigils, three keepers, and a road north”.
+- [x] Documentation audit: GOAL, ROADMAP, PROGRESS, TODO, KNOWN_ISSUES, README, NEEDS_USER and
+      DECISIONS now describe the current build; stale “two sigils”, “258 checks” and “economy has no
+      income” claims removed.
+- [x] Browser: journal shows **View credits** after `creditsSeen`; clicking it opens the credits, and
+      closing returns to the game.
+- [x] Browser: Help type lines now read e.g. `beats Tide and Gloom · weak to Ember and Gale`.
+- [x] `npm run build` clean.
+- [ ] Credits layout not checked at every window scale; only the current 1280×720 stage.
+- [x] Old completed save migration: a save with `sigilKeep` and no `creditsSeen` was written and
+      continued; the credits opened and set `creditsSeen`.
+- [ ] Not hand-played; no fresh human campaign.

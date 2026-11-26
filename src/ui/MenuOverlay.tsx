@@ -7,7 +7,7 @@ import { getItem } from '../game/items';
 import { journalState } from '../game/journal';
 import { game } from '../game/store';
 import { ZONES } from '../game/zones';
-import { TYPES, TYPE_STYLE, strongAgainst } from '../game/types';
+import { TYPES, TYPE_STYLE, strongAgainst, weakTo } from '../game/types';
 import { HpBar, StatusChip, TypeChips, XpBar } from './bits';
 import { SettingsPanel } from './SettingsPanel';
 import { CreatureSprite } from './sprites';
@@ -267,6 +267,17 @@ export function MenuOverlay() {
                     <span>Wardens</span>
                     <strong>{wardensBeaten}</strong>
                   </div>
+                  {flags.creditsSeen ? (
+                    <button
+                      className="mini-btn journal-credits"
+                      onClick={() => {
+                        game.closeMenu();
+                        game.showCredits();
+                      }}
+                    >
+                      View credits
+                    </button>
+                  ) : null}
                 </aside>
               </div>
             </>
@@ -581,7 +592,9 @@ export function MenuOverlay() {
                   <div key={t} className="guide-type">
                     <span className="guide-swatch" style={{ background: TYPE_STYLE[t].main }} />
                     <strong>{t}</strong>
-                    <span>beats {strongAgainst(t).join(' and ')}</span>
+                    <span>
+                      beats {strongAgainst(t).join(' and ')} · weak to {weakTo(t).join(' and ')}
+                    </span>
                   </div>
                 ))}
               </div>

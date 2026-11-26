@@ -1,5 +1,27 @@
 # CHANGELOG
 
+## [0.16.0] — an ending, and documents that tell the truth
+
+The campaign now closes on a screen instead of a dismissed battle panel, and the source-of-truth
+documents have been rebuilt around the eight-sigil build instead of the old two-sigil one.
+
+### Added
+- **Chapter-two credits** after the Provost falls, shown once. It reports the run's own trainer name,
+  playtime, sigils, guide count, lead Undermon and Wildsign state, then returns to the valley.
+  `creditsSeen` is saved; a completed save from before this version sees the ending on its next
+  continue.
+- **Title copy corrected** from “Two sigils…” to “Eight sigils, three keepers, and a road north”.
+- `GOAL.md` rewritten around the actual product, with 20 measurable acceptance criteria covering the
+  campaign, trainers, weather, box, moves, save and ending; `ROADMAP.md`, `PROGRESS.md`, `TODO.md`,
+  `KNOWN_ISSUES.md`, `README.md` and `NEEDS_USER.md` brought in line with the build.
+- **Replayable credits** from the journal after the ending has been seen.
+- Help now lists each type's **weaknesses** as well as what it beats.
+- `DECISIONS.md` records the credits, box-release and weather-visibility calls.
+
+### Checks
+`npm test` 406 checks; `npm run play` completes to the credits and asserts `creditsSeen`; credits
+screen rendered and dismissed in the browser; build clean.
+
 ## [0.15.0] — room in the box
 
 The full playthrough ends with nearly a hundred creatures in the box and no way to find or shed

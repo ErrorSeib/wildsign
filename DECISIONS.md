@@ -138,3 +138,29 @@ requirements, town palettes, the trainer/sigil payload) instead of inventing a n
 Maps are generated from a base street plus rectangular patches. That guarantees 30-wide rows and
 a continuous south-to-north road, which the smoke suite verifies by flood fill from the arrival
 tile: no town can ship with an unreachable shop, mender or cache.
+
+## D20 — The story closes on a credits screen, not another dialog
+
+The Provost's defeat already prints `END OF CHAPTER TWO.` in the battle panel, but that panel is
+dismissed with one button and the moment leaves no mark on the run. The credits screen is shown once,
+after the battle is dismissed, and it is built from the save rather than a canned list: trainer name,
+playtime, sigils, guide count, lead creature and whether the Wildsign was made. It is also the only
+place the game addresses the player directly. `creditsSeen` is a save flag, so continuing an old run
+never replays it. A journal entry to revisit it is still on the TODO.
+
+## D21 — The box can release, but never the story pieces
+
+Box management without release just moves the hoarding problem around. Release is per card with an
+inline two-step confirmation, because deletion is the one irreversible action in the game. The store
+refuses KEEPERS and any `legendary` species before touching the array, so a stale UI or a future
+caller cannot strand the Cairn fusion. Sorting is a view, not a reorder of the saved box, and the
+chosen order lives in machine prefs because it is a reading preference rather than a property of the
+run.
+
+## D22 — Weather is a rule with a face
+
+The 1.5x multiplier existed in `calcDamage` before the battle screen acknowledged it, which made it
+feel decorative. The HUD badge, opening line, arena overlay and move markers all read from the same
+`WEATHER_BOOST` table as the damage formula, so the explanation cannot drift from the rule. Boosted
+moves are marked only when they deal damage; status moves are unaffected. The multiplier applies to
+both sides and is unchanged from the balance the playthrough was tuned against.

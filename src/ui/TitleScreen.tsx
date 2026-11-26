@@ -36,7 +36,7 @@ export function TitleScreen() {
           Settings
         </button>
       </div>
-      <p className="title-foot">Two sigils, three keepers, and a road north</p>
+      <p className="title-foot">Eight sigils, three keepers, and a road north</p>
       {creating ? <CharacterCreator onCancel={() => setCreating(false)} /> : null}
       {settings ? (
         <div className="overlay" onClick={() => setSettings(false)}>

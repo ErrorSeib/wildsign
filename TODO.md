@@ -1,55 +1,63 @@
 # TODO (prioritised)
 
-Ordered by player-visible impact per unit of risk. Strike through when done.
+Ordered by player-visible impact per unit of risk. Tick when done; keep the completed items at the
+bottom as a record.
 
 ## P0 — correctness / blockers
-- [x] Headless smoke suite (`npm test`, 180 checks).
-- [x] **Scripted full playthrough** (`npm run play`): starter → Juno → sigil → road → keepers →
-      fusion → Ashgate → foundry → counting room, with 21 assertions. Exits non-zero on failure.
-- [x] Verify the fusion end-to-end in-game (done: party of 4 → Wildsign, `wildsignMade`).
-- [x] Confirm no black gaps at every camera extremity (nine positions across five zones,
-      including every foundry edge, verified covered).
 
-## P1 — content the game currently promises
-- [x] Slagmoor interiors: Brann's House and the Quarry Office.
-- [x] Cassiel's counting room and an explicit end-of-chapter beat (stage three).
-- [x] All eight sigils, one per town, with the eighth held by the final boss.
-- [x] Something for the Wildsign to unlock: it lifts the Ashgate bar to the Foundry Yard.
-- [x] Chapter two: the north road, five Warden towns and the Provost.
+- [x] Headless smoke suite (`npm test`, now 406 checks).
+- [x] Scripted full playthrough (`npm run play`): starter → eight sigils → Provost → credits.
+- [x] Reachability and warp coverage in the smoke suite; all 17 areas enterable.
+- [x] Battle/catch/level/evolution/heal/shop/save/export verified from the browser.
+- [ ] Watch item: a scripted `newGame()` during a live run once blanked `#root`; never reproduced.
+      Re-test if a UI reset is added.
 
-## P2 — systems
-- [x] Options tab: text speed, reduced motion, sound (persisted in the save).
-- [x] A repeatable source of money: wild wins pay `6 + 2*level`, so the orb economy cannot
-      dead-end.
-- [ ] Battle speed toggle (Normal / Fast / Instant) and it persists — done in v0.9.0, keep the
-      setting in the docs in sync.
-- [x] Catch rates that make the story catches possible (keepers 60/255, orbs ₽90).
-- [x] Every tuned device purchasable (both shops stock all eight).
-- [ ] Forget/replace prompt when a fifth move arrives; the set is still the newest four, so the
-      oldest retires even when a player would rather keep it. Evolution and level-ups now name
-      what was dropped.
-- [ ] Remappable keys.
-- [ ] Save slots and save export/import (currently one autosave slot).
-- [ ] Remappable keys.
-- [x] Trainers across the routes: now ten, with rematches after the Wildsign.
-- [ ] Battle: a proper "run" formula display, and a way to see the effectiveness chart
-      in-game (the Guide tab has types but not the full matrix).
-- [x] Dex completion rewards: first-catch bounty plus 25/50/100/151 milestones.
+## P1 — systems players will miss in a full release
 
-## P3 — presentation
-- [x] Weather and per-zone tint (pollen, drizzle, ash, vignette).
-- [x] Procedural soundtrack per place and for battles.
-- [x] Map tab drawn from the zone grid.
-- [ ] Title screen art pass; credits.
-- [x] Battle intro flash.
-- [ ] Trainer-class battle intros.
-- [x] Dex filters (All / Caught / Missing) and habitat + evolution on caught entries.
+- [ ] **Save slots** (three manual slots + autosave) and a title-screen slot picker. The save layer
+      currently assumes one `wildsign-save-v1` key; export/import already handles backup.
+- [ ] **Remappable keys** for movement, confirm, cancel, menu and run; conflicts rejected, defaults
+      reset in Settings.
+- [ ] **Move replacement choice** when a fifth move arrives. This needs a stored per-creature moveset;
+      current sets are derived from species + level, so a prompt alone would not be honest.
+- [ ] **Full type matrix and run formula** in Help; the current Help says what each type beats but
+      does not show the 8×8 grid or the escape calculation.
+
+## P2 — content and polish
+
+- [x] Replayable credits: a “View credits” button in the journal after `creditsSeen`.
+- [ ] Trainer-class battle intro variations (Warden, Ace, Pilgrim) instead of one generic trainer line.
+- [ ] Fix the one Slagmoor scenery door (third house) or make it an interior.
+- [ ] Alder/Millrace water seam: shared channel or a deliberate embankment; currently a map redesign.
+- [ ] Title-screen art pass; refresh README screenshots from the current build.
+- [ ] Optional: bulk "release duplicates" filter in the box (current release is one at a time).
+
+## P3 — presentation / accessibility
+
+- [ ] Colour-independent status cues in battle (status names exist; add shapes/icons).
+- [ ] Text-size option independent of window scale.
+- [ ] Reduced-motion coverage for weather overlays and credits.
+- [ ] On-screen prompts for the 1–4 battle keys on touch layouts.
 
 ## P4 — performance
-- [ ] Profile `WorldView` with two zones; memoise tile layers per zone so a camera pan does
-      not re-render 1 200 tile divs.
-- [ ] Cache creature sprite data URLs across battles (already keyed, verify hit rate).
+
+- [ ] Profile `WorldView` with two zones and a 96-card box; memoise the tile layer per zone.
+- [ ] Measure and record frame timing during a camera pan in `TESTING.md`.
+- [ ] Verify creature sprite data-URL cache hit rate across battles.
 
 ## P5 — release
-- [ ] Tauri 2 packaging for Linux/Windows/Android (blocked, see NEEDS_USER.md).
-- [ ] README screenshots refreshed from the built game.
+
+- [ ] Tauri 2 packaging for Linux/Windows/Android (blocked on Rust/Android toolchain; see
+      `NEEDS_USER.md`).
+- [ ] Merge the development branch into `main` (user-level; see `NEEDS_USER.md`).
+- [ ] Final human playtest and balance pass.
+
+## Done (kept for the record)
+
+- [x] 151-creature guide with habitats, evolution and filters.
+- [x] All eight sigils, eight towns, five routes, four interiors.
+- [x] Chapter two: north road, five Warden towns, Vesper Keep, Provost and credits.
+- [x] 36 trainers with rematch ladders; full trainer sweep in the bot.
+- [x] Weather mechanical in battle and visible in the HUD.
+- [x] Box sort/release with keeper protection.
+- [x] Save export/import; instant battle speed; ending credits.
