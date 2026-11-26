@@ -1685,6 +1685,7 @@ img.pixel,
   text-shadow: 0 6px 0 #7a5a16, 0 12px 0 #241a06, 8px 8px 0 rgba(0, 0, 0, 0.4);
 }
 .logo-sub {
+  white-space: nowrap;
   font-size: var(--l-sm);
   letter-spacing: 0.3em;
   text-transform: uppercase;

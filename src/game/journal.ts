@@ -49,7 +49,7 @@ export const CHAPTERS: Chapter[] = [
     title: 'Stage one — Alder Hollow',
     goals: [
       { id: 'partner', label: 'Choose a partner in Rook\u2019s workshop', flag: 'starter' },
-      { id: 'first-catch', label: 'Catch your first creature', counter: 'caught', atLeast: 1, note: 'count' },
+      { id: 'first-catch', label: 'Catch your first Undermon', counter: 'caught', atLeast: 1, note: 'count' },
       { id: 'full-team', label: 'Fill a team of six', counter: 'partySize', atLeast: 6, note: 'of', of: 6 },
       { id: 'warden', label: 'Beat a Warden in a standing battle', counter: 'wardensBeaten', atLeast: 1, note: 'beaten' },
       { id: 'sigil-hollow', label: 'Earn the Hollow sigil', flag: 'sigilHollow' },

@@ -815,7 +815,7 @@ export const ZONES: Record<string, Zone> = {
         x: 5,
         y: 6,
         kind: 'sign',
-        lines: ['MENDER BRANN', 'Open all hours. Bring the creature, not the story.'],
+        lines: ['MENDER BRANN', 'Open all hours. Bring the Undermon, not the story.'],
       },
       {
         id: 'shop_seppa',
@@ -977,7 +977,7 @@ export const ZONES: Record<string, Zone> = {
         species: 'Sunder',
         level: 14,
         lines: [
-          'Something is folded into the west hollow of the stone, and it is not a creature shape at all.',
+          'Something is folded into the west hollow of the stone, and it is not an Undermon shape at all.',
           'It unfolds. Slate plates, a jaw like a door, and the whole plateau goes quiet.',
           'Sunder does not roar. It sets itself down, and waits to see what you do.',
         ],
@@ -1113,7 +1113,7 @@ export const ZONES: Record<string, Zone> = {
         color: '#6b4a35',
         hair: '#d9cbb4',
         lines: [
-          'Sit. The yard eats boots and it will eat your creatures too if you let it.',
+          'Sit. The yard eats boots and it will eat your Undermon too if you let it.',
           "There. Not a scratch. Rook's work is neat and his salves are better than anything Cassiel sells.",
         ],
       },

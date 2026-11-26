@@ -1,4 +1,4 @@
-# WILDSIGN — Project Goal (source of truth)
+# Poketales: Undermon — Project Goal (source of truth)
 
 This file is the authoritative statement of what WILDSIGN is meant to be. If context is
 lost, read this first, then `PROGRESS.md`, then `TODO.md`.
@@ -9,6 +9,10 @@ A creature-capture RPG about a valley where the Wardens cut **eight sigils** out
 that was whole, and the road north has been shut by the people who hold the foundry.
 You are Rook's apprentice. You pick one of three creatures, beat your rival, and then go and
 find out what the sigils were for.
+
+In-world the creatures are called **Undermon**, and the product is **Poketales: Undermon**
+(previously worked as *WILDSIGN*; the Wildsign itself remains the legendary fusion, not the
+title). Internal identifiers, storage keys and file names keep the old spelling on purpose.
 
 It must read as an authentic Game Boy Advance-era pixel game: 16px tiles drawn at 4x, 16x32
 walkers, 64x64 creatures, a 20 x 11.25 tile widescreen view, stepped camera movement, chunky

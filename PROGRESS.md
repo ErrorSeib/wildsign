@@ -92,3 +92,10 @@ Read `GOAL.md`, then `TODO.md`. Check `git log --oneline | head` for the last ch
 - First catch of a species pays ₽40 + 6×level and names the guide entry in the battle log.
 - Guide milestones at 25/50/100/151 pay ₽600/1,500/3,500/9,000 once each, stored as flags.
 - Catches save immediately. Duplicates pay nothing (verified).
+
+## v0.11.0 — Poketales: Undermon
+
+- Rebranded the title screen, browser tab and README to **Poketales: Undermon**.
+- All player-facing uses of “creature” now say **Undermon**, with grammar fixed by hand.
+- The Wildsign stays as the legendary's name; storage keys and filenames are unchanged so old
+  saves and `.wsave` exports still load.

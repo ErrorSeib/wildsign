@@ -822,7 +822,7 @@ export class Game {
         [
           `There you are, ${this.s.name}. Shut the door, the draught gets into the solder.`,
           'Sit down. No — stand. Standing is traditional.',
-          'Three devices, three creatures. One each. Pick the one that looks back at you.',
+          'Three devices, three Undermon. One each. Pick the one that looks back at you.',
           found
             ? '...and I hear you found the fourth hatch. That one was never meant to be offered. It is awake, and it has chosen to wait for you.'
             : 'Take your time. They are not going anywhere. Neither am I.',
@@ -835,7 +835,7 @@ export class Game {
       this.say(
         [
           'Juno has been pacing outside for an hour. She will not wait forever.',
-          'Go on. She picked her creature before you even woke up.',
+          'Go on. She picked her Undermon before you even woke up.',
         ],
         { name: 'Rook' },
       );
@@ -854,7 +854,7 @@ export class Game {
           'Here. The Hollow Sigil. It was mine when I was your age, and it has been sitting in a drawer feeling sorry for itself.',
           'There are eight of those in Vespera. Eight Warden houses, eight sigils, and a road north that the Ashguild has shut.',
           'Take five more orbs, and this. A Warden Seal \u2014 a last resort, and it does not miss, so do not spend it on something that does not matter.',
-          'And listen — devices are not the only thing that catches a creature. Being worth following is the other thing.',
+          'And listen — devices are not the only thing that catches an Undermon. Being worth following is the other thing.',
           `That is the whole of stage one, ${this.s.name}. The road to Slagmoor opens in stage two.`,
         ],
         { name: 'Rook' },
@@ -985,7 +985,7 @@ export class Game {
       this.s.flags.foundCairn = true;
       this.say([
         'A cairn of stacked slate, shoulder-high, worn smooth on every face but the top one.',
-        'The top stone has three hollows cut into it, each the size of a curled-up creature.',
+        'The top stone has three hollows cut into it, each the size of a curled-up Undermon.',
         'The Wardens cut their eight sigils out of whatever stood here first. This is the stump of it.',
       ]);
       this.saveGame();
@@ -1620,7 +1620,7 @@ export class Game {
     if ((this.s.bag[deviceId] ?? 0) <= 0) return;
     if (b.kind === 'trainer') {
       b.phase = 'busy';
-      this.pushLines(["You can't catch another trainer's creature!"], () => {
+      this.pushLines(["You can't catch another trainer's Undermon!"], () => {
         if (this.battle) {
           this.battle.phase = 'choose';
           this.touch();

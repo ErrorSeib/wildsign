@@ -20,8 +20,8 @@ export function TitleScreen() {
         ))}
       </div>
       <div className="logo">
-        <span className="logo-main">WILDSIGN</span>
-        <span className="logo-sub">VESPERA · a creature chronicle</span>
+        <span className="logo-main">POKETALES</span>
+        <span className="logo-sub">UNDERMON · a Vespera chronicle</span>
       </div>
       <div className="title-actions">
         <button className="btn btn-primary" onClick={() => setCreating(true)}>

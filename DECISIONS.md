@@ -114,3 +114,15 @@ only question a completionist has. All 151 slots are always drawn: unseen ones a
 `???`, seen ones show their art, caught ones add habitat and evolution. Habitat text is derived
 from `ZONES` encounter tables at module load instead of being written into the species data, so
 moving a species to a new route updates the guide automatically and the two can never disagree.
+
+## D18 — Named Poketales: Undermon, while the Wildsign stays a creature
+The product is **Poketales: Undermon**; in-world the animals are Undermon. The Wildsign was the
+old title and is also the legendary at the end of chapter one, so renaming it would rewrite the
+story's central noun for no player benefit — it stays a creature name. Player-facing “creature”
+became “Undermon”, but internal names (`Species`, `creature.ts`, `wildsign-save-v1`,
+`wildsign-prefs-v1`) were deliberately left alone: changing the save key would strand every
+existing run and every exported `.wsave`.
+
+Note for release: “Poketales” is close to a well-known trademark. Nothing is published, so this
+costs nothing today; if the game is ever released, get a name check first. The whole brand lives
+in one logo block and the page title, so a swap is small.

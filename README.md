@@ -1,7 +1,7 @@
-# WILDSIGN
+# Poketales: Undermon
 
 A creature-capture RPG for the browser, built as an authentic GBA-era pixel game: 16px tiles
-at 4x, 151 creatures, eight types, and a valley where the Wardens cut eight sigils out of
+at 4x, 151 Undermon, eight types, and a valley where the Wardens cut eight sigils out of
 something that used to be whole.
 
 ![Alder Hollow](shots/seam-boundary.png)
@@ -22,6 +22,9 @@ npm test         # headless smoke suite (data, zones, gate, fusion, save)
 npm run play     # a bot plays the story start to finish
 npm run play:full # ...and also loses, shops, boxes, beats every trainer, catches every species
 ```
+
+In the fiction the creatures are **Undermon**; in code and filenames they are still
+`creature`/`Species`, and the save key is unchanged so old runs keep loading.
 
 There is no backend. Saves live in `localStorage` under `wildsign-save-v1`.
 

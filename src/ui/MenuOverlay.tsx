@@ -264,7 +264,7 @@ export function MenuOverlay() {
                 </span>
               </div>
               {s.party.length === 0 ? (
-                <p className="empty">You have no creatures yet. Rook is waiting in his workshop.</p>
+                <p className="empty">You have no Undermon yet. Rook is waiting in his workshop.</p>
               ) : (
                 <div className="party-grid">
                   {s.party.map((c) => {
@@ -503,11 +503,11 @@ export function MenuOverlay() {
                 <p>M opens this menu. In battle, keys 1–4 pick a move.</p>
                 <h3>Capturing</h3>
                 <p>
-                  Weaken a creature and put a status on it, then throw a device. A device tuned to
-                  the creature's type works three times better; a device for a type that beats it
+                  Weaken an Undermon and put a status on it, then throw a device. A device tuned to
+                  the Undermon's type works three times better; a device for a type that beats it
                   works half as well.
                 </p>
-                <p>Sleep and frostbite make a creature twice as easy to catch.</p>
+                <p>Sleep and frostbite make an Undermon twice as easy to catch.</p>
               </div>
               <div className="guide-col">
                 <h3>Types</h3>

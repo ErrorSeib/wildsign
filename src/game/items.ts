@@ -38,7 +38,7 @@ export const ITEMS: Record<string, Item> = {
   },
   wake_bell: {
     id: 'wake_bell', name: 'Wake Bell', kind: 'status', price: 120, cures: ['sleep'],
-    desc: 'A sharp little bell. Wakes a sleeping creature.',
+    desc: 'A sharp little bell. Wakes a sleeping Undermon.',
   },
   antidote: {
     id: 'antidote', name: 'Antidote', kind: 'status', price: 120, cures: ['poison'],
@@ -58,11 +58,11 @@ export const ITEMS: Record<string, Item> = {
   },
   spark: {
     id: 'spark', name: 'Spark', kind: 'revive', price: 500, revive: 0.5,
-    desc: 'Rouses a fainted creature with half its HP.',
+    desc: 'Rouses a fainted Undermon with half its HP.',
   },
   revive: {
     id: 'revive', name: 'Full Revive', kind: 'revive', price: 1400, revive: 1,
-    desc: 'Rouses a fainted creature with all its HP.',
+    desc: 'Rouses a fainted Undermon with all its HP.',
   },
 
   field_orb: {
@@ -75,35 +75,35 @@ export const ITEMS: Record<string, Item> = {
   },
   verdant_snare: {
     id: 'verdant_snare', name: 'Verdant Snare', kind: 'device', price: 350, type: 'Verdant',
-    desc: 'A woven snare tuned to Verdant creatures.',
+    desc: 'A woven snare tuned to Verdant Undermon.',
   },
   cinder_capsule: {
     id: 'cinder_capsule', name: 'Cinder Capsule', kind: 'device', price: 350, type: 'Ember',
-    desc: 'A clay capsule fired hot. Tuned to Ember creatures.',
+    desc: 'A clay capsule fired hot. Tuned for Ember Undermon.',
   },
   tide_orb: {
     id: 'tide_orb', name: 'Tide Orb', kind: 'device', price: 350, type: 'Tide',
-    desc: 'A glass sphere of still water. Tuned to Tide creatures.',
+    desc: 'A glass sphere of still water. Tuned for Tide Undermon.',
   },
   volt_coil: {
     id: 'volt_coil', name: 'Volt Coil', kind: 'device', price: 350, type: 'Volt',
-    desc: 'A wound copper coil. Tuned to Volt creatures.',
+    desc: 'A wound copper coil. Tuned for Volt Undermon.',
   },
   bedrock_cask: {
     id: 'bedrock_cask', name: 'Bedrock Cask', kind: 'device', price: 350, type: 'Stone',
-    desc: 'A heavy stone cask. Tuned to Stone creatures.',
+    desc: 'A heavy stone cask. Tuned for Stone Undermon.',
   },
   gale_net: {
     id: 'gale_net', name: 'Gale Net', kind: 'device', price: 350, type: 'Gale',
-    desc: 'A net that hangs in the air by itself. Tuned to Gale creatures.',
+    desc: 'A net that hangs in the air by itself. Tuned for Gale Undermon.',
   },
   frost_prism: {
     id: 'frost_prism', name: 'Frost Prism', kind: 'device', price: 350, type: 'Frost',
-    desc: 'A prism of clear ice. Tuned to Frost creatures.',
+    desc: 'A prism of clear ice. Tuned for Frost Undermon.',
   },
   gloom_lantern: {
     id: 'gloom_lantern', name: 'Gloom Lantern', kind: 'device', price: 350, type: 'Gloom',
-    desc: 'A lantern that burns dark. Tuned to Gloom creatures.',
+    desc: 'A lantern that burns dark. Tuned for Gloom Undermon.',
   },
   warden_seal: {
     id: 'warden_seal', name: 'Warden Seal', kind: 'device', price: 0, devicePower: 8,

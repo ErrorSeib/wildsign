@@ -1,5 +1,30 @@
 # CHANGELOG
 
+## [0.11.0] — Poketales: Undermon
+
+The game and its creatures get the names they will ship under.
+
+### Changed
+- **Title screen** reads **POKETALES** with **UNDERMON · a chronicle of Vespera** beneath it;
+  the browser tab and README follow.
+- **The creatures are called Undermon** in every player-facing line: item descriptions, the
+  journal's first-catch aim, mender and warden dialogue, the guide's catching help, the empty
+  party message, and the “can't catch another trainer's …” refusal.
+- Grammar was adjusted rather than blind-replaced: “an Undermon”, “Tuned for Verdant
+  Undermon”, plural unchanged.
+- The **Wildsign** keeps its name: it is the legendary the story is about, not the product
+  title. Save keys (`wildsign-save-v1`), prefs keys and filenames are untouched, so existing
+  runs and exports still load.
+
+### Decision note
+“Poketales” sits close to a certain trademark; see D18 in `DECISIONS.md`. The name is one
+component (`TitleScreen.tsx`) plus `index.html`, so a rename remains a ten-minute change if
+it is ever needed before release.
+
+### Checks
+`tsc` clean, 267 smoke checks, build, and a title-screen screenshot at 1440×900.
+
+
 ## [0.10.1] — the survey pays
 
 Catching 151 creatures cost orbs and returned nothing but a number going up.
