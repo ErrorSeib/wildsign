@@ -276,3 +276,13 @@ proven by construction, and `npm run play` exercises the queue but not the wall-
 - [x] `npx tsc --noEmit` clean; `npm run build` clean.
 - [x] `npm run play` complete, 8/8 sigils, exit 0.
 - [ ] A hand-played check that the boost feels fair across all three skies.
+
+## v0.14.0 — a second pair on every route
+
+- [x] `npm test` 397 checks: 36 trainers, unique trainer ids, every route carries at least four.
+- [x] `npm run play` complete in 5 s, 8/8 sigils, exit 0.
+- [x] `npm run play:trainers` complete in 7 s: full campaign then every trainer,
+      `beat every trainer (36)`, exit 0.
+- [x] `npm run play:full` complete in 74 s: every trainer plus every wild species.
+- [x] `npx tsc --noEmit` clean; `npm run build` clean.
+- [ ] Hand-played walk past the ten new trainers (the bot proves reachability and fights only).

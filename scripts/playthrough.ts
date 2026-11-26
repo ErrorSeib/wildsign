@@ -543,6 +543,8 @@ async function grindTo(level: number, spot: Pos, opts: { keepHealthy?: boolean }
 
 // --- full playtest: storage, shop, blackout, every trainer, every species ----
 const FULL = process.argv.includes('--full');
+/** Every trainer, without the every-species marathon that follows it. */
+const SWEEP = FULL || process.argv.includes('--trainers');
 
 function deviceCount(): number {
   return Object.keys(game.s.bag).reduce(
@@ -873,8 +875,8 @@ async function main(): Promise<void> {
     check('all eight sigils', game.sigilCount() === 8, String(game.sigilCount()));
   }
 
-  // Every trainer, including the two on the Millrace the story walks past.
-  if (FULL) {
+  // Every trainer, including everyone on the roads the story walks past.
+  if (SWEEP) {
     const trainers = Object.values(ZONES).flatMap((z) =>
       z.objects
         .filter((o) => o.kind === 'trainer' && o.trainer)

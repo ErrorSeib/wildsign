@@ -416,12 +416,12 @@ check('start position walkable', WALKABLE.has(ZONES[START_ZONE].tiles[START_POS.
 // --- trainers and move slots -------------------------------------------------
 {
   const trainers = Object.values(ZONES).flatMap((z) => z.objects.filter((o) => o.kind === 'trainer'));
-  check('twenty-six trainers in the valley', trainers.length >= 26, String(trainers.length));
+  check('thirty-six trainers in the valley', trainers.length >= 36, String(trainers.length));
   check(
-    'every route carries at least two trainers',
+    'every route carries at least four trainers',
     Object.values(ZONES)
       .filter((z) => z.kind === 'route')
-      .every((z) => z.objects.filter((o) => o.kind === 'trainer').length >= 2),
+      .every((z) => z.objects.filter((o) => o.kind === 'trainer').length >= 4),
   );
   const trainerIds = trainers.map((o) => o.trainer!.id);
   check('trainer ids are unique', new Set(trainerIds).size === trainerIds.length);

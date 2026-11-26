@@ -1,5 +1,28 @@
 # CHANGELOG
 
+## [0.14.0] — the roads have a second shift
+
+Every route gets another pair of trainers, so each road now has four new faces of its own on top
+of the people who were already there.
+
+### Added
+- **Millrace Path**: **Hollis** (lock-keeper, L6–7) and **Rill** (boat-hand, L6–7).
+- **Slagmoor Road**: **Corrigan** (cartwright, L12–13) and **Nessa** (switchback scout, L12–13).
+- **Cairn Hollow**: **Pilgrims Ash and Morn** (L14–15).
+- **Foundry Yard**: **Cinder** (slag-clearer, L16–17) and **Bolt** (wire-runner, L16–17).
+- **Ashgate**: **Hesk** (fence-walker, L14–15) and **Marla** (gate-watch, L14–15).
+- Each has a short intro, defeat, win and after-line, and a team whose levels sit above the first
+  pair on that road but below its story fight.
+- **`npm run play:trainers`**: the full campaign, then a sweep of every trainer in the valley,
+  without the every-species marathon. It asserts `beat every trainer (36)`. `play:full` shares
+  the same sweep, so a completionist run still covers everyone.
+
+### Checks
+`tsc` clean; `npm test` **397 checks** (36 trainers, unique ids, every route carries at least
+four); build clean; `npm run play` completes in about five seconds; `npm run play:trainers`
+completes and reports `beat every trainer (36)`; `npm run play:full` completes in about 74
+seconds with every trainer and every wild species.
+
 ## [0.13.1] — the sky takes a side
 
 Weather was scenery: rain, ashfall and motes tinted the map and did nothing else. Each now
