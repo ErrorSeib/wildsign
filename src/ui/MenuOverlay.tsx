@@ -8,7 +8,7 @@ import { getItem } from '../game/items';
 import { journalState } from '../game/journal';
 import { game } from '../game/store';
 import { ZONES } from '../game/zones';
-import { TYPES, TYPE_STYLE, strongAgainst, weakTo } from '../game/types';
+import { TYPES, TYPE_STYLE, strongAgainst, typeMult, weakTo } from '../game/types';
 import { HpBar, StatusChip, TypeChips, XpBar } from './bits';
 import { SettingsPanel } from './SettingsPanel';
 import { CreatureSprite } from './sprites';
@@ -595,6 +595,12 @@ export function MenuOverlay() {
                   works half as well.
                 </p>
                 <p>Sleep and frostbite make an Undermon twice as easy to catch.</p>
+                <h3>Running</h3>
+                <p>
+                  In a wild battle, Run is a flat 80% chance to get away. A failed attempt spends the
+                  turn and the foe answers before you can try again. Trainer battles cannot be run
+                  from at all.
+                </p>
               </div>
               <div className="guide-col">
                 <h3>Types</h3>
@@ -607,6 +613,50 @@ export function MenuOverlay() {
                     </span>
                   </div>
                 ))}
+              </div>
+              <div className="guide-col guide-wide">
+                <h3>Full type matrix</h3>
+                <p>
+                  Attacker down the side, defender across the top. A dual type multiplies both
+                  columns, so 4× and ¼× are possible. This is the exact table the battle uses.
+                </p>
+                <div className="type-matrix-wrap">
+                  <table className="type-matrix" aria-label="Type effectiveness matrix">
+                    <thead>
+                      <tr>
+                        <th scope="col">Atk ↓</th>
+                        {TYPES.map((t) => (
+                          <th key={t} scope="col">
+                            {t}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {TYPES.map((attack) => (
+                        <tr key={attack}>
+                          <th scope="row">{attack}</th>
+                          {TYPES.map((defend) => {
+                            const mult = typeMult(attack, defend);
+                            return (
+                              <td
+                                key={defend}
+                                className={mult > 1 ? 'type-sup' : mult < 1 ? 'type-res' : ''}
+                                title={`${attack} against ${defend}: ${mult}×`}
+                              >
+                                {mult > 1 ? '2×' : mult < 1 ? '½×' : '·'}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                <p className="type-matrix-key">
+                  <span className="type-sup">2×</span> super effective ·{' '}
+                  <span className="type-res">½×</span> resisted · dot (·) neutral
+                </p>
               </div>
             </div>
           ) : null}

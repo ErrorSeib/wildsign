@@ -1,5 +1,27 @@
 # CHANGELOG
 
+## [0.21.0] — the maths on the table
+
+Help now shows the battle maths instead of only describing it. The full eight-type matrix is rendered
+from the same `typeMult` function the engine uses, and Run states its exact wild and trainer rules.
+
+### Added
+- **Full 8×8 type matrix** in Help. Attacker is the row, defender the column; cells read `2×`, `½×`
+  or `·` in text, so the table does not depend on colour. The surrounding copy explains dual-type
+  multiplication and that the table is the engine's own. A compact key follows the grid.
+- **Run formula** in Help: a flat 80% chance in wild battles, a failed attempt spends the turn and
+  lets the foe answer, and trainer battles cannot be run from at all.
+
+### Fixed
+- The playthrough report labelled a playtime value as `moves used`; it now prints `playtime`.
+
+### Checks
+`npx tsc --noEmit` clean; `npm test` **453 checks**; `npm run build` clean at **369.48 kB**
+(117.67 kB gzip) JS and **40.75 kB** (9.09 kB gzip) CSS; `npm run play` completes 8/8 sigils and
+credits. Browser-checked Help at 1440×900: all eight rows and columns are present, Verdant/Tide and
+Ember/Verdant match the engine, the table no longer collides in the header, and the legend is
+readable. Not checked at phone width or with a screen reader.
+
 ## [0.20.0] — builds are choices
 
 A creature's four moves are now its own, not a window derived from its level. When a fifth move

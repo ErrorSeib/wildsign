@@ -1562,6 +1562,67 @@ img.pixel,
   height: 16px;
   border: 3px solid var(--seam);
 }
+.guide-wide {
+  grid-column: 1 / -1;
+}
+.type-matrix-wrap {
+  overflow-x: auto;
+}
+.type-matrix {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: auto;
+}
+.type-matrix th,
+.type-matrix td {
+  padding: 5px 4px;
+  text-align: center;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.06);
+  border-right: 1px solid rgba(255, 255, 255, 0.1);
+}
+.type-matrix th:last-child,
+.type-matrix td:last-child {
+  border-right: 0;
+}
+.type-matrix thead th {
+  font-family: var(--pixel);
+  font-size: 14px;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--gold);
+  white-space: nowrap;
+}
+.type-matrix tbody th {
+  text-align: left;
+  font-family: var(--pixel);
+  font-size: 14px;
+  color: var(--text);
+}
+.type-matrix td {
+  font-family: var(--pixel);
+  font-size: 14px;
+  color: var(--muted);
+}
+.type-matrix td.type-sup {
+  color: var(--gold);
+  background: rgba(232, 196, 77, 0.1);
+}
+.type-matrix td.type-res {
+  color: #8ab4d8;
+  background: rgba(74, 98, 122, 0.14);
+}
+.type-matrix-key {
+  margin-top: 8px !important;
+  font-size: var(--t-xs) !important;
+}
+.type-matrix-key .type-sup {
+  color: var(--gold);
+  font-weight: 700;
+}
+.type-matrix-key .type-res {
+  color: #8ab4d8;
+  font-weight: 700;
+}
 
 .shop-card {
   width: 820px;

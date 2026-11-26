@@ -1,6 +1,6 @@
 # PROGRESS
 
-Last updated: v0.20.0 (stored movesets, forget/replace choice and evolution build preservation).
+Last updated: v0.21.0 (full type matrix and run formula in Help).
 
 ## Where the game is now
 
@@ -21,12 +21,15 @@ release check.
 - **8** types, **8** capture devices, **3** healing tiers, status cures, revives.
 - **17** areas: 8 towns, 5 routes, 4 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
-- **453** smoke checks; build **368.20 kB** (117.23 kB gzip), CSS **39.77 kB** (8.89 kB gzip).
+- **453** smoke checks; build **369.48 kB** (117.67 kB gzip), CSS **40.75 kB** (9.09 kB gzip).
 - Save/export/import; box sort/release; weather HUD and 1.5x boosts; stored four-slot movesets with
   a post-battle forget/replace choice, PP, reload-safe pending moves and evolution build preservation.
 
 ## What was completed recently (details in CHANGELOG)
 
+- **Help maths**: the full 8×8 type matrix is rendered from the engine's `typeMult`, with textual
+  `2×`/`½×`/`·` cells and a legend; Help also states the flat 80% wild-run chance and the trainer
+  refusal. Browser-checked at 1440×900.
 - **Move replacement**: a fourth/fifth move now opens a real forget/replace or keep-unlearned choice;
   the moveset and pending choice are stored with the creature, evolution keeps the old build, and old
   saves migrate to the stored model on load.
@@ -58,7 +61,8 @@ release check.
 3. Frame rate is verified in the cloud browser only (60 idle / 55 walking after v0.16.1); a physical
    low-end Android/Tauri run is still unmeasured. Weather motion is static by design (D23).
 4. Two map polish items from chapter one: the Alder/Millrace water seam and one Slagmoor scenery door.
-5. Type Help lists what each type beats and is weak to, but not the full 8×8 grid or run formula.
+5. Help's matrix is visually checked at 1440×900 only; phone-width wrapping and screen-reader order
+   remain unverified.
 6. The playthrough bot is competent, not a good human; balance is bot-proven, not hand-tuned.
 
 ## How to resume

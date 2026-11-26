@@ -20,8 +20,10 @@ bottom as a record.
       and a reload-safe pending choice. Highest gameplay priority: it changes how every long-lived
       creature is built. Browser-checked from injected and reloaded state.
 - [ ] Hand-test the move choice after a natural battle level-up and after evolution.
-- [ ] **Full type matrix and run formula** in Help; the current Help says what each type beats but
-      does not show the 8×8 grid or the escape calculation.
+- [x] **Full type matrix and run formula** in Help: the 8×8 table is rendered from `typeMult` with
+      textual values, and Help states the 80% wild-run chance and trainer refusal. Browser-checked at
+      1440×900; phone-width and screen-reader checks remain.
+- [ ] Browser check Help at a narrow viewport and with a screen reader.
 - [x] **Save slots** (three manual slots + autosave) and a title-screen slot picker; old
       `wildsign-save-v1` saves migrate automatically.
 - [x] **Remappable keys** for movement, confirm, cancel, menu and run; conflicts rejected, defaults

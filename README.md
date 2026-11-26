@@ -77,6 +77,8 @@ Text speed and motion ride in the save; display, audio, box-sort and key-binding
 - **Weather that matters**: rain boosts Tide/Frost, ashfall boosts Ember/Stone, and motes boost
   Verdant/Gloom at 1.5x for both sides. The battle HUD names the sky and its types, boosted moves are
   marked, and the log carries the number.
+- **Readable battle maths**: Help shows the full 8×8 type matrix (rendered from the engine's own
+  multiplier, with `2×`/`½×`/`·` text) and the exact wild-run chance.
 - **Six carried, the rest in the box.** Sort by Dex, Level or A–Z; release spares with a confirmation.
   Keepers and the Wildsign cannot be released, so the fusion cannot be stranded.
 - Turn-based battles with PP, STAB, stages, statuses, switching, catching, trainer teams and XP share.

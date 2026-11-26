@@ -955,7 +955,10 @@ async function main(): Promise<void> {
   console.log('  caught      ', game.s.caught.length, 'species');
   console.log('  sigils      ', game.sigilCount(), '/ 8');
   console.log('  money       ', game.s.money);
-  console.log('  moves used  ', game.s.playtimeSec);
+  console.log(
+    '  playtime    ',
+    `${Math.floor(game.s.playtimeSec / 60)}m ${String(game.s.playtimeSec % 60).padStart(2, '0')}s`,
+  );
 
   if (notes.length) {
     console.log(`\n${notes.length} FAILED\n`);

@@ -66,7 +66,7 @@ path: Soothe three times, then Spare.
 - ✅ Remappable movement, confirm, cancel, menu and run keys, with conflict handling and reset
   defaults (v0.18.0).
 - ✅ Autosave plus three manual save slots with a title-screen picker (v0.17.0).
-- ⬜ In-game full type chart and run formula (Help lists what each type beats, not the matrix).
+- ✅ In-game full 8×8 type matrix and the wild/trainer run formula in Help (v0.21.0).
 - ⬜ Colour-independent status cues in battle (status names exist; add shapes/icons).
 - ⬜ Text-size option independent of window scale.
 - ⬜ On-screen prompts for the 1–4 battle keys on touch layouts.
@@ -82,6 +82,7 @@ path: Soothe three times, then Spare.
 - ⬜ Automated browser UI tests; current browser checks are scripted manual sessions.
 - ✅ Browser checks of the stored moveset, the four-forget/keep dialog, a replacement, a skip, and a
   pending choice surviving reload.
+- ✅ Browser check of Help's full type matrix, readable headers and legend at 1440×900 (v0.21.0).
 - ⬜ Trainer-battle Mercy refusal, repeat-spare currency suppression and first-spare flag reload.
 - ⬜ Hand-test the move dialog arriving from a natural battle level-up and the post-evolution prompt.
 - ⬜ Independent balance pass by a human player.
@@ -108,17 +109,16 @@ path: Soothe three times, then Spare.
 ## M11 — Continuous gameplay-depth queue (next)
 Ordered by player impact, not by implementation convenience:
 
-1. **Full type matrix and run formula in Help.** Make the battle maths inspectable.
-2. **Trainer-class intro variations.** Wardens, Aces and Pilgrims should not open identically.
-3. **Trainer-battle Mercy refusal UI** and repeat-spare guard coverage.
-4. **Status icons and touch battle-key prompts.** Accessibility without changing the rules.
-5. **Automated browser smoke tests** for the title → creator → first battle → save/load path.
-6. **More route texture:** authored micro-scenes, signs and optional encounters where routes currently
+1. **Trainer-class intro variations.** Wardens, Aces and Pilgrims should not open identically.
+2. **Trainer-battle Mercy refusal UI** and repeat-spare guard coverage.
+3. **Status icons and touch battle-key prompts.** Accessibility without changing the rules.
+4. **Automated browser smoke tests** for the title → creator → first battle → save/load path.
+5. **More route texture:** authored micro-scenes, signs and optional encounters where routes currently
    repeat their trainer/grass pattern.
-7. **Post-game rematch framing:** make the ladder visible in the journal and reward tier progress.
-8. **Optional battle presentation pass:** class-specific trainer intro poses, a Mercy sound cue,
+6. **Post-game rematch framing:** make the ladder visible in the journal and reward tier progress.
+7. **Optional battle presentation pass:** class-specific trainer intro poses, a Mercy sound cue,
    calmer battle variation.
-9. **Title-screen art pass** and refreshed README screenshots.
+8. **Title-screen art pass** and refreshed README screenshots.
 
 ## Release gate
 A checkpoint is only called stable when `npx tsc --noEmit`, `npm test`, `npm run build` and

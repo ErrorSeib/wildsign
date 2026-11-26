@@ -7,11 +7,29 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.20.0) |
-| Build | `npm run build` | clean, 368.20 kB js (117.23 kB gzip), 39.77 kB css (8.89 kB gzip) |
+| Types | `npx tsc --noEmit` | clean (v0.21.0) |
+| Build | `npm run build` | clean, 369.48 kB js (117.67 kB gzip), 40.75 kB css (9.09 kB gzip) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
 | Smoke suite | `npm test` | 453 checks pass, including maps, save slots, keys, Mercy and stored-move invariants below |
-| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.20.0) |
+| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.21.0) |
+
+## Help battle maths (v0.21.0)
+
+Run against the cloud-browser dev preview at 1440×900, using the real menu:
+
+- [x] **Full matrix.** Help shows eight attack rows and eight defender columns. Verdant→Tide and
+      Verdant→Gloom are `2×`; Ember→Verdant is `2×`; the rest of the sampled cells matched `typeMult`.
+- [x] **Readable values.** Cells use `2×`, `½×` and `·` text rather than colour alone. The first header
+      column reads `Atk ↓`; the explanatory line says defender runs across the top and dual types
+      multiply.
+- [x] **Layout.** The table's headers separated cleanly after the header font was reduced to 14 px and
+      column rules were added; the whole grid and `2× super effective · ½× resisted · dot (·) neutral`
+      key fit at this viewport with vertical scrolling.
+- [x] **Run rule.** Help states the wild 80% chance, that a failed attempt costs the turn, and that
+      trainer battles cannot be run from.
+
+Not tested: a phone-width viewport, browser zoom, or a screen reader's read order for the table. There
+are no automated browser UI tests; this was a scripted manual session.
 
 ## Move replacement (v0.20.0)
 
