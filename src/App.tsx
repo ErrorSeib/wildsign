@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { music } from './game/music';
+import { RUN_STEP_MS, WALK_STEP_MS } from './game/motion';
 import type { WindowScale } from './game/prefs';
 import { prefs } from './game/prefs';
 import { sfx } from './game/sfx';
@@ -34,6 +35,12 @@ function useKeyboard(): boolean {
 
   useEffect(() => {
     let lastMove = 0;
+    let held: Dir | null = null;
+    let heldKey: string | null = null;
+    const release = () => {
+      held = null;
+      heldKey = null;
+    };
     const onKey = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
@@ -84,13 +91,21 @@ function useKeyboard(): boolean {
         }
         return;
       }
-      if (game.screen !== 'world') return;
+      if (game.screen !== 'world') {
+        release();
+        return;
+      }
       const dir = KEY_DIRS[e.key];
       if (dir) {
         e.preventDefault();
+        // The OS key-repeat rate varies wildly between machines. Keep the held
+        // direction here and let the fixed tick below drive every step instead.
+        held = dir;
+        heldKey = e.key;
+        if (e.repeat) return;
         const now = performance.now();
-        const gap = runRef.current ? 112 : 190;
-        if (now - lastMove > gap) {
+        const gap = runRef.current ? RUN_STEP_MS : WALK_STEP_MS;
+        if (now - lastMove >= gap) {
           lastMove = now;
           game.move(dir);
         }
@@ -116,18 +131,68 @@ function useKeyboard(): boolean {
         runRef.current = false;
         setRunning(false);
       }
+      if (e.key === heldKey) release();
     };
+    const onBlur = () => release();
+
+    // 16ms heartbeat: a held direction walks on a steady cadence instead of
+    // inheriting the operating system's key-repeat delay.
+    const tick = window.setInterval(() => {
+      if (!held) return;
+      if (
+        game.screen !== 'world' ||
+        game.dialog ||
+        game.battle ||
+        game.menu !== 'none' ||
+        game.creditsOpen
+      ) {
+        release();
+        return;
+      }
+      const gap = runRef.current ? RUN_STEP_MS : WALK_STEP_MS;
+      const now = performance.now();
+      if (now - lastMove >= gap) {
+        lastMove = now;
+        game.move(held);
+      }
+    }, 16);
+
     window.addEventListener('keydown', onKey);
     window.addEventListener('keyup', onUp);
     window.addEventListener('click', onClick);
+    window.addEventListener('blur', onBlur);
     return () => {
+      window.clearInterval(tick);
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('keyup', onUp);
       window.removeEventListener('click', onClick);
+      window.removeEventListener('blur', onBlur);
     };
   }, []);
 
   return running;
+}
+
+/** A small rAF sampler, only mounted when the setting is on. */
+function FpsMeter() {
+  const [fps, setFps] = useState(0);
+  useEffect(() => {
+    let frames = 0;
+    let last = performance.now();
+    let raf = 0;
+    const tick = (now: number) => {
+      frames += 1;
+      if (now - last >= 500) {
+        setFps(Math.round((frames * 1000) / (now - last)));
+        frames = 0;
+        last = now;
+      }
+      raf = window.requestAnimationFrame(tick);
+    };
+    raf = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(raf);
+  }, []);
+  return <div className="fps-meter">{fps || '—'} FPS</div>;
 }
 
 function useStageScale(mode: WindowScale): number {
@@ -224,7 +289,8 @@ export function App() {
         {game.menu === 'shop' ? <ShopOverlay /> : null}
         {game.dialog ? <DialogBox /> : null}
         {fadeIn ? <div key={zoneId} className="zone-wipe" /> : null}
-          {game.toast ? <div className="toast">{game.toast}</div> : null}
+        {p.showFps ? <FpsMeter /> : null}
+        {game.toast ? <div className="toast">{game.toast}</div> : null}
         </div>
       </div>
     </div>

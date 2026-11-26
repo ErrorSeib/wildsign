@@ -7,11 +7,36 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.7.2) |
-| Build | `npm run build` | clean, 288 kB js (92.8 kB gzip), 31.4 kB css |
+| Types | `npx tsc --noEmit` | clean (v0.16.1) |
+| Build | `npm run build` | clean, 340.33 kB js (108.06 kB gzip), 36.33 kB css (8.30 kB gzip) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
-| Smoke suite | `npm test` | 258 checks pass, including the map invariants below |
-| Full playthrough | `npm run play` | complete, exit 0 (v0.7.2) |
+| Smoke suite | `npm test` | 406 checks pass, including the map invariants below |
+| Full playthrough | `npm run play` | complete, exit 0 (v0.16.1) |
+
+## Movement and frame-rate pass (v0.16.1)
+
+Run in the cloud browser at the dev-server preview, 1440×900 stage, software rendering:
+
+- [x] **Facing**: standing right computes `transform: none`; standing left computes
+      `matrix(-1, 0, 0, 1, 0, 0)`. This is the opposite of the broken build.
+- [x] **Held movement**: one ArrowRight keydown and no repeats moved four tiles in 630 ms (≈190 ms
+      per step), and the walk frame alternated `-64px` / `-128px` on consecutive steps. With Shift
+      held the same input moved five tiles in 560 ms (≈112 ms per step) and cleared the running
+      class on keyup.
+- [x] **Walk cycle**: the step holds through the 180 ms tile transition and returns to idle only
+      after the next step is genuinely late.
+- [x] **Frame rate**: Alder Hollow measured ~11 FPS idle before the perf pass and **60 FPS idle /
+      55 FPS while walking** afterwards. Raw `requestAnimationFrame` sampling agreed with the HUD.
+- [x] **FPS toggle**: Settings → Picture → Hide removed the meter and saved `showFps: false`; Show FPS
+      re-added it and saved `true`. The choice survived a reload.
+- [x] **Visual intact**: a screenshot of the baked Alder Hollow map showed objects, NPCs and the
+      player aligned; the HUD read 51 FPS during screenshot capture overhead. Rook's Workshop was
+      also checked and read 60 FPS, so the baked path covers interiors as well as towns.
+- [x] **Weather**: the overlay still tints/particles every mood, but no longer animates (D23).
+
+Not tested: a physical low-end Android/Tauri device, a sustained pan across a whole route, frame
+timing with a 96-card box, or whether the static weather reads as intended in motion to a human.
+The FPS reading is a browser frame sample, not a GPU profile.
 
 ## Full completionist playtest (v0.8.0)
 

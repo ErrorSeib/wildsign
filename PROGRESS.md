@@ -1,6 +1,6 @@
 # PROGRESS
 
-Last updated: v0.16.0 (chapter-two credits and documentation recovery).
+Last updated: v0.16.1 (walk cycle, smooth camera and FPS counter).
 
 ## Where the game is now
 
@@ -21,11 +21,14 @@ release check.
 - **8** types, **8** capture devices, **3** healing tiers, status cures, revives.
 - **17** areas: 8 towns, 5 routes, 4 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
-- **406** smoke checks; build ≈ 335 kB (≈ 107 kB gzip).
+- **406** smoke checks; build ≈ 340 kB (≈ 108 kB gzip).
 - Save/export/import; box sort/release; weather HUD and 1.5x boosts; level-up/evolution drop notices.
 
 ## What was completed recently (details in CHANGELOG)
 
+- v0.16.1 — fixed side-view moonwalking, steady held-key walking/running, transform-based camera,
+  baked zone maps and a toggleable FPS counter; Alder Hollow went from ~11 FPS idle to 60 idle / 55
+  walking in the cloud browser.
 - v0.16.0 — chapter-two credits screen with real run stats; title copy corrected to eight sigils;
   project documentation rewritten against the actual build.
 - v0.15.0 — box sorting (Dex/Level/A–Z, remembered), confirmed release, keeper/Wildsign protection;
@@ -41,7 +44,8 @@ release check.
 1. One save slot; export/import is the only recovery path.
 2. No remappable keys.
 3. No forget/replace choice when a fifth move arrives (both paths do name the dropped move).
-4. `WorldView` performance under a camera pan is unmeasured; tile-layer memoisation not done.
+4. Frame rate is verified in the cloud browser only (60 idle / 55 walking after v0.16.1); a physical
+   low-end Android/Tauri run is still unmeasured. Weather motion is static by design (D23).
 5. Two map polish items from chapter one: the Alder/Millrace water seam and one Slagmoor scenery door.
 6. Type Help lists what each type beats and is weak to, but not the full 8×8 grid or run formula.
 7. The playthrough bot is competent, not a good human; balance is bot-proven, not hand-tuned.

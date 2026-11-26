@@ -41,8 +41,10 @@ bottom as a record.
 
 ## P4 — performance
 
-- [ ] Profile `WorldView` with two zones and a 96-card box; memoise the tile layer per zone.
-- [ ] Measure and record frame timing during a camera pan in `TESTING.md`.
+- [x] Profile `WorldView` during a camera pan and memoise the tile layer per zone.
+      (v0.16.1: zone tiles baked into one image; animated overlays cached.)
+- [x] Measure and record frame timing during a camera pan in `TESTING.md`.
+- [ ] Profile a 96-card box with the same method.
 - [ ] Verify creature sprite data-URL cache hit rate across battles.
 
 ## P5 — release
@@ -61,3 +63,5 @@ bottom as a record.
 - [x] Weather mechanical in battle and visible in the HUD.
 - [x] Box sort/release with keeper protection.
 - [x] Save export/import; instant battle speed; ending credits.
+- [x] Side-view walk facing, steady held-key cadence, transform-based camera, baked zone maps and a
+      toggleable FPS counter (v0.16.1).

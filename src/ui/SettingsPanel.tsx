@@ -110,6 +110,26 @@ export function SettingsPanel() {
         <p className="opt-note">
           No frame loop to cap: the browser presents every change, so there is no V-sync switch.
         </p>
+
+        <div className="set-label">Frame-rate counter</div>
+        <div className="opt-row">
+          <button
+            className={`mini-btn${p.showFps ? ' on' : ''}`}
+            onClick={() => prefs.set({ showFps: true })}
+          >
+            Show FPS
+          </button>
+          <button
+            className={`mini-btn${p.showFps ? '' : ' on'}`}
+            onClick={() => prefs.set({ showFps: false })}
+          >
+            Hide
+          </button>
+        </div>
+        <p className="opt-note">
+          Draws a live frames-per-second reading in the corner. Useful for checking camera pans and
+          busy battles; remembered per machine.
+        </p>
       </section>
 
       <section className="set-card">

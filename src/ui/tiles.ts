@@ -1,6 +1,7 @@
 import { blit, grid, toDataUrl } from '../game/pixel';
 import { TILE, tileGrid } from '../game/tileArt';
-import type { ZonePalette } from '../game/zones';
+import { tileAt } from '../game/zones';
+import type { Zone, ZonePalette } from '../game/zones';
 
 const cache = new Map<string, string>();
 
@@ -17,6 +18,47 @@ export const TILE_ANIM: Record<string, number> = { g: 2400, w: 1500, F: 1900, f:
 
 /** Tiles whose art depends on which sides are not the same tile. */
 export const TILE_EDGED = new Set(['w', 'g', '=']);
+
+/** The per-cell art inputs, shared by the baked map and the animated overlays. */
+export function tileLook(zone: Zone, x: number, y: number) {
+  const ch = zone.tiles[y][x];
+  const roof = ch === 'H' && tileAt(zone, x, y - 1) !== 'H';
+  const midWall =
+    ch === 'H' && tileAt(zone, x, y - 1) === 'H' && tileAt(zone, x, y + 1) === 'H';
+  const variant = midWall ? 3 : (x * 7 + y * 13) % 3;
+  const edges = TILE_EDGED.has(ch)
+    ? (tileAt(zone, x, y - 1) !== ch ? 1 : 0) |
+      (tileAt(zone, x + 1, y) !== ch ? 2 : 0) |
+      (tileAt(zone, x, y + 1) !== ch ? 4 : 0) |
+      (tileAt(zone, x - 1, y) !== ch ? 8 : 0)
+    : 0;
+  return { ch, roof, variant, edges, loop: TILE_ANIM[ch] };
+}
+
+/**
+ * One baked 16px-per-tile image for a whole zone. Rendering 500+ tile divs and
+ * animating dozens of background strips is what made the camera pan stutter on
+ * software renderers; this is one background image with GPU-friendly movement.
+ */
+export function zoneMapImage(zone: Zone): string {
+  return cached(`zonemap|${zone.id}`, () => {
+    const rows = zone.tiles.length;
+    const cols = zone.tiles[0].length;
+    const map = grid(cols * TILE, rows * TILE);
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const look = tileLook(zone, x, y);
+        blit(
+          map,
+          tileGrid(look.ch, zone.palette, look.variant, look.roof, look.edges, 0),
+          x * TILE,
+          y * TILE,
+        );
+      }
+    }
+    return toDataUrl(map);
+  });
+}
 
 export function tileImage(
   zoneId: string,

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { displayName, speciesOf, statsOf } from '../game/creature';
 import { prefs } from '../game/prefs';
+import { stepMs } from '../game/motion';
 import { game } from '../game/store';
 import { TYPE_STYLE } from '../game/types';
 import { LOOKS } from '../game/looks';
@@ -9,7 +10,7 @@ import { ZONES, tileAt } from '../game/zones';
 import type { Zone } from '../game/zones';
 import { speciesByName } from '../game/creatures';
 import { CreatureSprite, PersonSprite } from './sprites';
-import { TILE_ANIM, TILE_EDGED, tileImage, tileStrip } from './tiles';
+import { tileLook, tileStrip, zoneMapImage } from './tiles';
 
 /** A 4x scale of a 320x180 widescreen screen: 20 x 11.25 tiles of 16px. */
 const TILE = 64;
@@ -32,7 +33,9 @@ function useWalk(posKey: string, running: boolean): number {
     if (prev.current === posKey) return;
     prev.current = posKey;
     setStep((s) => (s === 1 ? 2 : 1));
-    const t = setTimeout(() => setStep(0), running ? 112 : 220);
+    // Hold the step through the whole tile transition; only return to idle once
+    // the next step is genuinely late.
+    const t = setTimeout(() => setStep(0), stepMs(running) + 20);
     return () => clearTimeout(t);
   }, [posKey, running]);
   return step;
@@ -120,6 +123,43 @@ function cameraFor(zone: Zone, px: number, py: number): { camX: number; camY: nu
   return { camX, camY };
 }
 
+/**
+ * Only animated tiles stay as DOM nodes; the static map is baked into one
+ * background image by `zoneMapImage`. The overlay list is cached too, so a
+ * camera step reconciles a few dozen elements instead of every tile.
+ */
+const TILE_OVERLAYS = new Map<string, ReactNode[]>();
+function overlayTilesOf(layer: Zone): ReactNode[] {
+  const cached = TILE_OVERLAYS.get(layer.id);
+  if (cached) return cached;
+  const nodes: ReactNode[] = [];
+  for (let y = 0; y < layer.tiles.length; y++) {
+    for (let x = 0; x < layer.tiles[0].length; x++) {
+      const look = tileLook(layer, x, y);
+      if (!look.loop) continue;
+      const image = tileStrip(
+        layer.id,
+        look.ch,
+        layer.palette,
+        look.variant,
+        look.roof,
+        look.edges,
+        3,
+      );
+      const style = {
+        left: x * TILE,
+        top: y * TILE,
+        backgroundImage: `url(${image})`,
+        '--dur': `${look.loop}ms`,
+        '--delay': `-${(x * 137 + y * 89) % 1700}ms`,
+      } as CSSProperties;
+      nodes.push(<div key={`${x}-${y}`} className="tile anim" style={style} />);
+    }
+  }
+  TILE_OVERLAYS.set(layer.id, nodes);
+  return nodes;
+}
+
 export function WorldView({ running = false }: { running?: boolean }) {
   const zone = game.zone();
   const { camX, camY } = cameraFor(zone, game.player.x, game.player.y);
@@ -163,40 +203,6 @@ export function WorldView({ running = false }: { running?: boolean }) {
       })
     : [zone];
 
-  const tilesOf = (layer: Zone, ox: number, oy: number): ReactNode[] =>
-    layer.tiles.flatMap((row, y) =>
-      row.split('').map((ch, x) => {
-        const roof = ch === 'H' && tileAt(layer, x, y - 1) !== 'H';
-        const midWall =
-          ch === 'H' && tileAt(layer, x, y - 1) === 'H' && tileAt(layer, x, y + 1) === 'H';
-        // 0-2 seed the tile's speckle. Walls reserve 3 for the lit window.
-        const variant = midWall ? 3 : (x * 7 + y * 13) % 3;
-        const edges = TILE_EDGED.has(ch)
-          ? (tileAt(layer, x, y - 1) !== ch ? 1 : 0) |
-            (tileAt(layer, x + 1, y) !== ch ? 2 : 0) |
-            (tileAt(layer, x, y + 1) !== ch ? 4 : 0) |
-            (tileAt(layer, x - 1, y) !== ch ? 8 : 0)
-          : 0;
-        const loop = TILE_ANIM[ch];
-        const moving = loop !== undefined;
-        const image = moving
-          ? tileStrip(layer.id, ch, layer.palette, variant, roof, edges, 3)
-          : tileImage(layer.id, ch, layer.palette, variant, roof, edges);
-        const style = {
-          left: (ox + x) * TILE,
-          top: (oy + y) * TILE,
-          backgroundImage: `url(${image})`,
-          ...(moving
-            ? {
-                '--dur': `${loop}ms`,
-                '--delay': `-${(x * 137 + y * 89) % 1700}ms`,
-              }
-            : {}),
-        } as CSSProperties;
-        return <div key={`${x}-${y}`} className={moving ? 'tile anim' : 'tile'} style={style} />;
-      }),
-    );
-
   const objectsOf = (layer: Zone): ReactNode =>
     layer.objects
       .filter((o) => {
@@ -234,7 +240,7 @@ export function WorldView({ running = false }: { running?: boolean }) {
             <div
               key={o.id}
               className="entity roamer"
-              style={{ left, top: top - TILE, zIndex: z }}
+              style={{ transform: `translate3d(${left}px, ${top - TILE}px, 0)`, zIndex: z }}
               title={o.name}
             >
               <CreatureSprite
@@ -254,7 +260,11 @@ export function WorldView({ running = false }: { running?: boolean }) {
           );
         }
         return (
-          <div key={o.id} className="entity" style={{ left, top: top - TILE, zIndex: z }}>
+          <div
+            key={o.id}
+            className="entity"
+            style={{ transform: `translate3d(${left}px, ${top - TILE}px, 0)`, zIndex: z }}
+          >
             <PersonSprite
               shirt={o.color}
               hair={o.hair}
@@ -284,11 +294,14 @@ export function WorldView({ running = false }: { running?: boolean }) {
               style={{
                 width: cols * TILE,
                 height: rows * TILE,
-                left: padX + ox * TILE,
-                top: padY + oy * TILE,
+                backgroundImage: `url(${zoneMapImage(layer)})`,
+                backgroundSize: '100% 100%',
+                backgroundRepeat: 'no-repeat',
+                imageRendering: 'pixelated',
+                transform: `translate3d(${padX + ox * TILE}px, ${padY + oy * TILE}px, 0)`,
               }}
             >
-              {tilesOf(layer, 0, 0)}
+              {overlayTilesOf(layer)}
               {objectsOf(layer)}
 
               {here
@@ -296,7 +309,10 @@ export function WorldView({ running = false }: { running?: boolean }) {
                     <div
                       key={r.uid}
                       className="entity roamer"
-                      style={{ left: r.x * TILE, top: r.y * TILE, zIndex: 12 + r.y }}
+                      style={{
+                        transform: `translate3d(${r.x * TILE}px, ${r.y * TILE}px, 0)`,
+                        zIndex: 12 + r.y,
+                      }}
                       title={game.speciesById(r.speciesId).name}
                     >
                       <CreatureSprite
@@ -320,8 +336,9 @@ export function WorldView({ running = false }: { running?: boolean }) {
                 <div
                   className="entity player"
                   style={{
-                    left: game.player.x * TILE,
-                    top: game.player.y * TILE - TILE,
+                    transform: `translate3d(${game.player.x * TILE}px, ${
+                      game.player.y * TILE - TILE
+                    }px, 0)`,
                     zIndex: 40 + game.player.y,
                   }}
                 >

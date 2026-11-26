@@ -11,8 +11,9 @@ Honest list of what is broken, thin, or unverified. Newest first.
 3. **No forget/replace choice for moves.** The four newest level moves are the set. A fifth arrival
    retires the oldest, and the battle/evolution text now names what was dropped, but the player
    cannot keep an old move. A real choice needs a stored moveset per creature.
-4. **`WorldView` tile layer is rebuilt during camera pans.** Not measured; it passes visual checks at
-   two zones but the per-step allocation is still there. M9.
+4. **Frame rate is verified only in the cloud browser.** The baked map removed the per-step tile
+   rebuild and Alder Hollow now measures 60 FPS idle / 55 walking there, but a physical low-end
+   Android/Tauri run is unmeasured. Weather motion is static by design (D23).
 5. **Alder/Millrace water seam.** The millrace is east-west in Alder Hollow and the stream is
    north-south in Millrace Path; the land seam is seamless, the water is not. A shared channel would
    cut the Millrace's west route, so it is a map redesign rather than a patch.
@@ -30,6 +31,9 @@ Honest list of what is broken, thin, or unverified. Newest first.
 
 ## Resolved (kept for reference)
 
+- `WorldView` rebuilt every tile on each camera step → zone tiles are baked into one image with only
+  animated overlays left as DOM; full-map filter and animated weather removed from the hot path.
+- Side-view characters moonwalked → only `left` mirrors the art.
 - Only two sigils existed → eight, with five Warden towns and the Provost.
 - Economy had no repeatable income → wild wins, survey bounties and guide milestones pay.
 - Box had no management → sort, confirmed release, keeper/Wildsign protection.

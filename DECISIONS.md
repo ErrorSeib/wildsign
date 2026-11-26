@@ -157,6 +157,17 @@ caller cannot strand the Cairn fusion. Sorting is a view, not a reorder of the s
 chosen order lives in machine prefs because it is a reading preference rather than a property of the
 run.
 
+## D23 — The tile field is baked, and the weather holds still
+
+A 540-div tile field carrying a full-map `saturate/contrast` filter and a full-screen animated
+weather layer measured 10–13 FPS idle in the software-rendered cloud browser. The static field is now
+one zone-sized image (16px tiles upscaled 4× with pixelated sampling) with only animated water/flower
+tiles as overlays; the filter is gone and the mood tint composites normally. Weather no longer
+drifts: both background-position animation and an oversized transformed layer roughly halved the
+frame rate. The particle texture still distinguishes rain, ash and motes, and the game is smooth.
+If a later device budget allows, motion can return as a small canvas particle system rather than a
+full-screen paint.
+
 ## D22 — Weather is a rule with a face
 
 The 1.5x multiplier existed in `calcDamage` before the battle screen acknowledged it, which made it

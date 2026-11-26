@@ -25,6 +25,7 @@ export interface Prefs {
   effects: boolean;
   battleSpeed: BattleSpeed;
   boxSort: BoxSort;
+  showFps: boolean;
 }
 
 const KEY = 'wildsign-prefs-v1';
@@ -37,6 +38,7 @@ const DEFAULTS: Prefs = {
   effects: true,
   battleSpeed: 1,
   boxSort: 'dex',
+  showFps: false,
 };
 
 function load(): Prefs {

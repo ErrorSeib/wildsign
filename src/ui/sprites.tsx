@@ -72,7 +72,8 @@ export function PersonSprite({
         backgroundImage: `url(${src})`,
         backgroundSize: `${size * 3}px ${h * 3}px`,
         backgroundPosition: `${-frame * size}px ${-row * h}px`,
-        transform: dir === 'right' ? 'scaleX(-1)' : undefined,
+        // The side sheet is drawn facing right; only left needs the mirror.
+        transform: dir === 'left' ? 'scaleX(-1)' : undefined,
       }}
     />
   );

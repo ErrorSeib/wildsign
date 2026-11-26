@@ -391,7 +391,8 @@ img.pixel,
   position: absolute;
   left: 0;
   top: 0;
-  transition: transform 0.22s steps(3);
+  transition: transform 0.18s linear;
+  will-change: transform;
 }
 
 .tile {
@@ -404,12 +405,15 @@ img.pixel,
 
 .entity {
   position: absolute;
+  left: 0;
+  top: 0;
   width: 64px;
   height: 128px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  transition: left 0.22s steps(3), top 0.22s steps(3);
+  transition: transform 0.18s linear;
+  will-change: transform;
 }
 .entity::before {
   content: '';
@@ -751,7 +755,7 @@ img.pixel,
   background-size: 12px 12px;
   pointer-events: none;
 }
-/* The same rain/ash/motes drift as the world, under the HUD instead of over it. */
+/* The same rain/ash/motes texture as the world, under the HUD instead of over it. */
 .battle-screen > .weather {
   z-index: 1;
   opacity: 0.45;
@@ -1711,6 +1715,21 @@ img.pixel,
   width: 100%;
 }
 
+.fps-meter {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 90;
+  padding: 4px 8px;
+  border: 2px solid var(--line);
+  background: rgba(8, 14, 20, 0.82);
+  font-family: var(--pixel);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: #9fe3a0;
+  pointer-events: none;
+}
+
 .credits-screen {
   position: absolute;
   inset: 0;
@@ -2149,11 +2168,11 @@ img.pixel,
 /* ---------- running and the B button ---------- */
 
 .world-screen.running .map {
-  transition-duration: 0.12s;
+  transition-duration: 0.105s;
 }
 
 .world-screen.running .entity {
-  transition-duration: 0.12s;
+  transition-duration: 0.105s;
 }
 
 .b-btn {
@@ -2188,10 +2207,6 @@ img.pixel,
   100% {
     background-position: -128px 0;
   }
-}
-
-.map {
-  filter: saturate(1.08) contrast(1.05);
 }
 
 .map-viewport::after {
@@ -2260,7 +2275,7 @@ img.pixel,
 
 /* Outdoor zones share one world grid, so the camera is the thing that moves. */
 .map.world {
-  transition: left 0.18s steps(3), top 0.18s steps(3);
+  transition: transform 0.18s linear;
 }
 
 /* ---------------------------------------------------------------- options */
@@ -2422,7 +2437,9 @@ img.pixel,
   pointer-events: none;
   background: var(--tint, #ffffff);
   opacity: var(--alpha, 0.1);
-  mix-blend-mode: soft-light;
+  /* A blend mode over a moving map forces the whole scene to re-blend each
+     frame; a plain tint reads the same at this alpha and composites cheaply. */
+  mix-blend-mode: normal;
 }
 
 .vignette {
@@ -2445,19 +2462,28 @@ img.pixel,
   overflow: hidden;
 }
 
+/* Weather is a static texture. Moving it, whether by background-position or a
+   transformed oversized layer, made the whole scene composite on every frame
+   and cut the frame rate by half on software renderers. */
+.weather::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat;
+}
+
 /* Drizzle: thin, sparse, and slow enough to read as weather rather than noise. */
-.weather.rain {
+.weather.rain::before {
   background-image: repeating-linear-gradient(
     100deg,
     rgba(214, 238, 255, 0.22) 0 1px,
     rgba(214, 238, 255, 0) 1px 26px
   );
   background-size: 320px 320px;
-  animation: weather-rain 1100ms linear infinite;
 }
 
 /* Ash: two layers of different sizes drifting at different speeds. */
-.weather.ash {
+.weather.ash::before {
   background-image:
     radial-gradient(rgba(248, 238, 228, 0.5) 1.3px, rgba(248, 238, 228, 0) 1.9px),
     radial-gradient(rgba(248, 238, 228, 0.3) 1px, rgba(248, 238, 228, 0) 1.5px);
@@ -2467,33 +2493,11 @@ img.pixel,
   background-position:
     0 0,
     40px 60px;
-  animation: weather-ash 9s linear infinite;
 }
 
-.weather.motes {
+.weather.motes::before {
   background-image: radial-gradient(rgba(255, 246, 208, 0.55) 1px, rgba(255, 246, 208, 0) 1.8px);
   background-size: 88px 88px;
-  animation: weather-motes 16s linear infinite;
-}
-
-@keyframes weather-rain {
-  to {
-    background-position: -90px 320px;
-  }
-}
-
-@keyframes weather-ash {
-  to {
-    background-position:
-      30px 740px,
-      70px 800px;
-  }
-}
-
-@keyframes weather-motes {
-  to {
-    background-position: -20px -300px;
-  }
 }
 
 /* ----------------------------------------------------------- battle juice */

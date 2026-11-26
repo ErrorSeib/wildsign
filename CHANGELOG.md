@@ -1,5 +1,41 @@
 # CHANGELOG
 
+## [0.16.1] — a walk that faces forward, and a camera that keeps up
+
+The walk cycle was wrong in both directions: the side-view art faces right, but it was mirrored on
+`right`, so every step moonwalked. Movement also inherited the operating system's key-repeat delay,
+which made a held direction lurch. The camera now moves on composited transforms and the world no
+longer repaints the whole scene every frame.
+
+### Fixed
+- **Characters face the way they walk.** Only `left` mirrors the side-view sprite now; facing right
+  is the unflipped art.
+- **Held movement is steady.** A 16 ms tick steps every 190 ms walking or 112 ms running, with an
+  immediate first step; keyup, window blur, dialogs, menus and battles clear the held direction.
+- **The camera no longer stutters.** Map layers and entities use `translate3d` with linear
+  transitions instead of stepped `left`/`top`; the walk frame is held for the full tile transition.
+
+### Performance
+- Each zone's tile field is **baked into one image** and drawn as a single background. Only the
+  animated water/flower tiles remain as small overlays; idle breathing no longer reconciles 500+
+  divs.
+- Removed the full-map `saturate/contrast` filter and the `soft-light` mood blend, both of which
+  forced a full-scene repaint every frame.
+- Weather is now a **static** particle texture. Animating it, by background-position or a transformed
+  oversized layer, roughly halved the frame rate on software rendering.
+
+### Added
+- **Toggleable FPS counter** in Settings → Picture. It samples animation frames twice a second, is
+  off by default, and is remembered in the machine preferences.
+
+### Checks
+`npx tsc --noEmit` clean; `npm test` 406 checks; `npm run play` completes all eight sigils and the
+credits; build 340.33 kB (108.06 kB gzip), CSS 36.33 kB (8.30 kB gzip). In the cloud browser Alder
+Hollow rose from ~11 FPS idle before the pass to **60 FPS idle / 55 FPS while holding a direction**;
+a held ArrowRight moved four tiles in 630 ms with alternating walk frames, Shift-run moved five tiles
+in 560 ms; right computed to `transform: none`, left to `matrix(-1, 0, 0, 1, 0, 0)`; and the Settings
+toggle removed/re-added the meter and persisted the choice.
+
 ## [0.16.0] — an ending, and documents that tell the truth
 
 The campaign now closes on a screen instead of a dismissed battle panel, and the source-of-truth
