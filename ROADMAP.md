@@ -25,8 +25,8 @@ wild creatures, trainers, dialog with choices.
 - ✅ Seamless outdoor world with a shared grid and a panning camera.
 - ✅ Journal aims as data with per-chapter evaluation.
 - ✅ Keeper fusion wired at the Cairn.
-- ⬜ Interiors beyond Rook's Workshop (Slagmoor has none yet).
-- ⬜ The remaining seven sigils and the Warden houses they belong to.
+- ✅ Interiors beyond Rook's Workshop (Brann's House, Quarry Office).
+- 🟡 Two of eight sigils (Hollow, Foundry). The other six need Warden houses.
 
 ## M5 — Content and depth (🟡)
 - ✅ 7 areas: 2 towns, 4 routes, 1 interior.

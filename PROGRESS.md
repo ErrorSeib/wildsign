@@ -1,6 +1,6 @@
 # PROGRESS
 
-Last updated: iteration 17 (autonomous session 1).
+Last updated: iteration 18 (autonomous session 1).
 
 ## Where the game is
 
@@ -36,8 +36,10 @@ the party or box, the Cairn fuses them into the Wildsign.
 
 ## Immediate next work
 
-1. More of the eight sigils (two exist; Cassiel's counting-room is the obvious next door).
-2. Battle feedback: damage popups are in; effectiveness callouts and a turn-order hint next.
+1. Cassiel's counting-room — the foundry interior the last two iterations have been setting up.
+2. Sigils three through eight, one Warden house each.
+3. Save slots (the save layer still assumes one).
+4. Profile `WorldView` during a camera pan; memoise tile layers per zone.
 2. A third settlement / the foundry beyond the Ashgate.
 3. Save slots (the Options tab has room for it; the save layer assumes one slot today).
 4. Second and third sigils — the world has one of its eight.

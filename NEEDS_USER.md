@@ -32,3 +32,9 @@ anywhere else), that needs your go-ahead.
 - Keeper levels set to 14 / 13 / 16. Say if they should be harder.
 - The moor gate requires the Hollow sigil (beat Juno, then talk to Rook).
 - Interiors still fade to black; outdoor seams are seamless.
+
+## Session note (iteration 18)
+
+Nothing new is needed from you. The one outstanding item is still the push:
+`git push -u origin freebuff/b41d45a065e6e4fc70ab34ee && git push --tags` from a machine with
+credentials. There are now eight tagged versions (v0.2.1 … v0.6.0) waiting locally.

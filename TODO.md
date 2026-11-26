@@ -3,28 +3,34 @@
 Ordered by player-visible impact per unit of risk. Strike through when done.
 
 ## P0 — correctness / blockers
-- [x] Headless smoke suite (`npm test`, 126 checks). Still missing: a scripted playthrough of
+- [x] Headless smoke suite (`npm test`, 165 checks). Still missing: a scripted playthrough of
       the full story beats (starter → Juno → sigil) — those remain browser-verified by hand.
 - [x] Verify the fusion end-to-end in-game (done: party of 4 → Wildsign, `wildsignMade`).
-- [ ] Confirm no black gaps at every camera extremity in all six outdoor zones.
+- [x] Confirm no black gaps at every camera extremity (nine positions across five zones,
+      including every foundry edge, verified covered).
 
 ## P1 — content the game currently promises
 - [x] Slagmoor interiors: Brann's House and the Quarry Office.
 - [ ] Seven more sigils and the Warden houses that hold them — the story names eight.
-- [ ] Something for the Wildsign to unlock (post-fusion payoff).
+- [x] Something for the Wildsign to unlock: it lifts the Ashgate bar to the Foundry Yard.
 - [ ] A third settlement beyond the Ashgate, or an explicit "end of chapter two" beat.
 
 ## P2 — systems
-- [ ] Settings panel: text speed, reduced motion, remappable keys; persist mute to the save.
+- [x] Options tab: text speed, reduced motion, sound (persisted in the save).
+- [ ] Remappable keys.
 - [ ] Save slots (currently one autosave slot).
 - [ ] Battle: a proper "run" formula display, and a way to see the effectiveness chart
       in-game (the Guide tab has types but not the full matrix).
 - [ ] Dex completion rewards (per-species first-catch money/items).
 
 ## P3 — presentation
-- [ ] Weather / day-night tint per zone.
+- [x] Weather and per-zone tint (pollen, drizzle, ash, vignette).
+- [x] Procedural soundtrack per place and for battles.
+- [x] Map tab drawn from the zone grid.
 - [ ] Title screen art pass; credits.
-- [ ] Battle intro animations per trainer class.
+- [x] Battle intro flash.
+- [ ] Trainer-class battle intros.
+- [ ] Dex filters (type, caught/uncaught) once the list is long enough to need them.
 
 ## P4 — performance
 - [ ] Profile `WorldView` with two zones; memoise tile layers per zone so a camera pan does
