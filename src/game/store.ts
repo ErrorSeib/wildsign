@@ -740,6 +740,27 @@ export class Game {
       case 'trainer': {
         const def = obj.trainer!;
         if (this.s.flags[`beat_${def.id}`]) {
+          // Once the Wildsign walks, the wardens and road folk will test you again.
+          if (this.s.flags.wildsignMade) {
+            this.say(
+              [
+                `${def.name} sees the mark of the hollows on you and straightens up.`,
+                'Word travels. If you have come this far, you can come at me again.',
+              ],
+              {
+                name: def.name,
+                choices: [
+                  { label: 'Ask for a rematch', value: 'again' },
+                  { label: 'Leave them be', value: 'later' },
+                ],
+                onChoose: (v) => {
+                  if (v === 'again') this.startTrainerBattle(def, true);
+                  else this.say(def.after ?? [`${def.name} nods at you.`], { name: def.name });
+                },
+              },
+            );
+            return;
+          }
           this.say(def.after ?? [`${def.name} nods at you.`], { name: def.name });
           return;
         }
@@ -1124,9 +1145,13 @@ export class Game {
     this.beginBattle({ kind: 'wild', foe, foeTeam: [foe] });
   }
 
-  startTrainerBattle(def: TrainerDef): void {
-    const team = def.team.map((t) => makeCreature(speciesByName(t.species).id, t.level));
-    this.beginBattle({ kind: 'trainer', foe: team[0], foeTeam: team, trainer: def });
+  startTrainerBattle(def: TrainerDef, rematch = false): void {
+    // A rematch is the same person six levels deeper, paying for the trouble.
+    const team = def.team.map((t) =>
+      makeCreature(speciesByName(t.species).id, rematch ? t.level + 6 : t.level),
+    );
+    const trainer = rematch ? { ...def, reward: Math.round(def.reward * 1.6) } : def;
+    this.beginBattle({ kind: 'trainer', foe: team[0], foeTeam: team, trainer });
   }
 
   private beginBattle(opts: {
@@ -1517,6 +1542,9 @@ export class Game {
           this.battleCue('levelUp');
           lines.push(`${displayName(c)} grew to Lv. ${c.level}!`);
           for (const m of res.newMoves) lines.push(`${displayName(c)} learned ${m}.`);
+          if (res.droppedMoves.length > 0) {
+            lines.push(`${displayName(c)} set aside ${res.droppedMoves.join(' and ')}.`);
+          }
         }
       });
       if (b.trainer?.id === 'juno_1') {

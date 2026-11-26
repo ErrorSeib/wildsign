@@ -83,6 +83,8 @@ export function xpGain(enemy: Creature, trainerBonus: boolean): number {
 export interface LevelUpResult {
   levelsGained: number;
   newMoves: string[];
+  /** Moves that fell out of the four-slot set when a new one arrived. */
+  droppedMoves: string[];
 }
 
 export function giveXp(c: Creature, amount: number): LevelUpResult {
@@ -90,7 +92,7 @@ export function giveXp(c: Creature, amount: number): LevelUpResult {
   let levels = 0;
   if (c.level >= MAX_LEVEL) {
     c.xp = 0;
-    return { levelsGained: 0, newMoves: [] };
+    return { levelsGained: 0, newMoves: [], droppedMoves: [] };
   }
   c.xp += amount;
   while (c.level < MAX_LEVEL && c.xp >= xpNeeded(c.level)) {
@@ -108,7 +110,14 @@ export function giveXp(c: Creature, amount: number): LevelUpResult {
   }
   if (c.level >= MAX_LEVEL) c.xp = 0;
   const after = movesOf(c).map((m) => m.id);
-  return { levelsGained: levels, newMoves: after.filter((id) => !before.has(id)) };
+  const droppedMoves = [...before]
+    .filter((id) => !after.includes(id))
+    .map((id) => getMove(id).name);
+  return {
+    levelsGained: levels,
+    newMoves: after.filter((id) => !before.has(id)),
+    droppedMoves,
+  };
 }
 
 export function isFainted(c: Creature): boolean {

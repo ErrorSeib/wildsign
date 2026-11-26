@@ -28,7 +28,7 @@ Ordered by player-visible impact per unit of risk. Strike through when done.
 - [ ] Remappable keys.
 - [ ] Save slots and save export/import (currently one autosave slot).
 - [ ] Remappable keys.
-- [ ] Two more trainers per route (five across eleven zones is thin).
+- [x] Trainers across the routes: now ten, with rematches after the Wildsign.
 - [ ] Battle: a proper "run" formula display, and a way to see the effectiveness chart
       in-game (the Guide tab has types but not the full matrix).
 - [ ] Dex completion rewards (per-species first-catch money/items).

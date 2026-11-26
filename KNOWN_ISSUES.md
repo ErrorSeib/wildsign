@@ -41,3 +41,11 @@ Honest list of what is broken, thin, or unverified. Newest first.
 - Keepers were unobtainable → static encounters added.
 - Player could walk to stage-two content immediately → sigil gate added.
 - Text speed and reduced motion were fixed → Options tab.
+
+## Trainer and rematch notes (v0.10.0)
+
+- Rematches are gated behind `wildsignMade`; there is no rematch before the fusion, by design.
+- Cairn Hollow still has no trainer of its own; its fights are the Keepers.
+- A scripted probe that called `newGame()` while another run was live left `#root` empty once.
+  A clean reload and the same flow rendered normally and it has not reproduced; treat it as a
+  watch item, not a confirmed player-facing bug.

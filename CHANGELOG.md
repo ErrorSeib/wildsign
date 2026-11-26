@@ -1,5 +1,33 @@
 # CHANGELOG
 
+## [0.10.0] — the roads get busier
+
+The review's top item: five trainers in eleven zones meant the main verb of a creature RPG
+happened roughly five times in a whole run, and never again afterwards.
+
+### Added
+- **Five more trainers**, doubling the valley to ten: Wat the line-fisher and Pell the
+  mill-runner on Millrace Path, Hedge the bank-keeper and Sarn the switchback walker on
+  Slagmoor Road, and Merrit the gate-runner in the Ashgate. Each has a team tuned to the
+  route it guards, its own intro, defeat and after-battle lines, and a purse.
+- **Rematches.** Once the Wildsign walks (`wildsignMade`), talking to any beaten trainer offers
+  a rematch: the same person six levels deeper, paying 1.6x. Five repeatable fights became ten,
+  with no new maps, which gives the post-fusion stretch something to do besides catch.
+- **Moves set aside are named.** `giveXp` now reports which moves fell out of the four-slot set
+  when a new one arrived, and the battle log says so instead of silently dropping them.
+
+### Fixed
+- Pell's first placement sat on a ledge landing in Millrace Path; the existing map invariant
+  in `npm test` caught it before it shipped. She now stands on the lower path at (10, 13).
+
+### Checks
+`npx tsc --noEmit` clean; `npm test` 267 checks (new: ten trainers, two per early route, no
+trainer on a warp/object/non-walkable tile, overflow level-ups name a dropped move); build
+300.0 kB; `npm run play` and `npm run play:full` both complete. Browser: two new trainers
+present at their coordinates with valid teams, and the rematch dialogue offers its choices and
+starts Mira at level 11 (from 5) for 1.6x the purse.
+
+
 ## [0.9.1] — a run you can carry out of the browser
 
 One `localStorage` key was the only copy of a playthrough. Settings now has a **Save file**

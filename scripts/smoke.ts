@@ -10,7 +10,7 @@ import { SPECIES, DEX_COUNT, KEEPER_NAMES, speciesByName } from '../src/game/cre
 import { ITEMS } from '../src/game/items';
 import { journalState } from '../src/game/journal';
 import { fuseKeepers, canFuse } from '../src/game/legendaries';
-import { makeCreature } from '../src/game/creature';
+import { giveXp, makeCreature } from '../src/game/creature';
 import { prefs } from '../src/game/prefs';
 
 // --- browser stubs, installed before the store module loads -------------------
@@ -380,6 +380,35 @@ check('save records the zone', parsed?.zone === 'millrace_path', parsed?.zone);
 // every zone is still reachable from the start position in a fresh state
 check('start zone exists', !!ZONES[START_ZONE]);
 check('start position walkable', WALKABLE.has(ZONES[START_ZONE].tiles[START_POS.y][START_POS.x]));
+
+// --- trainers and move slots -------------------------------------------------
+{
+  const trainers = Object.values(ZONES).flatMap((z) => z.objects.filter((o) => o.kind === 'trainer'));
+  check('at least ten trainers in the valley', trainers.length >= 10);
+  check(
+    'both early routes carry two trainers',
+    ['millrace_path', 'slagmoor_road'].every(
+      (id) => ZONES[id].objects.filter((o) => o.kind === 'trainer').length >= 2,
+    ),
+  );
+  check(
+    'no trainer stands on a warp or another object',
+    Object.values(ZONES).every((z) => {
+      const warps = new Set(z.warps.map((w) => `${w.x},${w.y}`));
+      return z.objects
+        .filter((o) => o.kind === 'trainer')
+        .every((o) => {
+          const others = z.objects.filter((x) => x !== o && x.x === o.x && x.y === o.y).length;
+          return !warps.has(`${o.x},${o.y}`) && others === 0 && WALKABLE.has(tileAt(z, o.x, o.y));
+        });
+    }),
+  );
+
+  // A creature that outgrows four moves has to say which one it set aside.
+  const grown = makeCreature(1, 5);
+  const res = giveXp(grown, 400000);
+  check('level-ups that overflow four moves name the one dropped', res.droppedMoves.length > 0);
+}
 
 // --- report ------------------------------------------------------------------
 if (failures.length) {

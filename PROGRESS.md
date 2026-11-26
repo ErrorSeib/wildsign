@@ -76,3 +76,13 @@ Read `GOAL.md`, then `TODO.md`. Check `git log --oneline | head` for the last ch
 - Verified in the browser through the real controls: download event fires, loading the file
   restores money over a changed value, junk is refused with the current run untouched.
 - `tsc` clean, 258 smoke checks, build 296.2 kB.
+
+## v0.10.0 — the roads get busier
+
+- Trainers 5 → **10**: Millrace Path now has Wat and Pell, Slagmoor Road has Hedge and Sarn,
+  the Ashgate has Merrit; all with route-appropriate teams, written intros and purses.
+- **Rematches** after the Wildsign is made: +6 levels, 1.6x purse, offered through the dialog
+  choice UI when talking to a beaten trainer.
+- Level-ups now name the move that fell out of the four-slot set (`droppedMoves`).
+- Checks: 267 smoke checks, build 300.0 kB, `play` and `play:full` complete, rematch verified
+  in the browser (Mira 5 → 11, ₽480).

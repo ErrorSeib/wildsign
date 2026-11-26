@@ -204,3 +204,17 @@ proven by construction, and `npm run play` exercises the queue but not the wall-
       of its temp directory, so the file used was the exported text written verbatim to disk.)
 - [ ] Loading a save from a much older build (only v1 exists, so nothing to test yet).
 - [ ] Download behaviour in Firefox and Safari (only Chromium is available here).
+
+## v0.10.0 — trainer density, rematches, dropped moves
+
+- [x] `npm test`: ten trainers exist; Millrace Path and Slagmoor Road carry two each; no trainer
+  stands on a warp, another object, or a non-walkable tile; a creature levelled past four moves
+  reports `droppedMoves`.
+- [x] Browser: Wat (12,3) and Pell (10,13) are in Millrace Path with teams of levels 5–6.
+- [x] Browser: with `wildsignMade` and `beat_mira` set, talking to Mira shows
+  “Ask for a rematch / Leave them be”; choosing rematch starts a battle with both foes at level
+  11 (base 5 + 6) and a purse of ₽480 (300 × 1.6).
+- [x] `npm run play` completes; `npm run play:full` completes (exit 0).
+- [ ] Rematch through the real dialog clicks (the store call was driven directly; the choice
+  buttons share that path but were not clicked this time).
+- [ ] A full hand-played route with the new trainers to judge their pacing and difficulty.
