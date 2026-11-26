@@ -31,7 +31,7 @@ Ordered by player-visible impact per unit of risk. Strike through when done.
 - [x] Trainers across the routes: now ten, with rematches after the Wildsign.
 - [ ] Battle: a proper "run" formula display, and a way to see the effectiveness chart
       in-game (the Guide tab has types but not the full matrix).
-- [ ] Dex completion rewards (per-species first-catch money/items).
+- [x] Dex completion rewards: first-catch bounty plus 25/50/100/151 milestones.
 
 ## P3 — presentation
 - [x] Weather and per-zone tint (pollen, drizzle, ash, vignette).

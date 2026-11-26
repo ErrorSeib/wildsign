@@ -218,3 +218,13 @@ proven by construction, and `npm run play` exercises the queue but not the wall-
 - [ ] Rematch through the real dialog clicks (the store call was driven directly; the choice
   buttons share that path but were not clicked this time).
 - [ ] A full hand-played route with the new trainers to judge their pacing and difficulty.
+
+## v0.10.1 — guide bounty and milestones
+
+- [x] Browser: first catch (level 5 Creepcap, `caught` cleared) paid ₽70, log line
+      “New guide entry: #022 Creepcap. The survey pays ₽70.”
+- [x] Browser: re-catching Spriglet, already registered, paid ₽0 and wrote no bounty line.
+- [x] Browser: starting from 24 entries, the next catch reached 25 and paid ₽70 + ₽600, with
+      `dex_milestone_25` set.
+- [x] `tsc` clean, 267 smoke checks, build 300.3 kB.
+- [ ] The 50/100/151 milestones (same code path, only 25 was exercised).

@@ -86,3 +86,9 @@ Read `GOAL.md`, then `TODO.md`. Check `git log --oneline | head` for the last ch
 - Level-ups now name the move that fell out of the four-slot set (`droppedMoves`).
 - Checks: 267 smoke checks, build 300.0 kB, `play` and `play:full` complete, rematch verified
   in the browser (Mira 5 → 11, ₽480).
+
+## v0.10.1 — the survey pays
+
+- First catch of a species pays ₽40 + 6×level and names the guide entry in the battle log.
+- Guide milestones at 25/50/100/151 pay ₽600/1,500/3,500/9,000 once each, stored as flags.
+- Catches save immediately. Duplicates pay nothing (verified).

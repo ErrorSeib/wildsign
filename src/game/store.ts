@@ -1638,7 +1638,33 @@ export class Game {
       lines.push('One... two... three...');
       lines.push(`Gotcha! ${displayName(b.foe)} was caught!`);
       this.battleCue('capture');
-      this.recordCaught(b.foe.speciesId);
+      const isNewEntry = !this.s.caught.includes(b.foe.speciesId);
+      const speciesId = b.foe.speciesId;
+      this.recordCaught(speciesId);
+      if (isNewEntry) {
+        // The survey pays for a first sighting; without it the guide is a hobby
+        // that costs orbs and returns nothing.
+        const bounty = 40 + b.foe.level * 6;
+        this.s.money += bounty;
+        lines.push(
+          `New guide entry: #${String(speciesId).padStart(3, '0')} ${displayName(b.foe)}. The survey pays ₽${bounty}.`,
+        );
+      }
+      for (const [at, purse] of [
+        [25, 600],
+        [50, 1500],
+        [100, 3500],
+        [151, 9000],
+      ] as const) {
+        const flag = `dex_milestone_${at}`;
+        if (this.s.caught.length >= at && !this.s.flags[flag]) {
+          this.s.flags[flag] = true;
+          this.s.money += purse;
+          lines.push(
+            `${this.s.caught.length} entries in the guide. The survey sends ₽${purse} and a note that says only: keep going.`,
+          );
+        }
+      }
       const target = b.foe;
       if (this.s.party.length < 6) {
         this.s.party.push(target);
@@ -1647,6 +1673,7 @@ export class Game {
         this.s.box.push(target);
         lines.push(`${displayName(target)} was sent to the box.`);
       }
+      this.saveGame();
       this.pushLines(lines, () => this.finishBattle('caught'));
     } else {
       lines.push('The device cracked open!');

@@ -1,5 +1,23 @@
 # CHANGELOG
 
+## [0.10.1] — the survey pays
+
+Catching 151 creatures cost orbs and returned nothing but a number going up.
+
+### Added
+- **A first-catch bounty**: ₽40 + 6×level for any species not already in the guide, announced
+  in the battle log with its guide number. Duplicate catches pay nothing extra (verified).
+- **Guide milestones** at 25 / 50 / 100 / 151 entries, paying ₽600 / ₽1,500 / ₽3,500 / ₽9,000
+  once each, tracked with `dex_milestone_*` flags in the save, so a completionist run funds
+  itself instead of grinding wild purses.
+- The catch is saved immediately, so a browser closing mid-battle cannot lose the entry.
+
+### Checks
+`tsc` clean, 267 smoke checks, build 300.3 kB. Browser: a level-5 Creepcap paid ₽70 on a first
+catch (line included `#022`), a duplicate Spriglet paid ₽0, and crossing 25 entries in one catch
+paid ₽70 + ₽600 with the milestone flag set.
+
+
 ## [0.10.0] — the roads get busier
 
 The review's top item: five trainers in eleven zones meant the main verb of a creature RPG
