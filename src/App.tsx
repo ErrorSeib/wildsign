@@ -152,6 +152,7 @@ export function App() {
     game.menu === 'dex' ||
     game.menu === 'help' ||
     game.menu === 'journal' ||
+    game.menu === 'map' ||
     game.menu === 'options';
   const zoneId = game.screen === 'world' ? game.zone().id : '';
 

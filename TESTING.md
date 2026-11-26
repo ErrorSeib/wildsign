@@ -66,6 +66,11 @@ verified.
 - [x] Damage popup appears with the right number (`−9`, `−2`) on a hit.
 - [x] Grass rustle element appears with the player's tile coordinates when stepping into grass.
 
+## Verified this iteration
+
+- [x] Map tab renders a 540×480 schematic with seven zone labels, the current zone outlined and
+      the player dot on it (screenshot `shots/map.png`).
+
 ## Not yet tested (do not claim these work)
 
 - [ ] The soundtrack by ear: correct pitches, tempo and whether it is pleasant. Only the

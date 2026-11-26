@@ -69,7 +69,7 @@ export interface SaveData {
 }
 
 export type Screen = 'title' | 'world' | 'battle';
-export type MenuKind = 'none' | 'party' | 'bag' | 'dex' | 'shop' | 'help' | 'journal' | 'options';
+export type MenuKind = 'none' | 'party' | 'bag' | 'dex' | 'shop' | 'help' | 'journal' | 'map' | 'options';
 
 export interface Roamer {
   uid: string;

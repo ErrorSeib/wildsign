@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## [0.6.0] — autonomous session 1, iteration 7
+
+### Added
+- **Map tab.** A schematic of the outdoor world drawn straight from each zone's grid offset, so
+  it is always geographically honest: Alder Hollow bottom-left, the Millrace east of it, the
+  moor road climbing north, Slagmoor and the Ashgate, and the Foundry beyond. Visited zones get
+  their names, the current one is outlined in gold with a marker at the player's tile, and the
+  interior list appears underneath.
+- Battle juice: floating damage/heal numbers over whichever creature lost health, a flash as the
+  battle screen opens, and a puff of leaves whenever you step into tall grass.
+
 ## [0.5.0] — autonomous session 1, iteration 6
 
 ### Added

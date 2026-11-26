@@ -3,20 +3,120 @@ import { getItem } from '../game/items';
 import { journalState } from '../game/journal';
 import { sfx } from '../game/sfx';
 import { game } from '../game/store';
+import { ZONES } from '../game/zones';
 import { TYPES, TYPE_STYLE, strongAgainst } from '../game/types';
 import { HpBar, StatusChip, TypeChips, XpBar } from './bits';
 import { CreatureSprite } from './sprites';
 
-type Tab = 'journal' | 'party' | 'bag' | 'dex' | 'help' | 'options';
+type Tab = 'journal' | 'party' | 'bag' | 'dex' | 'map' | 'help' | 'options';
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'journal', label: 'Journal' },
   { id: 'party', label: 'Party' },
   { id: 'bag', label: 'Bag' },
   { id: 'dex', label: 'Guide' },
+  { id: 'map', label: 'Map' },
   { id: 'help', label: 'Help' },
   { id: 'options', label: 'Options' },
 ];
+
+const MAP_SCALE = 6;
+
+/** A schematic of the outdoor world, drawn from the zones' own grid offsets. */
+function ZoneMap() {
+  const outdoor = Object.values(ZONES).filter((z) => z.world);
+  const minX = Math.min(...outdoor.map((z) => z.world!.x));
+  const minY = Math.min(...outdoor.map((z) => z.world!.y));
+  const maxX = Math.max(...outdoor.map((z) => z.world!.x + z.tiles[0].length));
+  const maxY = Math.max(...outdoor.map((z) => z.world!.y + z.tiles.length));
+  const w = (maxX - minX) * MAP_SCALE;
+  const h = (maxY - minY) * MAP_SCALE;
+  const here = game.zone().id;
+  const indoors = Object.values(ZONES).filter((z) => !z.world && z.kind === 'interior');
+
+  return (
+    <div className="map-tab">
+      <div className="menu-section">
+        <strong className="card-title">The Hollow and the moor</strong>
+        <span>
+          {outdoor.filter((z) => game.s.flags[`visited_${z.id}`]).length} of {outdoor.length}{' '}
+          stretches walked
+        </span>
+      </div>
+
+      <svg
+        className="zone-map"
+        viewBox={`0 0 ${w} ${h}`}
+        width={w}
+        height={h}
+        role="img"
+        aria-label="Map of the hollows, the moor and the foundry"
+      >
+        <rect x={0} y={0} width={w} height={h} fill="#12100e" />
+        {outdoor.map((z) => {
+          const x = (z.world!.x - minX) * MAP_SCALE;
+          const y = (z.world!.y - minY) * MAP_SCALE;
+          const zw = z.tiles[0].length * MAP_SCALE;
+          const zh = z.tiles.length * MAP_SCALE;
+          const seen = !!game.s.flags[`visited_${z.id}`] || z.id === here;
+          const fill =
+            z.kind === 'town' ? (seen ? '#6b5a3a' : '#2a251d') : seen ? '#4a5a3a' : '#231f1a';
+          const isFoundry = z.id === 'foundry_yard';
+          return (
+            <g key={z.id}>
+              <rect
+                x={x + 1}
+                y={y + 1}
+                width={zw - 2}
+                height={zh - 2}
+                fill={isFoundry && seen ? '#5a3a2a' : fill}
+                stroke={z.id === here ? '#e8b64c' : '#3a332a'}
+                strokeWidth={z.id === here ? 3 : 1}
+              />
+              {seen ? (
+                <text x={x + 8} y={y + zh / 2 + 4} className="zone-map-label">
+                  {z.name}
+                </text>
+              ) : null}
+            </g>
+          );
+        })}
+        {(() => {
+          const z = game.zone();
+          if (!z.world) return null;
+          const cx = (z.world.x - minX + game.player.x) * MAP_SCALE + MAP_SCALE / 2;
+          const cy = (z.world.y - minY + game.player.y) * MAP_SCALE + MAP_SCALE / 2;
+          return <circle cx={cx} cy={cy} r={5} fill="#ffd76a" stroke="#2a1d10" strokeWidth={2} />;
+        })()}
+      </svg>
+
+      <div className="map-legend">
+        <span>
+          <i style={{ background: '#6b5a3a' }} /> town
+        </span>
+        <span>
+          <i style={{ background: '#4a5a3a' }} /> route
+        </span>
+        <span>
+          <i style={{ background: '#5a3a2a' }} /> foundry
+        </span>
+        <span>
+          <i style={{ background: '#ffd76a', borderRadius: '50%' }} /> you
+        </span>
+      </div>
+
+      <div className="menu-section">
+        <strong className="card-title">Indoors</strong>
+        <span>
+          {indoors
+            .filter((z) => game.s.flags[`visited_${z.id}`])
+            .map((z) => z.name)
+            .join(' · ') || 'None yet.'}
+        </span>
+      </div>
+    </div>
+  );
+}
 
 export function MenuOverlay() {
   const s = game.s;
@@ -25,6 +125,7 @@ export function MenuOverlay() {
     game.menu === 'dex' ||
     game.menu === 'help' ||
     game.menu === 'journal' ||
+    game.menu === 'map' ||
     game.menu === 'options'
       ? game.menu
       : 'party';
@@ -287,6 +388,8 @@ export function MenuOverlay() {
               </div>
             </div>
           ) : null}
+
+          {tab === 'map' ? <ZoneMap /> : null}
 
           {tab === 'options' ? (
             <div className="guide">

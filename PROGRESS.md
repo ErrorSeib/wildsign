@@ -1,6 +1,6 @@
 # PROGRESS
 
-Last updated: iteration 16 (autonomous session 1).
+Last updated: iteration 17 (autonomous session 1).
 
 ## Where the game is
 
