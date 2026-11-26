@@ -5,19 +5,41 @@ import { TYPES, TYPE_STYLE, strongAgainst } from '../game/types';
 import { HpBar, StatusChip, TypeChips, XpBar } from './bits';
 import { CreatureSprite } from './sprites';
 
-type Tab = 'party' | 'bag' | 'dex' | 'help';
+type Tab = 'journal' | 'party' | 'bag' | 'dex' | 'help';
 
 const TABS: { id: Tab; label: string }[] = [
+  { id: 'journal', label: 'Journal' },
   { id: 'party', label: 'Party' },
   { id: 'bag', label: 'Bag' },
-  { id: 'dex', label: 'Field guide' },
-  { id: 'help', label: 'How to play' },
+  { id: 'dex', label: 'Guide' },
+  { id: 'help', label: 'Help' },
 ];
 
 export function MenuOverlay() {
   const s = game.s;
   const tab: Tab =
-    game.menu === 'bag' || game.menu === 'dex' || game.menu === 'help' ? game.menu : 'party';
+    game.menu === 'bag' || game.menu === 'dex' || game.menu === 'help' || game.menu === 'journal'
+      ? game.menu
+      : 'party';
+
+  const flags = s.flags;
+  const wardensBeaten = Object.keys(flags).filter((k) => k.startsWith('beat_')).length;
+  const keepers = game.keepersCaught();
+  const goals = [
+    { label: 'Choose a partner in Rook\u2019s workshop', done: !!flags['starter'] },
+    { label: 'Catch your first creature', done: s.caught.length > 0, note: `${s.caught.length}` },
+    { label: 'Fill a team of six', done: s.party.length >= 6, note: `${s.party.length}/6` },
+    {
+      label: 'Beat a Warden in a standing battle',
+      done: wardensBeaten > 0,
+      note: wardensBeaten ? `${wardensBeaten} beaten` : '',
+    },
+    { label: 'Earn the Hollow sigil', done: !!flags['sigilHollow'] },
+    { label: 'Find the lost hatchling', done: !!flags['foundHatch'] },
+    { label: 'Catch one of the three Keepers', done: keepers > 0, note: `${keepers}/3` },
+    { label: 'Beat Juno at the Millrace lock', done: !!flags['junoBeaten'] },
+  ];
+  const doneCount = goals.filter((g) => g.done).length;
 
   return (
     <div className="overlay" onClick={() => game.closeMenu()}>
@@ -43,6 +65,64 @@ export function MenuOverlay() {
         </div>
 
         <div className="menu-body">
+          {tab === 'journal' ? (
+            <>
+              <div className="menu-section">
+                <strong className="card-title">Journal</strong>
+                <span>
+                  {doneCount} of {goals.length} aims done · {s.caught.length} recorded
+                </span>
+              </div>
+              <div className="journal">
+                <div className="journal-main">
+                  <div className="journal-meter">
+                    <div
+                      className="journal-meter-fill"
+                      style={{ width: `${(doneCount / goals.length) * 100}%` }}
+                    />
+                  </div>
+                  <ol className="goal-list">
+                    {goals.map((g) => (
+                      <li key={g.label} className={`goal ${g.done ? 'done' : ''}`}>
+                        <span className="goal-mark">{g.done ? '✓' : '·'}</span>
+                        <span className="goal-label">{g.label}</span>
+                        {g.note ? <span className="goal-note">{g.note}</span> : null}
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+                <aside className="journal-side">
+                  <div className="journal-stat">
+                    <span>Sigils</span>
+                    <strong>{flags['sigilHollow'] ? 1 : 0}/8</strong>
+                  </div>
+                  <div className="journal-stat">
+                    <span>Caught</span>
+                    <strong>
+                      {s.caught.length}/{game.totalSpecies()}
+                    </strong>
+                  </div>
+                  <div className="journal-stat">
+                    <span>Seen</span>
+                    <strong>{s.seen.length}</strong>
+                  </div>
+                  <div className="journal-stat">
+                    <span>Keepers</span>
+                    <strong>{keepers}/3</strong>
+                  </div>
+                  <div className="journal-stat">
+                    <span>Wardens</span>
+                    <strong>{wardensBeaten}</strong>
+                  </div>
+                  <div className="journal-stat">
+                    <span>Purse</span>
+                    <strong>₽{s.money}</strong>
+                  </div>
+                </aside>
+              </div>
+            </>
+          ) : null}
+
           {tab === 'party' ? (
             <>
               <div className="menu-section">

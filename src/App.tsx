@@ -1,4 +1,5 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
+import { sfx } from './game/sfx';
 import { game } from './game/store';
 import type { Dir } from './game/zones';
 import { BattleView } from './ui/BattleView';
@@ -78,11 +79,21 @@ function useKeyboard(): void {
         return;
       }
       if (e.key === 'Escape' || e.key === 'm' || e.key === 'M' || e.key === 'i' || e.key === 'I') {
-        game.openMenu('party');
+        game.openMenu('journal');
       }
     };
+    // One soft click for every button in the game keeps the whole interface tactile.
+    const onClick = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      const btn = target?.closest('button') as HTMLButtonElement | null;
+      if (btn && !btn.disabled) sfx.cursor();
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('click', onClick);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('click', onClick);
+    };
   }, []);
 }
 
@@ -107,7 +118,12 @@ export function App() {
   useKeyboard();
 
   const menuOpen =
-    game.menu === 'party' || game.menu === 'bag' || game.menu === 'dex' || game.menu === 'help';
+    game.menu === 'party' ||
+    game.menu === 'bag' ||
+    game.menu === 'dex' ||
+    game.menu === 'help' ||
+    game.menu === 'journal';
+  const zoneId = game.screen === 'world' ? game.zone().id : '';
 
   return (
     <div className="app">
@@ -119,6 +135,7 @@ export function App() {
         {menuOpen ? <MenuOverlay /> : null}
         {game.menu === 'shop' ? <ShopOverlay /> : null}
         {game.dialog ? <DialogBox /> : null}
+        {zoneId ? <div key={zoneId} className="zone-wipe" /> : null}
           {game.toast ? <div className="toast">{game.toast}</div> : null}
         </div>
       </div>

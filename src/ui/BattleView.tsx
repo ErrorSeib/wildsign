@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { displayName, speciesOf, statsOf } from '../game/creature';
+import { sfx } from '../game/sfx';
 import { game } from '../game/store';
 import { TYPE_STYLE } from '../game/types';
 import { HpBar, StatusChip, TypeChips, XpBar } from './bits';
@@ -20,6 +21,27 @@ export function BattleView() {
 
   const [panel, setPanel] = useState<Panel>('main');
   const [bagTab, setBagTab] = useState<'items' | 'devices'>('items');
+  const [hit, setHit] = useState<'foe' | 'me' | null>(null);
+  const prevHp = useRef({ foe: b.foe.hp, me: active.hp });
+
+  // Flash and shake whoever just lost health, so a hit lands as an event.
+  useEffect(() => {
+    const prev = prevHp.current;
+    const side = b.foe.hp < prev.foe ? 'foe' : active.hp < prev.me ? 'me' : null;
+    prevHp.current = { foe: b.foe.hp, me: active.hp };
+    if (!side) return;
+    setHit(side);
+    const t = window.setTimeout(() => setHit(null), 340);
+    return () => window.clearTimeout(t);
+  }, [b.foe.hp, active.hp]);
+
+  const lastLog = b.log[b.log.length - 1] ?? '';
+  useEffect(() => {
+    if (/grew to level/i.test(lastLog)) sfx.levelUp();
+    else if (/fainted/i.test(lastLog)) sfx.faint();
+    else if (/caught|joined your/i.test(lastLog)) sfx.caught();
+    else if (/restored|healed/i.test(lastLog)) sfx.heal();
+  }, [lastLog]);
 
   useEffect(() => {
     if (b.phase === 'choose') setPanel('main');
@@ -47,11 +69,11 @@ export function BattleView() {
         <HpBar hp={b.foe.hp} max={foeStats.maxHp} />
       </div>
 
-      <div className="battle-foe">
+      <div className={`battle-foe ${hit === 'foe' ? 'struck' : ''}`}>
         <CreatureSprite species={foeSpecies} className="battle-sprite foe-sprite" />
       </div>
 
-      <div className="battle-player">
+      <div className={`battle-player ${hit === 'me' ? 'struck' : ''}`}>
         <CreatureSprite species={activeSpecies} className="battle-sprite player-sprite" flip />
       </div>
 
@@ -135,7 +157,10 @@ export function BattleView() {
                     key={m.id}
                     className={`move-btn ${spent ? 'spent' : ''}`}
                     disabled={spent || outOfPp}
-                    onClick={() => game.useBattleMove(i)}
+                    onClick={() => {
+                      sfx.hit();
+                      game.useBattleMove(i);
+                    }}
                   >
                     <span className="move-swatch" style={{ background: TYPE_STYLE[m.type].main }} />
                     <span className="move-body">
@@ -195,7 +220,10 @@ export function BattleView() {
                       <button
                         key={e.item.id}
                         className="bag-row"
-                        onClick={() => game.useBattleItem(e.item.id)}
+                        onClick={() => {
+                          sfx.heal();
+                          game.useBattleItem(e.item.id);
+                        }}
                       >
                         <span className="bag-name">{e.item.name}</span>
                         <span className="bag-desc">{e.item.desc}</span>

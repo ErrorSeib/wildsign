@@ -57,7 +57,7 @@ export interface SaveData {
 }
 
 export type Screen = 'title' | 'world' | 'battle';
-export type MenuKind = 'none' | 'party' | 'bag' | 'dex' | 'shop' | 'help';
+export type MenuKind = 'none' | 'party' | 'bag' | 'dex' | 'shop' | 'help' | 'journal';
 
 export interface Roamer {
   uid: string;

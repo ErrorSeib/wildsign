@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { displayName, speciesOf, statsOf } from '../game/creature';
+import { sfx } from '../game/sfx';
 import { game } from '../game/store';
 import { TYPE_STYLE } from '../game/types';
 import { LOOKS } from '../game/looks';
@@ -42,6 +43,7 @@ export function WorldView() {
   const palette = zone.palette;
   const sigils = game.s.flags.sigilHollow ? 1 : 0;
 
+  const [muted, setMuted] = useState(sfx.muted);
   const facing = ((game.player as unknown as { dir?: Dir4 }).dir ?? 'down') as Dir4;
   const step = useWalk(`${game.player.x}:${game.player.y}`);
   const look = LOOKS[game.s.look] ?? LOOKS[0];
@@ -159,7 +161,14 @@ export function WorldView() {
           </div>
           <div className="hud-panel hud-right">
             <span className="money">₽{game.s.money}</span>
-            <button className="hud-btn" onClick={() => game.openMenu('party')}>
+            <button
+              className={`hud-btn hud-sound ${muted ? 'off' : ''}`}
+              title={muted ? 'Sound off' : 'Sound on'}
+              onClick={() => setMuted(sfx.toggle())}
+            >
+              ♪
+            </button>
+            <button className="hud-btn" onClick={() => game.openMenu('journal')}>
               Menu
             </button>
           </div>
