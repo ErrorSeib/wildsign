@@ -1,21 +1,24 @@
-# WILDSIGN
+# Poketales: Undermon
 
 A creature-capture RPG for the browser, built as an authentic GBA-era pixel game: 16px tiles
-at 4x, 151 creatures, eight types, and a valley where the Wardens cut eight sigils out of
+at 4x, 151 Undermon, eight types, and a valley where the Wardens cut eight sigils out of
 something that used to be whole.
+
+In the fiction the creatures are **Undermon**; in code and filenames they are still
+`creature`/`Species`, and the save key is unchanged so old runs keep loading.
 
 ## Play
 
 ```bash
 npm ci
 npm run dev      # http://localhost:3000
-npm test         # 258 headless data/logic checks
+npm test         # 267 headless data/logic checks
 npm run play     # a bot plays the game start to finish; non-zero exit if it cannot
 ```
 
 ```bash
-npm run build    # typecheck + production build into dist/
-npm run preview  # serve the production build
+npm run build     # typecheck + production build into dist/
+npm run preview   # serve the production build
 npm run play:full # ...and also loses, shops, boxes, beats every trainer, catches every species
 ```
 
@@ -47,43 +50,30 @@ On-screen D-pad, A and B buttons work with a mouse or touch.
 - **Battle speed** — Normal, Fast or Instant. Battle lines take 620 ms, 310 ms or 155 ms.
 - **Save file** — download the run as a small `.wsave` file and load it back.
 
-Display and audio preferences live in `localStorage` under `wildsign-prefs-v1`. Text speed and
-motion ride in the save, so they travel with the playthrough.
+Display and audio preferences live in `localStorage` under `wildsign-prefs-v1`.
 
 ## What is in the game
 
-- **151 creatures** in the field guide across 83 evolution lines (15 three-stage, 38 two-stage,
+- **151 Undermon** in the field guide across 83 evolution lines (15 three-stage, 38 two-stage,
   30 single-stage), plus four legendaries: Sunder, Hush, Wander and the fused **Wildsign**.
   Every line's base form lives in the wild, so one save can finish the guide.
 - **A field guide that helps**: all 151 slots are always listed, unseen ones as numbered `???`,
-  and caught entries show habitat and evolution, with All/Caught/Missing filters.
-- **Six carried, the rest in the box.** The Party tab lists boxed creatures and swaps either way;
-  a catch with a full party goes straight to the box.
+  caught entries show habitat and evolution, and All/Caught/Missing filters.
+- **Catching pays**: a first entry earns a survey bounty, and 25/50/100/151 entries each pay a
+  milestone.
+- **10 trainers** across the routes, with written intros and **rematches** once the Wildsign
+  walks (+6 levels, 1.6× purse).
+- **Six carried, the rest in the box**; a catch with a full party goes straight to the box.
 - **8 types** with an effectiveness chart, statuses, and a capture device tuned to each type.
 - **11 areas** on one seamless outdoor grid: Alder Hollow, Rook's Workshop, Millrace Path,
   Slagmoor Road, Slagmoor, Cairn Hollow, The Ashgate and the Foundry Yard, plus interiors.
 - **Story**: pick a starter, beat your rival, earn the Hollow sigil, cross the moor, find the
   Cairn, and put the three Keepers back together.
-- Turn-based battles with PP, STAB, stages, switching, catching, trainer teams and XP share.
-- Journal with chaptered aims, a Guide tab, a shop, menders, hidden items.
-
-## Project structure
-
-```
-src/
-  game/        simulation: store, zones, creatures, moves, engine, items, journal, sfx
-  ui/          rendering: world, battle, menus, dialog, sprites, tiles
-  App.tsx      screen routing and keyboard
-```
-
-`GOAL.md` is the source of truth for scope. `PROGRESS.md` says where the work stands,
-`TODO.md` what is next, and `TESTING.md` what has actually been verified.
 
 ## Status
 
-Playable from the title screen to an ending, with 151 creatures, a box, trainers, two sigils
-and a fusion payoff. Not yet released: two of the eight named sigils exist, chapter two is
-unwritten, and there are no native builds.
+Playable from the title screen to an ending. Not yet released: two of the eight named sigils
+exist, chapter two is unwritten, and there are no native builds.
 
 See `SYNC.md` for the state of this repository: the source history lives in the development
 checkpoint and needs one credentialed push to appear here.
