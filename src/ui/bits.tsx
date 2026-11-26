@@ -23,7 +23,14 @@ export function StatusChip({ status }: { status?: StatusName }) {
   if (!status) return null;
   const info = STATUS_INFO[status];
   return (
-    <span className="status-chip" style={{ background: info.color }}>
+    <span
+      className="status-chip"
+      style={{ background: info.color }}
+      title={`${info.label}: ${info.blurb}`}
+    >
+      <span className="status-icon" aria-hidden="true">
+        {info.icon}
+      </span>
       {info.label}
     </span>
   );

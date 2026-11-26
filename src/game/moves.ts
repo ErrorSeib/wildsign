@@ -4,13 +4,43 @@ export type StatusName = 'burn' | 'poison' | 'sleep' | 'paralysis' | 'frostbite'
 
 export const STATUS_INFO: Record<
   StatusName,
-  { label: string; short: string; color: string; blurb: string }
+  { label: string; short: string; color: string; icon: string; blurb: string }
 > = {
-  burn: { label: 'Burn', short: 'BRN', color: '#dd5a2a', blurb: 'loses health each turn, attacks weaker' },
-  poison: { label: 'Poison', short: 'PSN', color: '#8d5bb5', blurb: 'loses growing amounts of health' },
-  sleep: { label: 'Sleep', short: 'SLP', color: '#5b7fa8', blurb: 'cannot act for a few turns' },
-  paralysis: { label: 'Paralysis', short: 'PAR', color: '#c9a520', blurb: 'slowed, and may seize up' },
-  frostbite: { label: 'Frostbite', short: 'FRZ', color: '#5fc4bd', blurb: 'loses health each turn, attacks weaker' },
+  burn: {
+    label: 'Burn',
+    short: 'BRN',
+    color: '#dd5a2a',
+    icon: '▲',
+    blurb: 'loses health each turn, attacks weaker',
+  },
+  poison: {
+    label: 'Poison',
+    short: 'PSN',
+    color: '#8d5bb5',
+    icon: '◆',
+    blurb: 'loses growing amounts of health',
+  },
+  sleep: {
+    label: 'Sleep',
+    short: 'SLP',
+    color: '#5b7fa8',
+    icon: '☾',
+    blurb: 'cannot act for a few turns',
+  },
+  paralysis: {
+    label: 'Paralysis',
+    short: 'PAR',
+    color: '#c9a520',
+    icon: 'ϟ',
+    blurb: 'slowed, and may seize up',
+  },
+  frostbite: {
+    label: 'Frostbite',
+    short: 'FRZ',
+    color: '#5fc4bd',
+    icon: '❄',
+    blurb: 'loses health each turn, attacks weaker',
+  },
 };
 
 export type StatKey = 'atk' | 'def' | 'spd';

@@ -67,13 +67,14 @@ path: Soothe three times, then Spare.
   defaults (v0.18.0).
 - ✅ Autosave plus three manual save slots with a title-screen picker (v0.17.0).
 - ✅ In-game full 8×8 type matrix and the wild/trainer run formula in Help (v0.21.0).
-- ⬜ Colour-independent status cues in battle (status names exist; add shapes/icons).
+- ✅ Colour-independent status cues in battle: burned/poisoned/asleep/paralysed/frostbitten chips
+  carry a glyph as well as their written label (v0.23.0).
+- ✅ On-screen 1–4 badges on every battle move button (v0.23.0).
 - ⬜ Text-size option independent of window scale.
-- ⬜ On-screen prompts for the 1–4 battle keys on touch layouts.
 
 ## M8 — Testing and bug fixing (🟡)
 - ✅ Reachability passes over the world graph.
-- ✅ `npm test` — 453 headless data/logic checks.
+- ✅ `npm test` — 459 headless data/logic checks.
 - ✅ `npm run play` — full campaign, 8/8 sigils, credits seen.
 - ✅ `npm run play:trainers` — campaign plus every one of 36 trainers.
 - ✅ `npm run play:full` — every trainer and every wild species, box overflow and release.
@@ -83,6 +84,8 @@ path: Soothe three times, then Spare.
 - ✅ Browser checks of the stored moveset, the four-forget/keep dialog, a replacement, a skip, and a
   pending choice surviving reload.
 - ✅ Browser check of Help's full type matrix, readable headers and legend at 1440×900 (v0.21.0).
+- ✅ Browser check of Warden class framing and the trainer foe label following a switch (v0.22.0).
+- ✅ Browser check of the burn status glyph and the four move-key badges (v0.23.0).
 - ⬜ Trainer-battle Mercy refusal, repeat-spare currency suppression and first-spare flag reload.
 - ⬜ Hand-test the move dialog arriving from a natural battle level-up and the post-evolution prompt.
 - ⬜ Independent balance pass by a human player.
@@ -109,16 +112,14 @@ path: Soothe three times, then Spare.
 ## M11 — Continuous gameplay-depth queue (next)
 Ordered by player impact, not by implementation convenience:
 
-1. **Trainer-class intro variations.** Wardens, Aces and Pilgrims should not open identically.
-2. **Trainer-battle Mercy refusal UI** and repeat-spare guard coverage.
-3. **Status icons and touch battle-key prompts.** Accessibility without changing the rules.
-4. **Automated browser smoke tests** for the title → creator → first battle → save/load path.
-5. **More route texture:** authored micro-scenes, signs and optional encounters where routes currently
+1. **Trainer-battle Mercy refusal UI** and repeat-spare guard coverage.
+2. **Automated browser smoke tests** for the title → creator → first battle → save/load path.
+3. **More route texture:** authored micro-scenes, signs and optional encounters where routes currently
    repeat their trainer/grass pattern.
-6. **Post-game rematch framing:** make the ladder visible in the journal and reward tier progress.
-7. **Optional battle presentation pass:** class-specific trainer intro poses, a Mercy sound cue,
+4. **Post-game rematch framing:** make the ladder visible in the journal and reward tier progress.
+5. **Optional battle presentation pass:** class-specific trainer intro poses, a Mercy sound cue,
    calmer battle variation.
-8. **Title-screen art pass** and refreshed README screenshots.
+6. **Title-screen art pass** and refreshed README screenshots.
 
 ## Release gate
 A checkpoint is only called stable when `npx tsc --noEmit`, `npm test`, `npm run build` and

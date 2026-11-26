@@ -5,7 +5,15 @@
  *
  *   npm test
  */
-import { ZONES, START_POS, START_ZONE, WALKABLE, tileAt } from '../src/game/zones';
+import {
+  ZONES,
+  START_POS,
+  START_ZONE,
+  TRAINER_CLASS_FRAME,
+  WALKABLE,
+  tileAt,
+  trainerClassOf,
+} from '../src/game/zones';
 import {
   SPECIES,
   DEX_COUNT,
@@ -17,8 +25,15 @@ import {
 import { ITEMS } from '../src/game/items';
 import { journalState } from '../src/game/journal';
 import { fuseKeepers, canFuse } from '../src/game/legendaries';
-import { giveXp, makeCreature, movesOf, normaliseMoves, refreshMoves } from '../src/game/creature';
-import { MOVES } from '../src/game/moves';
+import {
+  giveXp,
+  makeCreature,
+  movesOf,
+  normaliseMoves,
+  refreshMoves,
+  speciesOf,
+} from '../src/game/creature';
+import { MOVES, STATUS_INFO } from '../src/game/moves';
 import { calcDamage, newStages } from '../src/game/engine';
 import { WEATHER_BOOST, weatherMultiplier } from '../src/game/weather';
 import type { TypeName } from '../src/game/types';
@@ -64,6 +79,11 @@ check(
 check('rain favours Tide', weatherMultiplier('rain', 'Tide') === 1.5);
 check('rain leaves Ember alone', weatherMultiplier('rain', 'Ember') === 1);
 check('no weather favours nothing', weatherMultiplier(undefined, 'Tide') === 1);
+check(
+  'every status has a distinct shape/icon as well as a label',
+  new Set(Object.values(STATUS_INFO).map((s) => s.icon)).size ===
+    Object.keys(STATUS_INFO).length && Object.values(STATUS_INFO).every((s) => s.icon.length > 0),
+);
 {
   const tideMove = Object.values(MOVES).find(
     (m) => m.kind === 'damage' && m.type === 'Tide' && (m.power ?? 0) > 0,
@@ -458,6 +478,36 @@ if (game.battle) {
 }
 prefs.set({ battleSpeed: 1 });
 
+// --- trainer foes are named by owner, and the label follows a switch ---------
+{
+  const trainer = Object.values(ZONES)
+    .flatMap((z) => z.objects)
+    .map((o) => o.trainer)
+    .find((t) => t && t.team.length > 1);
+  check('a multi-creature trainer exists for the switch test', !!trainer);
+  if (trainer) {
+    game.s.party = [makeCreature(speciesByName('Sunbloom').id, 30)];
+    game.startTrainerBattle(trainer);
+    check(
+      'a trainer creature is labelled by its owner, not Wild',
+      game.battle?.foeName === `${trainer.name}'s ${speciesOf(game.battle.foe).name}`,
+      game.battle?.foeName,
+    );
+    const firstFoe = game.battle!.foe;
+    game.battle!.foe = { ...firstFoe, hp: 0 };
+    (game as unknown as { resolveFaints(): void }).resolveFaints();
+    check(
+      'the foe label updates when the trainer sends the next creature',
+      game.battle?.foeName === `${trainer.name}'s ${speciesOf(game.battle.foe).name}`,
+      game.battle?.foeName,
+    );
+    game.battle = null;
+    game.screen = 'world';
+    game.dialog = null;
+    game.menu = 'none';
+  }
+}
+
 // --- move replacement choice ------------------------------------------------
 game.s.party = [makeCreature(speciesByName('Sunbloom').id, 26)];
 {
@@ -668,6 +718,17 @@ check('start position walkable', WALKABLE.has(ZONES[START_ZONE].tiles[START_POS.
   );
   const trainerIds = trainers.map((o) => o.trainer!.id);
   check('trainer ids are unique', new Set(trainerIds).size === trainerIds.length);
+  const trainerClasses = new Set(trainers.map((o) => trainerClassOf(o.trainer!)));
+  check(
+    'warden, pilgrim and ace battles all appear',
+    trainerClasses.has('warden') && trainerClasses.has('pilgrim') && trainerClasses.has('ace'),
+    [...trainerClasses].join(','),
+  );
+  check(
+    'the three class framings are distinct and non-empty',
+    new Set(Object.values(TRAINER_CLASS_FRAME)).size === 3 &&
+      Object.values(TRAINER_CLASS_FRAME).every((line) => line.length > 20),
+  );
   check('a fresh trainer sits at rematch tier zero', game.rematchTier('mira') === 0);
   game.s.flags['rematch_mira'] = 99;
   check('the rematch ladder stops at five', game.rematchTier('mira') === 5);

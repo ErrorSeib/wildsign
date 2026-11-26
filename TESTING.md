@@ -7,11 +7,42 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.21.0) |
-| Build | `npm run build` | clean, 369.48 kB js (117.67 kB gzip), 40.75 kB css (9.09 kB gzip) |
+| Types | `npx tsc --noEmit` | clean (v0.23.0) |
+| Build | `npm run build` | clean, 370.28 kB js (117.97 kB gzip), 41.08 kB css (9.15 kB gzip) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
-| Smoke suite | `npm test` | 453 checks pass, including maps, save slots, keys, Mercy and stored-move invariants below |
-| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.21.0) |
+| Smoke suite | `npm test` | 459 checks pass, including maps, save slots, keys, Mercy, stored moves, trainer classes and status icons below |
+| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.23.0) |
+
+## Status and shortcut cues (v0.23.0)
+
+Run against the cloud-browser dev preview at 1440×900, in a real trainer battle:
+
+- [x] **Status shape.** Injecting burn produced an `▲ BURN` chip beside the existing type chips in
+      the foe info card. The label remained present, so the icon is redundant rather than the only
+      cue; the chip has a tooltip with the burn effect.
+- [x] **Move shortcuts.** The move panel showed `1`, `2`, `3` and `4` badges on Sprout Tap, Vine
+      Snap, Mend and Root Quake respectively. Clicking FIGHT and reading the panel was enough; no
+      touch device was attached.
+- [x] **Data coverage.** The 459-check suite now asserts every status has a distinct non-empty icon.
+
+Not tested on a physical touch device, at phone width, or with a screen reader. The other four status
+icons were not visually inspected in the browser; they share the same data-driven chip path.
+
+## Trainer framing and foe labels (v0.22.0)
+
+Run against the cloud-browser dev preview, using the real store and a real trainer definition:
+
+- [x] **Class frame.** A Foundry-warden battle opened with
+      `A hush settles. A Warden fights for the sigil, not for sport.` followed by
+      `Foundry-warden Coyle wants to battle!`, the weather line and `Go on, Sunbloom!`.
+- [x] **Owner label.** The HUD read `Coyle's Slagmaw`, not `Wild Slagmaw`.
+- [x] **Switch label.** Setting Slagmaw's HP to zero and resolving the faint changed the label to
+      `Coyle's Charhide` and advanced the foe index to the second team member.
+- [x] **Coverage.** Smoke asserts all three classes occur across the 36 trainers, the three frame
+      strings are distinct, a trainer's creature is owner-labelled, and the label follows a switch.
+
+Not hand-tested: a Pilgrim battle, an Ace battle, and the rematch path skipping the class frame. The
+browser switch was forced through the store rather than played out move by move.
 
 ## Help battle maths (v0.21.0)
 

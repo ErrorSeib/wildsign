@@ -41,6 +41,26 @@ export interface TrainerDef {
   after?: string[];
 }
 
+export type TrainerClass = 'warden' | 'pilgrim' | 'ace';
+
+/**
+ * The data has always carried titles; this turns them into the three battle
+ * framings the game talks about without adding a second hand-maintained field
+ * to every trainer. Sigils and the Provost are Warden business.
+ */
+export function trainerClassOf(def: TrainerDef): TrainerClass {
+  const words = `${def.title ?? ''} ${def.name}`.toLowerCase();
+  if (def.sigil || words.includes('warden') || words.includes('provost')) return 'warden';
+  if (words.includes('pilgrim')) return 'pilgrim';
+  return 'ace';
+}
+
+export const TRAINER_CLASS_FRAME: Record<TrainerClass, string> = {
+  warden: 'A hush settles. A Warden fights for the sigil, not for sport.',
+  pilgrim: 'A pilgrim sets their staff aside. The road is asking a question.',
+  ace: 'A route ace steps onto the field, already reading your lead.',
+};
+
 export interface Interactable {
   id: string;
   x: number;

@@ -1,5 +1,50 @@
 # CHANGELOG
 
+## [0.23.0] — readable at a glance
+
+Battle status is now readable without relying on colour, and every move button names its keyboard
+shortcut. The status icons live in the same `STATUS_INFO` table the battle already uses, so a new
+status cannot be added without a shape.
+
+### Added
+- **Status icons.** Burn `▲`, poison `◆`, sleep `☾`, paralysis `ϟ` and frostbite `❄` sit beside the
+  label in the same chip; status still carries its written name, so colour and shape are redundant
+  cues rather than the only cue. Each chip has a tooltip with the status's actual effect.
+- **1–4 badges on the move panel.** Every move button shows its number, so touch players can see the
+  shortcut instead of learning it from Help.
+
+### Checks
+`npx tsc --noEmit` clean; `npm test` **459 checks** (up from 458); `npm run build` clean at **370.28 kB**
+(117.97 kB gzip) JS and **41.08 kB** (9.15 kB gzip) CSS; `npm run play` completes 8/8 sigils and
+credits. Browser-checked the burn chip (`▲ BURN`) in a trainer battle and all four number badges in
+the move panel at 1440×900. Not checked on a physical touch device or with a screen reader.
+
+## [0.22.0] — every battle opens in character
+
+Trainer battles now open with a class-specific framing before the trainer's own authored lines, and
+team members are labelled by their owner. The second half fixes a stale battle label: when a trainer
+sent out their next creature, the HUD and log still used the previous creature's name.
+
+### Added
+- **Warden / Pilgrim / Ace framing.** Each first trainer battle prepends one class line (`A hush
+  settles…`, `A pilgrim sets their staff aside…`, or `A route ace steps onto the field…`) before the
+  trainer's authored intro. Rematches skip the framing and get straight to the fight.
+- **Class derivation without duplicate data.** `trainerClassOf` reads the existing title, name and
+  sigil fields: sigils, Wardens and the Provost are Warden business; Pilgrims are pilgrims; the rest
+  are route aces. Smoke asserts all three classes occur and the three frames are distinct.
+
+### Fixed
+- Trainer creatures are no longer labelled `Wild …`. The HUD reads `Coyle's Slagmaw`, and the label
+  follows the active creature when Coyle sends out Charhide. Faint and switch lines use the updated
+  name.
+
+### Checks
+`npx tsc --noEmit` clean; `npm test` **458 checks** (up from 453); `npm run build` clean at **370.05 kB**
+(117.88 kB gzip) JS and **40.75 kB** (9.09 kB gzip) CSS; `npm run play` completes 8/8 sigils and
+credits. Browser-checked a Foundry-warden battle: the HUD read `Coyle's Slagmaw`, the Warden frame
+appeared before the authored intro, and forcing the first faint changed the label to
+`Coyle's Charhide`. Not hand-tested: Pilgrim and Ace battles, and the rematch skip through the UI.
+
 ## [0.21.0] — the maths on the table
 
 Help now shows the battle maths instead of only describing it. The full eight-type matrix is rendered

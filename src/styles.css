@@ -335,10 +335,18 @@ img.pixel,
   padding: 4px 8px 3px;
 }
 .status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-size: var(--l-xs);
   padding: 5px 10px 4px;
   color: var(--gold-ink);
   font-family: var(--pixel);
+}
+.status-icon {
+  font-family: var(--font);
+  font-size: var(--l-md);
+  line-height: 0.8;
 }
 
 /* -------------------------------------------------------------------- bars */
@@ -1025,9 +1033,9 @@ img.pixel,
 }
 .move-btn {
   display: grid;
-  grid-template-columns: 10px 1fr auto;
+  grid-template-columns: 24px 10px 1fr auto;
   align-items: center;
-  gap: 16px;
+  gap: 10px;
   padding: 12px 16px;
   background: var(--panel-2);
   border: 3px solid var(--seam);
@@ -1048,6 +1056,18 @@ img.pixel,
 .move-swatch {
   width: 10px;
   height: 52px;
+}
+.move-key {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--seam);
+  background: var(--panel-3);
+  color: var(--gold);
+  font-family: var(--pixel);
+  font-size: var(--l-xs);
+  line-height: 1;
 }
 .move-body {
   display: grid;

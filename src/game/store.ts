@@ -31,7 +31,15 @@ import { MOVES, STATUS_INFO, STRUGGLE } from './moves';
 import type { Item } from './items';
 import { ITEMS, TYPE_DEVICE, getItem } from './items';
 import type { Interactable, TrainerDef, Zone } from './zones';
-import { START_POS, START_ZONE, WALKABLE, ZONES, tileAt } from './zones';
+import {
+  START_POS,
+  START_ZONE,
+  TRAINER_CLASS_FRAME,
+  WALKABLE,
+  ZONES,
+  tileAt,
+  trainerClassOf,
+} from './zones';
 import type { Dir } from './zones';
 import type { Stages } from './engine';
 import { calcDamage, catchChance, chooseFoeMove, newStages, speedOf } from './engine';
@@ -1365,7 +1373,10 @@ export class Game {
     this.battle = {
       kind: opts.kind,
       foe: opts.foe,
-      foeName: `Wild ${speciesOf(opts.foe).name}`,
+      foeName:
+        opts.kind === 'trainer'
+          ? `${opts.trainer!.name}'s ${speciesOf(opts.foe).name}`
+          : `Wild ${speciesOf(opts.foe).name}`,
       foeTeam: opts.foeTeam,
       foeIndex: 0,
       trainer: opts.trainer,
@@ -1386,7 +1397,12 @@ export class Game {
     const active = party[activeIndex];
     const intro =
       opts.kind === 'trainer'
-        ? [`${opts.trainer!.title ?? 'Trainer'} ${opts.trainer!.name} wants to battle!`]
+        ? [
+            ...(opts.rematchTier
+              ? []
+              : [TRAINER_CLASS_FRAME[trainerClassOf(opts.trainer!)]]),
+            `${opts.trainer!.title ?? 'Trainer'} ${opts.trainer!.name} wants to battle!`,
+          ]
         : [`A wild ${speciesOf(opts.foe).name} appeared!`];
     const weather = this.zone().mood?.weather;
     if (weather) intro.push(WEATHER_OPEN[weather]);
@@ -1697,6 +1713,10 @@ export class Game {
       if (b.kind === 'trainer' && b.foeIndex < b.foeTeam.length - 1) {
         b.foeIndex += 1;
         b.foe = b.foeTeam[b.foeIndex];
+        b.foeName =
+          b.kind === 'trainer'
+            ? `${b.trainer!.name}'s ${speciesOf(b.foe).name}`
+            : `Wild ${speciesOf(b.foe).name}`;
         b.stages.foe = newStages();
         this.recordSeen(b.foe.speciesId);
         b.phase = 'busy';

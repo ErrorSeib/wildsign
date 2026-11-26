@@ -1,5 +1,30 @@
 # DECISIONS
 
+## D30 — Status cues are redundant, and their glyphs live with the status data
+
+Status chips keep their written label and gain a shape: `▲` burn, `◆` poison, `☾` sleep, `ϟ`
+paralysis and `❄` frostbite. The glyph lives in `STATUS_INFO` beside the colour and blurb, so adding
+a status without a shape is visible in the same table and the smoke suite can assert every entry has
+one. This is deliberately redundant with colour, which is a mood cue rather than the only way to read
+a battle.
+
+Move buttons carry their 1–4 keyboard shortcut as a visible badge. The number is decorative for
+screen readers (`aria-hidden`); the button's accessible name remains the move and its PP, so the
+shortcut does not become confusing duplicate content.
+
+## D29 — Trainer class is derived from authored data, not a second roster field
+
+The 36 trainers already carry titles, sigils and names that say what they are: every sigil holder is
+Warden business, the Provost is the Ashguild's Warden, the four Pilgrims say so in their title, and
+the route roster is the ace class. `trainerClassOf` reads those existing fields instead of adding a
+hand-maintained `class` property that could drift from the title. The three class frames are distinct
+authored lines prepended only to a first battle; rematches skip the ceremony because the player has
+already heard it and wants the fight.
+
+Foe labels are part of the same fix. A trainer's creature is `Coyle's Slagmaw`, not a wild encounter,
+and the label is refreshed when the next creature is sent out so the HUD, faint line and log cannot
+name a creature that is no longer on the field.
+
 ## D28 — Moves belong to the creature, and a skipped move stays skipped
 
 A moveset is now persisted on each creature as four move IDs plus PP. The old derivation from

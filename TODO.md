@@ -5,7 +5,7 @@ bottom as a record.
 
 ## P0 — correctness / blockers
 
-- [x] Headless smoke suite (`npm test`, now 453 checks).
+- [x] Headless smoke suite (`npm test`, now 459 checks).
 - [x] Wild-battle Mercy path with Soothe/Spare, calm meter and first-spare survey note.
 - [ ] Browser coverage for trainer-battle Mercy refusal and repeat-spare currency suppression.
 - [x] Scripted full playthrough (`npm run play`): starter → eight sigils → Provost → credits.
@@ -34,7 +34,9 @@ bottom as a record.
 - [x] Replayable credits: a “View credits” button in the journal after `creditsSeen`.
 - [x] Generated-art detail pass: creature markings, townsfolk variation, facade/roof detail and 45
       non-colliding street props across the towns.
-- [ ] Trainer-class battle intro variations (Warden, Ace, Pilgrim) instead of one generic trainer line.
+- [x] Trainer-class battle intro variations (Warden, Ace, Pilgrim) before the trainer's authored
+      lines; rematches skip the frame. Browser-checked the Warden path; Pilgrim/Ace paths still need a
+      visual pass.
 - [ ] Fix the one Slagmoor scenery door (third house) or make it an interior.
 - [ ] Alder/Millrace water seam: shared channel or a deliberate embankment; currently a map redesign.
 - [ ] Title-screen art pass; refresh README screenshots from the current build.
@@ -42,10 +44,11 @@ bottom as a record.
 
 ## P3 — presentation / accessibility
 
-- [ ] Colour-independent status cues in battle (status names exist; add shapes/icons).
+- [x] Colour-independent status cues in battle (`▲` burn, `◆` poison, `☾` sleep, `ϟ` paralysis,
+      `❄` frostbite), with written labels and effect tooltips; browser-checked the burn chip.
 - [ ] Text-size option independent of window scale.
 - [ ] Reduced-motion coverage for weather overlays and credits.
-- [ ] On-screen prompts for the 1–4 battle keys on touch layouts.
+- [x] On-screen 1–4 badges on every battle move button; browser-checked all four at 1440×900.
 - [ ] Dedicated Mercy/Spare sound cue and a calmer battle-music state (sound is third priority).
 
 ## P4 — performance

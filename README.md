@@ -14,7 +14,7 @@ npm run dev      # http://localhost:3000
 ```
 
 ```bash
-npm test          # 453 headless data/logic checks
+npm test          # 459 headless data/logic checks
 npm run play      # a bot plays the campaign to the credits
 npm run play:trainers # ...and beats every one of the 36 trainers
 npm run play:full # ...and catches every wild species
@@ -73,7 +73,8 @@ Text speed and motion ride in the save; display, audio, box-sort and key-binding
 - **Eight sigils**: beat each town's Warden, then the Provost at Vesper Keep. The Hollow sigil opens
   the moor, the Wildsign opens the Ashgate, and the ledger choice opens the north road.
 - **36 authored trainers** with level-appropriate teams, short intro/defeat/after lines, and a
-  five-tier rematch ladder after every win. At least four new faces on each route.
+  five-tier rematch ladder after every win. First battles open with a Warden/Pilgrim/Ace frame before
+  the trainer's own lines; rematches get straight to the fight.
 - **Weather that matters**: rain boosts Tide/Frost, ashfall boosts Ember/Stone, and motes boost
   Verdant/Gloom at 1.5x for both sides. The battle HUD names the sky and its types, boosted moves are
   marked, and the log carries the number.
@@ -83,7 +84,8 @@ Text speed and motion ride in the save; display, audio, box-sort and key-binding
   Keepers and the Wildsign cannot be released, so the fusion cannot be stranded.
 - Turn-based battles with PP, STAB, stages, statuses, switching, catching, trainer teams and XP share.
   The four-move set is stored per creature; a fifth move opens a forget/replace or keep-unlearned
-  choice, unresolved choices survive a reload, and evolution preserves the build.
+  choice, unresolved choices survive a reload, and evolution preserves the build. Status chips carry
+  glyphs as well as names, and move buttons show their 1–4 shortcuts.
 - **Wild Mercy**: Soothe a wild Undermon for three turns, then Spare it instead of fainting or
   catching it. Each type has its own calming response; the first peaceful observation of a species
   pays a small survey note.

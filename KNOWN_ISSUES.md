@@ -44,6 +44,8 @@ evolution, nor verified the final-battle credits delay in the browser.
 - Weather was only a log line → HUD badge, opening line, overlay, boosted-move markers.
 - Level-up and evolution dropped moves silently → stored set plus a forget/replace/keep-unlearned
   choice; pending choices survive reload and evolution keeps the old build (v0.20.0).
+- Trainer creatures were labelled `Wild …` and the label went stale after a faint → owner-labelled and
+  refreshed on switch (v0.22.0).
 - Title screen said “Two sigils” → corrected to eight.
 - Keepers had a 3/255 catch rate → 60/255 and a Warden Seal.
 - Tuned devices were unsold → both shops stock all eight.

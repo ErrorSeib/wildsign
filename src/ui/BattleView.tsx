@@ -260,6 +260,9 @@ export function BattleView() {
                     disabled={spent}
                     onClick={() => game.useBattleMove(i)}
                   >
+                    <span className="move-key" aria-hidden="true">
+                      {i + 1}
+                    </span>
                     <span className="move-swatch" style={{ background: TYPE_STYLE[m.type].main }} />
                     <span className="move-body">
                       <span className="move-name">{m.name}</span>
