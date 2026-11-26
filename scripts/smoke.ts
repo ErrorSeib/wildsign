@@ -11,6 +11,9 @@ import { ITEMS } from '../src/game/items';
 import { journalState } from '../src/game/journal';
 import { fuseKeepers, canFuse } from '../src/game/legendaries';
 import { giveXp, makeCreature } from '../src/game/creature';
+import { MOVES } from '../src/game/moves';
+import { calcDamage, newStages } from '../src/game/engine';
+import { WEATHER_BOOST, weatherMultiplier } from '../src/game/weather';
 import { prefs } from '../src/game/prefs';
 
 // --- browser stubs, installed before the store module loads -------------------
@@ -37,6 +40,35 @@ function check(name: string, ok: boolean, detail = ''): void {
 check('dex count is 151', DEX_COUNT === 151, String(DEX_COUNT));
 check('155 species total', SPECIES.length === 155, String(SPECIES.length));
 check('three keepers', KEEPER_NAMES.length === 3);
+
+// --- weather ----------------------------------------------------------------
+check(
+  'every weather favours two types',
+  Object.values(WEATHER_BOOST).every((types) => types.length === 2),
+);
+check('rain favours Tide', weatherMultiplier('rain', 'Tide') === 1.5);
+check('rain leaves Ember alone', weatherMultiplier('rain', 'Ember') === 1);
+check('no weather favours nothing', weatherMultiplier(undefined, 'Tide') === 1);
+{
+  const tideMove = Object.values(MOVES).find(
+    (m) => m.kind === 'damage' && m.type === 'Tide' && (m.power ?? 0) > 0,
+  );
+  check('a Tide damaging move exists', !!tideMove);
+  if (tideMove) {
+    const atk = makeCreature(speciesByName('Gulpip').id, 24);
+    const def = makeCreature(speciesByName('Pebblit').id, 24);
+    const rng = Math.random;
+    Math.random = () => 0.5;
+    const dry = calcDamage(atk, def, tideMove, newStages(), newStages());
+    const wet = calcDamage(atk, def, tideMove, newStages(), newStages(), 'rain');
+    Math.random = rng;
+    check(
+      'rain raises a matching hit by half',
+      wet.damage / dry.damage > 1.45 && wet.boosted && !dry.boosted,
+      `${dry.damage} -> ${wet.damage}`,
+    );
+  }
+}
 
 const stageCounts: Record<number, number> = {};
 for (const sp of SPECIES) if (!sp.legendary) stageCounts[sp.stage] = (stageCounts[sp.stage] ?? 0) + 1;

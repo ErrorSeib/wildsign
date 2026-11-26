@@ -5,6 +5,8 @@ import type { Move, StatusName } from './moves';
 import { STRUGGLE } from './moves';
 import type { TypeName } from './types';
 import { effectiveness, typeMult } from './types';
+import type { Weather } from './weather';
+import { weatherMultiplier } from './weather';
 
 export interface Stages {
   atk: number;
@@ -38,6 +40,8 @@ export interface DamageResult {
   damage: number;
   eff: number;
   crit: boolean;
+  /** The zone's weather favoured this move's type. */
+  boosted: boolean;
 }
 
 export function calcDamage(
@@ -46,6 +50,7 @@ export function calcDamage(
   move: Move,
   attackerStages: Stages,
   defenderStages: Stages,
+  weather?: Weather,
 ): DamageResult {
   const a = statsOf(attacker);
   const d = statsOf(defender);
@@ -57,9 +62,10 @@ export function calcDamage(
   const eff = effectiveness(move.type, speciesOf(defender).types);
   const crit = Math.random() < 0.0625;
   const roll = 0.85 + Math.random() * 0.15;
+  const boost = weatherMultiplier(weather, move.type);
   let dmg = ((2 * attacker.level) / 5 + 2) * move.power * (atk / def) / 50 + 2;
-  dmg *= eff * (crit ? 1.5 : 1) * roll;
-  return { damage: Math.max(1, Math.floor(dmg)), eff, crit };
+  dmg *= eff * (crit ? 1.5 : 1) * roll * boost;
+  return { damage: Math.max(1, Math.floor(dmg)), eff, crit, boosted: boost > 1 };
 }
 
 export function deviceMultiplier(deviceId: string, targetTypes: TypeName[]): number {

@@ -1,4 +1,7 @@
 import { NORTH_ZONES } from './north';
+import type { Weather } from './weather';
+
+export type { Weather };
 
 export type Dir = 'up' | 'down' | 'left' | 'right';
 
@@ -76,7 +79,7 @@ export interface RoamerDef {
   radius: number;
 }
 
-export type Weather = 'rain' | 'ash' | 'motes';
+
 
 export interface ZoneMood {
   /** Colour wash laid over the map. */

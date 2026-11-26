@@ -1,5 +1,25 @@
 # CHANGELOG
 
+## [0.13.1] — the sky takes a side
+
+Weather was scenery: rain, ashfall and motes tinted the map and did nothing else. Each now
+boosts two matching types in battle, for both sides, and the log says when it happens.
+
+### Added
+- **Weather boosts**: rain favours **Tide** and **Frost**, ashfall favours **Ember** and
+  **Stone**, and the motes over the hollows favour **Verdant** and **Gloom**. A matching move
+  does **1.5×** damage; everything else is unchanged.
+- The boost comes from the zone's own `mood.weather`, so it applies to wild fights and trainer
+  fights alike and to the foe's moves as well as yours. A boosted hit logs, for example,
+  `The rain boosts Tide moves!`.
+- `src/game/weather.ts` holds the three skies, their favoured types, the labels and the
+  multiplier; zones import the type from it instead of keeping a second copy.
+
+### Checks
+`tsc` clean; `npm test` **387 checks** (the mapping, a dry-versus-rain damage comparison with a
+fixed RNG, and the existing zone/weather data); build clean; `npm run play` still completes with
+8/8 sigils. Browser: Gulpip's Ripple Slap on Slagmoor Road logged the rain boost and did 29.
+
 ## [0.13.0] — the roads get company
 
 Travel between towns was a corridor: a handful of one-off fights and then empty grass. Every

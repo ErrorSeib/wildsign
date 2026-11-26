@@ -36,6 +36,7 @@ import type { Stages } from './engine';
 import { calcDamage, catchChance, chooseFoeMove, newStages, speedOf } from './engine';
 import { prefs } from './prefs';
 import { effWord } from './types';
+import { WEATHER_LABEL } from './weather';
 
 export const SAVE_KEY = 'wildsign-save-v1';
 const SAVE_HEADER = 'WILDSIGN1:';
@@ -1427,12 +1428,21 @@ export class Game {
     }
 
     // damaging moves
-    const { damage, eff, crit } = calcDamage(user, target, move, userStages, targetStages);
+    const weather = this.zone().mood?.weather;
+    const { damage, eff, crit, boosted } = calcDamage(
+      user,
+      target,
+      move,
+      userStages,
+      targetStages,
+      weather,
+    );
     target.hp = Math.max(0, target.hp - damage);
     lines.push(`${targetName} took ${damage} damage.`);
     if (crit) lines.push('A critical hit!');
     const word = effWord(eff);
     if (word) lines.push(word);
+    if (boosted && weather) lines.push(`${WEATHER_LABEL[weather]} boosts ${move.type} moves!`);
     if (move.drain) {
       const healed = healHp(user, Math.floor(damage * move.drain));
       if (healed > 0) lines.push(`${userName} drained ${healed} HP.`);

@@ -266,3 +266,13 @@ proven by construction, and `npm run play` exercises the queue but not the wall-
       full run still 8/8 sigils, exit 0.
 - [x] `npx tsc --noEmit` clean; `npm run build` clean.
 - [ ] Hand-played feel of the 10 new trainer placements (walking past them, not only standing).
+
+## v0.13.1 — weather boosts
+
+- [x] `npm test` 387 checks, including the weather mapping and a fixed-RNG damage comparison
+      (rain raises a matching hit by 1.5× and marks it boosted).
+- [x] Browser: Gulpip on rain-soaked Slagmoor Road used Ripple Slap; the wild Zaplet took 29 and
+      the log read `The rain boosts Tide moves!`.
+- [x] `npx tsc --noEmit` clean; `npm run build` clean.
+- [x] `npm run play` complete, 8/8 sigils, exit 0.
+- [ ] A hand-played check that the boost feels fair across all three skies.
