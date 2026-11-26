@@ -139,6 +139,27 @@ game.player = { x: 15, y: 23, dir: 'down' };
 game.move('down');
 check('seam works both ways', game.zone().id === 'millrace_path', game.zone().id);
 
+// settings
+check('new games get default settings', game.s.settings.textSpeed === 1 && game.s.settings.reducedMotion === false);
+game.setTextSpeed(3);
+check('text speed clamps and persists', game.s.settings.textSpeed === 3);
+game.setTextSpeed(9);
+check('text speed upper bound', game.s.settings.textSpeed === 3);
+game.setTextSpeed(-4);
+check('text speed lower bound', game.s.settings.textSpeed === 0);
+game.setTextSpeed(1);
+game.toggleMotion();
+check('motion toggles', game.s.settings.reducedMotion === true);
+game.toggleMotion();
+check('motion toggles back', game.s.settings.reducedMotion === false);
+
+// an old save without a settings block still loads
+const legacy = JSON.parse(mem.get('wildsign-save-v1')!);
+delete legacy.settings;
+mem.set('wildsign-save-v1', JSON.stringify(legacy));
+game.continueGame();
+check('legacy save migrates settings', game.s.settings?.textSpeed === 1 && game.s.settings.reducedMotion === false);
+
 // save round trip
 game.saveGame();
 const raw = mem.get('wildsign-save-v1');

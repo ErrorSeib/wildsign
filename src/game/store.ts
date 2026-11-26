@@ -9,6 +9,7 @@ import {
   speciesByName,
 } from './creatures';
 import { canFuse, fuseKeepers, missingKeepers } from './legendaries';
+import { sfx } from './sfx';
 import type { Creature } from './creature';
 import {
   clearStatus,
@@ -38,6 +39,16 @@ import { effWord } from './types';
 
 export const SAVE_KEY = 'wildsign-save-v1';
 
+export interface Settings {
+  /** 0 slow, 1 normal, 2 fast, 3 instant. */
+  textSpeed: number;
+  reducedMotion: boolean;
+}
+
+export const DEFAULT_SETTINGS: Settings = { textSpeed: 1, reducedMotion: false };
+/** Milliseconds per two characters, indexed by text speed. */
+export const TEXT_SPEED_MS = [36, 18, 8, 0];
+
 export interface SaveData {
   version: 1;
   name: string;
@@ -54,10 +65,11 @@ export interface SaveData {
   seen: number[];
   caught: number[];
   playtimeSec: number;
+  settings: Settings;
 }
 
 export type Screen = 'title' | 'world' | 'battle';
-export type MenuKind = 'none' | 'party' | 'bag' | 'dex' | 'shop' | 'help' | 'journal';
+export type MenuKind = 'none' | 'party' | 'bag' | 'dex' | 'shop' | 'help' | 'journal' | 'options';
 
 export interface Roamer {
   uid: string;
@@ -205,6 +217,7 @@ export class Game {
       seen: [],
       caught: [],
       playtimeSec: 0,
+      settings: { ...DEFAULT_SETTINGS },
     };
     this.zoneId = START_ZONE;
     this.player = { x: START_POS.x, y: START_POS.y, dir: 'down' };
@@ -227,6 +240,8 @@ export class Game {
       if (!raw) return;
       const data = JSON.parse(raw) as SaveData;
       data.look = data.look ?? 0;
+      // Saves written before settings existed still load with the defaults.
+      data.settings = { ...DEFAULT_SETTINGS, ...(data.settings ?? {}) };
       this.save = data;
       this.zoneId = data.zone;
       this.player = { x: data.x, y: data.y, dir: data.dir };
@@ -1618,6 +1633,23 @@ export class Game {
 
   keepersCaught(): number {
     return KEEPERS.filter((sp) => this.s.caught.includes(sp.id)).length;
+  }
+
+  setTextSpeed(speed: number): void {
+    this.s.settings.textSpeed = Math.max(0, Math.min(3, speed));
+    this.saveGame();
+    this.touch();
+  }
+
+  toggleMotion(): void {
+    this.s.settings.reducedMotion = !this.s.settings.reducedMotion;
+    this.saveGame();
+    this.touch();
+  }
+
+  toggleSound(): void {
+    sfx.toggle();
+    this.touch();
   }
 
   /** Dev-only helper so automated playtests can grant creatures. */

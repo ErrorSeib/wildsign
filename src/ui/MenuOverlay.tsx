@@ -1,12 +1,13 @@
 import { displayName, speciesOf, statsOf } from '../game/creature';
 import { getItem } from '../game/items';
 import { journalState } from '../game/journal';
+import { sfx } from '../game/sfx';
 import { game } from '../game/store';
 import { TYPES, TYPE_STYLE, strongAgainst } from '../game/types';
 import { HpBar, StatusChip, TypeChips, XpBar } from './bits';
 import { CreatureSprite } from './sprites';
 
-type Tab = 'journal' | 'party' | 'bag' | 'dex' | 'help';
+type Tab = 'journal' | 'party' | 'bag' | 'dex' | 'help' | 'options';
 
 const TABS: { id: Tab; label: string }[] = [
   { id: 'journal', label: 'Journal' },
@@ -14,12 +15,17 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'bag', label: 'Bag' },
   { id: 'dex', label: 'Guide' },
   { id: 'help', label: 'Help' },
+  { id: 'options', label: 'Options' },
 ];
 
 export function MenuOverlay() {
   const s = game.s;
   const tab: Tab =
-    game.menu === 'bag' || game.menu === 'dex' || game.menu === 'help' || game.menu === 'journal'
+    game.menu === 'bag' ||
+    game.menu === 'dex' ||
+    game.menu === 'help' ||
+    game.menu === 'journal' ||
+    game.menu === 'options'
       ? game.menu
       : 'party';
 
@@ -278,6 +284,68 @@ export function MenuOverlay() {
                     <span>beats {strongAgainst(t).join(' and ')}</span>
                   </div>
                 ))}
+              </div>
+            </div>
+          ) : null}
+
+          {tab === 'options' ? (
+            <div className="guide">
+              <div className="guide-col">
+                <h3>Text speed</h3>
+                <div className="opt-row">
+                  {['Slow', 'Normal', 'Fast', 'Instant'].map((label, i) => (
+                    <button
+                      key={label}
+                      className={`mini-btn${s.settings.textSpeed === i ? ' on' : ''}`}
+                      onClick={() => game.setTextSpeed(i)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <h3>Motion</h3>
+                <div className="opt-row">
+                  <button
+                    className={`mini-btn${s.settings.reducedMotion ? '' : ' on'}`}
+                    onClick={() => s.settings.reducedMotion && game.toggleMotion()}
+                  >
+                    Full
+                  </button>
+                  <button
+                    className={`mini-btn${s.settings.reducedMotion ? ' on' : ''}`}
+                    onClick={() => !s.settings.reducedMotion && game.toggleMotion()}
+                  >
+                    Reduced
+                  </button>
+                </div>
+                <p className="opt-note">
+                  Reduced turns off bobbing, screen shake and zone wipes — steadier on the eyes.
+                </p>
+              </div>
+              <div className="guide-col">
+                <h3>Sound</h3>
+                <div className="opt-row">
+                  <button
+                    className={`mini-btn${sfx.muted ? '' : ' on'}`}
+                    onClick={() => sfx.muted && game.toggleSound()}
+                  >
+                    On
+                  </button>
+                  <button
+                    className={`mini-btn${sfx.muted ? ' on' : ''}`}
+                    onClick={() => !sfx.muted && game.toggleSound()}
+                  >
+                    Off
+                  </button>
+                </div>
+                <p className="opt-note">
+                  Everything you hear is synthesised in the browser; there are no audio files.
+                </p>
+                <h3>Saving</h3>
+                <p className="opt-note">
+                  The game saves itself whenever you change zone or finish a battle. There is one
+                  save slot, named {s.name}.
+                </p>
               </div>
             </div>
           ) : null}

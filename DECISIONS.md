@@ -60,3 +60,9 @@ that a player who fights the four optional trainers arrives at the Keepers aroun
 `window.game` and `debugGrant()` exist only when `import.meta.env.DEV` is true, so production
 builds carry neither. It lets an automated session set up state (grant keepers, jump zones)
 without hand-editing save JSON, which is what made the fusion verifiable.
+
+## D13 — Settings belong to the save, not the browser
+Text speed and reduced motion are stored in the save file rather than in `localStorage`,
+except for sound, which already had its own key. The trade-off: settings do not apply on the
+title screen before a save is loaded. The benefit: a fresh save always starts from known
+defaults, and `continueGame()` merges missing fields so older saves keep working.

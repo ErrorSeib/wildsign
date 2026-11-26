@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { game } from '../game/store';
+import { game, TEXT_SPEED_MS } from '../game/store';
 
 export function DialogBox() {
   const d = game.dialog;
@@ -7,16 +7,21 @@ export function DialogBox() {
 
   const line = d ? d.lines[d.index] : '';
   const complete = shown >= line.length;
+  const speed = game.save?.settings.textSpeed ?? 1;
 
   useEffect(() => {
     setShown(0);
   }, [d?.index, d?.lines]);
 
   useEffect(() => {
+    if (speed >= 3) {
+      setShown(line.length);
+      return;
+    }
     if (shown >= line.length) return;
-    const t = setTimeout(() => setShown((s) => s + 2), 18);
+    const t = setTimeout(() => setShown((s) => s + 2), TEXT_SPEED_MS[speed] ?? 18);
     return () => clearTimeout(t);
-  }, [shown, line]);
+  }, [shown, line, speed]);
 
   if (!d) return null;
 

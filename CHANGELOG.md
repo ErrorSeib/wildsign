@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## [0.3.0] — autonomous session 1, iteration 4
+
+### Added
+- **Options tab.** Text speed (Slow / Normal / Fast / Instant), reduced motion, and sound — all
+  reachable from the menu without leaving the game.
+- Settings live inside the save, so they travel with the slot; saves written before this
+  version merge in the defaults instead of failing to load.
+
+### Fixed
+- The tab row fits six tabs on one line; the guide grid columns can shrink, so long notes wrap
+  instead of running under the card's edge.
+
 ## [0.2.2] — autonomous session 1, iteration 3
 
 ### Added

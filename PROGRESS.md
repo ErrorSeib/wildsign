@@ -1,6 +1,6 @@
 # PROGRESS
 
-Last updated: iteration 13 (autonomous session 1).
+Last updated: iteration 14 (autonomous session 1).
 
 ## Where the game is
 
@@ -36,10 +36,10 @@ the party or box, the Cairn fuses them into the Wildsign.
 
 ## Immediate next work
 
-1. Automated smoke test script (the dev handle now makes this possible).
-2. Settings panel (text speed, reduced motion) with persisted mute.
-3. Post-fusion payoff: something for the Wildsign to unlock.
-4. A third settlement / the foundry beyond the Ashgate.
+1. Post-fusion payoff: something for the Wildsign to unlock.
+2. A third settlement / the foundry beyond the Ashgate.
+3. Save slots (the Options tab has room for it; the save layer assumes one slot today).
+4. Second and third sigils — the world has one of its eight.
 
 ## How to resume
 

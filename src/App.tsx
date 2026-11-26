@@ -148,7 +148,8 @@ export function App() {
     game.menu === 'bag' ||
     game.menu === 'dex' ||
     game.menu === 'help' ||
-    game.menu === 'journal';
+    game.menu === 'journal' ||
+    game.menu === 'options';
   const zoneId = game.screen === 'world' ? game.zone().id : '';
   // Fade whenever a transition involves an interior; outdoor seams are walkable.
   const lastZone = useRef('');
@@ -160,7 +161,10 @@ export function App() {
   return (
     <div className="app">
       <div className="stage" style={{ width: 1280 * scale, height: 720 * scale }}>
-        <div className="frame" style={{ transform: `scale(${scale})` }}>
+        <div
+          className={`frame${game.save?.settings.reducedMotion ? ' reduced' : ''}`}
+          style={{ transform: `scale(${scale})` }}
+        >
         {game.screen === 'title' ? <TitleScreen /> : null}
         {game.screen === 'world' ? <WorldView running={running} /> : null}
         {game.screen === 'battle' ? <BattleView /> : null}

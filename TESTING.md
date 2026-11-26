@@ -36,7 +36,15 @@ verified.
       Quarry Office.
 - [x] Brann heals inside his house (dialog + `healParty`).
 
+## Verified this iteration
+
+- [x] Options tab renders with six tabs on one row at 1280×720 (screenshot `shots/options.png`).
+- [x] Instant text speed: `say()` → `.dialog-text` shows the whole line on the next frame.
+- [x] Reduced motion: `.frame` gains `reduced` after a toggle and loses it on toggle back.
+- [x] Legacy saves with no `settings` block load with the defaults (asserted in `npm test`).
+
 ## Not yet tested (do not claim these work)
+
 
 - [ ] Catching a Keeper (the throw, the 3-device maths, the Keeper disappearing from the map).
 - [ ] Evolution triggering in a real battle after a level-up.
