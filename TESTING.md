@@ -7,11 +7,36 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.16.1) |
-| Build | `npm run build` | clean, 346.03 kB js (109.65 kB gzip), 38.24 kB css (8.60 kB gzip) |
+| Types | `npx tsc --noEmit` | clean (v0.18.0) |
+| Build | `npm run build` | clean, 350.01 kB js (111.27 kB gzip), 39.04 kB css (8.77 kB gzip) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
-| Smoke suite | `npm test` | 429 checks pass, including the map and save-slot invariants below |
-| Full playthrough | `npm run play` | complete, exit 0 (v0.16.1) |
+| Smoke suite | `npm test` | 438 checks pass, including the map, save-slot and key-binding invariants below |
+| Full playthrough | `npm run play` | complete, exit 0 (v0.18.0) |
+
+## Remappable controls (v0.18.0)
+
+Run against the cloud-browser dev preview at 1440×900, using real browser key presses:
+
+- [x] **Conflict refusal**: with Move up listening, pressing M showed `M is already used by Menu.`
+      and left `up` at `ArrowUp + KeyW`. Pressing 1 showed
+      `1 is reserved for dialog and battle choices.` and also left the binding untouched.
+- [x] **All five categories**: bound Move up→K, Confirm→F, Cancel→G, Menu→H and Run→J through
+      Settings → Controls; each row updated and the full binding object was written to localStorage.
+- [x] **Movement**: from (8,12), ArrowUp no longer moved; K moved up one tile. Holding K for 600 ms
+      walked four tiles; holding J+K for 600 ms ran six tiles.
+- [x] **Menu and cancel**: H opened the journal, old M did not close it, and G closed it. G also
+      advanced a dialog opened with F (two lines, then closed).
+- [x] **Persistence**: after a full page reload the custom bindings were still in
+      `wildsign-prefs-v1`; loading the autosave again, K moved, H opened the journal and G closed it.
+- [x] **Reset defaults**: Reset defaults restored every original alias in the UI and storage. H and K
+      then did nothing, while M opened the journal, Escape closed it and ArrowUp moved.
+- [x] **Battle panel**: with Cancel remapped to G, opening Fight and pressing G closed the moves
+      panel; the BattleView handler reads the same active bindings.
+- [x] **Input isolation**: no game action fired while Settings was capturing, and no console errors
+      appeared during the pass.
+
+Not tested: Firefox or Safari, browser-reserved keys (for example F11), remapping while a direction
+is physically held, touch buttons, and screen-reader announcements for the capture state.
 
 ## Save slots and migration (v0.17.0)
 

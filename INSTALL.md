@@ -3,7 +3,7 @@
 A browser creature-capture RPG. Everything is original: the engine, the pixel art and the
 synthesised audio. No external assets, no backend, no accounts.
 
-- **Version:** 0.17.0 (pre-release)
+- **Version:** 0.18.0 (pre-release)
 - **Needs:** Node.js 20 or newer, and npm. Nothing else.
 - **Save data:** the browser's `localStorage` (one autosave plus three manual slots); a run can also
   be downloaded to a `.wsave` file from **Settings → Save file**. Old single-key saves migrate
@@ -51,7 +51,7 @@ Verification (optional, recommended if you changed anything):
 
 ```bash
 npx tsc --noEmit  # typecheck
-npm test          # 368 headless data/logic checks (~2 s)
+npm test          # 438 headless data/logic checks (~2 s)
 npm run play      # a bot plays the whole game start to finish; exits non-zero on failure
 ```
 
@@ -64,16 +64,21 @@ shops, boxes creatures, beats every trainer and catches every wild species; it i
 
 ## 3. Controls
 
+These are the defaults:
+
 | Action | Keys |
 | --- | --- |
 | Move | Arrow keys or WASD |
 | Run | hold Shift |
 | Talk / confirm / advance text | Space or Enter |
 | Back / cancel / close menu | X, Backspace or Escape |
-| Battle moves | 1–4 |
-| Journal / menu | M or Escape |
+| Battle moves | 1–4 (fixed) |
+| Journal / menu | M, I or Escape |
 
-On-screen D-pad, A and B buttons work with mouse or touch.
+Every action except the fixed shortcuts is remappable in **Settings → Controls**. A key already used
+by another action is refused, and digits 1–9 stay reserved for dialog and battle choices. **Reset
+defaults** restores the table above, and the bindings are remembered on that machine. On-screen D-pad,
+A and B buttons work with mouse or touch.
 
 ## 4. A first ten minutes
 

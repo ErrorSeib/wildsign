@@ -7,31 +7,31 @@ Honest list of what is broken, thin, or unverified. Newest first.
 1. **The autosave is still one live run.** Starting a new game replaces it after a confirmation;
    manual slots protect only the checkpoints the player explicitly saves. There is no slot delete or
    rename, and two tabs can still race on the autosave. Export remains the off-machine backup.
-2. **No remappable keys.** Movement, confirm, cancel, menu and run are fixed; arrows/WASD, Space/Enter,
-   X/Esc and Shift are documented. Accessibility gap, planned in P1.
-3. **No forget/replace choice for moves.** The four newest level moves are the set. A fifth arrival
+2. **No forget/replace choice for moves.** The four newest level moves are the set. A fifth arrival
    retires the oldest, and the battle/evolution text now names what was dropped, but the player
    cannot keep an old move. A real choice needs a stored moveset per creature.
-4. **Frame rate is verified only in the cloud browser.** The baked map removed the per-step tile
+3. **Frame rate is verified only in the cloud browser.** The baked map removed the per-step tile
    rebuild and Alder Hollow now measures 60 FPS idle / 55 walking there, but a physical low-end
    Android/Tauri run is unmeasured. Weather motion is static by design (D23).
-5. **Alder/Millrace water seam.** The millrace is east-west in Alder Hollow and the stream is
+4. **Alder/Millrace water seam.** The millrace is east-west in Alder Hollow and the stream is
    north-south in Millrace Path; the land seam is seamless, the water is not. A shared channel would
    cut the Millrace's west route, so it is a map redesign rather than a patch.
-6. **One Slagmoor house door is scenery.** The third house has a door tile but no interior/warp.
-7. **Hidden items are not hidden.** They render a sparkle by design; a completely invisible cache
+5. **One Slagmoor house door is scenery.** The third house has a door tile but no interior/warp.
+6. **Hidden items are not hidden.** They render a sparkle by design; a completely invisible cache
    would be unfindable without a detection mechanic.
-8. **The bot is a decent player, not a good one.** It does not switch on type as well as a person and
+7. **The bot is a decent player, not a good one.** It does not switch on type as well as a person and
    grinds rather than planning. A clean bot run proves the game can be finished, not that it is tuned
    for a speedrunner.
-9. **`main` is a separate docs-only history.** The full source lives on
-    `freebuff/b41d45a065e6e4fc70ab34ee`; merging needs `--allow-unrelated-histories` (see
-    `NEEDS_USER.md`).
-10. **Name check pending.** “Poketales” is close to a well-known trademark. Nothing is published; get a
-    name check before any public release.
+8. **`main` is a separate docs-only history.** The full source lives on
+   `freebuff/b41d45a065e6e4fc70ab34ee`; merging needs `--allow-unrelated-histories` (see
+   `NEEDS_USER.md`).
+9. **Name check pending.** “Poketales” is close to a well-known trademark. Nothing is published; get a
+   name check before any public release.
 
 ## Resolved (kept for reference)
 
+- Fixed movement/confirm/cancel/menu/run keys → remappable physical-key bindings with conflict
+  rejection, reset defaults and reload persistence (v0.18.0).
 - One save slot → autosave plus three manual snapshots, a title-screen picker, guarded New Game and
   automatic migration of the old `wildsign-save-v1` key.
 - `WorldView` rebuilt every tile on each camera step → zone tiles are baked into one image with only

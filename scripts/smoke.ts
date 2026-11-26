@@ -22,6 +22,13 @@ import { MOVES } from '../src/game/moves';
 import { calcDamage, newStages } from '../src/game/engine';
 import { WEATHER_BOOST, weatherMultiplier } from '../src/game/weather';
 import type { TypeName } from '../src/game/types';
+import {
+  DEFAULT_KEYS,
+  actionForCode,
+  bindKey,
+  defaultKeys,
+  normaliseBindings,
+} from '../src/game/keys';
 import { prefs } from '../src/game/prefs';
 
 // --- browser stubs, installed before the store module loads -------------------
@@ -425,6 +432,60 @@ const storedPrefs = JSON.parse(mem.get('wildsign-prefs-v1') ?? '{}');
 check('prefs persist', storedPrefs.windowScale === 2 && storedPrefs.music === false && storedPrefs.smoothPixels === true);
 prefs.set({ music: true, windowScale: 'fit', smoothPixels: false });
 check('prefs reset cleanly', prefs.get().music === true && prefs.get().windowScale === 'fit');
+
+// --- remappable controls ----------------------------------------------------
+const defaultKeyList = Object.values(DEFAULT_KEYS).flat();
+check(
+  'default key bindings have no duplicates',
+  defaultKeyList.length === new Set(defaultKeyList).size,
+);
+check(
+  'loading without saved bindings keeps every default alias',
+  normaliseBindings(undefined).up.includes('ArrowUp') &&
+    normaliseBindings(undefined).up.includes('KeyW') &&
+    normaliseBindings(undefined).cancel.includes('Backspace'),
+);
+check(
+  'default movement, confirm and menu keys resolve',
+  actionForCode(DEFAULT_KEYS, 'ArrowUp') === 'up' &&
+    actionForCode(DEFAULT_KEYS, 'Space') === 'confirm' &&
+    actionForCode(DEFAULT_KEYS, 'KeyM') === 'menu' &&
+    actionForCode(DEFAULT_KEYS, 'ShiftLeft') === 'run',
+);
+const rebound = bindKey(defaultKeys(), 'up', 'KeyK');
+check(
+  'rebinding replaces an action with one key',
+  rebound.ok === true && rebound.bindings.up.length === 1 && rebound.bindings.up[0] === 'KeyK',
+);
+const conflict = bindKey(defaultKeys(), 'up', 'KeyM');
+const conflictAction =
+  !conflict.ok && conflict.reason === 'conflict' ? conflict.conflict : null;
+check('a key owned by another action is rejected', conflictAction === 'menu');
+const reserved = bindKey(defaultKeys(), 'cancel', 'Digit1');
+check(
+  'fixed dialog and battle number shortcuts stay reserved',
+  !reserved.ok && reserved.reason === 'reserved',
+);
+const repaired = normaliseBindings({ up: ['KeyM'], menu: ['KeyM'], confirm: [] });
+const repairedList = Object.values(repaired).flat();
+check(
+  'normalising a saved conflict keeps bindings unique',
+  repairedList.length === new Set(repairedList).size && repaired.confirm.length > 0,
+);
+if (rebound.ok) prefs.set({ keys: rebound.bindings });
+const storedKeys = JSON.parse(mem.get('wildsign-prefs-v1') ?? '{}').keys;
+check(
+  'remapped keys persist in machine preferences',
+  storedKeys?.up?.length === 1 && storedKeys.up[0] === 'KeyK',
+);
+prefs.set({ keys: defaultKeys() });
+check(
+  'resetting controls restores every original alias',
+  prefs.get().keys.up.includes('ArrowUp') &&
+    prefs.get().keys.up.includes('KeyW') &&
+    prefs.get().keys.confirm.includes('Space') &&
+    prefs.get().keys.confirm.includes('Enter'),
+);
 
 // --- save slots --------------------------------------------------------------
 check('new games write the autosave immediately', !!mem.get(slotKey('auto')));

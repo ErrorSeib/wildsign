@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { displayName, speciesOf, statsOf } from '../game/creature';
 import { KEEPERS, SPECIES, getSpecies, speciesByName } from '../game/creatures';
+import { keyText } from '../game/keys';
 import type { BoxSort } from '../game/prefs';
 import { prefs } from '../game/prefs';
 import { getItem } from '../game/items';
@@ -576,8 +577,17 @@ export function MenuOverlay() {
             <div className="guide">
               <div className="guide-col">
                 <h3>Controls</h3>
-                <p>Arrows or WASD to walk. Space or Enter to talk, read, and open doors.</p>
-                <p>M opens this menu. In battle, keys 1–4 pick a move.</p>
+                <p>
+                  {keyText(prefs.get().keys.up)}, {keyText(prefs.get().keys.down)},{' '}
+                  {keyText(prefs.get().keys.left)}, {keyText(prefs.get().keys.right)} to walk.{' '}
+                  {keyText(prefs.get().keys.confirm)} to talk, read, and open doors.
+                </p>
+                <p>
+                  {keyText(prefs.get().keys.menu)} opens this menu. {keyText(prefs.get().keys.cancel)}{' '}
+                  goes back; from the world it opens this menu too. Holding{' '}
+                  {keyText(prefs.get().keys.run)} runs. In battle, keys 1–4 pick a move. Change all of
+                  these in Settings → Controls.
+                </p>
                 <h3>Capturing</h3>
                 <p>
                   Weaken an Undermon and put a status on it, then throw a device. A device tuned to

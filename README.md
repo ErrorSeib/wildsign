@@ -14,7 +14,7 @@ npm run dev      # http://localhost:3000
 ```
 
 ```bash
-npm test          # 406 headless data/logic checks
+npm test          # 438 headless data/logic checks
 npm run play      # a bot plays the campaign to the credits
 npm run play:trainers # ...and beats every one of the 36 trainers
 npm run play:full # ...and catches every wild species
@@ -29,16 +29,21 @@ export in Settings.
 
 ## Controls
 
+These are the defaults:
+
 | action | keys |
 | --- | --- |
 | Move | arrows / WASD |
 | Run | hold Shift |
 | Talk, confirm, advance text | Space or Enter |
 | Back, cancel, close menu | X, Backspace, Escape |
-| Battle moves | 1-4 |
-| Journal / menu | M or Escape |
+| Battle moves | 1-4 (fixed) |
+| Journal / menu | M, I, or Escape |
 
-On-screen D-pad, A and B buttons work with a mouse or touch.
+Every action except the fixed shortcuts can be remapped in **Settings → Controls**. A key already
+owned by another action is refused, and digits 1–9 stay reserved for dialog and battle choices.
+**Reset defaults** restores this table, and bindings are remembered on the machine and survive a
+reload. On-screen D-pad, A and B buttons work with a mouse or touch.
 
 ## Settings
 
@@ -50,10 +55,12 @@ On-screen D-pad, A and B buttons work with a mouse or touch.
 - **Music** and **Effects** — separate switches, remembered per machine.
 - **Text speed** and **Animation** — saved with the playthrough.
 - **Battle speed** — Normal, Fast or Instant, remembered per machine.
+- **Controls** — remap every movement direction, confirm, cancel, menu and run. Conflicts are
+  rejected, and **Reset defaults** restores the original aliases.
 - **Save file** — download the run as a `.wsave` file and load it back.
 
-Text speed and motion ride in the save; display and audio preferences live in
-`wildsign-prefs-v1`. Box sorting is also remembered there.
+Text speed and motion ride in the save; display, audio, box-sort and key-binding preferences live in
+`wildsign-prefs-v1`, so they also work on the title screen.
 
 ## What is in the game
 

@@ -50,13 +50,14 @@ creatures, trainers, dialog with choices.
   speed, reduced motion, battle speed.
 - ✅ Field guide: all 151, habitat, evolution, All/Caught/Missing filters.
 - ✅ Save file export/import; box sort/release; ending credits.
-- ⬜ Remappable keys (movement, confirm, cancel, menu, run).
-- ⬜ Save slots/manual saves (export/import is the current recovery path).
+- ✅ Remappable movement, confirm, cancel, menu and run keys, with conflict handling and reset
+  defaults (v0.18.0).
+- ✅ Autosave plus three manual save slots with a title-screen picker (v0.17.0).
 - ⬜ In-game full type chart and run formula (Help lists what each type beats, not the matrix).
 
 ## M8 — Testing and bug fixing (🟡)
 - ✅ Reachability passes over the world graph.
-- ✅ `npm test` — 406 headless data/logic checks.
+- ✅ `npm test` — 438 headless data/logic checks.
 - ✅ `npm run play` — full campaign, 8/8 sigils, credits seen.
 - ✅ `npm run play:trainers` — campaign plus every one of 36 trainers.
 - ✅ `npm run play:full` — every trainer and every wild species, box overflow and release.

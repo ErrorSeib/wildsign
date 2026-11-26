@@ -34,6 +34,7 @@ import { START_POS, START_ZONE, WALKABLE, ZONES, tileAt } from './zones';
 import type { Dir } from './zones';
 import type { Stages } from './engine';
 import { calcDamage, catchChance, chooseFoeMove, newStages, speedOf } from './engine';
+import { keyText } from './keys';
 import { prefs } from './prefs';
 import { effWord } from './types';
 import { WEATHER_LABEL, WEATHER_OPEN } from './weather';
@@ -373,7 +374,9 @@ export class Game {
     this.say([
       'ALDER HOLLOW. Population 214, and one of them is expecting you.',
       `Rook's workshop is the one with the warm windows, up past the bridge, ${this.s.name}.`,
-      'Move with the arrow keys or WASD. Space or Enter to talk.',
+      `Move with ${keyText(prefs.get().keys.up)}, ${keyText(prefs.get().keys.down)}, ${keyText(
+        prefs.get().keys.left,
+      )} and ${keyText(prefs.get().keys.right)}. ${keyText(prefs.get().keys.confirm)} to talk.`,
     ]);
   }
 

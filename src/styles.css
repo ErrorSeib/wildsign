@@ -2528,6 +2528,70 @@ img.pixel,
   margin-top: 4px;
 }
 
+/* Controls get the full width so the eight bindings fit in two neat columns. */
+.key-card {
+  grid-column: 1 / -1;
+}
+
+.key-list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(4, auto);
+  column-gap: 24px;
+}
+
+.key-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(112px, auto) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  border-top: 1px solid var(--line);
+}
+
+.key-action {
+  min-width: 0;
+  font-size: 13px;
+}
+
+.key-combo {
+  overflow: hidden;
+  color: var(--gold, #e8b64c);
+  font-family: var(--pixel);
+  font-size: var(--l-sm);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.key-combo.listening {
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.key-row .mini-btn {
+  min-width: 66px;
+  padding: 6px 8px;
+  font-size: 11px;
+}
+
+.key-notice {
+  margin: 8px 0 0;
+  color: var(--gold, #e8b64c);
+  font-size: 12px;
+}
+
+.key-notice.conflict {
+  color: #ff9b82;
+}
+
+.key-reset {
+  margin: 8px 0 0;
+}
+
 .settings-foot {
   grid-column: 1 / -1;
   margin: 0;

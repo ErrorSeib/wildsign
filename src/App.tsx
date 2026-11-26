@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import type { KeyAction, KeyBindings } from './game/keys';
+import { actionForCode, isKeyCapturing } from './game/keys';
 import { music } from './game/music';
 import { RUN_STEP_MS, WALK_STEP_MS } from './game/motion';
 import type { WindowScale } from './game/prefs';
@@ -14,22 +16,14 @@ import { MenuOverlay, ShopOverlay } from './ui/MenuOverlay';
 import { TitleScreen } from './ui/TitleScreen';
 import { WorldView } from './ui/WorldView';
 
-const KEY_DIRS: Record<string, Dir> = {
-  ArrowUp: 'up',
-  w: 'up',
-  W: 'up',
-  ArrowDown: 'down',
-  s: 'down',
-  S: 'down',
-  ArrowLeft: 'left',
-  a: 'left',
-  A: 'left',
-  ArrowRight: 'right',
-  d: 'right',
-  D: 'right',
+const ACTION_DIRS: Partial<Record<KeyAction, Dir>> = {
+  up: 'up',
+  down: 'down',
+  left: 'left',
+  right: 'right',
 };
 
-function useKeyboard(): boolean {
+function useKeyboard(bindings: KeyBindings): boolean {
   const [running, setRunning] = useState(false);
   const runRef = useRef(false);
 
@@ -37,22 +31,30 @@ function useKeyboard(): boolean {
     let lastMove = 0;
     let held: Dir | null = null;
     let heldKey: string | null = null;
+    runRef.current = false;
+    setRunning(false);
     const release = () => {
       held = null;
       heldKey = null;
     };
     const onKey = (e: KeyboardEvent) => {
+      // Settings is listening for the next key. Do not also walk or open a menu.
+      if (isKeyCapturing()) return;
       const target = e.target as HTMLElement | null;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
-      const back =
-        e.key === 'x' || e.key === 'X' || e.key === 'Backspace' || e.key === 'Escape';
-      if (e.key === 'Shift') {
+      const action = actionForCode(bindings, e.code);
+      const confirm = action === 'confirm';
+      const cancel = action === 'cancel';
+      const menu = action === 'menu';
+
+      if (action === 'run') {
+        e.preventDefault();
         runRef.current = true;
         setRunning(true);
         return;
       }
       if (game.creditsOpen) {
-        if (back || e.key === ' ' || e.key === 'Enter') {
+        if (cancel || confirm) {
           e.preventDefault();
           game.closeCredits();
         }
@@ -60,7 +62,7 @@ function useKeyboard(): boolean {
       }
       const dlg = game.dialog;
       if (dlg) {
-        if (back || e.key === ' ' || e.key === 'Enter') {
+        if (cancel || confirm) {
           e.preventDefault();
           game.advanceDialog();
           return;
@@ -72,11 +74,14 @@ function useKeyboard(): boolean {
         return;
       }
       if (game.menu !== 'none') {
-        if (back) game.closeMenu();
+        if (cancel || menu) {
+          e.preventDefault();
+          game.closeMenu();
+        }
         return;
       }
       if (game.screen === 'battle') {
-        if (game.battle?.phase === 'over' && (e.key === 'Enter' || e.key === ' ')) {
+        if (game.battle?.phase === 'over' && confirm) {
           e.preventDefault();
           game.endBattle();
           return;
@@ -95,13 +100,13 @@ function useKeyboard(): boolean {
         release();
         return;
       }
-      const dir = KEY_DIRS[e.key];
+      const dir = action ? ACTION_DIRS[action] : undefined;
       if (dir) {
         e.preventDefault();
         // The OS key-repeat rate varies wildly between machines. Keep the held
         // direction here and let the fixed tick below drive every step instead.
         held = dir;
-        heldKey = e.key;
+        heldKey = e.code;
         if (e.repeat) return;
         const now = performance.now();
         const gap = runRef.current ? RUN_STEP_MS : WALK_STEP_MS;
@@ -111,12 +116,15 @@ function useKeyboard(): boolean {
         }
         return;
       }
-      if (e.key === ' ' || e.key === 'Enter') {
+      if (confirm) {
         e.preventDefault();
         game.interact();
         return;
       }
-      if (e.key === 'Escape' || e.key === 'm' || e.key === 'M' || e.key === 'i' || e.key === 'I') {
+      if (cancel || menu) {
+        e.preventDefault();
+        // Escape used to open the journal from the world. Cancel keeps that
+        // shortcut even after the menu key is remapped elsewhere.
         game.openMenu('journal');
       }
     };
@@ -127,13 +135,17 @@ function useKeyboard(): boolean {
       if (btn && !btn.disabled) sfx.cursor();
     };
     const onUp = (e: KeyboardEvent) => {
-      if (e.key === 'Shift') {
+      if (actionForCode(bindings, e.code) === 'run') {
         runRef.current = false;
         setRunning(false);
       }
-      if (e.key === heldKey) release();
+      if (e.code === heldKey) release();
     };
-    const onBlur = () => release();
+    const onBlur = () => {
+      release();
+      runRef.current = false;
+      setRunning(false);
+    };
 
     // 16ms heartbeat: a held direction walks on a steady cadence instead of
     // inheriting the operating system's key-repeat delay.
@@ -168,7 +180,7 @@ function useKeyboard(): boolean {
       window.removeEventListener('click', onClick);
       window.removeEventListener('blur', onBlur);
     };
-  }, []);
+  }, [bindings]);
 
   return running;
 }
@@ -223,7 +235,7 @@ export function App() {
   useSyncExternalStore(game.subscribe, game.getSnapshot);
   const p = useSyncExternalStore(prefs.subscribe, prefs.get);
   const scale = useStageScale(p.windowScale);
-  const running = useKeyboard();
+  const running = useKeyboard(p.keys);
 
   const menuOpen =
     game.menu === 'party' ||

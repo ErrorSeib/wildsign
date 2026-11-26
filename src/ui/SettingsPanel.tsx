@@ -1,5 +1,15 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import type { ChangeEvent } from 'react';
+import type { KeyAction } from '../game/keys';
+import {
+  KEY_ACTIONS,
+  KEY_ACTION_LABELS,
+  bindKey,
+  defaultKeys,
+  keyLabel,
+  keyText,
+  setKeyCapture,
+} from '../game/keys';
 import type { BattleSpeed, WindowScale } from '../game/prefs';
 import { BATTLE_SPEEDS, prefs } from '../game/prefs';
 import { MANUAL_SLOTS, game } from '../game/store';
@@ -45,6 +55,59 @@ export function SettingsPanel() {
   const canSaveSlots = !!settings && game.screen !== 'title';
   const slots = canSaveSlots ? game.saveSlots() : [];
   const [confirmSlot, setConfirmSlot] = useState<ManualSlot | null>(null);
+  const [capturing, setCapturing] = useState<KeyAction | null>(null);
+  const [captureNotice, setCaptureNotice] = useState<{ text: string; conflict: boolean } | null>(
+    null,
+  );
+
+  // Capture in the capture phase: no game action can run before the new key is
+  // recorded, and `setKeyCapture` is a second guard for the App listener.
+  useEffect(() => {
+    if (!capturing) return;
+    setKeyCapture(true);
+    const onKey = (e: KeyboardEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.repeat) return;
+      if (!e.code) {
+        setCaptureNotice({ text: 'That key could not be identified. Try a normal key.', conflict: true });
+        return;
+      }
+      const result = bindKey(p.keys, capturing, e.code);
+      if (!result.ok) {
+        setCaptureNotice({
+          text:
+            result.reason === 'reserved'
+              ? `${keyLabel(e.code)} is reserved for dialog and battle choices.`
+              : `${keyLabel(e.code)} is already used by ${KEY_ACTION_LABELS[result.conflict]}.`,
+          conflict: true,
+        });
+        return;
+      }
+      prefs.set({ keys: result.bindings });
+      setCaptureNotice({
+        text: `${KEY_ACTION_LABELS[capturing]} is now ${keyLabel(e.code)}.`,
+        conflict: false,
+      });
+      setCapturing(null);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => {
+      window.removeEventListener('keydown', onKey, true);
+      setKeyCapture(false);
+    };
+  }, [capturing, p.keys]);
+
+  const beginCapture = (action: KeyAction) => {
+    setCapturing(action);
+    setCaptureNotice(null);
+  };
+
+  const resetKeys = () => {
+    setCapturing(null);
+    prefs.set({ keys: defaultKeys() });
+    setCaptureNotice({ text: 'Key bindings reset to defaults.', conflict: false });
+  };
 
   const downloadSave = () => {
     const text = game.exportSave();
@@ -189,6 +252,43 @@ export function SettingsPanel() {
         <p className="opt-note">
           Instant lands a whole exchange in one frame. Remembered per machine, like the sound.
         </p>
+      </section>
+
+      <section className="set-card key-card">
+        <h3>Controls</h3>
+        <p className="opt-note">
+          Click Change, then press the key you want. A key already used by another action is
+          refused, so one press can never do two things. Bindings are remembered on this computer.
+        </p>
+        <div className="key-list">
+          {KEY_ACTIONS.map((action) => {
+            const listening = capturing === action;
+            return (
+              <div className="key-row" key={action}>
+                <span className="key-action">{KEY_ACTION_LABELS[action]}</span>
+                <span className={`key-combo${listening ? ' listening' : ''}`}>
+                  {listening ? 'Press a key…' : keyText(p.keys[action])}
+                </span>
+                <button
+                  className={`mini-btn${listening ? ' on' : ''}`}
+                  onClick={() => (listening ? setCapturing(null) : beginCapture(action))}
+                >
+                  {listening ? 'Cancel' : 'Change'}
+                </button>
+              </div>
+            );
+          })}
+        </div>
+        {captureNotice ? (
+          <p className={`key-notice${captureNotice.conflict ? ' conflict' : ''}`}>
+            {captureNotice.text}
+          </p>
+        ) : null}
+        <div className="opt-row key-reset">
+          <button className="mini-btn" onClick={resetKeys}>
+            Reset defaults
+          </button>
+        </div>
       </section>
 
       {settings ? (

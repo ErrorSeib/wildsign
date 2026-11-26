@@ -1,6 +1,6 @@
 # PROGRESS
 
-Last updated: v0.17.0 (autosave plus three manual slots and a title-screen picker).
+Last updated: v0.18.0 (remappable movement, confirm, cancel, menu and run).
 
 ## Where the game is now
 
@@ -21,11 +21,13 @@ release check.
 - **8** types, **8** capture devices, **3** healing tiers, status cures, revives.
 - **17** areas: 8 towns, 5 routes, 4 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
-- **429** smoke checks; build ≈ 346 kB (≈ 110 kB gzip).
+- **438** smoke checks; build ≈ 350 kB (≈ 111 kB gzip).
 - Save/export/import; box sort/release; weather HUD and 1.5x boosts; level-up/evolution drop notices.
 
 ## What was completed recently (details in CHANGELOG)
 
+- v0.18.0 — remappable movement/confirm/cancel/menu/run bindings, conflict rejection, reset defaults,
+  dynamic Help and reload persistence; browser-tested in the world, dialogs, menus and battle panels.
 - v0.17.0 — autosave plus three manual snapshot slots, title-screen load picker, guarded New Game,
   immediate first autosave and migration of the old single-save key.
 - v0.16.1 — fixed side-view moonwalking, steady held-key walking/running, transform-based camera,
@@ -45,20 +47,19 @@ release check.
 
 1. The autosave is still one live run; manual slots only protect explicit checkpoints, and two tabs
    can race on the autosave. Export/import remains the off-machine backup.
-2. No remappable keys.
-3. No forget/replace choice when a fifth move arrives (both paths do name the dropped move).
-4. Frame rate is verified in the cloud browser only (60 idle / 55 walking after v0.16.1); a physical
+2. No forget/replace choice when a fifth move arrives (both paths do name the dropped move).
+3. Frame rate is verified in the cloud browser only (60 idle / 55 walking after v0.16.1); a physical
    low-end Android/Tauri run is still unmeasured. Weather motion is static by design (D23).
-5. Two map polish items from chapter one: the Alder/Millrace water seam and one Slagmoor scenery door.
-6. Type Help lists what each type beats and is weak to, but not the full 8×8 grid or run formula.
-7. The playthrough bot is competent, not a good human; balance is bot-proven, not hand-tuned.
+4. Two map polish items from chapter one: the Alder/Millrace water seam and one Slagmoor scenery door.
+5. Type Help lists what each type beats and is weak to, but not the full 8×8 grid or run formula.
+6. The playthrough bot is competent, not a good human; balance is bot-proven, not hand-tuned.
 
 ## How to resume
 
 ```bash
 npm ci
 npm run build      # tsc --noEmit && vite build
-npm test           # 406 headless checks
+npm test           # 438 headless checks
 npm run play       # campaign to credits, exits non-zero on failure
 npm run play:trainers
 npm run play:full  # every trainer and every wild species (~80s)

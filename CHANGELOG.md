@@ -1,5 +1,41 @@
 # CHANGELOG
 
+## [0.18.0] — controls that fit the player
+
+Movement, confirm, cancel, menu and run were fixed in the input handler and documented as the only
+way to play. They are now eight remappable actions with conflict handling, a full reset, working
+Help text and machine-level persistence.
+
+### Added
+- **Settings → Controls.** Movement in all four directions, confirm/talk, cancel/back, menu and run
+  each show their current key and can capture a replacement. A key already used by another action is
+  refused with the owner's name; it is not silently stolen, swapped or cleared.
+- **Reset defaults** restores the original aliases: arrows + WASD, Space + Enter, Esc + X +
+  Backspace, M + I, and both Shift keys.
+- **Reload persistence.** Bindings live in `wildsign-prefs-v1`, so they work on the title screen and
+  survive a reload. Old preference files without a `keys` block load the defaults.
+- The Help tab and opening hint now read the active bindings instead of hardcoded key names.
+
+### Behaviour
+- Bindings use physical `KeyboardEvent.code` values, so WASD stays WASD on non-QWERTY layouts and
+  either Shift key maps to the single visible “Shift” default.
+- Cancel still opens the journal from the world, preserving Escape's old shortcut. It also backs out
+  of dialogs, menus and battle panels after remapping.
+- Capturing a key suppresses the game input for that keydown, so a new binding cannot also walk,
+  open the menu or run. Digits 1–9 remain reserved for the fixed dialog and battle choices.
+- Duplicate keys in a hand-edited preference file are repaired on load.
+
+### Checks
+`npx tsc --noEmit` clean; `npm test` **438 checks** (up from 429), including defaults, conflict
+rejection, reserved digits, normalisation, persistence and reset; `npm run play` still completes all
+eight sigils and the credits; build **350.01 kB** (111.27 kB gzip), CSS **39.04 kB** (8.77 kB gzip).
+In the cloud browser, M was refused while rebinding Move up, 1 was refused as reserved, then Up→K,
+Confirm→F, Cancel→G, Menu→H and Run→J were saved. ArrowUp stopped moving while K moved and J+K ran
+six tiles in 600 ms versus four walking; H opened the journal, M no longer did, and G closed it; F
+opened a dialog and G advanced it; a reload kept every binding; Reset defaults restored ArrowUp, M
+and Escape and made K/G/H no-ops; and a battle moves panel closed with remapped G. No console errors
+were logged.
+
 ## [0.17.0] — room for more than one run
 
 One autosave was the biggest remaining way to lose a run: starting over replaced it, and a bad

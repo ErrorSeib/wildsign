@@ -5,7 +5,7 @@ bottom as a record.
 
 ## P0 — correctness / blockers
 
-- [x] Headless smoke suite (`npm test`, now 429 checks).
+- [x] Headless smoke suite (`npm test`, now 438 checks).
 - [x] Scripted full playthrough (`npm run play`): starter → eight sigils → Provost → credits.
 - [x] Reachability and warp coverage in the smoke suite; all 17 areas enterable.
 - [x] Battle/catch/level/evolution/heal/shop/save/export verified from the browser.
@@ -16,7 +16,7 @@ bottom as a record.
 
 - [x] **Save slots** (three manual slots + autosave) and a title-screen slot picker; old
       `wildsign-save-v1` saves migrate automatically.
-- [ ] **Remappable keys** for movement, confirm, cancel, menu and run; conflicts rejected, defaults
+- [x] **Remappable keys** for movement, confirm, cancel, menu and run; conflicts rejected, defaults
       reset in Settings.
 - [ ] **Move replacement choice** when a fifth move arrives. This needs a stored per-creature moveset;
       current sets are derived from species + level, so a prompt alone would not be honest.
@@ -67,3 +67,5 @@ bottom as a record.
       toggleable FPS counter (v0.16.1).
 - [x] Autosave plus three manual slots, title-screen picker, guarded New Game and legacy-save
       migration (v0.17.0).
+- [x] Remappable movement/confirm/cancel/menu/run bindings with conflict rejection, reset defaults,
+      dynamic help and reload persistence (v0.18.0).

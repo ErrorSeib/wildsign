@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { displayName, speciesOf, statsOf } from '../game/creature';
+import { actionForCode } from '../game/keys';
+import { prefs } from '../game/prefs';
 import { sfx } from '../game/sfx';
 import { game } from '../game/store';
 import type { BattleEvent } from '../game/store';
@@ -81,14 +83,12 @@ export function BattleView() {
     return () => window.clearTimeout(t);
   }, [pops]);
 
-  // B backs out of an open panel, exactly like the GBA cancel button.
+  // The remappable cancel action backs out of an open battle panel.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'x' || e.key === 'X' || e.key === 'Escape' || e.key === 'Backspace') {
-        if (panel !== 'main') {
-          e.preventDefault();
-          setPanel('main');
-        }
+      if (actionForCode(prefs.get().keys, e.code) === 'cancel' && panel !== 'main') {
+        e.preventDefault();
+        setPanel('main');
       }
     };
     window.addEventListener('keydown', onKey);

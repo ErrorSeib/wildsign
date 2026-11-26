@@ -48,6 +48,9 @@ Not a tech demo — a game with authored routes, towns with opinions, and a prop
   numbered slots, and a caught entry names its habitat and its evolution.
 - **The box is manageable**: sort by Dex / Level / A–Z (preference remembered), release a spare with
   an inline confirmation, and keepers and the Wildsign locked against release.
+- **Controls fit the player and the machine**: movement (all four directions), confirm, cancel, menu
+  and run are remappable in Settings. A key owned by another action is refused rather than silently
+  reassigned, Reset defaults restores every original alias, and bindings are stored per machine.
 - **Move changes are never silent**: level-ups and evolutions name every move learned and every move
   that falls out of the four slots. A full forget/replace choice is still outstanding (`TODO.md`).
 - **One-way ledges**: a ledge is hopped over, never stood on, so it is genuinely one-way.
@@ -121,6 +124,8 @@ A build is "release quality" when all of these are true:
     the keepers or the Wildsign.
 19. A level-up or evolution that overflows four moves names every move that was dropped.
 20. The title screen and credits contain no stale chapter-one-only copy.
+21. Movement, confirm, cancel, menu and run can each be remapped from Settings; a conflicting key is
+    rejected, Reset defaults restores all original aliases, and bindings survive a reload.
 
 ## Explicitly out of scope (discussed and deferred)
 

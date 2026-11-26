@@ -7,6 +7,9 @@
  * on the title screen, before a game exists, so they are stored globally.
  */
 
+import type { KeyBindings } from './keys';
+import { defaultKeys, normaliseBindings } from './keys';
+
 /** Fit the window, snap to whole pixels, or lock to a fixed multiple. */
 export type WindowScale = 'fit' | 'whole' | 1 | 2;
 
@@ -26,6 +29,8 @@ export interface Prefs {
   battleSpeed: BattleSpeed;
   boxSort: BoxSort;
   showFps: boolean;
+  /** Remappable controls, shared by every save on this machine. */
+  keys: KeyBindings;
 }
 
 const KEY = 'wildsign-prefs-v1';
@@ -39,12 +44,18 @@ const DEFAULTS: Prefs = {
   battleSpeed: 1,
   boxSort: 'dex',
   showFps: false,
+  keys: defaultKeys(),
 };
 
 function load(): Prefs {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return { ...DEFAULTS, ...(JSON.parse(raw) as Partial<Prefs>) };
+    if (raw) {
+      const saved = JSON.parse(raw) as Partial<Prefs>;
+      // Old preference files predate key bindings; normalise repairs those and
+      // any hand-edited duplicates without losing the other settings.
+      return { ...DEFAULTS, ...saved, keys: normaliseBindings(saved.keys) };
+    }
     // Before the split, one flag muted the soundtrack and the sound effects.
     if (localStorage.getItem(LEGACY_MUTE) === '1') {
       return { ...DEFAULTS, music: false, effects: false };
@@ -65,6 +76,7 @@ export const prefs = {
 
   set(patch: Partial<Prefs>): void {
     current = { ...current, ...patch };
+    if (patch.keys) current = { ...current, keys: normaliseBindings(patch.keys) };
     try {
       localStorage.setItem(KEY, JSON.stringify(current));
     } catch {

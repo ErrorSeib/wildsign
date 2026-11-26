@@ -1,5 +1,27 @@
 # DECISIONS
 
+## D25 — Keys belong to the machine, and a conflict is refused
+
+Movement, confirm, cancel, menu and run were fixed in `App.useKeyboard`, the Help copy and the
+README. They are now eight remappable actions. The bindings live in `wildsign-prefs-v1` beside the
+display and audio settings rather than in a save: keyboard layout belongs to the person at the
+machine, and Settings has to work on the title screen before a run exists.
+
+Bindings are stored as `KeyboardEvent.code` values, so WASD stays physical on a non-QWERTY layout and
+ShiftLeft/ShiftRight are one visible "Shift" binding. The original aliases remain the defaults:
+arrows + WASD, Space + Enter, Esc + X + Backspace, M + I, and both Shifts. Capturing a replacement
+sets that action to the one key pressed. If another action already owns the key, the capture is
+refused and names the owner; keys are never silently stolen or swapped. Digits 1–9 are reserved for
+the fixed dialog and battle choices, because binding one would make a press ambiguous. Reset restores
+every alias. Stored bindings are normalised on load, dropping duplicates and reserved digits from
+hand-edited preference files so one press can never trigger two actions.
+
+Two integration details preserve old behaviour. Cancel still opens the journal from the world, which
+is how Escape worked before the menu key was separable. While Settings is listening for a key, a
+module-level lock makes the global input handler ignore that same keydown; otherwise binding W could
+also walk and binding M could also close the menu. Help and the opening hint read the current
+bindings rather than hardcoded key names.
+
 ## D16 — The keepers are story catches, not legendary dice rolls
 
 At `catchRate: 3` a keeper at one HP with a Field Orb was a 1.2% throw, clamped to the 2%
