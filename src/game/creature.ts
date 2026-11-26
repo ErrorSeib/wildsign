@@ -1,7 +1,9 @@
 import type { Species } from './creatures';
 import { getSpecies, movesFor } from './creatures';
 import type { Move, StatusName } from './moves';
-import { getMove } from './moves';
+import { MOVES, getMove } from './moves';
+
+export const MAX_MOVES = 4;
 
 export interface Creature {
   uid: string;
@@ -14,6 +16,10 @@ export interface Creature {
   /** Turns of sleep left, or 0. */
   statusTurns: number;
   pp: Record<string, number>;
+  /** The four-slot moveset. Optional so older saves migrate in place. */
+  moves?: string[];
+  /** Newly learned moves waiting for a player forget/replace decision. */
+  pendingMoves?: string[];
 }
 
 let uidCounter = 0;
@@ -51,7 +57,37 @@ export function makeCreature(speciesId: number, level: number): Creature {
     c.pp[mv.id] = mv.pp;
   }
   c.hp = statsOf(c).maxHp;
+  normaliseMoves(c);
   return c;
+}
+
+/**
+ * Bring older saves and hand-edited creatures onto the stored-moveset model.
+ * A creature with no `moves` array gets the old derived set once, then keeps
+ * whatever the player later chooses. Invalid ids and duplicate pending moves
+ * are dropped rather than crashing a battle.
+ */
+export function normaliseMoves(c: Creature): void {
+  const sp = speciesOf(c);
+  const fallback = movesFor(sp, c.level).map((m) => m.moveId);
+  const stored = Array.isArray(c.moves)
+    ? c.moves.filter((id) => typeof id === 'string' && !!MOVES[id]).slice(0, MAX_MOVES)
+    : [];
+  c.moves = stored.length ? stored : fallback;
+  c.pp = c.pp ?? {};
+  for (const id of c.moves) {
+    if (!(id in c.pp)) c.pp[id] = getMove(id).pp;
+  }
+  if (Array.isArray(c.pendingMoves)) {
+    c.pendingMoves = [
+      ...new Set(
+        c.pendingMoves.filter(
+          (id) => typeof id === 'string' && !!MOVES[id] && !c.moves!.includes(id),
+        ),
+      ),
+    ].slice(0, 8);
+    if (!c.pendingMoves.length) delete c.pendingMoves;
+  }
 }
 
 export function speciesOf(c: Creature): Species {
@@ -63,7 +99,10 @@ export function displayName(c: Creature): string {
 }
 
 export function movesOf(c: Creature): Move[] {
-  return movesFor(speciesOf(c), c.level).map((m) => getMove(m.moveId));
+  const ids = c.moves?.length
+    ? c.moves
+    : movesFor(speciesOf(c), c.level).map((m) => m.moveId);
+  return ids.map((id) => getMove(id));
 }
 
 export function ppOf(c: Creature, moveId: string): number {
@@ -82,17 +121,23 @@ export function xpGain(enemy: Creature, trainerBonus: boolean): number {
 
 export interface LevelUpResult {
   levelsGained: number;
+  /** Moves added to a free slot immediately. */
   newMoves: string[];
-  /** Moves that fell out of the four-slot set when a new one arrived. */
+  /** Moves waiting for a forget/replace choice because all four slots are full. */
+  pendingMoves: string[];
+  /** Kept for callers that still report silent drops; never populated now. */
   droppedMoves: string[];
 }
 
 export function giveXp(c: Creature, amount: number): LevelUpResult {
-  const before = new Set(movesOf(c).map((m) => m.id));
+  normaliseMoves(c);
+  const startLevel = c.level;
+  const newMoves: string[] = [];
+  const pendingMoves: string[] = [];
   let levels = 0;
   if (c.level >= MAX_LEVEL) {
     c.xp = 0;
-    return { levelsGained: 0, newMoves: [], droppedMoves: [] };
+    return { levelsGained: 0, newMoves, pendingMoves, droppedMoves: [] };
   }
   c.xp += amount;
   while (c.level < MAX_LEVEL && c.xp >= xpNeeded(c.level)) {
@@ -102,22 +147,28 @@ export function giveXp(c: Creature, amount: number): LevelUpResult {
     levels += 1;
     const gained = statsOf(c).maxHp - prevMax;
     c.hp = Math.min(statsOf(c).maxHp, c.hp + gained);
-    const sp = speciesOf(c);
-    for (const entry of movesFor(sp, c.level)) {
-      const mv = getMove(entry.moveId);
-      if (!(mv.id in c.pp)) c.pp[mv.id] = mv.pp;
-    }
   }
   if (c.level >= MAX_LEVEL) c.xp = 0;
-  const after = movesOf(c).map((m) => m.id);
-  const droppedMoves = [...before]
-    .filter((id) => !after.includes(id))
-    .map((id) => getMove(id).name);
-  return {
-    levelsGained: levels,
-    newMoves: after.filter((id) => !before.has(id)).map((id) => getMove(id).name),
-    droppedMoves,
-  };
+
+  // Only moves whose learn level was crossed in this award are offered. A move
+  // the player skipped is not silently re-offered every later level.
+  const sp = speciesOf(c);
+  for (const entry of sp.learnset) {
+    if (entry.level <= startLevel || entry.level > c.level) continue;
+    const mv = getMove(entry.moveId);
+    if (c.moves!.includes(mv.id) || c.pendingMoves?.includes(mv.id)) continue;
+    if (c.moves!.length < MAX_MOVES) {
+      c.moves!.push(mv.id);
+      if (!(mv.id in c.pp)) c.pp[mv.id] = mv.pp;
+      newMoves.push(mv.name);
+    } else {
+      c.pendingMoves ??= [];
+      c.pendingMoves.push(mv.id);
+      pendingMoves.push(mv.name);
+    }
+  }
+
+  return { levelsGained: levels, newMoves, pendingMoves, droppedMoves: [] };
 }
 
 export function isFainted(c: Creature): boolean {
@@ -149,28 +200,49 @@ export function restCreature(c: Creature): void {
 }
 
 export interface RefreshMovesResult {
+  /** New moves that fit into free slots immediately. */
   learned: string[];
-  /** Moves the new body no longer knows. Never replaced silently. */
+  /** New species moves waiting for a forget/replace choice. */
+  pending: string[];
+  /** Kept for callers that still report silent drops; never populated now. */
   dropped: string[];
 }
 
 /**
- * Re-derive the moveset after a species change (evolution). The caller passes
- * the moves the creature knew before the change, because its species has
- * already been swapped by the time this runs.
+ * Handle a species change without erasing the player's build. Old moves stay
+ * put; moves the evolved body can now learn are added if there is room, or
+ * queued for the same post-battle choice as a level-up. `beforeMoveIds` is
+ * accepted for compatibility with older callers and tests.
  */
-export function refreshMoves(c: Creature, beforeMoveIds: string[]): RefreshMovesResult {
+export function refreshMoves(
+  c: Creature,
+  beforeMoveIds: string[],
+  previousSpeciesId?: number,
+): RefreshMovesResult {
+  void beforeMoveIds;
+  normaliseMoves(c);
   const sp = speciesOf(c);
-  const wanted = movesFor(sp, c.level).map((m) => m.moveId);
-  const before = new Set(beforeMoveIds);
+  // Moves the old body could already learn were offered before evolution; do
+  // not nag the player about a skipped move again just because the art changed.
+  const previouslyAvailable = previousSpeciesId
+    ? new Set(movesFor(getSpecies(previousSpeciesId), c.level).map((m) => m.moveId))
+    : null;
   const learned: string[] = [];
-  const next: Record<string, number> = {};
-  for (const id of wanted) {
-    const mv = getMove(id);
-    next[id] = c.pp[id] ?? mv.pp;
-    if (!before.has(id)) learned.push(mv.name);
+  const pending: string[] = [];
+  for (const entry of sp.learnset) {
+    if (entry.level > c.level) continue;
+    const mv = getMove(entry.moveId);
+    if (previouslyAvailable?.has(mv.id)) continue;
+    if (c.moves!.includes(mv.id) || c.pendingMoves?.includes(mv.id)) continue;
+    if (c.moves!.length < MAX_MOVES) {
+      c.moves!.push(mv.id);
+      if (!(mv.id in c.pp)) c.pp[mv.id] = mv.pp;
+      learned.push(mv.name);
+    } else {
+      c.pendingMoves ??= [];
+      c.pendingMoves.push(mv.id);
+      pending.push(mv.name);
+    }
   }
-  const dropped = beforeMoveIds.filter((id) => !(id in next)).map((id) => getMove(id).name);
-  c.pp = next;
-  return { learned, dropped };
+  return { learned, pending, dropped: [] };
 }

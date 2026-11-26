@@ -7,11 +7,34 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.18.0) |
-| Build | `npm run build` | clean, 365.55 kB js (116.48 kB gzip), 39.77 kB css (8.89 kB gzip) |
+| Types | `npx tsc --noEmit` | clean (v0.20.0) |
+| Build | `npm run build` | clean, 368.20 kB js (117.23 kB gzip), 39.77 kB css (8.89 kB gzip) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
-| Smoke suite | `npm test` | 445 checks pass, including the map, save-slot, key-binding and wild-mercy invariants below |
-| Full playthrough | `npm run play` | complete, exit 0 (v0.18.0) |
+| Smoke suite | `npm test` | 453 checks pass, including maps, save slots, keys, Mercy and stored-move invariants below |
+| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.20.0) |
+
+## Move replacement (v0.20.0)
+
+Run against the cloud-browser dev preview at 1440×900 with a level-26 Sunbloom injected through the
+real store:
+
+- [x] **Stored set.** The creature held four moves (`Spore Cloud`, `Vine Snap`, `Mend`, `Root Quake`)
+      in `moves`, with matching PP, instead of deriving a set from level.
+- [x] **Full-set dialog.** Queuing a fifth move opened a dialog with four `Forget … (type)` buttons and
+      a fifth `Keep … unlearned` button. The first line read
+      `Sunbloom wants to learn Sprout Tap.` and the full-set explanation came after two advances.
+- [x] **Replacement.** Clicking `Forget Spore Cloud` changed the stored set to
+      `sprout_tap, vine_snap, mend, root_quake` and toasted
+      `Sunbloom forgot Spore Cloud and learned Sprout Tap.` The pending queue was cleared.
+- [x] **Reload.** A pending `spore_cloud` was written into the autosave, the page was reloaded, and
+      Continue reopened the same choice in the world. Choosing `Keep Spore Cloud unlearned` cleared
+      `pendingMoves` and left the four moves unchanged.
+- [x] **Smoke coverage.** 453 checks now include an explicit initial set, queued overflow instead of a
+      silent drop, old-save set normalisation, a five-choice dialog resolved through `chooseDialog`,
+      evolution preserving old moves and offering its new body's moves, and no silent evolution drops.
+
+Not hand-tested: the dialog arriving from a natural battle level-up, the post-evolution prompt, and
+the credits-delay path where a final-battle move choice waits for the credits to close.
 
 ## Wild-battle Mercy (v0.19.0)
 
@@ -34,7 +57,8 @@ real store so the battle could be reached without walking a route:
 
 Not hand-tested: Mercy in a trainer battle, repeat-spare currency suppression through the UI, and
 the first-spare flag surviving a reload. The UI pass used a level-12 party injected into the dev
-preview, not a normal route encounter.
+preview, not a normal route encounter. (Move replacement from v0.20.0 is tested in its own section
+above; the older v0.14 note about no choice is historical.)
 
 ## Remappable controls (v0.18.0)
 

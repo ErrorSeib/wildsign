@@ -5,7 +5,7 @@ bottom as a record.
 
 ## P0 — correctness / blockers
 
-- [x] Headless smoke suite (`npm test`, now 445 checks).
+- [x] Headless smoke suite (`npm test`, now 453 checks).
 - [x] Wild-battle Mercy path with Soothe/Spare, calm meter and first-spare survey note.
 - [ ] Browser coverage for trainer-battle Mercy refusal and repeat-spare currency suppression.
 - [x] Scripted full playthrough (`npm run play`): starter → eight sigils → Provost → credits.
@@ -16,9 +16,10 @@ bottom as a record.
 
 ## P1 — systems players will miss in a full release
 
-- [ ] **Move replacement choice** when a fifth move arrives. This needs a stored per-creature moveset;
-      current sets are derived from species + level, so a prompt alone would not be honest. Highest
-      gameplay priority: it changes how every long-lived creature is built.
+- [x] **Move replacement choice** when a fifth move arrives, backed by a stored per-creature moveset
+      and a reload-safe pending choice. Highest gameplay priority: it changes how every long-lived
+      creature is built. Browser-checked from injected and reloaded state.
+- [ ] Hand-test the move choice after a natural battle level-up and after evolution.
 - [ ] **Full type matrix and run formula** in Help; the current Help says what each type beats but
       does not show the 8×8 grid or the escape calculation.
 - [x] **Save slots** (three manual slots + autosave) and a title-screen slot picker; old

@@ -54,8 +54,9 @@ Not a tech demo — a game with authored routes, towns with opinions, and a prop
 - **Controls fit the player and the machine**: movement (all four directions), confirm, cancel, menu
   and run are remappable in Settings. A key owned by another action is refused rather than silently
   reassigned, Reset defaults restores every original alias, and bindings are stored per machine.
-- **Move changes are never silent**: level-ups and evolutions name every move learned and every move
-  that falls out of the four slots. A full forget/replace choice is still outstanding (`TODO.md`).
+- **Move changes are never silent**: a new move fills a free slot or opens a real forget/replace
+  dialog with an explicit keep-unlearned option. The four-move set is stored on the creature, evolves
+  with it, and survives a save/reload while a choice is pending.
 - **One-way ledges**: a ledge is hopped over, never stood on, so it is genuinely one-way.
 - **Seamless outdoor world**: outdoor zones share one tile grid; walking across a boundary is an
   ordinary step, the camera pans, both zones are drawn. Interiors are entered through doors and fade.
@@ -130,15 +131,16 @@ A build is "release quality" when all of these are true:
     hidden multiplier.
 18. The box can be sorted three ways, releases a duplicate after confirmation, and refuses to release
     the keepers or the Wildsign.
-19. A level-up or evolution that overflows four moves names every move that was dropped.
+19. A full four-move set never drops a move silently: every new move is either learned into a free
+    slot or offered as a forget/keep choice, and the result is stored on the creature.
 20. The title screen and credits contain no stale chapter-one-only copy.
 21. Movement, confirm, cancel, menu and run can each be remapped from Settings; a conflicting key is
     rejected, Reset defaults restores all original aliases, and bindings survive a reload.
 22. Wild battles have a working Mercy path: Soothe builds calm, a wary foe still acts, Spare at full
     calm ends the encounter without a capture or faint, and the first peaceful observation of a
     species pays once.
-23. A fifth move arriving prompts a real forget/replace choice, and the resulting moveset is stored
-    on the creature rather than derived only from species and level.
+23. A fifth move arriving prompts a real forget/replace choice, the result is stored on the creature
+    rather than derived only from species and level, and an unresolved choice survives a reload.
 24. Help shows the full eight-type effectiveness matrix and the escape/run formula; it is not only a
     prose summary.
 25. Trainer-class battles (Warden, Ace, Pilgrim) open with distinct authored framing rather than one

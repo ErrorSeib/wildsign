@@ -17,6 +17,7 @@ import {
   healHp,
   makeCreature,
   movesOf,
+  normaliseMoves,
   refreshMoves,
   restCreature,
   reviveCreature,
@@ -227,6 +228,11 @@ function sanitiseSave(data: SaveData): SaveData {
   const savedAt = Number(data.savedAt);
   if (Number.isFinite(savedAt) && savedAt > 0) data.savedAt = savedAt;
   else delete data.savedAt;
+  // Saves written before v0.20 have no stored moveset; give them the old
+  // derived set once so a fourth/fifth move decision can exist from now on.
+  for (const c of [...data.party, ...data.box]) {
+    if (c && typeof c === 'object' && Number.isFinite(c.speciesId)) normaliseMoves(c);
+  }
   return data;
 }
 
@@ -438,6 +444,8 @@ export class Game {
       this.saveGame();
     }
     this.touch();
+    // A move choice queued before a reload must not vanish with the tab.
+    if (this.s.party.some((c) => c.pendingMoves?.length)) this.checkMoveLearning();
   }
 
   saveGame(): void {
@@ -1773,6 +1781,11 @@ export class Game {
           this.battleCue('levelUp');
           lines.push(`${displayName(c)} grew to Lv. ${c.level}!`);
           for (const m of res.newMoves) lines.push(`${displayName(c)} learned ${m}.`);
+          if (res.pendingMoves.length > 0) {
+            lines.push(
+              `${displayName(c)} wants to learn ${res.pendingMoves.join(' and ')}. Choose after the battle.`,
+            );
+          }
           if (res.droppedMoves.length > 0) {
             lines.push(`${displayName(c)} forgot ${res.droppedMoves.join(' and ')}.`);
           }
@@ -1828,13 +1841,95 @@ export class Game {
     }
     this.saveGame();
     this.touch();
-    this.checkEvolution();
+    this.checkMoveLearning();
+  }
+
+  /**
+   * A full moveset cannot silently discard a new move any more. The oldest
+   * behaviour (newest four wins) is replaced by a dialog choice once the
+   * battle panel has closed; queued moves survive a reload in the save.
+   */
+  checkMoveLearning(): void {
+    if (!this.save || this.screen !== 'world' || this.dialog || this.creditsOpen) return;
+    const c = this.s.party.find((creature) => creature.pendingMoves?.length);
+    if (!c) {
+      this.checkEvolution();
+      return;
+    }
+    normaliseMoves(c);
+    if (!c.pendingMoves?.length) {
+      this.checkMoveLearning();
+      return;
+    }
+    if (c.moves!.length < 4) {
+      const freeId = c.pendingMoves.shift()!;
+      c.moves!.push(freeId);
+      if (!(freeId in c.pp)) c.pp[freeId] = MOVES[freeId].pp;
+      if (!c.pendingMoves.length) delete c.pendingMoves;
+      this.saveGame();
+      this.touch();
+      this.checkMoveLearning();
+      return;
+    }
+    const uid = c.uid;
+    const moveId = c.pendingMoves[0];
+    const move = MOVES[moveId];
+    const choices = movesOf(c).map((m, i) => ({
+      label: `Forget ${m.name} (${m.type})`,
+      value: String(i),
+    }));
+    choices.push({ label: `Keep ${move.name} unlearned`, value: 'skip' });
+    this.say(
+      [
+        `${displayName(c)} wants to learn ${move.name}.`,
+        move.desc,
+        'Its four slots are full. Replace one, or leave the move unlearned.',
+      ],
+      {
+        name: displayName(c),
+        choices,
+        onChoose: (value) => {
+          const creature = this.s.party.find((x) => x.uid === uid);
+          const pending = creature?.pendingMoves;
+          if (!creature || !pending?.length) {
+            this.checkMoveLearning();
+            return;
+          }
+          const learningId = pending[0];
+          const learning = MOVES[learningId];
+          const current = movesOf(creature);
+          if (value !== 'skip') {
+            const index = Number(value);
+            const forgotten = current[index];
+            if (!forgotten) {
+              // A stale click must not throw the queued move away.
+              this.checkMoveLearning();
+              return;
+            }
+            creature.moves![index] = learningId;
+            creature.pp[learningId] = learning.pp;
+            this.showToast(
+              `${displayName(creature)} forgot ${forgotten.name} and learned ${learning.name}.`,
+            );
+          } else {
+            this.showToast(`${displayName(creature)} left ${learning.name} unlearned.`);
+          }
+          pending.shift();
+          if (!pending.length) delete creature.pendingMoves;
+          this.saveGame();
+          this.touch();
+          this.checkMoveLearning();
+        },
+      },
+    );
   }
 
   closeCredits(): void {
     if (!this.creditsOpen) return;
     this.creditsOpen = false;
     this.touch();
+    // A move choice can be earned in the final battle, under the credits.
+    this.checkMoveLearning();
   }
 
   /** Reopen the chapter-two credits from the journal after they have been seen. */
@@ -2215,7 +2310,7 @@ export class Game {
       onDone: () => {
         const beforeMoves = movesOf(next).map((m) => m.id);
         next.speciesId = intoId;
-        const { learned, dropped } = refreshMoves(next, beforeMoves);
+        const { learned, pending, dropped } = refreshMoves(next, beforeMoves, fromSpecies.id);
         this.recordSeen(intoId);
         this.recordCaught(intoId);
         const into = speciesOf(next);
@@ -2223,6 +2318,9 @@ export class Game {
           [
             `${fromSpecies.name} evolved into ${into.name}!`,
             ...learned.map((m) => `It learned ${m}.`),
+            ...(pending.length
+              ? [`It wants to learn ${pending.join(' and ')}. Its four slots are full.`]
+              : []),
             ...(dropped.length
               ? [`It forgot ${dropped.join(' and ')} in the change.`]
               : []),
@@ -2230,7 +2328,7 @@ export class Game {
           {
             onDone: () => {
               this.saveGame();
-              this.checkEvolution();
+              this.checkMoveLearning();
             },
           },
         );

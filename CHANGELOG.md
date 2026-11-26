@@ -1,5 +1,39 @@
 # CHANGELOG
 
+## [0.20.0] — builds are choices
+
+A creature's four moves are now its own, not a window derived from its level. When a fifth move
+arrives the player is asked which old move to forget, or whether to leave the new move unlearned.
+The answer is stored in the save and survives a reload; evolution no longer erases a build.
+
+### Added
+- **Stored per-creature moveset.** A new `moves` field keeps the active four IDs, with PP per move.
+  The first four level moves still form a new creature's starting set, but later moves no longer
+  silently retire the oldest one.
+- **A real forget/replace dialog.** At the end of a battle, each queued move opens a dialog with the
+  four current moves and a fifth `Keep … unlearned` choice. Replacing reports
+  `Sunbloom forgot Spore Cloud and learned Sprout Tap.`; skipping says so without changing the set.
+- **Queued choices survive a reload.** `pendingMoves` is serialised with the creature. Loading a
+  save with a pending move opens the same choice from the world instead of losing it.
+- **Evolution preserves the build.** `refreshMoves` no longer rebuilds the set from the new species.
+  Old moves stay put; moves the evolved body can uniquely learn are added to free slots or queued.
+  Moves the old species could already learn are not re-offered after being skipped.
+
+### Changed
+- Old saves and hand-edited creatures are normalised on load: a missing `moves` array gets the old
+  derived four-move set once, and PP is filled in for every stored move.
+- The final battle's move choice waits until the credits are closed rather than appearing underneath
+  them.
+
+### Checks
+`npx tsc --noEmit` clean; `npm test` **453 checks** (up from 445); `npm run play` completes 8/8
+sigils and credits. Browser-checked a level-26 Sunbloom with a full set and a queued move: the dialog
+showed four `Forget …` choices plus `Keep … unlearned`; choosing slot 1 replaced Spore Cloud with
+Sprout Tap and cleared the queue. Separately, a pending move written into the autosave reopened on
+Continue after a page reload, and choosing `Keep … unlearned` cleared it with the moves unchanged.
+Not yet hand-tested: the dialog arriving from a natural battle level-up, the post-evolution prompt,
+and the credits-delay edge case.
+
 ## [0.19.0] — the wild can be spared
 
 The battle loop now has an Undertale-shaped choice inside it. A wild Undermon can be calmed with

@@ -73,14 +73,17 @@ path: Soothe three times, then Spare.
 
 ## M8 — Testing and bug fixing (🟡)
 - ✅ Reachability passes over the world graph.
-- ✅ `npm test` — 445 headless data/logic checks.
+- ✅ `npm test` — 453 headless data/logic checks.
 - ✅ `npm run play` — full campaign, 8/8 sigils, credits seen.
 - ✅ `npm run play:trainers` — campaign plus every one of 36 trainers.
 - ✅ `npm run play:full` — every trainer and every wild species, box overflow and release.
 - ✅ Browser checks of battle, weather, evolutions, box management, save export/import, credits,
   the Mercy panel, the three-step calm meter, Spared results and a failed Spare.
 - ⬜ Automated browser UI tests; current browser checks are scripted manual sessions.
+- ✅ Browser checks of the stored moveset, the four-forget/keep dialog, a replacement, a skip, and a
+  pending choice surviving reload.
 - ⬜ Trainer-battle Mercy refusal, repeat-spare currency suppression and first-spare flag reload.
+- ⬜ Hand-test the move dialog arriving from a natural battle level-up and the post-evolution prompt.
 - ⬜ Independent balance pass by a human player.
 
 ## M9 — Performance (🟡)
@@ -97,7 +100,7 @@ path: Soothe three times, then Spare.
 - ✅ Title copy updated to the eight-sigil build; no chapter-one-only wording.
 - ✅ Save slots and a title-screen Continue/slot picker.
 - ✅ Replayable credits (journal entry after completion).
-- ⬜ Move replacement choice when a fifth move arrives (needs a stored moveset).
+- ✅ Move replacement choice when a fifth move arrives, backed by a stored moveset.
 - ⬜ Merge the development branch into `main` so the default branch is playable.
 - ⬜ Final human playtest, balance pass and README media refresh.
 - ⛔ Native packaging (Tauri 2) — blocked on toolchain, see `NEEDS_USER.md`.
@@ -105,18 +108,17 @@ path: Soothe three times, then Spare.
 ## M11 — Continuous gameplay-depth queue (next)
 Ordered by player impact, not by implementation convenience:
 
-1. **Move replacement choice.** Stop silently dropping the oldest move; let the player choose.
-2. **Full type matrix and run formula in Help.** Make the battle maths inspectable.
-3. **Trainer-class intro variations.** Wardens, Aces and Pilgrims should not open identically.
-4. **Trainer-battle Mercy refusal UI** and repeat-spare guard coverage.
-5. **Status icons and touch battle-key prompts.** Accessibility without changing the rules.
-6. **Automated browser smoke tests** for the title → creator → first battle → save/load path.
-7. **More route texture:** authored micro-scenes, signs and optional encounters where routes currently
+1. **Full type matrix and run formula in Help.** Make the battle maths inspectable.
+2. **Trainer-class intro variations.** Wardens, Aces and Pilgrims should not open identically.
+3. **Trainer-battle Mercy refusal UI** and repeat-spare guard coverage.
+4. **Status icons and touch battle-key prompts.** Accessibility without changing the rules.
+5. **Automated browser smoke tests** for the title → creator → first battle → save/load path.
+6. **More route texture:** authored micro-scenes, signs and optional encounters where routes currently
    repeat their trainer/grass pattern.
-8. **Post-game rematch framing:** make the ladder visible in the journal and reward tier progress.
-9. **Optional battle presentation pass:** class-specific trainer intro poses, a Mercy sound cue,
+7. **Post-game rematch framing:** make the ladder visible in the journal and reward tier progress.
+8. **Optional battle presentation pass:** class-specific trainer intro poses, a Mercy sound cue,
    calmer battle variation.
-10. **Title-screen art pass** and refreshed README screenshots.
+9. **Title-screen art pass** and refreshed README screenshots.
 
 ## Release gate
 A checkpoint is only called stable when `npx tsc --noEmit`, `npm test`, `npm run build` and

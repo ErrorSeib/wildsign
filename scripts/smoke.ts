@@ -17,7 +17,7 @@ import {
 import { ITEMS } from '../src/game/items';
 import { journalState } from '../src/game/journal';
 import { fuseKeepers, canFuse } from '../src/game/legendaries';
-import { giveXp, makeCreature, refreshMoves } from '../src/game/creature';
+import { giveXp, makeCreature, movesOf, normaliseMoves, refreshMoves } from '../src/game/creature';
 import { MOVES } from '../src/game/moves';
 import { calcDamage, newStages } from '../src/game/engine';
 import { WEATHER_BOOST, weatherMultiplier } from '../src/game/weather';
@@ -458,6 +458,31 @@ if (game.battle) {
 }
 prefs.set({ battleSpeed: 1 });
 
+// --- move replacement choice ------------------------------------------------
+game.s.party = [makeCreature(speciesByName('Sunbloom').id, 26)];
+{
+  const learner = game.s.party[0];
+  const pendingId = getSpecies(learner.speciesId).learnset.find(
+    (entry) => !learner.moves?.includes(entry.moveId),
+  )?.moveId;
+  check('a full moveset has a candidate new move', !!pendingId);
+  if (pendingId) {
+    learner.pendingMoves = [pendingId];
+    game.checkMoveLearning();
+    check(
+      'a full moveset opens a real replace choice',
+      game.dialog?.choices?.length === 5,
+      `${game.dialog?.choices?.length ?? 0} choices`,
+    );
+    game.chooseDialog('0');
+    check(
+      'choosing replaces the selected slot and clears the queue',
+      learner.moves?.[0] === pendingId && !learner.pendingMoves,
+      learner.moves?.join(','),
+    );
+  }
+}
+
 // --- remappable controls ----------------------------------------------------
 const defaultKeyList = Object.values(DEFAULT_KEYS).flat();
 check(
@@ -660,10 +685,19 @@ check('start position walkable', WALKABLE.has(ZONES[START_ZONE].tiles[START_POS.
     }),
   );
 
-  // A creature that outgrows four moves has to say which one it forgot.
+  // A full moveset must queue new moves for a real choice, not drop one.
   const grown = makeCreature(1, 5);
   const res = giveXp(grown, 400000);
-  check('level-ups that overflow four moves name the one dropped', res.droppedMoves.length > 0);
+  check('a creature owns an explicit four-slot moveset', grown.moves?.length === 4);
+  check(
+    'level-ups queue overflow moves instead of dropping one',
+    res.pendingMoves.length > 0 && res.droppedMoves.length === 0,
+    `${res.pendingMoves.length} pending / ${res.droppedMoves.length} dropped`,
+  );
+  const legacy = makeCreature(1, 5);
+  delete legacy.moves;
+  normaliseMoves(legacy);
+  check('older saves gain a derived moveset on load', legacy.moves?.length === 1);
 
   // Evolution re-derives the set; it must report both sides of the change.
   const moveIds = (speciesId: number) => movesFor(getSpecies(speciesId), 30).map((m) => m.moveId);
@@ -676,16 +710,23 @@ check('start position walkable', WALKABLE.has(ZONES[START_ZONE].tiles[START_POS.
   if (line) {
     const expected = moveIds(line.id).filter((id) => !moveIds(line.evoInto!).includes(id));
     const evo = makeCreature(line.id, 30);
-    const beforeMoves = Object.keys(evo.pp);
+    const beforeMoves = movesOf(evo).map((m) => m.id);
+    const oldMoves = [...beforeMoves];
     evo.speciesId = line.evoInto!;
     const change = refreshMoves(evo, beforeMoves);
     check(
-      'evolution reports every move it forgot',
-      change.dropped.length === expected.length &&
-        expected.every((id) => change.dropped.includes(MOVES[id].name)),
-      change.dropped.join(','),
+      'evolution keeps the old moves instead of erasing the build',
+      expected.every((id) => evo.moves!.includes(id)),
+      evo.moves!.join(','),
     );
-    check('evolution keeps four moves', Object.keys(evo.pp).length === 4);
+    check(
+      "evolution learns or queues the new body's moves",
+      change.learned.length + change.pending.length > 0,
+      `${change.learned.length} learned / ${change.pending.length} queued`,
+    );
+    check('evolution still leaves four active moves', evo.moves!.length === 4);
+    check('evolution drops nothing silently', change.dropped.length === 0);
+    check('evolution does not lose an old move id', oldMoves.every((id) => evo.moves!.includes(id)));
   }
 }
 

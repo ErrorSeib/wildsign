@@ -7,9 +7,10 @@ Honest list of what is broken, thin, or unverified. Newest first.
 1. **The autosave is still one live run.** Starting a new game replaces it after a confirmation;
    manual slots protect only the checkpoints the player explicitly saves. There is no slot delete or
    rename, and two tabs can still race on the autosave. Export remains the off-machine backup.
-2. **No forget/replace choice for moves.** The four newest level moves are the set. A fifth arrival
-   retires the oldest, and the battle/evolution text now names what was dropped, but the player
-   cannot keep an old move. A real choice needs a stored moveset per creature.
+2. **The move dialog has not been seen from every natural path.** Stored sets, replacement, skip and
+   reload are tested, and the logic paths for level-up and evolution are asserted in smoke. A human
+   has not yet watched the prompt appear from a normal battle level-up or immediately after an
+evolution, nor verified the final-battle credits delay in the browser.
 3. **Frame rate is verified only in the cloud browser.** The baked map removed the per-step tile
    rebuild and Alder Hollow now measures 60 FPS idle / 55 walking there, but a physical low-end
    Android/Tauri run is unmeasured. Weather motion is static by design (D23).
@@ -41,7 +42,8 @@ Honest list of what is broken, thin, or unverified. Newest first.
 - Economy had no repeatable income → wild wins, survey bounties and guide milestones pay.
 - Box had no management → sort, confirmed release, keeper/Wildsign protection.
 - Weather was only a log line → HUD badge, opening line, overlay, boosted-move markers.
-- Level-up and evolution dropped moves silently → both name every dropped move.
+- Level-up and evolution dropped moves silently → stored set plus a forget/replace/keep-unlearned
+  choice; pending choices survive reload and evolution keeps the old build (v0.20.0).
 - Title screen said “Two sigils” → corrected to eight.
 - Keepers had a 3/255 catch rate → 60/255 and a Warden Seal.
 - Tuned devices were unsold → both shops stock all eight.

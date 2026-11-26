@@ -1,5 +1,23 @@
 # DECISIONS
 
+## D28 — Moves belong to the creature, and a skipped move stays skipped
+
+A moveset is now persisted on each creature as four move IDs plus PP. The old derivation from
+species and level was convenient, but it made any forget/replace prompt dishonest: there was no
+stable set to keep. New creatures still start from the first four level moves, and older saves are
+normalised once on load into that same set.
+
+When a fifth move is crossed, it goes into `pendingMoves` and the player chooses a slot or explicitly
+leaves it unlearned. The dialog uses the existing choice machinery rather than a second battle UI,
+and `pendingMoves` is saved so closing the tab cannot throw the choice away. A skipped move is
+removed from the queue and is not re-offered on later level-ups; it is also not re-offered after
+evolution just because the evolved species lists it, because the old body could already have learned
+it. Evolution only offers moves unique to the new body. This preserves the player's build and avoids
+nagging.
+
+The final battle is a special case: the credits screen owns the screen until it is closed, so a move
+choice earned there waits for `closeCredits()` instead of rendering underneath the ending.
+
 ## D26 — Mercy spends turns, not a separate pacifist save
 
 The battle system is still Pokémon-shaped, so Mercy had to live inside its turn economy. Soothe is a

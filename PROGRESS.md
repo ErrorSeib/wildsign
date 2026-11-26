@@ -1,6 +1,6 @@
 # PROGRESS
 
-Last updated: v0.19.0 (wild Mercy, generated art-detail pass and roadmap consolidation).
+Last updated: v0.20.0 (stored movesets, forget/replace choice and evolution build preservation).
 
 ## Where the game is now
 
@@ -21,11 +21,15 @@ release check.
 - **8** types, **8** capture devices, **3** healing tiers, status cures, revives.
 - **17** areas: 8 towns, 5 routes, 4 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
-- **445** smoke checks; build **365.55 kB** (116.48 kB gzip), CSS **39.77 kB** (8.89 kB gzip).
-- Save/export/import; box sort/release; weather HUD and 1.5x boosts; level-up/evolution drop notices.
+- **453** smoke checks; build **368.20 kB** (117.23 kB gzip), CSS **39.77 kB** (8.89 kB gzip).
+- Save/export/import; box sort/release; weather HUD and 1.5x boosts; stored four-slot movesets with
+  a post-battle forget/replace choice, PP, reload-safe pending moves and evolution build preservation.
 
 ## What was completed recently (details in CHANGELOG)
 
+- **Move replacement**: a fourth/fifth move now opens a real forget/replace or keep-unlearned choice;
+  the moveset and pending choice are stored with the creature, evolution keeps the old build, and old
+  saves migrate to the stored model on load.
 - Wild-battle **Mercy**: three Soothe turns and a Spare alternative to KOing or catching a wild
   Undermon, with type-specific calming prose, a calm meter, and a first-spare survey note.
 - v0.18.0 — remappable movement/confirm/cancel/menu/run bindings, conflict rejection, reset defaults,
@@ -49,7 +53,8 @@ release check.
 
 1. The autosave is still one live run; manual slots only protect explicit checkpoints, and two tabs
    can race on the autosave. Export/import remains the off-machine backup.
-2. No forget/replace choice when a fifth move arrives (both paths do name the dropped move).
+2. The move dialog has been browser-checked from injected and reloaded state, but not yet from a
+   natural battle level-up or the post-evolution prompt; those paths are covered by logic checks.
 3. Frame rate is verified in the cloud browser only (60 idle / 55 walking after v0.16.1); a physical
    low-end Android/Tauri run is still unmeasured. Weather motion is static by design (D23).
 4. Two map polish items from chapter one: the Alder/Millrace water seam and one Slagmoor scenery door.
@@ -61,7 +66,7 @@ release check.
 ```bash
 npm ci
 npm run build      # tsc --noEmit && vite build
-npm test           # 445 headless checks
+npm test           # 453 headless checks
 npm run play       # campaign to credits, exits non-zero on failure
 npm run play:trainers
 npm run play:full  # every trainer and every wild species (~80s)
