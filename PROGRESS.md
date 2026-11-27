@@ -23,7 +23,9 @@ release check.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
 - **538** smoke checks; renderer build **459.54 kB** (145.90 kB gzip), CSS **50.17 kB** (11.19 kB gzip).
 - **Desktop:** Windows installer / portable exe / itch zip and Linux AppImage / tar.gz built from the
-  same Vite renderer through Electron 45.5.0.
+  same Vite renderer through Electron 45.5.0. Each tag's GitHub prerelease uses its real
+  `CHANGELOG.md` section as the body; download instructions are appended by
+  `scripts/release-notes.mjs` instead of replacing the patch notes.
 - Save/export/import; box sort/release; weather HUD and 1.5x boosts; stored four-slot movesets with
   a post-battle forget/replace choice, PP, reload-safe pending moves and evolution build preservation.
 

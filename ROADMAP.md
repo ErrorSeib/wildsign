@@ -70,7 +70,8 @@ path: Soothe three times, then Spare.
   removal of persistent sprite filters, paint containment, a default-on FPS counter and Auto
   performance for slower machines.
 - ⬜ Title-screen art pass beyond the current critter line-up; credits are in.
-- ⬜ Trainer-class battle intro variations (currently one generic trainer intro).
+- ✅ Trainer-class battle identity (v0.41.0): persistent foe-card class tag and a first-meeting
+  title card, with rematches skipping the card. The old generic trainer intro is gone.
 - ✅ Mercy/sound feedback pass: dedicated Soothe/Spare/failed-Spare cues and a slower, quieter
   `mercy` battle theme once a wild fight is calmed (v0.26.0).
 - ⬜ README screenshots refreshed from the current build.

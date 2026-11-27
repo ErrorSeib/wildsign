@@ -71,6 +71,13 @@ jobs:
           path: artifacts
           merge-multiple: true
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Build release notes from CHANGELOG
+        run: node scripts/release-notes.mjs "$GITHUB_REF_NAME" > release-notes.md
+
       - name: Add source archive
         run: |
           git archive --format=zip --prefix=wildsign-${GITHUB_REF_NAME}/ \
@@ -81,20 +88,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           name: Poketales Undermon ${{ github.ref_name }}
-          body: |
-            A downloadable build of Poketales: Undermon.
-
-            **Windows**
-            - `*-Windows-Setup.exe` — installer with Start menu and desktop shortcuts.
-            - `*-Windows-Portable.exe` — single executable, no install.
-            - `*-win.zip` — unpack and run; this is the itch.io-friendly Windows upload.
-
-            **Linux**
-            - `*.AppImage` — make executable and run.
-            - `*.tar.gz` — unpack and run `poketales-undermon`.
-
-            The source archive is included for reference. Save data lives in the
-            desktop app's user-data folder, separate from the browser build.
+          body_path: release-notes.md
           files: artifacts/**/*
           prerelease: true
           make_latest: 'false'

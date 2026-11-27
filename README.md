@@ -8,7 +8,8 @@ something that used to be whole.
 
 ## Download
 
-The latest private build is on the [GitHub Releases page](https://github.com/kidseib/wildsign/releases):
+Each GitHub release carries that version's `CHANGELOG.md` section as its patch notes. The latest
+private build is on the [GitHub Releases page](https://github.com/kidseib/wildsign/releases):
 
 - **Windows** — installer, a single portable `.exe`, or a zip for itch.io.
 - **Linux** — AppImage or `.tar.gz`.
