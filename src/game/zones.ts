@@ -225,11 +225,11 @@ const BASE_ZONES: Record<string, Zone> = {
     tiles: [
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
       'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
       'T,HHHHHH,,,HHHHHH,,,,HHHHHH,,T',
       'T,HHHHHH,,,HHHHHH,,,,HHHHHH,,T',
       'T,HHHHDH,,,HHHHDH,,,,HHHHDH,,T',
       'T,,,,,ss,,,,,,ss,,,,,,,ss,,,,T',
-      'T,,F,,,,..,,,,F,,,,,,,F,,..,,T',
       'T.......~~....................',
       'Twwwwwww~~wwwwwwwwwwwwwwwwwwwT',
       'Twwwwwww~~wwwwwwwwwwwwwwwwwwwT',
@@ -243,13 +243,13 @@ const BASE_ZONES: Record<string, Zone> = {
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
     ],
     warps: [
-      { x: 6, y: 4, to: 'workshop', tx: 6, ty: 6, label: "Rook's Workshop" },
+      { x: 6, y: 5, to: 'workshop', tx: 6, ty: 6, label: "Rook's Workshop" },
     ],
     objects: [
       {
         id: 'rook_bench',
         x: 7,
-        y: 5,
+        y: 6,
         kind: 'sign',
         lines: [
           'ROOK — Mill-Workshop & Device Repair',
@@ -259,7 +259,7 @@ const BASE_ZONES: Record<string, Zone> = {
       {
         id: 'mender_ilse',
         x: 15,
-        y: 5,
+        y: 6,
         kind: 'mender',
         name: 'Mender Ilse',
         dir: 'down',
@@ -1048,11 +1048,11 @@ const BASE_ZONES: Record<string, Zone> = {
     tiles: [
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
       'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
       'T,HHHHH,,,,HHHHH,,,,HHHHH,,,,T',
       'T,HHHHH,,,,HHHHH,,,,HHHHH,,,,T',
       'T,HHDHH,,,,HHDHH,,,,HHDHH,,,,T',
       'T,,ss,,,,,,,ss,,,,,,,ss,,,,,,T',
-      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
       '.............................T',
       'T,========,,,,,,,,,,,,,,,,,,,T',
       'T,=cccccc=,,,,,cc,,,,,,,,,,,,T',
@@ -1064,13 +1064,11 @@ const BASE_ZONES: Record<string, Zone> = {
       'T,,c,,ff,,,,,,,.,,,,,,,,,,c,,T',
       'T,,,c,,,,,,,,,,.,,,,,,,,,,,,,T',
       'T,,,,,,,,,,,,,...,,,,,,,,,,,,T',
-      'T,,,,,,,,,,,,,,.,,,,,,,,,,,,,T',
-      'TTTTTTTTTTTTTTT.TTTTTTTTTTTTTT',
     ],
     warps: [
-      { x: 4, y: 4, to: 'brann_house', tx: 6, ty: 6, label: "Brann's House" },
-      { x: 13, y: 4, to: 'quarry_office', tx: 6, ty: 6, label: 'Quarry Office' },
-      { x: 22, y: 4, to: 'tamsin_house', tx: 6, ty: 6, label: "Tamsin's House" },
+      { x: 4, y: 5, to: 'brann_house', tx: 6, ty: 6, label: "Brann's House" },
+      { x: 13, y: 5, to: 'quarry_office', tx: 6, ty: 6, label: 'Quarry Office' },
+      { x: 22, y: 5, to: 'tamsin_house', tx: 6, ty: 6, label: "Tamsin's House" },
     ],
     objects: [
       {
@@ -1987,7 +1985,7 @@ const BASE_ZONES: Record<string, Zone> = {
       'H.....D....H',
       'HHHHHHHHHHHH',
     ],
-    warps: [{ x: 6, y: 7, to: 'slagmoor', tx: 22, ty: 5, label: 'Outside' }],
+    warps: [{ x: 6, y: 7, to: 'slagmoor', tx: 22, ty: 6, label: 'Outside' }],
     objects: [
       {
         id: 'tamsin',

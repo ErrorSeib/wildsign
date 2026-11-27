@@ -36,7 +36,7 @@ import {
   trainerLedger,
 } from '../src/game/journal';
 import { fuseKeepers, canFuse } from '../src/game/legendaries';
-import { terrainHeight } from '../src/ui/lowPolyMap';
+import { drawsSeamHedge, terrainHeight } from '../src/ui/lowPolyMap';
 import { WORLD_VIEW_H, WORLD_VIEW_W, cameraFor } from '../src/ui/camera';
 import {
   MAX_LEVEL,
@@ -605,12 +605,12 @@ check(
 check(
   'the third Slagmoor door enters Tamsin\u2019s house',
   ZONES.slagmoor.warps.some(
-    (w) => w.x === 22 && w.y === 4 && w.to === 'tamsin_house' && w.tx === 6 && w.ty === 6,
+    (w) => w.x === 22 && w.y === 5 && w.to === 'tamsin_house' && w.tx === 6 && w.ty === 6,
   ),
 );
 check(
   "Tamsin's house returns to the third door",
-  ZONES.tamsin_house.warps.some((w) => w.to === 'slagmoor' && w.tx === 22 && w.ty === 5),
+  ZONES.tamsin_house.warps.some((w) => w.to === 'slagmoor' && w.tx === 22 && w.ty === 6),
 );
 check(
   'Tamsin stands in the third house',
@@ -1279,9 +1279,66 @@ check('start position walkable', WALKABLE.has(ZONES[START_ZONE].tiles[START_POS.
     if (heights.size > 1) clashes.push(`${list[0].zone.id} ${[...heights].join('/')}`);
   }
   check(
-    'overlapping outdoor maps agree on one ground height',
-    shared > 0 && clashes.length === 0,
-    `${shared} shared cells, ${clashes.length} clashes${clashes.length ? `: ${clashes.slice(0, 3).join(', ')}` : ''}`,
+    'outdoor maps never overlap on the shared grid',
+    shared === 0,
+    `${shared} shared cells${shared ? ` (v0.44.1 had two on the Slagmoor road)` : ''}`,
+  );
+
+  // A seam must be hedged by exactly one of the two maps; two owners was the
+  // doubled hedge, none left an invisible wall with no treeline in front of it.
+  let seamPairs = 0;
+  const hedgeFaults: string[] = [];
+  for (const [key, list] of owners) {
+    const [wx, wy] = key.split(',').map(Number);
+    for (const [dx, dy] of [
+      [1, 0],
+      [0, 1],
+    ] as const) {
+      const other = owners.get(`${wx + dx},${wy + dy}`);
+      if (!other) continue;
+      const a = list[0];
+      const b = other[0];
+      if (a.zone === b.zone) continue;
+      if (tileAt(a.zone, a.x, a.y) !== 'T' || tileAt(b.zone, b.x, b.y) !== 'T') continue;
+      // Three-zone corners can only be owned by one tile for two seams; they
+      // are excluded so the invariant stays about straight seam runs.
+      const corner = (e: { zone: (typeof outdoor)[number]; x: number; y: number }) =>
+        (e.x === 0 || e.x === e.zone.tiles[0].length - 1) &&
+        (e.y === 0 || e.y === e.zone.tiles.length - 1);
+      if (corner(a) || corner(b)) continue;
+      seamPairs++;
+      if (drawsSeamHedge(a.zone, a.x, a.y) === drawsSeamHedge(b.zone, b.x, b.y)) {
+        hedgeFaults.push(`${a.zone.id}/${b.zone.id}@${key}`);
+      }
+    }
+  }
+  // A pitched roof rises about three tiles above its base and the camera cannot
+  // scroll past a map's top edge, so no building may sit on the first three.
+  const crowded: string[] = [];
+  for (const zone of outdoor) {
+    // A map with another map to its north can pan above its own top edge, so
+    // only the northernmost map of a column can cut a roof.
+    let hasNorth = false;
+    for (let x = 0; x < zone.tiles[0].length && !hasNorth; x++) {
+      const above = owners.get(`${zone.world!.x + x},${zone.world!.y - 1}`);
+      if (above && above[0].zone !== zone) hasNorth = true;
+    }
+    if (hasNorth) continue;
+    const rows = zone.tiles.slice(0, 3).map((row, y) => ({ y, row }));
+    for (const { y, row } of rows) {
+      if ([...row].some((ch) => ch === 'H' || ch === 'D')) crowded.push(`${zone.id}:${y}`);
+    }
+  }
+  check(
+    'no outdoor building sits in the first three rows of its map',
+    crowded.length === 0,
+    `${crowded.length} crowded rows${crowded.length ? `: ${crowded.slice(0, 4).join(', ')}` : ''}`,
+  );
+
+  check(
+    'every seam hedge is drawn by exactly one of its two maps',
+    seamPairs > 0 && hedgeFaults.length === 0,
+    `${seamPairs} seam pairs, ${hedgeFaults.length} faults${hedgeFaults.length ? `: ${hedgeFaults.slice(0, 3).join(', ')}` : ''}`,
   );
 
   // An edge tile must read the zone across the seam, not fall back to zero.

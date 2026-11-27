@@ -27,7 +27,7 @@ npm run dev      # http://localhost:3000
 ```
 
 ```bash
-npm test          # 549 headless data/logic checks
+npm test          # 551 headless data/logic checks
 npm run test:browser # Playwright: title -> starter -> first battle -> journal
 npm run browser:install # one-time Chromium download for test:browser
 npm run play      # a bot plays the campaign to the credits

@@ -1,7 +1,7 @@
 # PROGRESS
 
-Last updated: v0.44.1 (the outdoor projection, rendered and fixed in a browser; the long road still
-follows the party median).
+Last updated: v0.44.2 (seams, banks and the world's north edge closed out; the long road still follows
+the party median).
 
 ## Where the game is now
 
@@ -22,8 +22,8 @@ release check.
 - **8** types, **8** capture devices, **3** healing tiers, status cures, revives.
 - **18** areas: 8 towns, 5 routes, 5 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
-- **549** smoke checks + **3,992** battle-pass checks + **1** Playwright browser smoke; renderer
-  build **464.72 kB** (147.93 kB gzip), CSS **50.51 kB** (11.26 kB gzip).
+- **551** smoke checks + **3,992** battle-pass checks + **1** Playwright browser smoke; renderer
+  build **466.04 kB** (148.50 kB gzip), CSS **50.51 kB** (11.26 kB gzip).
 - **Desktop:** Windows installer / portable exe / itch zip and Linux AppImage / tar.gz built from the
   same Vite renderer through Electron 45.5.0. New tags get their real `CHANGELOG.md` section as the
   GitHub prerelease body; download instructions are appended by `scripts/release-notes.mjs` instead
@@ -33,6 +33,12 @@ release check.
 
 ## What was completed recently (details in CHANGELOG)
 
+- **Seam, banks and north edge (v0.44.2)**: a seam is now hedged by one map only and the other side
+  paints brush, so the join reads as a single treeline; terrace faces have a sunlit lip, fringe,
+  earth falloff and contact shadow on both visible sides; buildings moved off the first rows of the
+  northernmost maps so a clamped camera cannot cut a ridge; and Slagmoor no longer duplicates the
+  road's two border rows. New invariants hold the seam hedge ownership, the no-overlap rule and the
+  first-rows placement. `npm test` is **551 checks**.
 - **Projection verified and repaired (v0.44.1)**: Chromium runs in the build container again (local
   `pwlibs` prefix, see TESTING). Driving the real game found three rendering defects: an eleven-tile
   camera snap at every zone seam, a ten-pixel black band down every east seam (unpainted shear

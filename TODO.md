@@ -41,12 +41,13 @@ bottom as a record.
 - [x] Walk the new camera on a real display: Alder Hollow → Millrace seam, a terrace climb, stairs,
       and Highfen's tall roofs. Done in v0.44.1 with `scripts/visual-qa.mjs`; fixed the camera snap
       and both seam tears it exposed.
-- [ ] Seam hedges: a zone border draws both neighbours' tree rows, so the join reads as a double
-      hedge. Draw one row from the pair.
-- [ ] Plateau edges: terraces are still hard-edged steps. Blend or bevel the bank tops so the
-      valley reads as slopes rather than plates.
-- [ ] Roof headroom at a map's north edge: a house on the first two rows can have its ridge outside
-      the frame when the camera clamps at the world boundary.
+- [x] Seam hedges: one map now owns the treeline and the other paints brush (v0.44.2).
+- [x] Roof headroom at a map's north edge: offending buildings moved off the first rows and a check
+      holds the rule (v0.44.2).
+- [ ] Make a seam read as deep forest rather than one hedge line: a second, darker row set back a
+      tile, or taller pine variants on border rows.
+- [ ] Plateau edges: terraces are still hard steps. Bevel or round the bank tops so long banks read
+      as slopes at a distance.
 
 - [x] Replayable credits: a “View credits” button in the journal after `creditsSeen`.
 - [x] Post-game journal chapter after the eighth sigil: rematch wins/peak, all 36 trainers, complete

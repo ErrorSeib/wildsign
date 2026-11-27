@@ -420,8 +420,11 @@ function drawCliff(
   if (h <= 0) return;
   const top = Y - h;
   const topX = X - h * KX;
-  const lipColor = mix(ch === 'g' || ch === 'T' ? pal.grass : pal.ground, '#20261a', 0.2);
-  const soil = mix(pal.groundAlt, '#2a2119', 0.48);
+  // The lip is sunlit grass; the face below it is earth. Keeping both green was
+  // what made every terrace read as a flat plate cut into the ground.
+  const lipColor = mix(ch === 'g' || ch === 'T' ? pal.grass : pal.ground, '#f2ffd8', 0.1);
+  const soil = mix(pal.groundAlt, '#3b2c1e', 0.62);
+  const eastSoil = mix(soil, '#1d1712', 0.22);
   const southBottom = Y + TILE - hSouth;
   const southX = X - hSouth * KX;
 
@@ -432,6 +435,18 @@ function drawCliff(
     // lower terrace's projected top edge. Two large rock facets keep it from
     // reading as a flat brown strip.
     quad(ctx, [topX, from], [topX + TILE, from], [southX + TILE, southBottom], [southX, southBottom], soil);
+    // Tonal bands lighten the face under the grass lip and deepen it toward the
+    // base, so a terrace edge reads as a bank rather than a flat slab.
+    const span = Math.max(1, southBottom - from);
+    for (let band = 1; band <= 3; band++) {
+      const t0 = band / 4;
+      const t1 = (band + 1) / 4;
+      const ya = from + span * t0;
+      const yb = from + span * t1;
+      const xa = topX + (southX - topX) * t0;
+      const xb = topX + (southX - topX) * t1;
+      quad(ctx, [xa, ya], [xa + TILE, ya], [xb + TILE, yb], [xb, yb], mix(soil, '#05090b', 0.05 * band));
+    }
     tri(ctx, [topX, from], [topX + TILE * 0.52, from], [southX + TILE * 0.52, southBottom], mix(soil, '#ffffff', 0.045));
     tri(ctx, [topX + TILE * 0.52, from], [topX + TILE, from], [southX + TILE, southBottom], darken(soil, 0.1));
     quad(
@@ -441,6 +456,22 @@ function drawCliff(
       [southX + TILE, from + lip],
       [southX, from + lip],
       darken(lipColor, 0.08),
+    );
+    // Grass hangs a few pixels over the lip, then the face picks up a contact
+    // shadow directly under it; the step stops slicing the ground in two.
+    const tuft = mix(pal.grass, '#20261a', 0.12);
+    for (let i = 0; i < 5; i++) {
+      const tx = topX + TILE * ((i + 0.5) / 5) + ((i % 2) - 0.5) * 5;
+      const drop = 3 + ((i * 7 + 3) % 4);
+      tri(ctx, [tx - 5, from + lip - 1], [tx + 5, from + lip - 1], [tx - 1, from + lip + drop], darken(tuft, 0.14));
+    }
+    quad(
+      ctx,
+      [topX, from + lip],
+      [topX + TILE, from + lip],
+      [southX + TILE, from + lip + 2.5],
+      [southX, from + lip + 2.5],
+      'rgba(6, 12, 8, 0.2)',
     );
     // Two low strata lines sell the drop without turning it into striping.
     ctx.save();
@@ -462,30 +493,58 @@ function drawCliff(
     const from = top + TILE;
     const bottom = Y + TILE - hEast;
     // This is the face the south-east camera sees: the height difference
-    // opens a narrow strip of rock on the tile's east edge.
+    // opens a narrow strip of rock on the tile's east edge. It gets the same
+    // grass lip, tonal falloff and brush as the south face, otherwise a bank
+    // running beside a road reads as a flat green slab cut into it.
     quad(
       ctx,
       [topX + TILE, top],
       [topX + TILE, from],
       [eastX, bottom],
       [eastX, Y - hEast],
-      darken(soil, 0.22),
+      eastSoil,
     );
+    const spanE = Math.max(1, from - top);
+    for (let band = 1; band <= 3; band++) {
+      const t0 = band / 4;
+      const t1 = (band + 1) / 4;
+      quad(
+        ctx,
+        [topX + TILE, top + spanE * t0],
+        [topX + TILE, top + spanE * t1],
+        [eastX, Y - hEast + spanE * t1],
+        [eastX, Y - hEast + spanE * t0],
+        mix(eastSoil, '#05090b', 0.06 * band),
+      );
+    }
     tri(
       ctx,
       [topX + TILE, top],
       [topX + TILE, from],
       [eastX, bottom],
-      darken(soil, 0.34),
+      darken(eastSoil, 0.18),
     );
+    // Grass overhang along the top of the east face, with brush under it.
+    const tuft = mix(pal.grass, '#20261a', 0.12);
     quad(
       ctx,
-      [topX + TILE - 3, top],
+      [topX + TILE - 4, top],
       [topX + TILE, top],
       [eastX, Y - hEast],
-      [eastX - 3, Y - hEast],
-      darken(lipColor, 0.2),
+      [eastX - 4, Y - hEast],
+      darken(tuft, 0.18),
     );
+    for (let i = 0; i < 4; i++) {
+      const ty = top + ((i + 0.5) / 4) * (from - top);
+      const sideways = (4 - hEast * KX * 0.5) * (i % 2 ? 1 : 0.6);
+      tri(
+        ctx,
+        [topX + TILE - 2, ty - 3],
+        [topX + TILE - 2, ty + 3],
+        [topX + TILE - 2 - sideways, ty],
+        darken(tuft, 0.26),
+      );
+    }
   }
 }
 
@@ -1062,6 +1121,54 @@ function drawBuildingSlice(ctx: Ctx2, fp: Footprint, y: number, baseY: number, z
   }
 }
 
+/**
+ * Brush under a seam the neighbouring map already hedges. Without it the
+ * partner's border row was a bare green strip beside the treeline; with a
+ * second full tree row it read as a doubled hedge. A brushy margin makes the
+ * two tiles read as one forest edge.
+ */
+function drawUndergrowth(ctx: Ctx2, X: number, Y: number, pal: ZonePalette, rnd: () => number): void {
+  const base = Y + 52;
+  const dark = mix(pal.tree, '#16220f', 0.4);
+  const light = mix(pal.tree, '#557a3c', 0.28);
+  for (let i = 0; i < 5; i++) {
+    const cx = X + 7 + i * 12 + (rnd() - 0.5) * 5;
+    const w = 8 + rnd() * 5;
+    const h = 7 + rnd() * 7;
+    tri(ctx, [cx - w, base], [cx, base - h], [cx + w, base], i % 2 ? dark : light);
+  }
+  quad(ctx, [X, base], [X + TILE, base], [X + TILE, base + 4], [X, base + 4], 'rgba(4, 9, 6, 0.24)');
+}
+
+/**
+ * Border trees belong to one side of a shared seam only. Both maps used to
+ * draw a hedge against the border, so the join showed two trunk rows with a
+ * lane between them. The west/north map keeps the treeline; the other side
+ * paints brush, and the seam reads as a single believable edge.
+ */
+export function drawsSeamHedge(zone: Zone, x: number, y: number): boolean {
+  if (!edgeScenery(zone, x, y) || tileAt(zone, x, y) !== 'T') return false;
+  if (!zone.world) return true;
+  const cols = zone.tiles[0].length;
+  const rows = zone.tiles.length;
+  const wx = zone.world.x + x;
+  const wy = zone.world.y + y;
+  const sides: Array<[number, number, boolean]> = [];
+  if (x === 0) sides.push([-1, 0, false]);
+  if (x === cols - 1) sides.push([1, 0, true]);
+  if (y === 0) sides.push([0, -1, false]);
+  if (y === rows - 1) sides.push([0, 1, true]);
+  let shared = false;
+  for (const [dx, dy, owns] of sides) {
+    const other = zoneAtWorld(wx + dx, wy + dy);
+    if (!other?.world || other === zone) continue;
+    if (tileAt(other, wx + dx - other.world.x, wy + dy - other.world.y) !== 'T') continue;
+    shared = true;
+    if (owns) return true;
+  }
+  return !shared;
+}
+
 function drawTree(ctx: Ctx2, X: number, Y: number, pal: ZonePalette, rnd: () => number): void {
   const cx = X + 32 + Math.round((rnd() - 0.5) * 12);
   const base = Y + 60;
@@ -1278,11 +1385,17 @@ function drawGroundTile(ctx: Ctx2, zone: Zone, x: number, y: number, rnd: () => 
   }
 
   if (ch === 'T') {
-    castShadow(ctx, topX, top, 'tree');
     // Border trees never need a live depth strip: collision keeps the player
     // off their tile, and their canopy cannot overlap the next column. Baking
     // them into the ground removes most full-width transparent strips.
-    if (edgeScenery(zone, x, y)) drawTree(ctx, topX, top, pal, rnd);
+    if (edgeScenery(zone, x, y)) {
+      if (drawsSeamHedge(zone, x, y)) {
+        castShadow(ctx, topX, top, 'tree');
+        drawTree(ctx, topX, top, pal, rnd);
+      } else {
+        drawUndergrowth(ctx, topX, top, pal, rnd);
+      }
+    }
     return;
   }
 

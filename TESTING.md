@@ -7,14 +7,29 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.44.1) |
-| Build | `npm run build` | clean, 464.72 kB js (147.93 kB gzip), 50.51 kB css (11.26 kB gzip) (v0.44.1) |
+| Types | `npx tsc --noEmit` | clean (v0.44.2) |
+| Build | `npm run build` | clean, 466.04 kB js (148.50 kB gzip), 50.51 kB css (11.26 kB gzip) (v0.44.2) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
-| Smoke suite | `npm test` | 549 checks pass, including maps, save slots, keys, Mercy, ACT options/CHECK text, stored moves, trainer classes, status icons, post-game journal counts, long-road levels/wins, median-party anchoring and the route ramp, story trainer peaks and cap guards, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands, distinct max-level movesets at every evolution stage and family signatures, FPS defaults, old-pref migration and overworld relief invariants, the outdoor seam invariants and camera continuity at zone seams below |
+| Smoke suite | `npm test` | 551 checks pass, including maps, save slots, keys, Mercy, ACT options/CHECK text, stored moves, trainer classes, status icons, post-game journal counts, long-road levels/wins, median-party anchoring and the route ramp, story trainer peaks and cap guards, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands, distinct max-level movesets at every evolution stage and family signatures, FPS defaults, old-pref migration and overworld relief invariants, the outdoor seam invariants and camera continuity at zone seams, seam-hedge ownership, map overlap and north-row placement below |
 | Browser smoke | `npm run test:browser` | 1 test passes in 13.8s on the cloud Chromium build: title → creator → starter → first battle → journal; independent Playwright server on port 4173 |
 | Battle pass | `npm run battle:pass` | 3,992 checks pass; 155 species, 620 native Lv. 100 entries, all 172 moves, per-family stage/signature checks, PP/zero-PP/Struggle and AI PP (v0.43.0) |
 | Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0; final party 100/100/100/100 (v0.44.0) |
 | Full sweep | `npm run play:full` | complete, all 36 trainers, all 151 dex species obtainable, long-road scaling active, 89 wild species caught at Lv. 93–100 in **194.8s** with **0 failed**, 201s wall, exit 0 (v0.43.1) |
+
+## Browser verification (v0.44.2)
+
+The v0.44.1 leftovers were re-shot at 2× and 3× and fixed:
+
+| scene | what was seen |
+| --- | --- |
+| Seam at 3× (Alder → Millrace) | One treeline against the border, brush on the far side instead of a second trunk row, path crossing intact. The 2× Slagmoor → road crossing is the same, with the town gate meeting the road gate on one row. |
+| Terraces and a road bank | South and east faces both show the sunlit grass lip, hanging fringe, earth-toned face with tonal bands and a contact shadow. A road running beside a bank no longer has a flat green slab cut into it. |
+| Maximum northward camera | Alder Hollow, Vesper Keep and Highfen all render with the ridges inside the frame. Measured from the DOM: the highest painted pixel is 18.7 px below the frame top in Alder and 40 px in Vesper. |
+| Regressions | Highfen's thatch and forest boundary, the Alder terrace climb (lift samples still ease over ~200 ms) and the Alder/Millrace seam are unchanged. |
+
+Remaining cosmetic notes: the seam treeline is a single row of small pines, so a border reads as a
+hedge line rather than deep forest; the far side of a seam is brush only; and terraces are still
+discrete steps, not slopes.
 
 ## Browser verification (v0.44.1)
 

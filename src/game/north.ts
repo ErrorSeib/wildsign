@@ -183,7 +183,9 @@ const thornhollowTiles = townTiles([
 
 const keepTiles = townTiles([
   // The keep: walls, a courtyard, banners, and a gate that is only painted on.
-  { x: 2, y: 2, w: 26, h: 1, tile: 'H' },
+  // The north wall starts on the third row: a roof on the first rows would be
+  // cut flat by the frame whenever the camera clamps at the world's north edge.
+  { x: 2, y: 3, w: 26, h: 1, tile: 'H' },
   { x: 2, y: 3, w: 1, h: 3, tile: 'H' },
   { x: 27, y: 3, w: 1, h: 3, tile: 'H' },
   { x: 6, y: 3, w: 6, h: 2, tile: 'H' },

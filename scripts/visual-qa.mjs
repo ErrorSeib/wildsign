@@ -2,8 +2,9 @@
  * Visual QA for the outdoor projection.
  *
  * Drives the real game in Chromium and captures the scenes that cannot be
- * judged from a build: the Alder Hollow -> Millrace seam, terrace and stair
- * climbs, tall roofs near the top edge, and depth ordering around scenery.
+ * judged from a build: the Alder -> Millrace seam, terrace and stair climbs,
+ * tall roofs at maximum northward camera, the Slagmoor/road boundary, terrace
+ * banks and depth ordering around scenery. Close-ups are captured at 2x.
  *
  *   node scripts/visual-qa.mjs                 # dev server on :3000
  *   VQA_BASE=http://127.0.0.1:4173 node scripts/visual-qa.mjs
@@ -248,6 +249,129 @@ await page.keyboard.press('ArrowUp');
 await page.waitForTimeout(300);
 await shot('12-depth-alder-walk');
 await warp('bellwether', 12, 14, '13-bellwether');
+
+// --- seam and bank close-ups (2x, fresh session) -----------------------------
+const zoom = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+zoom.on('pageerror', (e) => errors.push(`zoom: ${e.message}`));
+await zoom.addInitScript(() => {
+  localStorage.clear();
+  localStorage.setItem('wildsign-prefs-v1', JSON.stringify({ battleSpeed: 4 }));
+});
+await zoom.goto(BASE);
+await zoom.getByRole('button', { name: /new game/i }).click();
+await zoom.locator('#wren-name').fill('QA');
+await zoom.getByRole('button', { name: 'Begin' }).click();
+await zoom.waitForTimeout(300);
+for (let i = 0; i < 40; i++) {
+  const d = zoom.locator('.dialog');
+  if (!(await d.count())) break;
+  await d.click({ position: { x: 20, y: 20 } });
+  await zoom.waitForTimeout(30);
+}
+const zshot = async (name, clip) => {
+  await zoom.screenshot({ path: `${OUT}/${name}.png`, ...(clip ? { clip } : {}) });
+  console.log(`shot ${name}`);
+};
+const zwarp = async (zone, x, y) => {
+  await zoom.evaluate(
+    async ([zone, x, y]) => {
+      const m = await import('/src/game/store.ts');
+      m.game.doWarp(zone, x, y);
+    },
+    [zone, x, y],
+  );
+  await zoom.waitForTimeout(800);
+};
+
+// The Alder/Millrace seam at 2x: one treeline, no lane between trunk rows.
+await zwarp('alder_hollow', 28, 7);
+await zshot('20-seam-zoom', { x: 720, y: 120, width: 420, height: 660 });
+
+// Slagmoor town to road: the trimmed boundary, walked south across it.
+await zwarp('slagmoor', 15, 15);
+await zoom.evaluate(async () => {
+  const m = await import('/src/game/store.ts');
+  m.game.s.flags.sigilHollow = true;
+});
+await zshot('21-slagmoor-edge', { x: 560, y: 260, width: 460, height: 400 });
+const slagBefore = await zoom.evaluate(async () => {
+  const m = await import('/src/game/store.ts');
+  return [m.game.zoneId, m.game.player.x, m.game.player.y];
+});
+for (let i = 0; i < 4; i++) {
+  await zoom.keyboard.press('ArrowDown');
+  await zoom.waitForTimeout(300);
+  for (let d = 0; d < 6; d++) {
+    const dlg = zoom.locator('.dialog');
+    if (!(await dlg.count())) break;
+    await dlg.click({ position: { x: 20, y: 20 } });
+    await zoom.waitForTimeout(50);
+  }
+}
+const slagAfter = await zoom.evaluate(async () => {
+  const m = await import('/src/game/store.ts');
+  return [m.game.zoneId, m.game.player.x, m.game.player.y];
+});
+console.log('slagmoor crossing', JSON.stringify(slagBefore), '->', JSON.stringify(slagAfter));
+await zshot('22-slagmoor-crossed', { x: 560, y: 200, width: 460, height: 460 });
+
+// Maximum northward camera in three settlements.
+await zwarp('highfen', 15, 1);
+await zoom.keyboard.press('ArrowUp');
+await zoom.waitForTimeout(500);
+await zshot('23-highfen-max-north');
+await zwarp('alder_hollow', 15, 1);
+await zoom.keyboard.press('ArrowUp');
+await zoom.waitForTimeout(500);
+await zshot('24-alder-max-north');
+await zwarp('vesper_keep', 14, 1);
+await zoom.keyboard.press('ArrowUp');
+await zoom.waitForTimeout(500);
+await zshot('25-vesper-max-north');
+
+// A terrace bank and a path that climbs one: warped straight to the edge.
+const banks = await zoom.evaluate(async () => {
+  const lp = await import('/src/ui/lowPolyMap.ts');
+  const z = await import('/src/game/zones.ts');
+  let bank = null;
+  let path = null;
+  for (const zone of Object.values(z.ZONES)) {
+    if (!zone.world) continue;
+    const rows = zone.tiles.length;
+    const cols = zone.tiles[0].length;
+    for (let y = 1; y < rows - 1; y++) {
+      for (let x = 1; x < cols - 1; x++) {
+        if (!z.WALKABLE.has(zone.tiles[y][x])) continue;
+        const h = lp.terrainHeight(zone, x, y);
+        const south = lp.terrainHeight(zone, x, y + 1);
+        const isPath = zone.tiles[y][x] === '.';
+        const southIsPath = zone.tiles[y + 1]?.[x] === '.';
+        const framed = x >= 4 && x <= cols - 6 && y >= 4 && y <= rows - 10;
+        // Stand on the low ground and look at the face above: a real bank.
+        const north = lp.terrainHeight(zone, x, y - 1);
+        if (framed && north - h >= 22 && !bank) {
+          bank = { zone: zone.id, x, y, north };
+        }
+        // A road with a bank right beside it: the case the walkway cap exists for.
+        const east = lp.terrainHeight(zone, x + 1, y);
+        const west = lp.terrainHeight(zone, x - 1, y);
+        if (!path && isPath && Math.max(east, west) - h >= 11) {
+          path = { zone: zone.id, x, y, h, side: east > west ? 'east' : 'west' };
+        }
+      }
+    }
+  }
+  return { bank, path };
+});
+console.log('bank spots', JSON.stringify(banks));
+if (banks.bank) {
+  await zwarp(banks.bank.zone, banks.bank.x, banks.bank.y);
+  await zshot('26-bank-zoom', { x: 600, y: 260, width: 420, height: 300 });
+}
+if (banks.path) {
+  await zwarp(banks.path.zone, banks.path.x, banks.path.y);
+  await zshot('27-path-bank-zoom', { x: 600, y: 280, width: 480, height: 380 });
+}
 
 console.log('page errors', JSON.stringify(errors));
 await browser.close();

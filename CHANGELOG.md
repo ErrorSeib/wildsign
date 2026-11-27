@@ -1,5 +1,51 @@
 # CHANGELOG
 
+## [0.44.2] — the seams, the banks and the north edge
+
+The defects v0.44.1 left documented as open, closed in the renderer and the maps.
+
+### Fixed
+- **Doubled hedge at every zone seam.** Both maps drew a tree row against the
+  border, so a join showed two trunk rows with a lane between them. Border trees
+  are now owned by one side only (`drawsSeamHedge`): the west/north map keeps
+  the treeline and the other side paints undergrowth, so the seam reads as one
+  forest edge with a brushy margin.
+- **Banks were green slabs.** The south face had a lip but no falloff, and the
+  east face was a flat green strip. Both faces now have a sunlit grass lip with
+  hanging tufts, a contact shadow under it, an earth-toned face with three tonal
+  bands, and grass fringe down the east side.
+- **Roofs cut at the world's north edge.** The camera cannot scroll past a map's
+  top and a pitched roof stands about three tiles above its base, so a house in
+  the first rows lost its ridge. The offending placements moved down: Alder
+  Hollow's three houses (rows 2–4 → 3–5, with the workshop warp and the two
+  front objects), Slagmoor's three (2–4 → 3–5, with its three door warps and
+  Tamsin's return warp), and Vesper Keep's north wall (row 2 → 3). Measured at
+  maximum northward camera: the highest painted pixel is 18.7 px inside the
+  frame in Alder and 40 px inside in Vesper Keep.
+- **Slagmoor overlapped Slagmoor Road by two rows.** The town repeated the
+  road's two northern border rows, so both maps drew that ground and the town's
+  last rows were buried. The town is trimmed to 18 rows and abuts the road; the
+  town gate now meets the road gate at one shared row. Walking south from the
+  town square crosses cleanly: `slagmoor (15,15) → slagmoor_road (15,1)`.
+
+### Verified in a browser (Chromium, 1440×900)
+- Seam at 3×: one treeline, brush instead of a second trunk row, path crossing
+  intact — Alder Hollow → Millrace and Slagmoor → Slagmoor Road.
+- Banks at 3×: grass lip, fringe, earth face and contact shadow on both the
+  south and east faces; a road with a bank alongside no longer reads as a slab.
+- North edge: Alder Hollow, Vesper Keep and Highfen at maximum northward camera
+  with no clipped ridge; the previously verified Highfen thatch, Alder climb and
+  seam frames still hold, with no black bands or tears.
+- `scripts/visual-qa.mjs` now also captures the 2× seam, bank, Slagmoor-crossing
+  and max-north scenes (`20-`…`27-`).
+
+### Checks
+- `npx tsc --noEmit` clean; `npm test` **551 checks** (new: every seam hedge is
+  drawn by exactly one of its two maps; no outdoor maps overlap; no building sits
+  in the first three rows of a northernmost map); `npm run play` completes 8/8
+  sigils; `npm run build` **466.04 kB** JS (148.50 kB gzip).
+
+
 ## [0.44.1] — the projection, actually looked at
 
 The v0.44.0 camera had never been rendered in a browser. Chromium now runs in the build container,
