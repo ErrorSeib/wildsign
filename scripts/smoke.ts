@@ -37,6 +37,7 @@ import {
 } from '../src/game/journal';
 import { fuseKeepers, canFuse } from '../src/game/legendaries';
 import { terrainHeight } from '../src/ui/lowPolyMap';
+import { WORLD_VIEW_H, WORLD_VIEW_W, cameraFor } from '../src/ui/camera';
 import {
   MAX_LEVEL,
   STARTER_LEVEL,
@@ -1307,6 +1308,48 @@ check('start position walkable', WALKABLE.has(ZONES[START_ZONE].tiles[START_POS.
       }
     }
   }
+  // Crossing a seam must not move the camera more than the step it came from:
+  // the old per-zone clamp let the next map pull the frame a whole screen.
+  let crossings = 0;
+  const snaps: string[] = [];
+  for (const a of outdoor) {
+    for (let y = 0; y < a.tiles.length; y++) {
+      for (let x = 0; x < a.tiles[0].length; x++) {
+        if (x !== a.tiles[0].length - 1 && y !== a.tiles.length - 1) continue;
+        for (const [dx, dy] of [
+          [1, 0],
+          [0, 1],
+        ] as const) {
+          const wx = a.world!.x + x + dx;
+          const wy = a.world!.y + y + dy;
+          const b = outdoor.find(
+            (z) =>
+              wx >= z.world!.x &&
+              wx < z.world!.x + z.tiles[0].length &&
+              wy >= z.world!.y &&
+              wy < z.world!.y + z.tiles.length,
+          );
+          if (!b || b === a) continue;
+          crossings++;
+          const from = cameraFor(a, x, y, WORLD_VIEW_W, WORLD_VIEW_H);
+          const to = cameraFor(b, wx - b.world!.x, wy - b.world!.y, WORLD_VIEW_W, WORLD_VIEW_H);
+          // One step is one tile; the clamp against a map corner can add a
+          // fraction. Anything near a screen (the old bug moved 11 tiles) fails.
+          if (Math.abs(from.camX - to.camX) > 1.5 || Math.abs(from.camY - to.camY) > 1.5) {
+            snaps.push(
+              `${a.id}(${x},${y})→${b.id}: ${from.camX.toFixed(1)},${from.camY.toFixed(1)} vs ${to.camX.toFixed(1)},${to.camY.toFixed(1)}`,
+            );
+          }
+        }
+      }
+    }
+  }
+  check(
+    'crossing a zone seam never snaps the camera',
+    crossings > 0 && snaps.length === 0,
+    `${crossings} crossings, ${snaps.length} snaps${snaps.length ? `: ${snaps.slice(0, 3).join(', ')}` : ''}`,
+  );
+
   check(
     'outdoor zone edges read their neighbour instead of dropping to zero',
     edges > 0 && phantoms.length === 0,

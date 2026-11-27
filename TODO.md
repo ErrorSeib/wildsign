@@ -38,8 +38,15 @@ bottom as a record.
 - [x] Outdoor projection pass: 0.72 ground depth, 0.49 shear, counter-scaled trees/roofs/characters,
       per-settlement roofs and facade details, doors on their authored tile, continuous elevation
       across zone seams and eased terrace climbs (v0.44.0).
-- [ ] Walk the new camera on a real display: Alder Hollow → Millrace seam, a terrace climb, and one
-      tall-roof town (Highfen or Vesper Keep) for strip clipping. Not done in v0.44.0.
+- [x] Walk the new camera on a real display: Alder Hollow → Millrace seam, a terrace climb, stairs,
+      and Highfen's tall roofs. Done in v0.44.1 with `scripts/visual-qa.mjs`; fixed the camera snap
+      and both seam tears it exposed.
+- [ ] Seam hedges: a zone border draws both neighbours' tree rows, so the join reads as a double
+      hedge. Draw one row from the pair.
+- [ ] Plateau edges: terraces are still hard-edged steps. Blend or bevel the bank tops so the
+      valley reads as slopes rather than plates.
+- [ ] Roof headroom at a map's north edge: a house on the first two rows can have its ridge outside
+      the frame when the camera clamps at the world boundary.
 
 - [x] Replayable credits: a “View credits” button in the journal after `creditsSeen`.
 - [x] Post-game journal chapter after the eighth sigil: rematch wins/peak, all 36 trainers, complete

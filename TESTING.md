@@ -7,22 +7,81 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.44.0) |
-| Build | `npm run build` | clean, 464.02 kB js (147.83 kB gzip), 50.51 kB css (11.26 kB gzip) (v0.44.0) |
+| Types | `npx tsc --noEmit` | clean (v0.44.1) |
+| Build | `npm run build` | clean, 464.72 kB js (147.93 kB gzip), 50.51 kB css (11.26 kB gzip) (v0.44.1) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
-| Smoke suite | `npm test` | 548 checks pass, including maps, save slots, keys, Mercy, ACT options/CHECK text, stored moves, trainer classes, status icons, post-game journal counts, long-road levels/wins, median-party anchoring and the route ramp, story trainer peaks and cap guards, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands, distinct max-level movesets at every evolution stage and family signatures, FPS defaults, old-pref migration and overworld relief invariants and the outdoor seam invariants below |
+| Smoke suite | `npm test` | 549 checks pass, including maps, save slots, keys, Mercy, ACT options/CHECK text, stored moves, trainer classes, status icons, post-game journal counts, long-road levels/wins, median-party anchoring and the route ramp, story trainer peaks and cap guards, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands, distinct max-level movesets at every evolution stage and family signatures, FPS defaults, old-pref migration and overworld relief invariants, the outdoor seam invariants and camera continuity at zone seams below |
 | Browser smoke | `npm run test:browser` | 1 test passes in 13.8s on the cloud Chromium build: title → creator → starter → first battle → journal; independent Playwright server on port 4173 |
 | Battle pass | `npm run battle:pass` | 3,992 checks pass; 155 species, 620 native Lv. 100 entries, all 172 moves, per-family stage/signature checks, PP/zero-PP/Struggle and AI PP (v0.43.0) |
 | Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0; final party 100/100/100/100 (v0.44.0) |
 | Full sweep | `npm run play:full` | complete, all 36 trainers, all 151 dex species obtainable, long-road scaling active, 89 wild species caught at Lv. 93–100 in **194.8s** with **0 failed**, 201s wall, exit 0 (v0.43.1) |
 
-## Not verified this iteration (v0.44.0)
+## Browser verification (v0.44.1)
 
-- The new camera, per-town facades, seam fix and eased terrace lift were **not** looked at in a
-  browser. The cloud browser session timed out mid-walk and the container's local Chromium is
-  missing `libglib-2.0.so.0` / `libnspr4.so`, so only the build, the 548 headless checks and the
-  scripted playthrough ran. Treat the visual result as unproven until someone walks Alder Hollow,
-  crosses into Millrace and climbs a terrace on a real display.
+Chromium runs in this container again, so the overworld was driven with real keyboard input at
+1440×900 and screenshots were inspected rather than trusted.
+
+| scene | what was seen |
+| --- | --- |
+| Alder Hollow → Millrace seam | Solid ground across the border, the road continues, no cliff, crack or black band. Camera transform measured at each step: −1216 px → −1280 px → −1344 px (64 px = one tile). |
+| Terrace climb | The climb lift was sampled every 20 ms: −11 → −17.5 → −19.5 → −21.8 → −22.4 → −22 px over ~220 ms. It reads as a step up, with a small overshoot, not a pop with the tile step. |
+| Stairs and depth | The Alder stair tiles, bridge and fenced gardens render in order; the player draws in front of the water and behind the houses he stands north of. |
+| Tall roofs (Highfen) | Thatch bars, the two-row forest boundary and the houses at the frame edge show no strip tears, stretching or strip-over-actor errors. The ridge of a house on the map's north edge is cut by the frame because the camera cannot scroll above the map; that is framing, not strip clipping. |
+
+Defects these scenes exposed, now fixed: the eleven-tile camera snap at a seam, a 10 px unpainted
+shear wedge down every east seam, a bank-height band along every south seam, and streets walled in
+by three-terrace banks.
+
+Known cosmetic leftovers, not fixed: zone borders draw both neighbours' tree rows, so a seam reads
+as a double hedge; plateau edges are still discrete terraces rather than slopes; and a house close to
+a map's north edge can have its ridge outside the frame.
+
+### Browser setup in this container (no root)
+
+`sudo` is blocked (`no new privileges`), so the browser's shared libraries are unpacked into a
+private prefix instead of installed system-wide:
+
+```bash
+# 1. Point apt at writable lists and fetch the dependency closure
+mkdir -p ~/aptroot/{var/lib/apt/lists/partial,var/cache/apt/archives/partial,etc/apt}
+printf 'deb http://archive.ubuntu.com/ubuntu noble main universe\ndeb http://archive.ubuntu.com/ubuntu noble-updates main universe\n' > ~/aptroot/etc/sources.list
+APTOPT="-o Dir::State::Lists=$HOME/aptroot/var/lib/apt/lists -o Dir::Cache=$HOME/aptroot/var/cache/apt -o Dir::Etc::sourcelist=$HOME/aptroot/etc/sources.list -o Dir::Etc::sourceparts=- -o APT::Get::List-Cleanup=0"
+apt-get $APTOPT update
+apt-get $APTOPT install --print-uris -y --reinstall \
+  libx11-6 libxcomposite1 libxdamage1 libxext6 libxfixes3 libxrandr2 libasound2t64 \
+  libatk1.0-0t64 libatk-bridge2.0-0t64 libatspi2.0-0t64 libdbus-1-3 libgbm1 \
+  libglib2.0-0t64 libnspr4 libnss3 libxcb1 libxkbcommon0 fontconfig libfontconfig1 \
+  fontconfig-config fonts-dejavu-core \
+  | grep "^'http" | sed "s/^'//; s/' .*$//" > ~/pwlibs-urls.txt
+
+# 2. Unpack them next to the workspace (never into system paths)
+mkdir -p ~/pwlibs-debs ~/pwlibs && cd ~/pwlibs-debs
+xargs -n1 -P8 curl -fsSLO < ~/pwlibs-urls.txt
+for d in *.deb; do dpkg-deb -x "$d" ~/pwlibs; done
+
+# 3. A fontconfig file that points at the unpacked fonts
+cat > ~/fonts.conf <<EOF
+<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+<fontconfig>
+  <dir>$HOME/pwlibs/usr/share/fonts</dir>
+  <cachedir>$HOME/.cache/fontconfig</cachedir>
+  <include ignore_missing="yes">$HOME/pwlibs/etc/fonts/conf.d</include>
+</fontconfig>
+EOF
+
+# 4. Environment for every browser run (dev server on :3000 must be up)
+export LD_LIBRARY_PATH=$HOME/pwlibs/usr/lib/x86_64-linux-gnu:$HOME/pwlibs/lib/x86_64-linux-gnu:$HOME/pwlibs/usr/lib
+export FONTCONFIG_FILE=$HOME/fonts.conf FONTCONFIG_PATH=$HOME/pwlibs/etc/fonts
+npm run dev &            # or reuse the running server
+node scripts/visual-qa.mjs
+```
+
+Without the fontconfig file Chromium aborts with
+`FATAL SkFontMgr_FontConfigInterface.cpp: Not implemented`; without the libraries it exits with
+`libglib-2.0.so.0: cannot open shared object file`. System packages and this prefix do not survive an
+archive, so re-run the steps above after a restore. `npm run test:browser` works with the same
+environment once the dev server is not already holding port 4173.
 
 ## Release metadata (v0.42.0, last published)
 

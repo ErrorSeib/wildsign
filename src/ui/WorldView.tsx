@@ -6,12 +6,14 @@ import { stepMs } from '../game/motion';
 import { game } from '../game/store';
 import { TYPE_STYLE } from '../game/types';
 import { LOOKS, npcHat, npcSkin } from '../game/looks';
-import { ZONES, tileAt } from '../game/zones';
+import { tileAt } from '../game/zones';
 import type { Zone } from '../game/zones';
 import { speciesByName } from '../game/creatures';
 import { CreatureSprite, PersonSprite, PropSprite } from './sprites';
 import {
   GROUND_DEPTH,
+  WORLD_BLEED,
+  WORLD_BLEED_Y,
   lowPolyTallRows,
   lowPolyZoneImage,
   terrainHeight,
@@ -19,28 +21,18 @@ import {
   WORLD_TALL_PAD,
   WORLD_TALL_TOP,
 } from './lowPolyMap';
+import { WORLD_VIEW_H, WORLD_VIEW_W, WORLD_ZOOM, WORLD_ZONES, cameraFor } from './camera';
 import { zoneMapImage } from './tiles';
 
 /** A 4x scale of a 320x180 widescreen screen: 20 x 11.25 tiles of 16px. */
 const TILE = 64;
 const VIEW_W = 20;
 const VIEW_H = 11;
-// Keep even the shallowest outdoor boards tall enough to fill the frame.
-const WORLD_ZOOM = 0.98;
-const WORLD_VIEW_W = VIEW_W / WORLD_ZOOM;
-const WORLD_VIEW_H = (712 / TILE) / (WORLD_ZOOM * GROUND_DEPTH);
 
 /** One depth band per map row: tall scenery first, actors in front. */
 const rowZ = (y: number): number => 100 + y * 10;
 
 type Dir4 = 'up' | 'down' | 'left' | 'right';
-
-function clamp(v: number, lo: number, hi: number): number {
-  return Math.max(lo, Math.min(hi, v));
-}
-
-/** Outdoor zones sit in one shared tile grid, so they can be drawn together. */
-const WORLD_ZONES: Zone[] = Object.values(ZONES).filter((z) => z.world);
 
 function useWalk(posKey: string, running: boolean): number {
   const [step, setStep] = useState(0);
@@ -55,94 +47,6 @@ function useWalk(posKey: string, running: boolean): number {
     return () => clearTimeout(t);
   }, [posKey, running]);
   return step;
-}
-
-/**
- * Camera in world tiles. Outdoors it is free to travel across a boundary, but
- * only as far as the zones that actually cover the visible band can fill it —
- * that is what stops the pan from revealing empty grid past the map edge.
- */
-function cameraFor(
-  zone: Zone,
-  px: number,
-  py: number,
-  viewW: number,
-  viewH: number,
-): { camX: number; camY: number } {
-  const cols = zone.tiles[0].length;
-  const rows = zone.tiles.length;
-  if (!zone.world) {
-    return {
-      camX: clamp(px - Math.floor(viewW / 2), 0, Math.max(0, cols - viewW)),
-      camY: clamp(py - Math.floor(viewH / 2), 0, Math.max(0, rows - viewH)),
-    };
-  }
-
-  const x0 = zone.world.x;
-  const y0 = zone.world.y;
-  const own = (lo: number, hi: number) => ({ lo, hi });
-  const spanX = (z: Zone) => own(z.world!.x, z.world!.x + z.tiles[0].length);
-  const spanY = (z: Zone) => own(z.world!.y, z.world!.y + z.tiles.length);
-
-  /** Zones overlapping a band, and whether together they fill all of it. */
-  const band = (span: (z: Zone) => { lo: number; hi: number }, lo: number, hi: number) => {
-    const hits = WORLD_ZONES.filter((z) => {
-      const s = span(z);
-      return s.lo < hi && s.hi > lo;
-    });
-    const edges = hits.map(span).sort((a, b) => a.lo - b.lo);
-    let reach = lo;
-    for (const e of edges) {
-      if (e.lo > reach) break;
-      reach = Math.max(reach, e.hi);
-    }
-    return { hits, covered: reach >= hi };
-  };
-
-  // The frame is 720 tall but the viewport inside its border is 712, which is
-  // less than eleven 64px tiles. Clamping to a whole tile would leave a sliver
-  // of background at a map edge, so the bounds keep one spare tile.
-  const limits = (spans: { lo: number; hi: number }[], size: number) => {
-    const lo = Math.min(...spans.map((s) => s.lo));
-    const hi = Math.max(...spans.map((s) => s.hi));
-    return { lo, hi: Math.max(lo, hi - size - 1) };
-  };
-
-  const centreX = x0 + px - Math.floor(viewW / 2);
-  const centreY = y0 + py - Math.floor(viewH / 2);
-
-  // Settle the camera against the zones that actually fill the view, so a pan
-  // across a seam never has to snap back inside a single zone's rectangle.
-  let camY = clamp(centreY, y0, Math.max(y0, y0 + rows - viewH - 1));
-  let camX = clamp(centreX, x0, Math.max(x0, x0 + cols - viewW - 1));
-  for (let i = 0; i < 3; i++) {
-    // Only zones that also cover the other axis may widen the range: two zones
-    // sharing an x range but not a y range must not let the camera drift into
-    // the empty band between them.
-    const across = band(spanX, camX, camX + viewW);
-    if (across.covered) {
-      const over = across.hits.filter((z) => {
-        const s = spanY(z);
-        return s.lo < camY + viewH && s.hi > camY;
-      });
-      if (over.length) {
-        const l = limits(over.map(spanY), viewH);
-        camY = clamp(centreY, l.lo, l.hi);
-      }
-    }
-    const down = band(spanY, camY, camY + viewH);
-    if (down.covered) {
-      const over = down.hits.filter((z) => {
-        const s = spanX(z);
-        return s.lo < camX + viewW && s.hi > camX;
-      });
-      if (over.length) {
-        const l = limits(over.map(spanX), viewW);
-        camX = clamp(centreX, l.lo, l.hi);
-      }
-    }
-  }
-  return { camX, camY };
 }
 
 /**
@@ -299,8 +203,8 @@ export function WorldView({ running = false }: { running?: boolean }) {
               key={layer.id}
               className={layer.world ? 'map world' : 'map'}
               style={{
-                width: cols * TILE,
-                height: rows * TILE,
+                width: cols * TILE + (layer.world ? WORLD_BLEED : 0),
+                height: rows * TILE + (layer.world ? WORLD_BLEED_Y : 0),
                 backgroundImage: `url(${layer.kind === 'interior' ? zoneMapImage(layer) : lowPolyZoneImage(layer)})`,
                 backgroundSize: '100% 100%',
                 backgroundRepeat: 'no-repeat',

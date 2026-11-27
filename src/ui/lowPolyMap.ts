@@ -16,6 +16,14 @@ const MAX_TERRACE = 3;
 const KX = 0.49;
 /** Screen depth of one north/south ground unit relative to one east/west unit. */
 export const GROUND_DEPTH = 0.72;
+/**
+ * The south-east shear slides every top face left by `height * KX`, so the
+ * last column of a baked map leaves a wedge of unpainted pixels at its east
+ * edge. Baking one neighbour column into that wedge keeps zone seams solid.
+ */
+export const WORLD_BLEED = Math.ceil(MAX_TERRACE * TERRACE * KX);
+/** A raised last row also leaves its own bank height unpainted at the bottom. */
+export const WORLD_BLEED_Y = MAX_TERRACE * TERRACE;
 const TALL_TOP = TILE + 150;
 const TALL_PAD = 112;
 const TALL_HEIGHT = TALL_TOP + TILE;
@@ -226,6 +234,40 @@ function computeField(zone: Zone): Int8Array {
           field[i] = 0;
           continue;
         }
+        let lowest = MAX_TERRACE;
+        if (x > 0) lowest = Math.min(lowest, field[i - 1]);
+        if (x + 1 < cols) lowest = Math.min(lowest, field[i + 1]);
+        if (y > 0) lowest = Math.min(lowest, field[i - cols]);
+        if (y + 1 < rows) lowest = Math.min(lowest, field[i + cols]);
+        if (field[i] > lowest + 1) field[i] = lowest + 1;
+      }
+    }
+  }
+
+  // Streets stay out of canyons. A terrace three levels high beside a path
+  // threw a 33 px rock bank across the walkway, which read as the road running
+  // underneath the ground. Ground that touches a path, step or bridge now sits
+  // at most one terrace up; the far side of the valley keeps its full relief.
+  const nearWalkway = (x: number, y: number): boolean => {
+    for (let dy = -1; dy <= 1; dy++) {
+      for (let dx = -1; dx <= 1; dx++) {
+        const ch = tileAt(zone, x + dx, y + dy);
+        if (ch === '.' || ch === 's' || ch === '~') return true;
+      }
+    }
+    return false;
+  };
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const i = y * cols + x;
+      if (field[i] > 1 && nearWalkway(x, y)) field[i] = 1;
+    }
+  }
+  // Restore the one-step rule the lowering above can break.
+  for (let pass = 0; pass < 3; pass++) {
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const i = y * cols + x;
         let lowest = MAX_TERRACE;
         if (x > 0) lowest = Math.min(lowest, field[i - 1]);
         if (x + 1 < cols) lowest = Math.min(lowest, field[i + 1]);
@@ -1371,13 +1413,38 @@ export function lowPolyZoneImage(zone: Zone): string {
   const rows = zone.tiles.length;
   const cols = zone.tiles[0].length;
   const canvas = document.createElement('canvas');
-  canvas.width = cols * TILE;
-  canvas.height = rows * TILE;
+  canvas.width = cols * TILE + (zone.world ? WORLD_BLEED : 0);
+  canvas.height = rows * TILE + (zone.world ? WORLD_BLEED_Y : 0);
   const ctx = canvas.getContext('2d');
   if (!ctx) return '';
   const rnd = seeded(hashString(zone.id));
   for (let y = 0; y < rows; y++) {
     for (let x = 0; x < cols; x++) drawGroundTile(ctx, zone, x, y, rnd);
+  }
+  // Fill the shear wedge with the zone on the far side of the seam, so the
+  // next map continues the same ground instead of a strip of empty stage.
+  if (zone.world) {
+    for (let y = 0; y < rows; y++) {
+      const other = zoneAtWorld(zone.world.x + cols, zone.world.y + y);
+      if (!other?.world || other === zone) continue;
+      const lx = zone.world.x + cols - other.world.x;
+      const ly = zone.world.y + y - other.world.y;
+      ctx.save();
+      ctx.translate(cols * TILE - lx * TILE, 0);
+      drawGroundTile(ctx, other, lx, ly, seeded(hashString(`${other.id}:bleed`)));
+      ctx.restore();
+    }
+    // The same wedge exists at the bottom edge, one bank height tall.
+    for (let x = 0; x < cols; x++) {
+      const other = zoneAtWorld(zone.world.x + x, zone.world.y + rows);
+      if (!other?.world || other === zone) continue;
+      const lx = zone.world.x + x - other.world.x;
+      const ly = zone.world.y + rows - other.world.y;
+      ctx.save();
+      ctx.translate(x * TILE - lx * TILE, rows * TILE - ly * TILE);
+      drawGroundTile(ctx, other, lx, ly, seeded(hashString(`${other.id}:bleed-y`)));
+      ctx.restore();
+    }
   }
   const image = canvas.toDataURL('image/png');
   mapCache.set(zone.id, image);

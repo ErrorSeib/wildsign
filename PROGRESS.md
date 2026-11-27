@@ -1,6 +1,6 @@
 # PROGRESS
 
-Last updated: v0.44.0 (the outdoor camera and the valley's shared ground; the long road still
+Last updated: v0.44.1 (the outdoor projection, rendered and fixed in a browser; the long road still
 follows the party median).
 
 ## Where the game is now
@@ -22,8 +22,8 @@ release check.
 - **8** types, **8** capture devices, **3** healing tiers, status cures, revives.
 - **18** areas: 8 towns, 5 routes, 5 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
-- **548** smoke checks + **3,992** battle-pass checks + **1** Playwright browser smoke; renderer
-  build **464.02 kB** (147.83 kB gzip), CSS **50.51 kB** (11.26 kB gzip).
+- **549** smoke checks + **3,992** battle-pass checks + **1** Playwright browser smoke; renderer
+  build **464.72 kB** (147.93 kB gzip), CSS **50.51 kB** (11.26 kB gzip).
 - **Desktop:** Windows installer / portable exe / itch zip and Linux AppImage / tar.gz built from the
   same Vite renderer through Electron 45.5.0. New tags get their real `CHANGELOG.md` section as the
   GitHub prerelease body; download instructions are appended by `scripts/release-notes.mjs` instead
@@ -33,6 +33,14 @@ release check.
 
 ## What was completed recently (details in CHANGELOG)
 
+- **Projection verified and repaired (v0.44.1)**: Chromium runs in the build container again (local
+  `pwlibs` prefix, see TESTING). Driving the real game found three rendering defects: an eleven-tile
+  camera snap at every zone seam, a ten-pixel black band down every east seam (unpainted shear
+  wedge), and a bank-height band along every south seam. The camera now clamps to the union of the
+  visible zones, both seams bake a bleed column/row from the neighbouring map, and ground beside a
+  path is capped at one terrace so streets are not walled in. The terrace climb was sampled at 20 ms
+  intervals and eases over 200 ms. `npm test` is **549 checks**; the 14-scene browser set is produced
+  by `scripts/visual-qa.mjs`.
 - **Outdoor projection and shared ground (v0.44.0)**: the 3/4 camera now compresses ground depth to
   0.72 and shears 0.49 px per pixel up, with tall scenery and characters counter-scaled so only the
   ground is foreshortened. Town roofs and facades are per-settlement (pitch, material and a street

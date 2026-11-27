@@ -1,5 +1,43 @@
 # CHANGELOG
 
+## [0.44.1] — the projection, actually looked at
+
+The v0.44.0 camera had never been rendered in a browser. Chromium now runs in the build container,
+the four scenes that mattered were driven with real input and screenshots, and each defect they
+showed was fixed and re-shot.
+
+### Defects found and fixed
+- **The camera snapped eleven tiles at every zone seam.** `cameraFor` clamped to the current zone
+  first, so the frame pinned to Alder Hollow's east edge and then jumped a whole screen when the
+  player stepped into Millrace. It now clamps against the union of the zones the frame would show,
+  and the boundary test is inclusive, so a third map that merely touches the frame still counts.
+  Measured across the seam: the camera moves exactly 64 px, one tile, per step.
+- **A ten-pixel black band ran down every east seam.** Each baked map leaves a shear-shaped wedge
+  unpainted at its east edge (`height * KX`), and the viewport's dark stage showed through it. Each
+  outdoor map now bakes one column of the neighbouring zone into the wedge (`WORLD_BLEED`).
+- **A bank-height black band ran along every south seam.** Raised last rows hid their own front
+  face. Each map now bakes one row of the southern neighbour below itself (`WORLD_BLEED_Y`).
+- **Streets sat in canyons.** Ground three terraces high beside a path threw a 33 px rock bank across
+  the walkway, so the road read as passing underneath the land. Ground touching a path, step or
+  bridge is now at most one terrace up, and the one-step rule is re-applied afterwards.
+
+### Verified in a browser
+- Seam: walked Alder Hollow → Millrace at 1440×900. The border is solid, the road crosses it without
+  a step or crack, and the camera pans one tile per step.
+- Terrace: stepping up a bank sampled the lift transform every 20 ms — `-11 → -17.5 → -19.5 → -21.8
+  → -22.4 → -22` px, a 200 ms climb with a small overshoot, not a snap with the tile step.
+- Stairs and depth: walked the Alder houses, bridge and fences; actors sort correctly in front of and
+  behind buildings, trees and water.
+- Tall roofs: Highfen's thatch and its two-row forest boundary render without tears, stretched
+  strips or a strip drawn over a foreground actor.
+
+### Checks
+- `npx tsc --noEmit` clean; `npm test` **549 checks** (new: crossing a zone seam never moves the
+  camera more than one step); `npm run play` completes 8/8 sigils; `npm run build` **464.72 kB** JS
+  (147.93 kB gzip), **50.51 kB** CSS (11.26 kB gzip).
+- `scripts/visual-qa.mjs` drives the game in Chromium and writes the scene set to `shots/visual/`.
+
+
 ## [0.44.0] — the valley has one ground
 
 The overworld still read as a stepped board: each zone chose its own terraces, the join between

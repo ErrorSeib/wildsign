@@ -26,7 +26,10 @@ evolution, nor verified the final-battle credits delay in the browser.
    151-card menu shell, not the creature clock, remains the sub-60 cost. A physical low-end
    Android/Tauri device, phone-width battle, disabled GPU acceleration and long thermal runs remain
    unprofiled. Weather motion is static by design (D23).
-5. **Alder/Millrace water seam.** The millrace is east-west in Alder Hollow and the stream is
+5. **Slagmoor and Slagmoor Road share two world rows.** The maps overlap rather than abutting, so
+   the town's last two rows are hidden under the road's first two. Heights are reconciled across the
+   overlap, but the maps should be trimmed to one shared row when the quarry is next edited.
+6. **Alder/Millrace water seam.** The millrace is east-west in Alder Hollow and the stream is
    north-south in Millrace Path; the land seam is seamless, the water is not. A shared channel would
    cut the Millrace's west route, so it is a map redesign rather than a patch.
 6. **Hidden items are not hidden.** They render a sparkle by design; a completely invisible cache
@@ -54,8 +57,11 @@ evolution, nor verified the final-battle credits delay in the browser.
     tile grid rather than a rotating 3D scene. Since v0.44.0 the ground plane is compressed to 0.72
     of a tile and sheared 0.49 px per pixel up, with trees, roofs and characters counter-scaled so
     they keep their height. Town seams now share one elevation field, and terrace steps ease into
-    place over 200 ms. None of that has been re-reviewed on a real display yet, and the projection
-    is a drawn camera, not geometry the engine can rotate. Town houses now have an **84 px** wall and a **42 px**
+    place over 200 ms. The projection was rendered and reviewed in Chromium in v0.44.1 (see
+    TESTING), which fixed the camera snap and both seam tears. Still open: a zone border draws both
+    neighbours' tree rows, so a seam reads as a double hedge; plateau edges are discrete terraces
+    rather than slopes; and a house close to a map's north edge can have its ridge outside the
+    camera frame. The projection is a drawn camera, not geometry the engine can rotate. Town houses now have an **84 px** wall and a **42 px**
     pitched, gable-fronted roof on the original footprint (126 px to the ridge), with the front gable
     drawn over the roof plane. A house close to the north edge of a map can still have its ridge leave
     the camera frame, and the broad footprint plus close camera still make houses dominate a street.
