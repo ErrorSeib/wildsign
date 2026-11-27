@@ -16,14 +16,22 @@ Honest list of what is broken, thin, or unverified. Newest first.
    reload are tested, and the logic paths for level-up and evolution are asserted in smoke. A human
    has not yet watched the prompt appear from a normal battle level-up or immediately after an
 evolution, nor verified the final-battle credits delay in the browser.
-4. **Frame rate is measured on one cloud browser, not low-end hardware.** v0.34.0 measured **60 FPS**
+4. **The soundtrack has not been heard by a human.** v0.45.0 gave every settlement
+   its own motif and routed fights by trainer class, and the browser confirmed the
+   routing, the AudioContext state and the sliders. Nobody has listened to the
+   levels, the loop seams or whether a motif actually suits its town: the build
+   container has no audio output. Ear-check on real hardware before a public build.
+5. **Frame rate is measured on one cloud browser, not low-end hardware.** v0.34.0 measured **60 FPS**
    idle in a real battle and the world at 1440×900 after removing the animated arena SVG and sprite
    filters. v0.37.0's high-resolution visual check held **60 FPS** in Bellwether and sampled **33–54
    FPS** at the dense Alder tree edge. The taller v0.38.0 houses sampled **33–60 FPS** around Alder;
    Auto performance parks decoration when sustained samples fall under 48 FPS. v0.40.0's Alder view
    sampled **45 FPS** with `LITE` engaged after the town and ground pass. v0.39.0's guide test
-   sampled **32 FPS** with visible-only animation and **29 FPS** with the clock stopped, so the
-   151-card menu shell, not the creature clock, remains the sub-60 cost. A physical low-end
+   sampled **32 FPS** with visible-only animation and **29 FPS** with the clock stopped. v0.45.0
+   re-measured the same guide from the DOM: the scroller (`.menu-body`) is now a real overflow
+   container (scrollHeight 7637, clientHeight 522) and sampled **60 FPS** at the top and at mid
+   scroll, so the old sub-60 figure is stale rather than fixed — the earlier sample scrolled the
+   page, which does not repaint 151 cards. A physical low-end
    Android/Tauri device, phone-width battle, disabled GPU acceleration and long thermal runs remain
    unprofiled. Weather motion is static by design (D23).
 6. **Alder/Millrace water seam.** The millrace is east-west in Alder Hollow and the stream is

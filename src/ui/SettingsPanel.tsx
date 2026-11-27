@@ -12,6 +12,7 @@ import {
 } from '../game/keys';
 import type { BattleSpeed, WindowScale } from '../game/prefs';
 import { BATTLE_SPEEDS, prefs } from '../game/prefs';
+import { sfx } from '../game/sfx';
 import { MANUAL_SLOTS, game } from '../game/store';
 import type { ManualSlot } from '../game/store';
 import { formatPlaytime } from './SaveSlots';
@@ -46,6 +47,40 @@ function useFullscreen(): [boolean, () => void] {
   };
 
   return [on, toggle];
+}
+
+/**
+ * A volume slider. The engine reads the value on every note, so dragging it is
+ * audible immediately instead of waiting for the next zone.
+ */
+function VolumeSlider({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: number;
+  onChange: (v: number) => void;
+}) {
+  const pct = Math.round(value * 100);
+  return (
+    <div className="vol-block">
+      <div className="set-row">
+        <span className="set-label">{label}</span>
+        <span className="set-value">{pct === 0 ? 'Silent' : `${pct}%`}</span>
+      </div>
+      <input
+        className="vol-range"
+        type="range"
+        min={0}
+        max={100}
+        step={5}
+        value={pct}
+        aria-label={label}
+        onChange={(e) => onChange(Number(e.target.value) / 100)}
+      />
+    </div>
+  );
 }
 
 export function SettingsPanel() {
@@ -238,6 +273,11 @@ export function SettingsPanel() {
             Off
           </button>
         </div>
+        <VolumeSlider
+          label="Music volume"
+          value={p.musicVol}
+          onChange={(musicVol) => prefs.set({ musicVol })}
+        />
         <div className="set-label">Effects</div>
         <div className="opt-row">
           <button
@@ -252,8 +292,19 @@ export function SettingsPanel() {
           >
             Off
           </button>
+          <button className="mini-btn" onClick={() => sfx.levelUp()} aria-label="Test the effect volume">
+            Test
+          </button>
         </div>
-        <p className="opt-note">Synthesised, with no audio files. Remembered per machine.</p>
+        <VolumeSlider
+          label="Effects volume"
+          value={p.effectsVol}
+          onChange={(effectsVol) => prefs.set({ effectsVol })}
+        />
+        <p className="opt-note">
+          Synthesised, with no audio files. Every place has its own tune, and Warden fights get
+          their own. Remembered per machine.
+        </p>
       </section>
 
       <section className="set-card">

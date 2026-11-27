@@ -83,7 +83,7 @@ const mem = new Map<string, string>();
 // No AudioContext in node: sfx and music no-op, which is what we want to test here.
 
 const { game, LEGACY_SAVE_KEY, slotKey } = await import('../src/game/store');
-const { music } = await import('../src/game/music');
+const { MUSIC_THEMES, music, themeForBattle, themeForZone } = await import('../src/game/music');
 
 let pass = 0;
 const failures: string[] = [];
@@ -626,14 +626,58 @@ check(
 );
 
 // --- music ---
-music.update('town');
-check('music starts a theme', music.theme === 'town');
-music.update('town');
-check('music keeps one theme', music.theme === 'town');
+music.update('town_alder');
+check('music starts a theme', music.theme === 'town_alder');
+music.update('town_alder');
+check('music keeps one theme', music.theme === 'town_alder');
 music.update('mercy');
 check('music has a separate mercy theme', music.theme === 'mercy');
 music.update(null);
 check('music stops on null', music.theme === null);
+
+// Every place must resolve to a motif that exists, and settlements must not
+// share one: the old track list had a single loop for all eight towns.
+const musicIds = Object.keys(MUSIC_THEMES);
+const townZones = Object.values(ZONES).filter((z) => z.kind === 'town');
+const townTracks = new Set(townZones.map((z) => themeForZone(z)));
+check(
+  'every settlement has its own motif',
+  townTracks.size === townZones.length && townZones.length >= 8,
+  `${townTracks.size}/${townZones.length}`,
+);
+const unresolved = Object.values(ZONES).filter((z) => !musicIds.includes(themeForZone(z)));
+check(
+  'every zone resolves to a defined music theme',
+  unresolved.length === 0,
+  unresolved.map((z) => z.id).join(', '),
+);
+check(
+  'wild fights use the wild theme until calmed',
+  themeForBattle({ kind: 'wild', calm: 0 }) === 'battle' &&
+    themeForBattle({ kind: 'wild', calm: 2 }) === 'mercy',
+);
+check(
+  'trainers, wardens and keepers fight to different music',
+  themeForBattle({ kind: 'trainer', trainerClass: 'ace' }) === 'battle_trainer' &&
+    themeForBattle({ kind: 'trainer', trainerClass: 'warden' }) === 'battle_boss' &&
+    themeForBattle({ kind: 'trainer', trainerClass: 'pilgrim' }) === 'battle_trainer' &&
+    themeForBattle({ kind: 'wild', keeper: true }) === 'battle_boss',
+);
+const offTheme = Object.entries(MUSIC_THEMES).filter(
+  ([, t]) =>
+    t.root < 60 ||
+    t.root > 900 ||
+    t.beat < 120 ||
+    t.beat > 900 ||
+    t.vol > 0.03 ||
+    t.steps.length < 4 ||
+    t.steps.some((n) => Math.abs(n) > 24),
+);
+check(
+  'every music theme stays in a singable range',
+  offTheme.length === 0,
+  offTheme.map(([id]) => id).join(', '),
+);
 
 // --- journal -----------------------------------------------------------------
 const allTrainers = Object.values(ZONES)
@@ -822,6 +866,17 @@ check(
   normalisePrefs({ showFps: false }).showFps === true &&
     normalisePrefs({ showFps: false, fpsChosen: true }).showFps === false,
 );
+
+check(
+  'volume prefs are clamped rather than trusted',
+  normalisePrefs({ musicVol: 4, effectsVol: -2 }).musicVol === 1 &&
+    normalisePrefs({ musicVol: 4, effectsVol: -2 }).effectsVol === 0 &&
+    normalisePrefs({ musicVol: Number.NaN }).musicVol === 0.7 &&
+    normalisePrefs({ effectsVol: 0.333 }).effectsVol === 0.33,
+);
+prefs.set({ musicVol: 0.25 });
+check('volume prefs are remembered', prefs.get().musicVol === 0.25);
+prefs.set({ musicVol: 0.7 });
 prefs.set({ music: false, windowScale: 2, smoothPixels: true });
 const storedPrefs = JSON.parse(mem.get('wildsign-prefs-v1') ?? '{}');
 check('prefs persist', storedPrefs.windowScale === 2 && storedPrefs.music === false && storedPrefs.smoothPixels === true);

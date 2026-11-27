@@ -1,5 +1,48 @@
 # CHANGELOG
 
+## [0.45.0] — every town gets its own tune
+
+The soundtrack was seven loops covering eighteen areas: one `town` figure played
+in all eight settlements, so Alder Hollow, Highfen and Vesper Keep sounded
+identical. The music now has its own map, and there is a volume control.
+
+### Added
+- **Eight settlement motifs.** Alder Hollow walks a warm major figure, Slagmoor is
+  slower and minor, Bellwether is bright, Saltmarch rolls in fifths, Coppervale is
+  rustic, Highfen sits high and airy, Thornhollow turns a little modal, and Vesper
+  Keep is a low, slow organ-like figure with a held root under each bar.
+- **A second voice.** Every fourth step of a theme can add a quiet harmony, and
+  the older places (`vesper`, `cairn`, `battle_boss`, `credits`) hold a low pad
+  under the bar, so a loop is no longer one oscillator repeating.
+- **Fight music follows the trainer.** Wild fights keep the wild theme and drop to
+  `mercy` when calmed; Ace and Pilgrim fights get a faster `battle_trainer`; Warden
+  and Provost fights get a low, slow `battle_boss`. Keeper encounters use the boss
+  theme even though they begin as wild encounters, and the credits have their own
+  resolving figure instead of silence.
+- **Music and effects volume**, 0–100% in 5% steps, in Settings → Sound, with a
+  Test button for the effects. Stored with the other machine preferences, clamped
+  on load, and read per note so dragging the slider is audible on the next beat.
+
+### Changed
+- `App.tsx` no longer builds its own theme chain: `themeForZone` and
+  `themeForBattle` decide, so a new zone cannot fall through to the generic route
+  loop unnoticed.
+
+### Verified
+- `npx tsc --noEmit` clean; `npm test` **558 checks** (7 new: every settlement has
+  its own motif, every zone resolves to a defined theme, wild/calm routing,
+  trainer/warden/keeper routing, every theme stays in a singable range, volumes are
+  clamped rather than trusted, volumes persist).
+- Browser (Chromium, 1440×900): the live theme reported by the running game changed
+  to `town_alder` → `town_highfen` → `cairn` → `foundry` → `gate` → `interior` →
+  `town_slagmoor` as the party warped, with the AudioContext in `running` and no
+  page errors.
+- Browser: the two sliders render, keyboard-drag to 30% writes `0.3` to storage,
+  the Test button plays without error, and a reload restores 30%.
+- **Not audibly monitored.** The container has no speakers; levels, loop seams and
+  the actual sound of each motif are asserted structurally (root, beat, step range,
+  routing), not heard.
+
 ## [0.44.2] — the seams, the banks and the north edge
 
 The defects v0.44.1 left documented as open, closed in the renderer and the maps.

@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { KeyAction, KeyBindings } from './game/keys';
 import { actionForCode, isKeyCapturing } from './game/keys';
-import { music } from './game/music';
+import { music, themeForBattle, themeForZone } from './game/music';
 import { RUN_STEP_MS, WALK_STEP_MS } from './game/motion';
 import { perf } from './game/perf';
 import type { WindowScale } from './game/prefs';
 import { prefs } from './game/prefs';
 import { sfx } from './game/sfx';
 import { game } from './game/store';
-import { ZONES } from './game/zones';
+import { ZONES, trainerClassOf } from './game/zones';
+import { KEEPERS } from './game/creatures';
 import type { Dir } from './game/zones';
 import { BattleView } from './ui/BattleView';
 import { CreditsScreen } from './ui/CreditsScreen';
@@ -251,32 +252,35 @@ export function App() {
   const battleCalm =
     game.screen === 'battle' && game.battle?.kind === 'wild' ? game.battle.calm : 0;
 
-  // Soundtrack: one loop per kind of place, and a different one for battles.
-  // A wild fight that has been calmed drops into the mercy theme and stays
-  // there; the battle theme only returns for the next unpacified encounter.
+  // Soundtrack: every settlement has its own motif, and a fight picks its theme
+  // from the trainer's class. A wild fight that has been calmed drops into the
+  // mercy theme and stays there; the battle theme returns for the next
+  // unpacified encounter.
   const musicOn = p.music;
   useEffect(() => {
+    if (game.creditsOpen) {
+      music.update('credits');
+      return;
+    }
     if (game.screen === 'battle') {
-      music.update(battleCalm > 0 ? 'mercy' : 'battle');
+      const trainer = game.battle?.trainer;
+      const foe = game.battle?.foe.speciesId;
+      music.update(
+        themeForBattle({
+          kind: game.battle?.kind ?? 'wild',
+          calm: battleCalm,
+          trainerClass: trainer ? trainerClassOf(trainer) : undefined,
+          keeper: foe !== undefined && KEEPERS.some((k) => k.id === foe),
+        }),
+      );
       return;
     }
     if (game.screen !== 'world') {
       music.update(null);
       return;
     }
-    const z = game.zone();
-    const track =
-      z.id === 'ashgate'
-        ? 'gate'
-        : z.kind === 'interior'
-          ? 'interior'
-          : z.id === 'slagmoor' || z.id === 'cairn_hollow' || z.id === 'slagmoor_road'
-            ? 'moor'
-            : z.kind === 'town'
-              ? 'town'
-              : 'route';
-    music.update(track);
-  }, [zoneId, game.screen, musicOn, battleCalm]);
+    music.update(themeForZone(game.zone()));
+  }, [zoneId, game.screen, musicOn, battleCalm, game.creditsOpen]);
   // One tick a second, kept off the render path (see Game.tickPlaytime).
   useEffect(() => {
     const id = window.setInterval(() => game.tickPlaytime(), 1000);

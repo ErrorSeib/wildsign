@@ -34,7 +34,10 @@ export function audioContext(): AudioContext | null {
 }
 
 function tone({ hz, to, ms = 90, type = 'square', vol = 0.05, at = 0 }: Tone): void {
-  if (!prefs.get().effects) return;
+  const p = prefs.get();
+  // Effects can be turned down without muting them entirely.
+  vol *= p.effectsVol;
+  if (!p.effects || vol <= 0.0005) return;
   const c = audio();
   if (!c) return;
   const t0 = c.currentTime + at / 1000;
@@ -54,7 +57,9 @@ function tone({ hz, to, ms = 90, type = 'square', vol = 0.05, at = 0 }: Tone): v
 }
 
 function noise(ms = 120, vol = 0.07, at = 0): void {
-  if (!prefs.get().effects) return;
+  const p = prefs.get();
+  vol *= p.effectsVol;
+  if (!p.effects || vol <= 0.0005) return;
   const c = audio();
   if (!c) return;
   const dur = ms / 1000;

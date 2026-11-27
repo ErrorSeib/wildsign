@@ -7,14 +7,28 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.44.2) |
-| Build | `npm run build` | clean, 466.04 kB js (148.50 kB gzip), 50.51 kB css (11.26 kB gzip) (v0.44.2) |
+| Types | `npx tsc --noEmit` | clean (v0.45.0) |
+| Build | `npm run build` | clean, 469.21 kB js (149.55 kB gzip), 51.23 kB css (11.42 kB gzip) (v0.45.0) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
-| Smoke suite | `npm test` | 551 checks pass, including maps, save slots, keys, Mercy, ACT options/CHECK text, stored moves, trainer classes, status icons, post-game journal counts, long-road levels/wins, median-party anchoring and the route ramp, story trainer peaks and cap guards, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands, distinct max-level movesets at every evolution stage and family signatures, FPS defaults, old-pref migration and overworld relief invariants, the outdoor seam invariants and camera continuity at zone seams, seam-hedge ownership, map overlap and north-row placement below |
+| Smoke suite | `npm test` | 558 checks pass, including maps, save slots, keys, Mercy, ACT options/CHECK text, stored moves, trainer classes, status icons, post-game journal counts, long-road levels/wins, median-party anchoring and the route ramp, story trainer peaks and cap guards, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands, distinct max-level movesets at every evolution stage and family signatures, FPS defaults, old-pref migration and overworld relief invariants, the outdoor seam invariants and camera continuity at zone seams, seam-hedge ownership, map overlap and north-row placement, settlement music motifs and fight-theme routing, and volume clamping/persistence |
 | Browser smoke | `npm run test:browser` | 1 test passes in 13.8s on the cloud Chromium build: title → creator → starter → first battle → journal; independent Playwright server on port 4173 |
 | Battle pass | `npm run battle:pass` | 3,992 checks pass; 155 species, 620 native Lv. 100 entries, all 172 moves, per-family stage/signature checks, PP/zero-PP/Struggle and AI PP (v0.43.0) |
 | Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0; final party 100/100/100/100 (v0.44.0) |
 | Full sweep | `npm run play:full` | complete, all 36 trainers, all 151 dex species obtainable, long-road scaling active, 89 wild species caught at Lv. 93–100 in **194.8s** with **0 failed**, 201s wall, exit 0 (v0.43.1) |
+
+## Browser verification (v0.45.0)
+
+The soundtrack routing and the new volume sliders were checked in the running game, not the source.
+
+| check | what was seen |
+| --- | --- |
+| Theme per place | Warping the party reported `town_alder` → `town_highfen` → `cairn` → `foundry` → `gate` → `interior` → `town_slagmoor` from the live `music.theme`. The AudioContext reported `running` at every step and there were no page errors. |
+| Volume sliders | Settings → Sound shows two sliders with a percentage. Keyboard-dragging music to 30% wrote `musicVol: 0.3` to `wildsign-prefs-v1`, the live prefs read `0.3`, and a reload restored `0.3`. |
+| Effects test | The Test button next to Effects plays the level-up cue without an error; effects volume scales it. |
+
+**Not verifiable here:** the container has no audio output, so no one has *heard* the eight motifs,
+the harmony voice or the boss theme. What is verified is the theme table (root, beat, step range),
+the routing, and that the scheduling runs without errors. A real listen is listed in KNOWN_ISSUES.
 
 ## Browser verification (v0.44.2)
 

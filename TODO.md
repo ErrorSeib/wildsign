@@ -87,8 +87,9 @@ bottom as a record.
 - [ ] Browser-play the long road at 1440×900 and run a full human 151-species loop.
 - [x] Creature idle cost: gate the shared clock to visible sprites, stop off-screen image swaps and
       skip off-screen guide/box layout with `content-visibility` (v0.39.0).
-- [ ] Window the 151-card field guide; its menu shell still samples below 60 FPS with the clock
-      stopped, so card DOM rather than sprite animation is the remaining cost.
+- [x] Field guide cost re-measured (v0.45.0): the `.menu-body` scroller samples **60 FPS** at the
+      top and mid scroll in the cloud Chromium, so the 29 FPS note was a stale measurement rather
+      than a live defect. Window it only if a low-end device ever reproduces the cost.
 - [x] Undertale battle layer: timing strikes, per-body-plan ACT/CHECK and wild encounter banter
       (v0.33.0).
 - [x] Frame-budget pass: static arena lights, no persistent sprite filters, paint containment,
@@ -107,6 +108,14 @@ bottom as a record.
 - [ ] Title-screen art pass; refresh README screenshots from the current build.
 - [ ] Camera framing for tall roofs near a map's north edge; the ridge can leave the play frame.
 - [ ] Optional: bulk "release duplicates" filter in the box (current release is one at a time).
+- [x] Music per place (v0.45.0): eight settlement motifs, foundry/cairn/credits themes, harmony
+      and pad voices, fight themes by trainer class (wild, mercy, Ace/Pilgrim, Warden/Provost,
+      Keeper), and 0–100% music/effects volume sliders with an effects Test button.
+- [ ] Ear-check the soundtrack on hardware with speakers: levels against the effects, loop seams,
+      whether each town's motif suits it. Structural checks cannot hear a mix.
+- [ ] Crossfade a theme change (~300 ms) instead of a hard cut; today the old loop stops on the
+      next zone frame.
+- [ ] Text-size option independent of the window scale, for the guide and dialog.
 - [ ] Visual pass for town and interior-hall arena variants, plus reduced motion.
 
 ## P3 — presentation / accessibility

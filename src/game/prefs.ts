@@ -26,6 +26,9 @@ export interface Prefs {
   smoothPixels: boolean;
   music: boolean;
   effects: boolean;
+  /** Peak volume of the soundtrack and the effects, 0..1. Mute is still `music`/`effects`. */
+  musicVol: number;
+  effectsVol: number;
   battleSpeed: BattleSpeed;
   boxSort: BoxSort;
   showFps: boolean;
@@ -45,6 +48,8 @@ const DEFAULTS: Prefs = {
   smoothPixels: false,
   music: true,
   effects: true,
+  musicVol: 0.7,
+  effectsVol: 0.8,
   battleSpeed: 1,
   boxSort: 'dex',
   // The counter starts on. A performance number should be visible without a
@@ -55,8 +60,16 @@ const DEFAULTS: Prefs = {
   keys: defaultKeys(),
 };
 
+/** Volumes can be hand-edited in storage, so they are clamped rather than trusted. */
+function volume(v: unknown, fallback: number): number {
+  const n = typeof v === 'number' && Number.isFinite(v) ? v : fallback;
+  return Math.round(Math.min(1, Math.max(0, n)) * 100) / 100;
+}
+
 export function normalisePrefs(saved: Partial<Prefs>): Prefs {
   const merged = { ...DEFAULTS, ...saved, keys: normaliseBindings(saved.keys) };
+  merged.musicVol = volume(saved.musicVol, DEFAULTS.musicVol);
+  merged.effectsVol = volume(saved.effectsVol, DEFAULTS.effectsVol);
   // Pre-v0.34 files stored "showFps: false" whether the player chose Hide or
   // simply never touched the old default. There is no way to tell those apart,
   // so the first load after the update turns the counter on; choosing Hide now
