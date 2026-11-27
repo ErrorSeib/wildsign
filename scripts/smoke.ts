@@ -55,7 +55,7 @@ import {
   normaliseBindings,
 } from '../src/game/keys';
 import { prefs } from '../src/game/prefs';
-import { creatureGrid } from '../src/game/creatureArt';
+import { CREATURE_FRAMES, CREATURE_H, CREATURE_W, creatureGrid } from '../src/game/creatureArt';
 
 // --- browser stubs, installed before the store module loads -------------------
 const mem = new Map<string, string>();
@@ -100,6 +100,19 @@ const diffPixels = (a: string, b: string): number => {
   return n;
 };
 check('Creepcap and Sunbloom no longer share a silhouette', diffPixels(creepcap, sunbloom) > 300, `${diffPixels(creepcap, sunbloom)} pixels differ`);
+const idleA = creatureGrid(speciesByName('Mossheart'), 0);
+const idleB = creatureGrid(speciesByName('Mossheart'), 2);
+check('creature sprites are authored at 96x96', CREATURE_W === 96 && CREATURE_H === 96, `${CREATURE_W}x${CREATURE_H}`);
+check('creature idle loop has eight frames', CREATURE_FRAMES === 8, String(CREATURE_FRAMES));
+check(
+  'the idle loop changes the sprite',
+  idleA.length === CREATURE_H &&
+    idleA[0].length === CREATURE_W &&
+    diffPixels(
+      idleA.map((row) => row.map((c) => (c ? '1' : '0')).join('')).join(''),
+      idleB.map((row) => row.map((c) => (c ? '1' : '0')).join('')).join(''),
+    ) > 0,
+);
 check(
   'every species renders a non-empty sprite',
   [...silhouettes.values()].every((s) => s.includes('1')),

@@ -60,6 +60,8 @@ path: Soothe three times, then Spare.
 - ✅ Evolution anatomy (v0.30.0): staged back/front layers grow antlers, mantles, wings, hoods, fins,
   claws and final-form crowns; every evolution edge is tested to change the silhouette by at least
   300 pixels.
+- ✅ Low-poly art direction (v0.31.0): 96×96 authored creatures with eight-frame idle/blink, faceted
+  low-poly outdoor boards and battle dioramas, while interiors keep their detailed pixel tiles.
 - ⬜ Title-screen art pass beyond the current critter line-up; credits are in.
 - ⬜ Trainer-class battle intro variations (currently one generic trainer intro).
 - ✅ Mercy/sound feedback pass: dedicated Soothe/Spare/failed-Spare cues and a slower, quieter

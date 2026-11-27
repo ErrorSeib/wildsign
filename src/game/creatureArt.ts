@@ -1,14 +1,67 @@
 import { SPECIES, type Arch, type Species } from './creatures';
 import { SKIN_TONES, type Look } from './looks';
-import { darken, ellipse, grid, lighten, mix, poly, put, rect, thickLine, type Grid } from './pixel';
+import {
+  darken,
+  ellipse as ellipsePx,
+  grid,
+  lighten,
+  mix,
+  poly as polyPx,
+  put as putPx,
+  rect as rectPx,
+  thickLine as thickLinePx,
+  type Grid,
+} from './pixel';
 import type { TypeName } from './types';
 import { TYPE_STYLE } from './types';
 
 const INK = '#0a0c11';
 const EYE_W = '#f7f6f0';
 
-export const CREATURE_W = 64;
-export const CREATURE_H = 64;
+/**
+ * Creature art is authored on a 64-unit grid and rendered at 96x96. Scaling the
+ * drawing primitives rather than the finished bitmap gives curves and contours
+ * real extra pixels instead of a chunky nearest-neighbour resize. People art
+ * opts out by setting the scale back to 1.
+ */
+export const CREATURE_W = 96;
+export const CREATURE_H = 96;
+export const CREATURE_FRAMES = 8;
+const CREATURE_SCALE = 1.5;
+let drawScale = 1;
+let blinking = false;
+
+function s(n: number): number {
+  return Math.round(n * drawScale);
+}
+
+function put(g: Grid, x: number, y: number, c: string | null): void {
+  putPx(g, s(x), s(y), c);
+}
+
+function rect(g: Grid, x: number, y: number, w: number, h: number, c: string | null): void {
+  rectPx(g, s(x), s(y), Math.max(1, s(w)), Math.max(1, s(h)), c);
+}
+
+function ellipse(g: Grid, cx: number, cy: number, rx: number, ry: number, c: string | null): void {
+  ellipsePx(g, s(cx), s(cy), Math.max(1, s(rx)), Math.max(1, s(ry)), c);
+}
+
+function poly(g: Grid, pts: [number, number][], c: string | null): void {
+  polyPx(g, pts.map(([x, y]) => [s(x), s(y)] as [number, number]), c);
+}
+
+function thickLine(
+  g: Grid,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  thickness: number,
+  c: string | null,
+): void {
+  thickLinePx(g, s(x0), s(y0), s(x1), s(y1), Math.max(1, s(thickness)), c);
+}
 
 interface Pal {
   body: string;
@@ -202,6 +255,10 @@ function finish(g: Grid): void {
 }
 
 function eye(g: Grid, x: number, y: number, w = 4, h = 5, iris?: string): void {
+  if (blinking) {
+    rect(g, x, y + Math.floor(h / 2), w, 1, INK);
+    return;
+  }
   rect(g, x, y, w, h, EYE_W);
   rect(g, x + w - 2, y + 1, 2, h - 2, INK);
   put(g, x + 1, y + 1, '#ffffff');
@@ -241,7 +298,7 @@ function markings(g: Grid, p: Pal, arch: Arch, id: number): void {
     blob: [16, 43, 48, 56],
     insect: [20, 33, 44, 55],
   }[arch];
-  const isBody = (x: number, y: number) => g[y]?.[x] === p.body;
+  const isBody = (x: number, y: number) => g[s(y)]?.[s(x)] === p.body;
   const rnd = seeded(id * 2654435761 + 19);
   const style = id % 4;
 
@@ -293,7 +350,7 @@ function markings(g: Grid, p: Pal, arch: Arch, id: number): void {
   // look like part of the creature rather than a flat fill.
   for (let y = y0 + 4; y < y1; y += 6) {
     for (let x = x0 + 2; x < x1 - 2; x++) {
-      if (g[y]?.[x] !== p.belly) continue;
+      if (g[s(y)]?.[s(x)] !== p.belly) continue;
       if ((x + y) % 9 === 0) put(g, x, y, mix(p.belly, p.accent2, 0.42));
     }
   }
@@ -2317,8 +2374,8 @@ function scaleAbout(g: Grid, s: number): Grid {
   const h = g.length;
   const w = g[0].length;
   const out = grid(w, h);
-  const ax = 32;
-  const ay = 62;
+  const ax = Math.floor(w / 2);
+  const ay = h - 3;
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const sx = Math.round(ax + (x - ax) / s);
@@ -2330,8 +2387,11 @@ function scaleAbout(g: Grid, s: number): Grid {
   return out;
 }
 
-/** A 64x64 GBA-style creature. `frame` 1 is the breathing frame. */
+/** A 96x96 creature with an eight-frame idle. Frame 7 is a blink. */
 export function creatureGrid(species: Species, frame = 0): Grid {
+  drawScale = CREATURE_SCALE;
+  const f = ((frame % CREATURE_FRAMES) + CREATURE_FRAMES) % CREATURE_FRAMES;
+  blinking = f === CREATURE_FRAMES - 1;
   const rnd = seeded(species.id * 2654435761);
   const type = species.types[0] as TypeName;
   const type2 = species.types[1] as TypeName | undefined;
@@ -2344,6 +2404,7 @@ export function creatureGrid(species: Species, frame = 0): Grid {
   const p = palette(type, type2, rnd, form, signature);
   const detail = Math.min(2, Math.max(0, species.stage));
   const scale = [0.86, 0.96, 1.05][detail] ?? 1;
+  const bob = Math.round(Math.sin((f / CREATURE_FRAMES) * Math.PI * 2) * 1.2);
 
   const g = grid(CREATURE_W, CREATURE_H);
   const ctx: Ctx = {
@@ -2354,7 +2415,7 @@ export function creatureGrid(species: Species, frame = 0): Grid {
     detail,
     type,
     type2,
-    bob: frame,
+    bob,
     feature: species.id % 3,
     form,
     evoStage: Math.max(0, species.stage - 1),
@@ -2377,6 +2438,7 @@ export function creatureGrid(species: Species, frame = 0): Grid {
   }
 
   finish(g);
+  blinking = false;
   return scaleAbout(g, scale);
 }
 
@@ -2418,6 +2480,8 @@ function personHash(text: string): number {
 }
 
 function personCell(look: Look, dir: PersonDir, frame: number): Grid {
+  drawScale = 1;
+  blinking = false;
   const g = grid(PERSON_W, PERSON_H);
   const hash = personHash(`${look.label}:${look.shirt}:${look.hair}:${look.hat ?? ''}`);
   const style = hash % 4;

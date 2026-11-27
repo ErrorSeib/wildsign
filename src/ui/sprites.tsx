@@ -1,11 +1,38 @@
+import { useSyncExternalStore } from 'react';
 import type { Species } from '../game/creatures';
-import { creatureGrid, personSheet } from '../game/creatureArt';
+import { CREATURE_FRAMES, creatureGrid, personSheet } from '../game/creatureArt';
 import type { Look } from '../game/looks';
 import { toDataUrl } from '../game/pixel';
 import type { DecorKind } from '../game/zones';
 import { propGrid } from './propArt';
 
 const cache = new Map<string, string>();
+
+/** One clock keeps every creature in step without a timer per sprite. */
+let idleFrame = 0;
+let idleTimer: ReturnType<typeof setInterval> | undefined;
+const idleListeners = new Set<() => void>();
+
+function subscribeIdle(cb: () => void): () => void {
+  idleListeners.add(cb);
+  if (!idleTimer) {
+    idleTimer = setInterval(() => {
+      idleFrame = (idleFrame + 1) % CREATURE_FRAMES;
+      for (const listener of idleListeners) listener();
+    }, 140);
+  }
+  return () => {
+    idleListeners.delete(cb);
+    if (idleListeners.size === 0 && idleTimer) {
+      clearInterval(idleTimer);
+      idleTimer = undefined;
+    }
+  };
+}
+
+function idleSnapshot(): number {
+  return idleFrame;
+}
 
 function imageUrl(key: string, build: () => string): string {
   const hit = cache.get(key);
@@ -21,14 +48,17 @@ export function CreatureSprite({
   species,
   className,
   flip,
-  frame = 0,
+  frame,
 }: {
   species: Species;
   className?: string;
   flip?: boolean;
+  /** Override the shared idle clock for a deliberately frozen sprite. */
   frame?: number;
 }) {
-  const src = imageUrl(`c${species.id}:${frame}`, () => toDataUrl(creatureGrid(species, frame)));
+  const idle = useSyncExternalStore(subscribeIdle, idleSnapshot, idleSnapshot);
+  const shown = frame ?? idle;
+  const src = imageUrl(`c${species.id}:${shown}`, () => toDataUrl(creatureGrid(species, shown)));
   return (
     <img
       src={src}

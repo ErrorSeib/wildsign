@@ -1,5 +1,43 @@
 # CHANGELOG
 
+## [0.31.0] — a low-poly valley, 96-pixel creatures
+
+The art direction moves from 64-pixel creatures on flat, hand-painted 2D sets to **96×96
+authored pixel sprites** on **faceted low-poly terrain**. The creatures are still entirely generated,
+no borrowed assets, and the collision maps are unchanged.
+
+### Creatures
+- Creature drawing now renders through a 1.5× primitive scale into a **96×96** grid. Curves, eyes,
+  claws and outlines get real extra pixels instead of a nearest-neighbour resize.
+- Every creature has an **eight-frame idle loop** at 140 ms: a breathing rise and fall plus a closed-eye
+  blink. One shared clock keeps battle, party, box, guide and title sprites in sync without a timer
+  per sprite.
+- Removed the old CSS `bob` animation from battle sprites, roamers and title creatures; the animation
+  is now in the sprite frames themselves. The title screen also uses the new 96-pixel art.
+
+### Overworld
+- Outdoor zones are baked as **low-poly boards**: triangular ground facets, faceted trees with angular
+  shadows, chunky rocks, fence posts and rails, stepped water, and low-poly building blocks with
+  pitched roof planes, eaves, walls, windows and doors.
+- The tile grid, collision, camera, NPC positions and interaction code are unchanged. Props and people
+  remain 2D pixel sprites standing on the low-poly terrain.
+- Interiors deliberately keep the original pixel tile art, where the furniture and room detail read
+  better than simplified blocks; all 18 zone maps (outdoor and indoor) generate without errors.
+
+### Battle
+- Replaced the smooth SVG horizon with a faceted **low-poly diorama**: layered mountain ridges, lit and
+  shadowed faces, biome-specific ridge colours, angular conifers, monoliths, factories, town roofs and
+  hall columns, plus a perspective ground shelf and path. Sky, weather, fireflies, mist and the
+  foreground frame remain.
+
+### Checks
+`npx tsc --noEmit` clean; `npm test` **503 checks** (including 96×96 sizing and a moving idle frame);
+build **426.66 kB** JS (135.22 kB gzip) and
+**45.68 kB** CSS (10.21 kB gzip); `npm run play` completes 8/8 sigils. Browser-reviewed the 155-species
+sheet at 96 px, Alder Hollow, Millrace Path, Rook's Workshop and a Mossheart vs Briarwold battle;
+confirmed the battle sprite source cycles through distinct 96×96 frames. Not tested: phone width,
+low-end frame rate, every zone at battle size, or screen-reader presentation of the new art.
+
 ## [0.30.1] — the player stands lower
 
 The player's battle sprite was anchored at `top: 116px` while the command console starts at `500px`,

@@ -10,7 +10,8 @@ import { ZONES, tileAt } from '../game/zones';
 import type { Zone } from '../game/zones';
 import { speciesByName } from '../game/creatures';
 import { CreatureSprite, PersonSprite, PropSprite } from './sprites';
-import { tileLook, tileStrip, zoneMapImage } from './tiles';
+import { lowPolyZoneImage } from './lowPolyMap';
+import { zoneMapImage } from './tiles';
 
 /** A 4x scale of a 320x180 widescreen screen: 20 x 11.25 tiles of 16px. */
 const TILE = 64;
@@ -124,42 +125,10 @@ function cameraFor(zone: Zone, px: number, py: number): { camX: number; camY: nu
 }
 
 /**
- * Only animated tiles stay as DOM nodes; the static map is baked into one
- * background image by `zoneMapImage`. The overlay list is cached too, so a
- * camera step reconciles a few dozen elements instead of every tile.
+ * The map itself is a baked low-poly board; only characters, props and
+ * effects stay as live DOM nodes. A camera step therefore moves a handful
+ * of planes rather than reconciling every tile.
  */
-const TILE_OVERLAYS = new Map<string, ReactNode[]>();
-function overlayTilesOf(layer: Zone): ReactNode[] {
-  const cached = TILE_OVERLAYS.get(layer.id);
-  if (cached) return cached;
-  const nodes: ReactNode[] = [];
-  for (let y = 0; y < layer.tiles.length; y++) {
-    for (let x = 0; x < layer.tiles[0].length; x++) {
-      const look = tileLook(layer, x, y);
-      if (!look.loop) continue;
-      const image = tileStrip(
-        layer.id,
-        look.ch,
-        layer.palette,
-        look.variant,
-        look.roof,
-        look.edges,
-        3,
-      );
-      const style = {
-        left: x * TILE,
-        top: y * TILE,
-        backgroundImage: `url(${image})`,
-        '--dur': `${look.loop}ms`,
-        '--delay': `-${(x * 137 + y * 89) % 1700}ms`,
-      } as CSSProperties;
-      nodes.push(<div key={`${x}-${y}`} className="tile anim" style={style} />);
-    }
-  }
-  TILE_OVERLAYS.set(layer.id, nodes);
-  return nodes;
-}
-
 export function WorldView({ running = false }: { running?: boolean }) {
   const zone = game.zone();
   const { camX, camY } = cameraFor(zone, game.player.x, game.player.y);
@@ -167,11 +136,6 @@ export function WorldView({ running = false }: { running?: boolean }) {
 
   const p = useSyncExternalStore(prefs.subscribe, prefs.get);
   const muted = !p.music && !p.effects;
-  const [idle, setIdle] = useState(0);
-  useEffect(() => {
-    const t = window.setInterval(() => setIdle((f) => (f ? 0 : 1)), 760);
-    return () => window.clearInterval(t);
-  }, []);
   const facing = ((game.player as unknown as { dir?: Dir4 }).dir ?? 'down') as Dir4;
   const posKey = `${game.player.x}:${game.player.y}`;
   const step = useWalk(posKey, running);
@@ -260,7 +224,6 @@ export function WorldView({ running = false }: { running?: boolean }) {
               <CreatureSprite
                 species={speciesByName(o.species)}
                 className="roamer-sprite"
-                frame={idle}
               />
             </div>
           );
@@ -310,14 +273,13 @@ export function WorldView({ running = false }: { running?: boolean }) {
               style={{
                 width: cols * TILE,
                 height: rows * TILE,
-                backgroundImage: `url(${zoneMapImage(layer)})`,
+                backgroundImage: `url(${layer.kind === 'interior' ? zoneMapImage(layer) : lowPolyZoneImage(layer)})`,
                 backgroundSize: '100% 100%',
                 backgroundRepeat: 'no-repeat',
-                imageRendering: 'pixelated',
+                imageRendering: layer.kind === 'interior' ? 'pixelated' : undefined,
                 transform: `translate3d(${padX + ox * TILE}px, ${padY + oy * TILE}px, 0)`,
               }}
             >
-              {overlayTilesOf(layer)}
               {decorOf(layer)}
               {objectsOf(layer)}
 
@@ -335,7 +297,6 @@ export function WorldView({ running = false }: { running?: boolean }) {
                       <CreatureSprite
                         species={game.speciesById(r.speciesId)}
                         className="roamer-sprite"
-                        frame={idle}
                       />
                     </div>
                   ))

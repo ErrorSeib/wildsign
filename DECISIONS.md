@@ -1,5 +1,19 @@
 # DECISIONS
 
+## D38 — Authored 96-pixel sprites on faceted low-poly sets
+
+Creature art is authored on a 64-unit drawing grid but rendered through a 1.5× primitive scale into
+96×96. This keeps all existing anatomy code and readable proportions while giving curves, eyes and
+contours real extra pixels; a 64→96 bitmap resize would just make thicker pixels. The idle is eight
+frames (breathing plus a blink) on one shared clock, so dozens of sprites animate in sync without
+one timer each. CSS bob is removed from creatures so the motion comes from the art.
+
+Outdoor overworld maps and battle arenas are now faceted low-poly scenes. The overworld bake is
+deliberately still on the 64-pixel tile grid so collision, camera and NPC coordinates do not change:
+terrain, trees, water, fences and building blocks are drawn as flat-shaded polygons, and people and
+props remain 2D pixel sprites on top. Interiors keep the hand-detailed pixel tile art because a
+low-poly room loses more than it gains. Battle sets use the same faceted language at 1280×720.
+
 ## D37 — Evolution is a change of anatomy, not a scale multiplier
 
 An evolution should be readable as a new creature before the name appears. The silhouette generator

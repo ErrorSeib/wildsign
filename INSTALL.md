@@ -51,7 +51,7 @@ Verification (optional, recommended if you changed anything):
 
 ```bash
 npx tsc --noEmit  # typecheck
-npm test          # 500 headless data/logic checks (~2 s)
+npm test          # 503 headless data/logic checks (~2 s)
 npm run play      # a bot plays the whole game start to finish; exits non-zero on failure
 ```
 

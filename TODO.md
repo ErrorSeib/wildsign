@@ -5,7 +5,7 @@ bottom as a record.
 
 ## P0 — correctness / blockers
 
-- [x] Headless smoke suite (`npm test`, now 500 checks).
+- [x] Headless smoke suite (`npm test`, now 503 checks).
 - [x] Wild-battle Mercy path with Soothe/Spare, calm meter and first-spare survey note.
 - [x] Browser coverage for trainer-battle Mercy refusal; repeat-spare suppression checked in smoke
       (v0.23.1).
@@ -52,6 +52,8 @@ bottom as a record.
       (v0.29.0).
 - [x] Evolution anatomy: stage-aware back/front layers grow real new silhouettes at second and final
       forms; every evolution edge is smoke-guarded at 300 changed pixels (v0.30.0).
+- [x] Art-direction pass: 96×96 animated creatures, low-poly outdoor/battle sets, and preserved
+      pixel-art interiors (v0.31.0).
 - [ ] Alder/Millrace water seam: shared channel or a deliberate embankment; currently a map redesign.
 - [ ] Title-screen art pass; refresh README screenshots from the current build.
 - [ ] Optional: bulk "release duplicates" filter in the box (current release is one at a time).

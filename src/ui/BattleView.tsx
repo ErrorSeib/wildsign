@@ -47,13 +47,6 @@ export function BattleView() {
   const [panel, setPanel] = useState<Panel>('main');
   const [bagTab, setBagTab] = useState<'items' | 'devices'>('items');
   const [pops, setPops] = useState<{ foe: Pop | null; me: Pop | null }>({ foe: null, me: null });
-  const [idle, setIdle] = useState(0);
-
-  // Creatures breathe: the second frame of every sprite is a one-pixel shift.
-  useEffect(() => {
-    const t = window.setInterval(() => setIdle((f) => (f ? 0 : 1)), 720);
-    return () => window.clearInterval(t);
-  }, []);
   // Flash and shake whoever just changed health, and float the number that did
   // it. Identities are part of the comparison: a trainer's next creature starts
   // on a different uid, so it cannot inherit the last one's HP and print a hit
@@ -161,7 +154,6 @@ export function BattleView() {
         <CreatureSprite
           species={foeSpecies}
           className="battle-sprite foe-sprite"
-          frame={idle}
         />
         {pops.foe ? (
           <span className={`dmg-pop${pops.foe.heal ? ' heal' : ''}`}>
@@ -175,7 +167,6 @@ export function BattleView() {
         <CreatureSprite
           species={activeSpecies}
           className="battle-sprite player-sprite"
-          frame={idle}
           flip
         />
         {pops.me ? (

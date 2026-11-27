@@ -7,11 +7,29 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.30.1) |
-| Build | `npm run build` | clean, 417.27 kB js (132.07 kB gzip), 45.80 kB css (10.24 kB gzip) |
+| Types | `npx tsc --noEmit` | clean (v0.31.0) |
+| Build | `npm run build` | clean, 426.66 kB js (135.22 kB gzip), 45.68 kB css (10.21 kB gzip) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
-| Smoke suite | `npm test` | 500 checks pass, including maps, save slots, keys, Mercy, stored moves, trainer classes, status icons, post-game journal counts, route-ledger data, Tamsin's House, repeat-spare refusal, art variety and evolution growth below |
-| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.30.1) |
+| Smoke suite | `npm test` | 503 checks pass, including maps, save slots, keys, Mercy, stored moves, trainer classes, status icons, post-game journal counts, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing and a moving idle frame below |
+| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.31.0) |
+
+## Art direction (v0.31.0)
+
+Checked in the cloud-browser preview:
+
+- [x] **Sprite size and loop.** `CREATURE_W/H` are 96; the battle player image reports a 96×96 natural
+  size and its source changed across two 420 ms samples, confirming the shared idle clock. Frame 7 is
+  a blink. The 155-species sheet fits inside the 96-pixel canvas with no clipped silhouettes.
+- [x] **Overworld.** Alder Hollow, Millrace Path and Rook's Workshop render: outdoor zones on the new
+  faceted board with low-poly roofs, trees, water and props; the workshop on its original pixel tiles.
+- [x] **All zone maps.** `lowPolyZoneImage` completed for all **18** zones with no thrown error and no
+  empty result.
+- [x] **Battle set.** A Mossheart vs Briarwold Millrace battle showed the faceted ridge, conifers and
+  perspective ground behind the combatants; the player card, console and buttons stayed on top.
+
+Not tested: every zone's battle arena, phone-width overworld, low-end device frame rate, or screen-reader
+presentation of the new decorative SVG/canvas layers. The environment is baked decorative art; game
+logic still uses the unchanged tile grid.
 
 ## Battle ground position (v0.30.1)
 

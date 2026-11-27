@@ -11,9 +11,9 @@ Honest list of what is broken, thin, or unverified. Newest first.
    reload are tested, and the logic paths for level-up and evolution are asserted in smoke. A human
    has not yet watched the prompt appear from a normal battle level-up or immediately after an
 evolution, nor verified the final-battle credits delay in the browser.
-3. **Frame rate is verified only in the cloud browser.** The baked map removed the per-step tile
-   rebuild and Alder Hollow now measures 60 FPS idle / 55 walking there, but a physical low-end
-   Android/Tauri run is unmeasured. Weather motion is static by design (D23).
+3. **Frame rate is unmeasured for the new art.** The earlier 60 FPS idle / 55 walking reading was for
+   the 64-pixel/tile build; the 96-pixel sprites, eight-frame clock and low-poly bake have not been
+   profiled on a physical low-end Android/Tauri device. Weather motion is static by design (D23).
 4. **Alder/Millrace water seam.** The millrace is east-west in Alder Hollow and the stream is
    north-south in Millrace Path; the land seam is seamless, the water is not. A shared channel would
    cut the Millrace's west route, so it is a map redesign rather than a patch.
@@ -31,8 +31,12 @@ evolution, nor verified the final-battle credits delay in the browser.
    against a valid injected late-game save, and the goals share the real save flags, but no one has
    completed a genuine post-game rematch/guide run in the browser.
 10. **Creature-art variety is checked at sprite scale, not every display size.** All 155 species were
-    reviewed on a contact sheet and Creepcap/Sunbloom in a real battle at 1440×900; phone-width
-    battles, both idle frames of every species, and every evolution in motion remain unreviewed.
+    reviewed on a 96-pixel contact sheet and Mossheart/Briarwold in a real battle; phone-width
+    battles, all eight idle frames of every species, and every evolution in motion remain unreviewed.
+11. **The low-poly overworld is a baked decorative board.** It is still a top-down tile grid with
+    faceted terrain and extruded props, not a rotating 3D camera; buildings do not occlude characters
+    that walk behind them, and terrain height is not collision. Interiors keep the detailed pixel
+    tiles. A real 3D world renderer would be a separate gameplay/engine change.
 
 ## Resolved (kept for reference)
 
