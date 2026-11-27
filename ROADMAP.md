@@ -156,15 +156,20 @@ Ordered by player impact, not by implementation convenience:
    zone, beaten state and rematch tier.
 4. **Optional battle presentation pass:** class-specific trainer intro poses and calmer battle
    variation remain; the Mercy sound cue and calm music state landed in v0.26.0.
-5. **Title-screen art pass** and refreshed README screenshots.
-6. ✅ **Post-game long road (v0.36.0):** after the credits, grass and roamer encounters rise with the
+5. **Field-guide windowing:** mount only the guide shelves near the scroll viewport. The menu shell
+   is the remaining sub-60 cost after the creature clock was gated (v0.39.0).
+6. **Title-screen art pass** and refreshed README screenshots.
+7. ✅ **Post-game long road (v0.36.0):** after the credits, grass and roamer encounters rise with the
    strongest partner up to Lv. 100; the journal adds level-100 and 10-post-game-win aims, shows the
    highest level and long-road wins, and the Cairn acknowledges the changed valley.
-7. ✅ **Overworld presentation (v0.37.0):** cosmetic terraces, a fixed south-east camera, faceted
+8. ✅ **Overworld presentation (v0.37.0):** cosmetic terraces, a fixed south-east camera, faceted
    cliffs, contact shadows and row-sorted tall scenery; actor scale corrected. Collision and controls
    unchanged.
-8. ✅ **Town-house massing (v0.38.0):** 112 px two-storey walls, pitched and timbered front gables,
+9. ✅ **Town-house massing (v0.38.0):** 112 px two-storey walls, pitched and timbered front gables,
    separate roof slopes and a visible east wall, all on the original collision footprint.
+10. ✅ **Visible-only idle clock (v0.39.0):** the shared eight-frame creature clock subscribes only
+   to sprites in view, with off-screen guide/box layout skipped; the long guide menu shell still
+   needs windowing.
 
 ## Release gate
 A checkpoint is only called stable when `npx tsc --noEmit`, `npm test`, `npm run build` and

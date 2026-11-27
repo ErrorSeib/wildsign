@@ -1,5 +1,39 @@
 # CHANGELOG
 
+## [0.39.0] — the guide only animates what you can see
+
+The shared eight-frame creature clock was waking every mounted sprite, including the 151 cards in
+the field guide that were outside the scroll viewport. Each wake-up rendered a new data-URL image
+and forced the browser to decode it again.
+
+### Creature idle cost
+- **Visible-only subscription.** `CreatureSprite` now watches its own intersection with the
+  viewport through one shared `IntersectionObserver`. A sprite only joins the idle clock while it is
+  on screen; off-screen cards use a static zero snapshot and are not re-rendered on ticks. The clock
+  still stops automatically when no visible sprite is subscribed.
+- **Cheap guide layout.** `content-visibility: auto` and intrinsic sizes on guide and box cards let
+  Chromium skip layout and paint for shelves outside the scroll viewport. Visible cards look the
+  same, and the guide's scroll height remains stable.
+- **No sprite-sheet cache.** A per-species 8-frame sheet would make first-open generation worse for
+  all 151 guide entries. The gate removes the measured long tasks, so the sheet was not warranted.
+
+### Measured at 1120×630 in the cloud browser
+- **Field guide, 151 seen:** before the gate, **1325 `src` changes per 2 s** (all cards, including
+  off-screen ones), **3 long tasks / 719 ms**, and a **13 FPS cold** reading. After, **70 changes**
+  from visible cards only, **0 off-screen changes**, **0 long tasks**, and **32 FPS** in the same
+  sample. With the clock stopped the guide sampled 29 FPS, so the remaining menu-shell cost is not
+  the creature clock.
+- **Party:** **52 → 18** changes per 2 s, with frame pacing improving from 27 to 34 FPS in the same
+  noisy cloud sample.
+- **Battle:** 2 sprites, **18 changes per 2 s**, **0 long tasks**, **36 FPS**.
+
+The cloud browser's readings vary between samples and the guide still does not hold 60 FPS; the
+change removes the clock's render/decode burst and off-screen work, not the menu's base DOM cost.
+
+### Checks
+`npx tsc --noEmit` clean; `npm test` **538 checks** pass. Build **457.90 kB** JS (145.36 kB gzip),
+**48.54 kB** CSS (10.85 kB gzip). `npm run play` completes **8/8 sigils** and credits.
+
 ## [0.38.0] — the houses get walls
 
 Town houses read as buildings, not oversized roof lids. The footprint, door tile, warp and

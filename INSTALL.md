@@ -3,7 +3,7 @@
 A creature-capture RPG for desktop and the browser. Everything is original: the engine, pixel art
 and synthesised audio. No backend, no accounts, no external assets.
 
-- **Version:** 0.38.0
+- **Version:** 0.39.0
 - **Desktop:** Windows 10/11 x64 and Linux x64.
 - **Save data:** stored by the desktop app in its own user-data folder (one autosave plus three
   manual slots). Runs can also be exported to a `.wsave` file from **Settings → Save file**.

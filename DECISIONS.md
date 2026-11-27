@@ -1,5 +1,24 @@
 # DECISIONS
 
+## D42 — Idle creatures subscribe only while visible
+
+The eight-frame creature idle is one shared 140 ms clock, not a timer per sprite. That kept the
+clocks in sync but still woke every mounted sprite, including all 151 field-guide cards outside the
+scroll viewport; each wake re-rendered a new data-URL image and triggered another decode. The fix is
+a visibility gate rather than a global change to the art pipeline. One shared
+`IntersectionObserver` reports whether a sprite is actually in the viewport; off-screen sprites
+subscribe to a static zero snapshot, and only visible sprites join the idle clock. The clock still
+stops when the last visible sprite unmounts.
+
+A per-species, eight-frame sprite sheet was considered and rejected. It would let CSS animate every
+sprite without React, but generating 8 frames for all 151 guide entries on first open is a larger
+burst than the current lazy per-frame cache. The measured guide after the gate had zero long tasks
+and the same frame pacing as a stopped clock, so the remaining cost is the menu shell (151 cards,
+scaled panel, scrollbar), not the animation. `content-visibility: auto` on guide and box cards lets
+the browser skip their layout/paint while they are outside the scroll viewport as a complementary
+measure. This keeps the clock's behaviour on screen unchanged and avoids warming artwork nobody has
+scrolled to yet.
+
 ## D41 — Town houses are gable-fronted masses, not roof tiles
 
 The town houses were using the same visual height as a person and a footprint-sized flat roof, so

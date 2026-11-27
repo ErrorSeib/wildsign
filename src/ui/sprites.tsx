@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import type { Species } from '../game/creatures';
 import { CREATURE_FRAMES, creatureGrid, personSheet } from '../game/creatureArt';
 import type { Look } from '../game/looks';
@@ -34,6 +34,68 @@ function idleSnapshot(): number {
   return idleFrame;
 }
 
+function subscribeStatic(): () => void {
+  return () => {};
+}
+
+function staticSnapshot(): number {
+  return 0;
+}
+
+/**
+ * Subscribe to the shared clock only while the sprite is on screen. The dex
+ * mounts every guide entry at once; without this gate a full guide repaints
+ * every card below the fold at seven frames a second.
+ */
+function useVisibleIdle(active: boolean): number {
+  return useSyncExternalStore(
+    active ? subscribeIdle : subscribeStatic,
+    active ? idleSnapshot : staticSnapshot,
+    active ? idleSnapshot : staticSnapshot,
+  );
+}
+
+/** One observer serves every sprite, including the full field guide. */
+const visibleCallbacks = new Map<Element, (visible: boolean) => void>();
+let visibleObserver: IntersectionObserver | undefined;
+
+function watchVisibility(el: Element, cb: (visible: boolean) => void): () => void {
+  if (typeof IntersectionObserver === 'undefined') {
+    cb(true);
+    return () => {};
+  }
+  if (!visibleObserver) {
+    visibleObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) visibleCallbacks.get(entry.target)?.(entry.isIntersecting);
+      },
+      { rootMargin: '0px' },
+    );
+  }
+  visibleCallbacks.set(el, cb);
+  visibleObserver.observe(el);
+  return () => {
+    visibleCallbacks.delete(el);
+    visibleObserver?.unobserve(el);
+    if (visibleCallbacks.size === 0) {
+      visibleObserver?.disconnect();
+      visibleObserver = undefined;
+    }
+  };
+}
+
+/** Tracks whether this sprite is inside the viewport (with a small margin). */
+function useOnScreen<T extends Element>(): [RefObject<T>, boolean] {
+  const ref = useRef<T>(null);
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    return watchVisibility(el, setVisible);
+  }, []);
+  return [ref, visible];
+}
+
 function imageUrl(key: string, build: () => string): string {
   const hit = cache.get(key);
   if (hit) return hit;
@@ -56,11 +118,13 @@ export function CreatureSprite({
   /** Override the shared idle clock for a deliberately frozen sprite. */
   frame?: number;
 }) {
-  const idle = useSyncExternalStore(subscribeIdle, idleSnapshot, idleSnapshot);
+  const [ref, visible] = useOnScreen<HTMLImageElement>();
+  const idle = useVisibleIdle(visible && frame === undefined);
   const shown = frame ?? idle;
   const src = imageUrl(`c${species.id}:${shown}`, () => toDataUrl(creatureGrid(species, shown)));
   return (
     <img
+      ref={ref}
       src={src}
       alt={species.name}
       className={`pixel ${className ?? ''}`}

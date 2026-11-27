@@ -59,6 +59,10 @@ bottom as a record.
 - [x] Post-game long road: after the credits, wild encounters rise with the strongest partner to
       Lv. 100, with level-100 and 10-wild-win journal aims and an explained wild rule (v0.36.0).
 - [ ] Browser-play the long road at 1440×900 and a phone-width battle, not only the journal.
+- [x] Creature idle cost: gate the shared clock to visible sprites, stop off-screen image swaps and
+      skip off-screen guide/box layout with `content-visibility` (v0.39.0).
+- [ ] Window the 151-card field guide; its menu shell still samples below 60 FPS with the clock
+      stopped, so card DOM rather than sprite animation is the remaining cost.
 - [x] Undertale battle layer: timing strikes, per-body-plan ACT/CHECK and wild encounter banter
       (v0.33.0).
 - [x] Frame-budget pass: static arena lights, no persistent sprite filters, paint containment,

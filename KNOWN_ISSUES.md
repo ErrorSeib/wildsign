@@ -20,7 +20,9 @@ evolution, nor verified the final-battle credits delay in the browser.
    idle in a real battle and the world at 1440×900 after removing the animated arena SVG and sprite
    filters. v0.37.0's high-resolution visual check held **60 FPS** in Bellwether and sampled **33–54
    FPS** at the dense Alder tree edge. The taller v0.38.0 houses sampled **33–60 FPS** around Alder;
-   Auto performance parks decoration when sustained samples fall under 48 FPS. A physical low-end
+   Auto performance parks decoration when sustained samples fall under 48 FPS. v0.39.0's guide test
+   sampled **32 FPS** with visible-only animation and **29 FPS** with the clock stopped, so the
+   151-card menu shell, not the creature clock, remains the sub-60 cost. A physical low-end
    Android/Tauri device, phone-width battle, disabled GPU acceleration and long thermal runs remain
    unprofiled. Weather motion is static by design (D23).
 5. **Alder/Millrace water seam.** The millrace is east-west in Alder Hollow and the stream is
@@ -54,7 +56,13 @@ evolution, nor verified the final-battle credits delay in the browser.
     Terrain height is not collision: hills never block movement, and the same route may show a
     terrace edge that is not a wall. Interiors keep detailed pixel tiles. A real 3D renderer would be
     a separate engine change.
-14. **The long road is intentionally a grind at the top.** A Lv. 100 partner makes every wild
+14. **The field guide is not windowed.** All 151 cards are mounted at once, even though sprites and
+    card layout are now skipped off-screen. In the cloud browser the guide sampled **29 FPS with the
+    creature clock stopped**, so virtualizing the guide shelves is the next meaningful performance
+    step. The current gate removes the clock's long tasks (3 / 719 ms → 0) and off-screen swaps
+    (1,325 → 0), but it does not make the menu shell hold 60 FPS by itself. Low-end hardware is still
+    unverified.
+15. **The long road is intentionally a grind at the top.** A Lv. 100 partner makes every wild
     encounter Lv. 99–100, so filling the last guide slots is slower than the authored route bands.
     The rules are visible and the cap is reachable, but the pacing is not hand-tuned.
 

@@ -7,12 +7,32 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.38.0) |
-| Build | `npm run build` | clean, 457.30 kB js (145.13 kB gzip), 48.42 kB css (10.81 kB gzip) |
+| Types | `npx tsc --noEmit` | clean (v0.39.0) |
+| Build | `npm run build` | clean, 457.90 kB js (145.36 kB gzip), 48.54 kB css (10.85 kB gzip) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
 | Smoke suite | `npm test` | 538 checks pass, including maps, save slots, keys, Mercy, ACT options/CHECK text, stored moves, trainer classes, status icons, post-game journal counts, long-road levels/wins, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands, distinct final movesets, FPS defaults, old-pref migration and overworld relief invariants below |
-| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.38.0) |
+| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.39.0) |
 | Full sweep | `npm run play:full` | complete, all 36 trainers, all 151 guide species, Lv. 100 reached, post-game wins recorded, exit 0 (v0.36.0) |
+
+## Creature idle cost (v0.39.0)
+
+Measured in the cloud browser at 1120×630 by observing `src` mutations on every mounted image and
+sampling `requestAnimationFrame`/`longtask` entries for 2 s. The machine and the 151-card guide are
+both noisy; use the update count and long tasks as the primary result.
+
+- [x] **Field guide, 151 seen.** Before: **1325 `src` changes / 2 s**, every card including off-screen,
+  **3 long tasks totaling 719 ms**, and a **13 FPS cold** reading. After: **70 changes**, **0 off-screen
+  changes**, **0 long tasks**, **32 FPS**. Scrolling to the bottom still shows the final guide rows and
+  the Keepers block correctly; scroll height stayed stable.
+- [x] **Clock isolation.** Stopping the 140 ms idle timer and remounting the guide left it at **29 FPS**
+  in the same cloud browser, versus 32 FPS with visible-only animation. The remaining menu cost is
+  layout/paint, not the shared clock. This is why a full sprite-sheet cache was not added.
+- [x] **Party.** Six party cards: **52 → 18** `src` changes / 2 s, **27 → 34 FPS** in the cloud sample,
+  no long tasks.
+- [x] **Battle.** Two battle sprites: **18** changes / 2 s, **0 long tasks**, **36 FPS**. The two sprites
+  remain visible and animated throughout the battle.
+- [ ] Low-end GPU/Android and thermally loaded runs remain unverified. The guide menu shell still does
+  not hold 60 FPS in the cloud browser even with its creature clock stopped.
 
 ## Overworld relief and depth (v0.38.0)
 

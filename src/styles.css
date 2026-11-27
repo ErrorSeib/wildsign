@@ -1632,6 +1632,8 @@ img.pixel,
   padding: 8px 10px;
   background: var(--panel-2);
   border: 2px solid var(--edge);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 64px;
 }
 .box-sprite {
   width: 48px;
@@ -1758,6 +1760,10 @@ img.pixel,
   padding: 10px 6px;
   background: var(--panel-2);
   border: 3px solid var(--seam);
+  /* The guide mounts all 151 cards. Skip layout/paint for shelves that are
+     outside the scroll viewport, matching the sprite visibility gate. */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 196px;
 }
 .dex-sprite {
   width: 96px;
