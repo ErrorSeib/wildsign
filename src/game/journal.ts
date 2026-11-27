@@ -19,10 +19,12 @@ export type CounterKey =
   | 'rematchWins';
 
 /** Trainer flags are the authoritative record; do not recount unrelated beat_ keys. */
-const TRAINER_DEFS = Object.values(ZONES)
-  .flatMap((zone) => zone.objects)
-  .map((object) => object.trainer)
-  .filter((trainer): trainer is NonNullable<typeof trainer> => !!trainer);
+const TRAINER_ENTRIES = Object.values(ZONES).flatMap((zone) =>
+  zone.objects
+    .filter((object) => !!object.trainer)
+    .map((object) => ({ trainer: object.trainer!, zone })),
+);
+const TRAINER_DEFS = TRAINER_ENTRIES.map((entry) => entry.trainer);
 const TRAINER_IDS = [...new Set(TRAINER_DEFS.map((trainer) => trainer.id))];
 const WARDEN_IDS = [
   ...new Set(
@@ -59,6 +61,29 @@ export function rematchPeak(flags: Record<string, unknown>): number {
     peak = Math.max(peak, Math.min(5, Number(value) || 0));
   }
   return peak;
+}
+
+export interface LedgerEntry {
+  id: string;
+  name: string;
+  title: string;
+  zone: string;
+  className: string;
+  beaten: boolean;
+  tier: number;
+}
+
+/** The post-game roster, grouped by the zone where each trainer is authored. */
+export function trainerLedger(flags: Record<string, unknown>): LedgerEntry[] {
+  return TRAINER_ENTRIES.map(({ trainer, zone }) => ({
+    id: trainer.id,
+    name: trainer.name,
+    title: trainer.title ?? '',
+    zone: zone.name,
+    className: trainerClassOf(trainer),
+    beaten: !!flags[`beat_${trainer.id}`],
+    tier: Math.min(5, Number(flags[`rematch_${trainer.id}`]) || 0),
+  }));
 }
 
 export interface GoalDef {

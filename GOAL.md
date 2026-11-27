@@ -148,8 +148,9 @@ A build is "release quality" when all of these are true:
 26. Battle status is conveyed by shape/icon as well as colour, and touch layouts expose the 1–4 move
     shortcuts.
 27. The journal has a deliberate post-game chapter after the eighth sigil, with visible chapter
-    titles and truthful counters for rematches, the trainer roster, Wardens and the 151-species
-    guide; legendaries do not count as field-guide completion.
+    titles, a route ledger naming every trainer's class, zone, beaten state and rematch tier, and
+    truthful counters for rematches, the trainer roster, Wardens and the 151-species guide;
+    legendaries do not count as field-guide completion.
 28. Every release checkpoint has passing typecheck, smoke suite, production build and scripted
     campaign playthrough, current docs/changelog, and a pushed Git commit.
 

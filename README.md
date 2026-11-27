@@ -14,7 +14,7 @@ npm run dev      # http://localhost:3000
 ```
 
 ```bash
-npm test          # 475 headless data/logic checks
+npm test          # 479 headless data/logic checks
 npm run play      # a bot plays the campaign to the credits
 npm run play:trainers # ...and beats every one of the 36 trainers
 npm run play:full # ...and catches every wild species

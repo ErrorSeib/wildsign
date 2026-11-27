@@ -1,5 +1,27 @@
 # CHANGELOG
 
+## [0.25.0] — a ledger for the long road
+
+The post-game chapter now has a route ledger: every authored trainer, where they stand, what class
+they are, whether they have been beaten and how far their rematch ladder has climbed.
+
+### Added
+- **Route ledger.** After the eighth sigil, the journal shows a collapsible `Route ledger` with all
+  36 trainers in two columns. Each row names the trainer, class and zone, shows a beaten mark and a
+  `Tier 1–5` (or em dash) rematch value, and starts with the `8 of 36 beaten` count so the post-game
+  aim is legible without opening it.
+- **Accessible row labels.** Rows are a real list with `aria-label`s that spell out class, zone,
+  beaten state and rematch tier; the visual check glyph is decorative. The summary remains a native
+  `<details>` disclosure, so keyboard and screen-reader users get the same collapse behaviour.
+- **Ledger data helper.** `trainerLedger(flags)` is derived once from the same authored `ZONES` roster
+  used by the journal counts, with a tier cap at 5 and a zone name on every entry.
+
+### Checks
+`npx tsc --noEmit` clean; `npm test` **479 checks** (up from 475); build **372.76 kB** (118.78 kB gzip)
+JS and **42.27 kB** (9.38 kB gzip) CSS. Browser-checked the collapsed and expanded ledger at 1440×900:
+summary `8 of 36`, Mira at `Tier 3`, Carver at `Tier 5`, Coyle's row green-checked, and rows scroll
+inside the menu. The injected save was restored afterwards.
+
 ## [0.24.0] — the long road
 
 The journal now has a real post-game chapter instead of ending at the eighth sigil, and its trainer

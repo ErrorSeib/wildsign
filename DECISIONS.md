@@ -1,5 +1,20 @@
 # DECISIONS
 
+## D32 — The route ledger is generated, collapsed, and labelled for machines
+
+The post-game aim is `Beat every trainer on the road`, but a player cannot reasonably search five
+routes from memory for 36 names. The ledger is generated from the same authored `ZONES` roster as
+the Warden count, so a new trainer automatically appears with its zone and class rather than needing
+a second hand-maintained list. It is a native `<details>` disclosure and opens collapsed: the
+summary already carries progress, and the 36-row body should not push the journal's main aims below
+the fold before the player asks for it.
+
+Each entry's visual mark stays decorative, and the row itself has an accessible label with the
+class, zone, beaten state and rematch tier. This is more useful than making the checkmark an
+unlabelled glyph: a screen reader should hear `Mira, ace, Millrace Path, beaten, rematch tier 3`
+without having to infer it from punctuation. The ledger is shown only after `sigilKeep`, because
+before then it would spoil the later roster and Warden names.
+
 ## D31 — Post-game progress is a chapter, and counts come from authored data
 
 The journal already treats chapters as data, so the post-game is a fifth chapter rather than a

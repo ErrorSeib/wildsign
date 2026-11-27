@@ -5,7 +5,7 @@ bottom as a record.
 
 ## P0 — correctness / blockers
 
-- [x] Headless smoke suite (`npm test`, now 475 checks).
+- [x] Headless smoke suite (`npm test`, now 479 checks).
 - [x] Wild-battle Mercy path with Soothe/Spare, calm meter and first-spare survey note.
 - [x] Browser coverage for trainer-battle Mercy refusal; repeat-spare suppression checked in smoke
       (v0.23.1).
@@ -36,6 +36,8 @@ bottom as a record.
 - [x] Post-game journal chapter after the eighth sigil: rematch wins/peak, all 36 trainers, complete
       guide; visible chapter title and rematch-peak sidebar; Warden count separated from route Aces
       (v0.24.0).
+- [x] Route ledger for post-game trainer hunting: all 36 names, class, zone, beaten mark and rematch
+      tier, with accessible row labels (v0.25.0).
 - [x] Generated-art detail pass: creature markings, townsfolk variation, facade/roof detail and 45
       non-colliding street props across the towns.
 - [x] Trainer-class battle intro variations (Warden, Ace, Pilgrim) before the trainer's authored

@@ -2436,6 +2436,85 @@ img.pixel,
   font-size: 24px;
 }
 
+.journal-ledger {
+  margin-top: 18px;
+  border: 3px solid #1b2531;
+  background: #0d141c;
+  padding: 0 12px 10px;
+}
+
+.journal-ledger summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px;
+  cursor: pointer;
+  color: var(--gold);
+  font-family: var(--font);
+  font-size: var(--t-xs);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  list-style-position: inside;
+}
+
+.journal-ledger[open] summary {
+  margin: 0 -12px 10px;
+  border-bottom: 2px solid #1b2531;
+  padding-right: 24px;
+}
+
+.ledger-intro {
+  margin: 0 0 8px;
+  color: #8fa3b5;
+  font-size: 16px;
+}
+
+.ledger-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 18px;
+}
+
+.ledger-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  padding: 5px 0;
+  border-bottom: 1px dotted #1b2531;
+}
+
+.ledger-mark {
+  width: 12px;
+  flex: none;
+  color: #586b7a;
+}
+
+.ledger-row.done .ledger-mark {
+  color: #4fbf6a;
+}
+
+.ledger-name {
+  flex: 1;
+  min-width: 0;
+  color: #d9e2ea;
+  font-size: 18px;
+}
+
+.ledger-name small {
+  display: block;
+  color: #7d8fa1;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ledger-tier {
+  color: #8fa3b5;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
 /* ---------- running and the B button ---------- */
 
 .world-screen.running .map {

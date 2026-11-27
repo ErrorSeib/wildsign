@@ -5,7 +5,12 @@ import { keyText } from '../game/keys';
 import type { BoxSort } from '../game/prefs';
 import { prefs } from '../game/prefs';
 import { getItem } from '../game/items';
-import { countWardensBeaten, journalState, rematchPeak } from '../game/journal';
+import {
+  countWardensBeaten,
+  journalState,
+  rematchPeak,
+  trainerLedger,
+} from '../game/journal';
 import { game } from '../game/store';
 import { ZONES } from '../game/zones';
 import { TYPES, TYPE_STYLE, strongAgainst, typeMult, weakTo } from '../game/types';
@@ -179,6 +184,8 @@ export function MenuOverlay() {
   const flags = s.flags;
   const wardensBeaten = countWardensBeaten(flags);
   const peakRematch = rematchPeak(flags);
+  const ledger = trainerLedger(flags);
+  const ledgerBeaten = ledger.filter((entry) => entry.beaten).length;
   const keepers = game.keepersCaught();
   const journal = journalState({
     flags,
@@ -290,6 +297,42 @@ export function MenuOverlay() {
                   ) : null}
                 </aside>
               </div>
+              {flags.sigilKeep ? (
+                <details className="journal-ledger">
+                  <summary>
+                    <span>Route ledger</span>
+                    <span>
+                      {ledgerBeaten} of {ledger.length} beaten
+                    </span>
+                  </summary>
+                  <p className="ledger-intro">
+                    Rematches pay more at every tier; each trainer's ladder stops at 5.
+                  </p>
+                  <div className="ledger-grid" role="list">
+                    {ledger.map((entry) => (
+                      <div
+                        key={entry.id}
+                        role="listitem"
+                        aria-label={`${entry.name}, ${entry.className}, ${entry.zone}, ${entry.beaten ? 'beaten' : 'not beaten'}${entry.tier ? `, rematch tier ${entry.tier}` : ''}`}
+                        className={`ledger-row ${entry.beaten ? 'done' : ''}`}
+                      >
+                        <span className="ledger-mark" aria-hidden="true">
+                          {entry.beaten ? '✓' : '·'}
+                        </span>
+                        <span className="ledger-name">
+                          {entry.name}
+                          <small>
+                            {entry.className} · {entry.zone}
+                          </small>
+                        </span>
+                        <span className="ledger-tier">
+                          {entry.tier > 0 ? `Tier ${entry.tier}` : '—'}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </details>
+              ) : null}
             </>
           ) : null}
 

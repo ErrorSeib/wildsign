@@ -7,11 +7,31 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.24.0) |
-| Build | `npm run build` | clean, 371.59 kB js (118.39 kB gzip), 41.26 kB css (9.17 kB gzip) |
+| Types | `npx tsc --noEmit` | clean (v0.25.0) |
+| Build | `npm run build` | clean, 372.76 kB js (118.78 kB gzip), 42.27 kB css (9.38 kB gzip) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
-| Smoke suite | `npm test` | 475 checks pass, including maps, save slots, keys, Mercy, stored moves, trainer classes, status icons, post-game journal counts and repeat-spare refusal below |
-| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.24.0) |
+| Smoke suite | `npm test` | 479 checks pass, including maps, save slots, keys, Mercy, stored moves, trainer classes, status icons, post-game journal counts, route-ledger data and repeat-spare refusal below |
+| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.25.0) |
+
+## Post-game route ledger (v0.25.0)
+
+Run against the cloud-browser dev preview at 1440×900, using a late-game save loaded through title →
+Continue → credits → Return to the valley → Menu:
+
+- [x] **Disclosure.** The journal ended with a native `Route ledger` summary reading `8 of 36`
+      beaten. Clicking it expanded the list; the visible rows scrolled inside the menu without
+      escaping it.
+- [x] **Rows.** Mira read `Ace · Millrace Path`, `Tier 3` and a green check; Carver read `Tier 5`;
+      unauthored rematch rows used an em dash; Coyle carried a green check. The actual DOM marks were
+      `✓` for beaten rows even though the accessibility snapshot disguised the decorative glyph.
+- [x] **Data.** `trainerLedger` smoke checks assert 36 entries, Mira's zone/class/beat/tier, and the
+      tier-5 cap; the route ledger shares the same authored roster as the journal counts.
+- [x] **Accessibility.** Rows are a `list` of `listitem`s with labels spelling out class, zone,
+      beaten state and tier; the visual glyph is `aria-hidden`. The test save was restored after the
+      session.
+
+Not tested: navigating the ledger with a screen reader, or playing a full post-game run to fill it
+naturally. The save state was injected; the UI read the real save flags and the real ledger helper.
 
 ## Post-game journal (v0.24.0)
 

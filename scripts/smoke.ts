@@ -32,6 +32,7 @@ import {
   journalState,
   rematchPeak,
   rematchWins,
+  trainerLedger,
 } from '../src/game/journal';
 import { fuseKeepers, canFuse } from '../src/game/legendaries';
 import {
@@ -383,6 +384,12 @@ check('warden count ignores route aces', countWardensBeaten({ [aceFlag]: true })
 check('trainer count includes route aces', countTrainersBeaten({ [aceFlag]: true }) === 1);
 check('rematch peak reads the highest ladder', rematchPeak({ rematch_a: 2, rematch_b: 5 }) === 5);
 check('rematch wins ignores untouched flags', rematchWins({ rematch_a: 2, rematch_b: 0 }) === 1);
+const ledger = trainerLedger({ beat_mira: true, rematch_mira: 3 });
+const miraLedger = ledger.find((entry) => entry.id === 'mira');
+check('route ledger lists the whole authored roster', ledger.length === TRAINER_COUNT, String(ledger.length));
+check('route ledger carries zone and class', miraLedger?.zone === 'Millrace Path' && miraLedger.className === 'ace', JSON.stringify(miraLedger));
+check('route ledger reads beat and tier flags', miraLedger?.beaten === true && miraLedger.tier === 3, JSON.stringify(miraLedger));
+check('route ledger caps a tier at five', trainerLedger({ rematch_mira: 12 }).find((e) => e.id === 'mira')?.tier === 5);
 const empty = journalState({ flags: {}, caught: 0, guideCaught: 0, partySize: 1, keepersCaught: 0 });
 check('stage one visible first', empty.total === 8 && empty.done === 0, `${empty.done}/${empty.total}`);
 const allDone = journalState({
