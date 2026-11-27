@@ -1,6 +1,6 @@
 # PROGRESS
 
-Last updated: v0.27.0 (the third Slagmoor door).
+Last updated: v0.27.1 (README title-screen media).
 
 ## Where the game is now
 

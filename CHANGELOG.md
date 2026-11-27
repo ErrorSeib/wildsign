@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## [0.27.1] — README media that actually ships
+
+The README's only screenshot pointed at `shots/seam-boundary.png`, but `shots/` is deliberately
+ignored, so the image was broken on the GitHub page. Replace it with a current `1360×766` capture of
+the actual title screen under the tracked `docs/screenshots/` directory. The image is generated from
+the build, contains no third-party art and adds 108 kB to the repository.
+
+### Checks
+No runtime change. Version/docs updated; the release gate is rerun (typecheck, 491 checks, build,
+playthrough) before the tag.
+
 ## [0.27.0] — the third door
 
 Slagmoor's third house had a painted door and no room behind it. It is now a real interior with a

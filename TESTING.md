@@ -7,7 +7,7 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.27.0) |
+| Types | `npx tsc --noEmit` | clean (v0.27.1) |
 | Build | `npm run build` | clean, 374.41 kB js (119.26 kB gzip), 42.27 kB css (9.38 kB gzip) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
 | Smoke suite | `npm test` | 491 checks pass, including maps, save slots, keys, Mercy, stored moves, trainer classes, status icons, post-game journal counts, route-ledger data, Tamsin's House and repeat-spare refusal below |

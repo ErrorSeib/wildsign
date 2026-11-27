@@ -4,7 +4,7 @@ A creature-capture RPG for the browser, built as an authentic GBA-era pixel game
 151 Undermon, eight types, and a valley where the Wardens cut eight sigils out of something that
 used to be whole.
 
-![Alder Hollow](shots/seam-boundary.png)
+![Poketales: Undermon title screen](docs/screenshots/title-stage.png)
 
 ## Play
 
