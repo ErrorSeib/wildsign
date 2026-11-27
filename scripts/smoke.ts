@@ -136,6 +136,32 @@ check(
     return band.high === boss - 2 && band.low === boss - 5;
   }),
 );
+const storyPeaks = [
+  ['millrace_path', 10],
+  ['slagmoor_road', 16],
+  ['cairn_hollow', 24],
+  ['ashgate', 32],
+  ['foundry_yard', 40],
+  ['bellwether', 48],
+  ['saltmarch', 56],
+  ['coppervale', 64],
+  ['highfen', 72],
+  ['thornhollow', 80],
+  ['vesper_keep', 100],
+] as const;
+check(
+  'the story trainer curve climbs to the level cap',
+  storyPeaks.every(([id, peak]) => localBossLevel(id) === peak),
+  storyPeaks.map(([id, peak]) => `${id}:${localBossLevel(id)}/${peak}`).join(' '),
+);
+check(
+  'every story trainer team stays within the level cap',
+  Object.values(ZONES).every((zone) =>
+    zone.objects.every((object) =>
+      (object.trainer?.team ?? []).every((member) => member.level >= 1 && member.level <= MAX_LEVEL),
+    ),
+  ),
+);
 const postgameLevels = Array.from({ length: 200 }, () =>
   postgameWildLevel('millrace_path', 99, 2, 5),
 );

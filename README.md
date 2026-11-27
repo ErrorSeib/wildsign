@@ -9,7 +9,7 @@ something that used to be whole.
 ## Download
 
 New GitHub releases carry that version's `CHANGELOG.md` section as their patch notes; the 0.39.0
-through 0.41.0 bodies were backfilled. The latest private build is on the
+through 0.42.0 bodies were backfilled. The latest private build is on the
 [GitHub Releases page](https://github.com/kidseib/wildsign/releases):
 
 - **Windows** — installer, a single portable `.exe`, or a zip for itch.io.
@@ -27,7 +27,7 @@ npm run dev      # http://localhost:3000
 ```
 
 ```bash
-npm test          # 538 headless data/logic checks
+npm test          # 540 headless data/logic checks
 npm run play      # a bot plays the campaign to the credits
 npm run play:trainers # ...and beats every one of the 36 trainers
 npm run play:full # ...and catches every wild species

@@ -1,5 +1,44 @@
 # CHANGELOG
 
+## [0.42.0] — the long climb
+
+The authored campaign topped out around Lv. 27 while the battle system, the move tables and the
+post-game long road all supported Lv. 100. The result was a level cap that only mattered after the
+credits. The story curve now climbs to the cap during the normal run, and the wild bands still sit
+two to five levels below each area's strongest trainer.
+
+### The trainer curve
+- **One target table, not ninety hand edits.** `src/game/campaign.ts` lists a peak for each story
+  area. At zone construction, every trainer team and static keeper in that zone scales around its
+target, preserving the authored gaps between route aces, Wardens and keepers.
+- **Peaks:** Millrace **10**, Slagmoor Road **16**, Cairn Hollow **24**, the Ashgate **32**, Foundry
+  Yard **40**, Bellwether **48**, Saltmarch **56**, Coppervale **64**, Highfen **72**, Thornhollow
+  **80**, Vesper Keep **100**. Juno is now Lv. 10. The final Warden team spans Lv. 89–100.
+- **Wilds are unchanged relative to the boss.** `levels.ts` still generates the local band at
+  boss **−2…−5**, and the authored min/max still chooses the rare spawn inside that band. The target
+  table only moves the trainer peak.
+- **The cap is real everywhere.** Rematch levels are clamped at 100 instead of adding three levels
+  past it.
+
+### XP and the run
+- `xpNeeded` is now `18 + 44L + 0.12L²`, and `xpGain` adds a `1 + enemy.level/22` depth term
+  (wild ×1.35, trainer ×2.2). Early routes still take a few fights per level; late trainers and wilds
+  carry enough XP to keep the story moving.
+- The whole party learns from a finished battle. The active member gets the full share and every
+  other party member gets **75%**, including a member who fainted; a reserve can catch up instead of
+  being stranded twenty levels behind the partner who actually fights.
+- **Measured normal run:** Carver **16/17/17**, Serle **34/37/34/34/36**, Coyle **45/47/46/50**, the
+  five Warden towns **52–57 → 84/83/82/89**, and the Provost party **100/100/100/100**. The bot still
+  fights only the required story, not the optional route sweep.
+
+### Checks
+- `npx tsc --noEmit` clean; `npm test` **540 checks** (including the story-peak table and trainer cap
+  guard); `npm run build` **460.25 kB** JS (146.19 kB gzip), **50.17 kB** CSS (11.19 kB gzip);
+  `npm run play` completes 8/8 sigils and the credits with exit 0; `npm run play:trainers` beats all
+  **36** trainers with exit 0.
+- Balance-only change: no battle layout, sprite or HUD presentation was changed, so there is no new
+  browser visual check in this section.
+
 ## [0.41.0] — trainers arrive with a class
 
 Every trainer used to enter the same arena with the same visual framing. The class existed only as

@@ -42,7 +42,7 @@ title block and page title, so a rename is small, but do a name check before any
 
 ## 5. Design sign-off items (non-blocking, defaults chosen)
 
-- Keeper levels are 14 / 13 / 16; the Provost's team is 24–27.
+- Keeper levels are 16 / 22 / 32; the Provost's team is 89–100.
 - The moor gate requires the Hollow sigil; the Ashgate requires the Wildsign; the north road requires
   the counting-room choice.
 - Interiors fade to black; outdoor seams are seamless.

@@ -7,11 +7,11 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.41.0) |
-| Build | `npm run build` | clean, 459.54 kB js (145.90 kB gzip), 50.17 kB css (11.19 kB gzip) |
+| Types | `npx tsc --noEmit` | clean (v0.42.0) |
+| Build | `npm run build` | clean, 460.25 kB js (146.19 kB gzip), 50.17 kB css (11.19 kB gzip) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
-| Smoke suite | `npm test` | 538 checks pass, including maps, save slots, keys, Mercy, ACT options/CHECK text, stored moves, trainer classes, status icons, post-game journal counts, long-road levels/wins, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands, distinct final movesets, FPS defaults, old-pref migration and overworld relief invariants below |
-| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.41.0) |
+| Smoke suite | `npm test` | 540 checks pass, including maps, save slots, keys, Mercy, ACT options/CHECK text, stored moves, trainer classes, status icons, post-game journal counts, long-road levels/wins, story trainer peaks and cap guards, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands, distinct final movesets, FPS defaults, old-pref migration and overworld relief invariants below |
+| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0; final party 100/100/100/100 (v0.42.0) |
 | Full sweep | `npm run play:full` | complete, all 36 trainers, all 151 guide species, Lv. 100 reached, post-game wins recorded, exit 0 (v0.36.0) |
 
 ## Release metadata (v0.41.0, checked after publication)
@@ -27,6 +27,22 @@ verified.
   counts, the Undertale-hearted story and the Windows/Linux prerelease builds.
 - [ ] This metadata check does not exercise a fresh tag build; the workflow change is only
   confirmed against the existing 0.39.0/0.40.0/0.41.0 changelog sections.
+
+## Campaign level curve (v0.42.0)
+
+- [x] **Peak table.** Smoke checks the story peaks in walk order: Millrace 10, Slagmoor Road 16,
+  Cairn Hollow 24, Ashgate 32, Foundry Yard 40, Bellwether 48, Saltmarch 56, Coppervale 64, Highfen
+  72, Thornhollow 80, Vesper Keep 100. Every trainer team stays at or below the Lv. 100 cap.
+- [x] **Wild relationship.** The existing wild-band checks still pass after scaling: each generated
+  level stays inside boss−2…boss−5; Millrace is 5–8, Slagmoor Road 11–14, Foundry Yard 35–38 and
+  Thornhollow 75–78.
+- [x] **Normal run.** `npm run play` exits 0 with 8/8 sigils; checkpoint levels are Carver
+  16/17/17, Serle 34/37/34/34/36, Coyle 45/47/46/50, the five Warden towns 52–57 through 84/83/82/89,
+  and the Provost party 100/100/100/100.
+- [x] **Route sweep.** `npm run play:trainers` beats all 36 trainers and exits 0. `npm run play:full`
+  was not rerun after this balance change; its previous v0.36.0 result remains in the table above.
+- [ ] Human playthrough with a balanced team, phone-width battles and item use; the bot is the only
+  current evidence for pacing.
 
 ## Trainer class identity (v0.41.0)
 
@@ -215,16 +231,17 @@ bands by hand, or every species' ACT reaction prose in a live battle.
 - [x] **Starters.** A new starter is made at level 6 and already has two attacks.
 - [x] **Wild bands.** Each area's wild band is the local strongest trainer minus 2 to 5 levels; the
   smoke suite samples every encounter repeatedly and fails if a generated level leaves the band.
-  Millrace is 2–5, Slagmoor Road 8–11, Foundry Yard 12–15 and Thornhollow 18–21.
+  Millrace is 5–8, Slagmoor Road 11–14, Foundry Yard 35–38 and Thornhollow 75–78.
 - [x] **Moves.** Every normal species has a body-plan learn order, a signature move and high-level
   technique; all 87 final forms have distinct max-level sets and at least one non-damage utility move.
   Legendaries also have late moves past level 32.
 - [x] **Playthrough.** The bot trains to the local wild band before Carver, then completes all eight
-  sigils with the party ending around level 25–32.
+  sigils with the party ending at Lv. 100.
 
 Not tested by hand: every one of the 155 move sets in battle. A live Lv. 100 creature and the
-postgame route now exist and are covered by smoke and the full bot; the campaign still ends around
-Lv. 27, and the long road is the optional continuation.
+postgame route now exist and are covered by smoke and the full bot. The campaign itself now reaches
+the cap on the normal story route (v0.42.0); the post-credits long road remains optional extra
+progression and wild-species cleanup.
 
 ## Field guide order (v0.31.1)
 

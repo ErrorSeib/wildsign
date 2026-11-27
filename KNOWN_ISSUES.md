@@ -64,14 +64,20 @@ evolution, nor verified the final-battle credits delay in the browser.
     step. The current gate removes the clock's long tasks (3 / 719 ms → 0) and off-screen swaps
     (1,325 → 0), but it does not make the menu shell hold 60 FPS by itself. Low-end hardware is still
     unverified.
-15. **The long road is intentionally a grind at the top.** A Lv. 100 partner makes every wild
-    encounter Lv. 99–100, so filling the last guide slots is slower than the authored route bands.
-    The rules are visible and the cap is reachable, but the pacing is not hand-tuned.
+15. **The post-credits long road is intentionally a grind at the top.** A Lv. 100 partner makes every
+    wild encounter Lv. 99–100, so filling the last guide slots is slower than the authored route
+    bands. The story itself now reaches Lv. 100 on the normal route (v0.42.0), but the post-game
+    species cleanup is still not hand-tuned.
+16. **The new story level curve is bot-tuned.** The deterministic bot reaches the cap with only the
+    required story fights, but a human who swaps, heals and uses items differently may finish a few
+    levels lower or higher. There has not been a human full playthrough since v0.42.0, and the
+    pacing of the five northern Wardens has only been exercised by that bot.
 
 ## Resolved (kept for reference)
 
-- The level cap was ahead of the story → post-credits wilds now rise with the strongest partner to
-  Lv. 100, with journal aims and an in-fiction explanation (v0.36.0).
+- The level cap was ahead of the story → story trainers and Wardens now scale to Lv. 100 (v0.42.0),
+  and post-credits wilds still rise with the strongest partner, with journal aims and an in-fiction
+  explanation (v0.36.0).
 - Fit cropped the right edge below 640px wide → the scale floor is 0.25, so the full frame fits
   (v0.36.0).
 - Slagmoor's third house had a door tile but no interior → it is now Tamsin's House with a resident,

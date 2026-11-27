@@ -1,5 +1,36 @@
 # DECISIONS
 
+## D45 — Lift the story curve to the cap instead of adding a second campaign
+
+The authored trainer teams were tuned for a campaign that ended around Lv. 27. The battle system,
+move tables and post-credits long road all supported Lv. 100, so most of that range was unreachable
+during the story. Adding a second region or a battle facility would be a different product; the
+authored route already has enough trainers and wild slots if their levels are lifted.
+
+`src/game/campaign.ts` now applies one target peak per story area at zone construction: Millrace
+Lv. 10, then 16, 24, 32, 40, 48, 56, 64, 72 and 80, ending at Vesper Keep Lv. 100. Every trainer team
+in a zone scales by the same factor, so the authored gaps between route aces and Wardens survive;
+static keepers scale too but are clamped to the target, so an optional keeper cannot make the local
+wild band disagree with the Warden. Juno is built outside a zone table and is Lv. 10. Rematches stay
+at +3 levels but are capped at 100.
+
+Wild levels are deliberately not authored again. `levels.ts` already derives the local band at
+boss−2…boss−5 from the strongest trainer, so lifting the trainer peak moves the wilds with it and
+keeps the relationship the game already promised. The authored encounter min/max still chooses which
+species is rare within the band.
+
+XP was re-curved rather than multiplied by a flat amount. `xpNeeded = 18 + 44L + 0.12L²` is gentler
+at the top than the old quadratic, and `xpGain` gets a `1 + enemy.level/22` depth term so late
+battles are worth more without making the first route grant several levels per fight. The whole
+party now shares a finished battle: active full, reserves 75%, including fainted reserves. That last
+part is a deliberate fix for the observed failure mode where one strong partner carried the run and
+the rest of the team stayed twenty levels behind.
+
+The bot is the measurement, not a guarantee of human pacing. Its normal route reaches Carver at
+16/17/17, Coyle at 45/47/46/50, the Warden towns at 52–57 through 84/83/82/89, and the Provost at
+100/100/100/100. A human with different swapping and item habits may finish a few levels lower; that
+is acceptable as long as the story no longer stops at 27 and the cap remains the end of the road.
+
 ## D44 — A trainer's class should be visible before the first turn
 
 The battle engine already classifies every trainer as `warden`, `pilgrim` or `ace`, and the opening
@@ -101,14 +132,15 @@ not block, slow or redirect movement, and smoke asserts that it never rewrites a
 
 ## D39 — The post-game long road follows the party, not a new region
 
-The campaign ends around Lv. 27 while the battle system supports Lv. 100. Adding a battle tower or a
-second region would be a different product and contradict the two-chapter scope. Instead, after the
-credits, wild encounters generate from the strongest party member's level, preserving the authored
-rarity offset (a rare route spawn stays one level above a common one), with a small wobble and a hard
-cap at 100. Story bands remain untouched before the credits.
+Before v0.42.0 the campaign ended around Lv. 27 while the battle system supports Lv. 100. Adding a
+battle tower or a second region would be a different product and contradict the two-chapter scope.
+Instead, after the credits, wild encounters generate from the strongest party member's level,
+preserving the authored rarity offset (a rare route spawn stays one level above a common one), with
+a small wobble and a hard cap at 100. The story now has its own trainer peak curve to the cap (D45);
+this post-credits rule remains separate from the story's boss-relative wild bands.
 
 This is a wild rule, not a trainer rule: rematch ladders keep their authored +3 levels and +35% purse,
-so earlier promises about the ladder still hold. The journal exposes the new rule and two aims (reach
+so earlier promises about the ladder still hold; rematch levels now clamp at 100. The journal exposes the new rule and two aims (reach
 Lv. 100, win ten post-credits wild battles) rather than hiding the change in a tooltip. The exhaustive
 species bot temporarily uses the authored bands for its catch sweep because that check is about
 reachability; the long-road rule has its own smoke and integration checks.

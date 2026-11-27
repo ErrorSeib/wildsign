@@ -94,7 +94,7 @@ path: Soothe three times, then Spare.
 
 ## M8 — Testing and bug fixing (🟡)
 - ✅ Reachability passes over the world graph.
-- ✅ `npm test` — 538 headless data/logic checks.
+- ✅ `npm test` — 540 headless data/logic checks.
 - ✅ `npm run play` — full campaign, 8/8 sigils, credits seen.
 - ✅ `npm run play:trainers` — campaign plus every one of 36 trainers.
 - ✅ `npm run play:full` — every trainer and every wild species, box overflow and release.
@@ -176,6 +176,9 @@ Ordered by player impact, not by implementation convenience:
    camera still lets broad footprints dominate; a projection-consistency spike is next.
 12. ✅ **Trainer-class battle identity (v0.41.0):** Warden, pilgrim and ace fights carry a persistent
    class tag and a first-meeting title card. Rematches keep the tag but skip the card.
+13. ✅ **Campaign level curve (v0.42.0):** route trainers and Wardens scale from Millrace Lv. 10 to
+   the Provost Lv. 100, wilds stay boss−2…−5, and the XP curve plus party sharing takes a normal run
+   to the cap during the story instead of only in the post-game.
 
 ## Release gate
 A checkpoint is only called stable when `npx tsc --noEmit`, `npm test`, `npm run build` and

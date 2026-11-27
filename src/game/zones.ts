@@ -1,4 +1,5 @@
 import { NORTH_ZONES } from './north';
+import { scaleCampaignTrainers } from './campaign';
 import type { Weather } from './weather';
 
 export type { Weather };
@@ -2138,7 +2139,7 @@ const BASE_ZONES: Record<string, Zone> = {
   },
 };
 
-export const ZONES: Record<string, Zone> = { ...BASE_ZONES, ...NORTH_ZONES };
+export const ZONES: Record<string, Zone> = scaleCampaignTrainers({ ...BASE_ZONES, ...NORTH_ZONES });
 
 /**
  * Street dressing lives separately from interactables: props are visual only, so

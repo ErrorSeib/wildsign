@@ -1,6 +1,6 @@
 # PROGRESS
 
-Last updated: v0.41.0 (trainer classes get a visual entrance).
+Last updated: v0.42.0 (the story curve reaches the level cap).
 
 ## Where the game is now
 
@@ -21,7 +21,7 @@ release check.
 - **8** types, **8** capture devices, **3** healing tiers, status cures, revives.
 - **18** areas: 8 towns, 5 routes, 5 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
-- **538** smoke checks; renderer build **459.54 kB** (145.90 kB gzip), CSS **50.17 kB** (11.19 kB gzip).
+- **540** smoke checks; renderer build **460.25 kB** (146.19 kB gzip), CSS **50.17 kB** (11.19 kB gzip).
 - **Desktop:** Windows installer / portable exe / itch zip and Linux AppImage / tar.gz built from the
   same Vite renderer through Electron 45.5.0. New tags get their real `CHANGELOG.md` section as the
   GitHub prerelease body; download instructions are appended by `scripts/release-notes.mjs` instead
@@ -31,6 +31,14 @@ release check.
 
 ## What was completed recently (details in CHANGELOG)
 
+- **Campaign level curve (v0.42.0)**: story trainer teams now scale to a peak table from Millrace
+  **10** through the Provost **100**, while wild bands still derive at boss **−2…−5** from the local
+  trainer peak. Juno is Lv. 10, static keepers scale with their zone but cannot outrank the boss, and
+  rematch levels stop at the cap. XP was re-curved (`18 + 44L + 0.12L²`) with a level-depth gain term;
+  the active party member gets full XP and every reserve gets 75%, including a fainted one, so the
+  team arrives at the finale together. The normal bot finishes Carver at **16/17/17**, Serle at
+  **34/37/34/34/36**, Coyle at **45/47/46/50**, the Warden towns at **52–57 → 84/83/82/89**, and the
+  Provost at **100/100/100/100**.
 - **Trainer-class identity (v0.41.0)**: battles against a Warden, pilgrim or route ace now carry a
   persistent class tag above the foe name and a first-meeting title card with the trainer's authored
   title. Rematches skip the card so it stays a first-meeting beat. Ace, Warden and Pilgrim battles

@@ -16,6 +16,7 @@ import {
   giveXp,
   healHp,
   makeCreature,
+  MAX_LEVEL,
   movesOf,
   normaliseMoves,
   refreshMoves,
@@ -35,6 +36,7 @@ import type { Item } from './items';
 import { ITEMS, TYPE_DEVICE, getItem } from './items';
 import type { Interactable, TrainerDef, Zone } from './zones';
 import { postgameWildLevel, wildLevel } from './levels';
+import { RIVAL_LEVEL } from './campaign';
 import {
   START_POS,
   START_ZONE,
@@ -1124,7 +1126,7 @@ export class Game {
             id: 'juno_1',
             name: 'Juno',
             title: 'Rival',
-            team: [{ species: counterName, level: 7 }],
+            team: [{ species: counterName, level: RIVAL_LEVEL }],
             intro: ['Do not go easy on me. I will know.'],
             defeat: [
               'Unbelievable. On your first day.',
@@ -1374,7 +1376,7 @@ export class Game {
   startTrainerBattle(def: TrainerDef, rematchTier = 0): void {
     // Every win on the ladder is three levels and a third more purse.
     const team = def.team.map((t) =>
-      makeCreature(speciesByName(t.species).id, t.level + rematchTier * 3),
+      makeCreature(speciesByName(t.species).id, Math.min(MAX_LEVEL, t.level + rematchTier * 3)),
     );
     const trainer = rematchTier
       ? { ...def, reward: Math.round(def.reward * (1 + 0.35 * rematchTier)) }
@@ -1914,9 +1916,11 @@ export class Game {
         }
       }
       const pool = b.xpPool;
+      // The campaign is long enough that a reserve left at home would never
+      // catch up. Everyone who was in the party learns from the fight, with
+      // the active member taking the full share.
       this.s.party.forEach((c, i) => {
-        if (c.hp <= 0) return;
-        const share = i === b.activeIndex ? pool : Math.floor(pool * 0.5);
+        const share = i === b.activeIndex ? pool : Math.floor(pool * 0.75);
         if (share <= 0) return;
         const res = giveXp(c, share);
         if (res.levelsGained > 0) {

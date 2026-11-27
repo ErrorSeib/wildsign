@@ -18,6 +18,7 @@ import { deviceMultiplier } from '../src/game/engine';
 import { effectiveness } from '../src/game/types';
 import { ITEMS } from '../src/game/items';
 import { KEEPERS, SPECIES } from '../src/game/creatures';
+import { localBossLevel } from '../src/game/levels';
 
 // --- browser stubs, installed before the store module loads -------------------
 const mem = new Map<string, string>();
@@ -480,10 +481,13 @@ async function catchKeeper(
   zone: string,
   mender: { obj: string; zone: string },
 ): Promise<void> {
-  for (let attempt = 0; attempt < 6 && !hasSpecies(species); attempt++) {
+  for (let attempt = 0; attempt < 10 && !hasSpecies(species); attempt++) {
     if (!hasSpecies(species) && !healthy()) await healAt(mender.obj, mender.zone);
+    // A long run can empty the bag on earlier keepers. Restock the generic
+    // device rather than letting a deterministic catch check depend on luck.
+    if (deviceCount() < 3) await stockUp(20);
     if (game.zoneId !== zone) await goToZone(zone, `the ${species} hollow`);
-    await talk(objId, { zone, fight: { capture: species, captureAt: 0.55 } });
+    await talk(objId, { zone, fight: { capture: species, captureAt: 0.7 } });
     if (!hasSpecies(species)) {
       // A keeper that beat the team is a level problem, not a bug: train, then
       // come back, exactly as a player would after a blackout.
@@ -723,22 +727,26 @@ async function main(): Promise<void> {
     for (const uid of stashed) game.withdrawCreature(uid);
     check('boxed creatures come back', game.s.party.length === stashed.length + 1, String(game.s.party.length));
   }
-  // Carver is the first real level check on the moor: his team is level 10–11
-  // and the local wild band is 8–11, so train on the way rather than walking
-  // in with the level-6 starter and a pair of fresh catches.
-  if (!game.s.flags.beat_carver) await grindTo(11, { zone: 'slagmoor_road', x: 6, y: 11 });
-  for (let attempt = 0; attempt < 3 && !game.s.flags.beat_carver; attempt++) {
+  // Carver is the first real level check on the moor. Train on Millrace's
+  // safer band first, then on the road's own band once the party can take it.
+  const carverLevel = localBossLevel('slagmoor_road') - 2;
+  const moorGrass = { zone: 'slagmoor_road', x: 6, y: 11 };
+  if (!game.s.flags.beat_carver) await grindTo(10, grass);
+  if (!game.s.flags.beat_carver) await grindTo(carverLevel, moorGrass);
+  for (let attempt = 0; attempt < 5 && !game.s.flags.beat_carver; attempt++) {
     // A blackout leaves you in Alder Hollow, so walk back for the next attempt.
     await talk('carver', { zone: 'slagmoor_road', fight: {} });
     if (!game.s.flags.beat_carver) {
       await healAt('mender_ilse', 'alder_hollow');
       await goToZone('slagmoor_road', 'the road');
+      await grindTo(carverLevel + attempt, moorGrass);
     }
   }
   check('beat Carver', !!game.s.flags.beat_carver);
+  log('levels after Carver', partyLevels().join('/'));
 
   // 6. Hush, on the summit
-  await grindTo(13, { zone: 'slagmoor_road', x: 6, y: 11 });
+  await grindTo(localBossLevel('slagmoor_road') - 1, moorGrass);
   await catchKeeper('keeper_hush', 'Hush', 'slagmoor_road', { obj: 'mender_ilse', zone: 'alder_hollow' });
   check('caught Hush', hasSpecies('Hush'));
 
@@ -774,12 +782,14 @@ async function main(): Promise<void> {
 
   // 9. the Ashgate and Wander
   await goToZone('ashgate', 'the Ashgate');
-  for (let attempt = 0; attempt < 3 && !game.s.flags.beat_serle; attempt++) {
+  await grindTo(localBossLevel('ashgate') - 2, grassSpot('ashgate'));
+  for (let attempt = 0; attempt < 4 && !game.s.flags.beat_serle; attempt++) {
     if (!healthy()) await healAt('brann', 'brann_house');
     await goToZone('ashgate', 'the Ashgate');
     await talk('serle', { fight: {} });
   }
   check('beat Serle', !!game.s.flags.beat_serle);
+  log('levels after Serle', partyLevels().join('/'));
   await catchKeeper('keeper_wander', 'Wander', 'ashgate', { obj: 'brann', zone: 'brann_house' });
   check('caught Wander', hasSpecies('Wander'));
 
@@ -805,16 +815,18 @@ async function main(): Promise<void> {
     check('the Ashgate opens for the Wildsign', game.zoneId === 'foundry_yard');
     // Coyle is the hardest fight in the chapter; a loss is legal, so train and
     // come back rather than treating it as a dead end.
-    for (let attempt = 0; attempt < 3 && !game.s.flags.sigilFoundry; attempt++) {
+    await grindTo(localBossLevel('foundry_yard') - 2, grassSpot('foundry_yard'));
+    for (let attempt = 0; attempt < 4 && !game.s.flags.sigilFoundry; attempt++) {
       if (!healthy()) await healAt('forge_mender', 'foundry_yard');
       await goToZone('foundry_yard', 'the yard');
       await talk('coyle', { fight: {} });
       if (!game.s.flags.sigilFoundry) {
-        log('lost to Coyle, training to', 18 + attempt);
-        await grindTo(18 + attempt, grassSpot('foundry_yard'));
+        log('lost to Coyle, training to', localBossLevel('foundry_yard') - 2 + attempt);
+        await grindTo(localBossLevel('foundry_yard') - 2 + attempt, grassSpot('foundry_yard'));
       }
     }
     check('earned the Foundry sigil', !!game.s.flags.sigilFoundry);
+    log('levels after Coyle', partyLevels().join('/'));
     log('sigils', game.sigilCount());
 
     // 12. the counting room, and the end of the chapter
@@ -834,11 +846,11 @@ async function main(): Promise<void> {
     await goToZone('bellwether', 'the north road');
     check('the north road opens after the ledger closes', game.zoneId === 'bellwether');
     const north: { town: string; shop: string; warden: string; sigil: string; level: number }[] = [
-      { town: 'bellwether', shop: 'bell_shop', warden: 'bell_warden', sigil: 'sigilBell', level: 18 },
-      { town: 'saltmarch', shop: 'salt_shop', warden: 'salt_warden', sigil: 'sigilSalt', level: 20 },
-      { town: 'coppervale', shop: 'copper_shop', warden: 'copper_warden', sigil: 'sigilCopper', level: 22 },
-      { town: 'highfen', shop: 'fen_shop', warden: 'fen_warden', sigil: 'sigilFen', level: 24 },
-      { town: 'thornhollow', shop: 'thorn_shop', warden: 'thorn_warden', sigil: 'sigilThorn', level: 26 },
+      { town: 'bellwether', shop: 'bell_shop', warden: 'bell_warden', sigil: 'sigilBell', level: localBossLevel('bellwether') - 2 },
+      { town: 'saltmarch', shop: 'salt_shop', warden: 'salt_warden', sigil: 'sigilSalt', level: localBossLevel('saltmarch') - 2 },
+      { town: 'coppervale', shop: 'copper_shop', warden: 'copper_warden', sigil: 'sigilCopper', level: localBossLevel('coppervale') - 2 },
+      { town: 'highfen', shop: 'fen_shop', warden: 'fen_warden', sigil: 'sigilFen', level: localBossLevel('highfen') - 2 },
+      { town: 'thornhollow', shop: 'thorn_shop', warden: 'thorn_warden', sigil: 'sigilThorn', level: localBossLevel('thornhollow') - 2 },
     ];
     for (const stop of north) {
       await goToZone(stop.town, stop.town);
@@ -863,6 +875,7 @@ async function main(): Promise<void> {
         }
       }
       check(`earned ${stop.sigil}`, !!game.s.flags[stop.sigil], stop.town);
+      log(`levels after ${stop.town}`, partyLevels().join('/'));
     }
 
     await goToZone('vesper_keep', 'Vesper Keep');
@@ -871,13 +884,15 @@ async function main(): Promise<void> {
     for (let attempt = 0; attempt < 5 && !game.s.flags.beat_aurel; attempt++) {
       await talk('provost', { zone: 'vesper_keep', fight: {} });
       if (!game.s.flags.beat_aurel) {
-        log('lost to the Provost, training to', 28 + attempt * 2);
+        const provostLevel = localBossLevel('vesper_keep') - 5 + attempt * 2;
+        log('lost to the Provost, training to', provostLevel);
         await healFor('vesper_keep');
-        await grindTo(28 + attempt * 2, grassSpot('thornhollow'));
+        await grindTo(provostLevel, grassSpot('thornhollow'));
         await goToZone('vesper_keep', 'the Keep');
       }
     }
     check('beat the Provost of the Ashguild', !!game.s.flags.beat_aurel);
+    log('levels after the Provost', partyLevels().join('/'));
     check('the chapter-two credits are marked seen', !!game.s.flags.creditsSeen);
     if (game.creditsOpen) game.closeCredits();
     // A move learned in the final battle opens its replace/keep choice under

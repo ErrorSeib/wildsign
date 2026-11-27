@@ -112,13 +112,17 @@ export function ppOf(c: Creature, moveId: string): number {
 }
 
 export function xpNeeded(level: number): number {
-  return Math.floor(30 + level * level * 1.8) + level * 5;
+  return Math.floor(18 + level * 44 + level * level * 0.12);
 }
 
 export function xpGain(enemy: Creature, trainerBonus: boolean): number {
   const sp = speciesOf(enemy);
   const base = enemy.level * 18 * (sp.total / 250) + 8;
-  return Math.floor(base * (trainerBonus ? 1.5 : 1));
+  // The campaign now reaches the high levels, so a late trainer should carry
+  // enough XP to keep the story pace without turning early routes into a
+  // one-battle-per-level grind. The level term is the main pacing dial.
+  const depth = 1 + enemy.level / 22;
+  return Math.floor(base * depth * (trainerBonus ? 2.2 : 1.35));
 }
 
 export interface LevelUpResult {
