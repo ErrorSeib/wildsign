@@ -1,6 +1,6 @@
 # PROGRESS
 
-Last updated: v0.26.0 (Mercy audio identity).
+Last updated: v0.27.0 (the third Slagmoor door).
 
 ## Where the game is now
 
@@ -19,14 +19,16 @@ release check.
 - **151** guide species + **4** legendaries (Sunder, Hush, Wander, Wildsign) = 155 total.
 - **83** evolution lines: 15 three-stage, 38 two-stage, 30 single-stage.
 - **8** types, **8** capture devices, **3** healing tiers, status cures, revives.
-- **17** areas: 8 towns, 5 routes, 4 interiors.
+- **18** areas: 8 towns, 5 routes, 5 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
-- **480** smoke checks; build **373.28 kB** (118.94 kB gzip), CSS **42.27 kB** (9.38 kB gzip).
+- **491** smoke checks; build **374.41 kB** (119.26 kB gzip), CSS **42.27 kB** (9.38 kB gzip).
 - Save/export/import; box sort/release; weather HUD and 1.5x boosts; stored four-slot movesets with
   a post-battle forget/replace choice, PP, reload-safe pending moves and evolution build preservation.
 
 ## What was completed recently (details in CHANGELOG)
 
+- **The third door (v0.27.0)**: Slagmoor's third house is a real interior with Tamsin, a shelf item
+  and a working return warp; a previously dead facade is now playable.
 - **Mercy audio identity (v0.26.0)**: Soothe and Spare have dedicated cues, a failed Spare has its
   own descending answer, and a calmed wild battle switches to a slower `mercy` theme.
 - **Post-game route ledger (v0.25.0)**: after the eighth sigil, a collapsible list shows all 36
@@ -75,7 +77,8 @@ release check.
    natural battle level-up or the post-evolution prompt; those paths are covered by logic checks.
 3. Frame rate is verified in the cloud browser only (60 idle / 55 walking after v0.16.1); a physical
    low-end Android/Tauri run is still unmeasured. Weather motion is static by design (D23).
-4. Two map polish items from chapter one: the Alder/Millrace water seam and one Slagmoor scenery door.
+4. One map polish item remains from chapter one: the Alder/Millrace water seam. The Slagmoor
+   third-house door was fixed in v0.27.0.
 5. Help's matrix is visually checked at 1440×900 only; phone-width wrapping and screen-reader order
    remain unverified.
 6. The playthrough bot is competent, not a good human; balance is bot-proven, not hand-tuned.
@@ -87,7 +90,7 @@ release check.
 ```bash
 npm ci
 npm run build      # tsc --noEmit && vite build
-npm test           # 480 headless checks
+npm test           # 491 headless checks
 npm run play       # campaign to credits, exits non-zero on failure
 npm run play:trainers
 npm run play:full  # every trainer and every wild species (~80s)

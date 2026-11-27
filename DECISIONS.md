@@ -1,5 +1,18 @@
 # DECISIONS
 
+## D34 — A visible door should open, and the entrance should not spawn on the exit
+
+Slagmoor's third house had a door tile purely as scenery. Deleting the door would hide the
+inconsistency, but a town row where two houses open and one does not is exactly the sort of dead
+interaction the release bar forbids. The third house is now Tamsin's House: a cook, a hearth, a
+shelf jar and a line about the yard closing, using the same interior palette and warp rules as
+Brann's House and the Quarry Office.
+
+The entry warp lands on `(6,6)`, one tile inside the doorway, not on the exit tile. If the player
+spawns directly on the warp, pressing toward the wall cannot trigger it and the room's first moment
+is figuring out that the exit is behind them. Spawning inside makes `down` a normal step onto the
+door, which fires the existing warp; the return target is `(22,5)`, just below the front door.
+
 ## D33 — Mercy gets its own quiet theme, not a victory fanfare
 
 A calmed fight is not a won fight: the foe is still present, the player still has to choose Spare,

@@ -17,23 +17,24 @@ evolution, nor verified the final-battle credits delay in the browser.
 4. **Alder/Millrace water seam.** The millrace is east-west in Alder Hollow and the stream is
    north-south in Millrace Path; the land seam is seamless, the water is not. A shared channel would
    cut the Millrace's west route, so it is a map redesign rather than a patch.
-5. **One Slagmoor house door is scenery.** The third house has a door tile but no interior/warp.
-6. **Hidden items are not hidden.** They render a sparkle by design; a completely invisible cache
+5. **Hidden items are not hidden.** They render a sparkle by design; a completely invisible cache
    would be unfindable without a detection mechanic.
-7. **The bot is a decent player, not a good one.** It does not switch on type as well as a person and
+6. **The bot is a decent player, not a good one.** It does not switch on type as well as a person and
    grinds rather than planning. A clean bot run proves the game can be finished, not that it is tuned
    for a speedrunner.
-8. **`main` is a separate docs-only history.** The full source lives on
+7. **`main` is a separate docs-only history.** The full source lives on
    `freebuff/b41d45a065e6e4fc70ab34ee`; merging needs `--allow-unrelated-histories` (see
    `NEEDS_USER.md`).
-9. **Name check pending.** “Poketales” is close to a well-known trademark. Nothing is published; get a
+8. **Name check pending.** “Poketales” is close to a well-known trademark. Nothing is published; get a
    name check before any public release.
-10. **The post-game journal has not been played through live.** Its chapter and counts were checked
-    against a valid injected late-game save, and the goals share the real save flags, but no one has
-    completed a genuine post-game rematch/guide run in the browser.
+9. **The post-game journal has not been played through live.** Its chapter and counts were checked
+   against a valid injected late-game save, and the goals share the real save flags, but no one has
+   completed a genuine post-game rematch/guide run in the browser.
 
 ## Resolved (kept for reference)
 
+- Slagmoor's third house had a door tile but no interior → it is now Tamsin's House with a resident,
+  shelf item and return warp (v0.27.0).
 - Fixed movement/confirm/cancel/menu/run keys → remappable physical-key bindings with conflict
   rejection, reset defaults and reload persistence (v0.18.0).
 - One save slot → autosave plus three manual snapshots, a title-screen picker, guarded New Game and

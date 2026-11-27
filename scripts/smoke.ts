@@ -353,6 +353,20 @@ check(
   'Cassiel stands in the counting room',
   ZONES.counting_room.objects.some((o) => o.script === 'cassiel'),
 );
+check(
+  'the third Slagmoor door enters Tamsin\u2019s house',
+  ZONES.slagmoor.warps.some(
+    (w) => w.x === 22 && w.y === 4 && w.to === 'tamsin_house' && w.tx === 6 && w.ty === 6,
+  ),
+);
+check(
+  "Tamsin's house returns to the third door",
+  ZONES.tamsin_house.warps.some((w) => w.to === 'slagmoor' && w.tx === 22 && w.ty === 5),
+);
+check(
+  'Tamsin stands in the third house',
+  ZONES.tamsin_house.objects.some((o) => o.id === 'tamsin' && o.kind === 'npc'),
+);
 
 // keepers are story catches, not a 2% dice roll at one HP
 const keeperRates = KEEPER_NAMES.map((n) => speciesByName(n).catchRate);

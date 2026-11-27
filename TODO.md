@@ -5,12 +5,12 @@ bottom as a record.
 
 ## P0 — correctness / blockers
 
-- [x] Headless smoke suite (`npm test`, now 480 checks).
+- [x] Headless smoke suite (`npm test`, now 491 checks).
 - [x] Wild-battle Mercy path with Soothe/Spare, calm meter and first-spare survey note.
 - [x] Browser coverage for trainer-battle Mercy refusal; repeat-spare suppression checked in smoke
       (v0.23.1).
 - [x] Scripted full playthrough (`npm run play`): starter → eight sigils → Provost → credits.
-- [x] Reachability and warp coverage in the smoke suite; all 17 areas enterable.
+- [x] Reachability and warp coverage in the smoke suite; all 18 areas enterable.
 - [x] Battle/catch/level/evolution/heal/shop/save/export verified from the browser.
 - [ ] Watch item: a scripted `newGame()` during a live run once blanked `#root`; never reproduced.
       Re-test if a UI reset is added.
@@ -43,7 +43,8 @@ bottom as a record.
 - [x] Trainer-class battle intro variations (Warden, Ace, Pilgrim) before the trainer's authored
       lines; rematches skip the frame. Browser-checked the Warden path; Pilgrim/Ace paths still need a
       visual pass.
-- [ ] Fix the one Slagmoor scenery door (third house) or make it an interior.
+- [x] Fix the one Slagmoor scenery door: the third house is now Tamsin's House with an interior,
+      resident, shelf item and return warp (v0.27.0).
 - [ ] Alder/Millrace water seam: shared channel or a deliberate embankment; currently a map redesign.
 - [ ] Title-screen art pass; refresh README screenshots from the current build.
 - [ ] Optional: bulk "release duplicates" filter in the box (current release is one at a time).

@@ -14,7 +14,7 @@ npm run dev      # http://localhost:3000
 ```
 
 ```bash
-npm test          # 480 headless data/logic checks
+npm test          # 491 headless data/logic checks
 npm run play      # a bot plays the campaign to the credits
 npm run play:trainers # ...and beats every one of the 36 trainers
 npm run play:full # ...and catches every wild species
@@ -69,7 +69,7 @@ Text speed and motion ride in the save; display, audio, box-sort and key-binding
   base form lives in the wild, so one save can finish the guide.
 - **Eight towns** — Alder Hollow, Slagmoor, Bellwether, Saltmarch, Coppervale, Highfen, Thornhollow
   and Vesper Keep — each with a shop, a mender, people to talk to and a Warden. Routes, shrines and
-  interiors connect them: 17 areas in all.
+  interiors connect them: 18 areas in all.
 - **Eight sigils**: beat each town's Warden, then the Provost at Vesper Keep. The Hollow sigil opens
   the moor, the Wildsign opens the Ashgate, and the ledger choice opens the north road.
 - **36 authored trainers** with level-appropriate teams, short intro/defeat/after lines, and a

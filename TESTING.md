@@ -7,11 +7,25 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.26.0) |
-| Build | `npm run build` | clean, 373.28 kB js (118.94 kB gzip), 42.27 kB css (9.38 kB gzip) |
+| Types | `npx tsc --noEmit` | clean (v0.27.0) |
+| Build | `npm run build` | clean, 374.41 kB js (119.26 kB gzip), 42.27 kB css (9.38 kB gzip) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
-| Smoke suite | `npm test` | 480 checks pass, including maps, save slots, keys, Mercy, stored moves, trainer classes, status icons, post-game journal counts, route-ledger data and repeat-spare refusal below |
-| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.26.0) |
+| Smoke suite | `npm test` | 491 checks pass, including maps, save slots, keys, Mercy, stored moves, trainer classes, status icons, post-game journal counts, route-ledger data, Tamsin's House and repeat-spare refusal below |
+| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.27.0) |
+
+## Tamsin's House (v0.27.0)
+
+Run against the cloud-browser dev preview at 1440×900, on a loaded save in Slagmoor:
+
+- [x] **Doorway.** Standing at `(22,5)` and walking up crossed the third door into `Tamsin's House`;
+      the HUD label changed and the player entered at `(6,6)`, one tile inside the door.
+- [x] **Interior.** The warm `12×9` room rendered with Tamsin, two windows, the hearth, the shelf
+      sparkle and the A/B touch controls; no console errors appeared.
+- [x] **Return.** The interior's door warp is paired back to Slagmoor `(22,5)`; smoke checks the
+      door, return and resident, and the world-graph BFS includes the new zone.
+
+Not tested: walking a fresh game all the way to the third door, or interacting with Tamsin and the
+shelf by hand. The doorway and return were exercised through the real store on a loaded save.
 
 ## Mercy audio (v0.26.0)
 

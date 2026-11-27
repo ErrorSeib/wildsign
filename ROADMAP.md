@@ -36,7 +36,7 @@ path: Soothe three times, then Spare.
 - Wild Mercy: type-specific Soothe prose, a calm meter, Spare results, first-spare survey notes.
 
 ## M5 — Content and depth (✅)
-- 17 areas: 8 towns, 5 routes, 4 interiors.
+- 18 areas: 8 towns, 5 routes, 5 interiors, including Tamsin's House behind Slagmoor's third door.
 - 36 authored trainers across five routes, with at least four new faces per route, level bands and
   five-tier rematches. Static Keeper encounters, NPCs, signs, hidden items.
 - The foundry beyond the Ashgate, the Counting Room choice, and the northern reach: five Warden towns,
@@ -75,7 +75,7 @@ path: Soothe three times, then Spare.
 
 ## M8 — Testing and bug fixing (🟡)
 - ✅ Reachability passes over the world graph.
-- ✅ `npm test` — 480 headless data/logic checks.
+- ✅ `npm test` — 491 headless data/logic checks.
 - ✅ `npm run play` — full campaign, 8/8 sigils, credits seen.
 - ✅ `npm run play:trainers` — campaign plus every one of 36 trainers.
 - ✅ `npm run play:full` — every trainer and every wild species, box overflow and release.
@@ -94,6 +94,8 @@ path: Soothe three times, then Spare.
   marks, and menu scrolling at 1440×900 (v0.25.0).
 - ✅ Browser check of a calmed wild battle: Soothe raised calm, `music.theme` switched to `mercy`,
   and no console errors were raised (v0.26.0).
+- ✅ Browser check of Slagmoor's third door entering Tamsin's House, its interior scene and return
+  warp (v0.27.0).
 - ✅ Trainer-battle Mercy refusal and repeat-spare suppression in smoke and browser checks;
   first-spare flag setting covered in smoke (v0.23.1).
 - ⬜ First-spare flag surviving a manual reload through the UI.

@@ -1,5 +1,25 @@
 # CHANGELOG
 
+## [0.27.0] — the third door
+
+Slagmoor's third house had a painted door and no room behind it. It is now a real interior with a
+resident, a warm room, a shelf item and a return warp, closing a dead interaction rather than hiding
+it.
+
+### Added
+- **Tamsin's House.** The third Slagmoor door at `(22,4)` now enters a `12×9` interior. Tamsin, a
+  quarry cook, talks about the yard closing and the people who still come down; a shelf jar gives
+  two poultices; a slate-lidded pot and a careful hand make the room feel lived in.
+- **Warp pair.** Entering places the player one tile inside the door (`6,6`), so the exit is a normal
+  step down onto the door instead of spawning on the warp. The interior returns to `(22,5)` outside.
+- **Reachability checks.** Smoke asserts the door, return warp and resident exist; the existing
+  world-graph BFS covers the new interior and its doorway.
+
+### Checks
+`npx tsc --noEmit` clean; `npm test` **491 checks** (up from 480); build **374.41 kB** (119.26 kB gzip)
+JS and **42.27 kB** (9.38 kB gzip) CSS. Browser-checked the real doorway, interior scene, return
+warp and labels at 1440×900.
+
 ## [0.26.0] — the fight breathes out
 
 The Mercy path had no audio identity: a calm turn sounded exactly like a battle turn. Soothe and

@@ -153,7 +153,9 @@ A build is "release quality" when all of these are true:
     legendaries do not count as field-guide completion.
 28. Mercy has a distinct audio identity: Soothe, Spare and a declined Spare each have a cue, and a
     calmed wild battle shifts to a slower, quieter theme without affecting trainer battles.
-29. Every release checkpoint has passing typecheck, smoke suite, production build and scripted
+29. Every visible door either opens into a real interior with a return warp, or is visibly sealed;
+    entering a building never strands the player on its exit tile.
+30. Every release checkpoint has passing typecheck, smoke suite, production build and scripted
     campaign playthrough, current docs/changelog, and a pushed Git commit.
 
 ## Release quality bar
