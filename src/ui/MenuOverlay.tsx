@@ -239,8 +239,11 @@ export function MenuOverlay() {
                   <div className="journal-chapter">{journal.chapter.title}</div>
                   {flags.creditsSeen ? (
                     <p className="journal-note">
-                      The long road: wild Undermon now rise with your strongest partner, up to Lv.
-                      100. Trainer rematches keep their authored ladders.
+                      The long road: wild Undermon now follow your party’s median level, up to
+                      Lv. 100. Early routes ease down as much as six levels; the last routes keep
+                      the cap, so Lv. 100 stays reachable. A single high-level partner will not
+                      pin the road while you train a new catch. Trainer rematches keep their
+                      authored ladders.
                     </p>
                   ) : null}
                   <div className="journal-meter">

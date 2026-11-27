@@ -7,14 +7,24 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.42.0) |
-| Build | `npm run build` | clean, 460.25 kB js (146.19 kB gzip), 50.17 kB css (11.19 kB gzip) |
+| Types | `npx tsc --noEmit` | clean (v0.44.0) |
+| Build | `npm run build` | clean, 464.02 kB js (147.83 kB gzip), 50.51 kB css (11.26 kB gzip) (v0.44.0) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
-| Smoke suite | `npm test` | 540 checks pass, including maps, save slots, keys, Mercy, ACT options/CHECK text, stored moves, trainer classes, status icons, post-game journal counts, long-road levels/wins, story trainer peaks and cap guards, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands, distinct final movesets, FPS defaults, old-pref migration and overworld relief invariants below |
-| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0; final party 100/100/100/100 (v0.42.0) |
-| Full sweep | `npm run play:full` | complete, all 36 trainers, all 151 guide species, Lv. 100 reached, post-game wins recorded, exit 0 (v0.36.0) |
+| Smoke suite | `npm test` | 548 checks pass, including maps, save slots, keys, Mercy, ACT options/CHECK text, stored moves, trainer classes, status icons, post-game journal counts, long-road levels/wins, median-party anchoring and the route ramp, story trainer peaks and cap guards, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands, distinct max-level movesets at every evolution stage and family signatures, FPS defaults, old-pref migration and overworld relief invariants and the outdoor seam invariants below |
+| Browser smoke | `npm run test:browser` | 1 test passes in 13.8s on the cloud Chromium build: title → creator → starter → first battle → journal; independent Playwright server on port 4173 |
+| Battle pass | `npm run battle:pass` | 3,992 checks pass; 155 species, 620 native Lv. 100 entries, all 172 moves, per-family stage/signature checks, PP/zero-PP/Struggle and AI PP (v0.43.0) |
+| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0; final party 100/100/100/100 (v0.44.0) |
+| Full sweep | `npm run play:full` | complete, all 36 trainers, all 151 dex species obtainable, long-road scaling active, 89 wild species caught at Lv. 93–100 in **194.8s** with **0 failed**, 201s wall, exit 0 (v0.43.1) |
 
-## Release metadata (v0.42.0, checked after publication)
+## Not verified this iteration (v0.44.0)
+
+- The new camera, per-town facades, seam fix and eased terrace lift were **not** looked at in a
+  browser. The cloud browser session timed out mid-walk and the container's local Chromium is
+  missing `libglib-2.0.so.0` / `libnspr4.so`, so only the build, the 548 headless checks and the
+  scripted playthrough ran. Treat the visual result as unproven until someone walks Alder Hollow,
+  crosses into Millrace and climbs a terrace on a real display.
+
+## Release metadata (v0.42.0, last published)
 
 - [x] The v0.42.0 GitHub prerelease has all six assets: Windows setup, portable and zip; Linux
   AppImage and tar.gz; source archive. All three workflow jobs completed successfully; the run is
@@ -29,6 +39,43 @@ verified.
 - [x] This metadata check exercised a fresh tag build: pushing `v0.42.0` at commit `972353c` built
   and published the release on GitHub, so the workflow is verified end to end rather than only
   against old sections.
+- [ ] v0.42.1, v0.43.0 and v0.43.1 are prepared in the repository but have no tag, GitHub release
+  or updated repository description yet.
+
+## Battle pass and stage differentiation (v0.43.0)
+
+- [x] **Native late sets.** `npm run battle:pass` builds all **155** species at Lv. 100 and executes
+  every move in all **620** native four-move entries. Every set has four moves with initialised PP.
+- [x] **Every stage distinct.** The pass checks that every evolution stage has a unique max-level set
+  within its family and that every ordinary species keeps exactly one family signature. Smoke checks
+  the stronger global claim: all **155** species/stage sets are unique. The learn-order audit shows
+  **0** duplicate sets across **84** lines; the affected 17 families are resolved without changing
+  final-form sets.
+- [x] **Stage shapes.** Base stages use `t3`, middle stages use `t4`, secondary finals use
+  `type2.t3`, and no-secondary finals use `t5`; every stage keeps the shared `signature`, `late` and
+  `t6` moves.
+- [x] **All moves.** The pass executes all **172** move-table moves, including **8** status, **10**
+  buff, **2** debuff, **4** heal, **10** drain and **99** finisher moves, plus every signature. It
+  checks status application, second-status refusal, stage changes and the +3 cap, healing, drain HP,
+  damage, recoil, and exactly one PP spent per use.
+- [x] **PP and AI.** Player zero-PP moves are refused without logging a turn. AI samples choose only
+  moves with PP; representative status, buff, drain and finisher moves are each selectable when they
+  are the only option; a depleted AI falls back to Struggle; and a real public turn showed the foe
+  spending one PP. Foe action paths now pass `spendPp = true`; Struggle is exempt.
+- [x] **Labels.** All 172 moves have a non-empty name, finite power, 0–100 accuracy, positive PP and a
+  description; status moves resolve their display metadata; move names are unique.
+- [x] **Browser.** The v0.42.1 battle UI check is unchanged by this learn-order release; in the cloud browser, a controlled Lv. 100 Spriglet battle showed
+  `Spore Cloud no damage · 90% acc 15/15`, `Focus no damage · 100% acc 15/15`, `Sap Siphon 70 power ·
+  95% acc · ×1.5 boosted 10/10` and `Heartwood Break 125 power · 75% acc · ×1.5 boosted 8/8`.
+  Spore Cloud applied poison, spent to **14/15**, and the AI's Continental Shift spent a foe PP. At
+  **0/15**, **0/15**, **0/10** and **0/8** all four buttons were disabled and **Struggle** appeared.
+  No console errors were recorded.
+- [ ] Every species' labels in a live browser; the browser pass used one representative four-move set.
+  Phone-width battle controls and reduced-motion timing remain unverified.
+
+**Coverage boundary:** native Lv. 100 sets now contain **123/172** move IDs. The stage capstones add
+native base/middle t3/t4 coverage; early status, buff and drain moves still fall outside the final
+four and are exercised in controlled sets. The last-four rule remains unchanged.
 
 ## Campaign level curve (v0.42.0)
 
@@ -126,26 +173,51 @@ both noisy; use the update count and long tasks as the primary result.
 - [ ] Narrow/phone overworld, a full camera pan at the new depth layers, and a human route walk at
   1440×900 remain unverified. The visual field is not collision: hills never block movement.
 
-## Post-game long road (v0.36.0)
+## Browser smoke (v0.43.1)
 
-- [x] **Rule.** Smoke samples 200 wild levels at a Lv. 99 strongest partner on Millrace: every value
-  is **97–100**, and a Lv. 100 sample never exceeds the cap. Authored story bands are still checked
-  separately and are unchanged.
-- [x] **Integration.** A credits-seen save with a Lv. 100 partner starts a wild battle at Lv. 97–100,
-  sets the one-time long-road hint, records a win in `postgameWins`, sets `level100`, and
-  `game.highestLevel()` reports 100.
+- [x] **Harness.** Playwright starts a dedicated Vite server on port 4173, clears `localStorage`, sets
+  battle speed to instant, and fails on page errors. `npm run browser:install` downloads Chromium;
+  the test is `npm run test:browser`.
+- [x] **Flow.** The real UI is walked from the title through New game, the trainer creator, the bridge
+  and Rook’s workshop, the starter choice, Juno’s first trainer battle, and the stage-one journal.
+  The starter goal is asserted as done.
+- [x] **Run.** **1 passed in 13.8s** on the cloud Chromium build. Failure traces and screenshots are
+  written under `test-results/` and ignored by Git.
+- [x] **CI.** `.github/workflows/browser-smoke.yml` runs on push, pull request and manual dispatch,
+  installing Chromium with its system dependencies.
+- [ ] The browser smoke uses a 1280×720 viewport; a phone-width version and a save/reload leg remain
+  unverified.
+
+## Post-game long road (v0.36.0; median anchor and route ramp v0.43.1)
+
+- [x] **Rule.** The anchor is the **median** of the party's levels, not its strongest member. Smoke
+  checks one Lv. 100 plus five Lv. 12 partners anchor at **12**; 200 samples at that anchor stay
+  within **10–14**. A solo Lv. 100 party and a fully capped party still anchor at 100. The route
+  ramp makes a Lv. 99 early-route sample span **91–95**, while a Lv. 100 Thornhollow sample spans
+  **97–100** and never exceeds the cap. Authored story bands are still checked separately and are
+  unchanged.
+- [x] **Integration.** A credits-seen save with a Lv. 100 party starts a wild battle in Millrace at
+  **Lv. 92–96** (Lv. 93 in the browser), sets the one-time long-road hint, records a win in
+  `postgameWins`, sets `level100`, and `game.highestLevel()` reports 100. A second battle with one
+  Lv. 100 and five Lv. 12 partners produces a Lv. 10–14 foe, proving the carry no longer pins the
+  training band.
 - [x] **Journal.** The fifth chapter has six aims; the level-100 and 10-win aims are closed by the
   real save flags, and both stay open at 0 wins / no cap. The sidebar shows Highest Lv and
   Long-road wins from the live save.
-- [x] **Full bot.** The end-of-run state includes `creditsSeen`, `postgameWildHint`, `postgameWins`,
-  `level100`, all 36 trainers and all 151 guide species. The exhaustive catch sweep temporarily
-  disables the post-credits scaling because it is a reachability test; the rule itself is covered
-  above.
-- [x] **Browser.** At 568×1600 the post-game journal shows the title, the long-road explanation,
-  all six aims, Highest Lv `100/100` and Long-road wins `7`; the journal is clipped before the fit fix
-  and fully visible after it. The 60 FPS counter remains visible.
-- [ ] Full human post-game run, a phone-width battle with the long-road rule active, and pacing at
-  Lv. 100 remain unverified.
+- [x] **Full bot with the long road active.** The end-of-run state includes `creditsSeen`,
+  `postgameWildHint`, `postgameWins`, `level100`, all 36 trainers and all 151 guide species. The
+  exhaustive sweep no longer disables the post-credits rule: it caught **89** wild species at
+  Lv. 93–100 in **194.8s**, with **0 failed** species; the whole `play:full` command took **201s**
+  wall time and exited 0. Running with `creditsSeen` set is also asserted directly before the sweep.
+- [x] **Browser journal.** At 568×1600 the post-game journal shows the title, the long-road
+  explanation, all six aims, Highest Lv `100/100` and Long-road wins `7`; the journal is clipped
+  before the fit fix and fully visible after it. The 60 FPS counter remains visible.
+- [x] **Browser loop.** At 560×882 (DPR 2), a credits-cleared six-Lv. 100 party caught five
+  post-credits wilds in Millrace and Thornhollow: four at Lv. 98–100 under the flat band, then a
+  route-eased Finlet at **Lv. 93** after the ramp. Tuned devices caught common species in one
+  full-HP throw; the rare Sunbloom needed two throws and dealt 72 damage on the miss. Catches went
+  to the box and the guide count and money updated.
+- [ ] Full human post-game run and a 1440×900 browser pass remain unverified.
 
 ## Narrow-window fit (v0.36.0)
 
@@ -240,10 +312,11 @@ bands by hand, or every species' ACT reaction prose in a live battle.
 - [x] **Playthrough.** The bot trains to the local wild band before Carver, then completes all eight
   sigils with the party ending at Lv. 100.
 
-Not tested by hand: every one of the 155 move sets in battle. A live Lv. 100 creature and the
-postgame route now exist and are covered by smoke and the full bot. The campaign itself now reaches
-the cap on the normal story route (v0.42.0); the post-credits long road remains optional extra
-progression and wild-species cleanup.
+Not tested by hand: every one of the 155 move sets in a live browser. The store-level battle pass now
+executes all 620 native entries and all 172 moves (v0.43.0); the browser check used one representative
+four-move set. A live Lv. 100 creature and the postgame route exist and are covered by smoke and the
+full bot. The campaign itself now reaches the cap on the normal story route (v0.42.0); the post-credits
+long road remains optional extra progression and wild-species cleanup.
 
 ## Field guide order (v0.31.1)
 
@@ -477,8 +550,9 @@ Run against the cloud-browser dev preview at 1440×900, using the real menu:
 - [x] **Run rule.** Help states the wild 80% chance, that a failed attempt costs the turn, and that
       trainer battles cannot be run from.
 
-Not tested: a phone-width viewport, browser zoom, or a screen reader's read order for the table. There
-are no automated browser UI tests; this was a scripted manual session.
+Not tested: a phone-width viewport, browser zoom, or a screen reader's read order for the table. This
+was a scripted manual session; the first-session path now has an automated Playwright smoke test
+(`npm run test:browser`), but the Help table itself is not automated.
 
 ## Move replacement (v0.20.0)
 

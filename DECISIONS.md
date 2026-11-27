@@ -1,5 +1,25 @@
 # DECISIONS
 
+## D46 — Compress the ground, not the buildings
+
+A three-quarter camera only reads as depth if the ground plane is foreshortened while upright
+things stay upright. Scaling the whole map layer vertically shortened houses and trees along with
+the ground, which made the world look like a flattened sticker. The map layer now receives a 0.72
+depth scale and a 0.49 px-per-pixel-up shear, while tall scenery is pre-stretched about its tile
+base and character sprites are counter-scaled with `--sprite-height`. The ground recedes; the
+architecture keeps its authored proportions.
+
+The tradeoff is more canvas work in the per-row strips (each tile is drawn inside a save/restore
+with a 1/0.72 scale) and strips that must be tall enough for the tallest pitch. Both are one-off
+bake costs: the strips are cached per zone and never redrawn per frame.
+
+Elevation stays cosmetic. `terrainHeight` reads the neighbouring zone across a world seam and all
+outdoor fields are solved together, so a border cell cannot be level on one side and a cliff on the
+other. Adjacent zones deliberately keep their own relief — a path meeting a tree bank is a real
+step — and only shared cells (Slagmoor and its road overlap by two rows) are forced to one height.
+Characters get their height from a separate `.lift` wrapper with a 200 ms spring, so a terrace
+change is a climb rather than a pop while tile movement keeps its linear cadence.
+
 ## D45 — Lift the story curve to the cap instead of adding a second campaign
 
 The authored trainer teams were tuned for a campaign that ended around Lv. 27. The battle system,
@@ -134,16 +154,26 @@ not block, slow or redirect movement, and smoke asserts that it never rewrites a
 
 Before v0.42.0 the campaign ended around Lv. 27 while the battle system supports Lv. 100. Adding a
 battle tower or a second region would be a different product and contradict the two-chapter scope.
-Instead, after the credits, wild encounters generate from the strongest party member's level,
-preserving the authored rarity offset (a rare route spawn stays one level above a common one), with
-a small wobble and a hard cap at 100. The story now has its own trainer peak curve to the cap (D45);
-this post-credits rule remains separate from the story's boss-relative wild bands.
+Instead, after the credits, wild encounters generate from the party's median level, preserving the
+authored rarity offset (a rare route spawn stays one level above a common one), with a small wobble
+and a hard cap at 100. The story now has its own trainer peak curve to the cap (D45); this
+post-credits rule remains separate from the story's boss-relative wild bands.
+
+**Revision (v0.43.1).** The original v0.36.0 rule used the strongest party member. That pinned every
+post-credits encounter to Lv. 99–100 as soon as one partner reached the cap, so a newly caught
+creature could not be trained without boxing the carry. The anchor is now the median of the party's
+levels: one high-level carry does not drag the road up, while a solo or fully capped party still
+anchors at 100. A browser loop then showed that a flat band still made every early-route catch read
+as a cap fight, so early routes now ease down by up to six levels once the party is above Lv. 20;
+Thornhollow keeps the full anchor, preserving Lv. 100 encounters. The easing is capped by party
+level, so the mixed training band still stays near its own level. The authored rarity offset,
+wobble, cap, story bands, journal aims and rematch rules are unchanged.
 
 This is a wild rule, not a trainer rule: rematch ladders keep their authored +3 levels and +35% purse,
 so earlier promises about the ladder still hold; rematch levels now clamp at 100. The journal exposes the new rule and two aims (reach
 Lv. 100, win ten post-credits wild battles) rather than hiding the change in a tooltip. The exhaustive
-species bot temporarily uses the authored bands for its catch sweep because that check is about
-reachability; the long-road rule has its own smoke and integration checks.
+species bot runs with the long-road rule enabled and checks the route-scaled levels as part of the
+same sweep; the long-road rule also has its own smoke and integration checks.
 
 ## D38 — Authored 96-pixel sprites on faceted low-poly sets
 

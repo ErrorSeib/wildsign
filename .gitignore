@@ -2,6 +2,8 @@ node_modules/
 dist/
 shots/
 artifacts/
+test-results/
+playwright-report/
 *.local
 .DS_Store
 art-preview.png

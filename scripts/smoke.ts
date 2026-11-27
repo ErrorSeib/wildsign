@@ -36,6 +36,7 @@ import {
   trainerLedger,
 } from '../src/game/journal';
 import { fuseKeepers, canFuse } from '../src/game/legendaries';
+import { terrainHeight } from '../src/ui/lowPolyMap';
 import {
   MAX_LEVEL,
   STARTER_LEVEL,
@@ -48,7 +49,13 @@ import {
   xpNeeded,
 } from '../src/game/creature';
 import { MOVES, STATUS_INFO } from '../src/game/moves';
-import { localBossLevel, postgameWildLevel, wildBand, wildLevel } from '../src/game/levels';
+import {
+  localBossLevel,
+  partyAnchorLevel,
+  postgameWildLevel,
+  wildBand,
+  wildLevel,
+} from '../src/game/levels';
 import { calcDamage, newStages } from '../src/game/engine';
 import { WEATHER_BOOST, weatherMultiplier } from '../src/game/weather';
 import type { TypeName } from '../src/game/types';
@@ -101,8 +108,30 @@ check('xp stops exactly at the level cap', capTest.level === MAX_LEVEL && capGai
 const starter = makeCreature(1, STARTER_LEVEL);
 check('a level-6 starter already has two attacks', movesOf(starter).length === 2, movesOf(starter).map((m) => m.name).join(','));
 const finalForms = SPECIES.filter((sp) => !sp.evoInto);
-const finalMoveSets = new Set(finalForms.map((sp) => movesFor(sp, MAX_LEVEL).map((m) => m.moveId).join(',')));
-check('all final forms have distinct max-level movesets', finalMoveSets.size === finalForms.length, `${finalMoveSets.size}/${finalForms.length}`);
+const allMoveSets = new Set(SPECIES.map((sp) => movesFor(sp, MAX_LEVEL).map((m) => m.moveId).join(',')));
+check(
+  'every evolution stage has a distinct max-level moveset',
+  allMoveSets.size === SPECIES.length,
+  `${allMoveSets.size}/${SPECIES.length}`,
+);
+let signatureProblems = 0;
+const signaturesByLine = new Map<number, string>();
+for (const sp of SPECIES.filter((s) => s.line >= 0)) {
+  const signatures = movesFor(sp, MAX_LEVEL)
+    .map((m) => m.moveId)
+    .filter((id) => id.startsWith('sig_'));
+  if (signatures.length !== 1) signatureProblems += 1;
+  else {
+    const previous = signaturesByLine.get(sp.line);
+    if (previous && previous !== signatures[0]) signatureProblems += 1;
+    else signaturesByLine.set(sp.line, signatures[0]);
+  }
+}
+check(
+  'every species keeps its family signature in its max-level set',
+  signatureProblems === 0,
+  `${signatureProblems} problems`,
+);
 check(
   'every final form has a utility move in its late set',
   finalForms.every((sp) => {
@@ -166,9 +195,33 @@ const postgameLevels = Array.from({ length: 200 }, () =>
   postgameWildLevel('millrace_path', 99, 2, 5),
 );
 check(
-  'post-game wilds track the strongest partner',
-  Math.min(...postgameLevels) >= 97 && Math.max(...postgameLevels) <= 100,
+  'post-game wilds track the party anchor with an early-route ease',
+  Math.min(...postgameLevels) >= 91 && Math.max(...postgameLevels) <= 95,
   `${Math.min(...postgameLevels)}-${Math.max(...postgameLevels)}`,
+);
+check(
+  'the last route still reaches Lv. 100',
+  Array.from({ length: 200 }, () => postgameWildLevel('thornhollow', 100, 20, 27)).every(
+    (level) => level >= 97 && level <= MAX_LEVEL,
+  ),
+);
+check(
+  'one Lv. 100 carry does not raise the party anchor',
+  partyAnchorLevel([100, 12, 12, 12, 12, 12]) === 12,
+  String(partyAnchorLevel([100, 12, 12, 12, 12, 12])),
+);
+check(
+  'a solo or fully capped party still reaches the cap',
+  partyAnchorLevel([100]) === MAX_LEVEL && partyAnchorLevel([100, 100, 100]) === MAX_LEVEL,
+  `${partyAnchorLevel([100])}/${partyAnchorLevel([100, 100, 100])}`,
+);
+const mixedPartyLevels = Array.from({ length: 200 }, () =>
+  postgameWildLevel('millrace_path', partyAnchorLevel([100, 12, 12, 12, 12, 12]), 2, 5),
+);
+check(
+  'one Lv. 100 carry leaves newly caught training bands low',
+  Math.min(...mixedPartyLevels) >= 10 && Math.max(...mixedPartyLevels) <= 14,
+  `${Math.min(...mixedPartyLevels)}-${Math.max(...mixedPartyLevels)}`,
 );
 check(
   'post-game wilds never pass the level cap',
@@ -1171,8 +1224,8 @@ check('start position walkable', WALKABLE.has(ZONES[START_ZONE].tiles[START_POS.
   game.doWarp('millrace_path', 15, 1);
   game.startWildBattle();
   check(
-    'credits turn wild encounters into the long road',
-    !!game.battle && game.battle.foe.level >= 97 && game.battle.foe.level <= MAX_LEVEL,
+    'credits turn wild encounters into the long road with an early-route ease',
+    !!game.battle && game.battle.foe.level >= 92 && game.battle.foe.level <= 96,
     String(game.battle?.foe.level),
   );
   check('the long-road rule is explained once', game.s.flags.postgameWildHint === true);
@@ -1185,7 +1238,80 @@ check('start position walkable', WALKABLE.has(ZONES[START_ZONE].tiles[START_POS.
   check('a level-100 partner sets the long-road flag', game.s.flags.level100 === true);
   game.endBattle();
   check('the post-game journal can read the highest level', game.highestLevel() === MAX_LEVEL);
+
+  game.s.party = [
+    makeCreature(speciesByName('Spriglet').id, MAX_LEVEL),
+    ...Array.from({ length: 5 }, () => makeCreature(speciesByName('Spriglet').id, 12)),
+  ];
+  game.startWildBattle();
+  check(
+    'a mixed party trains new catches against their own band',
+    !!game.battle && game.battle.foe.level >= 10 && game.battle.foe.level <= 14,
+    String(game.battle?.foe.level),
+  );
+  game.endBattle();
   prefs.set({ battleSpeed: 1 });
+}
+
+// --- outdoor elevation seams -------------------------------------------------
+{
+  const outdoor = Object.values(ZONES).filter((z) => z.world);
+  const owners = new Map<string, { zone: (typeof outdoor)[number]; x: number; y: number }[]>();
+  for (const zone of outdoor) {
+    for (let y = 0; y < zone.tiles.length; y++) {
+      for (let x = 0; x < zone.tiles[0].length; x++) {
+        const key = `${zone.world!.x + x},${zone.world!.y + y}`;
+        const list = owners.get(key);
+        const entry = { zone, x, y };
+        if (list) list.push(entry);
+        else owners.set(key, [entry]);
+      }
+    }
+  }
+
+  let shared = 0;
+  const clashes: string[] = [];
+  for (const list of owners.values()) {
+    if (list.length < 2) continue;
+    shared++;
+    const heights = new Set(list.map((e) => terrainHeight(e.zone, e.x, e.y)));
+    if (heights.size > 1) clashes.push(`${list[0].zone.id} ${[...heights].join('/')}`);
+  }
+  check(
+    'overlapping outdoor maps agree on one ground height',
+    shared > 0 && clashes.length === 0,
+    `${shared} shared cells, ${clashes.length} clashes${clashes.length ? `: ${clashes.slice(0, 3).join(', ')}` : ''}`,
+  );
+
+  // An edge tile must read the zone across the seam, not fall back to zero.
+  let edges = 0;
+  const phantoms: string[] = [];
+  for (const zone of outdoor) {
+    const cols = zone.tiles[0].length;
+    const rows = zone.tiles.length;
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        if (x !== cols - 1 && y !== rows - 1) continue;
+        for (const [dx, dy] of [
+          [1, 0],
+          [0, 1],
+        ] as const) {
+          const other = owners.get(`${zone.world!.x + x + dx},${zone.world!.y + y + dy}`);
+          if (!other || other.every((e) => e.zone === zone)) continue;
+          edges++;
+          const across = terrainHeight(zone, x + dx, y + dy);
+          if (other.every((e) => terrainHeight(e.zone, e.x, e.y) !== across)) {
+            phantoms.push(`${zone.id}(${x},${y}) ${terrainHeight(zone, x, y)}/${across}`);
+          }
+        }
+      }
+    }
+  }
+  check(
+    'outdoor zone edges read their neighbour instead of dropping to zero',
+    edges > 0 && phantoms.length === 0,
+    `${edges} edge tiles, ${phantoms.length} phantom cliffs${phantoms.length ? `: ${phantoms.slice(0, 3).join(', ')}` : ''}`,
+  );
 }
 
 // --- report ------------------------------------------------------------------

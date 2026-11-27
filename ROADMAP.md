@@ -100,7 +100,8 @@ path: Soothe three times, then Spare.
 - ✅ `npm run play:full` — every trainer and every wild species, box overflow and release.
 - ✅ Browser checks of battle, weather, evolutions, box management, save export/import, credits,
   the Mercy panel, the three-step calm meter, Spared results and a failed Spare.
-- ⬜ Automated browser UI tests; current browser checks are scripted manual sessions.
+- ✅ Automated browser UI smoke: Playwright runs title → creator → starter → first battle → journal
+  in a real Chromium context (v0.43.1).
 - ✅ Browser checks of the stored moveset, the four-forget/keep dialog, a replacement, a skip, and a
   pending choice surviving reload.
 - ✅ Browser check of Help's full type matrix, readable headers and legend at 1440×900 (v0.21.0).
@@ -148,7 +149,8 @@ path: Soothe three times, then Spare.
 ## M11 — Continuous gameplay-depth queue (next)
 Ordered by player impact, not by implementation convenience:
 
-1. **Automated browser smoke tests** for the title → creator → first battle → save/load path.
+1. ✅ **Automated browser smoke (v0.43.1):** Playwright runs title → creator → starter → first
+   battle → journal in Chromium, with a CI workflow and failure traces/screenshots.
 2. **More route texture:** authored micro-scenes, signs and optional encounters where routes currently
    repeat their trainer/grass pattern.
 3. ✅ **Post-game rematch framing (v0.24.0–v0.25.0):** the journal opens a fifth chapter after the
@@ -160,9 +162,11 @@ Ordered by player impact, not by implementation convenience:
 5. **Field-guide windowing:** mount only the guide shelves near the scroll viewport. The menu shell
    is the remaining sub-60 cost after the creature clock was gated (v0.39.0).
 6. **Title-screen art pass** and refreshed README screenshots.
-7. ✅ **Post-game long road (v0.36.0):** after the credits, grass and roamer encounters rise with the
-   strongest partner up to Lv. 100; the journal adds level-100 and 10-post-game-win aims, shows the
-   highest level and long-road wins, and the Cairn acknowledges the changed valley.
+7. ✅ **Post-game long road (v0.36.0; median anchor and route ramp v0.43.1):** after the credits,
+   grass and roamer encounters follow the party's median level up to Lv. 100, with early routes
+   easing down a few levels and the last route keeping the cap; a single carry does not pin a new
+   catch's training band. The journal adds level-100 and 10-post-game-win aims, shows the highest
+   level and long-road wins, and the Cairn acknowledges the changed valley.
 8. ✅ **Overworld presentation (v0.37.0):** cosmetic terraces, a fixed south-east camera, faceted
    cliffs, contact shadows and row-sorted tall scenery; actor scale corrected. Collision and controls
    unchanged.
@@ -181,6 +185,7 @@ Ordered by player impact, not by implementation convenience:
    to the cap during the story instead of only in the post-game.
 
 ## Release gate
-A checkpoint is only called stable when `npx tsc --noEmit`, `npm test`, `npm run build` and
-`npm run play` pass, docs/changelog are current, and the working tree is committed and pushed. The
+A checkpoint is only called stable when `npx tsc --noEmit`, `npm test`, `npm run test:browser`,
+`npm run build` and `npm run play` pass, docs/changelog are current, and the working tree is committed
+and pushed. The
 game must never end a session broken, mid-edit or with an untested claim in place of a result.

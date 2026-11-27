@@ -44,9 +44,11 @@ Not a tech demo — a game with authored routes, towns with opinions, and a prop
   observation of a species pays a survey note, so the pacifist path is not a dead end.
 - **Battle pacing is adjustable** (Normal 620 ms a line, Fast 310, Instant 155) and remembered per
   machine: a thousand-battle post-game must not be gated behind reading speed.
-- **The long road is reachable**: after the credits, wild encounters rise with the strongest party
-  member up to level 100, so the cap and the field guide can be finished without a second region or
-  a separate battle-facility map. Story bands stay authored until the credits.
+- **The long road is reachable**: after the credits, wild encounters follow the party's median
+  level up to level 100, with early routes easing down a few levels and the last route keeping the
+  cap. One high-level partner does not pin the road while a newly caught creature is trained, and
+  the cap and field guide can still be finished without a second region or a separate
+  battle-facility map. Story bands stay authored until the credits.
 - **Weather is mechanical**: rain favours Tide/Frost, ashfall favours Ember/Stone, and motes favour
   Verdant/Gloom, at **1.5x to both sides**. It is shown in the battle HUD, in the opening line, over
   the arena, on boosted moves, and in the damage log.
@@ -61,6 +63,9 @@ Not a tech demo — a game with authored routes, towns with opinions, and a prop
   dialog with an explicit keep-unlearned option. The four-move set is stored on the creature, evolves
   with it, and survives a save/reload while a choice is pending.
 - **One-way ledges**: a ledge is hopped over, never stood on, so it is genuinely one-way.
+- **UI regressions are automated**: `npm run test:browser` drives the real title → new trainer →
+  starter → first battle → journal path in Chromium, so the first-session flow does not depend on a
+  manual checklist.
 - **Seamless outdoor world**: outdoor zones share one tile grid; walking across a boundary is an
   ordinary step, the camera pans, both zones are drawn. Interiors are entered through doors and fade.
 - **Journal aims as data**: goals declare a flag or a counter; new chapters are data edits.
@@ -160,7 +165,8 @@ A build is "release quality" when all of these are true:
     entering a building never strands the player on its exit tile.
 30. Every release checkpoint has passing typecheck, smoke suite, production build and scripted
     campaign playthrough, current docs/changelog, and a pushed Git commit.
-31. After the credits, wild encounters follow the strongest party member up to Lv. 100, post-credits
+31. After the credits, wild encounters follow the party's median level up to Lv. 100, so one
+    high-level partner does not pin a newly caught creature's encounters to the cap; post-credits
     wild wins increment the long-road journal aim, and a level-100 partner marks the cap aim; the
     normal story bands are untouched before the credits.
 

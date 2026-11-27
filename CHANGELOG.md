@@ -1,5 +1,171 @@
 # CHANGELOG
 
+## [0.44.0] — the valley has one ground
+
+The overworld still read as a stepped board: each zone chose its own terraces, the join between
+Alder Hollow and Millrace opened a seam, and an actor's height jumped with the same transition as
+the step it was taking.
+
+### Projection
+- The outdoor camera is pushed further. Ground depth is compressed to **0.72** of a tile while the
+  height axis is drawn at full size, and the south-east shear is **0.49** px left per pixel up, so
+  roofs and side walls lean visibly instead of sitting flat on the grid.
+- Tall scenery is now pre-stretched about each tile's base by the same factor, so trees, rocks and
+  roofs keep their authored height under the depth compression instead of shrinking with the ground.
+  The per-row strips gained headroom for the tallest pitch (Highfen's thatch).
+- Characters are counter-scaled by the same factor, so the ground is foreshortened but people are
+  not squashed.
+
+### Town identity
+- Every settlement has its own roofing and street detail instead of a palette tint on one house:
+  Alder's warm timber gables, Slagmoor's low slate and stone plinths, Bellwether's striped market
+  awnings, Saltmarch's rope swags, Coppervale and Foundry Yard's exposed pipes and brackets,
+  Highfen's steep reed thatch, Thornhollow's flower boxes and Vesper Keep's hanging banners.
+- Ridge pitch varies per town (14–53 px) with a stable per-house variation, so a street reads as one
+  place built by the same people without every roof being a copy.
+- Front doors are painted at the authored `D` tile rather than always in the middle of the facade.
+
+### Ground continuity
+- `terrainHeight` now reads the zone on the far side of a world seam instead of returning zero for
+  out-of-bounds coordinates. The zero fallback painted a phantom cliff down every zone border, even
+  where both sides were level.
+- All outdoor elevation fields are solved together, and ground cells claimed by two maps share one
+  height. Slagmoor and Slagmoor Road overlap by two world rows; they used to disagree there.
+- Adjacent zones keep their own relief: a path meeting a tree bank is still a real step. Only the
+  false edge and the shared-cell disagreement are gone.
+
+### Climbing a step
+- Actor height moved out of the grid transform into a `.lift` wrapper with its own **200 ms** spring.
+  Walking a tile stays on its 180 ms linear cadence, while crossing a terrace now eases vertically
+  with a slight overshoot, so it reads as climbing rather than popping. Collision, input and camera
+  bounds are untouched.
+
+### Checks
+- `npx tsc --noEmit` clean; `npm test` **548 checks** (new: overlapping outdoor maps agree on one
+  ground height, and zone edges read their neighbour instead of dropping to zero); `npm run play`
+  completes **8/8 sigils** with the party at Lv. 100; `npm run build` **464.02 kB** JS
+  (147.83 kB gzip), **50.51 kB** CSS (11.26 kB gzip).
+- Not re-reviewed in a browser this iteration. The cloud browser play-through timed out and the
+  local Chromium build in this container is missing system libraries, so the new camera, seams and
+  lifted actors are build- and invariant-checked only.
+
+
+## [0.43.1] — the long road follows the party
+
+The long road used the strongest party member as its anchor. One Lv. 100 partner therefore made
+every post-credits wild Lv. 99–100, so a newly caught creature could not be trained without boxing
+the partner or fighting at the cap.
+
+### Scaling
+- Added `partyAnchorLevel`: the median of the party's levels, rounded for an even party and clamped
+to 1–100. One high-level carry no longer pulls the whole road to the cap.
+- `postgameWildLevel` and `startWildBattle` now use that anchor; the authored rarity offset, ±1
+  wobble and Lv. 100 cap are unchanged.
+- A solo Lv. 100 party, or a fully capped party, still anchors at 100; the last wild route keeps
+  Lv. 100 reachable. An empty party is treated as level 1.
+- Added a post-game route ramp: early routes ease down by up to six levels once the party is above
+  Lv. 20, while the last route keeps the full anchor. At a Lv. 100 party, Millrace now rolls
+  **92–96**, and Thornhollow still rolls **98–100**; the easing is capped by party level so a mixed
+  training party at anchor 12 still sees 10–14.
+- The one-time hint and journal note now say **median level** and explain the route ramp. Story wild
+  bands and trainer rematches are unchanged.
+
+### Browser playtest
+With a credits-cleared save and six Lv. 100 creatures, caught Finlet, Rayfin, Driftling, Sunbloom and
+a route-eased Finlet at phone width (560×882): three of five catches took one throw at full HP, one
+took two attacks plus a throw, and the rare Sunbloom took two tuned throws and dealt 72 damage on
+the miss. The loop was responsive, but the flat 98–100 band made early-route catches read as cap
+fights, so this pass changed the route ramp and deliberately left catch rates alone.
+
+### Browser smoke
+- Added Playwright and a **single browser smoke test** that drives the real first-session UI:
+  title → new trainer → Rook’s starter choice → Juno → journal. It clears `localStorage`, uses instant
+  battle speed, asserts the trainer tag, the starter goal, the stage-one journal and that no page
+  errors were raised.
+- `npm run test:browser` starts a dedicated Vite server on port **4173**, so it does not collide with
+  the normal dev server on 3000. `npm run browser:install` downloads Chromium once. Failure traces and
+  screenshots land in `test-results/` (ignored).
+- Added `.github/workflows/browser-smoke.yml`, which installs Chromium with system dependencies and
+  runs the test on pushes, pull requests and manual dispatch.
+- The local run passed in **13.8s** against the cloud Chromium build.
+
+### Checks
+- `npx tsc --noEmit` clean; `npm test` **546 checks** (new: median anchor, mixed-party training
+  band, route easing, last-route cap and solo/full cap); `npm run build` **461.13 kB** JS (146.60 kB
+  gzip), **50.17 kB** CSS (11.19 kB gzip); `npm run play` completes **8/8 sigils** with the party at
+  Lv. 100.
+- Integration smoke starts a post-credits wild battle in Millrace with a Lv. 100 party and asserts a
+  foe in the Lv. 92–96 guard band (Lv. 93 in the browser), then checks a mixed party at anchor 12
+  still sees Lv. 10–14. A helper check keeps Thornhollow at Lv. 97–100, so the cap remains reachable.
+- `npm run play:full` now runs the exhaustive species sweep **with the long road enabled** instead of
+  temporarily clearing `creditsSeen`: **89** wild species caught at Lv. 93–100 in **194.8s**, **0
+  failed**, all **151** dex species obtainable, **201s** wall time, exit 0. The sweep asserts the
+  postgame flag is still set before it starts.
+- `npm run test:browser` passes **1 test in 13.8s** (title → starter → Juno → journal). CI installs
+  Chromium and runs it separately from the headless data suite.
+
+## [0.43.0] — every stage has its own four
+
+Base and middle stages had no late identity of their own. In all 15 three-stage families they
+shared the same four Lv. 100 moves, and two two-stage families without a secondary type had the same
+problem between base and final. The family signature was doing useful work; the rest of the set was
+not.
+
+### Stage capstones
+- In evolving families, the base stage now learns the family's **t3** move at level 76, and a
+  three-stage middle evolution learns the **t4** move at level 76. These are existing moves moved,
+  not duplicated, so no new move IDs or PP values were introduced.
+- A final evolution keeps its established set: a secondary-type **type2.t3** at 78 when the family
+  has one, or the primary **t5** when it does not. The shared **signature** at 72, late utility at 74
+  and **t6** finisher at 86–92 remain in every stage's set.
+- The resulting four shapes are: base `{t6, t3, late, signature}`, middle
+  `{t6, t4, late, signature}`, final with secondary `{t6, type2.t3, late, signature}`, and final
+  without secondary `{t6, t5, late, signature}`. Every stage therefore keeps the family identity
+  while owning its fourth move.
+- All **155** max-level sets are now distinct, not just the final forms, and every ordinary species'
+  set contains exactly one shared family signature. Final-form sets and all move PP/data are
+  unchanged; only base and middle learn levels moved.
+
+### Checks
+- `npx tsc --noEmit` clean; `npm test` **541 checks** (new: all max-level sets distinct and every
+  family signature preserved); `npm run battle:pass` **3,992 checks** (new: per-family stage-set and
+  signature checks); `npm run build` **460.39 kB** JS (146.28 kB gzip), **50.17 kB** CSS (11.19 kB
+  gzip); `npm run play` completes **8/8 sigils** with the party at Lv. 100.
+- Native max-level coverage rises from 118 to **123/172** move IDs now that the base/middle capstones
+  appear in default sets. The browser label/PP check from v0.42.1 is unchanged; this release changes
+  learn order and set composition, not battle UI.
+
+## [0.42.1] — the battle pass
+
+The campaign now reaches Lv. 100, so the move table needs a check that goes beyond the story bot:
+every species' final four moves and every move's battle effect must be executable, and the foe must
+obey the same PP rules as the player.
+
+### Verification
+- Added **`npm run battle:pass`**, a deterministic store-level pass. It builds all **155** species at
+  Lv. 100, executes all **620** entries in their native four-move sets, and executes every one of the
+  **172** move-table moves. The set run uses controlled PP and a stationary target so status, stage,
+  heal, drain, recoil and finisher assertions are not hidden by turn order.
+- The pass checks **PP spends exactly once per use**, zero-PP moves are refused, the AI never selects
+  an empty move, a fully depleted AI falls back to Struggle, and Struggle itself is free. It also
+  checks move names, power, accuracy, PP and descriptions for all 172 labels.
+- **AI PP bug fixed.** The foe's `performMove` calls were still passing `spendPp = false`; the AI could
+  therefore select a move forever and never reach Struggle. All foe action paths now spend PP, while
+  Struggle remains the free exception.
+
+### Coverage boundary
+- A native Lv. 100 set is still the last four learned moves. Status, early buff and drain techniques
+  are taught earlier and are normally replaced by the signature, late utility and finisher moves, so
+  the pass exercises those moves in controlled sets rather than changing the final-set design. Native
+  final sets cover **118/172** move IDs; the pass covers all **172**.
+
+### Checks
+`npx tsc --noEmit` clean; `npm test` **540 checks**; `npm run battle:pass` **3,990 checks**; `npm run
+build` **460.27 kB** JS (146.21 kB gzip), **50.17 kB** CSS (11.19 kB gzip); `npm run play` completes
+**8/8 sigils** with the party at Lv. 100. A browser QA battle showed the real move labels, a status
+move changing PP from 15/15 to 14/15 and applying poison, the AI spending PP on its reply, all four
+moves disabled at 0 PP, and the Struggle button appearing; the browser console had no errors.
+
 ## [0.42.0] — the long climb
 
 The authored campaign topped out around Lv. 27 while the battle system, the move tables and the

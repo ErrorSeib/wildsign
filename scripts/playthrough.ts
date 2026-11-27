@@ -922,12 +922,12 @@ async function main(): Promise<void> {
   }
 
   // Every wild species. This is the long part: rares need dozens of encounters.
+  // The sweep runs after the credits with the long-road rule active, so it also
+  // proves that Lv. 99–100 encounters remain catchable, not just reachable.
   if (FULL) {
-    // The exhaustive species sweep is a reachability check, not a level-100
-    // catch-pacing test. The long road is covered in smoke; keep this sweep on
-    // the authored bands so it stays a useful few-minute check, not a grind.
-    const longRoad = !!game.s.flags.creditsSeen;
-    game.s.flags.creditsSeen = false;
+    check('the species sweep runs with the long road active', !!game.s.flags.creditsSeen);
+    const sweepStarted = Date.now();
+    const caughtBefore = game.s.caught.length;
     const missed: string[] = [];
     for (const zone of Object.values(ZONES)) {
       if (!zone.encounters?.length) continue;
@@ -937,7 +937,11 @@ async function main(): Promise<void> {
         if (!(await catchSpecies(e.species, spot))) missed.push(`${zone.id}:${e.species}`);
       }
     }
-    check('caught every wild species', missed.length === 0, missed.join(','));
+    const sweepSeconds = ((Date.now() - sweepStarted) / 1000).toFixed(1);
+    log(
+      `long-road species sweep: ${game.s.caught.length - caughtBefore} caught in ${sweepSeconds}s; ${missed.length} failed`,
+    );
+    check('caught every wild species with long-road scaling', missed.length === 0, missed.join(','));
 
     check('the box holds the overflow', game.s.box.length > 0, String(game.s.box.length));
     const partySize = game.s.party.length;
@@ -972,7 +976,6 @@ async function main(): Promise<void> {
     const gap = dexGap();
     if (gap.length) log('dex gap:', gap.join(', '));
     check(`all ${SPECIES.filter((s) => !s.legendary).length} dex species obtainable`, gap.length === 0, gap.join(','));
-    if (longRoad) game.s.flags.creditsSeen = true;
   }
 
   console.log('\n--- end of run ---');

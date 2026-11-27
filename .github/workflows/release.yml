@@ -38,10 +38,11 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Typecheck and test
+      - name: Typecheck, smoke and battle pass
         run: |
           npx tsc --noEmit
           npm test
+          npm run battle:pass
 
       - name: Build desktop package
         run: npm run ${{ matrix.script }}

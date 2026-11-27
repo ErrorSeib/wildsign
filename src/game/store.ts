@@ -35,7 +35,7 @@ import { actOptionsFor, actReaction, battleBanter, checkText } from './acts';
 import type { Item } from './items';
 import { ITEMS, TYPE_DEVICE, getItem } from './items';
 import type { Interactable, TrainerDef, Zone } from './zones';
-import { postgameWildLevel, wildLevel } from './levels';
+import { partyAnchorLevel, postgameWildLevel, wildLevel } from './levels';
 import { RIVAL_LEVEL } from './campaign';
 import {
   START_POS,
@@ -1356,11 +1356,11 @@ export class Game {
     this.beginBattle({ kind: 'wild', foe, foeTeam: [foe] });
   }
 
-  /** The authored story band before the credits; the player's pace afterwards. */
+  /** The authored story band before the credits; the party's median afterwards. */
   private wildEncounterLevel(authoredMin: number, authoredMax: number): number {
     if (!this.s.flags.creditsSeen) return wildLevel(this.zoneId, authoredMin, authoredMax);
-    const strongest = Math.max(1, ...this.s.party.map((c) => c.level));
-    return postgameWildLevel(this.zoneId, strongest, authoredMin, authoredMax);
+    const anchor = partyAnchorLevel(this.s.party.map((c) => c.level));
+    return postgameWildLevel(this.zoneId, anchor, authoredMin, authoredMax);
   }
 
   /** Highest level in the party or box, for the post-game journal. */
@@ -1445,7 +1445,8 @@ export class Game {
     if (opts.kind === 'wild' && this.s.flags.creditsSeen && !this.s.flags.postgameWildHint) {
       this.s.flags.postgameWildHint = true;
       intro.push(
-        'The long road is open. Wild Undermon now rise with your strongest partner, up to Lv. 100.',
+        'The long road is open. Wild Undermon now follow your party\u2019s median level, up to Lv. 100. ' +
+          'Early routes run a few levels easier.',
       );
     }
     if (opts.kind === 'wild') intro.push(battleBanter(speciesOf(opts.foe)));
@@ -1612,7 +1613,7 @@ export class Game {
           b.stages.foe,
           b.stages.player,
           lines,
-          false,
+          true,
         );
       }
     }
@@ -1660,7 +1661,7 @@ export class Game {
         b.stages.foe,
         b.stages.player,
         lines,
-        false,
+        true,
       );
     };
     if (this.isPlayerFirst()) {
@@ -1702,7 +1703,8 @@ export class Game {
       return;
     }
     lines.push(`${userName} used ${move.name}!`);
-    if (spendPp) {
+    // Struggle is free; every real move costs its user one PP, including the foe.
+    if (spendPp && move.id !== STRUGGLE.id) {
       user.pp[move.id] = Math.max(0, (user.pp[move.id] ?? 0) - 1);
     }
     if (Math.random() * 100 > move.acc) {
@@ -2205,7 +2207,7 @@ export class Game {
           b.stages.foe,
           b.stages.player,
           lines,
-          false,
+          true,
         );
       }
       if (active.hp > 0 && b.foe.hp > 0) this.endOfTurnTicks(active, b.foe, lines);
@@ -2237,7 +2239,7 @@ export class Game {
         b.stages.foe,
         b.stages.player,
         lines,
-        false,
+        true,
       );
       if (target.hp > 0 && b.foe.hp > 0) this.endOfTurnTicks(target, b.foe, lines);
     }
@@ -2289,7 +2291,7 @@ export class Game {
         b.stages.foe,
         b.stages.player,
         lines,
-        false,
+        true,
       );
     }
     if (active.hp > 0 && b.foe.hp > 0) this.endOfTurnTicks(active, b.foe, lines);
@@ -2349,7 +2351,7 @@ export class Game {
         b.stages.foe,
         b.stages.player,
         lines,
-        false,
+        true,
       );
     }
     if (active.hp > 0 && b.foe.hp > 0) this.endOfTurnTicks(active, b.foe, lines);
@@ -2386,7 +2388,7 @@ export class Game {
           b.stages.foe,
           b.stages.player,
           lines,
-          false,
+          true,
         );
       }
       if (active.hp > 0 && b.foe.hp > 0) this.endOfTurnTicks(active, b.foe, lines);
@@ -2438,7 +2440,7 @@ export class Game {
         b.stages.foe,
         b.stages.player,
         lines,
-        false,
+        true,
       );
     }
     if (active.hp > 0 && b.foe.hp > 0) this.endOfTurnTicks(active, b.foe, lines);

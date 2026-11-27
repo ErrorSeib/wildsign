@@ -1,5 +1,5 @@
 import { darken, lighten, mix } from '../game/pixel';
-import { tileAt } from '../game/zones';
+import { ZONES, tileAt } from '../game/zones';
 import type { Zone, ZonePalette } from '../game/zones';
 
 const TILE = 64;
@@ -13,9 +13,11 @@ const TILE = 64;
 const TERRACE = 11;
 const MAX_TERRACE = 3;
 /** Horizontal parallax from the south-east camera: one pixel up shears left. */
-const KX = 0.34;
-const TALL_TOP = TILE + 80;
-const TALL_PAD = 60;
+const KX = 0.49;
+/** Screen depth of one north/south ground unit relative to one east/west unit. */
+export const GROUND_DEPTH = 0.72;
+const TALL_TOP = TILE + 150;
+const TALL_PAD = 112;
 const TALL_HEIGHT = TALL_TOP + TILE;
 
 /**
@@ -145,18 +147,12 @@ function roofTone(pal: ZonePalette): string {
  */
 const levelCache = new Map<string, Int8Array>();
 
-function levelField(zone: Zone): Int8Array {
-  const hit = levelCache.get(zone.id);
-  if (hit) return hit;
-
+function computeField(zone: Zone): Int8Array {
   const rows = zone.tiles.length;
   const cols = zone.tiles[0].length;
   const n = rows * cols;
   const field = new Int8Array(n);
-  if (!zone.world) {
-    levelCache.set(zone.id, field);
-    return field;
-  }
+  if (!zone.world) return field;
 
   const seed = hashString(zone.id);
   let src = new Float32Array(n);
@@ -249,17 +245,102 @@ function levelField(zone: Zone): Int8Array {
     }
   }
 
-  levelCache.set(zone.id, field);
   return field;
 }
 
-/** Cosmetic height in pixels of a tile's top face above the flat board. */
+/**
+ * Every outdoor zone is solved together, then the shared edges are levelled.
+ * Two zones used to choose their own terraces from their own noise, so a
+ * border could be one step higher on one side of the seam than the other and
+ * the join read as a crack. Reconciling the edges keeps the valley continuous.
+ */
+let worldFieldsBuilt = false;
+
+function buildWorldFields(): void {
+  worldFieldsBuilt = true;
+  const fields = new Map<Zone, Int8Array>();
+  for (const z of Object.values(ZONES)) {
+    if (z.world) fields.set(z, computeField(z));
+  }
+  // Some authored maps share a row or two of world space (the quarry town and
+  // its road overlap). One ground cell must not have two heights, or the upper
+  // canvas paints its own step over the lower one.
+  const owners = new Map<string, { zone: Zone; field: Int8Array; i: number }[]>();
+  for (const [zone, field] of fields) {
+    const cols = zone.tiles[0].length;
+    for (let y = 0; y < zone.tiles.length; y++) {
+      for (let x = 0; x < cols; x++) {
+        const key = `${zone.world!.x + x},${zone.world!.y + y}`;
+        const list = owners.get(key);
+        const entry = { zone, field, i: y * cols + x };
+        if (list) list.push(entry);
+        else owners.set(key, [entry]);
+      }
+    }
+  }
+  for (const list of owners.values()) {
+    if (list.length < 2) continue;
+    const value = Math.min(...list.map((e) => e.field[e.i]));
+    for (const e of list) e.field[e.i] = value;
+  }
+
+  // Adjacent zones keep their own relief: a path meeting a tree bank is a real
+  // step. Reading across the seam (see terrainHeight) is what stops that step
+  // from turning into a phantom cliff at the border.
+  for (const [zone, field] of fields) levelCache.set(zone.id, field);
+}
+
+function levelField(zone: Zone): Int8Array {
+  const hit = levelCache.get(zone.id);
+  if (hit) return hit;
+  if (!worldFieldsBuilt) buildWorldFields();
+  const built = levelCache.get(zone.id);
+  if (built) return built;
+  const solo = computeField(zone);
+  levelCache.set(zone.id, solo);
+  return solo;
+}
+
+let worldCells: Map<string, Zone> | null = null;
+
+/** The outdoor zone that owns a world tile, if any. */
+function zoneAtWorld(wx: number, wy: number): Zone | undefined {
+  if (!worldCells) {
+    worldCells = new Map();
+    for (const z of Object.values(ZONES)) {
+      if (!z.world) continue;
+      for (let y = 0; y < z.tiles.length; y++) {
+        for (let x = 0; x < z.tiles[0].length; x++) {
+          worldCells.set(`${z.world.x + x},${z.world.y + y}`, z);
+        }
+      }
+    }
+  }
+  return worldCells.get(`${wx},${wy}`);
+}
+
+/**
+ * Cosmetic height in pixels of a tile's top face above the flat board.
+ *
+ * Neighbouring zones share one world grid, so an edge tile must read the zone
+ * on the far side of the seam instead of falling back to zero. The old
+ * out-of-bounds zero painted a phantom cliff down every zone border, even
+ * where both sides were level ground.
+ */
 export function terrainHeight(zone: Zone, x: number, y: number): number {
   if (!zone.world) return 0;
   const cols = zone.tiles[0].length;
   const rows = zone.tiles.length;
-  if (x < 0 || x >= cols || y < 0 || y >= rows) return 0;
-  return levelField(zone)[y * cols + x] * TERRACE;
+  if (x >= 0 && x < cols && y >= 0 && y < rows) {
+    return levelField(zone)[y * cols + x] * TERRACE;
+  }
+  const wx = zone.world.x + x;
+  const wy = zone.world.y + y;
+  const beyond = zoneAtWorld(wx, wy);
+  if (!beyond?.world) return 0;
+  const lx = wx - beyond.world.x;
+  const ly = wy - beyond.world.y;
+  return levelField(beyond)[ly * beyond.tiles[0].length + lx] * TERRACE;
 }
 
 function drawGround(ctx: Ctx2, X: number, Y: number, h: number, color: string): void {
@@ -537,9 +618,10 @@ function drawRoofSlice(
   fp: Footprint,
   baseY: number,
   roof: string,
+  rise: number,
 ): void {
   const { left, right, ridge } = roofShape(fp);
-  const ridgeH = EAVE_H + ROOF_RISE;
+  const ridgeH = EAVE_H + rise;
   // West slope is turned toward the north-west sun; east slope is the shaded
   // side the south-east camera sees most of.
   drawRoofSlope(ctx, left, ridge, EAVE_H, ridgeH, baseY, baseY + TILE, lighten(roof, 0.3));
@@ -569,7 +651,7 @@ function drawRoofSlice(
   // roof edge and are deliberately sparse so the low-poly facets still read.
   for (const f of [0.2, 0.4, 0.6, 0.8]) {
     const westX = left + (ridge - left) * f;
-    const westH = EAVE_H + ROOF_RISE * f;
+    const westH = EAVE_H + rise * f;
     const westPx = westX - westH * KX;
     quad(
       ctx,
@@ -580,7 +662,7 @@ function drawRoofSlice(
       'rgba(8, 12, 14, 0.28)',
     );
     const eastX = ridge + (right - ridge) * f;
-    const eastH = ridgeH - ROOF_RISE * f;
+    const eastH = ridgeH - rise * f;
     const eastPx = eastX - eastH * KX;
     quad(
       ctx,
@@ -705,7 +787,7 @@ function facadeWindow(
   );
 }
 
-function drawFrontFacade(ctx: Ctx2, fp: Footprint, baseY: number, pal: ZonePalette): void {
+function drawFrontFacade(ctx: Ctx2, fp: Footprint, baseY: number, pal: ZonePalette, rise: number, entry: number): void {
   const bx = fp.x0 * TILE;
   const right = (fp.x1 + 1) * TILE;
   const front = baseY + TILE;
@@ -763,7 +845,7 @@ function drawFrontFacade(ctx: Ctx2, fp: Footprint, baseY: number, pal: ZonePalet
   // A person-sized door under the gable.
   const doorW = Math.min(34, Math.max(24, width * 0.2));
   const doorH = 42;
-  const doorX = bx + width / 2 - doorW / 2;
+  const doorX = entry - doorW / 2;
   quad(ctx, at(doorX - 3, doorH + 4), at(doorX + doorW + 3, doorH + 4), at(doorX + doorW + 3, 0), at(doorX - 3, 0), '#2d1d14');
   quad(ctx, at(doorX, doorH), at(doorX + doorW, doorH), at(doorX + doorW, 0), at(doorX, 0), '#70452a');
   quad(ctx, at(doorX + 4, doorH - 4), at(doorX + doorW / 2 - 2, doorH - 4), at(doorX + doorW / 2 - 2, 20), at(doorX + 4, 20), '#875431');
@@ -777,7 +859,7 @@ function drawFrontFacade(ctx: Ctx2, fp: Footprint, baseY: number, pal: ZonePalet
   quad(ctx, at(bx + 4, 4), at(right - 4, 4), at(right - 4, 0), at(bx + 4, 0), lighten(wall, 0.22));
 
   // South-facing gable triangle above the wall.
-  const gableH = WALL_H + ROOF_RISE - 4;
+  const gableH = WALL_H + rise - 4;
   const ridge = (bx + right) / 2;
   const apex = at(ridge, gableH);
   tri(ctx, at(bx, WALL_H), at(right, WALL_H), apex, lighten(wall, 0.18));
@@ -817,18 +899,18 @@ function drawFrontFacade(ctx: Ctx2, fp: Footprint, baseY: number, pal: ZonePalet
   ctx.clip();
   beam(at(bx + 5, WALL_H + 5), at(right - 5, WALL_H + 5), 5);
   beam(at(ridge, WALL_H), at(ridge, gableH), 5);
-  beam(at(bx + width * 0.28, WALL_H + 6), at(ridge, WALL_H + ROOF_RISE * 0.46), 4);
-  beam(at(right - width * 0.28, WALL_H + 6), at(ridge, WALL_H + ROOF_RISE * 0.46), 4);
+  beam(at(bx + width * 0.28, WALL_H + 6), at(ridge, WALL_H + rise * 0.46), 4);
+  beam(at(right - width * 0.28, WALL_H + 6), at(ridge, WALL_H + rise * 0.46), 4);
   // Vertical battens make the triangular face feel boarded, not painted on.
   for (const f of [0.26, 0.74]) {
     const bxv = bx + width * f;
-    const edgeH = WALL_H + ROOF_RISE * (1 - Math.abs(f - 0.5) * 2);
+    const edgeH = WALL_H + rise * (1 - Math.abs(f - 0.5) * 2);
     beam(at(bxv, WALL_H), at(bxv, edgeH - 5), 3);
   }
   ctx.restore();
 
   // Round attic vent in the gable.
-  const ventH = WALL_H + ROOF_RISE * 0.62;
+  const ventH = WALL_H + rise * 0.62;
   const [vx, vy] = at(ridge, ventH);
   ctx.beginPath();
   ctx.ellipse(vx, vy, 7, 7, 0, 0, Math.PI * 2);
@@ -841,10 +923,10 @@ function drawFrontFacade(ctx: Ctx2, fp: Footprint, baseY: number, pal: ZonePalet
   quad(ctx, [vx - 5, vy], [vx + 5, vy], [vx + 5, vy + 1], [vx - 5, vy + 1], '#d8c9aa');
 }
 
-function drawGableTrim(ctx: Ctx2, fp: Footprint, baseY: number, roof: string): void {
+function drawGableTrim(ctx: Ctx2, fp: Footprint, baseY: number, roof: string, rise: number): void {
   const { left, right, ridge } = roofShape(fp);
   const front = baseY + TILE;
-  const ridgeH = EAVE_H + ROOF_RISE;
+  const ridgeH = EAVE_H + rise;
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
@@ -863,23 +945,78 @@ function drawGableTrim(ctx: Ctx2, fp: Footprint, baseY: number, roof: string): v
   ctx.restore();
 }
 
-function drawBuildingSlice(
-  ctx: Ctx2,
-  fp: Footprint,
-  y: number,
-  baseY: number,
-  pal: ZonePalette,
-): void {
+// The ridge pitch, roofing and street detail follow each settlement's trade.
+const ROOFS: Record<string, readonly [string, number]> = {
+  alder_hollow: ['#966346', 41], slagmoor: ['#506372', 23],
+  bellwether: ['#a94e46', 36], saltmarch: ['#527d8d', 28],
+  coppervale: ['#508777', 32], highfen: ['#9b8750', 53],
+  thornhollow: ['#79445a', 46], vesper_keep: ['#41495f', 20],
+  foundry_yard: ['#604d48', 14],
+};
+
+/** Details in facade-local pixels, sheared with the wall and above foot level. */
+function streetDetail(ctx: Ctx2, id: string, x: number, y: number, w: number): void {
+  ctx.save();
+  ctx.transform(1, 0, KX, 1, x, y);
+  const bar = (left: number, top: number, width: number, height: number, color: string) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(left, top, width, height);
+  };
+  switch (id) {
+    case 'bellwether': // Canvas valance over the market frontage.
+      for (let i = 0; i < 12; i++) bar(w * (.08 + i * .07), -55, w * .07 + 1, i % 2 ? 11 : 14, i % 2 ? '#f4dfb8' : '#ab4548');
+      break;
+    case 'vesper_keep':
+      for (const f of [.24, .82]) {
+        bar(w*f, -79, 15, 39, '#583555');
+        tri(ctx, [w*f,-40], [w*f+15,-40], [w*f+7,-32], '#583555');
+        bar(w*f+6,-72,3,23,'#d5ac62');
+      }
+      break;
+    case 'coppervale': case 'foundry_yard':
+      for (const f of [.08,.89]) {
+        bar(w*f,-80,9,65,'#9b5940'); bar(w*f+2,-80,2,65,'#e1a36e');
+        for (const h of [-62,-31]) bar(w*f-2,h,13,4,'#494946');
+      }
+      break;
+    case 'saltmarch': // Rope swags hung from dock pegs.
+      ctx.strokeStyle = '#dec9a2'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(6,-62);
+      for (let i=0;i<4;i++) ctx.quadraticCurveTo((i+.5)*(w-12)/4+6,-35,(i+1)*(w-12)/4+6,-62);
+      ctx.stroke(); break;
+    case 'highfen':
+      for (let i=5;i<w-4;i+=7) bar(i,-82,5,9+(i%9),'#c0ab6b');
+      break;
+    case 'slagmoor':
+      for (let i=0;i<w;i+=26) bar(i,-14,Math.min(24,w-i),10,'#78818a');
+      break;
+    case 'thornhollow':
+      for (const f of [.15,.70]) {
+        bar(w*f-2,-58,28,6,'#5c4033');
+        for(let j=0;j<5;j++) {bar(w*f+j*5,-63-j%3,5,7,'#59713e');bar(w*f+j*5,-63-j%3,3,3,'#e69bb1');}
+      }
+      break;
+  }
+  ctx.restore();
+}
+
+function drawBuildingSlice(ctx: Ctx2, fp: Footprint, y: number, baseY: number, zone: Zone): void {
+  const left = fp.x0 * TILE;
   const right = (fp.x1 + 1) * TILE;
+  const pal = zone.palette;
+  const [tone, pitch] = ROOFS[zone.id] ?? [roofTone(pal), ROOF_RISE];
+  // Stable per-house variation: neighbouring roofs belong together, not to a stamp.
+  const variant = (fp.x0 + fp.y0 * 3) % 5;
+  const roof = mix(tone, variant % 2 ? '#eed0a4' : '#292b33', variant * .035);
+  const rise = pitch + variant - 2;
   drawSideWall(ctx, right, baseY, pal.wall);
-  const roof = roofTone(pal);
-  // On the southern slice the gable face must sit in front of the roof plane.
-  // Drawing the roof last covered most of the gable and turned the house into
-  // a dark lid over a facade.
-  drawRoofSlice(ctx, fp, baseY, roof);
+  drawRoofSlice(ctx, fp, baseY, roof, rise);
   if (y === fp.y1) {
-    drawFrontFacade(ctx, fp, baseY, pal);
-    drawGableTrim(ctx, fp, baseY, roof);
+    const door = zone.tiles[y].indexOf('D', fp.x0);
+    const entry = door >= fp.x0 && door <= fp.x1 ? (door + .5) * TILE : (left + right) / 2;
+    drawFrontFacade(ctx, fp, baseY, pal, rise, entry);
+    streetDetail(ctx, zone.id, left, baseY + TILE, right - left);
+    drawGableTrim(ctx, fp, baseY, roof, rise);
   }
 }
 
@@ -1211,7 +1348,7 @@ function drawTallTile(
     while (rowHasBuilding(y0 - 1)) y0--;
     let y1 = y;
     while (rowHasBuilding(y1 + 1)) y1++;
-    drawBuildingSlice(ctx, { x0, x1, y0, y1 }, y, baseY, pal);
+    drawBuildingSlice(ctx, { x0, x1, y0, y1 }, y, baseY, zone);
     return true;
   }
   if (ch === 'b') {
@@ -1257,7 +1394,8 @@ const tallCache = new Map<string, TallRow[]>();
 /**
  * Trees, rocks and buildings live in their own strip per map row so the world
  * can draw them above actors behind them and below actors in front. Each strip
- * is full width and has a fixed 96 px overhang, enough for the tallest roof.
+ * is full width with a fixed overhang, tall enough for the pre-stretched
+ * roofs at every zone's pitch.
  */
 export function lowPolyTallRows(zone: Zone): TallRow[] {
   const cached = tallCache.get(zone.id);
@@ -1278,7 +1416,15 @@ export function lowPolyTallRows(zone: Zone): TallRow[] {
     let drew = false;
     for (let x = 0; x < cols; x++) {
       const baseY = TALL_TOP - terrainHeight(zone, x, y);
+      // The ground plane is squashed on screen; stretch the strip about each
+      // tile's base by the same factor so trees and roofs keep their true
+      // height instead of shrinking with the depth compression.
+      ctx.save();
+      ctx.translate(0, baseY);
+      ctx.scale(1, 1 / GROUND_DEPTH);
+      ctx.translate(0, -baseY);
       if (drawTallTile(ctx, zone, x, y, baseY, rnd)) drew = true;
+      ctx.restore();
     }
     if (drew) result.push({ y, url: canvas.toDataURL('image/png') });
   }

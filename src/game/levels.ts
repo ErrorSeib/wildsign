@@ -79,15 +79,55 @@ export function wildLevel(zoneId: string, authoredMin: number, authoredMax: numb
 }
 
 /**
+ * The party's typical level, used by the long road. The median means one
+ * Lv. 100 carry does not drag every encounter to the cap while a newly caught
+ * creature is being trained; a solo or fully capped party still anchors at
+ * 100. An empty party is treated as level 1.
+ */
+export function partyAnchorLevel(levels: number[]): number {
+  const valid = levels
+    .filter((level) => Number.isFinite(level) && level > 0)
+    .sort((a, b) => a - b);
+  if (!valid.length) return 1;
+  const middle = Math.floor(valid.length / 2);
+  const median =
+    valid.length % 2 === 1
+      ? valid[middle]
+      : Math.round((valid[middle - 1] + valid[middle]) / 2);
+  return Math.max(1, Math.min(100, median));
+}
+
+/**
+ * Early routes ease below the party anchor; the last route keeps the full cap.
+ * The easing only starts once the party is high enough for the long road to
+ * matter, so a mixed party training a new catch still stays near its own band.
+ */
+const FULL_ANCHOR_ZONES = new Set(['thornhollow', 'vesper_keep']);
+const POSTGAME_EASE = new Map<string, number>(
+  WALK_ORDER.map((zoneId, index) => [
+    zoneId,
+    FULL_ANCHOR_ZONES.has(zoneId) ? 0 : Math.max(0, 6 - Math.floor(index / 2)),
+  ]),
+);
+
+function postgameEase(zoneId: string, anchorLevel: number): number {
+  const zoneEase = POSTGAME_EASE.get(zoneId) ?? 0;
+  const levelEase = Math.max(0, Math.floor((Math.round(anchorLevel) - 20) / 10));
+  return Math.min(zoneEase, levelEase);
+}
+
+/**
  * After the credits, the valley keeps pace with the player instead of staying
  * at its authored story band. This is the long road to the level cap: a rare
  * species still sits at the top of its local table, but the whole table moves
- * with the player's strongest partner, up to 100. It is deliberately a wild
- * rule rather than a new battle facility or a second region.
+ * with the party's median level, up to 100. Early routes ease down a few levels
+ * so catching there is not a cap fight; the late route keeps Lv. 100 reachable.
+ * It is deliberately a wild rule rather than a new battle facility or a second
+ * region.
  */
 export function postgameWildLevel(
   zoneId: string,
-  strongestLevel: number,
+  anchorLevel: number,
   authoredMin: number,
   authoredMax: number,
 ): number {
@@ -101,6 +141,6 @@ export function postgameWildLevel(
   // level follow the party. The wobble keeps a route from feeling quantised.
   const rarityOffset = Math.round(fraction * 2) - 1;
   const wobble = Math.random() < 0.2 ? -1 : Math.random() > 0.8 ? 1 : 0;
-  const level = Math.round(strongestLevel) + rarityOffset + wobble;
+  const level = Math.round(anchorLevel) - postgameEase(zoneId, anchorLevel) + rarityOffset + wobble;
   return Math.max(2, Math.min(100, level));
 }

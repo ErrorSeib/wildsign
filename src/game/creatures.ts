@@ -367,9 +367,25 @@ function buildLearnset(
   isFinal: boolean,
   arch: Arch,
   signature: string,
+  stageIndex: number,
+  stageCount: number,
 ) {
   const p = MOVE_POOL[type];
   const set = ARCH_PLANS[arch].map((entry) => ({ level: entry.level, moveId: p[entry.role] }));
+
+  // Each evolutionary stage needs its own fourth late move. The signature,
+  // late utility and t6 finisher stay shared by the family; only the capstone
+  // changes. Moving the existing entry (rather than adding a duplicate move)
+  // keeps the learn order clean and leaves the other family stages intact.
+  if (stageCount > 1) {
+    const capstoneRole: MoveRole | undefined =
+      stageIndex === 0 ? 't3' : stageIndex === 1 && stageCount > 2 ? 't4' : undefined;
+    if (capstoneRole) {
+      const capstone = set.find((entry) => entry.moveId === p[capstoneRole]);
+      if (capstone) capstone.level = 76;
+    }
+  }
+
   set.push({ level: 72, moveId: signature });
   set.push({ level: 74, moveId: p.late });
   if (type2 && isFinal) {
@@ -420,6 +436,8 @@ LINES.forEach((line, lineIndex) => {
         isFinal,
         line.arch,
         SIGNATURE_MOVES.get(lineIndex)!,
+        stageIdx,
+        line.names.length,
       ),
     };
     SPECIES.push(species);

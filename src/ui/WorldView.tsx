@@ -11,6 +11,7 @@ import type { Zone } from '../game/zones';
 import { speciesByName } from '../game/creatures';
 import { CreatureSprite, PersonSprite, PropSprite } from './sprites';
 import {
+  GROUND_DEPTH,
   lowPolyTallRows,
   lowPolyZoneImage,
   terrainHeight,
@@ -24,6 +25,10 @@ import { zoneMapImage } from './tiles';
 const TILE = 64;
 const VIEW_W = 20;
 const VIEW_H = 11;
+// Keep even the shallowest outdoor boards tall enough to fill the frame.
+const WORLD_ZOOM = 0.98;
+const WORLD_VIEW_W = VIEW_W / WORLD_ZOOM;
+const WORLD_VIEW_H = (712 / TILE) / (WORLD_ZOOM * GROUND_DEPTH);
 
 /** One depth band per map row: tall scenery first, actors in front. */
 const rowZ = (y: number): number => 100 + y * 10;
@@ -57,13 +62,19 @@ function useWalk(posKey: string, running: boolean): number {
  * only as far as the zones that actually cover the visible band can fill it —
  * that is what stops the pan from revealing empty grid past the map edge.
  */
-function cameraFor(zone: Zone, px: number, py: number): { camX: number; camY: number } {
+function cameraFor(
+  zone: Zone,
+  px: number,
+  py: number,
+  viewW: number,
+  viewH: number,
+): { camX: number; camY: number } {
   const cols = zone.tiles[0].length;
   const rows = zone.tiles.length;
   if (!zone.world) {
     return {
-      camX: clamp(px - Math.floor(VIEW_W / 2), 0, Math.max(0, cols - VIEW_W)),
-      camY: clamp(py - Math.floor(VIEW_H / 2), 0, Math.max(0, rows - VIEW_H)),
+      camX: clamp(px - Math.floor(viewW / 2), 0, Math.max(0, cols - viewW)),
+      camY: clamp(py - Math.floor(viewH / 2), 0, Math.max(0, rows - viewH)),
     };
   }
 
@@ -97,36 +108,36 @@ function cameraFor(zone: Zone, px: number, py: number): { camX: number; camY: nu
     return { lo, hi: Math.max(lo, hi - size - 1) };
   };
 
-  const centreX = x0 + px - Math.floor(VIEW_W / 2);
-  const centreY = y0 + py - Math.floor(VIEW_H / 2);
+  const centreX = x0 + px - Math.floor(viewW / 2);
+  const centreY = y0 + py - Math.floor(viewH / 2);
 
   // Settle the camera against the zones that actually fill the view, so a pan
   // across a seam never has to snap back inside a single zone's rectangle.
-  let camY = clamp(centreY, y0, Math.max(y0, y0 + rows - VIEW_H - 1));
-  let camX = clamp(centreX, x0, Math.max(x0, x0 + cols - VIEW_W - 1));
+  let camY = clamp(centreY, y0, Math.max(y0, y0 + rows - viewH - 1));
+  let camX = clamp(centreX, x0, Math.max(x0, x0 + cols - viewW - 1));
   for (let i = 0; i < 3; i++) {
     // Only zones that also cover the other axis may widen the range: two zones
     // sharing an x range but not a y range must not let the camera drift into
     // the empty band between them.
-    const across = band(spanX, camX, camX + VIEW_W);
+    const across = band(spanX, camX, camX + viewW);
     if (across.covered) {
       const over = across.hits.filter((z) => {
         const s = spanY(z);
-        return s.lo < camY + VIEW_H && s.hi > camY;
+        return s.lo < camY + viewH && s.hi > camY;
       });
       if (over.length) {
-        const l = limits(over.map(spanY), VIEW_H);
+        const l = limits(over.map(spanY), viewH);
         camY = clamp(centreY, l.lo, l.hi);
       }
     }
-    const down = band(spanY, camY, camY + VIEW_H);
+    const down = band(spanY, camY, camY + viewH);
     if (down.covered) {
       const over = down.hits.filter((z) => {
         const s = spanX(z);
-        return s.lo < camX + VIEW_W && s.hi > camX;
+        return s.lo < camX + viewW && s.hi > camX;
       });
       if (over.length) {
-        const l = limits(over.map(spanX), VIEW_W);
+        const l = limits(over.map(spanX), viewW);
         camX = clamp(centreX, l.lo, l.hi);
       }
     }
@@ -141,7 +152,10 @@ function cameraFor(zone: Zone, px: number, py: number): { camX: number; camY: nu
  */
 export function WorldView({ running = false }: { running?: boolean }) {
   const zone = game.zone();
-  const { camX, camY } = cameraFor(zone, game.player.x, game.player.y);
+  const zoom = zone.world ? WORLD_ZOOM : 1;
+  const viewW = zone.world ? WORLD_VIEW_W : VIEW_W;
+  const viewH = zone.world ? WORLD_VIEW_H : VIEW_H;
+  const { camX, camY } = cameraFor(zone, game.player.x, game.player.y, viewW, viewH);
   const sigils = game.sigilCount();
 
   const p = useSyncExternalStore(prefs.subscribe, prefs.get);
@@ -170,9 +184,9 @@ export function WorldView({ running = false }: { running?: boolean }) {
         const wy = z.world!.y;
         return (
           wx + z.tiles[0].length > camX &&
-          wx < camX + VIEW_W &&
+          wx < camX + viewW &&
           wy + z.tiles.length > camY &&
-          wy < camY + VIEW_H
+          wy < camY + viewH
         );
       })
     : [zone];
@@ -278,8 +292,8 @@ export function WorldView({ running = false }: { running?: boolean }) {
           const here = layer.id === zone.id;
           const ox = (layer.world?.x ?? 0) - camX;
           const oy = (layer.world?.y ?? 0) - camY;
-          const padX = layer.world ? 0 : Math.max(0, (VIEW_W - cols) * TILE) / 2;
-          const padY = layer.world ? 0 : Math.max(0, (VIEW_H - rows) * TILE) / 2;
+          const padX = layer.world ? 0 : Math.max(0, (viewW - cols) * TILE) / 2;
+          const padY = layer.world ? 0 : Math.max(0, (viewH - rows) * TILE) / 2;
           return (
             <div
               key={layer.id}
@@ -291,7 +305,9 @@ export function WorldView({ running = false }: { running?: boolean }) {
                 backgroundSize: '100% 100%',
                 backgroundRepeat: 'no-repeat',
                 imageRendering: layer.kind === 'interior' ? 'pixelated' : undefined,
-                transform: `translate3d(${padX + ox * TILE}px, ${padY + oy * TILE}px, 0)`,
+                transformOrigin: 'top left',
+                ...({ '--sprite-height': layer.world ? 1 / GROUND_DEPTH : 1 } as CSSProperties),
+                transform: `scale(${zoom}, ${zoom * (layer.world ? GROUND_DEPTH : 1)}) translate3d(${padX + ox * TILE}px, ${padY + oy * TILE}px, 0)`,
               }}
             >
               {layer.world
@@ -322,15 +338,22 @@ export function WorldView({ running = false }: { running?: boolean }) {
                       key={r.uid}
                       className="entity roamer"
                       style={{
-                        transform: `translate3d(${r.x * TILE - terrainHeight(layer, r.x, r.y) * WORLD_SHEAR}px, ${r.y * TILE - terrainHeight(layer, r.x, r.y)}px, 0)`,
+                        transform: `translate3d(${r.x * TILE}px, ${r.y * TILE}px, 0)`,
                         zIndex: rowZ(r.y) + 4,
                       }}
                       title={game.speciesById(r.speciesId).name}
                     >
-                      <CreatureSprite
-                        species={game.speciesById(r.speciesId)}
-                        className="roamer-sprite"
-                      />
+                      <div
+                        className="lift"
+                        style={{
+                          transform: `translate3d(${-terrainHeight(layer, r.x, r.y) * WORLD_SHEAR}px, ${-terrainHeight(layer, r.x, r.y)}px, 0)`,
+                        }}
+                      >
+                        <CreatureSprite
+                          species={game.speciesById(r.speciesId)}
+                          className="roamer-sprite"
+                        />
+                      </div>
                     </div>
                   ))
                 : null}
@@ -350,22 +373,30 @@ export function WorldView({ running = false }: { running?: boolean }) {
               {here ? (
                 <div
                   className="entity player"
+                  data-player-x={game.player.x}
+                  data-player-y={game.player.y}
+                  data-zone={zone.id}
                   style={{
-                    transform: `translate3d(${game.player.x * TILE - terrainHeight(zone, game.player.x, game.player.y) * WORLD_SHEAR}px, ${
-                      game.player.y * TILE - TILE - terrainHeight(zone, game.player.x, game.player.y)
-                    }px, 0)`,
+                    transform: `translate3d(${game.player.x * TILE}px, ${game.player.y * TILE - TILE}px, 0)`,
                     zIndex: rowZ(game.player.y) + 5,
                   }}
                 >
-                  <PersonSprite
-                    shirt={look.shirt}
-                    hair={look.hair}
-                    hat={look.hat}
-                    skin={look.skin}
-                    dir={facing}
-                    frame={step}
-                    size={TILE * 0.68}
-                  />
+                  <div
+                    className="lift"
+                    style={{
+                      transform: `translate3d(${-terrainHeight(zone, game.player.x, game.player.y) * WORLD_SHEAR}px, ${-terrainHeight(zone, game.player.x, game.player.y)}px, 0)`,
+                    }}
+                  >
+                    <PersonSprite
+                      shirt={look.shirt}
+                      hair={look.hair}
+                      hat={look.hat}
+                      skin={look.skin}
+                      dir={facing}
+                      frame={step}
+                      size={TILE * 0.68}
+                    />
+                  </div>
                 </div>
               ) : null}
             </div>

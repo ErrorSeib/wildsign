@@ -5,7 +5,10 @@ bottom as a record.
 
 ## P0 — correctness / blockers
 
-- [x] Headless smoke suite (`npm test`, now 521 checks).
+- [x] Headless smoke suite (`npm test`, now 548 checks).
+- [x] Exhaustive battle pass (`npm run battle:pass`): every species at Lv. 100, every native
+      four-move entry, all 172 move-table moves, PP/zero-PP/Struggle and AI PP (v0.42.1); every
+      evolution stage now has a distinct family max-level set and keeps its signature (v0.43.0).
 - [x] Wild-battle Mercy path with Soothe/Spare, calm meter and first-spare survey note.
 - [x] Browser coverage for trainer-battle Mercy refusal; repeat-spare suppression checked in smoke
       (v0.23.1).
@@ -31,6 +34,12 @@ bottom as a record.
       reset in Settings.
 
 ## P2 — content and polish
+
+- [x] Outdoor projection pass: 0.72 ground depth, 0.49 shear, counter-scaled trees/roofs/characters,
+      per-settlement roofs and facade details, doors on their authored tile, continuous elevation
+      across zone seams and eased terrace climbs (v0.44.0).
+- [ ] Walk the new camera on a real display: Alder Hollow → Millrace seam, a terrace climb, and one
+      tall-roof town (Highfen or Vesper Keep) for strip clipping. Not done in v0.44.0.
 
 - [x] Replayable credits: a “View credits” button in the journal after `creditsSeen`.
 - [x] Post-game journal chapter after the eighth sigil: rematch wins/peak, all 36 trainers, complete
@@ -60,9 +69,14 @@ bottom as a record.
       pixel-art interiors (v0.31.0).
 - [x] Long-climb balance: level cap 100, level-6 starters, boss-relative wild bands, smoothed XP and
       body-plan/signature move sets (v0.32.0).
-- [x] Post-game long road: after the credits, wild encounters rise with the strongest partner to
-      Lv. 100, with level-100 and 10-wild-win journal aims and an explained wild rule (v0.36.0).
-- [ ] Browser-play the long road at 1440×900 and a phone-width battle, not only the journal.
+- [x] Post-game long road: after the credits, wild encounters follow the party's median level up to
+      Lv. 100, with level-100 and 10-wild-win journal aims and an explained wild rule (v0.36.0;
+      median anchor v0.43.1).
+- [x] Browser-play the post-game loop at phone width (560×882): five catches, route-eased Lv. 93
+      encounters and Lv. 98–100 last-route encounters; common catches took one tuned throw.
+- [x] Automated browser smoke: title → creator → starter → Juno → journal via Playwright, plus a
+      CI workflow (v0.43.1).
+- [ ] Browser-play the long road at 1440×900 and run a full human 151-species loop.
 - [x] Creature idle cost: gate the shared clock to visible sprites, stop off-screen image swaps and
       skip off-screen guide/box layout with `content-visibility` (v0.39.0).
 - [ ] Window the 151-card field guide; its menu shell still samples below 60 FPS with the clock

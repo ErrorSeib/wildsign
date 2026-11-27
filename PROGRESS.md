@@ -1,6 +1,7 @@
 # PROGRESS
 
-Last updated: v0.42.0 (the story curve reaches the level cap).
+Last updated: v0.44.0 (the outdoor camera and the valley's shared ground; the long road still
+follows the party median).
 
 ## Where the game is now
 
@@ -21,7 +22,8 @@ release check.
 - **8** types, **8** capture devices, **3** healing tiers, status cures, revives.
 - **18** areas: 8 towns, 5 routes, 5 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
-- **540** smoke checks; renderer build **460.25 kB** (146.19 kB gzip), CSS **50.17 kB** (11.19 kB gzip).
+- **548** smoke checks + **3,992** battle-pass checks + **1** Playwright browser smoke; renderer
+  build **464.02 kB** (147.83 kB gzip), CSS **50.51 kB** (11.26 kB gzip).
 - **Desktop:** Windows installer / portable exe / itch zip and Linux AppImage / tar.gz built from the
   same Vite renderer through Electron 45.5.0. New tags get their real `CHANGELOG.md` section as the
   GitHub prerelease body; download instructions are appended by `scripts/release-notes.mjs` instead
@@ -31,6 +33,42 @@ release check.
 
 ## What was completed recently (details in CHANGELOG)
 
+- **Outdoor projection and shared ground (v0.44.0)**: the 3/4 camera now compresses ground depth to
+  0.72 and shears 0.49 px per pixel up, with tall scenery and characters counter-scaled so only the
+  ground is foreshortened. Town roofs and facades are per-settlement (pitch, material and a street
+  detail tied to each trade), and doors sit on their authored `D` tile. `terrainHeight` reads the
+  neighbouring zone across a seam instead of falling back to zero, all outdoor elevation fields are
+  solved together, and overlapping maps share one height, which closes the Alder/Millrace seam and
+  the two-row Slagmoor overlap. Actor height moved to a `.lift` wrapper with a 200 ms spring, so
+  terrace steps ease while the tile walk keeps its 180 ms linear cadence. Two smoke checks now guard
+  the seam invariants. Build and `npm run play` clean; **no browser re-review** this iteration.
+- **Browser smoke gate (v0.43.1)**: added Playwright and one real-input test for title → new trainer
+  → Rook’s starter choice → Juno → journal. It clears storage, uses instant battles, checks the
+  trainer tag, starter goal, stage-one journal and zero page errors. The dedicated Vite server uses
+  port 4173; failure traces/screenshots are ignored. A GitHub Actions workflow installs Chromium and
+  runs it on pushes and pull requests. The final run passed in **13.8s**.
+- **Long-road median anchor and route ramp (v0.43.1)**: post-credits wild encounters now follow
+  the **median** of the party's levels instead of its strongest member, so one Lv. 100 partner no
+  longer pins a newly caught creature's encounters to 99–100. A browser loop at 560×882 caught five
+  wilds; three of five took one tuned throw, one took two attacks plus a throw, and the rare
+  Sunbloom took two throws. Early routes now ease down by up to six levels (Millrace rolls 92–96 at
+  a Lv. 100 party), while Thornhollow keeps 98–100; the easing is capped by party level so a mixed
+  band still trains at its own level. The one-time hint, journal note, smoke suite and docs were
+  updated; `npm test` is now **546 checks**. The full species sweep runs with the rule active:
+  **89** wild species caught at Lv. 93–100, **0 failed**, **194.8s** sweep / **201s** wall, all
+  **151** dex species obtainable.
+- **Every evolution stage has its own four (v0.43.0)**: base stages now use their family's `t3` as a
+  level-76 capstone, while three-stage middle evolutions use `t4`; finals keep their secondary
+  `type2.t3` or primary `t5`. Signature, late utility and `t6` remain shared. All **155** max-level
+  sets are unique, all ordinary species keep one family signature, and the 17 affected families are
+  differentiated without changing final-form sets. Native set coverage rises to **123/172** move IDs.
+- **Battle pass and AI PP (v0.42.1)**: `npm run battle:pass` now builds all **155** species at Lv. 100,
+  executes all **620** native four-move entries and all **172** move-table moves, and checks status,
+  stage, heal, drain, recoil, finisher and label behaviour. Player PP is gated at zero, all foe action
+  paths now spend PP, and a depleted AI reaches Struggle. The pass records **3,990** checks; native
+  late sets cover **118/172** move IDs, with the remaining moves exercised in controlled sets because
+  the last-four rule replaces early status/buff/drain techniques. A cloud-browser QA battle confirmed
+  the real labels, PP depletion, poison application, disabled zero-PP moves and the Struggle button.
 - **Campaign level curve (v0.42.0)**: story trainer teams now scale to a peak table from Millrace
   **10** through the Provost **100**, while wild bands still derive at boss **−2…−5** from the local
   trainer peak. Juno is Lv. 10, static keepers scale with their zone but cannot outrank the boss, and
@@ -67,9 +105,10 @@ release check.
   the board one camera angle; tall scenery is split into per-row depth strips so trees and buildings
   occlude actors; people are scaled to 68% so doors, trees and characters share a believable scale.
   This was the first 2.5D pass; houses were still flat roof planes until v0.38.0.
-- **Long road (v0.36.0)**: after the credits, wild grass and roamer encounters keep pace with the
-  strongest party member up to **Lv. 100**, so the existing cap and 151-species guide are reachable
-  without a new region. Post-credits wild wins are counted; the journal adds **Raise a partner to
+- **Long road (v0.36.0; median anchor v0.43.1)**: after the credits, wild grass and roamer
+  encounters follow the party's **median level** up to **Lv. 100**, so a mixed party can train new
+  catches while a solo or fully capped party still reaches the cap. The existing 151-species guide
+  remains reachable without a new region. Post-credits wild wins are counted; the journal adds **Raise a partner to
   Lv. 100** and **Win 10 wild battles after the credits**, plus Highest Lv and Long-road wins in the
   sidebar. Story bands are unchanged before the credits.
 - **Narrow-window fit (v0.36.0)**: the Fit scale no longer floors at 0.5, so a 568px-wide window

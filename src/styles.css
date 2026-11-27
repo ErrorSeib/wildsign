@@ -447,7 +447,7 @@ img.pixel,
   transition: transform 0.18s linear;
   will-change: transform;
 }
-.entity::before {
+.lift::before {
   content: '';
   position: absolute;
   left: 9px;
@@ -459,9 +459,28 @@ img.pixel,
   transform: translate(7px, 2px) rotate(-7deg);
   z-index: 0;
 }
+.lift {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transition: transform 0.2s cubic-bezier(0.3, 1.32, 0.55, 1);
+  will-change: transform;
+}
+.lift > * {
+  position: relative;
+  z-index: 1;
+}
 .entity > * {
   position: relative;
   z-index: 1;
+}
+.map.world .entity .walker,
+.map.world .entity .roamer-sprite {
+  scale: 1 var(--sprite-height);
+  transform-origin: center bottom;
 }
 .entity img {
   width: 64px;

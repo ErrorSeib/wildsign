@@ -51,7 +51,11 @@ evolution, nor verified the final-battle credits delay in the browser.
     reduced-motion path, and the perfect/good bands by hand remain unverified.
 13. **The low-poly overworld is a 2.5D stage set.** It has cosmetic terraces, a fixed south-east
     camera, faceted cliffs, contact shadows and row-sorted trees/buildings, but it is still a 64 px
-    tile grid rather than a rotating 3D scene. Town houses now have an **84 px** wall and a **42 px**
+    tile grid rather than a rotating 3D scene. Since v0.44.0 the ground plane is compressed to 0.72
+    of a tile and sheared 0.49 px per pixel up, with trees, roofs and characters counter-scaled so
+    they keep their height. Town seams now share one elevation field, and terrace steps ease into
+    place over 200 ms. None of that has been re-reviewed on a real display yet, and the projection
+    is a drawn camera, not geometry the engine can rotate. Town houses now have an **84 px** wall and a **42 px**
     pitched, gable-fronted roof on the original footprint (126 px to the ridge), with the front gable
     drawn over the roof plane. A house close to the north edge of a map can still have its ridge leave
     the camera frame, and the broad footprint plus close camera still make houses dominate a street.
@@ -64,10 +68,11 @@ evolution, nor verified the final-battle credits delay in the browser.
     step. The current gate removes the clock's long tasks (3 / 719 ms → 0) and off-screen swaps
     (1,325 → 0), but it does not make the menu shell hold 60 FPS by itself. Low-end hardware is still
     unverified.
-15. **The post-credits long road is intentionally a grind at the top.** A Lv. 100 partner makes every
-    wild encounter Lv. 99–100, so filling the last guide slots is slower than the authored route
-    bands. The story itself now reaches Lv. 100 on the normal route (v0.42.0), but the post-game
-    species cleanup is still not hand-tuned.
+15. **The post-credits long road still grinds at the cap.** The v0.43.1 median anchor and route
+    ramp keep a mixed party at its own band and ease early routes (Millrace rolls Lv. 92–96 at a
+    Lv. 100 party), but Thornhollow still rolls Lv. 98–100, so the last guide slots remain slower
+    than the authored route bands. A five-catch browser loop was quick; a full 151-species human run
+    is still unmeasured.
 16. **The new story level curve is bot-tuned.** The deterministic bot reaches the cap with only the
     required story fights, but a human who swaps, heals and uses items differently may finish a few
     levels lower or higher. There has not been a human full playthrough since v0.42.0, and the
@@ -75,9 +80,12 @@ evolution, nor verified the final-battle credits delay in the browser.
 
 ## Resolved (kept for reference)
 
+- One Lv. 100 partner pinned every post-credits wild to Lv. 99–100 → long-road scaling now follows
+  the party median with an early-route ramp, so a mixed party trains new catches at their own band
+  and early-route catches are not cap fights (v0.43.1).
 - The level cap was ahead of the story → story trainers and Wardens now scale to Lv. 100 (v0.42.0),
-  and post-credits wilds still rise with the strongest partner, with journal aims and an in-fiction
-  explanation (v0.36.0).
+  and post-credits wilds rise with the party median, with journal aims and an in-fiction explanation
+  (v0.36.0; median anchor v0.43.1).
 - Fit cropped the right edge below 640px wide → the scale floor is 0.25, so the full frame fits
   (v0.36.0).
 - Slagmoor's third house had a door tile but no interior → it is now Tamsin's House with a resident,

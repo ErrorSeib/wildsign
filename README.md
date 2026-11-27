@@ -27,10 +27,13 @@ npm run dev      # http://localhost:3000
 ```
 
 ```bash
-npm test          # 540 headless data/logic checks
+npm test          # 548 headless data/logic checks
+npm run test:browser # Playwright: title -> starter -> first battle -> journal
+npm run browser:install # one-time Chromium download for test:browser
 npm run play      # a bot plays the campaign to the credits
 npm run play:trainers # ...and beats every one of the 36 trainers
 npm run play:full # ...and catches every wild species
+npm run battle:pass # 3,992 checks over every Lv. 100 set and all 172 moves
 npm run build     # typecheck + production build into dist/
 npm run preview   # serve the production build
 npm run package:win   # Windows installer, portable exe and itch-ready zip
@@ -118,8 +121,10 @@ Text speed and motion ride in the save; display, audio, box-sort and key-binding
   bounties and 25/50/100/151 milestones pay.
 - **Ending credits** with the run's trainer name, playtime, sigils, guide count, lead creature and
   Wildsign state.
-- **The long road**: after the credits, wild Undermon rise with your strongest partner up to **Lv.
-  100**, so the cap and the field guide remain finishable without a second region. The journal adds
+- **The long road**: after the credits, wild Undermon follow your party's **median level** up to
+  **Lv. 100**, so one high-level partner does not pin the road while you train a new catch. Early
+  routes ease down a few levels; the last route keeps the cap, so a solo or fully capped party still
+  reaches Lv. 100 and the field guide remains finishable without a second region. The journal adds
   level-100 and ten-post-game-win aims; story encounters keep their authored bands.
 
 ## Project structure
@@ -143,6 +148,6 @@ four save slots and save export/import, stored movesets with a forget/replace ch
 creature silhouettes, staged evolution anatomy, 96-pixel animated sprites, a calibrated low-poly
 overworld with fixed three-quarter camera and row-sorted scenery, faceted battle sets, a level-100
 cap with a post-credits long road, and a desktop release for
-Windows and Linux. Not yet done: automated browser tests, a final human balance pass, a phone-width
-battle layout, and a refresh of the title art/screenshots.
+Windows and Linux. Automated browser smoke covers the first-session path; a final human balance
+pass, a phone-width battle layout, and a refresh of the title art/screenshots remain.
 `KNOWN_ISSUES.md` has the honest gaps; `TESTING.md` says what was actually verified.
