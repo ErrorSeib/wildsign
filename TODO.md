@@ -45,9 +45,12 @@ bottom as a record.
       visual pass.
 - [x] Fix the one Slagmoor scenery door: the third house is now Tamsin's House with an interior,
       resident, shelf item and return warp (v0.27.0).
+- [x] Battle-scene polish: layered zone/type arena, biome silhouettes, clouds, fireflies, static
+      weather texture, entrance and idle beats, long-name HUD fit (v0.28.0).
 - [ ] Alder/Millrace water seam: shared channel or a deliberate embankment; currently a map redesign.
 - [ ] Title-screen art pass; refresh README screenshots from the current build.
 - [ ] Optional: bulk "release duplicates" filter in the box (current release is one at a time).
+- [ ] Visual pass for trainer, town and interior-hall arena variants, plus reduced motion.
 
 ## P3 — presentation / accessibility
 

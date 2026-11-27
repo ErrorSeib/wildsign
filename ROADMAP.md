@@ -48,6 +48,9 @@ path: Soothe three times, then Spare.
 - ✅ Animated tiles, creature idle breathing, hit shake/flash, vignette, wipes, title art.
 - ✅ Synthesised SFX with an explicit battle cue queue and per-place music.
 - ✅ Weather (rain, ash, motes) in the world and in battle, with HUD, opening line, move markers.
+- ✅ Layered, biome-aware battle arenas (v0.28.0): type-coloured skies, drifting clouds, ridges,
+  forest/moor/forge/town silhouettes, static mist, grouped fireflies, entrance beats; 60 FPS in the
+  checked forest/moor/forge battles.
 - ✅ Generated-art detail pass: species markings and stage-one features; deterministic townsfolk
   skin/hair/hat variation; timber-framed houses, stone footings, framed windows, flower boxes,
   glazed doors, roof rafters, chimneys and dormers; 45 non-blocking street props.

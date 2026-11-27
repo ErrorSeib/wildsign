@@ -7,11 +7,31 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.27.1) |
-| Build | `npm run build` | clean, 374.41 kB js (119.26 kB gzip), 42.27 kB css (9.38 kB gzip) |
+| Types | `npx tsc --noEmit` | clean (v0.28.0) |
+| Build | `npm run build` | clean, 383.04 kB js (122.19 kB gzip), 45.80 kB css (10.23 kB gzip) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
 | Smoke suite | `npm test` | 491 checks pass, including maps, save slots, keys, Mercy, stored moves, trainer classes, status icons, post-game journal counts, route-ledger data, Tamsin's House and repeat-spare refusal below |
-| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.27.0) |
+| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.28.0) |
+
+## Battle arenas (v0.28.0)
+
+Run against the cloud-browser dev preview at 1440×900, starting real wild battles through the live
+store and dismissing the opening queue:
+
+- [x] **Forest / motes.** Millrace Path rendered the treeline, ridge, type-coloured sky, drifting
+      cloud bands and firefly groups. A fresh-load rAF sample measured **60.3 FPS** at rest.
+- [x] **Moor / rain.** Slagmoor Road rendered standing stones, mire-coloured ground and the static
+      rain texture; the weather chip still read `RAIN · TIDE / FROST ×1.5`.
+- [x] **Forge / ashfall.** Foundry Yard rendered stacks, lit windows and ash motes under an Ember
+      accent; long foe names fit the HUD after the long-name style.
+- [x] **Motion without DOM cost.** Clouds, three firefly groups and the two combatant bobs were the
+      only arena animations; pausing the arena restored the baseline, and the final fresh-load arena
+      measured 60 FPS rather than the first draft's 24.
+- [x] **Console.** No console errors were captured after the final battle checks.
+
+Not tested: a trainer battle, a town or interior (hall) arena variant, the reduced-motion setting,
+phone width, or an audible check. Screenshots were inspected; motion was checked through computed
+animations and rAF frame rate, not recorded video.
 
 ## Tamsin's House (v0.27.0)
 

@@ -1,5 +1,31 @@
 # CHANGELOG
 
+## [0.28.0] — the arena breathes
+
+Battles used to open on a flat vertical gradient with a static dot grid. They now open on a
+layered, zone-aware arena: a type-coloured sky and sun, drifting clouds, ridges, biome silhouettes,
+static ground mist and drifting fireflies, with the existing static rain/ash/mote texture restored
+on top. Forest routes get a treeline, Slagmoor gets standing stones, the Foundry gets stacks and
+lit windows, and towns get roofs; interiors get pillars. The foe's first type supplies the accent,
+so a Verdant fight breathes green while an Ember fight burns red even in the same zone.
+
+Combatants now slide in from their sides, both idle-bob, and the newest console line steps in.
+Long foe names shrink instead of crowding the level, and the arena name sits quietly above the
+console. The HUD and command cards remain fully opaque.
+
+### Performance
+The first version used DOM particles and a moving mist layer; measured at 24 FPS on the cloud
+browser against a ~52 FPS static baseline. The shipped version keeps the mist static, moves the
+fireflies into three SVG groups and animates only those groups and the clouds. Cloud transforms use
+`transform-box: view-box`, which measured 60.2 FPS where `fill-box` measured 38.2. Final fresh-load
+battle measured **60.3 FPS** in Millrace Path; the static weather decision (D23) still stands.
+
+### Checks
+`npx tsc --noEmit` clean; `npm test` **491 checks**; build **383.04 kB** (122.19 kB gzip) JS and
+**45.80 kB** (10.23 kB gzip) CSS; `npm run play` completes **8/8 sigils** and credits. Browser-checked
+forest motes, moor rain and Foundry ashfall at 1440×900; no console errors. Trainer, town, hall and
+reduced-motion arena variants were not visually exercised; those are listed in `TESTING.md`.
+
 ## [0.27.1] — README media that actually ships
 
 The README's only screenshot pointed at `shots/seam-boundary.png`, but `shots/` is deliberately

@@ -1,6 +1,6 @@
 # PROGRESS
 
-Last updated: v0.27.1 (README title-screen media).
+Last updated: v0.28.0 (layered battle arenas).
 
 ## Where the game is now
 
@@ -21,12 +21,16 @@ release check.
 - **8** types, **8** capture devices, **3** healing tiers, status cures, revives.
 - **18** areas: 8 towns, 5 routes, 5 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
-- **491** smoke checks; build **374.41 kB** (119.26 kB gzip), CSS **42.27 kB** (9.38 kB gzip).
+- **491** smoke checks; build **383.04 kB** (122.19 kB gzip), CSS **45.80 kB** (10.23 kB gzip).
 - Save/export/import; box sort/release; weather HUD and 1.5x boosts; stored four-slot movesets with
   a post-battle forget/replace choice, PP, reload-safe pending moves and evolution build preservation.
 
 ## What was completed recently (details in CHANGELOG)
 
+- **Battle arenas (v0.28.0)**: battles open on a layered, biome-aware arena — type-coloured sky,
+  drifting clouds, ridges, treelines or standing stones or forge stacks, static mist, fireflies and
+  the weather texture. Combatants enter from the sides, both idle-bob, and long names no longer
+  crowd the level. Measured 60 FPS in-browser after removing the expensive DOM layers.
 - **The third door (v0.27.0)**: Slagmoor's third house is a real interior with Tamsin, a shelf item
   and a working return warp; a previously dead facade is now playable.
 - **Mercy audio identity (v0.26.0)**: Soothe and Spare have dedicated cues, a failed Spare has its

@@ -1,5 +1,26 @@
 # DECISIONS
 
+## D35 — Battle arenas are layered SVG, not a wall of animated DOM
+
+The battle screen needed to stop reading as a single gradient, but it cannot spend the game's frame
+budget doing it. The arena is therefore one decorative, `aria-hidden` SVG landscape plus two static
+mist bands and the existing static weather texture. The scene derives its sky from the zone palette
+and its accent from the foe's first type; biome silhouettes come from the zone: forest treelines,
+Slagmoor standing stones, Foundry stacks with lit windows, town roofs, interior pillars. The battle
+HUD, sprites and console stay outside the arena layer and keep their opaque cards.
+
+Motion is deliberately narrow: three cloud paths, three firefly groups and the combatant idle bobs.
+The first draft used sixteen DOM firefly spans and two animated mist layers; it measured 24 FPS
+against a 52 FPS static baseline, and pausing those layers restored the frame rate. Sixteen SVG
+circles grouped into three transforms recover the atmosphere without repainting sixteen layers.
+Clouds initially used `transform-box: fill-box`; that measured 38.2 FPS, while `transform-box: view-box`
+with a zero origin measured 60.2 FPS. The static weather texture from D23 remains — it is
+readable, cheap, and now sits under an arena that supplies the motion.
+
+The location label is part of the decorative arena, not a second HUD. Long foe names get a smaller
+name style rather than an ellipsis-first layout, because the level and species identity matter more
+than a fixed display size. Trainer, town, hall and reduced-motion variants still need a visual pass.
+
 ## D34 — A visible door should open, and the entrance should not spawn on the exit
 
 Slagmoor's third house had a door tile purely as scenery. Deleting the door would hide the

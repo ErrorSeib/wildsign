@@ -9,6 +9,7 @@ import { TYPE_STYLE } from '../game/types';
 import { WEATHER_BOOST, WEATHER_NAME } from '../game/weather';
 import { HpBar, StatusChip, TypeChips, XpBar } from './bits';
 import { CreatureSprite } from './sprites';
+import { BattleArena } from './BattleArena';
 
 type Panel = 'main' | 'moves' | 'bag' | 'party' | 'mercy';
 
@@ -26,6 +27,11 @@ const CUE_SOUND: Record<BattleEvent, () => void> = {
   capture: sfx.caught,
   heal: sfx.heal,
 };
+
+/** Keep long foe names inside the card without letting them crowd the level. */
+function infoNameClass(name: string): string {
+  return name.length > 14 ? 'info-name long' : 'info-name';
+}
 
 export function BattleView() {
   const b = game.battle;
@@ -110,15 +116,20 @@ export function BattleView() {
   const moves = game.usableMoves(active);
   const outOfPp = moves.every((m) => game.movePp(active, m.id) <= 0);
   const spareReady = b.kind === 'wild' && b.calm >= MERCY_CALM;
-  const dark = TYPE_STYLE[foeSpecies.types[0]].dark;
-  const gradient = `linear-gradient(180deg, ${dark} 0 18%, #18242f 18% 70%, #101820 70% 100%)`;
+  const foeStyle = TYPE_STYLE[foeSpecies.types[0]];
   const weather = game.zone().mood?.weather;
   const boostedTypes = weather ? WEATHER_BOOST[weather] : [];
 
   return (
-    <div className="battle-screen" style={{ background: gradient }}>
-      <div className="battle-glow" />
-      {weather ? <div className={`weather ${weather}`} aria-hidden="true" /> : null}
+    <div className="battle-screen">
+      <BattleArena
+        zone={game.zone()}
+        accent={foeStyle.main}
+        shade={foeStyle.dark}
+        weather={weather}
+        calm={b.calm}
+        trainer={b.kind === 'trainer'}
+      />
       {weather ? (
         <div
           className={`battle-weather ${weather}`}
@@ -134,7 +145,9 @@ export function BattleView() {
 
       <div className="battle-info foe-info">
         <div className="info-row">
-          <span className="info-name">{b.foeName}</span>
+          <span className={infoNameClass(b.foeName)} title={b.foeName}>
+            {b.foeName}
+          </span>
           <span className="info-lv">Lv {b.foe.level}</span>
         </div>
         <div className="info-types">
@@ -144,7 +157,7 @@ export function BattleView() {
         <HpBar hp={b.foe.hp} max={foeStats.maxHp} />
       </div>
 
-      <div className={`battle-foe ${pops.foe && !pops.foe.heal ? 'struck' : ''}`}>
+      <div key={b.foe.uid} className={`battle-foe ${pops.foe && !pops.foe.heal ? 'struck' : ''}`}>
         <CreatureSprite
           species={foeSpecies}
           className="battle-sprite foe-sprite"
@@ -158,7 +171,7 @@ export function BattleView() {
         ) : null}
       </div>
 
-      <div className={`battle-player ${pops.me && !pops.me.heal ? 'struck' : ''}`}>
+      <div key={active.uid} className={`battle-player ${pops.me && !pops.me.heal ? 'struck' : ''}`}>
         <CreatureSprite
           species={activeSpecies}
           className="battle-sprite player-sprite"
@@ -175,7 +188,9 @@ export function BattleView() {
 
       <div className="battle-info player-info">
         <div className="info-row">
-          <span className="info-name">{displayName(active)}</span>
+          <span className={infoNameClass(displayName(active))} title={displayName(active)}>
+            {displayName(active)}
+          </span>
           <span className="info-lv">Lv {active.level}</span>
         </div>
         <div className="info-types">
