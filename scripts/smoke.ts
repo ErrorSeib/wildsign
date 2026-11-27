@@ -55,6 +55,7 @@ import {
   normaliseBindings,
 } from '../src/game/keys';
 import { prefs } from '../src/game/prefs';
+import { creatureGrid } from '../src/game/creatureArt';
 
 // --- browser stubs, installed before the store module loads -------------------
 const mem = new Map<string, string>();
@@ -80,6 +81,26 @@ function check(name: string, ok: boolean, detail = ''): void {
 check('dex count is 151', DEX_COUNT === 151, String(DEX_COUNT));
 check('155 species total', SPECIES.length === 155, String(SPECIES.length));
 check('three keepers', KEEPER_NAMES.length === 3);
+
+// --- art variety -------------------------------------------------------------
+const silhouette = (name: string): string =>
+  creatureGrid(speciesByName(name), 0)
+    .map((row) => row.map((c) => (c ? '1' : '0')).join(''))
+    .join('');
+const silhouettes = new Map(SPECIES.map((sp) => [sp.name, silhouette(sp.name)]));
+for (const arch of ['quad', 'biped', 'serpent', 'avian', 'blob', 'insect'] as const) {
+  const unique = new Set(SPECIES.filter((sp) => sp.arch === arch).map((sp) => silhouettes.get(sp.name)));
+  check(`the ${arch} body plan has more than one silhouette`, unique.size >= 4, `${unique.size} silhouettes`);
+}
+const creepcap = silhouettes.get('Creepcap')!;
+const sunbloom = silhouettes.get('Sunbloom')!;
+let artDiff = 0;
+for (let i = 0; i < creepcap.length; i++) if (creepcap[i] !== sunbloom[i]) artDiff += 1;
+check('Creepcap and Sunbloom no longer share a silhouette', artDiff > 300, `${artDiff} pixels differ`);
+check(
+  'every species renders a non-empty sprite',
+  [...silhouettes.values()].every((s) => s.includes('1')),
+);
 
 // --- weather ----------------------------------------------------------------
 check(

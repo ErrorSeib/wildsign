@@ -1,5 +1,35 @@
 # CHANGELOG
 
+## [0.29.0] — a valley of silhouettes
+
+Wild encounters were sharing one body per archetype: a Creepcap and a Sunbloom were both the
+same green blob with the same antennae, feet and face. Every body plan now has several distinct
+silhouette families, and a species keeps its family through evolution.
+
+### Silhouette families
+- **Blobs (9):** slime, mushroom, flower, jelly, crystal, wisp, lantern, root, wraith. Creepcap is
+  now a capped mushroom with gills and a short stem; Sunbloom is a petal-ringed flower on a stem.
+- **Quadrupeds (6):** wolf, stag, boar, drake, armoured, floof.
+- **Bipeds (6):** imp, golem, knight, scarecrow, brute, hooded.
+- **Serpents (5):** cobra, eel, wyrm, vine, kraken.
+- **Avians (6):** songbird, owl, crow, bat, kite, phoenix.
+- **Insects (6):** beetle, moth, spider, mantis, bee, crab.
+
+### Per-line identity
+A second, line-stable trait varies creatures that share a family: Breezlet carries a halo, Driftling
+trails ribbons, Flurrit grows antlers; Hollowling keeps a lantern, Grimlet wears a crown; Acorny
+wears an acorn cap while Stalklet wears a field hat; the three kite lines use streamers, a forked
+tail or a broad fan. Evolution keeps the trait, so families stay coherent while neighbouring lines
+do not become palette swaps.
+
+### Checks
+`npx tsc --noEmit` clean; `npm test` **499 checks** (8 new art checks: at least four silhouettes per
+body plan, a different Creepcap/Sunbloom silhouette, and every species non-empty); build **406.42 kB**
+(129.36 kB gzip) JS and **45.80 kB** (10.23 kB gzip) CSS; `npm run play` completes 8/8 sigils and
+credits. Browser-checked a 155-species contact sheet and a real Millrace battle with Sunbloom facing
+Wild Creepcap; both read as different creatures at battle size. Art-only change; no frame-rate
+benchmark was rerun in this pass.
+
 ## [0.28.0] — the arena breathes
 
 Battles used to open on a flat vertical gradient with a static dot grid. They now open on a

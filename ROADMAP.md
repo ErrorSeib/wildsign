@@ -54,6 +54,9 @@ path: Soothe three times, then Spare.
 - ✅ Generated-art detail pass: species markings and stage-one features; deterministic townsfolk
   skin/hair/hat variation; timber-framed houses, stone footings, framed windows, flower boxes,
   glazed doors, roof rafters, chimneys and dormers; 45 non-blocking street props.
+- ✅ Creature silhouette families (v0.29.0): 38 forms across the six body plans, from mushroom and
+  flower blobs to krakens, mantises and phoenixes; line-stable halos, ribbons, antlers, lanterns,
+  crowns, hats and kite tails keep neighbouring lines distinct.
 - ⬜ Title-screen art pass beyond the current critter line-up; credits are in.
 - ⬜ Trainer-class battle intro variations (currently one generic trainer intro).
 - ✅ Mercy/sound feedback pass: dedicated Soothe/Spare/failed-Spare cues and a slower, quieter

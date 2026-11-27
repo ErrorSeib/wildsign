@@ -1,5 +1,21 @@
 # DECISIONS
 
+## D36 — Silhouette families before bespoke sprites
+
+One generated body per archetype made every Verdant blob a palette swap: Creepcap and Sunbloom
+shared a cap, antennae and face. Drawing 155 unrelated sprites would solve that by hand, but it
+would also make evolutions visually unrelated and turn every balance addition into an art task.
+
+Instead each of the six body plans has several complete silhouette families (blob 9, quadruped 6,
+biped 6, serpent 5, avian 6, insect 6). A species maps to a family by name or by a stable line/id
+hash, and every evolution in a line maps to the same family. Flavour-specific families are pinned:
+Creepcap is a mushroom, Sunbloom a flower, Krakenet a kraken, Crabble a crab.
+
+A second trait is derived from the **first species in the line**, not the current species, so an
+evolution does not suddenly grow a halo, lose its lantern or swap a hat. The three kite lines are
+explicitly pinned because their first ids happened to produce the same trait. This keeps the
+repository asset-free and code-reviewable while making neighbouring routes read differently.
+
 ## D35 — Battle arenas are layered SVG, not a wall of animated DOM
 
 The battle screen needed to stop reading as a single gradient, but it cannot spend the game's frame

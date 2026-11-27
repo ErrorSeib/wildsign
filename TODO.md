@@ -5,7 +5,7 @@ bottom as a record.
 
 ## P0 — correctness / blockers
 
-- [x] Headless smoke suite (`npm test`, now 491 checks).
+- [x] Headless smoke suite (`npm test`, now 499 checks).
 - [x] Wild-battle Mercy path with Soothe/Spare, calm meter and first-spare survey note.
 - [x] Browser coverage for trainer-battle Mercy refusal; repeat-spare suppression checked in smoke
       (v0.23.1).
@@ -47,6 +47,9 @@ bottom as a record.
       resident, shelf item and return warp (v0.27.0).
 - [x] Battle-scene polish: layered zone/type arena, biome silhouettes, clouds, fireflies, static
       weather texture, entrance and idle beats, long-name HUD fit (v0.28.0).
+- [x] Creature silhouette families: 38 forms across six body plans, line-stable secondary traits,
+      Creepcap/Sunbloom split, and smoke guards against a return to one shape per archetype
+      (v0.29.0).
 - [ ] Alder/Millrace water seam: shared channel or a deliberate embankment; currently a map redesign.
 - [ ] Title-screen art pass; refresh README screenshots from the current build.
 - [ ] Optional: bulk "release duplicates" filter in the box (current release is one at a time).

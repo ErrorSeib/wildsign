@@ -30,6 +30,9 @@ evolution, nor verified the final-battle credits delay in the browser.
 9. **The post-game journal has not been played through live.** Its chapter and counts were checked
    against a valid injected late-game save, and the goals share the real save flags, but no one has
    completed a genuine post-game rematch/guide run in the browser.
+10. **Creature-art variety is checked at sprite scale, not every display size.** All 155 species were
+    reviewed on a contact sheet and Creepcap/Sunbloom in a real battle at 1440×900; phone-width
+    battles, both idle frames of every species, and every evolution in motion remain unreviewed.
 
 ## Resolved (kept for reference)
 

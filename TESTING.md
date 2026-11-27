@@ -7,11 +7,32 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.28.0) |
-| Build | `npm run build` | clean, 383.04 kB js (122.19 kB gzip), 45.80 kB css (10.23 kB gzip) |
+| Types | `npx tsc --noEmit` | clean (v0.29.0) |
+| Build | `npm run build` | clean, 406.42 kB js (129.36 kB gzip), 45.80 kB css (10.23 kB gzip) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
-| Smoke suite | `npm test` | 491 checks pass, including maps, save slots, keys, Mercy, stored moves, trainer classes, status icons, post-game journal counts, route-ledger data, Tamsin's House and repeat-spare refusal below |
-| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.28.0) |
+| Smoke suite | `npm test` | 499 checks pass, including maps, save slots, keys, Mercy, stored moves, trainer classes, status icons, post-game journal counts, route-ledger data, Tamsin's House, repeat-spare refusal and art variety below |
+| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.29.0) |
+
+## Creature silhouettes (v0.29.0)
+
+Run against the cloud-browser dev preview at 1440×900:
+
+- [x] **Full contact sheet.** All 155 species were rendered at once and reviewed. Creepcap is a
+      capped mushroom; Sunbloom is a petal-ringed flower; the other blob forms (jelly, crystal, wisp,
+      lantern, root, wraith) read separately, as do the six quadruped, six biped, five serpent, six
+      avian and six insect families.
+- [x] **Line consistency.** Evolutions keep the form chosen for their line; the secondary traits
+      were checked on Acorny → Oakenby → Timberlord (same acorn cap), Hollowling → Hollowmaw (same
+      lantern), and the antlered/wisp and kite lines.
+- [x] **Real battle.** A Millrace fight with Sunbloom opposite Wild Creepcap showed two immediately
+      distinguishable creatures at battle size: a flower disc with petals versus a mushroom cap with
+      gills and a short stem.
+- [x] **Smoke guards.** Six checks assert at least four silhouettes per body plan, one asserts the
+      Creepcap/Sunbloom masks differ by more than 300 pixels, and one asserts no species renders an
+      empty sprite.
+
+Not tested: phone width, both idle frames of every species, every evolution in motion, or a fresh
+frame-rate benchmark. The art pass is rendering-only and did not change the arena.
 
 ## Battle arenas (v0.28.0)
 
