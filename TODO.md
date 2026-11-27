@@ -43,7 +43,7 @@ bottom as a record.
 - [x] Trainer-class battle intro variations (Warden, Ace, Pilgrim) before the trainer's authored
       lines; rematches skip the frame. Browser-checked all three paths (v0.41.0).
 - [x] Trainer-class identity: persistent class tag and first-meeting title card (v0.41.0). Phone
-      width and rematch presentation remain unverified.
+      width and reduced-motion presentation remain unverified; the rematch path was walked.
 - [x] Fix the one Slagmoor scenery door: the third house is now Tamsin's House with an interior,
       resident, shelf item and return warp (v0.27.0).
 - [x] Battle-scene polish: layered zone/type arena, biome silhouettes, clouds, fireflies, static

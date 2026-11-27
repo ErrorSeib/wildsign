@@ -26,8 +26,11 @@ verified.
 - [x] **Regression caught and fixed.** The first implementation reused the existing `.trainer-tag`
   class, which is absolutely positioned for the trainer footer; the new tag rendered in the wrong
   place. It is now `.trainer-class-tag`, and all three checks above pass visually.
-- [ ] Rematch presentation (card intentionally skipped), phone width and reduced motion are unverified.
-  The card is static UI; no new frame-budget measurement was taken.
+- [x] **Rematch — Mira, tier 2.** The first-meeting card is absent, the persistent tag reads
+  `Route ace` with `Rematch 2`, and the footer still shows `MILL-HAND MIRA · 2 LEFT`. The rematch
+  option had to be clicked rather than selected with Space/Enter in the cloud browser.
+- [ ] Phone width and reduced-motion presentation are unverified. The card is static UI; no new
+  frame-budget measurement was taken.
 
 ## Town art calibration (v0.40.0)
 

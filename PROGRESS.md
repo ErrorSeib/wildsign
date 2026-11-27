@@ -33,6 +33,7 @@ release check.
   persistent class tag above the foe name and a first-meeting title card with the trainer's authored
   title. Rematches skip the card so it stays a first-meeting beat. Ace, Warden and Pilgrim battles
   were browser-checked; the first tag CSS collided with the existing trainer footer and was renamed.
+  Mira's tier-2 rematch was also walked: no intro card, `Route ace` tag retained, `Rematch 2` shown.
   The field composition is unchanged after the card clears.
 - **Town massing and ground calibration (v0.40.0)**: town houses drop from 112 + 58 px to 84 + 42
   px, keeping the same footprint, door tile and warp. The front gable is drawn in front of the roof

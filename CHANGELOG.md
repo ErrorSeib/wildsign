@@ -22,8 +22,9 @@ data.
   remains intact. The initial class-tag CSS collided with the older footer selector; it is now
   `trainer-class-tag` and the collision is gone. The transient card uses no new arena artwork, so
   the field composition and frame budget are unchanged after it clears.
-- The first-meeting card is not shown on rematches by construction (`rematchTier`), but no rematch
-  was walked through by hand. Phone-width and reduced-motion presentation remain unverified.
+- **Rematch path walked.** Mira's tier-2 rematch opened without the first-meeting card, kept the
+  `Route ace` tag and showed `Rematch 2` in the foe card. Phone-width and reduced-motion
+  presentation remain unverified.
 
 ## [0.40.0] — the town stops reading as a stage flat
 
