@@ -7,12 +7,27 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.39.0) |
-| Build | `npm run build` | clean, 457.90 kB js (145.36 kB gzip), 48.54 kB css (10.85 kB gzip) |
+| Types | `npx tsc --noEmit` | clean (v0.40.0) |
+| Build | `npm run build` | clean, 458.67 kB js (145.64 kB gzip), 48.54 kB css (10.85 kB gzip) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
 | Smoke suite | `npm test` | 538 checks pass, including maps, save slots, keys, Mercy, ACT options/CHECK text, stored moves, trainer classes, status icons, post-game journal counts, long-road levels/wins, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands, distinct final movesets, FPS defaults, old-pref migration and overworld relief invariants below |
-| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.39.0) |
+| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.40.0) |
 | Full sweep | `npm run play:full` | complete, all 36 trainers, all 151 guide species, Lv. 100 reached, post-game wins recorded, exit 0 (v0.36.0) |
+
+## Town art calibration (v0.40.0)
+
+- [x] **Alder Hollow, play camera.** Houses now show an 84 px two-storey wall under a 42 px pitched
+  roof (126 px to the ridge, about 2.9 person-heights) on the original footprint. The front gable,
+  timbering and attic vent sit in front of the roof plane; each door has a lintel and a worn stone
+  threshold. The roof is a lifted slate value rather than a near-black lid.
+- [x] **Ground continuity.** A low-frequency world-space tone replaces the per-tile colour dice and
+  the triangle split is fixed to one diagonal. Grass reads as broad tonal ground instead of a
+  checkerboard; paths receive directional wheel ruts and occasional stones.
+- [x] **Frame sample.** The same Alder view read **45 FPS** over 1.5 s with Auto performance on
+  `LITE`; this is a cloud-browser sample, not a low-end or 60 FPS claim.
+- [ ] The map footprint and close camera still make the houses dominate the frame, and the north-edge
+  roof framing issue remains. A projection-consistency spike is the next art task; narrow/phone
+  overworld and a human route walk remain unverified.
 
 ## Creature idle cost (v0.39.0)
 

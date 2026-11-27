@@ -14,14 +14,19 @@ const TERRACE = 11;
 const MAX_TERRACE = 3;
 /** Horizontal parallax from the south-east camera: one pixel up shears left. */
 const KX = 0.34;
-const TALL_TOP = TILE + 120;
-const TALL_PAD = 72;
+const TALL_TOP = TILE + 80;
+const TALL_PAD = 60;
 const TALL_HEIGHT = TALL_TOP + TILE;
 
-/** Town-house massing. The roof is a real gable, not a flat footprint lid. */
-const WALL_H = 112;
-const ROOF_RISE = 58;
-const ROOF_OVERHANG = 7;
+/**
+ * Town-house massing. Keep the roof and the two-storey wall in proportion to
+ * the 44 px person: the old 112 + 58 px house read as a facade twice the
+ * height of the street. This keeps the same footprint and door tile while
+ * letting the roof sit on the building instead of becoming a dark lid.
+ */
+const WALL_H = 84;
+const ROOF_RISE = 42;
+const ROOF_OVERHANG = 6;
 const EAVE_H = WALL_H - 4;
 
 type Ctx2 = CanvasRenderingContext2D;
@@ -94,7 +99,14 @@ function quad(
   ctx.fill();
 }
 
-function topColor(ch: string, pal: ZonePalette, rnd: () => number, level: number): string {
+function topColor(
+  ch: string,
+  pal: ZonePalette,
+  rnd: () => number,
+  level: number,
+  gx: number,
+  gy: number,
+): string {
   const base =
     ch === 'w'
       ? pal.water
@@ -105,14 +117,21 @@ function topColor(ch: string, pal: ZonePalette, rnd: () => number, level: number
           : ch === '~'
             ? '#9a7448'
             : pal.ground;
-  const varied = rnd() > 0.58 ? lighten(base, 0.035) : rnd() < 0.25 ? darken(base, 0.025) : base;
+  // Broad value changes should cross tile boundaries. Per-tile dice made a
+  // checkerboard of clean rectangles; this low-frequency wash keeps the board
+  // quiet enough for the props and paths to carry the composition.
+  const broad = valueNoise(gx * 0.085, gy * 0.085, 0x51ed) - 0.5;
+  const grain = (rnd() - 0.5) * 0.012;
+  const tone = broad * 0.05 + grain;
+  const varied = tone >= 0 ? lighten(base, tone) : darken(base, -tone);
   // High terraces catch more light; low ground settles into the valley shade.
   return level >= 2 ? lighten(varied, 0.018 * (level - 1)) : varied;
 }
 
 /** One shared pitched-roof tone for every building in a palette. */
 function roofTone(pal: ZonePalette): string {
-  return mix(darken(pal.wall, 0.36), '#2c3d49', 0.55);
+  // Slate should sit one value below the wall, not become a black silhouette.
+  return mix(darken(pal.wall, 0.26), '#394c57', 0.46);
 }
 
 /**
@@ -243,7 +262,7 @@ export function terrainHeight(zone: Zone, x: number, y: number): number {
   return levelField(zone)[y * cols + x] * TERRACE;
 }
 
-function drawGround(ctx: Ctx2, X: number, Y: number, h: number, color: string, rnd: () => number): void {
+function drawGround(ctx: Ctx2, X: number, Y: number, h: number, color: string): void {
   const x0 = X - h * KX;
   const y = Y - h;
   const a: [number, number] = [x0, y];
@@ -253,13 +272,11 @@ function drawGround(ctx: Ctx2, X: number, Y: number, h: number, color: string, r
   // A broad, quiet surface. The old strong two-triangle split made every tile
   // a visible square; relief and cliff shadows now do the depth work instead.
   quad(ctx, a, b, c, d, color);
-  if (rnd() > 0.58) {
-    tri(ctx, a, b, c, mix(color, '#ffffff', 0.022));
-    tri(ctx, a, c, d, mix(color, '#05090b', 0.028));
-  } else {
-    tri(ctx, a, b, d, mix(color, '#ffffff', 0.014));
-    tri(ctx, b, c, d, mix(color, '#05090b', 0.022));
-  }
+  // Keep one fixed diagonal so the facets read as a single ground plane under
+  // one light source. Alternating the split per tile produced visible noise
+  // that competed with paths and props.
+  tri(ctx, a, b, c, mix(color, '#ffffff', 0.012));
+  tri(ctx, a, c, d, mix(color, '#05090b', 0.014));
 }
 
 /**
@@ -460,7 +477,7 @@ function drawBlock(
       darken(side, 0.4),
     );
   }
-  if (showTop) drawGround(ctx, X, Y, h, top, () => 0.4);
+  if (showTop) drawGround(ctx, X, Y, h, top);
   if (roof) {
     const a: [number, number] = [x0, y];
     const b: [number, number] = [x0 + TILE, y];
@@ -525,8 +542,8 @@ function drawRoofSlice(
   const ridgeH = EAVE_H + ROOF_RISE;
   // West slope is turned toward the north-west sun; east slope is the shaded
   // side the south-east camera sees most of.
-  drawRoofSlope(ctx, left, ridge, EAVE_H, ridgeH, baseY, baseY + TILE, lighten(roof, 0.27));
-  drawRoofSlope(ctx, ridge, right, ridgeH, EAVE_H, baseY, baseY + TILE, darken(roof, 0.27));
+  drawRoofSlope(ctx, left, ridge, EAVE_H, ridgeH, baseY, baseY + TILE, lighten(roof, 0.3));
+  drawRoofSlope(ctx, ridge, right, ridgeH, EAVE_H, baseY, baseY + TILE, darken(roof, 0.22));
   // A couple of depth-panel seams keep each large slope from reading as one
   // flat polygon.
   for (const d of [18, 46]) {
@@ -635,11 +652,11 @@ function drawSideWall(ctx: Ctx2, right: number, baseY: number, wall: string): vo
     ctx,
     [right, baseY],
     [right, bottom],
-    [right - 12 * KX, bottom - 12],
-    [right - 12 * KX, baseY - 12],
+    [right - 10 * KX, bottom - 10],
+    [right - 10 * KX, baseY - 10],
     darken(wall, 0.5),
   );
-  for (const h of [20, 34, 48, 62, 76, 90, 104]) {
+  for (const h of [16, 28, 40, 52, 64, 76]) {
     const px = right - h * KX;
     quad(
       ctx,
@@ -700,13 +717,13 @@ function drawFrontFacade(ctx: Ctx2, fp: Footprint, baseY: number, pal: ZonePalet
   quad(ctx, at(bx, WALL_H), at(right, WALL_H), at(right, 0), at(bx, 0), wall);
 
   // Foundation course.
-  quad(ctx, at(bx, 14), at(right, 14), at(right, 0), at(bx, 0), darken(wall, 0.4));
+  quad(ctx, at(bx, 10), at(right, 10), at(right, 0), at(bx, 0), darken(wall, 0.4));
   for (let x = bx + 14; x < right; x += 22) {
-    quad(ctx, at(x, 14), at(x + 1, 14), at(x + 1, 0), at(x, 0), 'rgba(12, 18, 18, 0.32)');
+    quad(ctx, at(x, 10), at(x + 1, 10), at(x + 1, 0), at(x, 0), 'rgba(12, 18, 18, 0.32)');
   }
 
   // Siding lines. They sit behind every opening.
-  for (const h of [26, 40, 54, 68, 82, 96]) {
+  for (const h of [16, 28, 40, 52, 64, 76]) {
     quad(
       ctx,
       at(bx, h),
@@ -729,29 +746,34 @@ function drawFrontFacade(ctx: Ctx2, fp: Footprint, baseY: number, pal: ZonePalet
 
   // Corner boards.
   for (const x of [bx, right - 4]) {
-    quad(ctx, at(x, WALL_H), at(x + 4, WALL_H), at(x + 4, 12), at(x, 12), lighten(wall, 0.18));
-    quad(ctx, at(x, WALL_H), at(x + 1, WALL_H), at(x + 1, 12), at(x, 12), darken(wall, 0.2));
+    quad(ctx, at(x, WALL_H), at(x + 4, WALL_H), at(x + 4, 10), at(x, 10), lighten(wall, 0.18));
+    quad(ctx, at(x, WALL_H), at(x + 1, WALL_H), at(x + 1, 10), at(x, 10), darken(wall, 0.2));
   }
 
-  const winW = Math.max(15, Math.min(23, width * 0.15));
-  const upperBottom = 80;
-  const upperTop = 98;
+  const winW = Math.max(14, Math.min(22, width * 0.15));
+  const upperBottom = 58;
+  const upperTop = 72;
   facadeWindow(ctx, front, bx + width * 0.15, winW, upperBottom, upperTop);
   facadeWindow(ctx, front, bx + width * 0.7, winW, upperBottom, upperTop);
   if (width >= 170) {
-    facadeWindow(ctx, front, bx + width * 0.12, winW, 26, 44);
-    facadeWindow(ctx, front, bx + width * 0.73, winW, 26, 44);
+    facadeWindow(ctx, front, bx + width * 0.12, winW, 16, 32);
+    facadeWindow(ctx, front, bx + width * 0.73, winW, 16, 32);
   }
 
   // A person-sized door under the gable.
   const doorW = Math.min(34, Math.max(24, width * 0.2));
-  const doorH = 46;
+  const doorH = 42;
   const doorX = bx + width / 2 - doorW / 2;
   quad(ctx, at(doorX - 3, doorH + 4), at(doorX + doorW + 3, doorH + 4), at(doorX + doorW + 3, 0), at(doorX - 3, 0), '#2d1d14');
   quad(ctx, at(doorX, doorH), at(doorX + doorW, doorH), at(doorX + doorW, 0), at(doorX, 0), '#70452a');
   quad(ctx, at(doorX + 4, doorH - 4), at(doorX + doorW / 2 - 2, doorH - 4), at(doorX + doorW / 2 - 2, 20), at(doorX + 4, 20), '#875431');
   quad(ctx, at(doorX + doorW / 2 + 2, doorH - 4), at(doorX + doorW - 4, doorH - 4), at(doorX + doorW - 4, 20), at(doorX + doorW / 2 + 2, 20), '#875431');
-  quad(ctx, at(doorX + doorW - 8, 24), at(doorX + doorW - 5, 24), at(doorX + doorW - 5, 19), at(doorX + doorW - 8, 19), '#e4c466');
+  quad(ctx, at(doorX + doorW - 8, 22), at(doorX + doorW - 5, 22), at(doorX + doorW - 5, 17), at(doorX + doorW - 8, 17), '#e4c466');
+  // A lintel and a worn stone threshold make the door an entrance rather
+  // than a brown rectangle painted on a flat wall.
+  quad(ctx, at(doorX - 4, doorH + 7), at(doorX + doorW + 4, doorH + 7), at(doorX + doorW + 4, doorH + 1), at(doorX - 4, doorH + 1), '#4a3221');
+  quad(ctx, at(doorX - 4, 5), at(doorX + doorW + 4, 5), at(doorX + doorW + 4, 0), at(doorX - 4, 0), lighten('#9a968c', 0.08));
+  quad(ctx, at(doorX - 4, 2), at(doorX + doorW + 4, 2), at(doorX + doorW + 4, 0), at(doorX - 4, 0), darken('#9a968c', 0.24));
   quad(ctx, at(bx + 4, 4), at(right - 4, 4), at(right - 4, 0), at(bx + 4, 0), lighten(wall, 0.22));
 
   // South-facing gable triangle above the wall.
@@ -766,7 +788,7 @@ function drawFrontFacade(ctx: Ctx2, fp: Footprint, baseY: number, pal: ZonePalet
   ctx.lineTo(...apex);
   ctx.closePath();
   ctx.clip();
-  for (const h of [122, 134, 146, 158]) {
+  for (const h of [88, 96, 104, 112]) {
     quad(ctx, at(bx, h), at(right, h), at(right, h - 1), at(bx, h - 1), 'rgba(12, 18, 20, 0.2)');
   }
   ctx.restore();
@@ -850,10 +872,15 @@ function drawBuildingSlice(
 ): void {
   const right = (fp.x1 + 1) * TILE;
   drawSideWall(ctx, right, baseY, pal.wall);
-  if (y === fp.y1) drawFrontFacade(ctx, fp, baseY, pal);
   const roof = roofTone(pal);
+  // On the southern slice the gable face must sit in front of the roof plane.
+  // Drawing the roof last covered most of the gable and turned the house into
+  // a dark lid over a facade.
   drawRoofSlice(ctx, fp, baseY, roof);
-  if (y === fp.y1) drawGableTrim(ctx, fp, baseY, roof);
+  if (y === fp.y1) {
+    drawFrontFacade(ctx, fp, baseY, pal);
+    drawGableTrim(ctx, fp, baseY, roof);
+  }
 }
 
 function drawTree(ctx: Ctx2, X: number, Y: number, pal: ZonePalette, rnd: () => number): void {
@@ -942,9 +969,9 @@ function drawGrass(ctx: Ctx2, X: number, Y: number, pal: ZonePalette, rnd: () =>
   }
 }
 
-function drawWater(ctx: Ctx2, X: number, Y: number, pal: ZonePalette, rnd: () => number): void {
+function drawWater(ctx: Ctx2, X: number, Y: number, pal: ZonePalette): void {
   const water = pal.water;
-  drawGround(ctx, X, Y, 0, water, rnd);
+  drawGround(ctx, X, Y, 0, water);
   tri(ctx, [X, Y + 8], [X + TILE, Y - 4], [X + TILE, Y + 22], lighten(water, 0.12));
   tri(ctx, [X, Y + 26], [X + TILE, Y + 12], [X + TILE, Y + 46], darken(water, 0.12));
   tri(ctx, [X, Y + 44], [X + TILE, Y + 32], [X, Y + 62], lighten(water, 0.06));
@@ -994,6 +1021,52 @@ function edgeScenery(zone: Zone, x: number, y: number): boolean {
   return x === 0 || x === zone.tiles[0].length - 1 || y === 0 || y === zone.tiles.length - 1;
 }
 
+/** Worn ruts and a few loose stones give the paths a direction and a scale. */
+function drawPathWear(
+  ctx: Ctx2,
+  X: number,
+  Y: number,
+  zone: Zone,
+  x: number,
+  y: number,
+  rnd: () => number,
+): void {
+  const up = tileAt(zone, x, y - 1) === '.';
+  const down = tileAt(zone, x, y + 1) === '.';
+  const left = tileAt(zone, x - 1, y) === '.';
+  const right = tileAt(zone, x + 1, y) === '.';
+  const vertical = (up || down) && !left && !right;
+  const horizontal = (left || right) && !up && !down;
+
+  ctx.save();
+  ctx.globalAlpha = 0.14;
+  ctx.strokeStyle = '#5b4028';
+  ctx.lineWidth = 3;
+  if (vertical) {
+    for (const offset of [20, 44]) {
+      ctx.beginPath();
+      ctx.moveTo(X + offset, Y);
+      ctx.lineTo(X + offset, Y + TILE);
+      ctx.stroke();
+    }
+  } else if (horizontal) {
+    for (const offset of [20, 44]) {
+      ctx.beginPath();
+      ctx.moveTo(X, Y + offset);
+      ctx.lineTo(X + TILE, Y + offset);
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
+
+  if (rnd() > 0.42) {
+    const px = X + 8 + rnd() * 48;
+    const py = Y + 10 + rnd() * 40;
+    quad(ctx, [px, py], [px + 3, py], [px + 3, py + 2], [px, py + 2], 'rgba(84, 61, 40, 0.34)');
+    quad(ctx, [px + 1, py], [px + 3, py], [px + 3, py + 1], [px + 1, py + 1], 'rgba(214, 191, 145, 0.34)');
+  }
+}
+
 function drawGroundTile(ctx: Ctx2, zone: Zone, x: number, y: number, rnd: () => number): void {
   const ch = zone.tiles[y][x];
   const X = x * TILE;
@@ -1010,14 +1083,18 @@ function drawGroundTile(ctx: Ctx2, zone: Zone, x: number, y: number, rnd: () => 
   const hEast = terrainHeight(zone, x + 1, y);
   const hNorth = terrainHeight(zone, x, y - 1);
   const hWest = terrainHeight(zone, x - 1, y);
+  const gx = zone.world ? zone.world.x + x : x;
+  const gy = zone.world ? zone.world.y + y : y;
   drawCliff(ctx, X, Y, h, hSouth, hEast, pal, ch);
-  drawGround(ctx, X, Y, h, topColor(ch, pal, rnd, h / TERRACE), rnd);
+  drawGround(ctx, X, Y, h, topColor(ch, pal, rnd, h / TERRACE, gx, gy));
   drawTerraceShade(ctx, X, Y, h, hNorth, hWest);
   const top = Y - h;
   const topX = X - h * KX;
 
+  if (ch === '.') drawPathWear(ctx, topX, top, zone, x, y, rnd);
+
   if (ch === 'w') {
-    drawWater(ctx, topX, top, pal, rnd);
+    drawWater(ctx, topX, top, pal);
     return;
   }
 

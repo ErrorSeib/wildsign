@@ -138,7 +138,7 @@ The two-chapter campaign is complete and playable from the title screen to the c
 sigils, 36 trainers, 151 guide species, weather, wild Mercy, timing strikes, ACT/CHECK, battle
 banter, box management, remappable controls,
 four save slots and save export/import, stored movesets with a forget/replace choice, distinct
-creature silhouettes, staged evolution anatomy, 96-pixel animated sprites, a terraced low-poly
+creature silhouettes, staged evolution anatomy, 96-pixel animated sprites, a calibrated low-poly
 overworld with fixed three-quarter camera and row-sorted scenery, faceted battle sets, a level-100
 cap with a post-credits long road, and a desktop release for
 Windows and Linux. Not yet done: automated browser tests, a final human balance pass, a phone-width

@@ -1,6 +1,6 @@
 # PROGRESS
 
-Last updated: v0.39.0 (creature idle clock only runs for visible sprites).
+Last updated: v0.40.0 (town massing and ground tone calibrated).
 
 ## Where the game is now
 
@@ -21,7 +21,7 @@ release check.
 - **8** types, **8** capture devices, **3** healing tiers, status cures, revives.
 - **18** areas: 8 towns, 5 routes, 5 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
-- **538** smoke checks; renderer build **457.90 kB** (145.36 kB gzip), CSS **48.54 kB** (10.85 kB gzip).
+- **538** smoke checks; renderer build **458.67 kB** (145.64 kB gzip), CSS **48.54 kB** (10.85 kB gzip).
 - **Desktop:** Windows installer / portable exe / itch zip and Linux AppImage / tar.gz built from the
   same Vite renderer through Electron 45.5.0.
 - Save/export/import; box sort/release; weather HUD and 1.5x boosts; stored four-slot movesets with
@@ -29,6 +29,13 @@ release check.
 
 ## What was completed recently (details in CHANGELOG)
 
+- **Town massing and ground calibration (v0.40.0)**: town houses drop from 112 + 58 px to 84 + 42
+  px, keeping the same footprint, door tile and warp. The front gable is drawn in front of the roof
+  plane, doors gain a lintel and stone threshold, and the roof no longer reads as a black slab. The
+  ground uses a low-frequency world-space tone instead of per-tile dice, with one fixed facet
+  diagonal; paths gain faint wheel ruts and loose stones. Alder sampled 45 FPS with `LITE` in the
+  cloud browser. Houses still dominate the frame, so the next art decision is projection
+  consistency, not another height tweak.
 - **Visible-only idle clock (v0.39.0)**: a shared IntersectionObserver now gates each creature sprite;
   only sprites on screen subscribe to the eight-frame clock. In the 151-entry field guide this cut
   image swaps from 1,325 to 70 per two seconds, removed all off-screen swaps and dropped three long

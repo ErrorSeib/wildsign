@@ -1,5 +1,41 @@
 # CHANGELOG
 
+## [0.40.0] — the town stops reading as a stage flat
+
+The fixed-camera overworld had a coherent idea but the scale and surface treatment fought it. The
+town houses were 112 px walls under 58 px roofs, nearly four person-heights tall, and the roof plane
+was painted after the front gable so it covered the face that should have carried the silhouette.
+The ground also varied its colour and triangle split per tile, producing a checkerboard that
+competed with paths and props.
+
+### Massing and silhouette
+- **Houses calibrated to the street.** Walls are now **84 px** with **42 px** roofs, roughly 2.9
+  person-heights in total instead of 3.9. The footprint, door tile, warp, collision and two-storey
+  window rhythm are unchanged. Windows, siding, foundation and corner boards were respaced to the
+  shorter wall.
+- **The front gable is in front of the roof.** The roof is drawn first and the southern gable face
+  second, so the timbered triangle reads as the front of the building instead of being buried under
+  a dark roof plane. The roof tone was lifted one value so it no longer becomes a black slab.
+- **Doors have a lintel and a stone threshold.** Small pieces of architecture at the entrance make a
+  door read as an opening rather than a brown rectangle painted on the facade.
+
+### Ground and paths
+- **Broad ground tone replaces per-tile dice.** A low-frequency world-space wash carries colour
+  across tile boundaries; the grain is now a small fraction of its old strength. The facet split is
+  fixed to one diagonal so the board reads as one lit plane rather than alternating triangles.
+- **Paths carry wear.** Long paths get two faint wheel ruts aligned to their direction, and occasional
+  loose stones. The road now has a direction and a human scale without adding collision props.
+
+### Checks and measurement
+- `npx tsc --noEmit` clean; `npm test` **538 checks** pass; `npm run build` **458.67 kB** JS
+  (145.64 kB gzip), **48.54 kB** CSS (10.85 kB gzip); `npm run play` completes **8/8 sigils**.
+- Alder Hollow browser check at the play camera shows the shorter two-storey front, the gable and
+  timbering over the roof, door thresholds, smoother grass and faint path ruts. A 1.5 s sample read
+  **45 FPS** with Auto performance choosing `LITE`; this is a cloud sample, not a 60 FPS guarantee.
+- The houses still occupy a large part of the frame because the map footprint is broad and the
+  camera is close. The next step is a **projection-consistency spike** (foreshortened ground plane
+  and one shared camera pitch), not another cosmetic height tweak.
+
 ## [0.39.0] — the guide only animates what you can see
 
 The shared eight-frame creature clock was waking every mounted sprite, including the 151 cards in

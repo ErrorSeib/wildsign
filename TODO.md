@@ -71,6 +71,10 @@ bottom as a record.
       shadows, row-sorted trees/buildings and corrected actor/building scale (v0.37.0).
 - [x] Town-house massing: 112 px two-storey walls, pitched gable roofs, timbered gables and a visible
       east wall, still on the original `H`/`D` footprint (v0.38.0).
+- [x] Town silhouette and ground calibration: 84 px walls, 42 px roofs, gable in front of the roof,
+      entrance thresholds, broad ground tone and worn paths (v0.40.0).
+- [ ] Projection-consistency spike: foreshorten the ground plane, choose one camera pitch and test a
+      corrected 2.5D target against the baked board before changing the renderer.
 - [ ] Alder/Millrace water seam: shared channel or a deliberate embankment; currently a map redesign.
 - [x] Narrow-window fit: lower the fit floor so the full frame is visible at 568px rather than
       cropping the right-hand menus (v0.36.0).

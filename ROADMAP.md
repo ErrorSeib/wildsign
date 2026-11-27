@@ -170,6 +170,9 @@ Ordered by player impact, not by implementation convenience:
 10. ✅ **Visible-only idle clock (v0.39.0):** the shared eight-frame creature clock subscribes only
    to sprites in view, with off-screen guide/box layout skipped; the long guide menu shell still
    needs windowing.
+11. ✅ **Town silhouette and ground calibration (v0.40.0):** 84 px walls under 42 px roofs, the front
+   gable drawn over the roof plane, entrance thresholds, broad ground tone and worn paths. The close
+   camera still lets broad footprints dominate; a projection-consistency spike is next.
 
 ## Release gate
 A checkpoint is only called stable when `npx tsc --noEmit`, `npm test`, `npm run build` and

@@ -1,5 +1,31 @@
 # DECISIONS
 
+## D43 — Calibrate the town to the street before reaching for a 3D renderer
+
+The fixed south-east camera is a deliberate constraint: screen-up remains north, collision and
+movement stay on the rectangular 64 px grid, and the board is baked because it never rotates. The
+last two house passes treated the facade as a drawing problem, though. At 112 px of wall under a 58
+px roof the building was almost four person-heights tall, and the roof was painted after the front
+gable, so the dark roof plane buried the face that should have carried the silhouette.
+
+The town is now calibrated against the street instead. The wall is **84 px**, the roof rise **42 px**,
+and the ridge sits **126 px** above the ground (about 2.9 person-heights). The footprint, door tile,
+warp and collision are untouched. The roof is drawn first, then the southern gable, so the timbered
+triangle reads as the front of the building; the roof tone is lifted one value so it does not become
+a black lid. Entrance lintels and stone thresholds give the door an architectural edge. Paths get
+directional wheel ruts and occasional stones, and ground colour now comes from a low-frequency
+world-space wash with one fixed facet diagonal instead of per-tile dice. That removes the
+checkerboard without changing the logical map.
+
+A real 3D renderer, a pre-rendered 3D plate and a rotating isometric camera were all considered and
+rejected for this step. The camera is fixed, so baking is the correct runtime architecture; the
+remaining problem is projection consistency (square tile tops under upright walls, and a close
+camera making broad footprints dominate), not the bake itself. The next art decision is a one-block
+projection spike with a foreshortened ground plane and one shared camera pitch, measured before
+anything is migrated. A house ridge can still leave the frame near a map's north edge, and the
+broad town footprints still fill a street; those are framing/composition issues to fix in that
+spike, not reasons to replace the renderer.
+
 ## D42 — Idle creatures subscribe only while visible
 
 The eight-frame creature idle is one shared 140 ms clock, not a timer per sprite. That kept the

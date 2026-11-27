@@ -20,7 +20,8 @@ evolution, nor verified the final-battle credits delay in the browser.
    idle in a real battle and the world at 1440×900 after removing the animated arena SVG and sprite
    filters. v0.37.0's high-resolution visual check held **60 FPS** in Bellwether and sampled **33–54
    FPS** at the dense Alder tree edge. The taller v0.38.0 houses sampled **33–60 FPS** around Alder;
-   Auto performance parks decoration when sustained samples fall under 48 FPS. v0.39.0's guide test
+   Auto performance parks decoration when sustained samples fall under 48 FPS. v0.40.0's Alder view
+   sampled **45 FPS** with `LITE` engaged after the town and ground pass. v0.39.0's guide test
    sampled **32 FPS** with visible-only animation and **29 FPS** with the clock stopped, so the
    151-card menu shell, not the creature clock, remains the sub-60 cost. A physical low-end
    Android/Tauri device, phone-width battle, disabled GPU acceleration and long thermal runs remain
@@ -50,9 +51,10 @@ evolution, nor verified the final-battle credits delay in the browser.
     reduced-motion path, and the perfect/good bands by hand remain unverified.
 13. **The low-poly overworld is a 2.5D stage set.** It has cosmetic terraces, a fixed south-east
     camera, faceted cliffs, contact shadows and row-sorted trees/buildings, but it is still a 64 px
-    tile grid rather than a rotating 3D scene. Town houses now have a full 112 px wall and a pitched,
-    gable-fronted roof with a visible east wall, but a house close to the north edge of a map can have
-    its ridge leave the camera frame; the roof depth can still look large beside a short terrace.
+    tile grid rather than a rotating 3D scene. Town houses now have an **84 px** wall and a **42 px**
+    pitched, gable-fronted roof on the original footprint (126 px to the ridge), with the front gable
+    drawn over the roof plane. A house close to the north edge of a map can still have its ridge leave
+    the camera frame, and the broad footprint plus close camera still make houses dominate a street.
     Terrain height is not collision: hills never block movement, and the same route may show a
     terrace edge that is not a wall. Interiors keep detailed pixel tiles. A real 3D renderer would be
     a separate engine change.
