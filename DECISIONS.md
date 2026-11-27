@@ -392,6 +392,16 @@ first read. If a v2 autosave already exists and differs, the legacy copy goes in
 slot rather than being deleted. Export/import remain the off-machine path and load into the
 autosave only.
 
+## D25 — Desktop is Electron around the same renderer
+
+The game was already a complete Vite/React application, and the build host has no Rust/Android
+toolchain. Electron lets the shipped renderer run unchanged on Windows and Linux with a real window,
+icon, F11 fullscreen and an independent save store. The renderer runs sandboxed with no Node API;
+the shell serves `dist/` from a private `app://` scheme so localStorage has a stable secure origin
+and `file://` path quirks cannot break saves. The app is packaged as an asar with no duplicate
+`node_modules`. The tradeoff is download size (~115–147 MB), accepted for this testing release;
+Tauri or a native wrapper can replace the shell later without touching the game.
+
 ## D22 — Weather is a rule with a face
 
 The 1.5x multiplier existed in `calcDamage` before the battle screen acknowledged it, which made it

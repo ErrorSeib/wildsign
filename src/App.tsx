@@ -3,6 +3,7 @@ import type { KeyAction, KeyBindings } from './game/keys';
 import { actionForCode, isKeyCapturing } from './game/keys';
 import { music } from './game/music';
 import { RUN_STEP_MS, WALK_STEP_MS } from './game/motion';
+import { perf } from './game/perf';
 import type { WindowScale } from './game/prefs';
 import { prefs } from './game/prefs';
 import { sfx } from './game/sfx';
@@ -86,14 +87,8 @@ function useKeyboard(bindings: KeyBindings): boolean {
           game.endBattle();
           return;
         }
-        if (game.battle?.phase === 'choose' && /^[1-4]$/.test(e.key)) {
-          const idx = Number(e.key) - 1;
-          const active = game.activeCreature();
-          if (active && game.usableMoves(active)[idx]) {
-            e.preventDefault();
-            game.useBattleMove(idx);
-          }
-        }
+        // BattleView owns 1–4 now: a damaging pick has to pass through the
+        // timing bar before the engine resolves it.
         return;
       }
       if (game.screen !== 'world') {
@@ -185,26 +180,21 @@ function useKeyboard(bindings: KeyBindings): boolean {
   return running;
 }
 
-/** A small rAF sampler, only mounted when the setting is on. */
+/** A view of the shared sampler; the loop itself runs whether this is mounted. */
 function FpsMeter() {
-  const [fps, setFps] = useState(0);
-  useEffect(() => {
-    let frames = 0;
-    let last = performance.now();
-    let raf = 0;
-    const tick = (now: number) => {
-      frames += 1;
-      if (now - last >= 500) {
-        setFps(Math.round((frames * 1000) / (now - last)));
-        frames = 0;
-        last = now;
+  const state = useSyncExternalStore(perf.subscribe, perf.get);
+  return (
+    <div
+      className={`fps-meter${state.lite ? ' lite' : ''}`}
+      title={
+        state.lite
+          ? 'Frames per second. Auto performance has parked the expensive scenery to keep the turns snappy.'
+          : 'Frames per second. The number is watching. It believes in you.'
       }
-      raf = window.requestAnimationFrame(tick);
-    };
-    raf = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(raf);
-  }, []);
-  return <div className="fps-meter">{fps || '—'} FPS</div>;
+    >
+      {state.fps || '—'} FPS{state.lite ? ' · LITE' : ''}
+    </div>
+  );
 }
 
 function useStageScale(mode: WindowScale): number {
@@ -236,6 +226,15 @@ export function App() {
   const p = useSyncExternalStore(prefs.subscribe, prefs.get);
   const scale = useStageScale(p.windowScale);
   const running = useKeyboard(p.keys);
+
+  // One sampler for both the counter and the automatic quality brake.
+  useEffect(() => {
+    perf.start();
+    return () => perf.stop();
+  }, []);
+  useEffect(() => {
+    perf.setAuto(p.autoFx);
+  }, [p.autoFx]);
 
   const menuOpen =
     game.menu === 'party' ||

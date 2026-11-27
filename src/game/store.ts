@@ -29,6 +29,8 @@ import {
 } from './creature';
 import type { Move, StatusName } from './moves';
 import { MOVES, STATUS_INFO, STRUGGLE } from './moves';
+import type { ActOption } from './acts';
+import { actOptionsFor, actReaction, battleBanter, checkText } from './acts';
 import type { Item } from './items';
 import { ITEMS, TYPE_DEVICE, getItem } from './items';
 import type { Interactable, TrainerDef, Zone } from './zones';
@@ -1371,7 +1373,10 @@ export class Game {
       activeIndex = 0;
     }
     this.recordSeen(opts.foe.speciesId);
-    this.hintOnce('battle', 'Press 1-4 to pick a move. Devices live in the Bag.');
+    this.hintOnce(
+      'battle',
+      'Pick a move, then time the strike. ACT can calm a wild Undermon; devices live in the Bag.',
+    );
     this.battle = {
       kind: opts.kind,
       foe: opts.foe,
@@ -1412,6 +1417,7 @@ export class Game {
       this.s.flags.mercyHint = true;
       intro.push('A wild Undermon is not a monster. You can Soothe it until it is calm enough to Spare.');
     }
+    if (opts.kind === 'wild') intro.push(battleBanter(speciesOf(opts.foe)));
     this.touch();
     this.pushLines([...intro, `Go on, ${displayName(active)}!`], () => {
       if (this.battle) {
@@ -1502,14 +1508,85 @@ export class Game {
     return p > f;
   }
 
-  useBattleMove(index: number): void {
+  useBattleMove(index: number, timing = 1): void {
     const b = this.battle;
     if (!b || b.phase !== 'choose') return;
     const active = this.s.party[b.activeIndex];
     const move = movesOf(active)[index];
     if (!move) return;
     if ((active.pp[move.id] ?? 0) <= 0) return;
-    this.takeTurn(active, move, true);
+    const scale = Number.isFinite(timing) ? Math.max(0.5, Math.min(2, timing)) : 1;
+    this.takeTurn(active, move, true, scale);
+  }
+
+  /** The ACT choices for the current foe. */
+  actOptions(): ActOption[] {
+    const b = this.battle;
+    return b ? actOptionsFor(speciesOf(b.foe)) : [];
+  }
+
+  /**
+   * Undertale's other verb: look, pet, bow, tell a joke. A wild foe can be
+   * calmed by attention as well as by Soothe; a trainer's team still gets its
+   * turn, because a trainer battle is not a conversation you can win.
+   */
+  act(actionId: string): void {
+    const b = this.battle;
+    if (!b || b.phase !== 'choose') return;
+    const option = this.actOptions().find((a) => a.id === actionId);
+    if (!option) return;
+    const foeSpecies = speciesOf(b.foe);
+    const active = this.s.party[b.activeIndex];
+    b.phase = 'busy';
+    b.queue = [];
+
+    if (option.id === 'check') {
+      this.pushLines(
+        checkText(foeSpecies, b.foe.level, b.foe.hp, statsOf(b.foe).maxHp),
+        () => {
+          if (this.battle) {
+            this.battle.phase = 'choose';
+            this.touch();
+          }
+        },
+      );
+      return;
+    }
+
+    const lines = [`You try to ${option.label.toLowerCase()}.`, actReaction(foeSpecies, option.id)];
+    if (b.kind === 'wild') {
+      b.calm = Math.min(MERCY_CALM, b.calm + 1);
+      if (b.calm >= MERCY_CALM) {
+        lines.push(`${foeSpecies.name} lowers its guard. It is ready to be spared.`);
+      } else if (b.calm === MERCY_CALM - 1) {
+        lines.push(`${foeSpecies.name} is beginning to trust you.`);
+      } else {
+        lines.push(`${foeSpecies.name} is watching you more closely.`);
+      }
+    } else {
+      lines.push(
+        `${b.trainer?.name ?? 'The trainer'} does not look impressed, but the gesture lands.`,
+      );
+    }
+
+    if (b.foe.hp > 0 && active.hp > 0) {
+      const foeActs = b.kind === 'trainer' || b.calm < MERCY_CALM;
+      if (foeActs) {
+        this.performMove(
+          b.foe,
+          b.foeName,
+          active,
+          displayName(active),
+          chooseFoeMove(b.foe, active),
+          b.stages.foe,
+          b.stages.player,
+          lines,
+          false,
+        );
+      }
+    }
+    if (active.hp > 0 && b.foe.hp > 0) this.endOfTurnTicks(active, b.foe, lines);
+    this.pushLines(lines, () => this.resolveFaints());
   }
 
   /** No moves with PP left: one last swing that costs nothing. */
@@ -1520,7 +1597,7 @@ export class Game {
   }
 
   /** Both sides act once, faster first, then statuses tick and faints resolve. */
-  private takeTurn(active: Creature, move: Move, spendPp: boolean): void {
+  private takeTurn(active: Creature, move: Move, spendPp: boolean, timing = 1): void {
     const b = this.battle!;
     b.phase = 'busy';
     b.queue = [];
@@ -1538,6 +1615,7 @@ export class Game {
         b.stages.foe,
         lines,
         spendPp,
+        timing,
       );
     };
     const doFoe = () => {
@@ -1575,6 +1653,7 @@ export class Game {
     targetStages: Stages,
     lines: string[],
     spendPp: boolean,
+    timing = 1,
   ): void {
     if (user.hp <= 0) return;
     if (user.status === 'sleep') {
@@ -1630,7 +1709,7 @@ export class Game {
 
     // damaging moves
     const weather = this.zone().mood?.weather;
-    const { damage, eff, crit, boosted } = calcDamage(
+    const hit = calcDamage(
       user,
       target,
       move,
@@ -1638,6 +1717,15 @@ export class Game {
       targetStages,
       weather,
     );
+    let damage = hit.damage;
+    if (timing > 1.01) {
+      damage = Math.max(1, Math.round(damage * timing));
+      lines.push('Perfect timing! The hit lands clean.');
+    } else if (timing < 0.99) {
+      damage = Math.max(1, Math.round(damage * timing));
+      lines.push('A glancing hit. The timing slipped.');
+    }
+    const { eff, crit, boosted } = hit;
     target.hp = Math.max(0, target.hp - damage);
     lines.push(`${targetName} took ${damage} damage.`);
     if (crit) lines.push('A critical hit!');

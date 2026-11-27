@@ -1,6 +1,7 @@
 node_modules/
 dist/
 shots/
+artifacts/
 *.local
 .DS_Store
 art-preview.png

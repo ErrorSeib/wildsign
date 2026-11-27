@@ -5,7 +5,7 @@ bottom as a record.
 
 ## P0 — correctness / blockers
 
-- [x] Headless smoke suite (`npm test`, now 515 checks).
+- [x] Headless smoke suite (`npm test`, now 521 checks).
 - [x] Wild-battle Mercy path with Soothe/Spare, calm meter and first-spare survey note.
 - [x] Browser coverage for trainer-battle Mercy refusal; repeat-spare suppression checked in smoke
       (v0.23.1).
@@ -56,6 +56,10 @@ bottom as a record.
       pixel-art interiors (v0.31.0).
 - [x] Long-climb balance: level cap 100, level-6 starters, boss-relative wild bands, smoothed XP and
       body-plan/signature move sets (v0.32.0).
+- [x] Undertale battle layer: timing strikes, per-body-plan ACT/CHECK and wild encounter banter
+      (v0.33.0).
+- [x] Frame-budget pass: static arena lights, no persistent sprite filters, paint containment,
+      default-on FPS counter and Auto performance (v0.34.0).
 - [ ] Alder/Millrace water seam: shared channel or a deliberate embankment; currently a map redesign.
 - [ ] Title-screen art pass; refresh README screenshots from the current build.
 - [ ] Optional: bulk "release duplicates" filter in the box (current release is one at a time).
@@ -81,8 +85,9 @@ bottom as a record.
 
 ## P5 — release
 
-- [ ] Tauri 2 packaging for Linux/Windows/Android (blocked on Rust/Android toolchain; see
-      `NEEDS_USER.md`).
+- [x] Electron packaging for Windows and Linux, with installer/portable/zip and AppImage/tar outputs
+      (v0.35.0).
+- [ ] Code-sign the Windows installer and add a macOS build (certificates/toolchain needed).
 - [ ] Merge the development branch into `main` (user-level; see `NEEDS_USER.md`).
 - [ ] Final human playtest and balance pass.
 

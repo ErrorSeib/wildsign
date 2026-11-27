@@ -178,8 +178,8 @@ block release.
 
 ## Explicitly out of scope (discussed and deferred)
 
-- Native Linux/Windows/Android builds: planned as Tauri 2 + GitHub Actions, not started. Requires a
-  Rust toolchain and Android SDK locally — noted in `NEEDS_USER.md`.
+- Native Linux/Windows builds: shipped with Electron in v0.35.0. Android, macOS and code signing
+  remain out of scope for this release.
 - Public hosting/deployment — not authorised.
 - Online trading, multiplayer, a battle facility and additional regions — not part of this release;
   the two-chapter arc is the finished story.

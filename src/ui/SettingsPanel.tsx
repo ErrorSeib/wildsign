@@ -176,7 +176,28 @@ export function SettingsPanel() {
           <span className="set-value">Locked to the display</span>
         </div>
         <p className="opt-note">
-          No frame loop to cap: the browser presents every change, so there is no V-sync switch.
+          No simulation loop to cap: the browser presents every change. Auto performance is the
+          emergency brake for the scenery, not for your turns.
+        </p>
+
+        <div className="set-label">Auto performance</div>
+        <div className="opt-row">
+          <button
+            className={`mini-btn${p.autoFx ? ' on' : ''}`}
+            onClick={() => prefs.set({ autoFx: true })}
+          >
+            On
+          </button>
+          <button
+            className={`mini-btn${p.autoFx ? '' : ' on'}`}
+            onClick={() => prefs.set({ autoFx: false })}
+          >
+            Off
+          </button>
+        </div>
+        <p className="opt-note">
+          If the frame rate starts wheezing, the fireflies sit down and ambient motion takes a smoke
+          break. Off keeps every effect, even if the GPU writes a stern letter.
         </p>
 
         <div className="set-label">Frame-rate counter</div>
@@ -195,8 +216,8 @@ export function SettingsPanel() {
           </button>
         </div>
         <p className="opt-note">
-          Draws a live frames-per-second reading in the corner. Useful for checking camera pans and
-          busy battles; remembered per machine.
+          Starts on, because a performance number should not be a scavenger hunt. Turn it off if the
+          little green critic is distracting; remembered per machine.
         </p>
       </section>
 

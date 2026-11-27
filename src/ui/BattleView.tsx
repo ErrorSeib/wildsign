@@ -10,8 +10,9 @@ import { WEATHER_BOOST, WEATHER_NAME } from '../game/weather';
 import { HpBar, StatusChip, TypeChips, XpBar } from './bits';
 import { CreatureSprite } from './sprites';
 import { BattleArena } from './BattleArena';
+import { StrikeMeter } from './StrikeMeter';
 
-type Panel = 'main' | 'moves' | 'bag' | 'party' | 'mercy';
+type Panel = 'main' | 'moves' | 'act' | 'bag' | 'party' | 'mercy';
 
 /** One floating number. `heal` decides both its colour and whether it shakes. */
 interface Pop {
@@ -46,6 +47,7 @@ export function BattleView() {
 
   const [panel, setPanel] = useState<Panel>('main');
   const [bagTab, setBagTab] = useState<'items' | 'devices'>('items');
+  const [strike, setStrike] = useState<{ index: number; name: string } | null>(null);
   const [pops, setPops] = useState<{ foe: Pop | null; me: Pop | null }>({ foe: null, me: null });
   // Flash and shake whoever just changed health, and float the number that did
   // it. Identities are part of the comparison: a trainer's next creature starts
@@ -104,10 +106,31 @@ export function BattleView() {
   useEffect(() => {
     if (b.phase === 'choose') setPanel('main');
     if (b.phase === 'party') setPanel('party');
+    if (b.phase !== 'choose') setStrike(null);
   }, [b.phase, b.activeIndex]);
 
   const moves = game.usableMoves(active);
   const outOfPp = moves.every((m) => game.movePp(active, m.id) <= 0);
+
+  // The move panel keeps its old 1-4 promise; damaging picks now open the
+  // timing bar instead of resolving instantly.
+  useEffect(() => {
+    if (b.phase !== 'choose' || (panel !== 'main' && panel !== 'moves') || strike) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.repeat || !/^[1-4]$/.test(e.key)) return;
+      const index = Number(e.key) - 1;
+      const move = moves[index];
+      if (!move || game.movePp(active, move.id) <= 0) return;
+      e.preventDefault();
+      // The global 1–4 battle shortcut must not resolve the move behind the
+      // timing bar; this listener owns the digit while the move panel is open.
+      e.stopPropagation();
+      if (move.kind === 'damage') setStrike({ index, name: move.name });
+      else game.useBattleMove(index);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [b.phase, panel, strike, moves, active]);
   const spareReady = b.kind === 'wild' && b.calm >= MERCY_CALM;
   const foeStyle = TYPE_STYLE[foeSpecies.types[0]];
   const weather = game.zone().mood?.weather;
@@ -218,6 +241,13 @@ export function BattleView() {
           <button
             className="battle-btn"
             disabled={b.phase !== 'choose'}
+            onClick={() => setPanel(panel === 'act' ? 'main' : 'act')}
+          >
+            Act
+          </button>
+          <button
+            className="battle-btn"
+            disabled={b.phase !== 'choose'}
             onClick={() => {
               setBagTab('items');
               setPanel(panel === 'bag' ? 'main' : 'bag');
@@ -264,7 +294,10 @@ export function BattleView() {
                     key={m.id}
                     className={`move-btn ${spent ? 'spent' : ''}${boosted ? ' boosted' : ''}`}
                     disabled={spent}
-                    onClick={() => game.useBattleMove(i)}
+                    onClick={() => {
+                      if (m.kind === 'damage') setStrike({ index: i, name: m.name });
+                      else game.useBattleMove(i);
+                    }}
                   >
                     <span className="move-key" aria-hidden="true">
                       {i + 1}
@@ -292,6 +325,39 @@ export function BattleView() {
               </button>
             </div>
           ) : null}
+        </div>
+      ) : null}
+
+      {panel === 'act' && b.phase === 'choose' ? (
+        <div className="panel-card act-card">
+          <div className="card-head">
+            <span className="card-title">Act</span>
+            <span className="card-meta">{b.foeName}</span>
+            <button className="mini-btn" onClick={() => setPanel('main')}>
+              Back
+            </button>
+          </div>
+          <div className="card-body">
+            <p className="act-copy">
+              Look closer, offer a hand, or make a terrible joke. Wild Undermon can be calmed by
+              attention; a trainer's team will simply take the opening.
+            </p>
+            <div className="act-grid">
+              {game.actOptions().map((option) => (
+                <button
+                  key={option.id}
+                  className="act-row"
+                  onClick={() => {
+                    setPanel('main');
+                    game.act(option.id);
+                  }}
+                >
+                  <span className="act-label">{option.label}</span>
+                  <span className="act-hint">{option.hint}</span>
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       ) : null}
 
@@ -469,6 +535,18 @@ export function BattleView() {
             </div>
           </div>
         </div>
+      ) : null}
+
+      {strike ? (
+        <StrikeMeter
+          moveName={strike.name}
+          onResolve={(multiplier) => {
+            const chosen = strike;
+            setStrike(null);
+            game.useBattleMove(chosen.index, multiplier);
+          }}
+          onCancel={() => setStrike(null)}
+        />
       ) : null}
 
       {over ? (

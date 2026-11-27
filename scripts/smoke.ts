@@ -23,6 +23,7 @@ import {
   speciesByName,
 } from '../src/game/creatures';
 import { ITEMS } from '../src/game/items';
+import { actOptionsFor, battleBanter, checkText } from '../src/game/acts';
 import {
   CHAPTERS,
   TRAINER_COUNT,
@@ -58,7 +59,7 @@ import {
   defaultKeys,
   normaliseBindings,
 } from '../src/game/keys';
-import { prefs } from '../src/game/prefs';
+import { normalisePrefs, prefs } from '../src/game/prefs';
 import { CREATURE_FRAMES, CREATURE_H, CREATURE_W, creatureGrid } from '../src/game/creatureArt';
 import { GUIDE } from '../src/game/guide';
 
@@ -666,11 +667,41 @@ check('motion toggles back', game.s.settings.reducedMotion === false);
 
 // display and audio preferences belong to the machine, not to a save
 check('prefs default to fit and sound on', prefs.get().windowScale === 'fit' && prefs.get().music && prefs.get().effects);
+check(
+  'fps counter and auto performance start on',
+  prefs.get().showFps === true && prefs.get().autoFx === true,
+);
+prefs.set({ showFps: false });
+check('hiding the fps counter is remembered', JSON.parse(mem.get('wildsign-prefs-v1') ?? '{}').fpsChosen === true);
+prefs.set({ showFps: true });
+check(
+  'old prefs turn the fps counter on, explicit hide still wins',
+  normalisePrefs({ showFps: false }).showFps === true &&
+    normalisePrefs({ showFps: false, fpsChosen: true }).showFps === false,
+);
 prefs.set({ music: false, windowScale: 2, smoothPixels: true });
 const storedPrefs = JSON.parse(mem.get('wildsign-prefs-v1') ?? '{}');
 check('prefs persist', storedPrefs.windowScale === 2 && storedPrefs.music === false && storedPrefs.smoothPixels === true);
 prefs.set({ music: true, windowScale: 'fit', smoothPixels: false });
 check('prefs reset cleanly', prefs.get().music === true && prefs.get().windowScale === 'fit');
+
+// --- ACT data ---------------------------------------------------------------
+check(
+  'every species has CHECK plus two ACT choices',
+  SPECIES.every((sp) => {
+    const options = actOptionsFor(sp);
+    return options.length === 3 && options[0].id === 'check';
+  }),
+);
+check(
+  'every species has battle banter',
+  SPECIES.every((sp) => battleBanter(sp).length > 20),
+);
+check(
+  'a CHECK readout includes level, HP and flavour',
+  checkText(speciesByName('Mossip'), 4, 11, 20).join(' ').includes('Lv 4') &&
+    checkText(speciesByName('Mossip'), 4, 11, 20).join(' ').includes('11/20'),
+);
 
 // --- wild mercy --------------------------------------------------------------
 prefs.set({ battleSpeed: 4 });
@@ -681,6 +712,14 @@ check('a wild battle starts in choose phase', game.battle?.phase === 'choose');
 if (game.battle) {
   game.battle.foe = makeCreature(speciesByName('Mossip').id, 2);
   game.battle.foeName = 'Wild Mossip';
+  game.battle.calm = 0;
+  const actOption = game.actOptions().find((a) => a.id !== 'check');
+  check('a wild foe has a non-CHECK ACT option', !!actOption);
+  const actHp = game.battle.foe.hp;
+  if (actOption) game.act(actOption.id);
+  check('ACT builds calm instead of damage', game.battle.calm === 1);
+  check('ACT leaves the foe at the same HP', game.battle.foe.hp === actHp);
+  game.battle.phase = 'choose';
   game.battle.calm = 0;
   game.soothe();
   check('soothe builds calm instead of damage', game.battle.calm === 1);

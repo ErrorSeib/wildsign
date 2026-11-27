@@ -7,11 +7,81 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.32.0) |
-| Build | `npm run build` | clean, 438.53 kB js (138.61 kB gzip), 45.78 kB css (10.24 kB gzip) |
+| Types | `npx tsc --noEmit` | clean (v0.35.0) |
+| Build | `npm run build` | clean, 448.02 kB js (141.73 kB gzip), 48.05 kB css (10.71 kB gzip) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
-| Smoke suite | `npm test` | 515 checks pass, including maps, save slots, keys, Mercy, stored moves, trainer classes, status icons, post-game journal counts, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands and distinct final movesets below |
-| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.32.0) |
+| Smoke suite | `npm test` | 524 checks pass, including maps, save slots, keys, Mercy, ACT options/CHECK text, stored moves, trainer classes, status icons, post-game journal counts, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands, distinct final movesets, FPS defaults and old-pref migration below |
+| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.35.0) |
+
+## Desktop packaging (v0.35.0)
+
+Local Linux checks:
+
+- [x] **Renderer build.** `npm run build` clean; the same `dist/` is copied into the Electron asar.
+- [x] **Packaged asar.** `electron-builder` produced `linux-unpacked`, AppImage (121 MB) and tar.gz
+  (115 MB). `@electron/asar` lists `dist/index.html`, `electron/main.cjs` and `build/icon.png`, and
+  no `node_modules`, so the app ships only the prebundled renderer.
+- [x] **Windows zip.** `npm run package:win:zip` produced `Poketales Undermon-0.35.0-win.zip` (147 MB)
+  from Linux. It contains the executable and resources.
+- [x] **Main syntax.** `node --check electron/main.cjs` passes. The protocol uses `fs.readFile`, which
+  reads through asar; `net.fetch(file://)` was deliberately avoided because a blank packaged window
+  would be an embarrassing feature.
+
+Not tested: launching Electron in this container. It has no display server and lacks `libglib-2.0`, so
+`npx electron` exits before the window opens. The Windows NSIS installer also needs Wine on Linux and
+is built by the `windows-latest` workflow job. First-launch, SmartScreen, actual save persistence in
+`app://game`, and the Windows installer are for the downloaded CI artifact/user to confirm. The
+build is unsigned.
+
+## Frame budget (v0.34.0)
+
+Measured in the cloud-browser preview at 1440×900, using the page's own `requestAnimationFrame`
+interval over several seconds (not a visual estimate):
+
+| scene | before | after |
+| --- | --- | --- |
+| Idle wild battle, console on `choose` | ~30 FPS, p95 50 ms | **60 FPS**, p95 16.7 ms |
+| Millrace world, idle | ~55 FPS | **60 FPS**, p95 16.7 ms |
+| Battle under a 22 ms artificial main-thread block | 38 FPS | **40 FPS · LITE**, then 58 FPS once the block ended |
+
+- [x] **Counter is present without setup.** After reloading with an old preference file that had no
+  `fpsChosen` field, the title screen and battle both showed the counter (`60 FPS`). Hide records the
+  choice; smoke checks the default and the migration path.
+- [x] **Auto performance engages.** Four low samples switched `html.fx-lite` on and the meter changed
+  to `40 FPS · LITE`; removing the artificial load recovered the scene to 58 FPS while Lite stayed on
+  for the session, by design.
+- [x] **Visual cost removed, not hidden.** The arena firefly groups and circles have no animation;
+  the persistent sprite `filter` rules are gone; paint/layout containment is on the world viewport,
+  battle screen and battle arena.
+
+Not tested: a physical low-end Android/Tauri device, phone-width battle layout, long-session thermal
+throttling, or a browser with GPU acceleration disabled. Auto performance protects decoration, not a
+slow JavaScript main thread; the artificial-load row is a check that the fallback triggers, not a
+promise that it can outrun arbitrary CPU load.
+
+## Undertale battle layer (v0.33.0)
+
+Checked in the cloud-browser preview at 1440×900 in a real Millrace wild Pebblit battle, plus the
+headless smoke suite:
+
+- [x] **Timing bar.** A damaging move (`Sprout Tap`) opened the sweeping bar; clicking Strike landed a
+  **glancing** hit, the battle log printed `A glancing hit. The timing slipped.`, and the foe's HP
+  dropped. Pressing **2** from the main command menu and from the move menu both opened the bar for
+  `Bramble Hook`; Space resolved it through the engine. Perfect/good bands are code paths, not
+  separately hand-timed.
+- [x] **ACT panel.** The fifth console button opened ACT with three choices for Pebblit (`Check`,
+  `Pet`, `Fetch`) in the three-column, two-row command console. Check produced
+  `CHECK — Pebblit / Lv 4 · HP 14/19 · Stone` plus its flavour line and returned the turn immediately.
+- [x] **Calming by ACT.** Smoke drives a non-CHECK wild action and asserts calm +1 with the foe's HP
+  unchanged; the foe still takes its turn until fully calm. Trainer ACTs remain refusals in spirit
+  (the foe takes the opening), not a mercy shortcut.
+- [x] **Banter.** The wild opening showed a type-specific line (`A pebble rolls off its back and it
+  watches it go like an old friend.`) below the weather and Mercy hints.
+- [x] **Data coverage.** Smoke asserts every one of the 155 species has exactly Check plus two ACT
+  choices, a banter line, and a CHECK readout containing level and HP.
+
+Not tested: phone-width console/ACT wrapping, touch timing, reduced-motion timing, the perfect/good
+bands by hand, or every species' ACT reaction prose in a live battle.
 
 ## Levels and move sets (v0.32.0)
 

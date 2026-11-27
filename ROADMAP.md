@@ -64,6 +64,11 @@ path: Soothe three times, then Spare.
   low-poly outdoor boards and battle dioramas, while interiors keep their detailed pixel tiles.
 - ✅ Long climb (v0.32.0): level cap 100, level-6 starters, boss-relative wild bands, smoothed XP and
   body-plan learnsets with signature and late utility moves.
+- ✅ Undertale battle layer (v0.33.0): a timing bar on damaging moves, ACT/CHECK with body-plan
+  actions and wild calming, plus type-specific encounter banter.
+- ✅ Frame budget (v0.34.0): 60 FPS idle battle/world in the cloud browser after static arena lights,
+  removal of persistent sprite filters, paint containment, a default-on FPS counter and Auto
+  performance for slower machines.
 - ⬜ Title-screen art pass beyond the current critter line-up; credits are in.
 - ⬜ Trainer-class battle intro variations (currently one generic trainer intro).
 - ✅ Mercy/sound feedback pass: dedicated Soothe/Spare/failed-Spare cues and a slower, quieter
@@ -136,7 +141,8 @@ path: Soothe three times, then Spare.
   row labels (v0.25.0).
 - ⬜ Merge the development branch into `main` so the default branch is playable.
 - ⬜ Final human playtest, balance pass and README media refresh.
-- ⛔ Native packaging (Tauri 2) — blocked on toolchain, see `NEEDS_USER.md`.
+- ✅ Native desktop packaging (Electron v0.35.0): Windows installer/portable/zip, Linux AppImage/tar,
+  and a tag-triggered GitHub release workflow. Code signing and macOS remain open.
 
 ## M11 — Continuous gameplay-depth queue (next)
 Ordered by player impact, not by implementation convenience:

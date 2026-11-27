@@ -1,120 +1,107 @@
 # Poketales: Undermon — install and run
 
-A browser creature-capture RPG. Everything is original: the engine, the pixel art and the
-synthesised audio. No external assets, no backend, no accounts.
+A creature-capture RPG for desktop and the browser. Everything is original: the engine, pixel art
+and synthesised audio. No backend, no accounts, no external assets.
 
-- **Version:** 0.18.0 (pre-release)
-- **Needs:** Node.js 20 or newer, and npm. Nothing else.
-- **Save data:** the browser's `localStorage` (one autosave plus three manual slots); a run can also
-  be downloaded to a `.wsave` file from **Settings → Save file**. Old single-key saves migrate
-  automatically.
+- **Version:** 0.35.0
+- **Desktop:** Windows 10/11 x64 and Linux x64.
+- **Save data:** stored by the desktop app in its own user-data folder (one autosave plus three
+  manual slots). Runs can also be exported to a `.wsave` file from **Settings → Save file**.
 
-The zip contains two ways to play: the **prebuilt game** (`dist/`) and the **full source**.
+## Download
 
----
+Private downloads live on the GitHub Releases page:
 
-## 1. Play the prebuilt build (no install, no build step)
+<https://github.com/kidseib/wildsign/releases>
 
-The `dist/` folder is a complete static site.
+Open the newest release and pick a file:
 
-```bash
-cd dist
-npx --yes serve . -l 4173
-```
+| file | use |
+| --- | --- |
+| `Poketales-Undermon-…-Windows-Setup.exe` | Windows installer; creates Start menu and desktop shortcuts. |
+| `Poketales-Undermon-…-Windows-Portable.exe` | One file, no install. |
+| `…-win.zip` | Unpack and run `Poketales Undermon.exe`. Use this zip when uploading a Windows build to itch.io. |
+| `Poketales-Undermon-…-Linux-x86_64.AppImage` | `chmod +x` it, then run. |
+| `Poketales-Undermon-…-Linux-x64.tar.gz` | Unpack and run `poketales-undermon`. |
+| `…-source.zip` | Source and build files for reference. |
 
-Open <http://localhost:4173>.
+The Windows builds are unsigned. Windows SmartScreen may show “Windows protected your PC”; choose
+**More info → Run anyway** only if you trust the download. There is no macOS build in this release.
 
-Any static file server works (`python3 -m http.server` also does, from inside `dist`). Serve the
-folder at the domain root — the asset paths are absolute (`/assets/...`), so opening
-`index.html` directly from the filesystem will not load.
+## itch.io
 
-The game needs a keyboard and a window at least 960x540; it scales itself to the window and has
-a fullscreen button in Settings.
+Create a new project, set **Kind of project** to **Downloadable**, and upload the `…-win.zip` as a
+Windows build. Set the launch executable to `Poketales Undermon.exe` inside the zip. For Linux,
+upload the `.tar.gz` and set the executable to `poketales-undermon`. The installer and portable
+`.exe` are convenience downloads for GitHub, not required for itch.
 
----
+## Run from source
 
-## 2. Run or build from source
-
-```bash
-npm ci            # installs the exact locked dependencies
-npm run dev       # http://localhost:3000 with hot reload
-```
-
-Production build:
+Needs Node.js 22.12 or newer for the Electron packaging tools.
 
 ```bash
-npm run build     # typecheck + bundle into dist/
+npm ci
+npm run dev       # browser at http://localhost:3000
+npm run build     # static production build into dist/
 npm run preview   # serve the production build
 ```
 
-Verification (optional, recommended if you changed anything):
+Desktop packages:
 
 ```bash
-npx tsc --noEmit  # typecheck
-npm test          # 515 headless data/logic checks (~2 s)
-npm run play      # a bot plays the whole game start to finish; exits non-zero on failure
+npm run package:win    # Windows setup, portable exe, and zip (best on Windows)
+npm run package:linux  # Linux AppImage and tar.gz
+npm run package:dir    # unpacked app for the current platform
 ```
 
-`npm run play` is the important one: it starts a fresh save and plays through the starter, the
-rival, both chapters, all eight sigils and the final boss. It prints `playthrough: complete` on
-success and takes a few minutes. `npm run play:full` additionally loses a fight on purpose,
-shops, boxes creatures, beats every trainer and catches every wild species; it is much slower.
+The desktop shell is Electron. It loads the same `dist/` build through a private `app://` origin, so
+save data is isolated from the browser build and node APIs are not exposed to the game.
 
----
+## Controls
 
-## 3. Controls
-
-These are the defaults:
-
-| Action | Keys |
+| action | keys |
 | --- | --- |
-| Move | Arrow keys or WASD |
+| Move | arrows / WASD |
 | Run | hold Shift |
-| Talk / confirm / advance text | Space or Enter |
-| Back / cancel / close menu | X, Backspace or Escape |
-| Battle moves | 1–4 (fixed) |
-| Journal / menu | M, I or Escape |
+| Talk, confirm, advance text | Space or Enter |
+| Back, cancel, close menu | X, Backspace, Escape |
+| Battle moves | 1–4 |
+| Journal / menu | M, I, or Escape |
+| Fullscreen (desktop) | F11 |
 
-Every action except the fixed shortcuts is remappable in **Settings → Controls**. A key already used
-by another action is refused, and digits 1–9 stay reserved for dialog and battle choices. **Reset
-defaults** restores the table above, and the bindings are remembered on that machine. On-screen D-pad,
-A and B buttons work with mouse or touch.
+Everything except the fixed battle digits can be remapped in **Settings → Controls**.
 
-## 4. A first ten minutes
+## A first ten minutes
 
-1. **New game** → name and look → you wake in Alder Hollow.
-2. Walk north into **Rook's Workshop** and pick one of three starters (there is a fourth if you
-   find the hatch down by the millrace first).
+1. **New game** → name and look → wake in Alder Hollow.
+2. Walk north into **Rook's Workshop** and pick a starter.
 3. Beat **Juno** outside, talk to Rook for the **Hollow sigil**, and the moor road opens.
-4. Catch a second and third creature on the way — the tall grass is on Millrace Path, and the
-   first catch pays a survey bounty.
-5. Towns each have a **shop**, a **mender**, people with something to say and a **Warden**.
-   Beat the Warden and the north gate opens. Eight sigils, eight towns, one Provost at the end.
+4. Catch a second creature on Millrace Path; the first catch pays a survey bounty.
+5. Each town has a shop, a mender, people to talk to and a Warden. Eight sigils open the road to the
+   Provost at Vesper Keep.
 
-## 5. Saving and moving a run
+## Saving and moving a run
 
 - The game autosaves on zone changes and battle results.
-- **Settings → Save file → Download run** writes a small `.wsave` file; **Load a run** reads one
-  back. The file is plain text with a `WILDSIGN1:` header and can be moved between machines.
-- Clearing site data deletes the in-browser save; download a run first if that matters.
+- **Settings → Save file → Download run** writes a `.wsave`; **Load a run** reads it back.
+- Desktop saves live under the app's user-data folder: `%APPDATA%\Poketales Undermon` on Windows,
+  `~/.config/Poketales Undermon` on Linux. Browser saves live in the site's `localStorage`.
+- Clearing app data deletes the in-app save; export a run first if it matters.
 
-## 6. Troubleshooting
+## Troubleshooting
 
-| Symptom | Cause and fix |
+| symptom | cause and fix |
 | --- | --- |
-| Blank page from `dist/index.html` opened directly | Serve the folder over HTTP (section 1); absolute asset paths need a server. |
-| No sound | Browsers block audio until the first click; the game starts audio on the title screen press. The ♪ HUD button toggles music and effects. |
-| Text renders in a fallback font | The page loads two Google fonts; offline it falls back to system fonts, which is expected and still legible. |
-| “That save file could not be read.” | The file is not a `.wsave` exported by this game, or is truncated. |
-| A very slow machine | Settings → Battle speed → Instant, and Animation → Reduced. |
+| SmartScreen warning | The Windows build is unsigned. Verify the source, then **More info → Run anyway**. |
+| No sound | Click once first; browsers and Electron block audio until a gesture. The ♪ HUD button toggles it. |
+| Slow picture | **Settings → Auto performance** is on by default; the FPS counter shows `LITE` when decoration is parked. |
+| Blank page from `dist/index.html` opened directly | Serve the folder over HTTP; use the desktop build or `npm run preview`. |
+| A `.wsave` will not load | It was not exported by this game or is truncated. |
 
-## 7. What is in this build
+## What is in this build
 
-Eight towns, eight sigils, 151 Undermon across 83 evolution lines, four legendaries, 17 areas,
-16 trainer/Warden fights plus the final boss, a field guide with habitat and evolution data, a
-box for overflow catches, shops, menders, a journal, weather, a procedural soundtrack and a
-settings screen.
+Eight towns, eight sigils, 151 Undermon across 83 evolution lines, four legendaries, 18 areas,
+36 trainers plus the final boss, a field guide, box management, shops, weather, a procedural
+soundtrack, timing strikes, ACT/CHECK, wild Mercy and a settings screen.
 
-Known gaps: the five newest towns are functional but visually plain; only the original four
-interiors exist; the post-game is thin. See `KNOWN_ISSUES.md` and `TESTING.md` in the zip — the
-testing file states exactly what has and has not been verified.
+`KNOWN_ISSUES.md` is the honest gap list; `TESTING.md` states what was actually verified.

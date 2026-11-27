@@ -19,15 +19,15 @@ git push origin main
 If you would rather not keep the key, revoke it under **Settings → Deploy keys**; future sandbox
 pushes will then need a fresh key.
 
-## 2. Native builds (Linux / Windows / Android)
+## 2. Native builds (Linux / Windows / Android / macOS)
 
-Planned as Tauri 2 + GitHub Actions. Not started because it needs:
+Done for Windows and Linux with Electron 45 in v0.35.0. The remaining user-level items are:
 
-- Rust toolchain (`rustup`), and for Android the Android SDK + NDK.
-- A signing keystore for a publishable Android build.
+- A Windows code-signing certificate to stop SmartScreen warnings (the current installer is unsigned).
+- An Apple developer certificate and a macOS runner if a `.dmg` is wanted; there is no macOS build yet.
+- Android is not covered by Electron and would need a separate wrapper/toolchain.
 
-Say the word and the scaffold can be written, but the build itself must run on a machine with the
-toolchain. This is the only known blocker for a downloadable native release.
+No action is needed to download or test the Windows/Linux builds from the private release page.
 
 ## 3. Deployment / hosting
 

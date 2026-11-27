@@ -29,6 +29,10 @@ export interface Prefs {
   battleSpeed: BattleSpeed;
   boxSort: BoxSort;
   showFps: boolean;
+  /** True once the player has actually chosen to show or hide the counter. */
+  fpsChosen: boolean;
+  /** Let the frame sampler park ambient decoration when the picture wheezes. */
+  autoFx: boolean;
   /** Remappable controls, shared by every save on this machine. */
   keys: KeyBindings;
 }
@@ -43,9 +47,23 @@ const DEFAULTS: Prefs = {
   effects: true,
   battleSpeed: 1,
   boxSort: 'dex',
-  showFps: false,
+  // The counter starts on. A performance number should be visible without a
+  // scavenger hunt through Settings, especially on a machine that needs it.
+  showFps: true,
+  fpsChosen: false,
+  autoFx: true,
   keys: defaultKeys(),
 };
+
+export function normalisePrefs(saved: Partial<Prefs>): Prefs {
+  const merged = { ...DEFAULTS, ...saved, keys: normaliseBindings(saved.keys) };
+  // Pre-v0.34 files stored "showFps: false" whether the player chose Hide or
+  // simply never touched the old default. There is no way to tell those apart,
+  // so the first load after the update turns the counter on; choosing Hide now
+  // sets fpsChosen and that choice survives every later load.
+  if (!saved.fpsChosen) merged.showFps = true;
+  return merged;
+}
 
 function load(): Prefs {
   try {
@@ -54,7 +72,7 @@ function load(): Prefs {
       const saved = JSON.parse(raw) as Partial<Prefs>;
       // Old preference files predate key bindings; normalise repairs those and
       // any hand-edited duplicates without losing the other settings.
-      return { ...DEFAULTS, ...saved, keys: normaliseBindings(saved.keys) };
+      return normalisePrefs(saved);
     }
     // Before the split, one flag muted the soundtrack and the sound effects.
     if (localStorage.getItem(LEGACY_MUTE) === '1') {
@@ -77,6 +95,7 @@ export const prefs = {
   set(patch: Partial<Prefs>): void {
     current = { ...current, ...patch };
     if (patch.keys) current = { ...current, keys: normaliseBindings(patch.keys) };
+    if (patch.showFps !== undefined) current = { ...current, fpsChosen: true };
     try {
       localStorage.setItem(KEY, JSON.stringify(current));
     } catch {

@@ -1,5 +1,112 @@
 # CHANGELOG
 
+## [0.35.0] — the game leaves the browser
+
+The game is still a browser game at heart. It now has an `.exe`, a front door, and a tiny diamond
+icon that makes it look like it knows where it is going.
+
+### Desktop builds
+- Added a sandboxed **Electron** shell. The same Vite build is served from a private `app://` origin,
+  so relative asset paths work and desktop saves get their own stable localStorage home instead of
+  sharing the browser's. Node APIs stay out of the renderer; external links open in the system
+  browser.
+- **Windows:** NSIS installer, single portable `.exe`, and an unpacked zip suitable for an itch.io
+  Windows upload. **Linux:** AppImage and `.tar.gz`. The app icon is the gold sigil.
+- F11 toggles fullscreen. F12/devtools are not part of the player-facing build.
+- Bumped the runtime to Electron 45.5.0, with `asar` packaging and no duplicate `node_modules` in the
+  app archive.
+
+### Offline presentation
+- Bundled Pixelify Sans and Silkscreen through Fontsource instead of loading Google Fonts at launch.
+  The desktop game now looks right with the network unplugged, and the browser build stops calling a
+  third-party font host.
+- The build uses relative asset URLs, so the same `dist/` works from a web root, `app://`, or a static
+  file host.
+
+### Releases
+- Replaced the source-only tag workflow with a matrix build: `windows-latest` produces the installer,
+  portable exe and zip; `ubuntu-latest` produces the AppImage and tarball. A release job attaches
+  those plus a source archive to the GitHub release.
+- `INSTALL.md` now covers downloads, SmartScreen, itch.io uploads, save locations and desktop
+  packaging. The Windows builds are unsigned: SmartScreen will be suspicious, because it is paid to be.
+
+### Checks
+`npx tsc --noEmit` clean; `npm test` **524 checks**; renderer build **448.02 kB** JS (141.73 kB gzip),
+**48.05 kB** CSS (10.71 kB gzip). Local `npm run package:linux` produced a 121 MB AppImage and 115 MB
+tarball; local `npm run package:win:zip` produced the Windows zip. The full NSIS installer needs Wine
+on this Linux host and is built on the Windows runner. The shell was syntax-checked and its asar
+contents inspected; it could not be launched in this headless Linux container (missing GUI libs), so
+first-launch behaviour is for the Windows CI build and the user to confirm.
+
+## [0.34.0] — the frame rate strikes back
+
+The counter never left. It was standing very still in the “off” position, hoping nobody would ask.
+
+### The little green critic
+- The FPS counter now starts **on**, including on existing machines: old preference files stored the
+  old default (`false`) whether or not anyone chose it, so the first load after this update turns it
+  on. Choosing **Hide** now records that choice and survives every later load.
+- **Auto performance** is a new setting, on by default. If four half-second samples land under
+  48 FPS, the game parks ambient decoration and the counter reads e.g. `58 FPS · LITE`. Once the
+  fireflies sit down they stay seated for the session; flapping quality back and forth would be its
+  own performance problem. Turn Auto performance off to keep every effect, GPU opinions permitting.
+- One shared sampler drives both the counter and the automatic brake, so watching the number does
+  not add a second animation loop. It pauses while the tab is hidden.
+
+### What was actually eating the frames
+- The fifteen arena fireflies animated **inside the full 1280×720 SVG**. Every twinkle and drift
+  forced the whole board to repaint; an idle battle measured about **30 FPS**. They are now static
+  lights with varied brightness — same mood, no per-frame tax — and the battle measures **60 FPS**.
+- Persistent `drop-shadow` filters on 224px battle sprites and every 64px world sprite were another
+  offscreen pass per frame. The existing contact shadows already ground the art, so the filters are
+  gone. The world went from about **55** to **60 FPS**.
+- The world viewport, battle screen and arena now use paint/layout containment so a camera step or
+  ambient prop cannot invalidate the whole stage.
+
+### Checks
+`npx tsc --noEmit` clean; `npm test` **524 checks** (including counter defaults, explicit Hide
+persistence and old-pref migration); build **448.02 kB** JS (141.73 kB gzip) and **46.92 kB** CSS
+(10.47 kB gzip); `npm run play` completes **8/8 sigils**. Browser-measured at 1440×900 in a real
+Millrace wild battle: **60 FPS** (p95 frame 16.7 ms), world **60 FPS**. Under an artificial 22 ms
+main-thread block the counter read 38 FPS, switched to `40 FPS · LITE`, then recovered to 58 after
+the load ended. Physical low-end hardware and phone widths remain unmeasured.
+
+## [0.33.0] — a little more Undertale in the turn
+
+The battle keeps its tight turn order, but the player now has a reason to pay attention during their
+own move and a second social verb beside Soothe.
+
+### Timing strikes
+- Damaging moves open a sweeping light bar. Stopping it in the bright centre lands a **perfect** hit
+  (1.75× damage); a near stop is **good** (1.25×); a late or early stop is a **glancing** hit (0.65×).
+  The multiplier never reaches zero, so a bad stop still advances the fight instead of stalling it.
+- Status, buff, heal and debuff moves resolve immediately: timing is only for attacks that trade HP.
+- The move panel's **1–4** shortcuts now open the same bar; **Space / Enter** strikes, **Esc** goes
+  back. The once-per-save battle hint explains the new flow.
+
+### ACT
+- The console has a fifth command: **ACT**. Every species offers **Check** plus two actions chosen
+  from its body plan — Pet/Fetch for quadrupeds, Bow/Joke for bipeds, Hiss/Charm for serpents,
+  Whistle/Compliment for avians, Poke/Joke for blobs, Admire/Poke for insects. The actions are
+  intentionally species-adjacent rather than a per-species script.
+- ACTing on a wild Undermon adds one calm pip, just like Soothe, and the foe still gets its turn until
+  it is fully calm. Trainer teams accept the gesture but take the opening.
+- **Check** is a free readout: level, current/max HP, types and the species flavour line, followed by
+  your turn again. It is the inspect button Undertale players reach for first.
+
+### Battle personality
+- Wild encounters open with a type-specific banter line — Pebblit watches a pebble roll away like an
+  old friend; Ember types pop sparks that are probably a laugh.
+- The five-command console uses three columns, so Fight/Act/Bag and Party/Mercy stay on two rows at
+  the 1440×900 battle layout.
+
+### Checks
+`npx tsc --noEmit` clean; `npm test` **521 checks** (ACT data for all 155 species and CHECK text, plus
+all prior guards); build **445.96 kB** JS (140.95 kB gzip) and **47.53 kB** CSS (10.56 kB gzip);
+`npm run play` still completes **8/8 sigils**. Browser-checked a real Pebblit fight: banter, the
+five-button console, ACT panel with Check/Pet/Fetch, a CHECK readout, and a glancing timing strike.
+Phone-width timing/ACT and reduced-motion behaviour are not yet reviewed.
+
 ## [0.32.0] — the long climb
 
 Creatures can now reach **level 100**, starters begin at **level 6**, and wild encounters are tied to

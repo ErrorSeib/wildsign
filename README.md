@@ -1,10 +1,21 @@
 # Poketales: Undermon
 
-A creature-capture RPG for the browser, built as an authentic GBA-era pixel game: 16px tiles at 4x,
-151 Undermon, eight types, and a valley where the Wardens cut eight sigils out of something that
-used to be whole.
+A creature-capture RPG for desktop and the browser, built as an authentic GBA-era pixel game: 16px
+tiles at 4x, 151 Undermon, eight types, and a valley where the Wardens cut eight sigils out of
+something that used to be whole.
 
 ![Poketales: Undermon title screen](docs/screenshots/title-stage.png)
+
+## Download
+
+The latest private build is on the [GitHub Releases page](https://github.com/kidseib/wildsign/releases):
+
+- **Windows** — installer, a single portable `.exe`, or a zip for itch.io.
+- **Linux** — AppImage or `.tar.gz`.
+
+Download the zip from the release page if you are uploading the game to itch.io; use the installer
+for a normal desktop install. The desktop build bundles its own fonts and saves in its own app-data
+folder, separate from the browser version. `INSTALL.md` has the exact steps.
 
 ## Play
 
@@ -14,12 +25,14 @@ npm run dev      # http://localhost:3000
 ```
 
 ```bash
-npm test          # 491 headless data/logic checks
+npm test          # 524 headless data/logic checks
 npm run play      # a bot plays the campaign to the credits
 npm run play:trainers # ...and beats every one of the 36 trainers
 npm run play:full # ...and catches every wild species
 npm run build     # typecheck + production build into dist/
 npm run preview   # serve the production build
+npm run package:win   # Windows installer, portable exe and itch-ready zip
+npm run package:linux # Linux AppImage and tar.gz
 ```
 
 In the fiction the creatures are **Undermon**; in code and filenames they are still
@@ -52,6 +65,9 @@ reload. On-screen D-pad, A and B buttons work with a mouse or touch.
 - **Window scale** — fit the window, whole-pixel scaling, or 1x/2x.
 - **Pixel smoothing** — nearest-neighbour blocks, or a soft upscale.
 - **Fullscreen** — the browser's own, with Esc to leave.
+- **Auto performance** — on by default. If the frame rate stays below 48 FPS, ambient decoration is
+  parked and the counter says `LITE`; battle feedback keeps running. Off keeps every effect.
+- **FPS counter** — starts on, because a performance number should not be a scavenger hunt.
 - **Music** and **Effects** — separate switches, remembered per machine.
 - **Text speed** and **Animation** — saved with the playthrough.
 - **Battle speed** — Normal, Fast or Instant, remembered per machine.
@@ -86,6 +102,13 @@ Text speed and motion ride in the save; display, audio, box-sort and key-binding
   The four-move set is stored per creature; a fifth move opens a forget/replace or keep-unlearned
   choice, unresolved choices survive a reload, and evolution preserves the build. Status chips carry
   glyphs as well as names, and move buttons show their 1–4 shortcuts.
+- **Timing strikes**: damaging moves open a sweeping bar. Stop it in the centre for a perfect 1.75×
+  hit, near it for 1.25×, or anywhere else for a glancing 0.65×. Status and support moves skip the
+  bar and resolve at once. Keyboard 1–4 opens the same bar; Space/Enter strikes, Esc backs out.
+- **ACT and CHECK**: Check reads a foe's level, HP, types and nature without spending your turn. Pet,
+  Bow, Hiss, Whistle, Poke, Admire or Joke based on its body plan; a wild Undermon gains calm from the
+  attention, while a trainer's team takes the opening. Wild fights also open with a type-specific
+  line of banter.
 - **Wild Mercy**: Soothe a wild Undermon for three turns, then Spare it instead of fainting or
   catching it. Each type has its own calming response; the first peaceful observation of a species
   pays a small survey note.
@@ -109,10 +132,11 @@ is next, and `TESTING.md` what has actually been verified.
 ## Status
 
 The two-chapter campaign is complete and playable from the title screen to the credits: eight
-sigils, 36 trainers, 151 guide species, weather, wild Mercy, box management, remappable controls,
+sigils, 36 trainers, 151 guide species, weather, wild Mercy, timing strikes, ACT/CHECK, battle
+banter, box management, remappable controls,
 four save slots and save export/import, stored movesets with a forget/replace choice, distinct
 creature silhouettes, staged evolution anatomy, 96-pixel animated sprites, faceted low-poly
-overworld and battle sets, a level-100 cap and boss-relative wild levels. Not yet
-released: native builds, automated browser tests, a final human balance pass, and a refresh of the
-title art/screenshots.
+overworld and battle sets, a level-100 cap and boss-relative wild levels, and a desktop release for
+Windows and Linux. Not yet done: automated browser tests, a final human balance pass, and a refresh
+of the title art/screenshots.
 `KNOWN_ISSUES.md` has the honest gaps; `TESTING.md` says what was actually verified.

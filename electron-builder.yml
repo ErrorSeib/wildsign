@@ -1,0 +1,53 @@
+appId: com.kidseib.poketalesundermon
+productName: Poketales Undermon
+copyright: Copyright © 2026 kidseib
+
+directories:
+  output: release/desktop
+  buildResources: build
+
+files:
+  - dist/**/*
+  - electron/**/*
+  - build/icon.png
+  - package.json
+  # The renderer is already bundled; shipping React/node_modules again only
+  # bloats the download and gives attackers more code to look at.
+  - '!node_modules/**/*'
+
+asar: true
+npmRebuild: false
+
+win:
+  executableName: Poketales Undermon
+  icon: build/icon.png
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+    - target: zip
+      arch: [x64]
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  artifactName: Poketales-Undermon-${version}-Windows-Setup.${ext}
+
+portable:
+  artifactName: Poketales-Undermon-${version}-Windows-Portable.${ext}
+
+linux:
+  category: Game
+  executableName: poketales-undermon
+  icon: build/icon.png
+  syncDesktopName: true
+  target:
+    - target: AppImage
+      arch: [x64]
+    - target: tar.gz
+      arch: [x64]
+  artifactName: Poketales-Undermon-${version}-Linux-${arch}.${ext}

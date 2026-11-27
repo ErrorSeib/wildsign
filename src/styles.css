@@ -390,6 +390,8 @@ img.pixel,
   position: absolute;
   inset: 0;
   overflow: hidden;
+  /* Keep map transforms and effects from invalidating the whole stage. */
+  contain: layout paint;
   background: #070b10;
   background-image: radial-gradient(circle, #101820 1px, transparent 1.5px);
   background-size: 8px 8px;
@@ -454,7 +456,8 @@ img.pixel,
 .entity img {
   width: 64px;
   height: 64px;
-  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.35));
+  /* The contact shadow under .entity does this job for free. A drop-shadow
+     filter here repainted every sprite on every camera step. */
 }
 .entity.roamer {
   height: 64px;
@@ -462,7 +465,8 @@ img.pixel,
 .roamer-sprite {
   width: 64px;
   height: 64px;
-  filter: drop-shadow(0 0 8px rgba(255, 226, 122, 0.9));
+  /* Bright roamers are already distinct; the glow filter was not worth a
+     per-frame offscreen pass on software renderers. */
 }
 .walker {
   background-repeat: no-repeat;
@@ -767,6 +771,7 @@ img.pixel,
   position: absolute;
   inset: 0;
   overflow: hidden;
+  contain: layout paint;
 }
 /* A staged arena rather than a gradient: sky, clouds, ridges, a biome
    silhouette, ground mist and slow ambient particles. The HUD and console
@@ -775,6 +780,7 @@ img.pixel,
   position: absolute;
   inset: 0;
   overflow: hidden;
+  contain: layout paint;
   z-index: 0;
   background: #080d12;
 }
@@ -842,28 +848,20 @@ img.pixel,
   animation-duration: 27s;
   animation-direction: alternate-reverse;
 }
+/* Fireflies are deliberately still. Animating circles inside the full-board
+   SVG forced a 1280x720 repaint every frame and cut an idle battle from ~58
+   to ~30 FPS. Static lights keep the mood without the tax. */
 .arena-fireflies circle {
   opacity: 0.5;
-  animation: firefly-twinkle 3.6s steps(3) infinite;
 }
 .arena-fireflies circle:nth-child(2n) {
-  animation-delay: -1.1s;
-}
-.arena-fireflies circle:nth-child(3n) {
-  animation-delay: -2.3s;
-}
-.firefly-group {
-  transform-box: view-box;
-  transform-origin: 0 0;
-}
-.firefly-1 {
-  animation: firefly-drift-a 8.5s ease-in-out infinite alternate;
+  opacity: 0.32;
 }
 .firefly-2 {
-  animation: firefly-drift-b 11s ease-in-out infinite alternate;
+  opacity: 0.78;
 }
 .firefly-3 {
-  animation: firefly-drift-c 7.5s ease-in-out infinite alternate;
+  opacity: 0.6;
 }
 .arena-foreground {
   position: absolute;
@@ -910,9 +908,7 @@ img.pixel,
 .calm .arena-mist {
   opacity: 0.72;
 }
-.reduced .arena-cloud,
-.reduced .arena-fireflies circle,
-.reduced .firefly-group {
+.reduced .arena-cloud {
   animation: none;
 }
 @keyframes cloud-drift {
@@ -921,39 +917,6 @@ img.pixel,
   }
   to {
     transform: translateX(60px);
-  }
-}
-@keyframes firefly-twinkle {
-  0%,
-  100% {
-    opacity: 0.18;
-  }
-  50% {
-    opacity: 0.9;
-  }
-}
-@keyframes firefly-drift-a {
-  from {
-    transform: translate(-18px, 10px);
-  }
-  to {
-    transform: translate(22px, -16px);
-  }
-}
-@keyframes firefly-drift-b {
-  from {
-    transform: translate(18px, -8px);
-  }
-  to {
-    transform: translate(-20px, 14px);
-  }
-}
-@keyframes firefly-drift-c {
-  from {
-    transform: translate(-10px, -14px);
-  }
-  to {
-    transform: translate(16px, 18px);
   }
 }
 
@@ -1114,7 +1077,8 @@ img.pixel,
 .battle-sprite {
   width: 224px;
   height: 224px;
-  filter: drop-shadow(8px 10px 0 rgba(0, 0, 0, 0.25));
+  /* The ::after contact shadow already grounds the sprite; the large filter
+     cost a repaint of both combatants whenever either idle frame changed. */
 }
 .foe-sprite {
   transform-origin: 50% 100%;
@@ -1191,8 +1155,8 @@ img.pixel,
 .console-menu {
   width: 360px;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
 }
 .console-menu .battle-btn {
   display: grid;
@@ -1250,6 +1214,119 @@ img.pixel,
 .mercy-actions .btn {
   padding: 12px 16px;
   font-size: var(--l-md);
+}
+.act-copy {
+  margin: 0 0 12px;
+  font-size: var(--t-sm);
+  line-height: 1.45;
+  color: #9fb0c0;
+}
+.act-grid {
+  display: grid;
+  gap: 8px;
+}
+.act-row {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 12px;
+  align-items: baseline;
+  padding: 11px 14px;
+  text-align: left;
+  background: var(--panel-2);
+  border: 3px solid var(--seam);
+  color: var(--text);
+  cursor: pointer;
+}
+.act-row:hover {
+  background: var(--panel-4);
+}
+.act-label {
+  font-family: var(--pixel);
+  font-size: var(--l-sm);
+  color: var(--gold);
+  text-transform: uppercase;
+}
+.act-hint {
+  font-size: var(--t-sm);
+  line-height: 1.35;
+  color: #9fb0c0;
+}
+
+.strike-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  place-items: center;
+  background: rgba(5, 10, 15, 0.78);
+}
+.strike-card {
+  width: 470px;
+  padding: 22px 28px 18px;
+  text-align: center;
+  background: var(--panel);
+  border: 4px solid var(--gold-edge);
+  box-shadow: var(--raise), 0 0 0 4px rgba(232, 182, 76, 0.12);
+}
+.strike-kicker {
+  margin: 0 0 6px;
+  font-family: var(--pixel);
+  font-size: var(--l-xs);
+  letter-spacing: 0.18em;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+.strike-card h3 {
+  margin: 0;
+  font-family: var(--pixel);
+  font-size: var(--l-lg);
+  color: #f7f1e3;
+}
+.strike-copy {
+  margin: 8px 0 18px;
+  font-size: var(--t-sm);
+  color: #b8c6d4;
+}
+.strike-track {
+  position: relative;
+  height: 34px;
+  margin: 0 0 22px;
+  background: var(--deep);
+  border: 3px solid var(--seam);
+  overflow: hidden;
+}
+.strike-target {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 43%;
+  width: 14%;
+  background: rgba(232, 182, 76, 0.42);
+  border-left: 2px solid rgba(255, 241, 195, 0.75);
+  border-right: 2px solid rgba(255, 241, 195, 0.75);
+}
+.strike-cursor {
+  position: absolute;
+  top: -8px;
+  width: 5px;
+  height: 50px;
+  transform: translateX(-50%);
+  background: var(--gold);
+  box-shadow: 0 0 10px rgba(232, 182, 76, 0.9);
+}
+.strike-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+.strike-actions .btn {
+  padding: 10px 22px 9px;
+  font-size: var(--l-md);
+}
+.strike-hint {
+  margin: 14px 0 0;
+  font-size: 10px;
+  color: #74849a;
 }
 .battle-btn.mercy-ready {
   color: var(--gold);
@@ -2104,6 +2181,9 @@ img.pixel,
   letter-spacing: 0.08em;
   color: #9fe3a0;
   pointer-events: none;
+}
+.fps-meter.lite {
+  color: #f2d27a;
 }
 
 .credits-screen {
@@ -3080,6 +3160,21 @@ img.pixel,
   animation-delay: 0s !important;
   transition-duration: 0.001s !important;
   transition-delay: 0s !important;
+}
+
+/* Auto performance parks the decorative loops, not the battle feedback. Hit
+   flashes, damage numbers, log lines and the timing bar all keep running. */
+html.fx-lite .arena-mist,
+html.fx-lite .trainer-mark,
+html.fx-lite .sparkle,
+html.fx-lite .dialog-next {
+  animation: none !important;
+}
+html.fx-lite .weather::before {
+  opacity: 0.55;
+}
+html.fx-lite .arena-rays {
+  opacity: 0.35;
 }
 
 /* --------------------------------------------------------------- atmosphere */

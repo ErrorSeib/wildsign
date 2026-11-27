@@ -4,39 +4,49 @@ Honest list of what is broken, thin, or unverified. Newest first.
 
 ## Open
 
-1. **The autosave is still one live run.** Starting a new game replaces it after a confirmation;
+1. **The desktop builds are unsigned and only lightly launched.** The Windows installer/portable exe
+   have no code-signing certificate, so SmartScreen will warn. Electron could not be launched in the
+   headless Linux build container (no GUI libraries), so first launch, packaged save persistence and
+   the installer UI need a real Windows test. The Windows zip and Linux packages were built and
+   inspected, not played from the packaged binary.
+2. **The autosave is still one live run.** Starting a new game replaces it after a confirmation;
    manual slots protect only the checkpoints the player explicitly saves. There is no slot delete or
    rename, and two tabs can still race on the autosave. Export remains the off-machine backup.
-2. **The move dialog has not been seen from every natural path.** Stored sets, replacement, skip and
+3. **The move dialog has not been seen from every natural path.** Stored sets, replacement, skip and
    reload are tested, and the logic paths for level-up and evolution are asserted in smoke. A human
    has not yet watched the prompt appear from a normal battle level-up or immediately after an
 evolution, nor verified the final-battle credits delay in the browser.
-3. **Frame rate is unmeasured for the new art.** The earlier 60 FPS idle / 55 walking reading was for
-   the 64-pixel/tile build; the 96-pixel sprites, eight-frame clock and low-poly bake have not been
-   profiled on a physical low-end Android/Tauri device. Weather motion is static by design (D23).
-4. **Alder/Millrace water seam.** The millrace is east-west in Alder Hollow and the stream is
+4. **Frame rate is measured on one cloud browser, not low-end hardware.** v0.34.0 measured **60 FPS**
+   idle in a real battle and the world at 1440×900 after removing the animated arena SVG and sprite
+   filters. Auto performance parks decoration when sustained samples fall under 48 FPS. A physical
+   low-end Android/Tauri device, phone-width battle, disabled GPU acceleration and long thermal runs
+   remain unprofiled. Weather motion is static by design (D23).
+5. **Alder/Millrace water seam.** The millrace is east-west in Alder Hollow and the stream is
    north-south in Millrace Path; the land seam is seamless, the water is not. A shared channel would
    cut the Millrace's west route, so it is a map redesign rather than a patch.
-5. **Hidden items are not hidden.** They render a sparkle by design; a completely invisible cache
+6. **Hidden items are not hidden.** They render a sparkle by design; a completely invisible cache
    would be unfindable without a detection mechanic.
-6. **The bot is a decent player, not a good one.** It does not switch on type as well as a person and
+7. **The bot is a decent player, not a good one.** It does not switch on type as well as a person and
    grinds rather than planning. A clean bot run proves the game can be finished, not that it is tuned
    for a speedrunner.
-7. **`main` is a separate docs-only history.** The full source lives on
+8. **`main` is a separate docs-only history.** The full source lives on
    `freebuff/b41d45a065e6e4fc70ab34ee`; merging needs `--allow-unrelated-histories` (see
    `NEEDS_USER.md`).
-8. **Name check pending.** “Poketales” is close to a well-known trademark. Nothing is published; get a
+9. **Name check pending.** “Poketales” is close to a well-known trademark. Nothing is published; get a
    name check before any public release.
-9. **The post-game journal has not been played through live.** Its chapter and counts were checked
+10. **The post-game journal has not been played through live.** Its chapter and counts were checked
    against a valid injected late-game save, and the goals share the real save flags, but no one has
    completed a genuine post-game rematch/guide run in the browser.
-10. **Creature-art variety is checked at sprite scale, not every display size.** All 155 species were
+11. **Creature-art variety is checked at sprite scale, not every display size.** All 155 species were
     reviewed on a 96-pixel contact sheet and Mossheart/Briarwold in a real battle; phone-width
     battles, all eight idle frames of every species, and every evolution in motion remain unreviewed.
-11. **The level cap is ahead of the story.** Creatures can reach 100 and keep learning moves to 96, but
+12. **The level cap is ahead of the story.** Creatures can reach 100 and keep learning moves to 96, but
     the campaign's strongest fight is still the Provost around level 27 and there is no dedicated
     postgame route to 100. The cap is a system limit, not a promise that a normal run gets there.
-12. **The low-poly overworld is a baked decorative board.** It is still a top-down tile grid with
+13. **Timing and ACT are desktop-checked only.** The timing bar, fifth console button and ACT panel
+    were reviewed at 1440×900 in one real wild battle. Phone-width wrapping, touch timing, the
+    reduced-motion path, and the perfect/good bands by hand remain unverified.
+14. **The low-poly overworld is a baked decorative board.** It is still a top-down tile grid with
     faceted terrain and extruded props, not a rotating 3D camera; buildings do not occlude characters
     that walk behind them, and terrain height is not collision. Interiors keep the detailed pixel
     tiles. A real 3D world renderer would be a separate gameplay/engine change.
