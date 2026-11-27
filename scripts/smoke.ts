@@ -473,8 +473,21 @@ if (game.battle) {
   check('sparing ends the encounter peacefully', game.battle.over?.result === 'spared');
   check('the first spare of a species pays a survey note', game.s.money > purseBefore);
   check('sparing is recorded in the run flags', Number(game.s.flags.mercySpared) === 1);
+  const purseAfterFirstSpare = game.s.money;
   game.endBattle();
   check('sparing returns to the world', game.screen === 'world');
+
+  // A second peaceful observation of the same species must not pay again.
+  game.startWildBattle();
+  if (game.battle) {
+    game.battle.foe = makeCreature(speciesByName('Mossip').id, 2);
+    game.battle.foeName = 'Wild Mossip';
+    game.battle.calm = 3;
+    check('a calm wild foe is still spareable on a repeat visit', game.canSpare());
+    game.spare();
+    check('a repeat spare does not pay the survey note twice', game.s.money === purseAfterFirstSpare);
+    game.endBattle();
+  }
 }
 prefs.set({ battleSpeed: 1 });
 
@@ -493,6 +506,14 @@ prefs.set({ battleSpeed: 1 });
       game.battle?.foeName === `${trainer.name}'s ${speciesOf(game.battle.foe).name}`,
       game.battle?.foeName,
     );
+    game.battle!.phase = 'choose';
+    check(
+      'trainer battles expose no soothe or spare action',
+      !game.canSoothe() && !game.canSpare(),
+    );
+    const calmBeforeRefusal = game.battle!.calm;
+    game.soothe();
+    check('soothing a trainer team is refused', game.battle!.calm === calmBeforeRefusal);
     const firstFoe = game.battle!.foe;
     game.battle!.foe = { ...firstFoe, hp: 0 };
     (game as unknown as { resolveFaints(): void }).resolveFaints();

@@ -7,11 +7,27 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.23.0) |
+| Types | `npx tsc --noEmit` | clean (v0.23.1) |
 | Build | `npm run build` | clean, 370.28 kB js (117.97 kB gzip), 41.08 kB css (9.15 kB gzip) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
-| Smoke suite | `npm test` | 459 checks pass, including maps, save slots, keys, Mercy, stored moves, trainer classes and status icons below |
-| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.23.0) |
+| Smoke suite | `npm test` | 463 checks pass, including maps, save slots, keys, Mercy, stored moves, trainer classes, status icons and repeat-spare refusal below |
+| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.23.1) |
+
+## Mercy edge cases (v0.23.1)
+
+Run against the cloud-browser dev preview at 1440×900, in a real Foundry-warden battle:
+
+- [x] **Trainer refusal panel.** Opening Mercy showed `Trainer battle`, the copy
+      `This trainer's team is not wild. There is nothing here to calm or spare.`, and disabled Soothe
+      and Spare buttons. Run remained enabled.
+- [x] **Run refusal.** Clicking Run logged `There is no running from a fight you started!`, returned
+      to the choose phase, and left the battle open.
+- [x] **Smoke coverage.** The suite now proves a trainer battle exposes neither Mercy action, Soothe
+      leaves a trainer team's calm at zero, and a second calm spare of the same species still ends the
+      encounter but does not pay the survey note again.
+
+Not tested: the first-spare flag surviving a manual save/load cycle through the UI. Repeat spare was
+logic-checked, not walked through a second wild battle in the browser.
 
 ## Status and shortcut cues (v0.23.0)
 

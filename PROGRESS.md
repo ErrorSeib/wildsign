@@ -1,6 +1,6 @@
 # PROGRESS
 
-Last updated: v0.23.0 (colour-independent status chips and visible move shortcuts).
+Last updated: v0.23.1 (Mercy refusal and repeat-spare edge coverage).
 
 ## Where the game is now
 
@@ -21,12 +21,14 @@ release check.
 - **8** types, **8** capture devices, **3** healing tiers, status cures, revives.
 - **17** areas: 8 towns, 5 routes, 4 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
-- **459** smoke checks; build **370.28 kB** (117.97 kB gzip), CSS **41.08 kB** (9.15 kB gzip).
+- **463** smoke checks; build **370.28 kB** (117.97 kB gzip), CSS **41.08 kB** (9.15 kB gzip).
 - Save/export/import; box sort/release; weather HUD and 1.5x boosts; stored four-slot movesets with
   a post-battle forget/replace choice, PP, reload-safe pending moves and evolution build preservation.
 
 ## What was completed recently (details in CHANGELOG)
 
+- **Mercy edge coverage**: trainer battles show a disabled Soothe/Spare refusal panel and Run refusal;
+  repeat spares of the same species no longer pay the survey note twice.
 - **Readable battle state**: status chips carry distinct glyphs as well as text (`▲ BURN`, `☾ SLEEP`,
   etc.), and every move button shows its 1–4 shortcut for touch and keyboard players.
 - **Trainer framing**: first battles prepend a Warden/Pilgrim/Ace class line, then the trainer's
@@ -75,7 +77,7 @@ release check.
 ```bash
 npm ci
 npm run build      # tsc --noEmit && vite build
-npm test           # 459 headless checks
+npm test           # 463 headless checks
 npm run play       # campaign to credits, exits non-zero on failure
 npm run play:trainers
 npm run play:full  # every trainer and every wild species (~80s)

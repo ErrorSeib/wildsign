@@ -1,5 +1,25 @@
 # CHANGELOG
 
+## [0.23.1] — edge cases around Mercy
+
+A QA checkpoint rather than a feature change. The trainer-battle Mercy screen and both repeat paths
+are now covered by tests and a browser pass.
+
+### Added
+- **Repeat-spare suppression coverage.** After a first spare pays its survey note, a second calm
+  encounter with the same species pays nothing. The smoke suite now proves that and that the second
+  encounter is still spareable.
+- **Trainer Mercy refusal coverage.** Smoke asserts a trainer battle exposes neither Soothe nor Spare
+  and that calling Soothe on a trainer team leaves calm at zero.
+- **Browser pass.** The trainer Mercy panel reads `This trainer's team is not wild. There is nothing
+  here to calm or spare.`, both action buttons are disabled, and Run logs
+  `There is no running from a fight you started!` without leaving the battle.
+
+### Checks
+`npx tsc --noEmit` clean; `npm test` **463 checks** (up from 459); build unchanged at **370.28 kB**
+(117.97 kB gzip) JS and **41.08 kB** (9.15 kB gzip) CSS; `npm run play` completes 8/8 sigils and
+credits. No runtime behaviour changed in this release.
+
 ## [0.23.0] — readable at a glance
 
 Battle status is now readable without relying on colour, and every move button names its keyboard

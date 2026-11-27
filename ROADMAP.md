@@ -74,7 +74,7 @@ path: Soothe three times, then Spare.
 
 ## M8 — Testing and bug fixing (🟡)
 - ✅ Reachability passes over the world graph.
-- ✅ `npm test` — 459 headless data/logic checks.
+- ✅ `npm test` — 463 headless data/logic checks.
 - ✅ `npm run play` — full campaign, 8/8 sigils, credits seen.
 - ✅ `npm run play:trainers` — campaign plus every one of 36 trainers.
 - ✅ `npm run play:full` — every trainer and every wild species, box overflow and release.
@@ -86,7 +86,10 @@ path: Soothe three times, then Spare.
 - ✅ Browser check of Help's full type matrix, readable headers and legend at 1440×900 (v0.21.0).
 - ✅ Browser check of Warden class framing and the trainer foe label following a switch (v0.22.0).
 - ✅ Browser check of the burn status glyph and the four move-key badges (v0.23.0).
-- ⬜ Trainer-battle Mercy refusal, repeat-spare currency suppression and first-spare flag reload.
+- ✅ Browser check of the trainer Mercy refusal panel and Run refusal (v0.23.1).
+- ✅ Trainer-battle Mercy refusal and repeat-spare suppression in smoke and browser checks;
+  first-spare flag setting covered in smoke (v0.23.1).
+- ⬜ First-spare flag surviving a manual reload through the UI.
 - ⬜ Hand-test the move dialog arriving from a natural battle level-up and the post-evolution prompt.
 - ⬜ Independent balance pass by a human player.
 
@@ -112,14 +115,13 @@ path: Soothe three times, then Spare.
 ## M11 — Continuous gameplay-depth queue (next)
 Ordered by player impact, not by implementation convenience:
 
-1. **Trainer-battle Mercy refusal UI** and repeat-spare guard coverage.
-2. **Automated browser smoke tests** for the title → creator → first battle → save/load path.
-3. **More route texture:** authored micro-scenes, signs and optional encounters where routes currently
+1. **Automated browser smoke tests** for the title → creator → first battle → save/load path.
+2. **More route texture:** authored micro-scenes, signs and optional encounters where routes currently
    repeat their trainer/grass pattern.
-4. **Post-game rematch framing:** make the ladder visible in the journal and reward tier progress.
-5. **Optional battle presentation pass:** class-specific trainer intro poses, a Mercy sound cue,
+3. **Post-game rematch framing:** make the ladder visible in the journal and reward tier progress.
+4. **Optional battle presentation pass:** class-specific trainer intro poses, a Mercy sound cue,
    calmer battle variation.
-6. **Title-screen art pass** and refreshed README screenshots.
+5. **Title-screen art pass** and refreshed README screenshots.
 
 ## Release gate
 A checkpoint is only called stable when `npx tsc --noEmit`, `npm test`, `npm run build` and

@@ -5,9 +5,10 @@ bottom as a record.
 
 ## P0 — correctness / blockers
 
-- [x] Headless smoke suite (`npm test`, now 459 checks).
+- [x] Headless smoke suite (`npm test`, now 463 checks).
 - [x] Wild-battle Mercy path with Soothe/Spare, calm meter and first-spare survey note.
-- [ ] Browser coverage for trainer-battle Mercy refusal and repeat-spare currency suppression.
+- [x] Browser coverage for trainer-battle Mercy refusal; repeat-spare suppression checked in smoke
+      (v0.23.1).
 - [x] Scripted full playthrough (`npm run play`): starter → eight sigils → Provost → credits.
 - [x] Reachability and warp coverage in the smoke suite; all 17 areas enterable.
 - [x] Battle/catch/level/evolution/heal/shop/save/export verified from the browser.
