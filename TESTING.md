@@ -7,14 +7,47 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.45.0) |
-| Build | `npm run build` | clean, 469.21 kB js (149.55 kB gzip), 51.23 kB css (11.42 kB gzip) (v0.45.0) |
+| Types | `npx tsc --noEmit` | clean (v0.46.0) |
+| Build | `npm run build` | clean, 470.59 kB js (150.00 kB gzip), 54.23 kB css (11.75 kB gzip) (v0.46.0) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
-| Smoke suite | `npm test` | 558 checks pass, including maps, save slots, keys, Mercy, ACT options/CHECK text, stored moves, trainer classes, status icons, post-game journal counts, long-road levels/wins, median-party anchoring and the route ramp, story trainer peaks and cap guards, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands, distinct max-level movesets at every evolution stage and family signatures, FPS defaults, old-pref migration and overworld relief invariants, the outdoor seam invariants and camera continuity at zone seams, seam-hedge ownership, map overlap and north-row placement, settlement music motifs and fight-theme routing, and volume clamping/persistence |
+| Smoke suite | `npm test` | 561 checks pass, including maps, save slots, keys, Mercy, ACT options/CHECK text, stored moves, trainer classes, status icons, post-game journal counts, long-road levels/wins, median-party anchoring and the route ramp, story trainer peaks and cap guards, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands, distinct max-level movesets at every evolution stage and family signatures, FPS defaults, old-pref migration and overworld relief invariants, the outdoor seam invariants and camera continuity at zone seams, seam-hedge ownership, map overlap and north-row placement, settlement music motifs and fight-theme routing, volume clamping/persistence, and text-size snapping/range/persistence |
 | Browser smoke | `npm run test:browser` | 1 test passes in 13.8s on the cloud Chromium build: title → creator → starter → first battle → journal; independent Playwright server on port 4173 |
 | Battle pass | `npm run battle:pass` | 3,992 checks pass; 155 species, 620 native Lv. 100 entries, all 172 moves, per-family stage/signature checks, PP/zero-PP/Struggle and AI PP (v0.43.0) |
 | Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0; final party 100/100/100/100 (v0.44.0) |
 | Full sweep | `npm run play:full` | complete, all 36 trainers, all 151 dex species obtainable, long-road scaling active, 89 wild species caught at Lv. 93–100 in **194.8s** with **0 failed**, 201s wall, exit 0 (v0.43.1) |
+
+## Text-size audit (v0.46.0)
+
+`scripts/text-size-qa.mjs` needs the dev server up (`./node_modules/.bin/vite --host 0.0.0.0 --port 3000`)
+and Playwright's Chromium:
+
+```
+node scripts/text-size-qa.mjs /tmp/text-qa http://127.0.0.1:3000/
+```
+
+It starts (or continues) a run, sets each text size through the real prefs store, and audits every
+screen for three failures: leaf text whose own box clips it, panels leaving the 1280×720 frame, and
+opaque panels (toast, weather strip, battle info, console, dialog, menu, HUD) overlapping each other.
+It writes a PNG per screen and one JSON line per audit.
+
+| scale | screens | audits | findings |
+| --- | --- | --- | --- |
+| 0.9 Compact | title, dialog, journal, party, bag, map, help top + type matrix, guide top + mid, Settings top + bottom, battle, moves | 15 | 0 |
+| 1 Default | same | 15 | 0 |
+| 1.3 Largest | same | 15 | 0 |
+
+Measured font sizes confirm the lever: dialog text 28.8 / 32 / 41.6 px, battle log 21.6 / 24 / 31.2 px,
+tabs 18 / 20 / 26 px.
+
+Screenshots were inspected as well as measured. The failures this found were real and are fixed:
+the battle toast sat across the log and command buttons; the weather strip slid under the foe panel;
+Help's type names ran under their descriptions; "SLOT 1" wrapped to two lines; and Settings opened
+mid-page because the menu kept its scroll offset across tabs.
+
+**Not verified:** text size was only driven at 1440×900 (frame scale ≈ 1.1). A phone-width window
+scales the frame down instead, and that combination has not been audited. The audit is geometric; it
+cannot judge whether a screen looks pleasant, so the extremes were also looked at by eye, but not
+every one of the 39 screens.
 
 ## Browser verification (v0.45.0)
 

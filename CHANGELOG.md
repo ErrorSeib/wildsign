@@ -1,5 +1,55 @@
 # CHANGELOG
 
+## [0.46.0] — readable at every size
+
+The frame could be scaled, but the words could not: a player who cannot read
+16px pixel type had no option except a bigger window, which is not the same
+thing. Text now has its own size, and everything that assumed one glyph metric
+was measured at both extremes and repaired.
+
+### Added
+- **Text size** in Settings → Text: Compact (0.9×), Default (1×), Large (1.15×)
+  and Largest (1.3×), with a live sample so the choice can be judged before
+  leaving the panel. It is a machine preference, stored beside the volume
+  sliders and snapped on load, so a hand-edited `textScale: 7` becomes Largest
+  rather than 700% type.
+- **One lever.** Every font size in the stylesheet — the ten `--t-*`/`--l-*`
+  tokens and sixty raw `px` declarations — now multiplies a single
+  `--text-scale` variable set on `<html>`, so dialogue, menus, the field guide,
+  the battle HUD, tooltips and the settings panel move together. Nothing is
+  scaled per screen, and the window scale is untouched.
+
+### Fixed (found by measuring the game at 0.9 and 1.3)
+- **The battle hint toast covered the log and the command buttons.** Toasts now
+  sit above the console in battle, left-aligned and wrapping, instead of across
+  the bottom strip.
+- **The weather strip slid under the foe panel.** It is capped at the gap
+  between the two info panels and wraps to two centred lines at the largest
+  size instead of running beneath the foe's name and HP.
+- **Help's type list ran type names under their descriptions.** The rows are a
+  three-column grid at normal sizes and stack the name over the description at
+  Large and Largest, keyed off `data-text-size`.
+- **"SLOT 1" wrapped onto two lines** in Settings because its column was a fixed
+  58px; the label column now sizes to its words.
+- **The pause menu kept its scroll offset across tabs**, so Settings could open
+  halfway down its page. Each tab starts at the top.
+
+### Verified
+- `npx tsc --noEmit` clean; `npm test` **561 checks** (3 new: text size snaps to
+  the offered steps and clamps 99 → 1.3 and −4 → 0.9, the steps span compact to
+  largest, and the choice is remembered).
+- A new harness, `scripts/text-size-qa.mjs`, walks **39 screens** at 0.9, 1 and
+  1.3 — title, dialog, journal, party, bag, map, help (top and type matrix),
+  field guide (top and mid), Settings (top and bottom), battle, four-move grid —
+  and audits each for text clipped inside its own box, panels leaving the
+  1280×720 frame, and opaque panels overlapping each other. **45 audits, 0
+  findings.** Screenshots at both extremes were then looked at, not just
+  measured.
+- Browser: clicking Largest set `--text-scale: 1.3`, wrote `1.3` to
+  `wildsign-prefs-v1`, and a reload restored it; a hand-edited `7` loaded as
+  `1.3`. No page errors on any screen.
+- `npm run play` still completes 8/8 sigils; build 470.59 kB (150.00 kB gzip).
+
 ## [0.45.0] — every town gets its own tune
 
 The soundtrack was seven loops covering eighteen areas: one `town` figure played

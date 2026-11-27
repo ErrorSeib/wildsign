@@ -10,8 +10,8 @@ import {
   keyText,
   setKeyCapture,
 } from '../game/keys';
-import type { BattleSpeed, WindowScale } from '../game/prefs';
-import { BATTLE_SPEEDS, prefs } from '../game/prefs';
+import type { BattleSpeed, TextScale, WindowScale } from '../game/prefs';
+import { BATTLE_SPEEDS, TEXT_SCALES, TEXT_SCALE_LABELS, prefs } from '../game/prefs';
 import { sfx } from '../game/sfx';
 import { MANUAL_SLOTS, game } from '../game/store';
 import type { ManualSlot } from '../game/store';
@@ -254,6 +254,33 @@ export function SettingsPanel() {
           Starts on, because a performance number should not be a scavenger hunt. Turn it off if the
           little green critic is distracting; remembered per machine.
         </p>
+      </section>
+
+      <section className="set-card">
+        <h3>Text</h3>
+        <div className="set-label">Text size</div>
+        <div className="opt-row">
+          {TEXT_SCALES.map((scale) => (
+            <button
+              key={scale}
+              className={`mini-btn${p.textScale === scale ? ' on' : ''}`}
+              aria-pressed={p.textScale === scale}
+              onClick={() => prefs.set({ textScale: scale as TextScale })}
+            >
+              {TEXT_SCALE_LABELS[scale]}
+            </button>
+          ))}
+        </div>
+        <p className="opt-note">
+          Scales every word in the game — dialogue, menus, the guide, the battle log — without
+          changing the window size. Remembered per machine.
+        </p>
+        <div className="text-sample">
+          <span className="text-sample-name">BRANN</span>
+          <p className="text-sample-line">
+            The millrace is this way. Mind the drop — the water has been taking things.
+          </p>
+        </div>
       </section>
 
       <section className="set-card">

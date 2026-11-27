@@ -115,7 +115,15 @@ bottom as a record.
       whether each town's motif suits it. Structural checks cannot hear a mix.
 - [ ] Crossfade a theme change (~300 ms) instead of a hard cut; today the old loop stops on the
       next zone frame.
-- [ ] Text-size option independent of the window scale, for the guide and dialog.
+- [x] Text-size option independent of the window scale (v0.46.0): four steps
+      (0.9/1/1.15/1.3) in Settings → Text with a live sample, one CSS variable
+      behind every font size, snapped on load, audited across 39 screens at both
+      extremes with `scripts/text-size-qa.mjs`.
+- [ ] Run the text-size audit at phone width and at the credits screen; the current
+      pass covers 1440×900 only.
+- [ ] While the moves panel is open it covers the player's HP panel (pre-existing
+      layering, not a text-size defect). Show HP in the panel header or trim the
+      panel's height.
 - [ ] Visual pass for town and interior-hall arena variants, plus reduced motion.
 
 ## P3 — presentation / accessibility

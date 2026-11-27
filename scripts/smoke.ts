@@ -67,7 +67,7 @@ import {
   defaultKeys,
   normaliseBindings,
 } from '../src/game/keys';
-import { normalisePrefs, prefs } from '../src/game/prefs';
+import { TEXT_SCALES, normalisePrefs, prefs } from '../src/game/prefs';
 import { CREATURE_FRAMES, CREATURE_H, CREATURE_W, creatureGrid } from '../src/game/creatureArt';
 import { GUIDE } from '../src/game/guide';
 import { terrainHeight } from '../src/ui/lowPolyMap';
@@ -877,6 +877,26 @@ check(
 prefs.set({ musicVol: 0.25 });
 check('volume prefs are remembered', prefs.get().musicVol === 0.25);
 prefs.set({ musicVol: 0.7 });
+
+// Text size: four steps, snapped rather than trusted, and read back on load.
+check(
+  'text size snaps to one of the offered steps',
+  normalisePrefs({ textScale: 1.3 }).textScale === 1.3 &&
+    normalisePrefs({ textScale: 1.21 }).textScale === 1.15 &&
+    normalisePrefs({ textScale: 99 } as never).textScale === 1.3 &&
+    normalisePrefs({ textScale: -4 } as never).textScale === 0.9 &&
+    normalisePrefs({ textScale: Number.NaN }).textScale === 1,
+);
+check(
+  'text sizes cover compact to largest',
+  TEXT_SCALES.length >= 3 &&
+    TEXT_SCALES[0] === 0.9 &&
+    TEXT_SCALES[TEXT_SCALES.length - 1] === 1.3 &&
+    TEXT_SCALES.every((s) => s >= 0.8 && s <= 1.4),
+);
+prefs.set({ textScale: 1.3 });
+check('text size is remembered', prefs.get().textScale === 1.3);
+prefs.set({ textScale: 1 });
 prefs.set({ music: false, windowScale: 2, smoothPixels: true });
 const storedPrefs = JSON.parse(mem.get('wildsign-prefs-v1') ?? '{}');
 check('prefs persist', storedPrefs.windowScale === 2 && storedPrefs.music === false && storedPrefs.smoothPixels === true);

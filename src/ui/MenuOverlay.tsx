@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { displayName, speciesOf, statsOf } from '../game/creature';
 import { KEEPERS, SPECIES, getSpecies, speciesByName } from '../game/creatures';
 import { GUIDE, GUIDE_LINES, GUIDE_NO } from '../game/guide';
@@ -171,6 +171,11 @@ export function MenuOverlay() {
   const releaseTarget = releaseUid ? s.box.find((c) => c.uid === releaseUid) : undefined;
   const caught = new Set(s.caught);
   const caughtCount = game.guideCaughtCount();
+  // Switching tabs used to keep the old scroll offset, so Settings could open
+  // halfway down its page. Each tab starts at the top.
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const tabKey = game.menu;
+
   const tab: Tab =
     game.menu === 'bag' ||
     game.menu === 'dex' ||
@@ -199,6 +204,10 @@ export function MenuOverlay() {
   const goals = journal.goals;
   const doneCount = journal.done;
 
+  useEffect(() => {
+    bodyRef.current?.scrollTo({ top: 0 });
+  }, [tabKey]);
+
   return (
     <div className="overlay" onClick={() => game.closeMenu()}>
       <div
@@ -225,7 +234,7 @@ export function MenuOverlay() {
           </div>
         </div>
 
-        <div className="menu-body">
+        <div className="menu-body" ref={bodyRef}>
           {tab === 'journal' ? (
             <>
               <div className="menu-section">

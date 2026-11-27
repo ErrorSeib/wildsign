@@ -1,7 +1,7 @@
 # PROGRESS
 
-Last updated: v0.45.0 (the soundtrack now maps every settlement and every fight class, with volume
-sliders; the long road still follows the party median).
+Last updated: v0.46.0 (text has its own size — four steps from 0.9× to 1.3× — driven by one CSS
+variable and measured across 39 screens at both extremes).
 
 ## Where the game is now
 
@@ -22,8 +22,9 @@ release check.
 - **8** types, **8** capture devices, **3** healing tiers, status cures, revives.
 - **18** areas: 8 towns, 5 routes, 5 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
-- **558** smoke checks + **3,992** battle-pass checks + **1** Playwright browser smoke; renderer
-  build **469.21 kB** (149.55 kB gzip), CSS **51.23 kB** (11.42 kB gzip).
+- **561** smoke checks + **3,992** battle-pass checks + **1** Playwright browser smoke + a **39
+  screen** text-size audit; renderer build **470.59 kB** (150.00 kB gzip), CSS **54.23 kB**
+  (11.75 kB gzip).
 - **Desktop:** Windows installer / portable exe / itch zip and Linux AppImage / tar.gz built from the
   same Vite renderer through Electron 45.5.0. New tags get their real `CHANGELOG.md` section as the
   GitHub prerelease body; download instructions are appended by `scripts/release-notes.mjs` instead
@@ -33,6 +34,13 @@ release check.
 
 ## What was completed recently (details in CHANGELOG)
 
+- **Text size (v0.46.0)**: a four-step text-scale preference (0.9/1/1.15/1.3) in
+  Settings → Text, applied through one CSS variable that every font size in the
+  stylesheet multiplies, with a live sample and load-time snapping. Measuring the
+  game at both extremes found and fixed four layout failures: the battle toast
+  covering the console, the weather strip under the foe panel, Help's type names
+  running under their descriptions, and the slot label wrapping. The pause menu
+  also stops keeping its scroll offset between tabs. `npm test` is **561 checks**.
 - **A soundtrack with a map (v0.45.0)**: the seven shared loops became eighteen
   routed themes — eight settlement motifs, plus foundry, cairn and credits —
   with an optional harmony voice and pad, fight themes chosen by trainer class

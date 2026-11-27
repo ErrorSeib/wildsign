@@ -281,6 +281,15 @@ export function App() {
     }
     music.update(themeForZone(game.zone()));
   }, [zoneId, game.screen, musicOn, battleCalm, game.creditsOpen]);
+  // Text size is one CSS variable that every font-size in the stylesheet runs
+  // through, so it applies to the dialog, menus, guide, battle HUD and settings
+  // without a per-screen rule. It sits on <html> so portalled overlays get it too.
+  useEffect(() => {
+    document.documentElement.style.setProperty('--text-scale', String(p.textScale));
+    // Layouts that cannot fit three columns at the larger sizes key off this.
+    document.documentElement.dataset.textSize = p.textScale >= 1.15 ? 'lg' : 'base';
+  }, [p.textScale]);
+
   // One tick a second, kept off the render path (see Game.tickPlaytime).
   useEffect(() => {
     const id = window.setInterval(() => game.tickPlaytime(), 1000);
@@ -312,7 +321,9 @@ export function App() {
         {game.dialog ? <DialogBox /> : null}
         {fadeIn ? <div key={zoneId} className="zone-wipe" /> : null}
         {p.showFps ? <FpsMeter /> : null}
-        {game.toast ? <div className="toast">{game.toast}</div> : null}
+        {game.toast ? (
+          <div className={`toast${game.screen === 'battle' ? ' in-battle' : ''}`}>{game.toast}</div>
+        ) : null}
         </div>
       </div>
     </div>
