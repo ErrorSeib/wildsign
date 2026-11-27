@@ -1,5 +1,32 @@
 # CHANGELOG
 
+## [0.38.0] — the houses get walls
+
+Town houses read as buildings, not oversized roof lids. The footprint, door tile, warp and
+collision map are unchanged; only the way a house is drawn changed.
+
+### Massing
+- **Real storey height.** The visible wall is raised from 86 px to 112 px, with two rows of windows, a
+  stone foundation, horizontal siding and corner boards. A person now reaches roughly halfway up a
+  house wall instead of almost to the eave.
+- **Pitched gable roof.** Each house has one ridge running front-to-back, two separately shaded roof
+  slopes, shingle courses, depth seams, a ridge cap and eave boards. The front is a triangular gable
+  with a tie beam, king post, braces, vertical battens and an attic vent. The roof is no longer a flat
+  plane laid over the footprint.
+- **Visible side geometry.** The east wall is drawn as its own darker plane with a corner board and
+  foundation, so the building reads as a solid volume from the fixed south-east camera. Roof overhangs
+  and bargeboards cast a line down onto the wall.
+- **Building scale corrected.** Tall scenery strips gained enough top margin for the taller gable and
+  wider shear; the wall/roof proportions now read at the 1120×630 play size. Collision, doors, warps,
+  input and camera bounds are untouched.
+
+### Checks
+`npx tsc --noEmit` clean; `npm test` **538 checks** pass. Build **457.30 kB** JS (145.13 kB gzip),
+**48.42 kB** CSS (10.81 kB gzip). `npm run play` still completes **8/8 sigils** and credits. Browser
+check at 1120×630: gable, separate roof slopes, front windows and the darker east wall are visible;
+Tall scenery strips still sort against actors. The cloud browser sampled **33–60 FPS** around the
+Alder houses, so the same low-end GPU caveat remains.
+
 ## [0.37.0] — the valley stands up
 
 The overworld now has a floor you can read: raised grass, cut paths and a fixed three-quarter camera,

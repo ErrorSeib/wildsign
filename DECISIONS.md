@@ -1,5 +1,24 @@
 # DECISIONS
 
+## D41 — Town houses are gable-fronted masses, not roof tiles
+
+The town houses were using the same visual height as a person and a footprint-sized flat roof, so
+their walls read as a thin band under an oversized lid. Raising the collision height would change
+how the map feels and could hide actors or doors; the fix belongs entirely in the renderer. Every
+`H`/`D` footprint is now drawn as one building: a 112 px wall with two storeys of openings, and a
+pitched roof whose ridge runs front-to-back. The south end is a gable, which is the face the fixed
+south-east camera sees; the east wall is a separate darker plane. The roof is split into two shaded
+slopes with courses, a ridge cap, eave boards and bargeboards, and the gable gets timber framing and
+an attic vent.
+
+The building is still painted one 64 px depth slice at a time into the existing per-row tall strips,
+so actor occlusion keeps working. Only the west-most tile of each building row draws the slice; the
+footprint bounds are read from the `H`/`D` tiles themselves. That keeps the map, door tiles, warps and
+collision untouched. `TALL_TOP` grew to 184 px and `TALL_PAD` to 72 px to hold the taller gable and
+its shear. The resulting houses are deliberately taller than the old 86 px block; when a house sits
+near the top map edge its ridge can leave the camera frame, which is a framing limitation rather than
+a collision or scale change.
+
 ## D40 — The overworld is a 2.5D stage set, not a second engine
 
 The overworld needed readable height, a consistent camera and real prop/actor depth without changing

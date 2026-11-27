@@ -161,8 +161,10 @@ Ordered by player impact, not by implementation convenience:
    strongest partner up to Lv. 100; the journal adds level-100 and 10-post-game-win aims, shows the
    highest level and long-road wins, and the Cairn acknowledges the changed valley.
 7. ✅ **Overworld presentation (v0.37.0):** cosmetic terraces, a fixed south-east camera, faceted
-   cliffs, contact shadows and row-sorted tall scenery; buildings rebuilt as a roof plane over a
-   single facade; actor scale corrected. Collision and controls unchanged.
+   cliffs, contact shadows and row-sorted tall scenery; actor scale corrected. Collision and controls
+   unchanged.
+8. ✅ **Town-house massing (v0.38.0):** 112 px two-storey walls, pitched and timbered front gables,
+   separate roof slopes and a visible east wall, all on the original collision footprint.
 
 ## Release gate
 A checkpoint is only called stable when `npx tsc --noEmit`, `npm test`, `npm run build` and

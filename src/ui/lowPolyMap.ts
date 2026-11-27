@@ -14,9 +14,15 @@ const TERRACE = 11;
 const MAX_TERRACE = 3;
 /** Horizontal parallax from the south-east camera: one pixel up shears left. */
 const KX = 0.34;
-const TALL_TOP = TILE + 32;
-const TALL_PAD = 32;
+const TALL_TOP = TILE + 120;
+const TALL_PAD = 72;
 const TALL_HEIGHT = TALL_TOP + TILE;
+
+/** Town-house massing. The roof is a real gable, not a flat footprint lid. */
+const WALL_H = 112;
+const ROOF_RISE = 58;
+const ROOF_OVERHANG = 7;
+const EAVE_H = WALL_H - 4;
 
 type Ctx2 = CanvasRenderingContext2D;
 
@@ -102,17 +108,6 @@ function topColor(ch: string, pal: ZonePalette, rnd: () => number, level: number
   const varied = rnd() > 0.58 ? lighten(base, 0.035) : rnd() < 0.25 ? darken(base, 0.025) : base;
   // High terraces catch more light; low ground settles into the valley shade.
   return level >= 2 ? lighten(varied, 0.018 * (level - 1)) : varied;
-}
-
-function heightOf(ch: string): number {
-  if (ch === 'w') return 0;
-  if (ch === 'H' || ch === 'D') return 86;
-  if (ch === 'v') return 0;
-  if (ch === 's') return 10;
-  if (ch === 'b') return 12;
-  if (ch === 'k') return 18;
-  if (ch === 'c') return 4;
-  return 0;
 }
 
 /** One shared pitched-roof tone for every building in a palette. */
@@ -477,46 +472,388 @@ function drawBlock(
   }
 }
 
+interface Footprint {
+  x0: number;
+  x1: number;
+  y0: number;
+  y1: number;
+}
+
+function isBuilding(ch: string): boolean {
+  return ch === 'H' || ch === 'D';
+}
+
 /**
- * Roofs cover the whole footprint, with one continuous front facade. The old
- * per-row blocks fought each other: a south wall's top face painted over the
- * north roof, which is what made every house read as a tall brown slab.
+ * A whole town house, drawn one 64 px depth slice at a time so the existing
+ * per-row tall strips can still sort it against actors. The ridge runs north
+ * to south: the front of the house is a real gable, the east wall is visible,
+ * and both roof slopes catch different light.
  */
-function drawRoofTile(
+function roofShape(fp: Footprint): { left: number; right: number; ridge: number } {
+  const left = fp.x0 * TILE - ROOF_OVERHANG;
+  const right = (fp.x1 + 1) * TILE + ROOF_OVERHANG;
+  return { left, right, ridge: (left + right) / 2 };
+}
+
+function drawRoofSlope(
   ctx: Ctx2,
-  X: number,
-  Y: number,
-  h: number,
-  side: string,
-  roof: string,
-  showSouth: boolean,
-  showEast: boolean,
-  ridge: boolean,
+  x0: number,
+  x1: number,
+  h0: number,
+  h1: number,
+  nearY: number,
+  farY: number,
+  fill: string,
 ): void {
-  drawBlock(ctx, X, Y, h, roof, side, showSouth, showEast, false);
-  const y = Y - h;
-  const x0 = X - h * KX;
-  // Broad north-lit plane, then shingle courses that line up across tiles.
-  quad(ctx, [x0, y], [x0 + TILE, y], [x0 + TILE, y + 30], [x0, y + 30], lighten(roof, 0.12));
-  quad(ctx, [x0, y + 30], [x0 + TILE, y + 30], [x0 + TILE, y + TILE], [x0, y + TILE], darken(roof, 0.1));
-  for (const sy of [y + 13, y + 26, y + 40, y + 53]) {
-    quad(ctx, [x0, sy], [x0 + TILE, sy], [x0 + TILE, sy + 1], [x0, sy + 1], darken(roof, 0.2));
-    quad(ctx, [x0, sy + 1], [x0 + TILE, sy + 1], [x0 + TILE, sy + 2], [x0, sy + 2], lighten(roof, 0.1));
+  quad(
+    ctx,
+    [x0 - h0 * KX, nearY - h0],
+    [x1 - h1 * KX, nearY - h1],
+    [x1 - h1 * KX, farY - h1],
+    [x0 - h0 * KX, farY - h0],
+    fill,
+  );
+}
+
+function drawRoofSlice(
+  ctx: Ctx2,
+  fp: Footprint,
+  baseY: number,
+  roof: string,
+): void {
+  const { left, right, ridge } = roofShape(fp);
+  const ridgeH = EAVE_H + ROOF_RISE;
+  // West slope is turned toward the north-west sun; east slope is the shaded
+  // side the south-east camera sees most of.
+  drawRoofSlope(ctx, left, ridge, EAVE_H, ridgeH, baseY, baseY + TILE, lighten(roof, 0.27));
+  drawRoofSlope(ctx, ridge, right, ridgeH, EAVE_H, baseY, baseY + TILE, darken(roof, 0.27));
+  // A couple of depth-panel seams keep each large slope from reading as one
+  // flat polygon.
+  for (const d of [18, 46]) {
+    quad(
+      ctx,
+      [left - EAVE_H * KX, baseY + d - EAVE_H],
+      [ridge - ridgeH * KX, baseY + d - ridgeH],
+      [ridge - ridgeH * KX, baseY + d + 1 - ridgeH],
+      [left - EAVE_H * KX, baseY + d + 1 - EAVE_H],
+      'rgba(8, 12, 14, 0.18)',
+    );
+    quad(
+      ctx,
+      [ridge - ridgeH * KX, baseY + d - ridgeH],
+      [right - EAVE_H * KX, baseY + d - EAVE_H],
+      [right - EAVE_H * KX, baseY + d + 1 - EAVE_H],
+      [ridge - ridgeH * KX, baseY + d + 1 - ridgeH],
+      'rgba(8, 12, 14, 0.18)',
+    );
   }
-  if (ridge) {
-    quad(ctx, [x0, y + 2], [x0 + TILE, y + 2], [x0 + TILE, y + 8], [x0, y + 8], lighten(roof, 0.3));
-    quad(ctx, [x0, y + 8], [x0 + TILE, y + 8], [x0 + TILE, y + 11], [x0, y + 11], darken(roof, 0.34));
+
+  // Shingle courses run from eave up to ridge. They stay parallel to the
+  // roof edge and are deliberately sparse so the low-poly facets still read.
+  for (const f of [0.2, 0.4, 0.6, 0.8]) {
+    const westX = left + (ridge - left) * f;
+    const westH = EAVE_H + ROOF_RISE * f;
+    const westPx = westX - westH * KX;
+    quad(
+      ctx,
+      [westPx, baseY - westH],
+      [westPx + 0.8, baseY - westH],
+      [westPx + 0.8, baseY + TILE - westH],
+      [westPx, baseY + TILE - westH],
+      'rgba(8, 12, 14, 0.28)',
+    );
+    const eastX = ridge + (right - ridge) * f;
+    const eastH = ridgeH - ROOF_RISE * f;
+    const eastPx = eastX - eastH * KX;
+    quad(
+      ctx,
+      [eastPx, baseY - eastH],
+      [eastPx + 0.8, baseY - eastH],
+      [eastPx + 0.8, baseY + TILE - eastH],
+      [eastPx, baseY + TILE - eastH],
+      'rgba(8, 12, 14, 0.3)',
+    );
   }
-  // Eave shadow under the front edge, before the wall facade paints below it.
-  if (showSouth) {
-    quad(ctx, [x0, y + TILE - 3], [x0 + TILE, y + TILE - 3], [x0 + TILE, y + TILE], [x0, y + TILE], 'rgba(4, 8, 10, 0.26)');
+
+  // Ridge cap and the two eave boards.
+  const ridgePx = ridge - ridgeH * KX;
+  quad(
+    ctx,
+    [ridgePx - 2.5, baseY - ridgeH],
+    [ridgePx + 2.5, baseY - ridgeH],
+    [ridgePx + 2.5, baseY + TILE - ridgeH],
+    [ridgePx - 2.5, baseY + TILE - ridgeH],
+    lighten(roof, 0.3),
+  );
+  quad(
+    ctx,
+    [ridgePx + 1, baseY - ridgeH],
+    [ridgePx + 2.5, baseY - ridgeH],
+    [ridgePx + 2.5, baseY + TILE - ridgeH],
+    [ridgePx + 1, baseY + TILE - ridgeH],
+    darken(roof, 0.3),
+  );
+  for (const [x, h] of [
+    [left, EAVE_H],
+    [right, EAVE_H],
+  ] as const) {
+    const px = x - h * KX;
+    quad(
+      ctx,
+      [px - 2.5, baseY - h],
+      [px + 2.5, baseY - h],
+      [px + 2.5, baseY + TILE - h],
+      [px - 2.5, baseY + TILE - h],
+      darken(roof, 0.35),
+    );
+    quad(
+      ctx,
+      [px - 1, baseY - h],
+      [px + 1, baseY - h],
+      [px + 1, baseY + TILE - h],
+      [px - 1, baseY + TILE - h],
+      lighten(roof, 0.23),
+    );
   }
 }
 
-function tileHeight(zone: Zone, x: number, y: number): number {
-  const ch = tileAt(zone, x, y);
-  if (ch === ' ') return -1;
-  return heightOf(ch);
+function drawSideWall(ctx: Ctx2, right: number, baseY: number, wall: string): void {
+  const bottom = baseY + TILE;
+  const topShift = WALL_H * KX;
+  quad(
+    ctx,
+    [right, baseY],
+    [right, bottom],
+    [right - topShift, bottom - WALL_H],
+    [right - topShift, baseY - WALL_H],
+    darken(wall, 0.34),
+  );
+  // Light corner board separates the side plane from the front facade.
+  quad(ctx, [right - 1, baseY], [right + 2, baseY], [right + 2, bottom], [right - 1, bottom], lighten(wall, 0.2));
+  // Stone foundation and a few siding courses give the wall real height.
+  quad(
+    ctx,
+    [right, baseY],
+    [right, bottom],
+    [right - 12 * KX, bottom - 12],
+    [right - 12 * KX, baseY - 12],
+    darken(wall, 0.5),
+  );
+  for (const h of [20, 34, 48, 62, 76, 90, 104]) {
+    const px = right - h * KX;
+    quad(
+      ctx,
+      [px, baseY - h],
+      [px + 1, baseY - h],
+      [px + 1, bottom - h],
+      [px, bottom - h],
+      'rgba(10, 16, 18, 0.24)',
+    );
+  }
+}
+
+function facadeWindow(
+  ctx: Ctx2,
+  front: number,
+  x: number,
+  w: number,
+  bottomH: number,
+  topH: number,
+): void {
+  const at = (xx: number, h: number): [number, number] => [xx - h * KX, front - h];
+  quad(ctx, at(x, bottomH), at(x + w, bottomH), at(x + w, topH), at(x, topH), '#d8c9aa');
+  quad(
+    ctx,
+    at(x + 3, bottomH + 3),
+    at(x + w - 3, bottomH + 3),
+    at(x + w - 3, topH - 3),
+    at(x + 3, topH - 3),
+    '#31566c',
+  );
+  quad(
+    ctx,
+    at(x + 4, topH - 5),
+    at(x + w - 4, topH - 5),
+    at(x + w - 4, topH - 3),
+    at(x + 4, topH - 3),
+    '#a9ced8',
+  );
+  quad(
+    ctx,
+    at(x + w / 2 - 1, bottomH + 3),
+    at(x + w / 2 + 1, bottomH + 3),
+    at(x + w / 2 + 1, topH - 3),
+    at(x + w / 2 - 1, topH - 3),
+    '#d8c9aa',
+  );
+}
+
+function drawFrontFacade(ctx: Ctx2, fp: Footprint, baseY: number, pal: ZonePalette): void {
+  const bx = fp.x0 * TILE;
+  const right = (fp.x1 + 1) * TILE;
+  const front = baseY + TILE;
+  const width = right - bx;
+  const wall = lighten(pal.wall, 0.04);
+  const at = (x: number, h: number): [number, number] => [x - h * KX, front - h];
+
+  // The full storey-height wall, not a thin strip below a roof lid.
+  quad(ctx, at(bx, WALL_H), at(right, WALL_H), at(right, 0), at(bx, 0), wall);
+
+  // Foundation course.
+  quad(ctx, at(bx, 14), at(right, 14), at(right, 0), at(bx, 0), darken(wall, 0.4));
+  for (let x = bx + 14; x < right; x += 22) {
+    quad(ctx, at(x, 14), at(x + 1, 14), at(x + 1, 0), at(x, 0), 'rgba(12, 18, 18, 0.32)');
+  }
+
+  // Siding lines. They sit behind every opening.
+  for (const h of [26, 40, 54, 68, 82, 96]) {
+    quad(
+      ctx,
+      at(bx, h),
+      at(right, h),
+      at(right, h - 1),
+      at(bx, h - 1),
+      'rgba(12, 18, 20, 0.24)',
+    );
+  }
+
+  // Shadow under the eave grounds the roof on the wall.
+  quad(
+    ctx,
+    at(bx, WALL_H),
+    at(right, WALL_H),
+    at(right, WALL_H - 9),
+    at(bx, WALL_H - 9),
+    'rgba(6, 10, 12, 0.3)',
+  );
+
+  // Corner boards.
+  for (const x of [bx, right - 4]) {
+    quad(ctx, at(x, WALL_H), at(x + 4, WALL_H), at(x + 4, 12), at(x, 12), lighten(wall, 0.18));
+    quad(ctx, at(x, WALL_H), at(x + 1, WALL_H), at(x + 1, 12), at(x, 12), darken(wall, 0.2));
+  }
+
+  const winW = Math.max(15, Math.min(23, width * 0.15));
+  const upperBottom = 80;
+  const upperTop = 98;
+  facadeWindow(ctx, front, bx + width * 0.15, winW, upperBottom, upperTop);
+  facadeWindow(ctx, front, bx + width * 0.7, winW, upperBottom, upperTop);
+  if (width >= 170) {
+    facadeWindow(ctx, front, bx + width * 0.12, winW, 26, 44);
+    facadeWindow(ctx, front, bx + width * 0.73, winW, 26, 44);
+  }
+
+  // A person-sized door under the gable.
+  const doorW = Math.min(34, Math.max(24, width * 0.2));
+  const doorH = 46;
+  const doorX = bx + width / 2 - doorW / 2;
+  quad(ctx, at(doorX - 3, doorH + 4), at(doorX + doorW + 3, doorH + 4), at(doorX + doorW + 3, 0), at(doorX - 3, 0), '#2d1d14');
+  quad(ctx, at(doorX, doorH), at(doorX + doorW, doorH), at(doorX + doorW, 0), at(doorX, 0), '#70452a');
+  quad(ctx, at(doorX + 4, doorH - 4), at(doorX + doorW / 2 - 2, doorH - 4), at(doorX + doorW / 2 - 2, 20), at(doorX + 4, 20), '#875431');
+  quad(ctx, at(doorX + doorW / 2 + 2, doorH - 4), at(doorX + doorW - 4, doorH - 4), at(doorX + doorW - 4, 20), at(doorX + doorW / 2 + 2, 20), '#875431');
+  quad(ctx, at(doorX + doorW - 8, 24), at(doorX + doorW - 5, 24), at(doorX + doorW - 5, 19), at(doorX + doorW - 8, 19), '#e4c466');
+  quad(ctx, at(bx + 4, 4), at(right - 4, 4), at(right - 4, 0), at(bx + 4, 0), lighten(wall, 0.22));
+
+  // South-facing gable triangle above the wall.
+  const gableH = WALL_H + ROOF_RISE - 4;
+  const ridge = (bx + right) / 2;
+  const apex = at(ridge, gableH);
+  tri(ctx, at(bx, WALL_H), at(right, WALL_H), apex, lighten(wall, 0.18));
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(...at(bx, WALL_H));
+  ctx.lineTo(...at(right, WALL_H));
+  ctx.lineTo(...apex);
+  ctx.closePath();
+  ctx.clip();
+  for (const h of [122, 134, 146, 158]) {
+    quad(ctx, at(bx, h), at(right, h), at(right, h - 1), at(bx, h - 1), 'rgba(12, 18, 20, 0.2)');
+  }
+  ctx.restore();
+
+  // Half-timber the gable: tie beam, king post and braces. This is the cue
+  // that makes the front face read as a real triangular gable rather than a
+  // painted wedge above the windows.
+  const timber = darken('#5a3a22', 0.18);
+  const beam = (a: [number, number], b: [number, number], w = 4) => {
+    ctx.save();
+    ctx.strokeStyle = timber;
+    ctx.lineWidth = w;
+    ctx.lineCap = 'square';
+    ctx.beginPath();
+    ctx.moveTo(a[0], a[1]);
+    ctx.lineTo(b[0], b[1]);
+    ctx.stroke();
+    ctx.restore();
+  };
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(...at(bx, WALL_H));
+  ctx.lineTo(...at(right, WALL_H));
+  ctx.lineTo(...apex);
+  ctx.closePath();
+  ctx.clip();
+  beam(at(bx + 5, WALL_H + 5), at(right - 5, WALL_H + 5), 5);
+  beam(at(ridge, WALL_H), at(ridge, gableH), 5);
+  beam(at(bx + width * 0.28, WALL_H + 6), at(ridge, WALL_H + ROOF_RISE * 0.46), 4);
+  beam(at(right - width * 0.28, WALL_H + 6), at(ridge, WALL_H + ROOF_RISE * 0.46), 4);
+  // Vertical battens make the triangular face feel boarded, not painted on.
+  for (const f of [0.26, 0.74]) {
+    const bxv = bx + width * f;
+    const edgeH = WALL_H + ROOF_RISE * (1 - Math.abs(f - 0.5) * 2);
+    beam(at(bxv, WALL_H), at(bxv, edgeH - 5), 3);
+  }
+  ctx.restore();
+
+  // Round attic vent in the gable.
+  const ventH = WALL_H + ROOF_RISE * 0.62;
+  const [vx, vy] = at(ridge, ventH);
+  ctx.beginPath();
+  ctx.ellipse(vx, vy, 7, 7, 0, 0, Math.PI * 2);
+  ctx.fillStyle = '#d8c9aa';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(vx, vy, 5, 5, 0, 0, Math.PI * 2);
+  ctx.fillStyle = '#31566c';
+  ctx.fill();
+  quad(ctx, [vx - 5, vy], [vx + 5, vy], [vx + 5, vy + 1], [vx - 5, vy + 1], '#d8c9aa');
+}
+
+function drawGableTrim(ctx: Ctx2, fp: Footprint, baseY: number, roof: string): void {
+  const { left, right, ridge } = roofShape(fp);
+  const front = baseY + TILE;
+  const ridgeH = EAVE_H + ROOF_RISE;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  for (const [width, color] of [
+    [9, darken(roof, 0.46)],
+    [4, lighten(roof, 0.36)],
+  ] as const) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.beginPath();
+    ctx.moveTo(left - EAVE_H * KX, front - EAVE_H);
+    ctx.lineTo(ridge - ridgeH * KX, front - ridgeH);
+    ctx.lineTo(right - EAVE_H * KX, front - EAVE_H);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function drawBuildingSlice(
+  ctx: Ctx2,
+  fp: Footprint,
+  y: number,
+  baseY: number,
+  pal: ZonePalette,
+): void {
+  const right = (fp.x1 + 1) * TILE;
+  drawSideWall(ctx, right, baseY, pal.wall);
+  if (y === fp.y1) drawFrontFacade(ctx, fp, baseY, pal);
+  const roof = roofTone(pal);
+  drawRoofSlice(ctx, fp, baseY, roof);
+  if (y === fp.y1) drawGableTrim(ctx, fp, baseY, roof);
 }
 
 function drawTree(ctx: Ctx2, X: number, Y: number, pal: ZonePalette, rnd: () => number): void {
@@ -631,29 +968,6 @@ function drawSteps(ctx: Ctx2, X: number, Y: number): void {
     quad(ctx, [X + 4, y], [X + 60, y], [X + 60, y + 8], [X + 4, y + 8], lighten('#9a968c', i * 0.025));
     quad(ctx, [X + 4, y + 8], [X + 60, y + 8], [X + 60, y + 11], [X + 4, y + 11], darken('#9a968c', 0.3));
   }
-}
-
-function drawDoor(ctx: Ctx2, X: number, Y: number, wall: string, showSouth: boolean): void {
-  if (!showSouth) return;
-  // A person-sized opening in the lower half of the facade, not a garage door
-  // stretching all the way to the eave.
-  const doorH = 42;
-  const y = Y + TILE - doorH;
-  const shift = doorH * KX;
-  quad(ctx, [X + 18 - shift, y + 2], [X + 46 - shift, y + 2], [X + 46, Y + TILE], [X + 18, Y + TILE], '#1b130e');
-  quad(ctx, [X + 21 - shift, y + 7], [X + 43 - shift, y + 7], [X + 43, Y + TILE], [X + 21, Y + TILE], '#5b3a24');
-  quad(ctx, [X + 22 - shift, y + 8], [X + 42 - shift, y + 8], [X + 42, y + 15], [X + 22, y + 15], '#7f4b2c');
-  quad(ctx, [X + 2, Y + TILE - 8], [X + 62, Y + TILE - 8], [X + 62, Y + TILE], [X + 2, Y + TILE], lighten(wall, 0.18));
-}
-
-function drawWindow(ctx: Ctx2, X: number, Y: number, h: number): void {
-  const y = Y + TILE - 36;
-  const shift = (h - 36) * KX;
-  quad(ctx, [X + 12 - shift, y], [X + 30 - shift, y], [X + 30, y + 16], [X + 12, y + 16], '#273c4a');
-  quad(ctx, [X + 14 - shift, y + 2], [X + 28 - shift, y + 2], [X + 28, y + 12], [X + 14, y + 12], '#5f97b8');
-  quad(ctx, [X + 14 - shift, y + 2], [X + 28 - shift, y + 2], [X + 28, y + 5], [X + 14, y + 5], '#b8e2ef');
-  quad(ctx, [X + 36 - shift, y], [X + 52 - shift, y], [X + 52, y + 16], [X + 36, y + 16], '#273c4a');
-  quad(ctx, [X + 38 - shift, y + 2], [X + 50 - shift, y + 2], [X + 50, y + 12], [X + 38, y + 12], '#5f97b8');
 }
 
 /** Soft shadows fall down-left from the north-west sun. */
@@ -804,17 +1118,23 @@ function drawTallTile(
     drawRock(ctx, baseX, baseY, rnd);
     return true;
   }
-  if (ch === 'H' || ch === 'D') {
-    const ridge = tileAt(zone, x, y - 1) !== 'H';
-    const h = heightOf(ch);
-    const southH = tileHeight(zone, x, y + 1);
-    const eastH = tileHeight(zone, x + 1, y);
-    const showSouth = h > southH;
-    const showEast = h > eastH;
-    const top = roofTone(pal);
-    drawRoofTile(ctx, baseX, baseY, h, pal.wall, top, showSouth, showEast, ridge);
-    if (ch === 'D') drawDoor(ctx, baseX, baseY, pal.wall, showSouth);
-    else if (showSouth) drawWindow(ctx, baseX, baseY, h);
+  if (isBuilding(ch)) {
+    // Only the west-most tile of a building row paints the slice. The whole
+    // width is drawn at once so the ridge, gable and side wall line up.
+    let x0 = x;
+    while (isBuilding(tileAt(zone, x0 - 1, y))) x0--;
+    if (x !== x0) return false;
+    let x1 = x;
+    while (isBuilding(tileAt(zone, x1 + 1, y))) x1++;
+    const rowHasBuilding = (yy: number): boolean => {
+      for (let xx = x0; xx <= x1; xx++) if (isBuilding(tileAt(zone, xx, yy))) return true;
+      return false;
+    };
+    let y0 = y;
+    while (rowHasBuilding(y0 - 1)) y0--;
+    let y1 = y;
+    while (rowHasBuilding(y1 + 1)) y1++;
+    drawBuildingSlice(ctx, { x0, x1, y0, y1 }, y, baseY, pal);
     return true;
   }
   if (ch === 'b') {

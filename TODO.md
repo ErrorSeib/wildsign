@@ -65,10 +65,13 @@ bottom as a record.
       default-on FPS counter and Auto performance (v0.34.0).
 - [x] Overworld presentation: cosmetic terraces, fixed south-east camera, faceted cliffs, contact
       shadows, row-sorted trees/buildings and corrected actor/building scale (v0.37.0).
+- [x] Town-house massing: 112 px two-storey walls, pitched gable roofs, timbered gables and a visible
+      east wall, still on the original `H`/`D` footprint (v0.38.0).
 - [ ] Alder/Millrace water seam: shared channel or a deliberate embankment; currently a map redesign.
 - [x] Narrow-window fit: lower the fit floor so the full frame is visible at 568px rather than
       cropping the right-hand menus (v0.36.0).
 - [ ] Title-screen art pass; refresh README screenshots from the current build.
+- [ ] Camera framing for tall roofs near a map's north edge; the ridge can leave the play frame.
 - [ ] Optional: bulk "release duplicates" filter in the box (current release is one at a time).
 - [ ] Visual pass for trainer, town and interior-hall arena variants, plus reduced motion.
 
