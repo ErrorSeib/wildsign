@@ -5,7 +5,7 @@ import { keyText } from '../game/keys';
 import type { BoxSort } from '../game/prefs';
 import { prefs } from '../game/prefs';
 import { getItem } from '../game/items';
-import { journalState } from '../game/journal';
+import { countWardensBeaten, journalState, rematchPeak } from '../game/journal';
 import { game } from '../game/store';
 import { ZONES } from '../game/zones';
 import { TYPES, TYPE_STYLE, strongAgainst, typeMult, weakTo } from '../game/types';
@@ -177,11 +177,13 @@ export function MenuOverlay() {
       : 'party';
 
   const flags = s.flags;
-  const wardensBeaten = Object.keys(flags).filter((k) => k.startsWith('beat_')).length;
+  const wardensBeaten = countWardensBeaten(flags);
+  const peakRematch = rematchPeak(flags);
   const keepers = game.keepersCaught();
   const journal = journalState({
     flags,
     caught: s.caught.length,
+    guideCaught: game.guideCaughtCount(),
     partySize: s.party.length,
     keepersCaught: keepers,
   });
@@ -220,11 +222,12 @@ export function MenuOverlay() {
               <div className="menu-section">
                 <strong className="card-title">Journal</strong>
                 <span>
-                  {doneCount} of {goals.length} aims done · {s.caught.length} recorded
+                  {doneCount} of {goals.length} aims done · {game.guideCaughtCount()} recorded
                 </span>
               </div>
               <div className="journal">
                 <div className="journal-main">
+                  <div className="journal-chapter">{journal.chapter.title}</div>
                   <div className="journal-meter">
                     <div
                       className="journal-meter-fill"
@@ -268,6 +271,12 @@ export function MenuOverlay() {
                     <span>Wardens</span>
                     <strong>{wardensBeaten}</strong>
                   </div>
+                  {flags.wildsignMade || flags.creditsSeen ? (
+                    <div className="journal-stat">
+                      <span>Rematch peak</span>
+                      <strong>{peakRematch}/5</strong>
+                    </div>
+                  ) : null}
                   {flags.creditsSeen ? (
                     <button
                       className="mini-btn journal-credits"

@@ -1,5 +1,23 @@
 # DECISIONS
 
+## D31 — Post-game progress is a chapter, and counts come from authored data
+
+The journal already treats chapters as data, so the post-game is a fifth chapter rather than a
+separate screen. It appears only after every earlier aim closes, which makes it a reward for the
+campaign instead of a second checklist competing with the main story. Its four aims are the loop the
+game already supports: rematch, climb a ladder, beat the roster, finish the guide. No new currency or
+separate post-game map is invented for them.
+
+Trainer counts now use the actual `ZONES` trainer roster and `trainerClassOf`; counting every
+`beat_` flag was convenient but wrong, because it counted route Aces as Wardens and made a
+`WARDENS` label lie. The stage-two aim was renamed `Win five trainer battles` rather than pretending
+the flags know which route they came from.
+
+Field-guide progress uses `guideCaughtCount()` (the 151 ordinary species), not raw `caught.length`.
+Legendaries are recorded for the collection but are not field-guide entries, so a player who catches
+all four should not see `155/151` or finish the guide early. The same split applies to the journal
+header and the sidebar.
+
 ## D30 — Status cues are redundant, and their glyphs live with the status data
 
 Status chips keep their written label and gain a shape: `▲` burn, `◆` poison, `☾` sleep, `ϟ`

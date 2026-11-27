@@ -74,7 +74,7 @@ path: Soothe three times, then Spare.
 
 ## M8 — Testing and bug fixing (🟡)
 - ✅ Reachability passes over the world graph.
-- ✅ `npm test` — 463 headless data/logic checks.
+- ✅ `npm test` — 475 headless data/logic checks.
 - ✅ `npm run play` — full campaign, 8/8 sigils, credits seen.
 - ✅ `npm run play:trainers` — campaign plus every one of 36 trainers.
 - ✅ `npm run play:full` — every trainer and every wild species, box overflow and release.
@@ -87,6 +87,8 @@ path: Soothe three times, then Spare.
 - ✅ Browser check of Warden class framing and the trainer foe label following a switch (v0.22.0).
 - ✅ Browser check of the burn status glyph and the four move-key badges (v0.23.0).
 - ✅ Browser check of the trainer Mercy refusal panel and Run refusal (v0.23.1).
+- ✅ Browser check of the post-game journal with a loaded late-game save: chapter title, rematch
+  goals, guide count, and Warden count separate from route Aces (v0.24.0).
 - ✅ Trainer-battle Mercy refusal and repeat-spare suppression in smoke and browser checks;
   first-spare flag setting covered in smoke (v0.23.1).
 - ⬜ First-spare flag surviving a manual reload through the UI.
@@ -108,6 +110,8 @@ path: Soothe three times, then Spare.
 - ✅ Save slots and a title-screen Continue/slot picker.
 - ✅ Replayable credits (journal entry after completion).
 - ✅ Move replacement choice when a fifth move arrives, backed by a stored moveset.
+- ✅ Post-game journal chapter, visible chapter titles, rematch-peak sidebar and accurate Warden /
+  trainer / guide counts (v0.24.0).
 - ⬜ Merge the development branch into `main` so the default branch is playable.
 - ⬜ Final human playtest, balance pass and README media refresh.
 - ⛔ Native packaging (Tauri 2) — blocked on toolchain, see `NEEDS_USER.md`.
@@ -118,7 +122,9 @@ Ordered by player impact, not by implementation convenience:
 1. **Automated browser smoke tests** for the title → creator → first battle → save/load path.
 2. **More route texture:** authored micro-scenes, signs and optional encounters where routes currently
    repeat their trainer/grass pattern.
-3. **Post-game rematch framing:** make the ladder visible in the journal and reward tier progress.
+3. ✅ **Post-game rematch framing (v0.24.0):** the journal now opens a fifth chapter after the
+   eighth sigil, tracks rematch wins and a tier-5 ladder, counts all 36 trainers and the 151-species
+   guide, and shows rematch peak in the sidebar.
 4. **Optional battle presentation pass:** class-specific trainer intro poses, a Mercy sound cue,
    calmer battle variation.
 5. **Title-screen art pass** and refreshed README screenshots.

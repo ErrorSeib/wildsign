@@ -1,5 +1,37 @@
 # CHANGELOG
 
+## [0.24.0] — the long road
+
+The journal now has a real post-game chapter instead of ending at the eighth sigil, and its trainer
+counts are based on the actual roster rather than every `beat_` flag in the save.
+
+### Added
+- **Post-game journal chapter.** After all eight sigils, the journal opens `Post-game — the long
+  road`: fight any trainer again, climb one rematch ladder to tier 5, beat all 36 trainers, and
+  complete the 151-species field guide. The chapter is data in `journal.ts`, not a one-off screen.
+- **Chapter title in the journal.** The active chapter name now appears above the progress meter;
+  previously it was authored but never rendered, so every chapter looked like the same undifferentiated
+  checklist.
+- **Rematch peak in the journal sidebar.** After the Wildsign is made, the sidebar shows the highest
+  rematch tier reached (`0/5` to `5/5`) alongside sigils, catches and Wardens.
+
+### Fixed
+- **Wardens count only Wardens.** The journal sidebar and Warden aims previously counted every
+  `beat_` flag, including route Aces; the count now comes from the authored trainer roster and
+  `trainerClassOf`. The stage-two aim is honestly labelled `Win five trainer battles` rather than
+  claiming five moor battles.
+- **Field-guide completion counts guide species.** The new post-game aim uses `guideCaughtCount()`
+  (151 ordinary species) instead of raw caught length, so the four legendaries cannot close the guide
+  early. The journal header's `recorded` number uses the same count.
+- **Journal grid can shrink.** Long post-game labels no longer force the sidebar out of the menu:
+  the grid uses `minmax(0, 1fr)`, and goal labels/notes have explicit min-width/nowrap rules.
+
+### Checks
+`npx tsc --noEmit` clean; `npm test` **475 checks** (up from 463); `npm run build` clean at **371.59
+kB** (118.39 kB gzip) JS and **41.26 kB** (9.17 kB gzip) CSS; `npm run play` completes 8/8 sigils
+and credits. Browser-checked the post-game journal at 1440×900 with a loaded late-game save;
+`WARDENS 2` and `REMATCH PEAK 5/5` matched the injected flags while the trainer aim read `7/36`.
+
 ## [0.23.1] — edge cases around Mercy
 
 A QA checkpoint rather than a feature change. The trainer-battle Mercy screen and both repeat paths

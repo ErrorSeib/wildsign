@@ -2338,7 +2338,7 @@ img.pixel,
 
 .journal {
   display: grid;
-  grid-template-columns: 1fr 300px;
+  grid-template-columns: minmax(0, 1fr) 300px;
   gap: 20px;
 }
 
@@ -2346,6 +2346,15 @@ img.pixel,
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
+}
+
+.journal-chapter {
+  font-family: var(--font);
+  font-size: var(--t-sm);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gold);
 }
 
 .journal-meter {
@@ -2393,10 +2402,12 @@ img.pixel,
 
 .goal-label {
   flex: 1;
+  min-width: 0;
 }
 
 .goal-note {
   color: #7d8fa1;
+  white-space: nowrap;
 }
 
 .journal-side {

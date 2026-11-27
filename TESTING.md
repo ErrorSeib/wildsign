@@ -7,11 +7,29 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.23.1) |
-| Build | `npm run build` | clean, 370.28 kB js (117.97 kB gzip), 41.08 kB css (9.15 kB gzip) |
+| Types | `npx tsc --noEmit` | clean (v0.24.0) |
+| Build | `npm run build` | clean, 371.59 kB js (118.39 kB gzip), 41.26 kB css (9.17 kB gzip) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
-| Smoke suite | `npm test` | 463 checks pass, including maps, save slots, keys, Mercy, stored moves, trainer classes, status icons and repeat-spare refusal below |
-| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.23.1) |
+| Smoke suite | `npm test` | 475 checks pass, including maps, save slots, keys, Mercy, stored moves, trainer classes, status icons, post-game journal counts and repeat-spare refusal below |
+| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.24.0) |
+
+## Post-game journal (v0.24.0)
+
+Run against the cloud-browser dev preview at 1440×900, using a real late-game auto-save with the
+party filled and the eight sigils set, then loading it through title → Continue:
+
+- [x] **Chapter.** The journal opened on `Post-game — the long road` with a visible chapter heading
+      and four aims; `Fight any trainer again` read `2`, `Climb one rematch ladder to tier 5` read
+      `5/5`, the trainer aim read `7/36`, and the field guide read `151/151`.
+- [x] **Counts.** `WARDENS 2` matched the two actual Warden-class trainers among the injected flags,
+      not the seven `beat_` flags. `REMATCH PEAK 5/5` matched the highest ladder value. The header and
+      sidebar both read `151/151` ordinary species; the four legendaries did not inflate the guide.
+- [x] **Layout.** The longer goal labels wrapped inside the left column; the sidebar stayed inside the
+      menu at this viewport, and the chapter accent remained readable. The test save was then restored.
+
+Not tested: reaching the chapter through a completely played post-game run, or navigating it on a
+phone-width viewport. The chapter position was injected into a valid save; the goals were evaluated
+by the real journal UI and the real `journalState` path.
 
 ## Mercy edge cases (v0.23.1)
 

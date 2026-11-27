@@ -6,7 +6,60 @@
  * reaches a threshold. The UI only renders what this module returns.
  */
 
-export type CounterKey = 'caught' | 'partySize' | 'keepersCaught' | 'wardensBeaten';
+import { ZONES, trainerClassOf } from './zones';
+
+export type CounterKey =
+  | 'caught'
+  | 'guideCaught'
+  | 'partySize'
+  | 'keepersCaught'
+  | 'trainersBeaten'
+  | 'wardensBeaten'
+  | 'rematchPeak'
+  | 'rematchWins';
+
+/** Trainer flags are the authoritative record; do not recount unrelated beat_ keys. */
+const TRAINER_DEFS = Object.values(ZONES)
+  .flatMap((zone) => zone.objects)
+  .map((object) => object.trainer)
+  .filter((trainer): trainer is NonNullable<typeof trainer> => !!trainer);
+const TRAINER_IDS = [...new Set(TRAINER_DEFS.map((trainer) => trainer.id))];
+const WARDEN_IDS = [
+  ...new Set(
+    TRAINER_DEFS.filter((trainer) => trainerClassOf(trainer) === 'warden').map(
+      (trainer) => trainer.id,
+    ),
+  ),
+];
+export const TRAINER_COUNT = TRAINER_IDS.length;
+export const WARDEN_COUNT = WARDEN_IDS.length;
+
+function countBeat(flags: Record<string, unknown>, ids: string[]): number {
+  return ids.filter((id) => !!flags[`beat_${id}`]).length;
+}
+
+export function countTrainersBeaten(flags: Record<string, unknown>): number {
+  return countBeat(flags, TRAINER_IDS);
+}
+
+export function countWardensBeaten(flags: Record<string, unknown>): number {
+  return countBeat(flags, WARDEN_IDS);
+}
+
+export function rematchWins(flags: Record<string, unknown>): number {
+  return Object.entries(flags).filter(
+    ([key, value]) => key.startsWith('rematch_') && Number(value) > 0,
+  ).length;
+}
+
+export function rematchPeak(flags: Record<string, unknown>): number {
+  let peak = 0;
+  for (const [key, value] of Object.entries(flags)) {
+    if (!key.startsWith('rematch_')) continue;
+    peak = Math.max(peak, Math.min(5, Number(value) || 0));
+  }
+  return peak;
+}
 
 export interface GoalDef {
   id: string;
@@ -32,6 +85,7 @@ export interface Chapter {
 export interface JournalContext {
   flags: Record<string, unknown>;
   caught: number;
+  guideCaught: number;
   partySize: number;
   keepersCaught: number;
 }
@@ -65,7 +119,7 @@ export const CHAPTERS: Chapter[] = [
       { id: 'reach-slagmoor', label: 'Climb the road to Slagmoor', flag: 'visited_slagmoor' },
       { id: 'reach-cairn', label: 'Find the Cairn above the moor', flag: 'foundCairn' },
       { id: 'serle', label: 'Get past Gate-warden Serle', flag: 'beat_serle' },
-      { id: 'moor-battles', label: 'Win five battles on the moor', counter: 'wardensBeaten', atLeast: 5, note: 'beaten' },
+      { id: 'moor-battles', label: 'Win five trainer battles', counter: 'trainersBeaten', atLeast: 5, note: 'beaten' },
       { id: 'keepers', label: 'Catch all three Keepers', counter: 'keepersCaught', atLeast: 3, note: 'of', of: 3 },
       { id: 'wildsign', label: 'Put the Keepers back together at the Cairn', flag: 'wildsignMade' },
       {
@@ -96,12 +150,37 @@ export const CHAPTERS: Chapter[] = [
       { id: 'sigil-keep', label: 'Take the eighth sigil from the Provost', flag: 'sigilKeep' },
     ],
   },
+  {
+    id: 'stage-five',
+    title: 'Post-game \u2014 the long road',
+    goals: [
+      { id: 'rematch-one', label: 'Fight any trainer again', counter: 'rematchWins', atLeast: 1, note: 'count' },
+      {
+        id: 'rematch-five',
+        label: 'Climb one rematch ladder to tier 5',
+        counter: 'rematchPeak',
+        atLeast: 5,
+        note: 'of',
+        of: 5,
+      },
+      {
+        id: 'trainers-all',
+        label: 'Beat every trainer on the road',
+        counter: 'trainersBeaten',
+        atLeast: TRAINER_COUNT,
+        note: 'of',
+        of: TRAINER_COUNT,
+      },
+      { id: 'guide-all', label: 'Complete the field guide', counter: 'guideCaught', atLeast: 151, note: 'of', of: 151 },
+    ],
+  },
 ];
 
 function counterValue(ctx: JournalContext, key: CounterKey): number {
-  if (key === 'wardensBeaten') {
-    return Object.keys(ctx.flags).filter((k) => k.startsWith('beat_')).length;
-  }
+  if (key === 'trainersBeaten') return countTrainersBeaten(ctx.flags);
+  if (key === 'wardensBeaten') return countWardensBeaten(ctx.flags);
+  if (key === 'rematchPeak') return rematchPeak(ctx.flags);
+  if (key === 'rematchWins') return rematchWins(ctx.flags);
   return ctx[key];
 }
 

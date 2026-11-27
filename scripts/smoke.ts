@@ -23,7 +23,16 @@ import {
   speciesByName,
 } from '../src/game/creatures';
 import { ITEMS } from '../src/game/items';
-import { journalState } from '../src/game/journal';
+import {
+  CHAPTERS,
+  TRAINER_COUNT,
+  evaluate,
+  countTrainersBeaten,
+  countWardensBeaten,
+  journalState,
+  rematchPeak,
+  rematchWins,
+} from '../src/game/journal';
 import { fuseKeepers, canFuse } from '../src/game/legendaries';
 import {
   giveXp,
@@ -361,7 +370,20 @@ music.update(null);
 check('music stops on null', music.theme === null);
 
 // --- journal -----------------------------------------------------------------
-const empty = journalState({ flags: {}, caught: 0, partySize: 1, keepersCaught: 0 });
+const allTrainers = Object.values(ZONES)
+  .flatMap((z) => z.objects)
+  .map((o) => o.trainer)
+  .filter((t): t is NonNullable<typeof t> => !!t);
+const wardenTrainer = allTrainers.find((t) => trainerClassOf(t) === 'warden');
+const aceTrainer = allTrainers.find((t) => trainerClassOf(t) === 'ace');
+const wardenFlag = `beat_${wardenTrainer!.id}`;
+const aceFlag = `beat_${aceTrainer!.id}`;
+check('there is a warden and an ace for journal counts', !!wardenTrainer && !!aceTrainer);
+check('warden count ignores route aces', countWardensBeaten({ [aceFlag]: true }) === 0);
+check('trainer count includes route aces', countTrainersBeaten({ [aceFlag]: true }) === 1);
+check('rematch peak reads the highest ladder', rematchPeak({ rematch_a: 2, rematch_b: 5 }) === 5);
+check('rematch wins ignores untouched flags', rematchWins({ rematch_a: 2, rematch_b: 0 }) === 1);
+const empty = journalState({ flags: {}, caught: 0, guideCaught: 0, partySize: 1, keepersCaught: 0 });
 check('stage one visible first', empty.total === 8 && empty.done === 0, `${empty.done}/${empty.total}`);
 const allDone = journalState({
   flags: {
@@ -370,10 +392,12 @@ const allDone = journalState({
     foundHatch: true,
     foundCairn: true,
     junoBeaten: true,
+    [wardenFlag]: true,
     beat_mira: true,
     sigilFoundry: true,
   },
   caught: 5,
+  guideCaught: 5,
   partySize: 6,
   keepersCaught: 3,
 });
@@ -396,11 +420,60 @@ const finished = journalState({
     wildsignMade: true,
   },
   caught: 5,
+  guideCaught: 5,
   partySize: 6,
   keepersCaught: 3,
 });
 check('the counting room is the last chapter', finished.chapter.id === 'stage-three', finished.chapter.id);
 check('stage three has two aims', finished.total === 2, String(finished.total));
+const postgame = journalState({
+  flags: {
+    starter: true,
+    sigilHollow: true,
+    foundHatch: true,
+    junoBeaten: true,
+    visited_slagmoor: true,
+    foundCairn: true,
+    wildsignMade: true,
+    sigilFoundry: true,
+    cassielMet: true,
+    endingChapterOne: true,
+    visited_bellwether: true,
+    sigilBell: true,
+    sigilSalt: true,
+    sigilCopper: true,
+    sigilFen: true,
+    sigilThorn: true,
+    sigilKeep: true,
+    [wardenFlag]: true,
+    beat_mira: true,
+    beat_tam: true,
+    beat_carver: true,
+    beat_coyle: true,
+    beat_serle: true,
+    rematch_mira: 3,
+    rematch_carver: 5,
+  },
+  caught: 155,
+  guideCaught: 151,
+  partySize: 6,
+  keepersCaught: 3,
+});
+check('finishing the sigils opens the post-game chapter', postgame.chapter.id === 'stage-five', postgame.chapter.id);
+check('post-game chapter has four aims', postgame.total === 4, String(postgame.total));
+check('all 36 trainers are counted for the road aim', TRAINER_COUNT === 36, String(TRAINER_COUNT));
+check('post-game guide aim closes at 151', postgame.goals.find((g) => g.id === 'guide-all')?.done === true);
+check('post-game rematch aim tracks the ladder', postgame.goals.find((g) => g.id === 'rematch-five')?.done === true);
+check('post-game chapter is authored, not an empty fallback', CHAPTERS.some((c) => c.id === 'stage-five'));
+const guideAim = CHAPTERS.find((c) => c.id === 'stage-five')!.goals.find((g) => g.id === 'guide-all')!;
+const nearGuide = evaluate([guideAim], {
+  flags: {},
+  caught: 155,
+  guideCaught: 150,
+  partySize: 1,
+  keepersCaught: 0,
+})[0];
+check('legendaries do not finish the field guide', !nearGuide.done && nearGuide.note === '150/151', nearGuide.note);
 
 // --- fusion ------------------------------------------------------------------
 const trio = KEEPER_NAMES.map((n) => makeCreature(speciesByName(n).id, 20));

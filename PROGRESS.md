@@ -1,6 +1,6 @@
 # PROGRESS
 
-Last updated: v0.23.1 (Mercy refusal and repeat-spare edge coverage).
+Last updated: v0.24.0 (post-game journal and accurate trainer counts).
 
 ## Where the game is now
 
@@ -21,12 +21,15 @@ release check.
 - **8** types, **8** capture devices, **3** healing tiers, status cures, revives.
 - **17** areas: 8 towns, 5 routes, 4 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
-- **463** smoke checks; build **370.28 kB** (117.97 kB gzip), CSS **41.08 kB** (9.15 kB gzip).
+- **475** smoke checks; build **371.59 kB** (118.39 kB gzip), CSS **41.26 kB** (9.17 kB gzip).
 - Save/export/import; box sort/release; weather HUD and 1.5x boosts; stored four-slot movesets with
   a post-battle forget/replace choice, PP, reload-safe pending moves and evolution build preservation.
 
 ## What was completed recently (details in CHANGELOG)
 
+- **Post-game journal (v0.24.0)**: after the eighth sigil, a fifth chapter tracks rematches, one
+  tier-5 ladder, all 36 trainers and the complete field guide; chapter titles are now visible, the
+  sidebar shows rematch peak, and Warden counts no longer include route Aces.
 - **Mercy edge coverage**: trainer battles show a disabled Soothe/Spare refusal panel and Run refusal;
   repeat spares of the same species no longer pay the survey note twice.
 - **Readable battle state**: status chips carry distinct glyphs as well as text (`▲ BURN`, `☾ SLEEP`,
@@ -71,13 +74,15 @@ release check.
 5. Help's matrix is visually checked at 1440×900 only; phone-width wrapping and screen-reader order
    remain unverified.
 6. The playthrough bot is competent, not a good human; balance is bot-proven, not hand-tuned.
+7. The post-game journal was browser-checked from a valid injected late-game save, not by playing a
+   full post-game run; the rematch/guide goals are logic-tested and share the live save flags.
 
 ## How to resume
 
 ```bash
 npm ci
 npm run build      # tsc --noEmit && vite build
-npm test           # 463 headless checks
+npm test           # 475 headless checks
 npm run play       # campaign to credits, exits non-zero on failure
 npm run play:trainers
 npm run play:full  # every trainer and every wild species (~80s)

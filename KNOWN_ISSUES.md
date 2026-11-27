@@ -28,6 +28,9 @@ evolution, nor verified the final-battle credits delay in the browser.
    `NEEDS_USER.md`).
 9. **Name check pending.** “Poketales” is close to a well-known trademark. Nothing is published; get a
    name check before any public release.
+10. **The post-game journal has not been played through live.** Its chapter and counts were checked
+    against a valid injected late-game save, and the goals share the real save flags, but no one has
+    completed a genuine post-game rematch/guide run in the browser.
 
 ## Resolved (kept for reference)
 
