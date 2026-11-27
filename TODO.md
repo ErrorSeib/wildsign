@@ -5,7 +5,7 @@ bottom as a record.
 
 ## P0 — correctness / blockers
 
-- [x] Headless smoke suite (`npm test`, now 503 checks).
+- [x] Headless smoke suite (`npm test`, now 504 checks).
 - [x] Wild-battle Mercy path with Soothe/Spare, calm meter and first-spare survey note.
 - [x] Browser coverage for trainer-battle Mercy refusal; repeat-spare suppression checked in smoke
       (v0.23.1).

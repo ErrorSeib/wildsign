@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## [0.31.1] — the field guide follows the walk
+
+The guide's 151 entries are now numbered in encounter order instead of internal species-id order.
+Every evolution family stays on one shelf, in stage order; the starter families come first because
+they are chosen at Rook's bench, and the rest follow the first zone they can be met in, with the more
+common wild slot first inside that zone. Card numbers are now guide numbers, so #001 is the first
+creature a player can meet rather than an internal id. The filters keep families together.
+
+### Checks
+`npx tsc --noEmit` clean; `npm test` **504 checks** (new: every one of the 83 evolution families is
+whole and stage-ordered); build **428.03 kB** JS (135.81 kB gzip) and **45.78 kB** CSS (10.24 kB
+gzip); `npm run play` completes 8/8. Browser-checked the first guide shelves and the 151-count header;
+filter and phone-width layouts are not fully reviewed.
+
 ## [0.31.0] — a low-poly valley, 96-pixel creatures
 
 The art direction moves from 64-pixel creatures on flat, hand-painted 2D sets to **96×96

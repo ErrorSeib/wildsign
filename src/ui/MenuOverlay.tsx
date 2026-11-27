@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { displayName, speciesOf, statsOf } from '../game/creature';
 import { KEEPERS, SPECIES, getSpecies, speciesByName } from '../game/creatures';
+import { GUIDE, GUIDE_LINES, GUIDE_NO } from '../game/guide';
 import { keyText } from '../game/keys';
 import type { BoxSort } from '../game/prefs';
 import { prefs } from '../game/prefs';
@@ -46,7 +47,6 @@ for (const zone of Object.values(ZONES)) {
   for (const o of zone.objects) if (o.species) note(o.species);
 }
 
-const GUIDE = SPECIES.filter((sp) => !sp.legendary);
 /** The pre-evolution of each species, so the guide does not scan every entry per card. */
 const EVOLVES_FROM = new Map(
   SPECIES.filter((sp) => sp.evoInto).map((sp) => [sp.evoInto!, sp] as const),
@@ -548,50 +548,60 @@ export function MenuOverlay() {
                 ))}
               </div>
               <div className="dex-grid">
-                {GUIDE.filter(
-                  (sp) => dexFilter === 'all' || caught.has(sp.id) === (dexFilter === 'caught'),
-                ).map((sp) => {
-                  const isCaught = caught.has(sp.id);
-                  const isSeen = isCaught || s.seen.includes(sp.id);
-                  const homes = HOMES.get(sp.id) ?? [];
-                  const into = sp.evoInto ? getSpecies(sp.evoInto) : undefined;
-                  const from = EVOLVES_FROM.get(sp.id);
+                {GUIDE_LINES.map((line) => {
+                  const shown = line.filter(
+                    (sp) => dexFilter === 'all' || caught.has(sp.id) === (dexFilter === 'caught'),
+                  );
+                  if (shown.length === 0) return null;
                   return (
-                    <div key={sp.id} className={`dex-card${isCaught ? '' : ' uncaught'}`}>
-                      {isSeen ? (
-                        <CreatureSprite species={sp} className="dex-sprite" />
-                      ) : (
-                        <div className="dex-unknown">?</div>
-                      )}
-                      <div className="dex-head">
-                        <span className="dex-name">{isSeen ? sp.name : '???'}</span>
-                        <span className="dex-no">#{String(sp.id).padStart(3, '0')}</span>
-                      </div>
-                      {isSeen ? <TypeChips types={sp.types} small /> : null}
-                      {isCaught ? (
-                        <>
-                          <span className="dex-note">
-                            {homes.length > 0
-                              ? homes.join(' · ')
-                              : from
-                                ? `Evolves from ${from.name} at ${from.evolvesAt}`
-                                : 'Not found in the wild'}
-                          </span>
-                          {into && sp.evolvesAt ? (
-                            <span className="dex-note">
-                              → {into.name} at {sp.evolvesAt}
-                            </span>
-                          ) : null}
-                        </>
-                      ) : (
-                        <span className="dex-note">
-                          {homes.length > 0
-                            ? 'Out there somewhere'
-                            : from
-                              ? `Evolves from ${from.name}`
-                              : 'Not yet found'}
-                        </span>
-                      )}
+                    <div key={line[0].line} className="dex-line">
+                      {shown.map((sp) => {
+                        const isCaught = caught.has(sp.id);
+                        const isSeen = isCaught || s.seen.includes(sp.id);
+                        const homes = HOMES.get(sp.id) ?? [];
+                        const into = sp.evoInto ? getSpecies(sp.evoInto) : undefined;
+                        const from = EVOLVES_FROM.get(sp.id);
+                        return (
+                          <div key={sp.id} className={`dex-card${isCaught ? '' : ' uncaught'}`}>
+                            {isSeen ? (
+                              <CreatureSprite species={sp} className="dex-sprite" />
+                            ) : (
+                              <div className="dex-unknown">?</div>
+                            )}
+                            <div className="dex-head">
+                              <span className="dex-name">{isSeen ? sp.name : '???'}</span>
+                              <span className="dex-no">
+                                #{String(GUIDE_NO.get(sp.id) ?? sp.id).padStart(3, '0')}
+                              </span>
+                            </div>
+                            {isSeen ? <TypeChips types={sp.types} small /> : null}
+                            {isCaught ? (
+                              <>
+                                <span className="dex-note">
+                                  {homes.length > 0
+                                    ? homes.join(' · ')
+                                    : from
+                                      ? `Evolves from ${from.name} at ${from.evolvesAt}`
+                                      : 'Not found in the wild'}
+                                </span>
+                                {into && sp.evolvesAt ? (
+                                  <span className="dex-note">
+                                    → {into.name} at {sp.evolvesAt}
+                                  </span>
+                                ) : null}
+                              </>
+                            ) : (
+                              <span className="dex-note">
+                                {homes.length > 0
+                                  ? 'Out there somewhere'
+                                  : from
+                                    ? `Evolves from ${from.name}`
+                                    : 'Not yet found'}
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
                   );
                 })}

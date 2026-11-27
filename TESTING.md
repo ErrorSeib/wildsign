@@ -7,11 +7,25 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.31.0) |
-| Build | `npm run build` | clean, 426.66 kB js (135.22 kB gzip), 45.68 kB css (10.21 kB gzip) |
+| Types | `npx tsc --noEmit` | clean (v0.31.1) |
+| Build | `npm run build` | clean, 428.03 kB js (135.81 kB gzip), 45.78 kB css (10.24 kB gzip) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
-| Smoke suite | `npm test` | 503 checks pass, including maps, save slots, keys, Mercy, stored moves, trainer classes, status icons, post-game journal counts, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing and a moving idle frame below |
-| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.31.0) |
+| Smoke suite | `npm test` | 504 checks pass, including maps, save slots, keys, Mercy, stored moves, trainer classes, status icons, post-game journal counts, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame and whole guide families below |
+| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.31.1) |
+
+## Field guide order (v0.31.1)
+
+Checked in the cloud-browser preview:
+
+- [x] **Families are whole.** All **83** evolution families are contiguous in `GUIDE` and ordered by
+  stage; the smoke suite fails if a family is split or a later stage moves ahead of an earlier one.
+- [x] **Walk order.** Starter families open the guide, then families follow their first zone in the
+  route order and wild encounter weight; species never found in a wild slot fall to the end.
+- [x] **First shelves.** The browser showed Spriglet → Thistlevine → Briarwold, then Emberling →
+  Cinderpup → Pyrewolf, with #001 onward in sequence and the 151-count header unchanged.
+
+Not tested: every one of the 151 card shelves at phone width, or the caught/missing filters across the
+whole guide. The family-contiguity rule is asserted for all 83 families in smoke.
 
 ## Art direction (v0.31.0)
 

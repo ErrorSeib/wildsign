@@ -56,6 +56,7 @@ import {
 } from '../src/game/keys';
 import { prefs } from '../src/game/prefs';
 import { CREATURE_FRAMES, CREATURE_H, CREATURE_W, creatureGrid } from '../src/game/creatureArt';
+import { GUIDE } from '../src/game/guide';
 
 // --- browser stubs, installed before the store module loads -------------------
 const mem = new Map<string, string>();
@@ -100,6 +101,22 @@ const diffPixels = (a: string, b: string): number => {
   return n;
 };
 check('Creepcap and Sunbloom no longer share a silhouette', diffPixels(creepcap, sunbloom) > 300, `${diffPixels(creepcap, sunbloom)} pixels differ`);
+const guideFamilyPlaces = new Map<number, number[]>();
+GUIDE.forEach((sp, index) => {
+  const places = guideFamilyPlaces.get(sp.line) ?? [];
+  places.push(index);
+  guideFamilyPlaces.set(sp.line, places);
+});
+const guideFamiliesAreWhole = [...guideFamilyPlaces.values()].every((places) => {
+  if (places[places.length - 1] - places[0] + 1 !== places.length) return false;
+  const stages = places.map((index) => GUIDE[index].stage);
+  return stages.every((stage, index) => index === 0 || stage >= stages[index - 1]);
+});
+check(
+  'guide keeps every evolution family whole and in stage order',
+  GUIDE.length === 151 && guideFamiliesAreWhole,
+  `${GUIDE.length} entries`,
+);
 const idleA = creatureGrid(speciesByName('Mossheart'), 0);
 const idleB = creatureGrid(speciesByName('Mossheart'), 2);
 check('creature sprites are authored at 96x96', CREATURE_W === 96 && CREATURE_H === 96, `${CREATURE_W}x${CREATURE_H}`);

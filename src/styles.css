@@ -1649,14 +1649,25 @@ img.pixel,
 }
 
 .dex-grid {
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 10px;
+}
+/* An evolution family is one unwrappable shelf; the shelves themselves flow
+   across the page, so a three-stage line is never split across two rows. */
+.dex-line {
+  display: flex;
+  align-items: stretch;
   gap: 10px;
 }
 .dex-card {
   display: grid;
   justify-items: center;
   gap: 4px;
+  width: 160px;
+  flex: 0 0 160px;
+  box-sizing: border-box;
   padding: 10px 6px;
   background: var(--panel-2);
   border: 3px solid var(--seam);

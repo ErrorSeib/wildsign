@@ -1,6 +1,6 @@
 # PROGRESS
 
-Last updated: v0.31.0 (low-poly art direction).
+Last updated: v0.31.1 (guide order).
 
 ## Where the game is now
 
@@ -21,12 +21,14 @@ release check.
 - **8** types, **8** capture devices, **3** healing tiers, status cures, revives.
 - **18** areas: 8 towns, 5 routes, 5 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
-- **503** smoke checks; build **426.66 kB** (135.22 kB gzip), CSS **45.68 kB** (10.21 kB gzip).
+- **504** smoke checks; build **428.03 kB** (135.81 kB gzip), CSS **45.78 kB** (10.24 kB gzip).
 - Save/export/import; box sort/release; weather HUD and 1.5x boosts; stored four-slot movesets with
   a post-battle forget/replace choice, PP, reload-safe pending moves and evolution build preservation.
 
 ## What was completed recently (details in CHANGELOG)
 
+- **Field guide order (v0.31.1)**: the 151 entries are numbered by walk order, starter families first,
+  then first zone and wild weight, with every evolution family kept whole and in stage order.
 - **Low-poly art direction (v0.31.0)**: creatures are authored at **96×96** with an eight-frame idle and
   blink, while outdoor zones and battle arenas are faceted low-poly boards with 3D trees, buildings,
   mountains and props. Interiors keep the detailed pixel tile art. All 18 zone maps generate; the
