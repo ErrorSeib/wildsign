@@ -151,7 +151,9 @@ A build is "release quality" when all of these are true:
     titles, a route ledger naming every trainer's class, zone, beaten state and rematch tier, and
     truthful counters for rematches, the trainer roster, Wardens and the 151-species guide;
     legendaries do not count as field-guide completion.
-28. Every release checkpoint has passing typecheck, smoke suite, production build and scripted
+28. Mercy has a distinct audio identity: Soothe, Spare and a declined Spare each have a cue, and a
+    calmed wild battle shifts to a slower, quieter theme without affecting trainer battles.
+29. Every release checkpoint has passing typecheck, smoke suite, production build and scripted
     campaign playthrough, current docs/changelog, and a pushed Git commit.
 
 ## Release quality bar

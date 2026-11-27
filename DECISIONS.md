@@ -1,5 +1,20 @@
 # DECISIONS
 
+## D33 — Mercy gets its own quiet theme, not a victory fanfare
+
+A calmed fight is not a won fight: the foe is still present, the player still has to choose Spare,
+and the scene should feel like the room has lowered its voice. The `mercy` theme is therefore
+slower (640 ms), lower (root 196) and quieter than the 165 ms battle loop, using an open-fifth
+arpeggio rather than the battle theme's chromatic run. The switch is driven by `calm > 0` on a wild
+battle in the one existing soundtrack effect; trainer battles never enter it, and a new unpacified
+encounter starts back on `battle`.
+
+The cues live in the same WebAudio kit as hits and heals and obey the effects preference. Soothe is
+a soft two-note answer; a successful Spare rises but stays on a triangle wave; an early Spare falls
+rather than buzzing, because it is a declined invitation rather than a failure buzzer. The cue is
+fired by the UI action, not by the engine, so a disabled trainer-battle button cannot make a Mercy
+sound.
+
 ## D32 — The route ledger is generated, collapsed, and labelled for machines
 
 The post-game aim is `Beat every trainer on the road`, but a player cannot reasonably search five

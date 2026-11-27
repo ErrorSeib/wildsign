@@ -53,7 +53,8 @@ path: Soothe three times, then Spare.
   glazed doors, roof rafters, chimneys and dormers; 45 non-blocking street props.
 - ⬜ Title-screen art pass beyond the current critter line-up; credits are in.
 - ⬜ Trainer-class battle intro variations (currently one generic trainer intro).
-- ⬜ Mercy/sound feedback pass: a dedicated spare cue and a calmer battle-music state.
+- ✅ Mercy/sound feedback pass: dedicated Soothe/Spare/failed-Spare cues and a slower, quieter
+  `mercy` battle theme once a wild fight is calmed (v0.26.0).
 - ⬜ README screenshots refreshed from the current build.
 
 ## M7 — Usability and accessibility (🟡)
@@ -74,7 +75,7 @@ path: Soothe three times, then Spare.
 
 ## M8 — Testing and bug fixing (🟡)
 - ✅ Reachability passes over the world graph.
-- ✅ `npm test` — 479 headless data/logic checks.
+- ✅ `npm test` — 480 headless data/logic checks.
 - ✅ `npm run play` — full campaign, 8/8 sigils, credits seen.
 - ✅ `npm run play:trainers` — campaign plus every one of 36 trainers.
 - ✅ `npm run play:full` — every trainer and every wild species, box overflow and release.
@@ -91,6 +92,8 @@ path: Soothe three times, then Spare.
   goals, guide count, and Warden count separate from route Aces (v0.24.0).
 - ✅ Browser check of the collapsed and expanded route ledger: 8/36 summary, tier values, beaten
   marks, and menu scrolling at 1440×900 (v0.25.0).
+- ✅ Browser check of a calmed wild battle: Soothe raised calm, `music.theme` switched to `mercy`,
+  and no console errors were raised (v0.26.0).
 - ✅ Trainer-battle Mercy refusal and repeat-spare suppression in smoke and browser checks;
   first-spare flag setting covered in smoke (v0.23.1).
 - ⬜ First-spare flag surviving a manual reload through the UI.
@@ -130,8 +133,8 @@ Ordered by player impact, not by implementation convenience:
    eighth sigil, tracks rematch wins and a tier-5 ladder, counts all 36 trainers and the 151-species
    guide, shows rematch peak in the sidebar, and carries a route ledger with every trainer's class,
    zone, beaten state and rematch tier.
-4. **Optional battle presentation pass:** class-specific trainer intro poses, a Mercy sound cue,
-   calmer battle variation.
+4. **Optional battle presentation pass:** class-specific trainer intro poses and calmer battle
+   variation remain; the Mercy sound cue and calm music state landed in v0.26.0.
 5. **Title-screen art pass** and refreshed README screenshots.
 
 ## Release gate

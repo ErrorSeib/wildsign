@@ -246,12 +246,16 @@ export function App() {
     game.menu === 'map' ||
     game.menu === 'options';
   const zoneId = game.screen === 'world' ? game.zone().id : '';
+  const battleCalm =
+    game.screen === 'battle' && game.battle?.kind === 'wild' ? game.battle.calm : 0;
 
   // Soundtrack: one loop per kind of place, and a different one for battles.
+  // A wild fight that has been calmed drops into the mercy theme and stays
+  // there; the battle theme only returns for the next unpacified encounter.
   const musicOn = p.music;
   useEffect(() => {
     if (game.screen === 'battle') {
-      music.update('battle');
+      music.update(battleCalm > 0 ? 'mercy' : 'battle');
       return;
     }
     if (game.screen !== 'world') {
@@ -270,7 +274,7 @@ export function App() {
               ? 'town'
               : 'route';
     music.update(track);
-  }, [zoneId, game.screen, musicOn]);
+  }, [zoneId, game.screen, musicOn, battleCalm]);
   // One tick a second, kept off the render path (see Game.tickPlaytime).
   useEffect(() => {
     const id = window.setInterval(() => game.tickPlaytime(), 1000);

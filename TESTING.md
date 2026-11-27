@@ -7,11 +7,26 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.25.0) |
-| Build | `npm run build` | clean, 372.76 kB js (118.78 kB gzip), 42.27 kB css (9.38 kB gzip) |
+| Types | `npx tsc --noEmit` | clean (v0.26.0) |
+| Build | `npm run build` | clean, 373.28 kB js (118.94 kB gzip), 42.27 kB css (9.38 kB gzip) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
-| Smoke suite | `npm test` | 479 checks pass, including maps, save slots, keys, Mercy, stored moves, trainer classes, status icons, post-game journal counts, route-ledger data and repeat-spare refusal below |
-| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.25.0) |
+| Smoke suite | `npm test` | 480 checks pass, including maps, save slots, keys, Mercy, stored moves, trainer classes, status icons, post-game journal counts, route-ledger data and repeat-spare refusal below |
+| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.26.0) |
+
+## Mercy audio (v0.26.0)
+
+Run against the cloud-browser dev preview at 1440×900, in a real wild Creepcap battle started through
+the live store on Millrace Path:
+
+- [x] **Cue execution.** Clicking Soothe ran without console errors; the button was enabled at 0/3
+      calm and the turn resolved normally.
+- [x] **Theme switch.** Before the action the battle theme was active; after calm reached 1 the live
+      `music.theme` read `mercy`, matching the new soundtrack path.
+- [x] **Code coverage.** Smoke exercises the `mercy` theme selection through `music.update`, and the
+      three new cue methods are type-checked and called only from the appropriate Mercy controls.
+
+Not tested: audible output, a physical audio device, or the Spare/failed-Spare cues by ear. The
+browser verifies execution, state and the absence of console errors, not sound quality.
 
 ## Post-game route ledger (v0.25.0)
 

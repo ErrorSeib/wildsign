@@ -367,6 +367,8 @@ music.update('town');
 check('music starts a theme', music.theme === 'town');
 music.update('town');
 check('music keeps one theme', music.theme === 'town');
+music.update('mercy');
+check('music has a separate mercy theme', music.theme === 'mercy');
 music.update(null);
 check('music stops on null', music.theme === null);
 

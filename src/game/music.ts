@@ -19,7 +19,7 @@ interface Theme {
   vol: number;
 }
 
-export type MusicTheme = 'town' | 'route' | 'moor' | 'gate' | 'interior' | 'battle';
+export type MusicTheme = 'town' | 'route' | 'moor' | 'gate' | 'interior' | 'battle' | 'mercy';
 
 const THEMES: Record<MusicTheme, Theme> = {
   town: { root: 220, steps: [0, 4, 7, 4, 9, 7, 4, 2], beat: 400, bass: [0, 5], vol: 0.014 },
@@ -28,6 +28,9 @@ const THEMES: Record<MusicTheme, Theme> = {
   gate: { root: 147, steps: [0, 5, 7, 10, 7, 5, 3, 0], beat: 520, bass: [0, 2], vol: 0.012 },
   interior: { root: 262, steps: [0, 4, 7, 11, 7, 4], beat: 520, bass: [0, 3], vol: 0.011 },
   battle: { root: 247, steps: [0, 3, 7, 10, 12, 10, 7, 3], beat: 165, bass: [0, 5], vol: 0.018 },
+  // Mercy is not a victory theme; it is the fight breathing out. Slower, lower
+  // and quieter than battle, with a repeated open fifth instead of a run.
+  mercy: { root: 196, steps: [0, 5, 4, 7, 4, 5, 0, 2], beat: 640, bass: [0, 3], vol: 0.009 },
 };
 
 let timer: number | null = null;

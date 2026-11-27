@@ -103,4 +103,22 @@ export const sfx = {
       tone({ hz, ms: 150, type: 'square', vol: 0.045, at: i * 105 }),
     );
   },
+
+  /** A small, soft answer to Soothe: the fight's volume coming down. */
+  soothe(): void {
+    tone({ hz: 392, ms: 140, type: 'sine', vol: 0.026 });
+    tone({ hz: 523, ms: 220, type: 'sine', vol: 0.022, at: 125 });
+  },
+
+  /** A peaceful ending: rising, but rounded rather than triumphant. */
+  spare(): void {
+    [523, 659, 784, 1046].forEach((hz, i) =>
+      tone({ hz, ms: 260, type: 'triangle', vol: 0.03, at: i * 145 }),
+    );
+  },
+
+  spareFail(): void {
+    tone({ hz: 330, to: 247, ms: 170, type: 'sine', vol: 0.024 });
+    tone({ hz: 196, ms: 210, type: 'sine', vol: 0.018, at: 130 });
+  },
 };

@@ -1,6 +1,6 @@
 # PROGRESS
 
-Last updated: v0.25.0 (post-game route ledger).
+Last updated: v0.26.0 (Mercy audio identity).
 
 ## Where the game is now
 
@@ -21,12 +21,14 @@ release check.
 - **8** types, **8** capture devices, **3** healing tiers, status cures, revives.
 - **17** areas: 8 towns, 5 routes, 4 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
-- **479** smoke checks; build **372.76 kB** (118.78 kB gzip), CSS **42.27 kB** (9.38 kB gzip).
+- **480** smoke checks; build **373.28 kB** (118.94 kB gzip), CSS **42.27 kB** (9.38 kB gzip).
 - Save/export/import; box sort/release; weather HUD and 1.5x boosts; stored four-slot movesets with
   a post-battle forget/replace choice, PP, reload-safe pending moves and evolution build preservation.
 
 ## What was completed recently (details in CHANGELOG)
 
+- **Mercy audio identity (v0.26.0)**: Soothe and Spare have dedicated cues, a failed Spare has its
+  own descending answer, and a calmed wild battle switches to a slower `mercy` theme.
 - **Post-game route ledger (v0.25.0)**: after the eighth sigil, a collapsible list shows all 36
   trainers with zone, class, beaten mark and rematch tier; its rows carry accessible labels and the
   summary starts with the beaten count.
@@ -85,7 +87,7 @@ release check.
 ```bash
 npm ci
 npm run build      # tsc --noEmit && vite build
-npm test           # 479 headless checks
+npm test           # 480 headless checks
 npm run play       # campaign to credits, exits non-zero on failure
 npm run play:trainers
 npm run play:full  # every trainer and every wild species (~80s)

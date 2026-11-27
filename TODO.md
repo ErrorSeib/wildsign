@@ -5,7 +5,7 @@ bottom as a record.
 
 ## P0 — correctness / blockers
 
-- [x] Headless smoke suite (`npm test`, now 479 checks).
+- [x] Headless smoke suite (`npm test`, now 480 checks).
 - [x] Wild-battle Mercy path with Soothe/Spare, calm meter and first-spare survey note.
 - [x] Browser coverage for trainer-battle Mercy refusal; repeat-spare suppression checked in smoke
       (v0.23.1).
@@ -55,7 +55,8 @@ bottom as a record.
 - [ ] Text-size option independent of window scale.
 - [ ] Reduced-motion coverage for weather overlays and credits.
 - [x] On-screen 1–4 badges on every battle move button; browser-checked all four at 1440×900.
-- [ ] Dedicated Mercy/Spare sound cue and a calmer battle-music state (sound is third priority).
+- [x] Dedicated Soothe/Spare/failed-Spare cues and a calmer `mercy` battle-music state (v0.26.0);
+      audio execution/theme state browser-checked, not audibly monitored.
 
 ## P4 — performance
 

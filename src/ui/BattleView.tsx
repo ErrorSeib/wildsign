@@ -384,13 +384,20 @@ export function BattleView() {
                   <button
                     className="btn"
                     disabled={b.calm >= MERCY_CALM}
-                    onClick={() => game.soothe()}
+                    onClick={() => {
+                      sfx.soothe();
+                      game.soothe();
+                    }}
                   >
                     Soothe
                   </button>
                   <button
                     className={`btn${spareReady ? ' btn-primary' : ''}`}
-                    onClick={() => game.spare()}
+                    onClick={() => {
+                      if (spareReady) sfx.spare();
+                      else sfx.spareFail();
+                      game.spare();
+                    }}
                   >
                     Spare
                   </button>

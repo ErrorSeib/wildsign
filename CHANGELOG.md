@@ -1,5 +1,26 @@
 # CHANGELOG
 
+## [0.26.0] — the fight breathes out
+
+The Mercy path had no audio identity: a calm turn sounded exactly like a battle turn. Soothe and
+Spare now have their own cues, and a calmed wild fight drops into a slower, quieter soundtrack.
+
+### Added
+- **Mercy theme.** `music` has a seventh theme, `mercy`: root 196, a slow open-fifth arpeggio and a
+  quiet bass, deliberately lower and slower than the 165 ms battle loop. A wild battle switches to
+  it as soon as calm rises above zero and stays there for the rest of that encounter; trainer
+  battles keep the battle theme.
+- **Soothe cue.** A soft two-note sine answer (392 → 523 Hz) plays on the Soothe button, separate
+  from the hit and heal kits.
+- **Spare cues.** A successful Spare plays a rounded rising triangle phrase; a Spare attempted too
+  early plays a two-note descending sine phrase. Both respect the existing effects preference.
+
+### Checks
+`npx tsc --noEmit` clean; `npm test` **480 checks** (up from 479); build **373.28 kB** (118.94 kB gzip)
+JS and **42.27 kB** (9.38 kB gzip) CSS; `npm run play` completes 8/8 sigils and credits. Browser-checked
+a real wild Creepcap battle: Soothe raised calm to 1, `music.theme` became `mercy`, and the console
+had no errors. The audio itself was not audibly monitored; the cue calls and theme state were verified.
+
 ## [0.25.0] — a ledger for the long road
 
 The post-game chapter now has a route ledger: every authored trainer, where they stand, what class
