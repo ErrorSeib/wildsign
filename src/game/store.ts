@@ -22,6 +22,7 @@ import {
   restCreature,
   reviveCreature,
   speciesOf,
+  STARTER_LEVEL,
   statsOf,
   xpGain,
   xpNeeded,
@@ -31,6 +32,7 @@ import { MOVES, STATUS_INFO, STRUGGLE } from './moves';
 import type { Item } from './items';
 import { ITEMS, TYPE_DEVICE, getItem } from './items';
 import type { Interactable, TrainerDef, Zone } from './zones';
+import { wildLevel } from './levels';
 import {
   START_POS,
   START_ZONE,
@@ -842,7 +844,7 @@ export class Game {
     this.roamers = defs.map((r, i) => ({
       uid: `${this.zoneId}-${i}`,
       speciesId: speciesByName(r.species).id,
-      level: r.min + Math.floor(Math.random() * (r.max - r.min + 1)),
+      level: wildLevel(this.zoneId, r.min, r.max),
       x: r.x,
       y: r.y,
       homeX: r.x,
@@ -1067,7 +1069,7 @@ export class Game {
 
   chooseStarter(speciesName: string): void {
     const species = speciesByName(speciesName);
-    const creature = makeCreature(species.id, 5);
+    const creature = makeCreature(species.id, STARTER_LEVEL);
     this.s.party.push(creature);
     this.s.flags.starter = species.name;
     this.recordSeen(species.id);
@@ -1334,7 +1336,7 @@ export class Game {
         break;
       }
     }
-    const level = pick.min + Math.floor(Math.random() * (pick.max - pick.min + 1));
+    const level = wildLevel(zone.id, pick.min, pick.max);
     const foe = makeCreature(speciesByName(pick.species).id, level);
     this.beginBattle({ kind: 'wild', foe, foeTeam: [foe] });
   }

@@ -7,11 +7,28 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.31.1) |
-| Build | `npm run build` | clean, 428.03 kB js (135.81 kB gzip), 45.78 kB css (10.24 kB gzip) |
+| Types | `npx tsc --noEmit` | clean (v0.32.0) |
+| Build | `npm run build` | clean, 438.53 kB js (138.61 kB gzip), 45.78 kB css (10.24 kB gzip) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
-| Smoke suite | `npm test` | 504 checks pass, including maps, save slots, keys, Mercy, stored moves, trainer classes, status icons, post-game journal counts, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame and whole guide families below |
-| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.31.1) |
+| Smoke suite | `npm test` | 515 checks pass, including maps, save slots, keys, Mercy, stored moves, trainer classes, status icons, post-game journal counts, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands and distinct final movesets below |
+| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.32.0) |
+
+## Levels and move sets (v0.32.0)
+
+- [x] **Cap.** `MAX_LEVEL` is 100 and `giveXp` stops exactly at the cap. The XP curve is monotonic
+  from 1 to 100 (`xpNeeded` is asserted at every level).
+- [x] **Starters.** A new starter is made at level 6 and already has two attacks.
+- [x] **Wild bands.** Each area's wild band is the local strongest trainer minus 2 to 5 levels; the
+  smoke suite samples every encounter repeatedly and fails if a generated level leaves the band.
+  Millrace is 2–5, Slagmoor Road 8–11, Foundry Yard 12–15 and Thornhollow 18–21.
+- [x] **Moves.** Every normal species has a body-plan learn order, a signature move and high-level
+  technique; all 87 final forms have distinct max-level sets and at least one non-damage utility move.
+  Legendaries also have late moves past level 32.
+- [x] **Playthrough.** The bot trains to the local wild band before Carver, then completes all eight
+  sigils with the party ending around level 25–32.
+
+Not tested: a live level-100 creature, every one of the 155 move sets in battle, or a dedicated
+postgame route to 100. The cap is implemented and guarded; the campaign itself ends much earlier.
 
 ## Field guide order (v0.31.1)
 

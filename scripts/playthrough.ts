@@ -723,6 +723,10 @@ async function main(): Promise<void> {
     for (const uid of stashed) game.withdrawCreature(uid);
     check('boxed creatures come back', game.s.party.length === stashed.length + 1, String(game.s.party.length));
   }
+  // Carver is the first real level check on the moor: his team is level 10–11
+  // and the local wild band is 8–11, so train on the way rather than walking
+  // in with the level-6 starter and a pair of fresh catches.
+  if (!game.s.flags.beat_carver) await grindTo(11, { zone: 'slagmoor_road', x: 6, y: 11 });
   for (let attempt = 0; attempt < 3 && !game.s.flags.beat_carver; attempt++) {
     // A blackout leaves you in Alder Hollow, so walk back for the next attempt.
     await talk('carver', { zone: 'slagmoor_road', fight: {} });

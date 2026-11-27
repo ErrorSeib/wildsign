@@ -33,7 +33,10 @@ evolution, nor verified the final-battle credits delay in the browser.
 10. **Creature-art variety is checked at sprite scale, not every display size.** All 155 species were
     reviewed on a 96-pixel contact sheet and Mossheart/Briarwold in a real battle; phone-width
     battles, all eight idle frames of every species, and every evolution in motion remain unreviewed.
-11. **The low-poly overworld is a baked decorative board.** It is still a top-down tile grid with
+11. **The level cap is ahead of the story.** Creatures can reach 100 and keep learning moves to 96, but
+    the campaign's strongest fight is still the Provost around level 27 and there is no dedicated
+    postgame route to 100. The cap is a system limit, not a promise that a normal run gets there.
+12. **The low-poly overworld is a baked decorative board.** It is still a top-down tile grid with
     faceted terrain and extruded props, not a rotating 3D camera; buildings do not occlude characters
     that walk behind them, and terrain height is not collision. Interiors keep the detailed pixel
     tiles. A real 3D world renderer would be a separate gameplay/engine change.

@@ -1,5 +1,6 @@
 import type { TypeName } from './types';
-import { MOVE_POOL } from './moves';
+import type { TypeMovePool } from './moves';
+import { MOVES, MOVE_POOL } from './moves';
 
 export type Arch = 'quad' | 'biped' | 'serpent' | 'avian' | 'blob' | 'insect';
 
@@ -243,25 +244,143 @@ function jitter(name: string): [number, number, number, number] {
   return [Math.round(next()), Math.round(next()), Math.round(next()), Math.round(next())];
 }
 
-function buildLearnset(type: TypeName, type2: TypeName | undefined, isFinal: boolean) {
+type MoveRole = keyof TypeMovePool;
+
+/**
+ * Body plans learn the same type kit in different orders. A quadruped commits
+ * to a heavy hit early, a serpent drinks health before it grows a finisher, an
+ * avian opens with speed and coverage, and a blob sits in its healing stance
+ * while the rest of the line is still learning to bite. The late levels are
+ * deliberately spread to 100 so every species has something to learn after
+ * the old level-32 evolution ceiling.
+ */
+const ARCH_PLANS: Record<Arch, { level: number; role: MoveRole }[]> = {
+  quad: [
+    { level: 1, role: 't1' },
+    { level: 4, role: 't1b' },
+    { level: 7, role: 'status' },
+    { level: 12, role: 't2' },
+    { level: 18, role: 'buff' },
+    { level: 26, role: 't4' },
+    { level: 38, role: 'drain' },
+    { level: 46, role: 't3' },
+    { level: 62, role: 't5' },
+    { level: 86, role: 't6' },
+  ],
+  biped: [
+    { level: 1, role: 't1' },
+    { level: 4, role: 't1b' },
+    { level: 7, role: 'status' },
+    { level: 12, role: 't2' },
+    { level: 18, role: 'buff' },
+    { level: 30, role: 't3' },
+    { level: 42, role: 't4' },
+    { level: 50, role: 'drain' },
+    { level: 64, role: 't5' },
+    { level: 88, role: 't6' },
+  ],
+  serpent: [
+    { level: 1, role: 't1' },
+    { level: 4, role: 't1b' },
+    { level: 7, role: 'status' },
+    { level: 14, role: 'drain' },
+    { level: 20, role: 't2' },
+    { level: 28, role: 'buff' },
+    { level: 38, role: 't3' },
+    { level: 50, role: 't4' },
+    { level: 66, role: 't5' },
+    { level: 90, role: 't6' },
+  ],
+  avian: [
+    { level: 1, role: 't1' },
+    { level: 4, role: 't1b' },
+    { level: 10, role: 't2' },
+    { level: 16, role: 'status' },
+    { level: 22, role: 'buff' },
+    { level: 32, role: 't3' },
+    { level: 44, role: 't4' },
+    { level: 52, role: 'drain' },
+    { level: 64, role: 't5' },
+    { level: 88, role: 't6' },
+  ],
+  blob: [
+    { level: 1, role: 't1' },
+    { level: 4, role: 't1b' },
+    { level: 7, role: 'status' },
+    { level: 14, role: 'buff' },
+    { level: 20, role: 't2' },
+    { level: 36, role: 't3' },
+    { level: 48, role: 'drain' },
+    { level: 54, role: 't4' },
+    { level: 68, role: 't5' },
+    { level: 92, role: 't6' },
+  ],
+  insect: [
+    { level: 1, role: 't1' },
+    { level: 4, role: 't1b' },
+    { level: 7, role: 'status' },
+    { level: 12, role: 'buff' },
+    { level: 18, role: 't2' },
+    { level: 26, role: 't4' },
+    { level: 40, role: 't3' },
+    { level: 52, role: 'drain' },
+    { level: 62, role: 't5' },
+    { level: 86, role: 't6' },
+  ],
+};
+
+const SIGNATURE_VERB: Record<Arch, string> = {
+  quad: 'Charge',
+  biped: 'Hammer',
+  serpent: 'Coil',
+  avian: 'Dive',
+  blob: 'Burst',
+  insect: 'Sting',
+};
+
+/**
+ * One handmade-feeling finisher per evolution family. It is built from the
+ * family's first name and body plan, typed to its primary element, and learned
+ * at 72: late enough to be a reward, early enough to use before the level cap.
+ */
+const SIGNATURE_MOVES = new Map<number, string>();
+LINES.forEach((line, lineIndex) => {
+  const id = `sig_${lineIndex}`;
+  const baseName = line.names[0];
+  const moveName = `${baseName} ${SIGNATURE_VERB[line.arch]}`;
+  MOVES[id] = {
+    id,
+    name: moveName,
+    type: line.type,
+    power: 120,
+    acc: 80,
+    pp: 6,
+    kind: 'damage',
+    desc: `${baseName}'s own ${line.type} technique, shaped by its body.`,
+  };
+  SIGNATURE_MOVES.set(lineIndex, id);
+});
+
+function buildLearnset(
+  type: TypeName,
+  type2: TypeName | undefined,
+  isFinal: boolean,
+  arch: Arch,
+  signature: string,
+) {
   const p = MOVE_POOL[type];
-  const set = [
-    { level: 1, moveId: p.t1 },
-    { level: 7, moveId: p.status },
-    { level: 12, moveId: p.t2 },
-    { level: 18, moveId: p.buff },
-    { level: 26, moveId: p.t3 },
-    { level: 36, moveId: p.t4 },
-  ];
+  const set = ARCH_PLANS[arch].map((entry) => ({ level: entry.level, moveId: p[entry.role] }));
+  set.push({ level: 72, moveId: signature });
+  set.push({ level: 74, moveId: p.late });
   if (type2 && isFinal) {
     const q = MOVE_POOL[type2];
     set.push(
-      { level: 22, moveId: q.t1 },
-      { level: 30, moveId: q.t2 },
-      { level: 40, moveId: q.t3 },
+      { level: 24, moveId: q.t1 },
+      { level: 50, moveId: q.t2 },
+      { level: 78, moveId: q.t3 },
     );
   }
-  return set;
+  return set.sort((a, b) => a.level - b.level);
 }
 
 export const SPECIES: Species[] = [];
@@ -295,7 +414,13 @@ LINES.forEach((line, lineIndex) => {
       catchRate,
       flavor: line.flavor,
       arch: line.arch,
-      learnset: buildLearnset(line.type, line.type2, isFinal),
+      learnset: buildLearnset(
+        line.type,
+        line.type2,
+        isFinal,
+        line.arch,
+        SIGNATURE_MOVES.get(lineIndex)!,
+      ),
     };
     SPECIES.push(species);
     SPECIES_BY_NAME[name] = species;
@@ -372,6 +497,8 @@ interface LegendaryDef {
   arch: Arch;
   flavor: string;
   moves: string[];
+  /** Keepers keep learning after the story, up to the level cap. */
+  late?: { level: number; moveId: string }[];
 }
 
 const LEGENDARY_DEFS: LegendaryDef[] = [
@@ -386,6 +513,12 @@ const LEGENDARY_DEFS: LegendaryDef[] = [
     flavor:
       'The anchor of the first Seal. It has been holding still for twenty years and would like to stop.',
     moves: ['fault_line', 'bedrock', 'tremor_grip', 'quarry_crush'],
+    late: [
+      { level: 60, moveId: 'mountain_drop' },
+      { level: 66, moveId: 'ore_siphon' },
+      { level: 74, moveId: 'stone_stand' },
+      { level: 86, moveId: 'continental_shift' },
+    ],
   },
   {
     name: 'Hush',
@@ -396,6 +529,12 @@ const LEGENDARY_DEFS: LegendaryDef[] = [
     flavor:
       'The sound the valley did not make. It speaks only in the voices of people who are gone.',
     moves: ['hollow_requiem', 'umbral_claw', 'wither', 'umbral_ichor'],
+    late: [
+      { level: 60, moveId: 'nightfall' },
+      { level: 66, moveId: 'soul_sip' },
+      { level: 74, moveId: 'dread' },
+      { level: 86, moveId: 'empty_throne' },
+    ],
   },
   {
     name: 'Wander',
@@ -406,6 +545,12 @@ const LEGENDARY_DEFS: LegendaryDef[] = [
     flavor:
       'The wind that refused to be shut in. It has been circling the same hill for two decades.',
     moves: ['skyfall', 'cyclone_cut', 'updraft', 'lulling_gale'],
+    late: [
+      { level: 60, moveId: 'tempest_crown' },
+      { level: 66, moveId: 'breath_steal' },
+      { level: 74, moveId: 'clear_air' },
+      { level: 86, moveId: 'eye_of_storm' },
+    ],
   },
   {
     name: 'Wildsign',
@@ -416,6 +561,13 @@ const LEGENDARY_DEFS: LegendaryDef[] = [
     flavor:
       'Sunder, Hush and Wander, put back together. The thing the eight sigils were cut from.',
     moves: ['unsealing', 'fault_line', 'hollow_requiem', 'skyfall'],
+    late: [
+      { level: 60, moveId: 'soul_sip' },
+      { level: 68, moveId: 'storm_engine' },
+      { level: 76, moveId: 'dread' },
+      { level: 88, moveId: 'continental_shift' },
+      { level: 96, moveId: 'empty_throne' },
+    ],
   },
 ];
 
@@ -431,7 +583,10 @@ for (const def of LEGENDARY_DEFS) {
     catchRate: def.catchRate,
     flavor: def.flavor,
     arch: def.arch,
-    learnset: def.moves.map((moveId, i) => ({ level: i + 1, moveId })),
+    learnset: [
+      ...def.moves.map((moveId, i) => ({ level: i + 1, moveId })),
+      ...(def.late ?? []),
+    ].sort((a, b) => a.level - b.level),
     legendary: true,
   };
   SPECIES.push(species);

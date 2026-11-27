@@ -1,6 +1,6 @@
 # PROGRESS
 
-Last updated: v0.31.1 (guide order).
+Last updated: v0.32.0 (level cap, wild bands and move sets).
 
 ## Where the game is now
 
@@ -21,12 +21,15 @@ release check.
 - **8** types, **8** capture devices, **3** healing tiers, status cures, revives.
 - **18** areas: 8 towns, 5 routes, 5 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
-- **504** smoke checks; build **428.03 kB** (135.81 kB gzip), CSS **45.78 kB** (10.24 kB gzip).
+- **515** smoke checks; build **438.53 kB** (138.61 kB gzip), CSS **45.78 kB** (10.24 kB gzip).
 - Save/export/import; box sort/release; weather HUD and 1.5x boosts; stored four-slot movesets with
   a post-battle forget/replace choice, PP, reload-safe pending moves and evolution build preservation.
 
 ## What was completed recently (details in CHANGELOG)
 
+- **Levels and move sets (v0.32.0)**: level cap **100**, starters at **6**, wild bands **2–5 below**
+  the local boss, a smoothed XP curve, body-plan learn orders, family signatures and late utility
+  moves. All 87 final forms end on distinct four-move sets.
 - **Field guide order (v0.31.1)**: the 151 entries are numbered by walk order, starter families first,
   then first zone and wild weight, with every evolution family kept whole and in stage order.
 - **Low-poly art direction (v0.31.0)**: creatures are authored at **96×96** with an eight-frame idle and

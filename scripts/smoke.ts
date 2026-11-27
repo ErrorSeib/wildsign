@@ -36,14 +36,18 @@ import {
 } from '../src/game/journal';
 import { fuseKeepers, canFuse } from '../src/game/legendaries';
 import {
+  MAX_LEVEL,
+  STARTER_LEVEL,
   giveXp,
   makeCreature,
   movesOf,
   normaliseMoves,
   refreshMoves,
   speciesOf,
+  xpNeeded,
 } from '../src/game/creature';
 import { MOVES, STATUS_INFO } from '../src/game/moves';
+import { localBossLevel, wildBand, wildLevel } from '../src/game/levels';
 import { calcDamage, newStages } from '../src/game/engine';
 import { WEATHER_BOOST, weatherMultiplier } from '../src/game/weather';
 import type { TypeName } from '../src/game/types';
@@ -82,6 +86,54 @@ function check(name: string, ok: boolean, detail = ''): void {
 check('dex count is 151', DEX_COUNT === 151, String(DEX_COUNT));
 check('155 species total', SPECIES.length === 155, String(SPECIES.length));
 check('three keepers', KEEPER_NAMES.length === 3);
+check('every creature can reach level 100', MAX_LEVEL === 100, String(MAX_LEVEL));
+check('starters begin at level 6', STARTER_LEVEL === 6, String(STARTER_LEVEL));
+let xpCurveRises = true;
+for (let level = 1; level < MAX_LEVEL; level++) {
+  if (xpNeeded(level + 1) <= xpNeeded(level)) xpCurveRises = false;
+}
+check('the xp curve rises at every level', xpCurveRises);
+const capTest = makeCreature(1, MAX_LEVEL - 1);
+const capGain = giveXp(capTest, 1_000_000_000);
+check('xp stops exactly at the level cap', capTest.level === MAX_LEVEL && capGain.levelsGained === 1);
+const starter = makeCreature(1, STARTER_LEVEL);
+check('a level-6 starter already has two attacks', movesOf(starter).length === 2, movesOf(starter).map((m) => m.name).join(','));
+const finalForms = SPECIES.filter((sp) => !sp.evoInto);
+const finalMoveSets = new Set(finalForms.map((sp) => movesFor(sp, MAX_LEVEL).map((m) => m.moveId).join(',')));
+check('all final forms have distinct max-level movesets', finalMoveSets.size === finalForms.length, `${finalMoveSets.size}/${finalForms.length}`);
+check(
+  'every final form has a utility move in its late set',
+  finalForms.every((sp) => {
+    const c = makeCreature(sp.id, MAX_LEVEL);
+    return movesOf(c).some((m) => m.kind !== 'damage');
+  }),
+);
+check(
+  'every species keeps learning past evolution',
+  SPECIES.every((sp) => sp.learnset.some((e) => e.level > 32) && sp.learnset.length >= 8),
+);
+check(
+  'all wild encounters stay inside the local boss-relative band',
+  Object.values(ZONES).every((z) => {
+    if (!z.encounters?.length) return true;
+    const band = wildBand(z.id);
+    return z.encounters.every((e) => {
+      for (let i = 0; i < 30; i++) {
+        const level = wildLevel(z.id, e.min, e.max);
+        if (level < band.low || level > band.high) return false;
+      }
+      return true;
+    });
+  }),
+);
+check(
+  'the wild band is 2-5 levels under the local boss',
+  ['millrace_path', 'foundry_yard', 'thornhollow'].every((id) => {
+    const boss = localBossLevel(id);
+    const band = wildBand(id);
+    return band.high === boss - 2 && band.low === boss - 5;
+  }),
+);
 
 // --- art variety -------------------------------------------------------------
 const silhouette = (name: string): string =>
@@ -116,6 +168,13 @@ check(
   'guide keeps every evolution family whole and in stage order',
   GUIDE.length === 151 && guideFamiliesAreWhole,
   `${GUIDE.length} entries`,
+);
+const regularSpecies = SPECIES.filter((sp) => !sp.legendary);
+check(
+  'every species has a distinct family signature move',
+  new Set(
+    regularSpecies.map((sp) => sp.learnset.find((e) => e.moveId.startsWith('sig_'))?.moveId),
+  ).size === new Set(regularSpecies.map((sp) => sp.line)).size,
 );
 const idleA = creatureGrid(speciesByName('Mossheart'), 0);
 const idleB = creatureGrid(speciesByName('Mossheart'), 2);
@@ -939,7 +998,7 @@ check('start position walkable', WALKABLE.has(ZONES[START_ZONE].tiles[START_POS.
   const legacy = makeCreature(1, 5);
   delete legacy.moves;
   normaliseMoves(legacy);
-  check('older saves gain a derived moveset on load', legacy.moves?.length === 1);
+  check('older saves gain a derived moveset on load', legacy.moves?.length === 2);
 
   // Evolution re-derives the set; it must report both sides of the change.
   const moveIds = (speciesId: number) => movesFor(getSpecies(speciesId), 30).map((m) => m.moveId);

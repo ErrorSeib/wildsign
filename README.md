@@ -111,8 +111,8 @@ is next, and `TESTING.md` what has actually been verified.
 The two-chapter campaign is complete and playable from the title screen to the credits: eight
 sigils, 36 trainers, 151 guide species, weather, wild Mercy, box management, remappable controls,
 four save slots and save export/import, stored movesets with a forget/replace choice, distinct
-creature silhouettes, staged evolution anatomy, 96-pixel animated sprites and faceted low-poly
-overworld and battle sets. Not yet
+creature silhouettes, staged evolution anatomy, 96-pixel animated sprites, faceted low-poly
+overworld and battle sets, a level-100 cap and boss-relative wild levels. Not yet
 released: native builds, automated browser tests, a final human balance pass, and a refresh of the
 title art/screenshots.
 `KNOWN_ISSUES.md` has the honest gaps; `TESTING.md` says what was actually verified.

@@ -62,6 +62,8 @@ path: Soothe three times, then Spare.
   300 pixels.
 - ✅ Low-poly art direction (v0.31.0): 96×96 authored creatures with eight-frame idle/blink, faceted
   low-poly outdoor boards and battle dioramas, while interiors keep their detailed pixel tiles.
+- ✅ Long climb (v0.32.0): level cap 100, level-6 starters, boss-relative wild bands, smoothed XP and
+  body-plan learnsets with signature and late utility moves.
 - ⬜ Title-screen art pass beyond the current critter line-up; credits are in.
 - ⬜ Trainer-class battle intro variations (currently one generic trainer intro).
 - ✅ Mercy/sound feedback pass: dedicated Soothe/Spare/failed-Spare cues and a slower, quieter

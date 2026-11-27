@@ -28,7 +28,9 @@ export function uid(): string {
   return `c${Date.now().toString(36)}${uidCounter.toString(36)}`;
 }
 
-export const MAX_LEVEL = 60;
+export const MAX_LEVEL = 100;
+/** Every starter begins here, one level below the rival's first team. */
+export const STARTER_LEVEL = 6;
 
 export function statsOf(c: Creature): { maxHp: number; atk: number; def: number; spd: number } {
   const base = getSpecies(c.speciesId).base;
@@ -110,12 +112,12 @@ export function ppOf(c: Creature, moveId: string): number {
 }
 
 export function xpNeeded(level: number): number {
-  return Math.floor(30 + level * level * 2.2) + level * 4;
+  return Math.floor(30 + level * level * 1.8) + level * 5;
 }
 
 export function xpGain(enemy: Creature, trainerBonus: boolean): number {
   const sp = speciesOf(enemy);
-  const base = enemy.level * 14 * (sp.total / 250) + 8;
+  const base = enemy.level * 18 * (sp.total / 250) + 8;
   return Math.floor(base * (trainerBonus ? 1.5 : 1));
 }
 

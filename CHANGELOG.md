@@ -1,5 +1,23 @@
 # CHANGELOG
 
+## [0.32.0] — the long climb
+
+Creatures can now reach **level 100**, starters begin at **level 6**, and wild encounters are tied to
+the strongest trainer in their area: each area's wild band is **two to five levels below its local
+boss**. The band carries forward through the walk order, so the northern roads do not drop back below
+the fights the player has already cleared. The XP curve was smoothed for the longer climb.
+
+Every normal species now has a body-plan learn order, a secondary-type coverage route for final
+forms, a family signature move at level 72, a late defensive or healing technique at 74, and
+level-86 to 92 finishers. At level 100 all **87** final forms have distinct four-move sets; the
+starter has two attacks by level 6. Keepers and the Wildsign also keep learning past the old level
+32 ceiling, and the late sets include utility rather than four copies of the same attack.
+
+### Checks
+`npx tsc --noEmit` clean; `npm test` **515 checks** (level cap, XP curve, starter level, wild-band
+bounds, distinct final movesets and all species learning past evolution); build **438.53 kB** JS
+(138.61 kB gzip) and **45.78 kB** CSS (10.24 kB gzip); `npm run play` completes 8/8.
+
 ## [0.31.1] — the field guide follows the walk
 
 The guide's 151 entries are now numbered in encounter order instead of internal species-id order.
