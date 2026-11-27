@@ -7,12 +7,32 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.36.0) |
-| Build | `npm run build` | clean, 450.03 kB js (142.29 kB gzip), 48.16 kB css (10.73 kB gzip) |
+| Types | `npx tsc --noEmit` | clean (v0.37.0) |
+| Build | `npm run build` | clean, 454.27 kB js (144.03 kB gzip), 48.42 kB css (10.81 kB gzip) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
-| Smoke suite | `npm test` | 534 checks pass, including maps, save slots, keys, Mercy, ACT options/CHECK text, stored moves, trainer classes, status icons, post-game journal counts, long-road levels/wins, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands, distinct final movesets, FPS defaults and old-pref migration below |
-| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.36.0) |
+| Smoke suite | `npm test` | 538 checks pass, including maps, save slots, keys, Mercy, ACT options/CHECK text, stored moves, trainer classes, status icons, post-game journal counts, long-road levels/wins, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands, distinct final movesets, FPS defaults, old-pref migration and overworld relief invariants below |
+| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.37.0) |
 | Full sweep | `npm run play:full` | complete, all 36 trainers, all 151 guide species, Lv. 100 reached, post-game wins recorded, exit 0 (v0.36.0) |
+
+## Overworld relief and depth (v0.37.0)
+
+- [x] **Relief invariants.** Smoke walks every authored zone and checks the visual height field is
+  finite, on the 11 px terrace grid, deterministic, never mutates the tile strings, and is zero on
+  paths, bridges, steps, water and interiors. Outdoor zones contain raised ground (more than 100
+  elevated tiles).
+- [x] **Alder Hollow, 1120×630.** Terraces, faceted cliff bands and contact shadows are visible; the
+  player and NPCs stand at the projected height of their tile. The scaled people fit doors, trees and
+  the 86 px building facade. Houses show one slate roof plane, shingle courses, a front wall, windows
+  and person-sized doors.
+- [x] **Bellwether, 1120×630.** The high street reads as a cut road between raised grass banks, with
+  fences and NPCs on the upper levels. The counter held **60 FPS** in this view. The denser Alder tree
+  edge sampled **33–54 FPS** in the cloud browser; no low-end GPU profile exists.
+- [x] **Depth strips.** A player was placed north and south of the interior Alder tree line and the
+  rendered layers were inspected; canopy strips sit above actors behind them and below actors in
+  front. Border trees are part of the ground bake and are not live depth strips. This is a visual
+  ordering check, not an automated occlusion assertion.
+- [ ] Narrow/phone overworld, a full camera pan at the new depth layers, and a human route walk at
+  1440×900 remain unverified. The visual field is not collision: hills never block movement.
 
 ## Post-game long road (v0.36.0)
 

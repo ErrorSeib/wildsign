@@ -62,6 +62,7 @@ import {
 import { normalisePrefs, prefs } from '../src/game/prefs';
 import { CREATURE_FRAMES, CREATURE_H, CREATURE_W, creatureGrid } from '../src/game/creatureArt';
 import { GUIDE } from '../src/game/guide';
+import { terrainHeight } from '../src/ui/lowPolyMap';
 
 // --- browser stubs, installed before the store module loads -------------------
 const mem = new Map<string, string>();
@@ -318,6 +319,36 @@ for (const [id, zone] of Object.entries(ZONES)) {
     check(`${id}: roamer ${r.species}`, known(r.species));
   }
 }
+
+// --- overworld relief -------------------------------------------------------
+// Elevation is presentation-only: it must never change the authored tile grid
+// or make a walkable tile unreachable. These checks pin the visual field down
+// without pretending to test pixels.
+let elevatedTiles = 0;
+let badRelief = 0;
+let reliefMutations = 0;
+let mapMutations = 0;
+for (const zone of Object.values(ZONES)) {
+  const before = zone.tiles.join('\n');
+  for (let y = 0; y < zone.tiles.length; y++) {
+    for (let x = 0; x < zone.tiles[0].length; x++) {
+      const h = terrainHeight(zone, x, y);
+      const ch = zone.tiles[y][x];
+      if (h < 0 || h > 33 || h % 11 !== 0 || !Number.isFinite(h)) badRelief++;
+      if (h > 0) elevatedTiles++;
+      if (ch === '.' || ch === 'w' || ch === '~' || ch === 's' || ch === 'v') {
+        if (h !== 0) badRelief++;
+      }
+      if (h !== terrainHeight(zone, x, y)) reliefMutations++;
+    }
+  }
+  if (zone.tiles.join('\n') !== before) mapMutations++;
+  if (!zone.world && terrainHeight(zone, 0, 0) !== 0) badRelief++;
+}
+check('overworld relief stays on the visual quarter-step grid', badRelief === 0, `${badRelief} bad`);
+check('overworld relief is deterministic', reliefMutations === 0, `${reliefMutations} flips`);
+check('overworld relief never rewrites the authored maps', mapMutations === 0, `${mapMutations} maps`);
+check('outdoor zones actually have raised ground', elevatedTiles > 100, String(elevatedTiles));
 
 // --- tile authoring ----------------------------------------------------------
 // The vocabulary is deliberately small; a character outside it would silently

@@ -93,7 +93,7 @@ path: Soothe three times, then Spare.
 
 ## M8 — Testing and bug fixing (🟡)
 - ✅ Reachability passes over the world graph.
-- ✅ `npm test` — 534 headless data/logic checks.
+- ✅ `npm test` — 538 headless data/logic checks.
 - ✅ `npm run play` — full campaign, 8/8 sigils, credits seen.
 - ✅ `npm run play:trainers` — campaign plus every one of 36 trainers.
 - ✅ `npm run play:full` — every trainer and every wild species, box overflow and release.
@@ -160,6 +160,9 @@ Ordered by player impact, not by implementation convenience:
 6. ✅ **Post-game long road (v0.36.0):** after the credits, grass and roamer encounters rise with the
    strongest partner up to Lv. 100; the journal adds level-100 and 10-post-game-win aims, shows the
    highest level and long-road wins, and the Cairn acknowledges the changed valley.
+7. ✅ **Overworld presentation (v0.37.0):** cosmetic terraces, a fixed south-east camera, faceted
+   cliffs, contact shadows and row-sorted tall scenery; buildings rebuilt as a roof plane over a
+   single facade; actor scale corrected. Collision and controls unchanged.
 
 ## Release gate
 A checkpoint is only called stable when `npx tsc --noEmit`, `npm test`, `npm run build` and

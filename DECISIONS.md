@@ -1,5 +1,25 @@
 # DECISIONS
 
+## D40 — The overworld is a 2.5D stage set, not a second engine
+
+The overworld needed readable height, a consistent camera and real prop/actor depth without changing
+the tile collision or the four-direction controls. A rotating isometric camera would make screen-up
+stop meaning north and turn every route into a control-remapping project; a true 3D renderer would be
+a new engine. Instead the existing 64 px board is sheared toward a fixed south-east view (`KX = 0.34`)
+and lifted through a cosmetic, smoothed elevation field. Paths, water, bridges and buildings stay at
+grade; open ground gets three 11 px terraces; south/east faces are faceted and shaded. Every position
+function still reads the same logical tile coordinates, so collision, warps, input and camera bounds
+are unchanged.
+
+Tall scenery is split into one transparent strip per map row, sorted with actors by row. That gives
+occlusion (a character behind a tree is covered) without a 3D scene graph. Border trees stay in the
+ground bake because collision keeps the player off their tile and their canopy cannot reach the next
+column; this avoids twenty full-width strips per zone for scenery that never needs live sorting.
+Buildings are one roof plane over one front facade rather than per-row full blocks, which removes the
+wall-over-roof artifact. People are drawn at 68% of the old size and buildings raised to 86 px so a
+door, a tree and a person share a plausible scale. The elevation field is explicitly visual: hills do
+not block, slow or redirect movement, and smoke asserts that it never rewrites a zone map.
+
 ## D39 — The post-game long road follows the party, not a new region
 
 The campaign ends around Lv. 27 while the battle system supports Lv. 100. Adding a battle tower or a

@@ -405,6 +405,15 @@ img.pixel,
   will-change: transform;
 }
 
+/* One transparent strip per map row. It carries trees and buildings at the
+   same depth as actors, so a character can pass behind a trunk or roof edge. */
+.tall-row {
+  position: absolute;
+  left: 0;
+  pointer-events: none;
+  user-select: none;
+}
+
 .tile {
   position: absolute;
   width: 64px;
@@ -441,12 +450,13 @@ img.pixel,
 .entity::before {
   content: '';
   position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 2px;
-  height: 10px;
+  left: 9px;
+  right: 17px;
+  bottom: 0;
+  height: 11px;
   border-radius: 50%;
-  background: rgba(0, 0, 0, 0.24);
+  background: radial-gradient(ellipse at 45% 45%, rgba(0, 0, 0, 0.34), rgba(0, 0, 0, 0.1) 72%, transparent 76%);
+  transform: translate(7px, 2px) rotate(-7deg);
   z-index: 0;
 }
 .entity > * {
@@ -474,7 +484,7 @@ img.pixel,
 
 .trainer-mark {
   position: absolute;
-  top: 4px;
+  top: 38px;
   right: 0;
   font-family: var(--pixel);
   font-size: 24px;
@@ -2894,6 +2904,7 @@ img.pixel,
   pointer-events: none;
   z-index: 2;
   background:
+    linear-gradient(118deg, rgba(255, 244, 214, 0.055) 0%, rgba(255, 255, 255, 0) 38%),
     radial-gradient(118% 96% at 50% 44%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.4) 100%),
     linear-gradient(180deg, rgba(8, 14, 20, 0.3) 0%, rgba(0, 0, 0, 0) 15%);
 }

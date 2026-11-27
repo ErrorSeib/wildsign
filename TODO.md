@@ -63,6 +63,8 @@ bottom as a record.
       (v0.33.0).
 - [x] Frame-budget pass: static arena lights, no persistent sprite filters, paint containment,
       default-on FPS counter and Auto performance (v0.34.0).
+- [x] Overworld presentation: cosmetic terraces, fixed south-east camera, faceted cliffs, contact
+      shadows, row-sorted trees/buildings and corrected actor/building scale (v0.37.0).
 - [ ] Alder/Millrace water seam: shared channel or a deliberate embankment; currently a map redesign.
 - [x] Narrow-window fit: lower the fit floor so the full frame is visible at 568px rather than
       cropping the right-hand menus (v0.36.0).

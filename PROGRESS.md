@@ -1,6 +1,6 @@
 # PROGRESS
 
-Last updated: v0.36.0 (the post-game long road and narrow-window fit).
+Last updated: v0.37.0 (terraced overworld, fixed three-quarter camera and row-sorted scenery).
 
 ## Where the game is now
 
@@ -21,7 +21,7 @@ release check.
 - **8** types, **8** capture devices, **3** healing tiers, status cures, revives.
 - **18** areas: 8 towns, 5 routes, 5 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
-- **534** smoke checks; renderer build **450.03 kB** (142.29 kB gzip), CSS **48.16 kB** (10.73 kB gzip).
+- **538** smoke checks; renderer build **454.27 kB** (144.03 kB gzip), CSS **48.42 kB** (10.81 kB gzip).
 - **Desktop:** Windows installer / portable exe / itch zip and Linux AppImage / tar.gz built from the
   same Vite renderer through Electron 45.5.0.
 - Save/export/import; box sort/release; weather HUD and 1.5x boosts; stored four-slot movesets with
@@ -29,6 +29,12 @@ release check.
 
 ## What was completed recently (details in CHANGELOG)
 
+- **The valley stands up (v0.37.0)**: outdoor ground gets a presentation-only elevation field with
+  three 11 px terraces, faceted south/east cliffs and contact shadows. A fixed south-east shear gives
+  the board one camera angle; tall scenery is split into per-row depth strips so trees and buildings
+  occlude actors; houses are rebuilt as one roof plane plus a single facade; people are scaled to 68%
+  and buildings raised to 86 px so doors, trees and characters share a believable scale. Collision,
+  warps, controls and camera bounds are unchanged.
 - **Long road (v0.36.0)**: after the credits, wild grass and roamer encounters keep pace with the
   strongest party member up to **Lv. 100**, so the existing cap and 151-species guide are reachable
   without a new region. Post-credits wild wins are counted; the journal adds **Raise a partner to

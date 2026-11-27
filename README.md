@@ -25,7 +25,7 @@ npm run dev      # http://localhost:3000
 ```
 
 ```bash
-npm test          # 534 headless data/logic checks
+npm test          # 538 headless data/logic checks
 npm run play      # a bot plays the campaign to the credits
 npm run play:trainers # ...and beats every one of the 36 trainers
 npm run play:full # ...and catches every wild species
@@ -138,8 +138,9 @@ The two-chapter campaign is complete and playable from the title screen to the c
 sigils, 36 trainers, 151 guide species, weather, wild Mercy, timing strikes, ACT/CHECK, battle
 banter, box management, remappable controls,
 four save slots and save export/import, stored movesets with a forget/replace choice, distinct
-creature silhouettes, staged evolution anatomy, 96-pixel animated sprites, faceted low-poly
-overworld and battle sets, a level-100 cap with a post-credits long road, and a desktop release for
+creature silhouettes, staged evolution anatomy, 96-pixel animated sprites, a terraced low-poly
+overworld with fixed three-quarter camera and row-sorted scenery, faceted battle sets, a level-100
+cap with a post-credits long road, and a desktop release for
 Windows and Linux. Not yet done: automated browser tests, a final human balance pass, a phone-width
 battle layout, and a refresh of the title art/screenshots.
 `KNOWN_ISSUES.md` has the honest gaps; `TESTING.md` says what was actually verified.

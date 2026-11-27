@@ -10,13 +10,23 @@ import { ZONES, tileAt } from '../game/zones';
 import type { Zone } from '../game/zones';
 import { speciesByName } from '../game/creatures';
 import { CreatureSprite, PersonSprite, PropSprite } from './sprites';
-import { lowPolyZoneImage } from './lowPolyMap';
+import {
+  lowPolyTallRows,
+  lowPolyZoneImage,
+  terrainHeight,
+  WORLD_SHEAR,
+  WORLD_TALL_PAD,
+  WORLD_TALL_TOP,
+} from './lowPolyMap';
 import { zoneMapImage } from './tiles';
 
 /** A 4x scale of a 320x180 widescreen screen: 20 x 11.25 tiles of 16px. */
 const TILE = 64;
 const VIEW_W = 20;
 const VIEW_H = 11;
+
+/** One depth band per map row: tall scenery first, actors in front. */
+const rowZ = (y: number): number => 100 + y * 10;
 
 type Dir4 = 'up' | 'down' | 'left' | 'right';
 
@@ -168,18 +178,21 @@ export function WorldView({ running = false }: { running?: boolean }) {
     : [zone];
 
   const decorOf = (layer: Zone): ReactNode =>
-    layer.decor?.map((d) => (
-      <div
-        key={d.id}
-        className="prop"
-        style={{
-          transform: `translate3d(${d.x * TILE}px, ${d.y * TILE}px, 0)`,
-          zIndex: 10 + d.y,
-        }}
-      >
-        <PropSprite kind={d.kind} />
-      </div>
-    )) ?? null;
+    layer.decor?.map((d) => {
+      const h = terrainHeight(layer, d.x, d.y);
+      return (
+        <div
+          key={d.id}
+          className="prop"
+          style={{
+            transform: `translate3d(${d.x * TILE - h * WORLD_SHEAR}px, ${d.y * TILE - h}px, 0)`,
+            zIndex: rowZ(d.y) + 2,
+          }}
+        >
+          <PropSprite kind={d.kind} />
+        </div>
+      );
+    }) ?? null;
 
   const objectsOf = (layer: Zone): ReactNode =>
     layer.objects
@@ -189,9 +202,10 @@ export function WorldView({ running = false }: { running?: boolean }) {
         return true;
       })
       .map((o) => {
-        const left = o.x * TILE;
-        const top = o.y * TILE;
-        const z = 20 + o.y;
+        const h = terrainHeight(layer, o.x, o.y);
+        const left = o.x * TILE - h * WORLD_SHEAR;
+        const top = o.y * TILE - h;
+        const z = rowZ(o.y) + 3;
         if (o.kind === 'item') {
           return (
             <div key={o.id} className="sparkle" style={{ left, top, zIndex: z }}>
@@ -248,7 +262,7 @@ export function WorldView({ running = false }: { running?: boolean }) {
               hat={npcHat(o.id)}
               skin={npcSkin(o.id)}
               dir={((o as { dir?: string }).dir as Dir4) ?? 'down'}
-              size={TILE}
+              size={TILE * 0.68}
             />
             {o.kind === 'trainer' ? <span className="trainer-mark">!</span> : null}
           </div>
@@ -280,6 +294,25 @@ export function WorldView({ running = false }: { running?: boolean }) {
                 transform: `translate3d(${padX + ox * TILE}px, ${padY + oy * TILE}px, 0)`,
               }}
             >
+              {layer.world
+                ? lowPolyTallRows(layer).map((row) => (
+                    <img
+                      key={`tall-${row.y}`}
+                      className="tall-row"
+                      src={row.url}
+                      alt=""
+                      draggable={false}
+                      style={{
+                        left: -WORLD_TALL_PAD,
+                        top: row.y * TILE - WORLD_TALL_TOP,
+                        width: cols * TILE + WORLD_TALL_PAD * 2,
+                        height: WORLD_TALL_TOP + TILE,
+                        zIndex: rowZ(row.y),
+                      }}
+                    />
+                  ))
+                : null}
+
               {decorOf(layer)}
               {objectsOf(layer)}
 
@@ -289,8 +322,8 @@ export function WorldView({ running = false }: { running?: boolean }) {
                       key={r.uid}
                       className="entity roamer"
                       style={{
-                        transform: `translate3d(${r.x * TILE}px, ${r.y * TILE}px, 0)`,
-                        zIndex: 12 + r.y,
+                        transform: `translate3d(${r.x * TILE - terrainHeight(layer, r.x, r.y) * WORLD_SHEAR}px, ${r.y * TILE - terrainHeight(layer, r.x, r.y)}px, 0)`,
+                        zIndex: rowZ(r.y) + 4,
                       }}
                       title={game.speciesById(r.speciesId).name}
                     >
@@ -306,7 +339,11 @@ export function WorldView({ running = false }: { running?: boolean }) {
                 <div
                   key={rustle.key}
                   className="rustle"
-                  style={{ left: rustle.x * TILE, top: rustle.y * TILE, zIndex: 18 + rustle.y }}
+                  style={{
+                    left: rustle.x * TILE - terrainHeight(zone, rustle.x, rustle.y) * WORLD_SHEAR,
+                    top: rustle.y * TILE - terrainHeight(zone, rustle.x, rustle.y),
+                    zIndex: rowZ(rustle.y) + 1,
+                  }}
                 />
               ) : null}
 
@@ -314,10 +351,10 @@ export function WorldView({ running = false }: { running?: boolean }) {
                 <div
                   className="entity player"
                   style={{
-                    transform: `translate3d(${game.player.x * TILE}px, ${
-                      game.player.y * TILE - TILE
+                    transform: `translate3d(${game.player.x * TILE - terrainHeight(zone, game.player.x, game.player.y) * WORLD_SHEAR}px, ${
+                      game.player.y * TILE - TILE - terrainHeight(zone, game.player.x, game.player.y)
                     }px, 0)`,
-                    zIndex: 40 + game.player.y,
+                    zIndex: rowZ(game.player.y) + 5,
                   }}
                 >
                   <PersonSprite
@@ -327,7 +364,7 @@ export function WorldView({ running = false }: { running?: boolean }) {
                     skin={look.skin}
                     dir={facing}
                     frame={step}
-                    size={TILE}
+                    size={TILE * 0.68}
                   />
                 </div>
               ) : null}

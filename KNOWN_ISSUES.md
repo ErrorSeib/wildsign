@@ -18,9 +18,10 @@ Honest list of what is broken, thin, or unverified. Newest first.
 evolution, nor verified the final-battle credits delay in the browser.
 4. **Frame rate is measured on one cloud browser, not low-end hardware.** v0.34.0 measured **60 FPS**
    idle in a real battle and the world at 1440×900 after removing the animated arena SVG and sprite
-   filters. Auto performance parks decoration when sustained samples fall under 48 FPS. A physical
-   low-end Android/Tauri device, phone-width battle, disabled GPU acceleration and long thermal runs
-   remain unprofiled. Weather motion is static by design (D23).
+   filters. v0.37.0's high-resolution visual check held **60 FPS** in Bellwether and sampled **33–54
+   FPS** at the dense Alder tree edge; Auto performance parks decoration when sustained samples fall
+   under 48 FPS. A physical low-end Android/Tauri device, phone-width battle, disabled GPU
+   acceleration and long thermal runs remain unprofiled. Weather motion is static by design (D23).
 5. **Alder/Millrace water seam.** The millrace is east-west in Alder Hollow and the stream is
    north-south in Millrace Path; the land seam is seamless, the water is not. A shared channel would
    cut the Millrace's west route, so it is a map redesign rather than a patch.
@@ -44,10 +45,12 @@ evolution, nor verified the final-battle credits delay in the browser.
 12. **Timing and ACT are desktop-checked only.** The timing bar, fifth console button and ACT panel
     were reviewed at 1440×900 in one real wild battle. Phone-width wrapping, touch timing, the
     reduced-motion path, and the perfect/good bands by hand remain unverified.
-13. **The low-poly overworld is a baked decorative board.** It is still a top-down tile grid with
-    faceted terrain and extruded props, not a rotating 3D camera; buildings do not occlude characters
-    that walk behind them, and terrain height is not collision. Interiors keep the detailed pixel
-    tiles. A real 3D world renderer would be a separate gameplay/engine change.
+13. **The low-poly overworld is a 2.5D stage set.** It has cosmetic terraces, a fixed south-east
+    camera, faceted cliffs, contact shadows and row-sorted trees/buildings, but it is still a 64 px
+    tile grid rather than a rotating 3D scene. Buildings use one roof plane over a single facade, and
+    roofs are flatter than a hand-modelled gable. Terrain height is not collision: hills never block
+    movement, and the same route may show a terrace edge that is not a wall. Interiors keep detailed
+    pixel tiles. A real 3D renderer would be a separate engine change.
 14. **The long road is intentionally a grind at the top.** A Lv. 100 partner makes every wild
     encounter Lv. 99–100, so filling the last guide slots is slower than the authored route bands.
     The rules are visible and the cap is reachable, but the pacing is not hand-tuned.

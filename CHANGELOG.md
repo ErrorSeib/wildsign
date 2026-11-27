@@ -1,5 +1,40 @@
 # CHANGELOG
 
+## [0.37.0] — the valley stands up
+
+The overworld now has a floor you can read: raised grass, cut paths and a fixed three-quarter camera,
+without moving a single collision boundary.
+
+### Terrain and camera
+- **Terraced ground.** Outdoor zones get a cosmetic elevation field, cut to three 11 px terraces. Paths,
+  bridges and water stay at grade; open grass rolls between levels; tree and rock banks sit one step
+  higher. South and east cliff faces are faceted and make the camera angle legible from any tile.
+- **One camera.** The board is sheared toward a fixed south-east view (`KX = 0.34`): tall surfaces lean
+  left, south/east faces are visible, and high ground drops a soft contact shadow onto the terrace
+  below. Movement, collision, warps and the camera rectangle are untouched.
+- **Buildings rebuilt.** A house is now one roof plane over one front facade, rather than a stack of
+  per-row blocks fighting for the same pixels. Roofs use a slate tone, shingle courses, a ridge cap
+  and an eave shadow; doors are person-sized openings instead of full-height slots.
+- **Scale and grounding.** Townsfolk and the player are drawn at 68% of the old overworld size, so a
+  person no longer towers over a door or a tree. Buildings stand at 86 px, contact shadows follow the
+  new sun direction, and the trainer mark sits on the scaled sprite.
+
+### Depth
+- **Tall scenery lives at actor depth.** Trees, rocks and buildings are baked into one transparent strip
+  per map row. An actor north of a tree is covered by its canopy; an actor south of it draws in front.
+  Border trees stay in the ground bake because collision keeps the player off their tile, which removes
+  most full-width strips and the frame cost that came with them.
+- **No interaction changes.** `WALKABLE`, warps, NPC/object coordinates, keyboard/touch input and the
+  camera bounds are unchanged. The elevation field is presentation-only and never rewrites zone data.
+
+### Checks
+`npx tsc --noEmit` clean; `npm test` **538 checks** (four new relief invariants: step grid, determinism,
+map immutability and actual raised ground). Build **454.27 kB** JS (144.03 kB gzip), **48.42 kB** CSS
+(10.81 kB gzip). `npm run play` completes **8/8 sigils** and credits. Browser-checked Alder Hollow and
+Bellwether at 1120×630: stepped ground, visible cliff faces, roof/facade depth, scaled people and
+occluding trees all render. A 60 FPS reading held in Bellwether; the dense Alder tree edge sampled
+33–54 FPS in the cloud browser, so low-end GPU profiling is still open.
+
 ## [0.36.0] — the long road
 
 The credits are not a wall. After the Provost, the valley starts keeping pace with you.
