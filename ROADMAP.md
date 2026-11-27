@@ -57,6 +57,9 @@ path: Soothe three times, then Spare.
 - ✅ Creature silhouette families (v0.29.0): 38 forms across the six body plans, from mushroom and
   flower blobs to krakens, mantises and phoenixes; line-stable halos, ribbons, antlers, lanterns,
   crowns, hats and kite tails keep neighbouring lines distinct.
+- ✅ Evolution anatomy (v0.30.0): staged back/front layers grow antlers, mantles, wings, hoods, fins,
+  claws and final-form crowns; every evolution edge is tested to change the silhouette by at least
+  300 pixels.
 - ⬜ Title-screen art pass beyond the current critter line-up; credits are in.
 - ⬜ Trainer-class battle intro variations (currently one generic trainer intro).
 - ✅ Mercy/sound feedback pass: dedicated Soothe/Spare/failed-Spare cues and a slower, quieter

@@ -7,11 +7,30 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.29.0) |
-| Build | `npm run build` | clean, 406.42 kB js (129.36 kB gzip), 45.80 kB css (10.23 kB gzip) |
+| Types | `npx tsc --noEmit` | clean (v0.30.0) |
+| Build | `npm run build` | clean, 417.27 kB js (132.07 kB gzip), 45.80 kB css (10.23 kB gzip) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
-| Smoke suite | `npm test` | 499 checks pass, including maps, save slots, keys, Mercy, stored moves, trainer classes, status icons, post-game journal counts, route-ledger data, Tamsin's House, repeat-spare refusal and art variety below |
-| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.29.0) |
+| Smoke suite | `npm test` | 500 checks pass, including maps, save slots, keys, Mercy, stored moves, trainer classes, status icons, post-game journal counts, route-ledger data, Tamsin's House, repeat-spare refusal, art variety and evolution growth below |
+| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.30.0) |
+
+## Evolution anatomy (v0.30.0)
+
+Run against the cloud-browser dev preview at 1440×900:
+
+- [x] **Every evolution edge grows.** All second and final forms were rendered on per-archetype
+  contact sheets. First forms stayed clean: Mossip, Spriglet, Emberling, Crabble and Finlet did not
+  gain the evolution layers.
+- [x] **Third forms are distinct.** Mossheart grew a blue leaf-wing mantle, Briarwold an antler canopy,
+  Pyrewolf bat wings, Tidalisk a crest and Deepcarapace a tower shell. The final-form crown was
+  visible on every tested third stage.
+- [x] **Real battle.** A Millrace battle between third-form Mossheart and Wild Briarwold showed both
+  evolved models at battle size; neither sprite covered its HUD card or the console, and no console
+  errors were captured.
+- [x] **Regression guard.** Smoke asserts every `evoInto` edge changes at least 300 silhouette pixels;
+  a future scale-only evolution fails the suite.
+
+Not tested: phone width, both idle frames of every evolved form, every evolution in motion, or a
+fresh frame-rate benchmark. The change is rendering-only and does not alter battle logic.
 
 ## Creature silhouettes (v0.29.0)
 

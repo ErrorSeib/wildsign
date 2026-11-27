@@ -1,6 +1,6 @@
 # PROGRESS
 
-Last updated: v0.29.0 (silhouette families).
+Last updated: v0.30.0 (evolution anatomy).
 
 ## Where the game is now
 
@@ -21,12 +21,15 @@ release check.
 - **8** types, **8** capture devices, **3** healing tiers, status cures, revives.
 - **18** areas: 8 towns, 5 routes, 5 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
-- **499** smoke checks; build **406.42 kB** (129.36 kB gzip), CSS **45.80 kB** (10.23 kB gzip).
+- **500** smoke checks; build **417.27 kB** (132.07 kB gzip), CSS **45.80 kB** (10.23 kB gzip).
 - Save/export/import; box sort/release; weather HUD and 1.5x boosts; stored four-slot movesets with
   a post-battle forget/replace choice, PP, reload-safe pending moves and evolution build preservation.
 
 ## What was completed recently (details in CHANGELOG)
 
+- **Evolution anatomy (v0.30.0)**: second forms now grow arms, antlers, hoods, wings, fins, claws or
+  mantles; final forms add a third silhouette and a crown/aura. First forms stay clean, single-stage
+  species are untouched, and smoke rejects any evolution edge that changes fewer than 300 pixels.
 - **Creature variety (v0.29.0)**: six body plans now hold 38 silhouette families (9 blob, 6 quadruped,
   6 biped, 5 serpent, 6 avian, 6 insect), with line-stable secondary traits such as halos, ribbons,
   antlers, lanterns, crowns, hats and kite tails. Creepcap is a mushroom and Sunbloom a flower;

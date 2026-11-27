@@ -94,12 +94,25 @@ for (const arch of ['quad', 'biped', 'serpent', 'avian', 'blob', 'insect'] as co
 }
 const creepcap = silhouettes.get('Creepcap')!;
 const sunbloom = silhouettes.get('Sunbloom')!;
-let artDiff = 0;
-for (let i = 0; i < creepcap.length; i++) if (creepcap[i] !== sunbloom[i]) artDiff += 1;
-check('Creepcap and Sunbloom no longer share a silhouette', artDiff > 300, `${artDiff} pixels differ`);
+const diffPixels = (a: string, b: string): number => {
+  let n = 0;
+  for (let i = 0; i < a.length; i++) if (a[i] !== b[i]) n += 1;
+  return n;
+};
+check('Creepcap and Sunbloom no longer share a silhouette', diffPixels(creepcap, sunbloom) > 300, `${diffPixels(creepcap, sunbloom)} pixels differ`);
 check(
   'every species renders a non-empty sprite',
   [...silhouettes.values()].every((s) => s.includes('1')),
+);
+const weakEvolutions = SPECIES.filter((sp) => {
+  if (!sp.evoInto) return false;
+  const next = getSpecies(sp.evoInto);
+  return diffPixels(silhouettes.get(sp.name)!, silhouettes.get(next.name)!) < 300;
+}).map((sp) => sp.name);
+check(
+  'every evolution changes enough silhouette to read as a new model',
+  weakEvolutions.length === 0,
+  weakEvolutions.join(', ') || 'all evolution edges change at least 300 pixels',
 );
 
 // --- weather ----------------------------------------------------------------

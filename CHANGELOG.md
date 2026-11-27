@@ -1,5 +1,33 @@
 # CHANGELOG
 
+## [0.30.0] — evolutions change bodies
+
+A second or third form used to be the same creature with a small scale and colour shift. Evolution is
+now staged anatomy: the first form stays simple, the second grows a new outline, and the final form
+gets a third silhouette with its own crown, wings, hood or armour. All 83 evolution lines keep their
+family, but no evolution is a palette swap.
+
+### Evolution growth
+- **Back layers:** wings, capes, leaf mantles, tails, dorsal fins, hoods and canopies are drawn before
+the body, so they sit behind the face instead of covering it.
+- **Front layers:** horns, crowns, shields, larger claws, scythes, chest cores and root limbs are drawn
+  on top. The two layers are driven by `evoStage`, not the raw species stage, so first forms receive
+  no free upgrades and single-stage species stay clean.
+- **Final-form crown:** every third form carries a distinct crown of light behind the body, making the
+  final silhouette unmistakable even where a family shares a broad base pose.
+- **Examples:** Mossip grows leaf arms and a sprout, Loamling becomes a mantled sage, Mossheart grows
+  a blue leaf-wing mantle. Spriglet gains antlers, Thistlevine spreads thorn branches, Briarwold grows
+  a canopy. Cinderpup grows horns and a tail, Pyrewolf grows bat wings. Finlet gains a dorsal fin,
+  Tidalisk a crest and crown. Crabble grows claws and shell spikes, Deepcarapace a tower shell.
+
+### Checks
+`npx tsc --noEmit` clean; `npm test` **500 checks** (new: every evolution edge must change at least
+300 silhouette pixels, so a future edit cannot quietly turn an evolution back into a scale change);
+build **417.27 kB** (132.07 kB gzip) JS and **45.80 kB** (10.23 kB gzip) CSS; `npm run play` completes
+8/8 sigils and credits. Browser-reviewed the blob, quadruped, biped, serpent, avian and insect
+sheets at 96 px and a real battle with third-form Mossheart against Briarwold; no console errors.
+Art-only change; no frame-rate benchmark was rerun.
+
 ## [0.29.0] — a valley of silhouettes
 
 Wild encounters were sharing one body per archetype: a Creepcap and a Sunbloom were both the

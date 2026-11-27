@@ -1,5 +1,19 @@
 # DECISIONS
 
+## D37 — Evolution is a change of anatomy, not a scale multiplier
+
+An evolution should be readable as a new creature before the name appears. The silhouette generator
+now has two evolution layers: back anatomy (wings, capes, leaf mantles, tails, fins, hoods, canopies)
+is drawn before the body, and front anatomy (horns, crowns, shields, claws, scythes, cores) after it.
+The layers key off `evoStage = species.stage - 1`, so the first form is never decorated as if it had
+already evolved, and single-stage species remain untouched.
+
+Final forms also get a crown of light behind the body. It is deliberately common across families: the
+body plan and secondary trait still carry identity, while the crown gives every third stage a final
+silhouette that cannot be confused with its second form. The smoke suite enforces a minimum 300-pixel
+silhouette difference on every `evoInto` edge, which is stricter than checking that stages merely have
+different labels.
+
 ## D36 — Silhouette families before bespoke sprites
 
 One generated body per archetype made every Verdant blob a palette swap: Creepcap and Sunbloom

@@ -305,6 +305,7 @@ function eyeIris(p: Pal): string {
 
 interface Ctx {
   g: Grid;
+  arch: Arch;
   p: Pal;
   rnd: () => number;
   detail: number;
@@ -313,6 +314,8 @@ interface Ctx {
   bob: number;
   feature: number;
   form: number;
+  /** 0 = first form, 1 = second form, 2 = final form. */
+  evoStage: number;
   /** A second, slower hash used for markings within a silhouette family. */
   signature: number;
 }
@@ -1845,6 +1848,470 @@ function insect(ctx: Ctx): void {
 
 const DRAW: Record<Arch, (ctx: Ctx) => void> = { quad, biped, serpent, avian, blob, insect };
 
+/**
+ * Evolution back layer: wings, mantles, tails and hoods drawn before the body
+ * so they sit behind the face and read as new anatomy rather than decals.
+ */
+function evolveBack(ctx: Ctx): void {
+  if (ctx.evoStage < 1) return;
+  const { g, p, bob, form, signature } = ctx;
+  const detail = ctx.evoStage;
+  if (ctx.arch === 'blob') {
+    if (form === 0 && detail >= 2) {
+      // Mossheart: a leaf mantle and roots behind the old slime body.
+      for (const side of [-1, 1]) {
+        const bx = side < 0 ? 28 : 36;
+        poly(g, [[bx, 30 + bob], [side < 0 ? 4 : 60, 17 + bob], [side < 0 ? 8 : 56, 34 + bob], [bx, 40 + bob]], p.accent2);
+        poly(g, [[bx, 36 + bob], [side < 0 ? 10 : 54, 44 + bob], [side < 0 ? 18 : 46, 55 + bob], [bx, 48 + bob]], p.accent);
+      }
+      for (const x of [23, 32, 41]) thickLine(g, x, 52 + bob, x + (x - 32) * 0.3, 63, 3, p.dark);
+    }
+    if (form === 2) {
+      // Petalash: a second, larger petal ring behind the face.
+      for (let i = 0; i < 10; i++) {
+        const a = (i / 10) * Math.PI * 2 - Math.PI / 2;
+        poly(
+          g,
+          [[32, 37 + bob], [32 + Math.cos(a) * 28, 37 + Math.sin(a) * 22 + bob], [32 + Math.cos(a + 0.28) * 12, 37 + Math.sin(a + 0.28) * 10 + bob]],
+          i % 2 ? p.accent : p.light,
+        );
+      }
+    }
+    if (form === 4) {
+      // Coralcrest: crystal wings and a taller crown spire.
+      for (const side of [-1, 1]) {
+        poly(g, [[24, 42 + bob], [side < 0 ? 2 : 62, 18 + bob], [side < 0 ? 10 : 54, 42 + bob], [28, 50 + bob]], p.accent2);
+        poly(g, [[26, 42 + bob], [side < 0 ? 12 : 52, 28 + bob], [side < 0 ? 16 : 48, 46 + bob]], p.light);
+      }
+      poly(g, [[28, 30 + bob], [32, 6 + bob], [36, 30 + bob]], p.accent);
+      if (detail >= 2) poly(g, [[18, 48 + bob], [10, 18 + bob], [24, 40 + bob]], p.accent2);
+    }
+    if (form === 5) {
+      if (signature === 1) {
+        // Driftwing: the ribbons become broad swept fins and a dorsal crest.
+        poly(g, [[28, 34 + bob], [30, 16 + bob], [38, 32 + bob]], p.light);
+        for (const side of [-1, 1]) {
+          for (let j = 0; j < 6; j++) {
+            const x = 32 + side * (8 + j * 4);
+            const y = 32 + j * 5;
+            poly(g, [[32, 34 + bob], [x, y + bob], [x - side * 2, y + 8 + bob], [30, 44 + bob]], j % 2 ? p.accent2 : p.accent);
+          }
+        }
+        thickLine(g, 31, 48 + bob, 26, 63, 4, p.accent);
+      }
+      if (signature === 2) {
+        thickLine(g, 27, 20 + bob, 16, 1 + bob, 4, p.accent2);
+        thickLine(g, 37, 20 + bob, 48, 1 + bob, 4, p.accent2);
+        thickLine(g, 22, 12 + bob, 10, 8 + bob, 3, p.light);
+        thickLine(g, 42, 12 + bob, 54, 8 + bob, 3, p.light);
+        for (let j = 0; j < 6; j++) {
+          const a = (j / 6) * Math.PI * 2;
+          ellipse(g, 32 + Math.round(Math.cos(a) * 20), 34 + Math.round(Math.sin(a) * 22) + bob, 3, 3, p.accent);
+        }
+      }
+    }
+    if (form === 7) {
+      // Rootgrave: a spreading trunk-canopy and root limbs behind the old body.
+      thickLine(g, 24, 42 + bob, 5, 20 + bob, 5, p.body);
+      thickLine(g, 40, 42 + bob, 59, 20 + bob, 5, p.body);
+      for (let i = 0; i < 6; i++) ellipse(g, 10 + i * 9, 15 + (i % 2) * 5 + bob, 8, 5, i % 2 ? p.accent : p.accent2);
+      thickLine(g, 18, 26 + bob, 7, 10 + bob, 3, p.dark);
+      thickLine(g, 46, 26 + bob, 57, 10 + bob, 3, p.dark);
+      thickLine(g, 22, 50 + bob, 8, 60, 4, p.dark);
+      thickLine(g, 42, 50 + bob, 56, 60, 4, p.dark);
+    }
+    if (form === 8) {
+      // Wraith evolutions grow a longer, torn cloak and then real wings.
+      for (const side of [-1, 1]) {
+        const x = side < 0 ? 24 : 40;
+        poly(g, [[x, 24 + bob], [side < 0 ? 8 : 56, 45 + bob], [side < 0 ? 16 : 48, 60 + bob], [x, 48 + bob]], p.dark);
+      }
+      if (detail >= 2) {
+        for (const side of [-1, 1]) {
+          poly(g, [[22, 31 + bob], [side < 0 ? 2 : 62, 10 + bob], [side < 0 ? 8 : 56, 42 + bob], [28, 38 + bob]], p.accent2);
+        }
+      }
+    }
+  }
+
+  if (ctx.arch === 'quad') {
+    if (form === 0) {
+      ellipse(g, 7, 41 + bob, 8, 6, p.light);
+      if (detail >= 2) {
+        for (const side of [-1, 1]) {
+          poly(g, [[28, 33 + bob], [side < 0 ? 2 : 62, 8 + bob], [side < 0 ? 8 : 56, 36 + bob], [26, 38 + bob]], p.accent2);
+          poly(g, [[28, 31 + bob], [side < 0 ? 10 : 54, 14 + bob], [side < 0 ? 16 : 48, 34 + bob]], p.accent);
+        }
+      } else {
+        for (let x = 14; x <= 34; x += 5) poly(g, [[x, 34 + bob], [x + 2, 24 + bob], [x + 5, 34 + bob]], p.accent2);
+      }
+    }
+    if (form === 1) {
+      if (detail >= 1) {
+        for (const side of [-1, 1]) {
+          poly(g, [[26, 36 + bob], [side < 0 ? 4 : 60, 20 + bob], [side < 0 ? 12 : 52, 47 + bob], [28, 42 + bob]], p.accent2);
+          poly(g, [[28, 36 + bob], [side < 0 ? 13 : 51, 25 + bob], [side < 0 ? 19 : 45, 44 + bob]], p.accent);
+        }
+      }
+      thickLine(g, 40, 22 + bob, 28, 5 + bob, 4, p.dark);
+      thickLine(g, 46, 22 + bob, 54, 4 + bob, 4, p.dark);
+      thickLine(g, 32, 12 + bob, 24, 2 + bob, 3, p.accent2);
+      thickLine(g, 54, 12 + bob, 60, 3 + bob, 3, p.accent2);
+      if (detail >= 2) {
+        for (let i = 0; i < 6; i++) poly(g, [[28 + i * 3, 33 + bob], [24 + i * 5, 22 + bob], [30 + i * 3, 29 + bob]], i % 2 ? p.accent : p.accent2);
+      }
+    }
+    if (form === 2) {
+      for (let x = 14; x <= 38; x += 4) thickLine(g, x, 32 + bob, x - 2, 20 + bob, 3, p.accent2);
+      if (detail >= 2) {
+        for (const side of [-1, 1]) poly(g, [[28, 34 + bob], [side < 0 ? 6 : 58, 18 + bob], [side < 0 ? 15 : 49, 38 + bob]], p.accent);
+      }
+    }
+    if (form === 3) {
+      for (let x = 14; x <= 36; x += 4) thickLine(g, x, 32 + bob, x - 1, 20 + bob, 3, p.accent);
+      if (detail >= 2) {
+        for (const side of [-1, 1]) {
+          poly(g, [[28, 31 + bob], [side < 0 ? 2 : 62, 7 + bob], [side < 0 ? 10 : 54, 38 + bob], [26, 37 + bob]], p.accent2);
+          thickLine(g, 32, 29 + bob, side < 0 ? 10 : 54, 12 + bob, 2, p.light);
+        }
+      }
+    }
+    if (form === 4) {
+      if (detail >= 2) {
+        poly(g, [[14, 50 + bob], [18, 26 + bob], [32, 14 + bob], [46, 26 + bob], [50, 50 + bob]], p.accent2);
+        for (let i = 0; i < 4; i++) poly(g, [[18 + i * 8, 30 + bob], [20 + i * 8, 18 + bob], [24 + i * 8, 30 + bob]], p.accent);
+      } else {
+        for (let i = 0; i < 4; i++) poly(g, [[20 + i * 6, 32 + bob], [22 + i * 6, 23 + bob], [25 + i * 6, 32 + bob]], p.accent2);
+      }
+    }
+    if (form === 5) {
+      ellipse(g, 8, 39 + bob, 8, 7, p.light);
+      for (const side of [-1, 1]) {
+        for (let i = 0; i < 3; i++) ellipse(g, side < 0 ? 10 + i * 4 : 54 - i * 4, 24 + i * 5 + bob, 7, 6, i % 2 ? p.body : p.light);
+      }
+      if (detail >= 2) {
+        for (const side of [-1, 1]) ellipse(g, side < 0 ? 18 : 46, 40 + bob, 8, 5, p.accent2);
+      }
+    }
+  }
+
+  if (ctx.arch === 'biped') {
+    if (form === 0) {
+      thickLine(g, 39, 46 + bob, 52, 56 + bob, 3, p.accent2);
+      ellipse(g, 53, 56 + bob, 4, 3, p.accent);
+      if (detail >= 2) {
+        for (const side of [-1, 1]) {
+          poly(g, [[22, 27 + bob], [side < 0 ? 2 : 62, 8 + bob], [side < 0 ? 8 : 56, 39 + bob], [27, 37 + bob]], p.accent2);
+          poly(g, [[22, 29 + bob], [side < 0 ? 10 : 54, 14 + bob], [side < 0 ? 16 : 48, 36 + bob]], p.accent);
+        }
+      }
+    }
+    if (form === 1 && detail >= 2) {
+      poly(g, [[14, 50 + bob], [18, 22 + bob], [32, 10 + bob], [46, 22 + bob], [50, 50 + bob]], p.accent2);
+      for (let i = 0; i < 3; i++) poly(g, [[22 + i * 9, 22 + bob], [24 + i * 9, 10 + bob], [28 + i * 9, 22 + bob]], p.accent);
+    }
+    if (form === 2) {
+      poly(g, [[20, 26 + bob], [8, 37 + bob], [12, 54 + bob], [24, 48 + bob]], p.accent2);
+      poly(g, [[44, 26 + bob], [56, 37 + bob], [52, 54 + bob], [40, 48 + bob]], p.accent2);
+    }
+    if (form === 3 && detail >= 2) {
+      for (let i = 0; i < 5; i++) ellipse(g, 12 + i * 10, 12 + (i % 2) * 4 + bob, 9, 5, i % 2 ? p.accent : p.accent2);
+    }
+    if (form === 5) {
+      for (const side of [-1, 1]) {
+        poly(g, [[24, 27 + bob], [side < 0 ? 2 : 62, 14 + bob], [side < 0 ? 9 : 55, 47 + bob], [28, 39 + bob]], p.dark);
+        if (detail >= 2) poly(g, [[24, 31 + bob], [side < 0 ? 8 : 56, 25 + bob], [side < 0 ? 14 : 50, 43 + bob]], p.accent2);
+      }
+    }
+  }
+
+  if (ctx.arch === 'serpent') {
+    if (form === 0) {
+      poly(g, [[37, 30 + bob], [49, 15 + bob], [60, 28 + bob], [52, 41 + bob], [40, 38 + bob]], p.accent2);
+      if (detail >= 2) poly(g, [[32, 34 + bob], [45, 8 + bob], [64, 24 + bob], [55, 44 + bob], [36, 43 + bob]], p.accent);
+    }
+    if (form === 1) {
+      for (let x = 12; x <= 46; x += 5) poly(g, [[x, 42 + bob], [x + 2, 29 + bob], [x + 5, 42 + bob]], p.accent2);
+      poly(g, [[6, 52 + bob], [15, 58 + bob], [20, 48 + bob]], p.accent);
+      if (detail >= 2) {
+        for (let x = 12; x <= 46; x += 6) thickLine(g, x, 37 + bob, x + 1, 24 + bob, 3, p.light);
+      }
+    }
+    if (form === 2 && detail >= 2) {
+      for (const side of [-1, 1]) {
+        poly(g, [[30, 28 + bob], [side < 0 ? 2 : 62, 7 + bob], [side < 0 ? 12 : 52, 39 + bob], [28, 35 + bob]], p.accent2);
+      }
+    }
+    if (form === 3) {
+      for (const side of [-1, 1]) {
+        poly(g, [[28, 38 + bob], [side < 0 ? 4 : 60, 15 + bob], [side < 0 ? 12 : 52, 40 + bob]], p.accent);
+      }
+      ellipse(g, 32, 6 + bob, 7, 5, p.accent2);
+    }
+    if (form === 4) {
+      for (let i = 0; i < 3; i++) {
+        thickLine(g, 20 + i * 6, 42 + bob, 8 + i * 8, 62, 3, p.accent2);
+        thickLine(g, 40 + i * 3, 42 + bob, 56 + i * 2, 62, 3, p.accent2);
+      }
+    }
+  }
+
+  if (ctx.arch === 'avian') {
+    if (form === 0 || form === 4 || form === 5) {
+      const count = detail >= 2 ? 5 : 3;
+      for (let i = 0; i < count; i++) {
+        const tx = 20 + i * (24 / Math.max(1, count - 1));
+        poly(g, [[31, 44 + bob], [tx, 60 + bob], [tx + 4, 62 + bob], [34, 46 + bob]], i % 2 ? p.accent : p.light);
+      }
+    }
+    if (form === 1 && detail >= 2) {
+      for (const side of [-1, 1]) {
+        poly(g, [[26, 36 + bob], [side < 0 ? 2 : 62, 16 + bob], [side < 0 ? 10 : 54, 45 + bob], [28, 40 + bob]], p.accent2);
+        poly(g, [[28, 36 + bob], [side < 0 ? 12 : 52, 23 + bob], [side < 0 ? 18 : 46, 42 + bob]], p.accent);
+      }
+    }
+    if (form === 3) {
+      for (const side of [-1, 1]) {
+        poly(g, [[32, 40 + bob], [side < 0 ? 1 : 63, 24 + bob], [side < 0 ? 10 : 54, 44 + bob], [32, 45 + bob]], p.accent2);
+      }
+    }
+    if (form === 5) {
+      for (let i = 0; i < 4; i++) thickLine(g, 18 + i * 8, 44 + bob, 6 + i * 16, 61 + bob, 3, p.accent);
+    }
+  }
+
+  if (ctx.arch === 'insect') {
+    if (form === 1) {
+      poly(g, [[32, 34 + bob], [8, 18 + bob], [12, 42 + bob], [26, 40 + bob]], p.accent2);
+      poly(g, [[32, 34 + bob], [56, 18 + bob], [52, 42 + bob], [38, 40 + bob]], p.accent2);
+      if (detail >= 2) {
+        poly(g, [[32, 38 + bob], [4, 38 + bob], [10, 50 + bob], [28, 45 + bob]], p.accent);
+        poly(g, [[32, 38 + bob], [60, 38 + bob], [54, 50 + bob], [36, 45 + bob]], p.accent);
+      }
+    }
+    if (form === 2) {
+      for (const side of [-1, 1]) {
+        for (let i = 0; i < 3; i++) thickLine(g, side < 0 ? 22 : 42, 36 + i * 4 + bob, side < 0 ? 6 + i : 58 - i, 55 + i * 3 + bob, 3, p.accent2);
+      }
+    }
+    if (form === 3) {
+      for (const side of [-1, 1]) {
+        poly(g, [[32, 32 + bob], [side < 0 ? 12 : 52, 26 + bob], [side < 0 ? 18 : 46, 51 + bob], [32, 43 + bob]], p.accent2);
+      }
+    }
+    if (form === 5 && detail >= 2) {
+      for (let i = 0; i < 4; i++) thickLine(g, 18 + i * 8, 48 + bob, 8 + i * 12, 62, 3, p.accent2);
+    }
+  }
+
+  if (detail >= 2) {
+    // Final forms carry a crown of light behind the body, so stage three has
+    // a silhouette no stage two can be mistaken for.
+    for (let i = 0; i < 8; i++) {
+      const a = Math.PI + (i / 7) * Math.PI;
+      const x1 = 32 + Math.cos(a) * 18;
+      const y1 = 34 + Math.sin(a) * 18;
+      const x2 = 32 + Math.cos(a) * 31;
+      const y2 = 34 + Math.sin(a) * 31;
+      thickLine(g, x1, y1 + bob, x2, y2 + bob, i % 2 ? 3 : 4, i % 2 ? p.accent : p.accent2);
+      put(g, Math.round(x2), Math.round(y2 + bob), p.light);
+    }
+  }
+}
+
+/** Evolution front layer: horns, crowns, shields and extra claws on top. */
+function evolveFront(ctx: Ctx): void {
+  if (ctx.evoStage < 1) return;
+  const { g, p, bob, form, signature } = ctx;
+  const detail = ctx.evoStage;
+  if (ctx.arch === 'blob') {
+    if (form === 0) {
+      ellipse(g, 10, 44 + bob, 6, 5, p.body);
+      ellipse(g, 54, 44 + bob, 6, 5, p.body);
+      thickLine(g, 15, 44 + bob, 22, 42 + bob, 3, p.accent2);
+      thickLine(g, 49, 44 + bob, 42, 42 + bob, 3, p.accent2);
+      thickLine(g, 31, 24 + bob, 28, 11 + bob, 3, p.accent2);
+      ellipse(g, 26, 10 + bob, 5, 3, p.accent);
+      if (detail >= 2) {
+        thickLine(g, 28, 19 + bob, 17, 5 + bob, 3, p.dark);
+        thickLine(g, 36, 19 + bob, 47, 5 + bob, 3, p.dark);
+        ellipse(g, 32, 45 + bob, 8, 4, p.accent);
+      }
+    }
+    if (form === 2) {
+      for (const side of [-1, 1]) {
+        poly(g, [[22, 44 + bob], [side < 0 ? 5 : 59, 32 + bob], [side < 0 ? 12 : 52, 52 + bob], [26, 54 + bob]], p.accent2);
+      }
+      for (let i = 0; i < 5; i++) put(g, 16 + i * 8, 18 + (i % 2) * 6 + bob, p.light);
+    }
+    if (form === 4) {
+      for (let i = 0; i < 4; i++) poly(g, [[14 + i * 10, 48 + bob], [18 + i * 10, 32 + bob], [23 + i * 10, 48 + bob]], p.accent);
+      thickLine(g, 32, 28 + bob, 32, 10 + bob, 3, p.light);
+    }
+    if (form === 5 && detail >= 1 && signature === 2) {
+      ellipse(g, 32, 34 + bob, 20, 24, p.accent);
+      ellipse(g, 32, 34 + bob, 17, 21, null);
+    }
+    if (form === 5 && detail >= 1 && signature === 1) {
+      put(g, 32, 31 + bob, p.light);
+      put(g, 32, 30 + bob, p.accent);
+      for (let i = 0; i < 3; i++) put(g, 24 + i * 8, 20 + (i % 2) * 5 + bob, p.accent2);
+    }
+    if (form === 6) {
+      ellipse(g, 51, 22 + bob, 6, 6, p.accent);
+      ellipse(g, 51, 21 + bob, 3, 3, p.light);
+      thickLine(g, 50, 28 + bob, 46, 34 + bob, 2, p.accent2);
+      if (detail >= 2) {
+        ellipse(g, 14, 30 + bob, 4, 4, p.accent2);
+        thickLine(g, 15, 34 + bob, 22, 42 + bob, 2, p.accent2);
+      }
+    }
+    if (form === 7) {
+      thickLine(g, 22, 50 + bob, 10, 62, 4, p.accent2);
+      thickLine(g, 42, 50 + bob, 54, 62, 4, p.accent2);
+      thickLine(g, 28, 30 + bob, 16, 12 + bob, 3, p.accent);
+      thickLine(g, 36, 30 + bob, 48, 12 + bob, 3, p.accent);
+    }
+    if (form === 8) {
+      thickLine(g, 25, 24 + bob, 17, 9 + bob, 3, p.accent2);
+      thickLine(g, 39, 24 + bob, 47, 9 + bob, 3, p.accent2);
+      if (detail >= 2) {
+        for (let i = 0; i < 5; i++) poly(g, [[22 + i * 5, 18 + bob], [24 + i * 5, 5 + bob], [28 + i * 5, 18 + bob]], p.accent2);
+      }
+    }
+  }
+
+  if (ctx.arch === 'quad') {
+    if (form === 0) {
+      for (let i = 0; i < 4; i++) poly(g, [[36 + i * 3, 28 + bob], [34 + i * 4, 19 + bob], [40 + i * 3, 27 + bob]], p.accent2);
+      if (detail >= 2) {
+        thickLine(g, 49, 24 + bob, 45, 12 + bob, 3, p.accent);
+        thickLine(g, 49, 24 + bob, 55, 12 + bob, 3, p.accent);
+        for (let i = 0; i < 4; i++) poly(g, [[10 + i * 4, 44 + bob], [6 + i * 4, 55 + bob], [15 + i * 4, 49 + bob]], p.light);
+      }
+    }
+    if (form === 1 && detail >= 2) {
+      for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; ellipse(g, 34 + Math.round(Math.cos(a) * 13), 35 + Math.round(Math.sin(a) * 10) + bob, 5, 3, i % 2 ? p.accent : p.accent2); }
+    }
+    if (form === 2) {
+      poly(g, [[43, 32 + bob], [50, 41 + bob], [47, 44 + bob], [40, 36 + bob]], p.light);
+      thickLine(g, 52, 31 + bob, 57, 38 + bob, 3, p.accent2);
+      if (detail >= 2) {
+        for (let i = 0; i < 3; i++) ellipse(g, 24 + i * 8, 30 + bob, 7, 4, p.accent2);
+      }
+    }
+    if (form === 3) {
+      thickLine(g, 47, 24 + bob, 52, 14 + bob, 3, p.accent);
+      thickLine(g, 49, 24 + bob, 58, 18 + bob, 3, p.accent2);
+    }
+    if (form === 4) {
+      for (let i = 0; i < 4; i++) poly(g, [[12 + i * 2, 46 + bob], [10 + i * 2, 34 + bob], [18 + i * 2, 43 + bob]], p.accent);
+      if (detail >= 2) { thickLine(g, 47, 25 + bob, 40, 10 + bob, 3, p.accent); thickLine(g, 47, 25 + bob, 55, 10 + bob, 3, p.accent2); }
+    }
+    if (form === 5) {
+      for (let i = 0; i < 3; i++) ellipse(g, 34 + i * 5, 30 + bob, 5, 4, p.light);
+      if (detail >= 2) { thickLine(g, 46, 20 + bob, 42, 9 + bob, 3, p.accent); thickLine(g, 46, 20 + bob, 51, 9 + bob, 3, p.accent); }
+    }
+  }
+
+  if (ctx.arch === 'biped') {
+    if (form === 0) {
+      thickLine(g, 27, 23 + bob, 20, 9 + bob, 3, p.accent2);
+      thickLine(g, 37, 23 + bob, 44, 9 + bob, 3, p.accent2);
+      if (detail >= 2) {
+        for (let i = 0; i < 5; i++) poly(g, [[24 + i * 4, 12 + bob], [26 + i * 4, 1 + bob], [29 + i * 4, 12 + bob]], p.accent);
+      }
+    }
+    if (form === 1) {
+      ellipse(g, 7, 45 + bob, 6, 7, p.dark);
+      ellipse(g, 57, 45 + bob, 6, 7, p.dark);
+      if (detail >= 2) {
+        for (let i = 0; i < 3; i++) poly(g, [[22 + i * 8, 20 + bob], [24 + i * 8, 7 + bob], [28 + i * 8, 20 + bob]], p.accent2);
+      }
+    }
+    if (form === 2) {
+      poly(g, [[8, 34 + bob], [2, 42 + bob], [7, 52 + bob], [18, 46 + bob], [18, 34 + bob]], p.accent2);
+      rect(g, 8, 36 + bob, 10, 2, p.light);
+      thickLine(g, 32, 7 + bob, 32, 1 + bob, 3, p.accent);
+      if (detail >= 2) { poly(g, [[44, 34 + bob], [36, 38 + bob], [38, 50 + bob], [46, 46 + bob]], p.accent2); }
+    }
+    if (form === 3) {
+      thickLine(g, 24, 28 + bob, 8, 17 + bob, 3, p.accent2);
+      thickLine(g, 40, 28 + bob, 56, 17 + bob, 3, p.accent2);
+      ellipse(g, 8, 16 + bob, 5, 4, p.accent);
+      ellipse(g, 56, 16 + bob, 5, 4, p.accent);
+      if (detail >= 2) { thickLine(g, 27, 15 + bob, 18, 3 + bob, 3, p.dark); thickLine(g, 37, 15 + bob, 46, 3 + bob, 3, p.dark); }
+    }
+    if (form === 4) {
+      for (const side of [-1, 1]) { thickLine(g, side < 0 ? 16 : 48, 28 + bob, side < 0 ? 6 : 58, 18 + bob, 3, p.accent2); }
+    }
+    if (form === 5) {
+      ellipse(g, 32, 24 + bob, 8, 4, p.accent);
+      if (detail >= 2) {
+        for (let i = 0; i < 5; i++) poly(g, [[23 + i * 4, 18 + bob], [25 + i * 4, 3 + bob], [29 + i * 4, 18 + bob]], p.accent2);
+        rect(g, 23, 17 + bob, 18, 2, p.accent);
+      }
+    }
+  }
+
+  if (ctx.arch === 'serpent') {
+    if (form === 0) {
+      for (let i = 0; i < 3; i++) thickLine(g, 40 + i * 4, 30 + bob, 36 + i * 5, 20 + bob, 2, p.light);
+      if (detail >= 2) {
+        thickLine(g, 39, 25 + bob, 32, 10 + bob, 3, p.accent);
+        thickLine(g, 45, 25 + bob, 52, 10 + bob, 3, p.accent2);
+      }
+    }
+    if (form === 1) {
+      poly(g, [[14, 42 + bob], [24, 30 + bob], [31, 42 + bob]], p.light);
+      if (detail >= 2) { for (let x = 14; x <= 42; x += 6) poly(g, [[x, 36 + bob], [x + 2, 23 + bob], [x + 5, 36 + bob]], p.accent); }
+    }
+    if (form === 2 && detail >= 2) { thickLine(g, 40, 24 + bob, 48, 8 + bob, 3, p.accent); }
+    if (form === 3) {
+      for (let i = 0; i < 4; i++) ellipse(g, 32 + (i - 1.5) * 6, 8 + (i % 2) * 3 + bob, 4, 3, i % 2 ? p.light : p.accent);
+    }
+  }
+
+  if (ctx.arch === 'avian') {
+    if (form === 0 || form === 4) {
+      thickLine(g, 32, 24 + bob, 25, 10 + bob, 3, p.accent);
+      thickLine(g, 32, 24 + bob, 39, 10 + bob, 3, p.accent2);
+      if (detail >= 2) { for (let i = 0; i < 3; i++) put(g, 20 + i * 4, 18 + (i % 2) * 4 + bob, p.light); }
+    }
+    if (form === 1) {
+      for (const side of [-1, 1]) { poly(g, [[32 + side * 10, 16 + bob], [32 + side * 16, 3 + bob], [32 + side * 6, 9 + bob]], p.accent2); }
+      if (detail >= 2) { for (const side of [-1, 1]) thickLine(g, 32 + side * 10, 15 + bob, 32 + side * 20, 4 + bob, 3, p.accent); }
+    }
+    if (form === 3) { poly(g, [[29, 27 + bob], [27, 32 + bob], [31, 30 + bob]], p.light); poly(g, [[35, 27 + bob], [37, 32 + bob], [33, 30 + bob]], p.light); }
+    if (form === 5) {
+      thickLine(g, 32, 16 + bob, 22, 2 + bob, 4, p.accent);
+      thickLine(g, 32, 16 + bob, 42, 2 + bob, 4, p.light);
+      if (detail >= 2) { for (let i = 0; i < 4; i++) put(g, 15 + i * 10, 20 + (i % 2) * 5 + bob, p.accent2); }
+    }
+  }
+
+  if (ctx.arch === 'insect') {
+    if (form === 1) {
+      for (let i = 0; i < 4; i++) ellipse(g, 20 + i * 6, 35 + (i % 2) * 7 + bob, 4, 5, i % 2 ? p.light : p.accent2);
+      if (detail >= 2) { for (const side of [-1, 1]) thickLine(g, 32 + side * 8, 18 + bob, 32 + side * 18, 7 + bob, 3, p.accent); }
+    }
+    if (form === 2) {
+      thickLine(g, 27, 14 + bob, 22, 5 + bob, 3, p.accent2);
+      thickLine(g, 37, 14 + bob, 42, 5 + bob, 3, p.accent2);
+      if (detail >= 2) { ellipse(g, 32, 46 + bob, 9, 5, p.accent2); }
+    }
+    if (form === 3) {
+      poly(g, [[26, 34 + bob], [10, 18 + bob], [17, 39 + bob]], p.accent2);
+      poly(g, [[38, 34 + bob], [54, 18 + bob], [47, 39 + bob]], p.accent2);
+      thickLine(g, 32, 12 + bob, 32, 2 + bob, 3, p.accent);
+    }
+    if (form === 5) {
+      for (const side of [-1, 1]) { ellipse(g, side < 0 ? 10 : 54, 46 + bob, 8, 6, p.accent2); poly(g, [[side < 0 ? 4 : 60, 43 + bob], [side < 0 ? 1 : 63, 50 + bob], [side < 0 ? 10 : 54, 52 + bob]], p.accent); }
+      if (detail >= 2) { for (let i = 0; i < 3; i++) poly(g, [[23 + i * 6, 35 + bob], [25 + i * 6, 28 + bob], [28 + i * 6, 35 + bob]], p.light); }
+    }
+  }
+}
+
 function scaleAbout(g: Grid, s: number): Grid {
   if (Math.abs(s - 1) < 0.01) return g;
   const h = g.length;
@@ -1879,8 +2346,9 @@ export function creatureGrid(species: Species, frame = 0): Grid {
   const scale = [0.86, 0.96, 1.05][detail] ?? 1;
 
   const g = grid(CREATURE_W, CREATURE_H);
-  DRAW[species.arch]({
+  const ctx: Ctx = {
     g,
+    arch: species.arch,
     p,
     rnd,
     detail,
@@ -1889,8 +2357,12 @@ export function creatureGrid(species: Species, frame = 0): Grid {
     bob: frame,
     feature: species.id % 3,
     form,
+    evoStage: Math.max(0, species.stage - 1),
     signature,
-  });
+  };
+  evolveBack(ctx);
+  DRAW[species.arch](ctx);
+  evolveFront(ctx);
   markings(g, p, species.arch, species.id);
 
   if (species.legendary) {
