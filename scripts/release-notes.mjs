@@ -2,7 +2,7 @@
 /**
  * Turn the changelog section for a release tag into a GitHub release body.
  *
- * Usage: node scripts/release-notes.mjs v0.41.0
+ * Usage: node scripts/release-notes.mjs v0.42.0
  *
  * The section starts at `## [x.y.z]` and ends at the next version heading.
  * Failing loudly is deliberate: a release with a missing changelog entry is
@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 const tag = process.argv[2] ?? process.env.GITHUB_REF_NAME;
 if (!tag) {
-  console.error('release-notes: pass a tag such as v0.41.0 (or set GITHUB_REF_NAME).');
+  console.error('release-notes: pass a tag such as v0.42.0 (or set GITHUB_REF_NAME).');
   process.exit(1);
 }
 

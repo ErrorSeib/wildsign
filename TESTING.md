@@ -14,19 +14,21 @@ verified.
 | Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0; final party 100/100/100/100 (v0.42.0) |
 | Full sweep | `npm run play:full` | complete, all 36 trainers, all 151 guide species, Lv. 100 reached, post-game wins recorded, exit 0 (v0.36.0) |
 
-## Release metadata (v0.41.0, checked after publication)
+## Release metadata (v0.42.0, checked after publication)
 
-- [x] The v0.41.0 GitHub prerelease has all six assets: Windows setup, portable and zip; Linux
-  AppImage and tar.gz; source archive. The workflow run is `success`.
-- [x] The v0.39.0, v0.40.0 and v0.41.0 release bodies now contain their own `CHANGELOG.md` sections
-  plus the download table, not the old generic “downloadable build” paragraph.
-- [x] `node scripts/release-notes.mjs v0.41.0` exits 0 and prints the 0.41.0 section. The script
+- [x] The v0.42.0 GitHub prerelease has all six assets: Windows setup, portable and zip; Linux
+  AppImage and tar.gz; source archive. All three workflow jobs completed successfully; the run is
+  `45962887613`.
+- [x] The v0.39.0 through v0.42.0 release bodies each contain their own `CHANGELOG.md` section plus
+  the download table, not the old generic “downloadable build” paragraph.
+- [x] `node scripts/release-notes.mjs v0.42.0` exits 0 and prints the 0.42.0 section. The script
   exits non-zero when a version heading is missing, so the release job fails instead of publishing
   boilerplate notes.
-- [x] The repository description now names Poketales: Undermon, v0.41.0, the 151/8/36/8 content
-  counts, the Undertale-hearted story and the Windows/Linux prerelease builds.
-- [ ] This metadata check does not exercise a fresh tag build; the workflow change is only
-  confirmed against the existing 0.39.0/0.40.0/0.41.0 changelog sections.
+- [x] The repository description now names Poketales: Undermon, v0.42.0, the 151/8/36/8 content
+  counts, the Lv. 100 campaign, the Undertale-hearted story and the Windows/Linux prerelease builds.
+- [x] This metadata check exercised a fresh tag build: pushing `v0.42.0` at commit `972353c` built
+  and published the release on GitHub, so the workflow is verified end to end rather than only
+  against old sections.
 
 ## Campaign level curve (v0.42.0)
 

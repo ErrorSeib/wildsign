@@ -44,7 +44,7 @@ bottom as a record.
       lines; rematches skip the frame. Browser-checked all three paths (v0.41.0).
 - [x] Trainer-class identity: persistent class tag and first-meeting title card (v0.41.0). Phone
       width and reduced-motion presentation remain unverified; the rematch path was walked.
-- [x] Campaign level curve: story trainers/ Wardens scale to Lv. 100, wilds remain boss−2…−5, and XP
+- [x] Campaign level curve: story trainers and Wardens scale to Lv. 100, wilds remain boss−2…−5, and XP
       plus party sharing reach the cap on the normal route (v0.42.0). Human full-run pacing and a
       phone-width battle remain unverified.
 - [x] Fix the one Slagmoor scenery door: the third house is now Tamsin's House with an interior,
