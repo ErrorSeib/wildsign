@@ -1,7 +1,7 @@
 # PROGRESS
 
-Last updated: v0.46.0 (text has its own size — four steps from 0.9× to 1.3× — driven by one CSS
-variable and measured across 39 screens at both extremes).
+Last updated: v0.47.0 (the text matrix now runs two window sizes × three text steps over 102
+screens, including credits; it caught and closed a clipped party flavour line).
 
 ## Where the game is now
 
@@ -22,9 +22,9 @@ release check.
 - **8** types, **8** capture devices, **3** healing tiers, status cures, revives.
 - **18** areas: 8 towns, 5 routes, 5 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
-- **561** smoke checks + **3,992** battle-pass checks + **1** Playwright browser smoke + a **39
-  screen** text-size audit; renderer build **470.59 kB** (150.00 kB gzip), CSS **54.23 kB**
-  (11.75 kB gzip).
+- **561** smoke checks + **3,992** battle-pass checks + **1** Playwright browser smoke + a **102
+  screen** text-size/viewport audit; renderer build **470.59 kB** (150.00 kB gzip), CSS **54.23 kB**
+  (11.74 kB gzip).
 - **Desktop:** Windows installer / portable exe / itch zip and Linux AppImage / tar.gz built from the
   same Vite renderer through Electron 45.5.0. New tags get their real `CHANGELOG.md` section as the
   GitHub prerelease body; download instructions are appended by `scripts/release-notes.mjs` instead
@@ -34,6 +34,12 @@ release check.
 
 ## What was completed recently (details in CHANGELOG)
 
+- **Text matrix (v0.47.0)**: the text audit became a permanent viewport × text
+  step matrix — 1440×900 and 560×882 at 0.9/1/1.3 across 102 screens including
+  the credits — with stricter checks (vertical clipping, control overflow,
+  sideways-scrolling panels, ellipsis truncation) and a failing exit code. It
+  found the party card's two-line flavour clamp, which cut text at every size,
+  and the cramped two-per-row party grid at large text. Both fixed.
 - **Text size (v0.46.0)**: a four-step text-scale preference (0.9/1/1.15/1.3) in
   Settings → Text, applied through one CSS variable that every font size in the
   stylesheet multiplies, with a live sample and load-time snapping. Measuring the

@@ -1,5 +1,48 @@
 # CHANGELOG
 
+## [0.47.0] — the text-size matrix, and what it caught
+
+v0.46.0 verified text size on one 1440×900 window. The audit is now a permanent
+matrix — two window sizes × three text steps × seventeen screens — and running
+it at full strength found one more real defect that the looser audit had passed.
+
+### Added
+- **`npm run test:text`** (`scripts/text-size-qa.mjs`) now runs **102 screens**:
+  wide (1440×900) and narrow/phone (560×882), each at Compact, Default and
+  Largest, over title, dialog, the dialog's choice state, every pause tab
+  (journal, party, bag, map, help, help scrolled to the type matrix), the field
+  guide (top and mid), Settings (top and bottom), the credits (top and bottom),
+  battle and the four-move grid. It exits non-zero on any finding and prints the
+  failing viewport, step, screen and element.
+- The checks are stricter than v0.46's: text clipped inside its own box
+  vertically as well as horizontally, a control whose own label does not fit its
+  hit area, a panel that scrolls sideways instead of wrapping, and ellipsis
+  truncation are all findings now, not notes.
+
+### Fixed
+- **The party card cut its flavour line off.** `-webkit-line-clamp: 2` with
+  `overflow: hidden` trimmed "…a new thorn every time it is startled." to two
+  lines at every text size — 24 px short at Compact, 70 px short at Largest. The
+  clamp is gone; the card grows and the menu body scrolls.
+- **Two party cards per row became one at Large and Largest**, so the stat row
+  stays on one line and a one-sentence flavour wraps to two instead of four.
+
+### Verified
+- `npm run test:text`: **102 screens, 0 failing**, exit 0, over the full matrix.
+  Stage scales were 1.063 (wide) and 0.375 (narrow).
+- Screenshots at both extremes were inspected: dialog with choices at Largest
+  (wide and narrow), battle at Largest narrow, credits at Largest (wide and
+  narrow), party at Largest, Settings at Compact and Largest.
+- `npx tsc --noEmit` clean; `npm test` **561 checks**; `npm run play` complete
+  (8/8 sigils); `npm run build` 470.59 kB (150.00 kB gzip), CSS 54.23 kB
+  (11.74 kB gzip).
+
+### Known limit
+- The frame is a fixed 1280×720 stage scaled by CSS transform, so the narrow
+  window exercises the same layout at 0.375 — the matrix proves nothing is
+  cropped or off-window at that scale, not that a responsive relayout would
+  hold. The 'whole' and '2×' window-scale modes are not in the matrix.
+
 ## [0.46.0] — readable at every size
 
 The frame could be scaled, but the words could not: a player who cannot read

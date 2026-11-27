@@ -11,3 +11,6 @@ map-preview.png
 
 # Release artifacts are uploaded to GitHub, not committed
 release/
+
+# local text-size screenshots (scripts/text-size-qa.mjs)
+qa-text/

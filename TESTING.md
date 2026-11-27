@@ -7,8 +7,8 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.46.0) |
-| Build | `npm run build` | clean, 470.59 kB js (150.00 kB gzip), 54.23 kB css (11.75 kB gzip) (v0.46.0) |
+| Types | `npx tsc --noEmit` | clean (v0.47.0) |
+| Build | `npm run build` | clean, 470.59 kB js (150.00 kB gzip), 54.23 kB css (11.74 kB gzip) (v0.47.0) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
 | Smoke suite | `npm test` | 561 checks pass, including maps, save slots, keys, Mercy, ACT options/CHECK text, stored moves, trainer classes, status icons, post-game journal counts, long-road levels/wins, median-party anchoring and the route ramp, story trainer peaks and cap guards, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands, distinct max-level movesets at every evolution stage and family signatures, FPS defaults, old-pref migration and overworld relief invariants, the outdoor seam invariants and camera continuity at zone seams, seam-hedge ownership, map overlap and north-row placement, settlement music motifs and fight-theme routing, volume clamping/persistence, and text-size snapping/range/persistence |
 | Browser smoke | `npm run test:browser` | 1 test passes in 13.8s on the cloud Chromium build: title → creator → starter → first battle → journal; independent Playwright server on port 4173 |
@@ -16,38 +16,48 @@ verified.
 | Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0; final party 100/100/100/100 (v0.44.0) |
 | Full sweep | `npm run play:full` | complete, all 36 trainers, all 151 dex species obtainable, long-road scaling active, 89 wild species caught at Lv. 93–100 in **194.8s** with **0 failed**, 201s wall, exit 0 (v0.43.1) |
 
-## Text-size audit (v0.46.0)
+## Text-size / viewport audit (v0.47.0)
 
-`scripts/text-size-qa.mjs` needs the dev server up (`./node_modules/.bin/vite --host 0.0.0.0 --port 3000`)
-and Playwright's Chromium:
+`scripts/text-size-qa.mjs` — `npm run test:text` — needs the dev server up
+(`./node_modules/.bin/vite --host 0.0.0.0 --port 3000`) and Playwright's Chromium:
 
 ```
-node scripts/text-size-qa.mjs /tmp/text-qa http://127.0.0.1:3000/
+npm run test:text -- /tmp/text-matrix http://127.0.0.1:3000/
 ```
 
-It starts (or continues) a run, sets each text size through the real prefs store, and audits every
-screen for three failures: leaf text whose own box clips it, panels leaving the 1280×720 frame, and
-opaque panels (toast, weather strip, battle info, console, dialog, menu, HUD) overlapping each other.
-It writes a PNG per screen and one JSON line per audit.
+It plays a run (starter, dialog with choices, every menu tab, a wild battle), forces the credits
+screen open, and audits each screen at every (window, text size) pair. A screen fails on: text
+clipped inside its own box (either axis), a fixed panel shorter than its content, a key panel leaving
+the 1280×720 frame, two opaque panels overlapping, a panel that scrolls sideways instead of wrapping,
+a button whose label does not fit its hit area, or text shortened with an ellipsis. The run exits
+non-zero when anything fails and names the viewport, step, screen and element.
 
-| scale | screens | audits | findings |
-| --- | --- | --- | --- |
-| 0.9 Compact | title, dialog, journal, party, bag, map, help top + type matrix, guide top + mid, Settings top + bottom, battle, moves | 15 | 0 |
-| 1 Default | same | 15 | 0 |
-| 1.3 Largest | same | 15 | 0 |
+| matrix | screens per run | runs | audits | findings |
+| --- | --- | --- | --- | --- |
+| wide 1440×900 | 17 | 3 (0.9, 1, 1.3) | 51 | 0 |
+| narrow 560×882 | 17 | 3 (0.9, 1, 1.3) | 51 | 0 |
 
-Measured font sizes confirm the lever: dialog text 28.8 / 32 / 41.6 px, battle log 21.6 / 24 / 31.2 px,
-tabs 18 / 20 / 26 px.
+The 17 screens: title, dialog, dialog choices, journal, party, bag, map, help, help scrolled to the
+type matrix, field guide top, field guide mid, Settings top, Settings bottom, credits top, credits
+bottom, battle, four-move grid. Stage scale was 1.063 wide and 0.375 narrow; measured font sizes were
+28.8 / 32 / 41.6 px for dialog text and 21.6 / 24 / 31.2 px for the battle log.
 
-Screenshots were inspected as well as measured. The failures this found were real and are fixed:
-the battle toast sat across the log and command buttons; the weather strip slid under the foe panel;
-Help's type names ran under their descriptions; "SLOT 1" wrapped to two lines; and Settings opened
-mid-page because the menu kept its scroll offset across tabs.
+**What this pass found and fixed** (they were real, not theoretical):
+- `.party-flavor` clamped itself to two lines with `overflow: hidden`, cutting the sentence by 24 px
+  at Compact and 70 px at Largest. The clamp is removed; the card grows and the menu body scrolls.
+- Two party cards per row squeezed the stat row and wrapped the flavour to four lines at large
+  sizes, so the party grid is one card per row at Large and Largest.
 
-**Not verified:** text size was only driven at 1440×900 (frame scale ≈ 1.1). A phone-width window
-scales the frame down instead, and that combination has not been audited. The audit is geometric; it
-cannot judge whether a screen looks pleasant, so the extremes were also looked at by eye, but not
-every one of the 39 screens.
+**Why the narrow window passes:** the game is a fixed 1280×720 stage scaled by CSS transform, so a
+narrow window keeps the same layout at 0.375 scale. The matrix proves the composed result is fully
+on-window and unclipped at that scale; it does not exercise a responsive relayout, because the game
+does not have one. Screenshots were inspected at both extremes: dialog-with-choices and credits at
+Largest on wide and narrow, battle at Largest narrow, party and Settings at Largest, Settings at
+Compact.
+
+**Still unverified:** only Chromium; only the two window sizes above (a phone narrower than 560 and
+the 'whole'/'2×' window-scale modes are outside the matrix); the audit is geometric and cannot judge
+whether a screen looks pleasant.
 
 ## Browser verification (v0.45.0)
 

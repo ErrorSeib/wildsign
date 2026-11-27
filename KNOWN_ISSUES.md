@@ -16,12 +16,14 @@ Honest list of what is broken, thin, or unverified. Newest first.
    reload are tested, and the logic paths for level-up and evolution are asserted in smoke. A human
    has not yet watched the prompt appear from a normal battle level-up or immediately after an
 evolution, nor verified the final-battle credits delay in the browser.
-4. **Text size is audited at one window size.** v0.46.0 measured 39 screens at
-   0.9×, 1× and 1.3× in a 1440×900 Chromium window (frame scale ≈ 1.1) and fixed
-   what broke. A narrow/phone-width window scales the whole frame down instead of
-   up, and that combination has not been audited; nor has the credits screen at
-   Largest. The audit is geometric (clipping, frame escape, panel overlap), so
-   "nothing broke" is stronger than "nothing looks odd".
+4. **Text size is audited at two window sizes, in Chromium only.** v0.47.0
+   ran the full matrix — 1440×900 and 560×882 at 0.9×, 1× and 1.3× over 102
+   screens including the credits — with zero findings. Two limits remain. The
+   game is a fixed 1280×720 stage scaled by CSS transform, so the narrow window
+   repeats the same layout at 0.375 scale rather than exercising a responsive
+   relayout; a window narrower than 560, and the 'whole'/'2×' window-scale modes,
+   are outside the matrix. And the checks are geometric: they prove nothing is
+   clipped, off-frame or overlapping, not that every screen looks its best.
 5. **The soundtrack has not been heard by a human.** v0.45.0 gave every settlement
    its own motif and routed fights by trainer class, and the browser confirmed the
    routing, the AudioContext state and the sliders. Nobody has listened to the

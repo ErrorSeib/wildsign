@@ -29,6 +29,7 @@ npm run dev      # http://localhost:3000
 ```bash
 npm test          # 561 headless data/logic checks
 npm run test:browser # Playwright: title -> starter -> first battle -> journal
+npm run test:text  # text-size x window matrix over 102 screens (needs npm run dev)
 npm run browser:install # one-time Chromium download for test:browser
 npm run play      # a bot plays the campaign to the credits
 npm run play:trainers # ...and beats every one of the 36 trainers

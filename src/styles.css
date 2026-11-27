@@ -1676,6 +1676,12 @@ img.pixel,
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
+
+/* At the larger text sizes two cards per row squeeze the stat grid and wrap a
+   one-sentence flavour into four lines. One card per row fits both. */
+[data-text-size='lg'] .party-grid {
+  grid-template-columns: 1fr;
+}
 .party-card {
   display: grid;
   grid-template-columns: 104px minmax(0, 1fr);
@@ -1737,10 +1743,9 @@ img.pixel,
   font-size: var(--t-xs);
   color: #7f8f9f;
   line-height: 1.35;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  /* A two-line clamp cut the sentence off at every text size. The card grows
+     and the menu body scrolls instead. */
+  overflow-wrap: anywhere;
 }
 .party-actions {
   display: grid;

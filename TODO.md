@@ -119,8 +119,12 @@ bottom as a record.
       (0.9/1/1.15/1.3) in Settings → Text with a live sample, one CSS variable
       behind every font size, snapped on load, audited across 39 screens at both
       extremes with `scripts/text-size-qa.mjs`.
-- [ ] Run the text-size audit at phone width and at the credits screen; the current
-      pass covers 1440×900 only.
+- [x] Text-size matrix (v0.47.0): wide 1440×900 and narrow 560×882 at 0.9/1/1.3
+      over 102 screens including the credits, with clipping, control-overflow,
+      sideways-scroll and truncation checks and a failing exit code. It caught the
+      party flavour clamp and the cramped two-per-row party grid; both fixed.
+- [ ] Add the 'whole' and '2×' window-scale modes to the text matrix, and a phone
+      narrower than 560px.
 - [ ] While the moves panel is open it covers the player's HP panel (pre-existing
       layering, not a text-size defect). Show HP in the panel header or trim the
       panel's height.
