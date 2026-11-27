@@ -1073,7 +1073,7 @@ img.pixel,
 .battle-player {
   position: absolute;
   left: 20px;
-  top: 116px;
+  top: 200px;
   animation: player-enter 420ms steps(6) both;
 }
 @keyframes foe-enter {

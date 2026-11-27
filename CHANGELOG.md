@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## [0.30.1] — the player stands lower
+
+The player's battle sprite was anchored at `top: 116px` while the command console starts at `500px`,
+leaving a large strip of empty ground beneath its feet. It now sits at `top: 200px`, leaving a small
+breathing gap above the console so the active creature reads as standing in the foreground rather than
+floating in the middle of the arena. The opponent keeps its raised back position.
+
+No gameplay, sprite or trainer changes. `npx tsc --noEmit` clean, `npm test` 500 checks, build
+**417.27 kB** (132.07 kB gzip), `npm run play` completes 8/8 sigils. Browser-checked a Mossheart vs
+Briarwold battle at 640×360: player feet sit **21 px** above the console instead of **63 px**; no
+console errors. Not retested: every biome frame or a phone-width layout.
+
 ## [0.30.0] — evolutions change bodies
 
 A second or third form used to be the same creature with a small scale and colour shift. Evolution is

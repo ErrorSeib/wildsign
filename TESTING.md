@@ -7,11 +7,22 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.30.0) |
-| Build | `npm run build` | clean, 417.27 kB js (132.07 kB gzip), 45.80 kB css (10.23 kB gzip) |
+| Types | `npx tsc --noEmit` | clean (v0.30.1) |
+| Build | `npm run build` | clean, 417.27 kB js (132.07 kB gzip), 45.80 kB css (10.24 kB gzip) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
 | Smoke suite | `npm test` | 500 checks pass, including maps, save slots, keys, Mercy, stored moves, trainer classes, status icons, post-game journal counts, route-ledger data, Tamsin's House, repeat-spare refusal, art variety and evolution growth below |
-| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.30.0) |
+| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.30.1) |
+
+## Battle ground position (v0.30.1)
+
+Checked in the cloud-browser preview at 640×360:
+
+- [x] The player container sits at `top: 200px`; its feet are **21 px** above the console at the
+  rendered stage, down from **63 px**. The opponent remains at `top: 36px` on its raised position.
+- [x] A Mossheart vs Briarwold battle showed the active creature fully above the console, with no
+  console errors. The player card on the right is unaffected.
+
+Not tested: every battle background, very short viewports, or a full phone-width playthrough.
 
 ## Evolution anatomy (v0.30.0)
 
