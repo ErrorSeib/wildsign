@@ -89,8 +89,8 @@ Text speed and motion ride in the save; display, audio, box-sort and key-binding
 - **Eight sigils**: beat each town's Warden, then the Provost at Vesper Keep. The Hollow sigil opens
   the moor, the Wildsign opens the Ashgate, and the ledger choice opens the north road.
 - **36 authored trainers** with level-appropriate teams, short intro/defeat/after lines, and a
-  five-tier rematch ladder after every win. First battles open with a Warden/Pilgrim/Ace frame before
-  the trainer's own lines; rematches get straight to the fight.
+  five-tier rematch ladder after every win. First battles open with a class-specific entrance card
+  before the trainer's own lines; rematches get straight to the fight.
 - **Weather that matters**: rain boosts Tide/Frost, ashfall boosts Ember/Stone, and motes boost
   Verdant/Gloom at 1.5x for both sides. The battle HUD names the sky and its types, boosted moves are
   marked, and the log carries the number.

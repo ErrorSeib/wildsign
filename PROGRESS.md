@@ -1,6 +1,6 @@
 # PROGRESS
 
-Last updated: v0.40.0 (town massing and ground tone calibrated).
+Last updated: v0.41.0 (trainer classes get a visual entrance).
 
 ## Where the game is now
 
@@ -21,7 +21,7 @@ release check.
 - **8** types, **8** capture devices, **3** healing tiers, status cures, revives.
 - **18** areas: 8 towns, 5 routes, 5 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
-- **538** smoke checks; renderer build **458.67 kB** (145.64 kB gzip), CSS **48.54 kB** (10.85 kB gzip).
+- **538** smoke checks; renderer build **459.54 kB** (145.90 kB gzip), CSS **50.17 kB** (11.19 kB gzip).
 - **Desktop:** Windows installer / portable exe / itch zip and Linux AppImage / tar.gz built from the
   same Vite renderer through Electron 45.5.0.
 - Save/export/import; box sort/release; weather HUD and 1.5x boosts; stored four-slot movesets with
@@ -29,6 +29,11 @@ release check.
 
 ## What was completed recently (details in CHANGELOG)
 
+- **Trainer-class identity (v0.41.0)**: battles against a Warden, pilgrim or route ace now carry a
+  persistent class tag above the foe name and a first-meeting title card with the trainer's authored
+  title. Rematches skip the card so it stays a first-meeting beat. Ace, Warden and Pilgrim battles
+  were browser-checked; the first tag CSS collided with the existing trainer footer and was renamed.
+  The field composition is unchanged after the card clears.
 - **Town massing and ground calibration (v0.40.0)**: town houses drop from 112 + 58 px to 84 + 42
   px, keeping the same footprint, door tile and warp. The front gable is drawn in front of the roof
   plane, doors gain a lintel and stone threshold, and the roof no longer reads as a black slab. The

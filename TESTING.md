@@ -7,12 +7,27 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.40.0) |
-| Build | `npm run build` | clean, 458.67 kB js (145.64 kB gzip), 48.54 kB css (10.85 kB gzip) |
+| Types | `npx tsc --noEmit` | clean (v0.41.0) |
+| Build | `npm run build` | clean, 459.54 kB js (145.90 kB gzip), 50.17 kB css (11.19 kB gzip) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
 | Smoke suite | `npm test` | 538 checks pass, including maps, save slots, keys, Mercy, ACT options/CHECK text, stored moves, trainer classes, status icons, post-game journal counts, long-road levels/wins, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands, distinct final movesets, FPS defaults, old-pref migration and overworld relief invariants below |
-| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.40.0) |
+| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.41.0) |
 | Full sweep | `npm run play:full` | complete, all 36 trainers, all 151 guide species, Lv. 100 reached, post-game wins recorded, exit 0 (v0.36.0) |
+
+## Trainer class identity (v0.41.0)
+
+- [x] **Ace — Mira, Millrace Path.** The first-meeting card reads `ROUTE ACE / Mill-hand Mira` and
+  the persistent tag above `Mira's Chirpet` reads `Route ace`. The older `MILL-HAND MIRA · 2 LEFT`
+  footer is still present.
+- [x] **Warden — Iris, Bellwether.** The card reads `WARDEN / Bell-warden Iris` with the Warden frame
+  line. The tag above `Iris's Warblewing` reads `Warden`.
+- [x] **Pilgrim — Ost, Cairn Hollow.** The card reads `PILGRIM / Pilgrim Ost` with the pilgrim frame
+  line. The tag reads `Pilgrim`.
+- [x] **Regression caught and fixed.** The first implementation reused the existing `.trainer-tag`
+  class, which is absolutely positioned for the trainer footer; the new tag rendered in the wrong
+  place. It is now `.trainer-class-tag`, and all three checks above pass visually.
+- [ ] Rematch presentation (card intentionally skipped), phone width and reduced motion are unverified.
+  The card is static UI; no new frame-budget measurement was taken.
 
 ## Town art calibration (v0.40.0)
 

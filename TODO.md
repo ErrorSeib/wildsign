@@ -41,8 +41,9 @@ bottom as a record.
 - [x] Generated-art detail pass: creature markings, townsfolk variation, facade/roof detail and 45
       non-colliding street props across the towns.
 - [x] Trainer-class battle intro variations (Warden, Ace, Pilgrim) before the trainer's authored
-      lines; rematches skip the frame. Browser-checked the Warden path; Pilgrim/Ace paths still need a
-      visual pass.
+      lines; rematches skip the frame. Browser-checked all three paths (v0.41.0).
+- [x] Trainer-class identity: persistent class tag and first-meeting title card (v0.41.0). Phone
+      width and rematch presentation remain unverified.
 - [x] Fix the one Slagmoor scenery door: the third house is now Tamsin's House with an interior,
       resident, shelf item and return warp (v0.27.0).
 - [x] Battle-scene polish: layered zone/type arena, biome silhouettes, clouds, fireflies, static
@@ -81,7 +82,7 @@ bottom as a record.
 - [ ] Title-screen art pass; refresh README screenshots from the current build.
 - [ ] Camera framing for tall roofs near a map's north edge; the ridge can leave the play frame.
 - [ ] Optional: bulk "release duplicates" filter in the box (current release is one at a time).
-- [ ] Visual pass for trainer, town and interior-hall arena variants, plus reduced motion.
+- [ ] Visual pass for town and interior-hall arena variants, plus reduced motion.
 
 ## P3 — presentation / accessibility
 

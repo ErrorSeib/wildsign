@@ -1,5 +1,30 @@
 # CHANGELOG
 
+## [0.41.0] — trainers arrive with a class
+
+Every trainer used to enter the same arena with the same visual framing. The class existed only as
+a log sentence, so a Warden, a pilgrim and a route ace felt like the same fight with different team
+data.
+
+### Trainer identity
+- **Persistent class tag.** The foe card now carries `Warden`, `Pilgrim` or `Route ace` above the
+  trainer's creature. Rematches add their tier beside it. The existing footer still shows the
+  trainer and remaining team count.
+- **First-meeting title card.** A short card in the sky presents the class, the trainer's authored
+  title and the class-specific frame line. It clears after 2.8 seconds and is skipped on rematches,
+  so the ceremony stays a first-meeting beat rather than a banner over every grind.
+
+### Checks
+- `npx tsc --noEmit` clean; `npm test` **538 checks** pass; `npm run build` **459.54 kB** JS
+  (145.90 kB gzip), **50.17 kB** CSS (11.19 kB gzip); `npm run play` completes **8/8 sigils**.
+- Browser-checked Ace (Mira), Warden (Iris) and Pilgrim (Ost) battles: the intro card names the
+  correct class and trainer, the class tag sits above the foe name, and the existing trainer footer
+  remains intact. The initial class-tag CSS collided with the older footer selector; it is now
+  `trainer-class-tag` and the collision is gone. The transient card uses no new arena artwork, so
+  the field composition and frame budget are unchanged after it clears.
+- The first-meeting card is not shown on rematches by construction (`rematchTier`), but no rematch
+  was walked through by hand. Phone-width and reduced-motion presentation remain unverified.
+
 ## [0.40.0] — the town stops reading as a stage flat
 
 The fixed-camera overworld had a coherent idea but the scale and surface treatment fought it. The

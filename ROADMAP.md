@@ -173,6 +173,8 @@ Ordered by player impact, not by implementation convenience:
 11. ✅ **Town silhouette and ground calibration (v0.40.0):** 84 px walls under 42 px roofs, the front
    gable drawn over the roof plane, entrance thresholds, broad ground tone and worn paths. The close
    camera still lets broad footprints dominate; a projection-consistency spike is next.
+12. ✅ **Trainer-class battle identity (v0.41.0):** Warden, pilgrim and ace fights carry a persistent
+   class tag and a first-meeting title card. Rematches keep the tag but skip the card.
 
 ## Release gate
 A checkpoint is only called stable when `npx tsc --noEmit`, `npm test`, `npm run build` and

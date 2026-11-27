@@ -6,6 +6,7 @@ import { sfx } from '../game/sfx';
 import { MERCY_CALM, game } from '../game/store';
 import type { BattleEvent } from '../game/store';
 import { TYPE_STYLE } from '../game/types';
+import { TRAINER_CLASS_FRAME, trainerClassOf } from '../game/zones';
 import { WEATHER_BOOST, WEATHER_NAME } from '../game/weather';
 import { HpBar, StatusChip, TypeChips, XpBar } from './bits';
 import { CreatureSprite } from './sprites';
@@ -44,8 +45,18 @@ export function BattleView() {
   const foeSpecies = speciesOf(b.foe);
   const foeStats = statsOf(b.foe);
   const over = b.over;
+  const trainerClass = b.trainer ? trainerClassOf(b.trainer) : undefined;
+  const trainerLabel =
+    trainerClass === 'warden' ? 'Warden' : trainerClass === 'pilgrim' ? 'Pilgrim' : 'Route ace';
 
   const [panel, setPanel] = useState<Panel>('main');
+  // The class frame is a first-meeting beat, not a banner over every rematch.
+  const [trainerIntro, setTrainerIntro] = useState(!!b.trainer && !b.rematchTier);
+  useEffect(() => {
+    if (!trainerIntro) return;
+    const t = window.setTimeout(() => setTrainerIntro(false), 2800);
+    return () => window.clearTimeout(t);
+  }, [trainerIntro]);
   const [bagTab, setBagTab] = useState<'items' | 'devices'>('items');
   const [strike, setStrike] = useState<{ index: number; name: string } | null>(null);
   const [pops, setPops] = useState<{ foe: Pop | null; me: Pop | null }>({ foe: null, me: null });
@@ -146,6 +157,17 @@ export function BattleView() {
         calm={b.calm}
         trainer={b.kind === 'trainer'}
       />
+      {trainerClass && trainerIntro ? (
+        <div className={`trainer-intro ${trainerClass}`} aria-hidden="true">
+          <span className="trainer-intro-kicker">{trainerLabel}</span>
+          <strong className="trainer-intro-name">
+            {b.trainer?.title ? `${b.trainer.title} ` : ''}
+            {b.trainer?.name}
+          </strong>
+          <span className="trainer-intro-line">{TRAINER_CLASS_FRAME[trainerClass]}</span>
+        </div>
+      ) : null}
+
       {weather ? (
         <div
           className={`battle-weather ${weather}`}
@@ -160,6 +182,12 @@ export function BattleView() {
       ) : null}
 
       <div className="battle-info foe-info">
+        {trainerClass ? (
+          <div className={`trainer-class-tag ${trainerClass}`}>
+            <span>{trainerLabel}</span>
+            {b.rematchTier ? <small>Rematch {b.rematchTier}</small> : null}
+          </div>
+        ) : null}
         <div className="info-row">
           <span className={infoNameClass(b.foeName)} title={b.foeName}>
             {b.foeName}

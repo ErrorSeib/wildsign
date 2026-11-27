@@ -1,5 +1,20 @@
 # DECISIONS
 
+## D44 — A trainer's class should be visible before the first turn
+
+The battle engine already classifies every trainer as `warden`, `pilgrim` or `ace`, and the opening
+log line names the class, but the screen itself treated all 36 trainers as one blue trainer arena.
+The class is now carried into presentation: a persistent class tag sits above the foe name, and a
+first-meeting card presents the class, authored title and the existing frame line. The field art
+stays untouched: class identity belongs in the HUD and the entrance beat, not in extra scenery that
+competes with the creatures or needs a new draw-order pass.
+
+The card is skipped when `rematchTier` is set. That is deliberate: the first meeting is the moment
+worth staging, while a rematch is about the fight and the ladder, not a repeated ceremony. The tag
+remains for every trainer battle so the class never disappears. Everything is static CSS except the
+240 ms card entrance, and the existing reduced-motion frame disables even that animation. No battle
+data, turn order, dialogue or balance was changed.
+
 ## D43 — Calibrate the town to the street before reaching for a 3D renderer
 
 The fixed south-east camera is a deliberate constraint: screen-up remains north, collision and

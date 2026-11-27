@@ -993,6 +993,107 @@ img.pixel,
   left: 32px;
   top: 24px;
 }
+/* The class is visible for the whole fight, not just in the opening log line. */
+.trainer-class-tag {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: fit-content;
+  margin: -2px 0 8px;
+  font-family: var(--font);
+  font-size: 10px;
+  line-height: 1;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #d9c58c;
+}
+.trainer-class-tag::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  transform: rotate(45deg);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.28);
+}
+.trainer-class-tag.pilgrim {
+  color: #b9c9bd;
+}
+.trainer-class-tag.ace {
+  color: #dd986d;
+}
+.trainer-class-tag small {
+  font-family: var(--font);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: #8fa0b3;
+}
+
+/* The first-meeting title card. It lives in the sky, clears before the first
+   turn, and is skipped on rematches so the ceremony does not wear out. */
+.trainer-intro {
+  position: absolute;
+  top: 118px;
+  left: 50%;
+  z-index: 6;
+  width: min(460px, 64%);
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+  padding: 11px 20px 13px;
+  background: rgba(8, 14, 18, 0.78);
+  border-top: 2px solid rgba(212, 174, 85, 0.72);
+  border-bottom: 2px solid rgba(212, 174, 85, 0.32);
+  text-align: center;
+  pointer-events: none;
+  animation: trainer-intro-in 240ms ease-out both;
+}
+.trainer-intro.pilgrim {
+  border-top-color: rgba(185, 201, 189, 0.72);
+  border-bottom-color: rgba(185, 201, 189, 0.3);
+}
+.trainer-intro.ace {
+  border-top-color: rgba(217, 132, 91, 0.78);
+  border-bottom-color: rgba(217, 132, 91, 0.3);
+}
+.trainer-intro-kicker {
+  font-family: var(--font);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #d4ae55;
+}
+.trainer-intro.pilgrim .trainer-intro-kicker {
+  color: #b9c9bd;
+}
+.trainer-intro.ace .trainer-intro-kicker {
+  color: #dd986d;
+}
+.trainer-intro-name {
+  font-family: var(--pixel);
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--text);
+}
+.trainer-intro-line {
+  max-width: 38ch;
+  font-family: var(--font);
+  font-size: 11px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+@keyframes trainer-intro-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
 .player-info {
   right: 32px;
   top: 246px;
