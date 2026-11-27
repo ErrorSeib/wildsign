@@ -1,5 +1,19 @@
 # DECISIONS
 
+## D39 — The post-game long road follows the party, not a new region
+
+The campaign ends around Lv. 27 while the battle system supports Lv. 100. Adding a battle tower or a
+second region would be a different product and contradict the two-chapter scope. Instead, after the
+credits, wild encounters generate from the strongest party member's level, preserving the authored
+rarity offset (a rare route spawn stays one level above a common one), with a small wobble and a hard
+cap at 100. Story bands remain untouched before the credits.
+
+This is a wild rule, not a trainer rule: rematch ladders keep their authored +3 levels and +35% purse,
+so earlier promises about the ladder still hold. The journal exposes the new rule and two aims (reach
+Lv. 100, win ten post-credits wild battles) rather than hiding the change in a tooltip. The exhaustive
+species bot temporarily uses the authored bands for its catch sweep because that check is about
+reachability; the long-road rule has its own smoke and integration checks.
+
 ## D38 — Authored 96-pixel sprites on faceted low-poly sets
 
 Creature art is authored on a 64-unit drawing grid but rendered through a 1.5× primitive scale into

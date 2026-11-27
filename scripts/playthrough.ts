@@ -880,6 +880,9 @@ async function main(): Promise<void> {
     check('beat the Provost of the Ashguild', !!game.s.flags.beat_aurel);
     check('the chapter-two credits are marked seen', !!game.s.flags.creditsSeen);
     if (game.creditsOpen) game.closeCredits();
+    // A move learned in the final battle opens its replace/keep choice under
+    // the credits. The credits must close before the choice can be answered.
+    await drainDialogs();
     check('all eight sigils', game.sigilCount() === 8, String(game.sigilCount()));
   }
 
@@ -905,6 +908,11 @@ async function main(): Promise<void> {
 
   // Every wild species. This is the long part: rares need dozens of encounters.
   if (FULL) {
+    // The exhaustive species sweep is a reachability check, not a level-100
+    // catch-pacing test. The long road is covered in smoke; keep this sweep on
+    // the authored bands so it stays a useful few-minute check, not a grind.
+    const longRoad = !!game.s.flags.creditsSeen;
+    game.s.flags.creditsSeen = false;
     const missed: string[] = [];
     for (const zone of Object.values(ZONES)) {
       if (!zone.encounters?.length) continue;
@@ -949,6 +957,7 @@ async function main(): Promise<void> {
     const gap = dexGap();
     if (gap.length) log('dex gap:', gap.join(', '));
     check(`all ${SPECIES.filter((s) => !s.legendary).length} dex species obtainable`, gap.length === 0, gap.join(','));
+    if (longRoad) game.s.flags.creditsSeen = true;
   }
 
   console.log('\n--- end of run ---');

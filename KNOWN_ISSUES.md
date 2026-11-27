@@ -34,25 +34,30 @@ evolution, nor verified the final-battle credits delay in the browser.
    `NEEDS_USER.md`).
 9. **Name check pending.** “Poketales” is close to a well-known trademark. Nothing is published; get a
    name check before any public release.
-10. **The post-game journal has not been played through live.** Its chapter and counts were checked
-   against a valid injected late-game save, and the goals share the real save flags, but no one has
-   completed a genuine post-game rematch/guide run in the browser.
+10. **The post-game journal has not been played through live.** Its chapter, counts and new long-road
+    goals were checked against a valid injected late-game save, and the full bot reaches Lv. 100 and
+    records post-credits wild wins, but no one has completed a genuine post-game rematch/guide run in
+    the browser from start to finish.
 11. **Creature-art variety is checked at sprite scale, not every display size.** All 155 species were
     reviewed on a 96-pixel contact sheet and Mossheart/Briarwold in a real battle; phone-width
     battles, all eight idle frames of every species, and every evolution in motion remain unreviewed.
-12. **The level cap is ahead of the story.** Creatures can reach 100 and keep learning moves to 96, but
-    the campaign's strongest fight is still the Provost around level 27 and there is no dedicated
-    postgame route to 100. The cap is a system limit, not a promise that a normal run gets there.
-13. **Timing and ACT are desktop-checked only.** The timing bar, fifth console button and ACT panel
+12. **Timing and ACT are desktop-checked only.** The timing bar, fifth console button and ACT panel
     were reviewed at 1440×900 in one real wild battle. Phone-width wrapping, touch timing, the
     reduced-motion path, and the perfect/good bands by hand remain unverified.
-14. **The low-poly overworld is a baked decorative board.** It is still a top-down tile grid with
+13. **The low-poly overworld is a baked decorative board.** It is still a top-down tile grid with
     faceted terrain and extruded props, not a rotating 3D camera; buildings do not occlude characters
     that walk behind them, and terrain height is not collision. Interiors keep the detailed pixel
     tiles. A real 3D world renderer would be a separate gameplay/engine change.
+14. **The long road is intentionally a grind at the top.** A Lv. 100 partner makes every wild
+    encounter Lv. 99–100, so filling the last guide slots is slower than the authored route bands.
+    The rules are visible and the cap is reachable, but the pacing is not hand-tuned.
 
 ## Resolved (kept for reference)
 
+- The level cap was ahead of the story → post-credits wilds now rise with the strongest partner to
+  Lv. 100, with journal aims and an in-fiction explanation (v0.36.0).
+- Fit cropped the right edge below 640px wide → the scale floor is 0.25, so the full frame fits
+  (v0.36.0).
 - Slagmoor's third house had a door tile but no interior → it is now Tamsin's House with a resident,
   shelf item and return warp (v0.27.0).
 - Fixed movement/confirm/cancel/menu/run keys → remappable physical-key bindings with conflict

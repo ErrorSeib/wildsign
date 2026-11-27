@@ -1,6 +1,6 @@
 # PROGRESS
 
-Last updated: v0.35.0 (desktop builds, offline fonts and private GitHub releases).
+Last updated: v0.36.0 (the post-game long road and narrow-window fit).
 
 ## Where the game is now
 
@@ -21,7 +21,7 @@ release check.
 - **8** types, **8** capture devices, **3** healing tiers, status cures, revives.
 - **18** areas: 8 towns, 5 routes, 5 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
-- **524** smoke checks; renderer build **448.02 kB** (141.73 kB gzip), CSS **48.05 kB** (10.71 kB gzip).
+- **534** smoke checks; renderer build **450.03 kB** (142.29 kB gzip), CSS **48.16 kB** (10.73 kB gzip).
 - **Desktop:** Windows installer / portable exe / itch zip and Linux AppImage / tar.gz built from the
   same Vite renderer through Electron 45.5.0.
 - Save/export/import; box sort/release; weather HUD and 1.5x boosts; stored four-slot movesets with
@@ -29,6 +29,14 @@ release check.
 
 ## What was completed recently (details in CHANGELOG)
 
+- **Long road (v0.36.0)**: after the credits, wild grass and roamer encounters keep pace with the
+  strongest party member up to **Lv. 100**, so the existing cap and 151-species guide are reachable
+  without a new region. Post-credits wild wins are counted; the journal adds **Raise a partner to
+  Lv. 100** and **Win 10 wild battles after the credits**, plus Highest Lv and Long-road wins in the
+  sidebar. Story bands are unchanged before the credits.
+- **Narrow-window fit (v0.36.0)**: the Fit scale no longer floors at 0.5, so a 568px-wide window
+  shows the complete 1280×720 frame instead of cropping its right edge. Text is small at that size,
+  but no menu or HUD is off-screen.
 - **Desktop release (v0.35.0)**: Electron shell with a sandboxed `app://` origin, bundled offline
   fonts, app icon, Windows installer/portable/zip, Linux AppImage/tar, and a GitHub Actions matrix
   that attaches the builds to a private release. Windows builds are unsigned.
@@ -118,8 +126,9 @@ release check.
 5. Help's matrix is visually checked at 1440×900 only; phone-width wrapping and screen-reader order
    remain unverified.
 6. The playthrough bot is competent, not a good human; balance is bot-proven, not hand-tuned.
-7. The post-game journal was browser-checked from a valid injected late-game save, not by playing a
-   full post-game run; the rematch/guide goals are logic-tested and share the live save flags.
+7. The post-game journal was browser-checked from a valid injected late-game save, including the new
+   long-road goals; the full bot reaches Lv. 100 and counts post-game wild wins, but nobody has
+   played a full post-game run through the journal by hand.
 8. The timing bar and ACT panel were browser-checked at 1440×900 only. Phone-width console wrapping,
    touch timing, and reduced-motion timing are still unmeasured.
 
@@ -128,10 +137,10 @@ release check.
 ```bash
 npm ci
 npm run build      # tsc --noEmit && vite build
-npm test           # 491 headless checks
+npm test           # 534 headless checks
 npm run play       # campaign to credits, exits non-zero on failure
 npm run play:trainers
-npm run play:full  # every trainer and every wild species (~80s)
+npm run play:full  # every trainer and every wild species (a few minutes)
 npm run dev        # http://localhost:3000
 ```
 

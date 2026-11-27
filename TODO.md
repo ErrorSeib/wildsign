@@ -56,11 +56,16 @@ bottom as a record.
       pixel-art interiors (v0.31.0).
 - [x] Long-climb balance: level cap 100, level-6 starters, boss-relative wild bands, smoothed XP and
       body-plan/signature move sets (v0.32.0).
+- [x] Post-game long road: after the credits, wild encounters rise with the strongest partner to
+      Lv. 100, with level-100 and 10-wild-win journal aims and an explained wild rule (v0.36.0).
+- [ ] Browser-play the long road at 1440×900 and a phone-width battle, not only the journal.
 - [x] Undertale battle layer: timing strikes, per-body-plan ACT/CHECK and wild encounter banter
       (v0.33.0).
 - [x] Frame-budget pass: static arena lights, no persistent sprite filters, paint containment,
       default-on FPS counter and Auto performance (v0.34.0).
 - [ ] Alder/Millrace water seam: shared channel or a deliberate embankment; currently a map redesign.
+- [x] Narrow-window fit: lower the fit floor so the full frame is visible at 568px rather than
+      cropping the right-hand menus (v0.36.0).
 - [ ] Title-screen art pass; refresh README screenshots from the current build.
 - [ ] Optional: bulk "release duplicates" filter in the box (current release is one at a time).
 - [ ] Visual pass for trainer, town and interior-hall arena variants, plus reduced motion.

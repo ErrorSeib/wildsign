@@ -184,6 +184,8 @@ export function MenuOverlay() {
   const flags = s.flags;
   const wardensBeaten = countWardensBeaten(flags);
   const peakRematch = rematchPeak(flags);
+  const highestLevel = game.highestLevel();
+  const postgameWins = Number(flags.postgameWins) || 0;
   const ledger = trainerLedger(flags);
   const ledgerBeaten = ledger.filter((entry) => entry.beaten).length;
   const keepers = game.keepersCaught();
@@ -235,6 +237,12 @@ export function MenuOverlay() {
               <div className="journal">
                 <div className="journal-main">
                   <div className="journal-chapter">{journal.chapter.title}</div>
+                  {flags.creditsSeen ? (
+                    <p className="journal-note">
+                      The long road: wild Undermon now rise with your strongest partner, up to Lv.
+                      100. Trainer rematches keep their authored ladders.
+                    </p>
+                  ) : null}
                   <div className="journal-meter">
                     <div
                       className="journal-meter-fill"
@@ -278,6 +286,18 @@ export function MenuOverlay() {
                     <span>Wardens</span>
                     <strong>{wardensBeaten}</strong>
                   </div>
+                  {flags.creditsSeen ? (
+                    <div className="journal-stat">
+                      <span>Highest Lv</span>
+                      <strong>{highestLevel}/100</strong>
+                    </div>
+                  ) : null}
+                  {flags.creditsSeen ? (
+                    <div className="journal-stat">
+                      <span>Long-road wins</span>
+                      <strong>{postgameWins}</strong>
+                    </div>
+                  ) : null}
                   {flags.wildsignMade || flags.creditsSeen ? (
                     <div className="journal-stat">
                       <span>Rematch peak</span>

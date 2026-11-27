@@ -16,7 +16,8 @@ export type CounterKey =
   | 'trainersBeaten'
   | 'wardensBeaten'
   | 'rematchPeak'
-  | 'rematchWins';
+  | 'rematchWins'
+  | 'postgameWins';
 
 /** Trainer flags are the authoritative record; do not recount unrelated beat_ keys. */
 const TRAINER_ENTRIES = Object.values(ZONES).flatMap((zone) =>
@@ -188,6 +189,8 @@ export const CHAPTERS: Chapter[] = [
         note: 'of',
         of: 5,
       },
+      { id: 'level-100', label: 'Raise a partner to Lv. 100', flag: 'level100' },
+      { id: 'long-road', label: 'Win 10 wild battles after the credits', counter: 'postgameWins', atLeast: 10, note: 'count' },
       {
         id: 'trainers-all',
         label: 'Beat every trainer on the road',
@@ -206,6 +209,7 @@ function counterValue(ctx: JournalContext, key: CounterKey): number {
   if (key === 'wardensBeaten') return countWardensBeaten(ctx.flags);
   if (key === 'rematchPeak') return rematchPeak(ctx.flags);
   if (key === 'rematchWins') return rematchWins(ctx.flags);
+  if (key === 'postgameWins') return Number(ctx.flags.postgameWins) || 0;
   return ctx[key];
 }
 

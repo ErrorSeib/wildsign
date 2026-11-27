@@ -1,5 +1,35 @@
 # CHANGELOG
 
+## [0.36.0] — the long road
+
+The credits are not a wall. After the Provost, the valley starts keeping pace with you.
+
+### Post-game levels
+- **The long road:** after `creditsSeen`, grass encounters and visible roamers generate at the
+  strongest party member's level, preserving each route's authored rarity spread with a small offset
+  and capping at **100**. The campaign's boss-relative bands are unchanged before the credits, so no
+  story fight moves under the player.
+- **Journal:** the post-game chapter now has six aims, including **Raise a partner to Lv. 100** and
+  **Win 10 wild battles after the credits**. The sidebar shows **Highest Lv** (party or box) and
+  **Long-road wins**, and the chapter carries a line explaining the changed wild rule.
+- **Feedback:** the first post-credits wild battle explains the rule once; the Cairn acknowledges the
+  valley moving at your height once the Wildsign is home. Post-credits wild wins are counted in the
+  save, and a captured or imported level-100 partner sets the level-100 flag when the battle closes.
+
+### Narrow windows
+- **Fit now fits.** The minimum display scale dropped from 0.5 to 0.25, so a narrow window shows the
+  whole 1280×720 frame instead of cropping its right-hand menus. The browser check at 568×1600 showed
+  the complete post-game journal and HUD; at that size the text is small, but nothing is off-screen.
+
+### Checks
+`npx tsc --noEmit` clean; `npm test` **534 checks**; renderer build **450.03 kB** JS (142.29 kB gzip),
+**48.16 kB** CSS (10.73 kB gzip). `npm run play` completes **8/8 sigils** and credits. `npm run
+play:full` beats all 36 trainers, obtains all 151 guide species, reaches **Lv. 100**, and records
+post-credits wild wins. The exhaustive species sweep temporarily uses the authored bands because it
+is a reachability check; the long-road rule itself is covered by smoke and the full run's final
+state. Browser-checked the new journal at 568×1600; phone-width battle controls and the title art
+remain open.
+
 ## [0.35.0] — the game leaves the browser
 
 The game is still a browser game at heart. It now has an `.exe`, a front door, and a tiny diamond

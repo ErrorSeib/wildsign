@@ -93,7 +93,7 @@ path: Soothe three times, then Spare.
 
 ## M8 — Testing and bug fixing (🟡)
 - ✅ Reachability passes over the world graph.
-- ✅ `npm test` — 491 headless data/logic checks.
+- ✅ `npm test` — 534 headless data/logic checks.
 - ✅ `npm run play` — full campaign, 8/8 sigils, credits seen.
 - ✅ `npm run play:trainers` — campaign plus every one of 36 trainers.
 - ✅ `npm run play:full` — every trainer and every wild species, box overflow and release.
@@ -157,6 +157,9 @@ Ordered by player impact, not by implementation convenience:
 4. **Optional battle presentation pass:** class-specific trainer intro poses and calmer battle
    variation remain; the Mercy sound cue and calm music state landed in v0.26.0.
 5. **Title-screen art pass** and refreshed README screenshots.
+6. ✅ **Post-game long road (v0.36.0):** after the credits, grass and roamer encounters rise with the
+   strongest partner up to Lv. 100; the journal adds level-100 and 10-post-game-win aims, shows the
+   highest level and long-road wins, and the Cairn acknowledges the changed valley.
 
 ## Release gate
 A checkpoint is only called stable when `npx tsc --noEmit`, `npm test`, `npm run build` and

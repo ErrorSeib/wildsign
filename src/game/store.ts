@@ -34,7 +34,7 @@ import { actOptionsFor, actReaction, battleBanter, checkText } from './acts';
 import type { Item } from './items';
 import { ITEMS, TYPE_DEVICE, getItem } from './items';
 import type { Interactable, TrainerDef, Zone } from './zones';
-import { wildLevel } from './levels';
+import { postgameWildLevel, wildLevel } from './levels';
 import {
   START_POS,
   START_ZONE,
@@ -448,6 +448,10 @@ export class Game {
     this.dialog = null;
     this.stopFlush();
     this.pendingAfter = null;
+    // An imported or migrated level-100 partner still counts for the long-road journal aim.
+    if ([...this.s.party, ...this.s.box].some((c) => c.level >= 100)) {
+      this.s.flags.level100 = true;
+    }
     this.spawnRoamers();
     // A save that finished chapter two before credits existed still deserves its ending.
     if (this.s.flags.sigilKeep && !this.s.flags.creditsSeen) {
@@ -846,7 +850,7 @@ export class Game {
     this.roamers = defs.map((r, i) => ({
       uid: `${this.zoneId}-${i}`,
       speciesId: speciesByName(r.species).id,
-      level: wildLevel(this.zoneId, r.min, r.max),
+      level: this.wildEncounterLevel(r.min, r.max),
       x: r.x,
       y: r.y,
       homeX: r.x,
@@ -1190,7 +1194,14 @@ export class Game {
       return;
     }
     if (this.wildsignCaught()) {
-      this.say(['The hollows are filled. The stone is warm and says nothing, which is its way.']);
+      this.say([
+        'The hollows are filled. The stone is warm and says nothing, which is its way.',
+        ...(this.s.flags.creditsSeen
+          ? [
+              'Since the Keep opened, the grass has been moving at your height. The long road is yours now.',
+            ]
+          : []),
+      ]);
       return;
     }
     if (this.canFuseNow()) {
@@ -1338,9 +1349,21 @@ export class Game {
         break;
       }
     }
-    const level = wildLevel(zone.id, pick.min, pick.max);
+    const level = this.wildEncounterLevel(pick.min, pick.max);
     const foe = makeCreature(speciesByName(pick.species).id, level);
     this.beginBattle({ kind: 'wild', foe, foeTeam: [foe] });
+  }
+
+  /** The authored story band before the credits; the player's pace afterwards. */
+  private wildEncounterLevel(authoredMin: number, authoredMax: number): number {
+    if (!this.s.flags.creditsSeen) return wildLevel(this.zoneId, authoredMin, authoredMax);
+    const strongest = Math.max(1, ...this.s.party.map((c) => c.level));
+    return postgameWildLevel(this.zoneId, strongest, authoredMin, authoredMax);
+  }
+
+  /** Highest level in the party or box, for the post-game journal. */
+  highestLevel(): number {
+    return Math.max(0, ...this.s.party.map((c) => c.level), ...this.s.box.map((c) => c.level));
   }
 
   /** How many rematches this trainer has won. Capped so the loop stays a fight. */
@@ -1416,6 +1439,12 @@ export class Game {
     if (opts.kind === 'wild' && !this.s.flags.mercyHint) {
       this.s.flags.mercyHint = true;
       intro.push('A wild Undermon is not a monster. You can Soothe it until it is calm enough to Spare.');
+    }
+    if (opts.kind === 'wild' && this.s.flags.creditsSeen && !this.s.flags.postgameWildHint) {
+      this.s.flags.postgameWildHint = true;
+      intro.push(
+        'The long road is open. Wild Undermon now rise with your strongest partner, up to Lv. 100.',
+      );
     }
     if (opts.kind === 'wild') intro.push(battleBanter(speciesOf(opts.foe)));
     this.touch();
@@ -1880,6 +1909,9 @@ export class Game {
         const purse = 6 + b.foe.level * 2;
         this.s.money += purse;
         lines.push(`You found ₽${purse} on the path.`);
+        if (this.s.flags.creditsSeen) {
+          this.s.flags.postgameWins = (Number(this.s.flags.postgameWins) || 0) + 1;
+        }
       }
       const pool = b.xpPool;
       this.s.party.forEach((c, i) => {
@@ -1901,6 +1933,7 @@ export class Game {
           }
         }
       });
+      if (this.highestLevel() >= 100) this.s.flags.level100 = true;
       if (b.trainer?.id === 'juno_1') {
         this.s.flags.junoBeaten = true;
         lines.push('Rook is watching from the workshop door. He does not clap, but he nods.');
@@ -1949,6 +1982,8 @@ export class Game {
       this.s.flags.creditsSeen = true;
       this.creditsOpen = true;
     }
+    // A level-100 partner may have arrived through a capture or a boxed import.
+    if (this.highestLevel() >= 100) this.s.flags.level100 = true;
     this.saveGame();
     this.touch();
     this.checkMoveLearning();
@@ -2514,6 +2549,7 @@ export class Game {
     const sp = speciesByName(speciesName);
     this.s.party.push(makeCreature(sp.id, level));
     this.recordCaught(sp.id);
+    if (level >= 100) this.s.flags.level100 = true;
     this.saveGame();
     this.touch();
   }

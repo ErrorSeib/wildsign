@@ -77,3 +77,30 @@ export function wildLevel(zoneId: string, authoredMin: number, authoredMax: numb
   const wobble = Math.random() < 0.2 ? -1 : Math.random() > 0.8 ? 1 : 0;
   return Math.max(band.low, Math.min(band.high, base + wobble));
 }
+
+/**
+ * After the credits, the valley keeps pace with the player instead of staying
+ * at its authored story band. This is the long road to the level cap: a rare
+ * species still sits at the top of its local table, but the whole table moves
+ * with the player's strongest partner, up to 100. It is deliberately a wild
+ * rule rather than a new battle facility or a second region.
+ */
+export function postgameWildLevel(
+  zoneId: string,
+  strongestLevel: number,
+  authoredMin: number,
+  authoredMax: number,
+): number {
+  const encounters = ZONES[zoneId]?.encounters ?? [];
+  const authoredLow = Math.min(authoredMin, ...encounters.map((e) => e.min));
+  const authoredHigh = Math.max(authoredMax, ...encounters.map((e) => e.max));
+  const midpoint = (authoredMin + authoredMax) / 2;
+  const fraction =
+    authoredHigh <= authoredLow ? 0.5 : (midpoint - authoredLow) / (authoredHigh - authoredLow);
+  // Preserve the authored rarity spread as a small offset, then let the wild
+  // level follow the party. The wobble keeps a route from feeling quantised.
+  const rarityOffset = Math.round(fraction * 2) - 1;
+  const wobble = Math.random() < 0.2 ? -1 : Math.random() > 0.8 ? 1 : 0;
+  const level = Math.round(strongestLevel) + rarityOffset + wobble;
+  return Math.max(2, Math.min(100, level));
+}

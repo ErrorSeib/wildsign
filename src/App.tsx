@@ -205,7 +205,10 @@ function useStageScale(mode: WindowScale): number {
       // pixels even but dropped to half size on ordinary 1366x768 laptops; the
       // art is nearest-neighbour, so a fractional scale stays crisp.
       const raw = Math.min(window.innerWidth / 1320, (window.innerHeight - 24) / 770);
-      setFit(Math.max(0.5, Math.min(2.5, Math.floor(raw * 16) / 16)));
+      // Fit means fit: a narrow window crops the frame if the floor is 0.5.
+      // Small screens trade readable scale for a complete view rather than
+      // hiding the right-hand menu and HUD off-screen.
+      setFit(Math.max(0.25, Math.min(2.5, Math.floor(raw * 16) / 16)));
     };
     update();
     window.addEventListener('resize', update);
@@ -214,7 +217,7 @@ function useStageScale(mode: WindowScale): number {
   if (mode === 'whole') return Math.max(1, Math.floor(fit));
   // A fixed size never spills past the window: the game has no scrollbars, so
   // asking for 2x on a small screen quietly gives the largest size that fits.
-  return mode === 'fit' ? fit : Math.max(0.5, Math.min(mode, fit));
+  return mode === 'fit' ? fit : Math.max(0.25, Math.min(mode, fit));
 }
 
 function zonesWorld(id: string): boolean {

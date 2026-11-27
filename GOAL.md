@@ -44,6 +44,9 @@ Not a tech demo — a game with authored routes, towns with opinions, and a prop
   observation of a species pays a survey note, so the pacifist path is not a dead end.
 - **Battle pacing is adjustable** (Normal 620 ms a line, Fast 310, Instant 155) and remembered per
   machine: a thousand-battle post-game must not be gated behind reading speed.
+- **The long road is reachable**: after the credits, wild encounters rise with the strongest party
+  member up to level 100, so the cap and the field guide can be finished without a second region or
+  a separate battle-facility map. Story bands stay authored until the credits.
 - **Weather is mechanical**: rain favours Tide/Frost, ashfall favours Ember/Stone, and motes favour
   Verdant/Gloom, at **1.5x to both sides**. It is shown in the battle HUD, in the opening line, over
   the arena, on boosted moves, and in the damage log.
@@ -157,6 +160,9 @@ A build is "release quality" when all of these are true:
     entering a building never strands the player on its exit tile.
 30. Every release checkpoint has passing typecheck, smoke suite, production build and scripted
     campaign playthrough, current docs/changelog, and a pushed Git commit.
+31. After the credits, wild encounters follow the strongest party member up to Lv. 100, post-credits
+    wild wins increment the long-road journal aim, and a level-100 partner marks the cap aim; the
+    normal story bands are untouched before the credits.
 
 ## Release quality bar
 

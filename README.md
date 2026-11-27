@@ -25,7 +25,7 @@ npm run dev      # http://localhost:3000
 ```
 
 ```bash
-npm test          # 524 headless data/logic checks
+npm test          # 534 headless data/logic checks
 npm run play      # a bot plays the campaign to the credits
 npm run play:trainers # ...and beats every one of the 36 trainers
 npm run play:full # ...and catches every wild species
@@ -116,6 +116,9 @@ Text speed and motion ride in the save; display, audio, box-sort and key-binding
   bounties and 25/50/100/151 milestones pay.
 - **Ending credits** with the run's trainer name, playtime, sigils, guide count, lead creature and
   Wildsign state.
+- **The long road**: after the credits, wild Undermon rise with your strongest partner up to **Lv.
+  100**, so the cap and the field guide remain finishable without a second region. The journal adds
+  level-100 and ten-post-game-win aims; story encounters keep their authored bands.
 
 ## Project structure
 
@@ -136,7 +139,7 @@ sigils, 36 trainers, 151 guide species, weather, wild Mercy, timing strikes, ACT
 banter, box management, remappable controls,
 four save slots and save export/import, stored movesets with a forget/replace choice, distinct
 creature silhouettes, staged evolution anatomy, 96-pixel animated sprites, faceted low-poly
-overworld and battle sets, a level-100 cap and boss-relative wild levels, and a desktop release for
-Windows and Linux. Not yet done: automated browser tests, a final human balance pass, and a refresh
-of the title art/screenshots.
+overworld and battle sets, a level-100 cap with a post-credits long road, and a desktop release for
+Windows and Linux. Not yet done: automated browser tests, a final human balance pass, a phone-width
+battle layout, and a refresh of the title art/screenshots.
 `KNOWN_ISSUES.md` has the honest gaps; `TESTING.md` says what was actually verified.

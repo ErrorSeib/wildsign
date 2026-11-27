@@ -7,11 +7,42 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.35.0) |
-| Build | `npm run build` | clean, 448.02 kB js (141.73 kB gzip), 48.05 kB css (10.71 kB gzip) |
+| Types | `npx tsc --noEmit` | clean (v0.36.0) |
+| Build | `npm run build` | clean, 450.03 kB js (142.29 kB gzip), 48.16 kB css (10.73 kB gzip) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
-| Smoke suite | `npm test` | 524 checks pass, including maps, save slots, keys, Mercy, ACT options/CHECK text, stored moves, trainer classes, status icons, post-game journal counts, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands, distinct final movesets, FPS defaults and old-pref migration below |
-| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.35.0) |
+| Smoke suite | `npm test` | 534 checks pass, including maps, save slots, keys, Mercy, ACT options/CHECK text, stored moves, trainer classes, status icons, post-game journal counts, long-road levels/wins, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands, distinct final movesets, FPS defaults and old-pref migration below |
+| Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0 (v0.36.0) |
+| Full sweep | `npm run play:full` | complete, all 36 trainers, all 151 guide species, Lv. 100 reached, post-game wins recorded, exit 0 (v0.36.0) |
+
+## Post-game long road (v0.36.0)
+
+- [x] **Rule.** Smoke samples 200 wild levels at a Lv. 99 strongest partner on Millrace: every value
+  is **97–100**, and a Lv. 100 sample never exceeds the cap. Authored story bands are still checked
+  separately and are unchanged.
+- [x] **Integration.** A credits-seen save with a Lv. 100 partner starts a wild battle at Lv. 97–100,
+  sets the one-time long-road hint, records a win in `postgameWins`, sets `level100`, and
+  `game.highestLevel()` reports 100.
+- [x] **Journal.** The fifth chapter has six aims; the level-100 and 10-win aims are closed by the
+  real save flags, and both stay open at 0 wins / no cap. The sidebar shows Highest Lv and
+  Long-road wins from the live save.
+- [x] **Full bot.** The end-of-run state includes `creditsSeen`, `postgameWildHint`, `postgameWins`,
+  `level100`, all 36 trainers and all 151 guide species. The exhaustive catch sweep temporarily
+  disables the post-credits scaling because it is a reachability test; the rule itself is covered
+  above.
+- [x] **Browser.** At 568×1600 the post-game journal shows the title, the long-road explanation,
+  all six aims, Highest Lv `100/100` and Long-road wins `7`; the journal is clipped before the fit fix
+  and fully visible after it. The 60 FPS counter remains visible.
+- [ ] Full human post-game run, a phone-width battle with the long-road rule active, and pacing at
+  Lv. 100 remain unverified.
+
+## Narrow-window fit (v0.36.0)
+
+- [x] At 568×1600, the frame measured **480 px** wide (scale **0.375**) and sat from x=44 to x=524,
+  inside the viewport. Before the fix it measured 640 px and cropped the right side.
+- [x] The post-game journal's right sidebar, Close button and HUD were visible at that size.
+- [ ] A 320–375 px portrait phone, touch battle controls and text legibility at the new minimum
+  remain unverified. The game is designed around a 1280×720 frame; very small screens trade size for
+  a complete view.
 
 ## Desktop packaging (v0.35.0)
 
@@ -97,8 +128,9 @@ bands by hand, or every species' ACT reaction prose in a live battle.
 - [x] **Playthrough.** The bot trains to the local wild band before Carver, then completes all eight
   sigils with the party ending around level 25–32.
 
-Not tested: a live level-100 creature, every one of the 155 move sets in battle, or a dedicated
-postgame route to 100. The cap is implemented and guarded; the campaign itself ends much earlier.
+Not tested by hand: every one of the 155 move sets in battle. A live Lv. 100 creature and the
+postgame route now exist and are covered by smoke and the full bot; the campaign still ends around
+Lv. 27, and the long road is the optional continuation.
 
 ## Field guide order (v0.31.1)
 

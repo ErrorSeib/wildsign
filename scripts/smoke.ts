@@ -48,7 +48,7 @@ import {
   xpNeeded,
 } from '../src/game/creature';
 import { MOVES, STATUS_INFO } from '../src/game/moves';
-import { localBossLevel, wildBand, wildLevel } from '../src/game/levels';
+import { localBossLevel, postgameWildLevel, wildBand, wildLevel } from '../src/game/levels';
 import { calcDamage, newStages } from '../src/game/engine';
 import { WEATHER_BOOST, weatherMultiplier } from '../src/game/weather';
 import type { TypeName } from '../src/game/types';
@@ -134,6 +134,20 @@ check(
     const band = wildBand(id);
     return band.high === boss - 2 && band.low === boss - 5;
   }),
+);
+const postgameLevels = Array.from({ length: 200 }, () =>
+  postgameWildLevel('millrace_path', 99, 2, 5),
+);
+check(
+  'post-game wilds track the strongest partner',
+  Math.min(...postgameLevels) >= 97 && Math.max(...postgameLevels) <= 100,
+  `${Math.min(...postgameLevels)}-${Math.max(...postgameLevels)}`,
+);
+check(
+  'post-game wilds never pass the level cap',
+  Array.from({ length: 100 }, () => postgameWildLevel('vesper_keep', 100, 20, 27)).every(
+    (level) => level <= MAX_LEVEL,
+  ),
 );
 
 // --- art variety -------------------------------------------------------------
@@ -573,7 +587,7 @@ const finished = journalState({
 });
 check('the counting room is the last chapter', finished.chapter.id === 'stage-three', finished.chapter.id);
 check('stage three has two aims', finished.total === 2, String(finished.total));
-const postgame = journalState({
+const postgameCtx = {
   flags: {
     starter: true,
     sigilHollow: true,
@@ -600,18 +614,36 @@ const postgame = journalState({
     beat_serle: true,
     rematch_mira: 3,
     rematch_carver: 5,
+    level100: true,
+    postgameWins: 10,
   },
   caught: 155,
   guideCaught: 151,
   partySize: 6,
   keepersCaught: 3,
-});
+};
+const postgame = journalState(postgameCtx);
 check('finishing the sigils opens the post-game chapter', postgame.chapter.id === 'stage-five', postgame.chapter.id);
-check('post-game chapter has four aims', postgame.total === 4, String(postgame.total));
+check('post-game chapter has six aims', postgame.total === 6, String(postgame.total));
 check('all 36 trainers are counted for the road aim', TRAINER_COUNT === 36, String(TRAINER_COUNT));
 check('post-game guide aim closes at 151', postgame.goals.find((g) => g.id === 'guide-all')?.done === true);
 check('post-game rematch aim tracks the ladder', postgame.goals.find((g) => g.id === 'rematch-five')?.done === true);
+check('post-game level aim closes at 100', postgame.goals.find((g) => g.id === 'level-100')?.done === true);
+check(
+  'post-game long-road aim counts wild wins',
+  postgame.goals.find((g) => g.id === 'long-road')?.note === '10',
+  postgame.goals.find((g) => g.id === 'long-road')?.note,
+);
 check('post-game chapter is authored, not an empty fallback', CHAPTERS.some((c) => c.id === 'stage-five'));
+const unfinishedPostgame = journalState({
+  ...postgameCtx,
+  flags: { ...postgameCtx.flags, level100: false, postgameWins: 0 },
+});
+check(
+  'the long-road aims stay open before the climb',
+  unfinishedPostgame.goals.find((g) => g.id === 'level-100')?.done === false &&
+    unfinishedPostgame.goals.find((g) => g.id === 'long-road')?.done === false,
+);
 const guideAim = CHAPTERS.find((c) => c.id === 'stage-five')!.goals.find((g) => g.id === 'guide-all')!;
 const nearGuide = evaluate([guideAim], {
   flags: {},
@@ -1068,6 +1100,35 @@ check('start position walkable', WALKABLE.has(ZONES[START_ZONE].tiles[START_POS.
     check('evolution drops nothing silently', change.dropped.length === 0);
     check('evolution does not lose an old move id', oldMoves.every((id) => evo.moves!.includes(id)));
   }
+}
+
+// --- post-game long road -----------------------------------------------------
+{
+  game.newGame({ name: 'Longroad' });
+  prefs.set({ battleSpeed: 4 });
+  game.s.flags.creditsSeen = true;
+  game.s.flags.postgameWildHint = false;
+  game.s.flags.postgameWins = 0;
+  game.s.party = [makeCreature(speciesByName('Spriglet').id, MAX_LEVEL)];
+  game.s.box = [];
+  game.doWarp('millrace_path', 15, 1);
+  game.startWildBattle();
+  check(
+    'credits turn wild encounters into the long road',
+    !!game.battle && game.battle.foe.level >= 97 && game.battle.foe.level <= MAX_LEVEL,
+    String(game.battle?.foe.level),
+  );
+  check('the long-road rule is explained once', game.s.flags.postgameWildHint === true);
+  (game as unknown as { finishBattle(result: string): void }).finishBattle('win');
+  check(
+    'a post-game wild win is counted',
+    Number(game.s.flags.postgameWins) === 1,
+    String(game.s.flags.postgameWins),
+  );
+  check('a level-100 partner sets the long-road flag', game.s.flags.level100 === true);
+  game.endBattle();
+  check('the post-game journal can read the highest level', game.highestLevel() === MAX_LEVEL);
+  prefs.set({ battleSpeed: 1 });
 }
 
 // --- report ------------------------------------------------------------------

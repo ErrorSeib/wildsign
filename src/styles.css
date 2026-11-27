@@ -2676,6 +2676,15 @@ img.pixel,
   color: var(--gold);
 }
 
+.journal-note {
+  margin: 0;
+  padding-left: 12px;
+  border-left: 3px solid #3b4a5c;
+  color: #9fb0c0;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
 .journal-meter {
   height: 18px;
   background: #0a0f16;
