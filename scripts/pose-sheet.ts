@@ -81,7 +81,7 @@ const CELLS: { frame: number; mood: CreatureMood; label: string }[] = [
 
 /** One champion per body frame, plus named species worth a look. */
 const GROUPS: Record<string, string[]> = {
-  blob: ['Mossip', 'Bubblit', 'Petalpuff', 'Petalash', 'Goomire', 'Squabble'],
+  blob: ['Mossip', 'Bubblit', 'Petalpuff', 'Petalash', 'Mossheart', 'Rootgrave'],
   quad: ['Puddlet', 'Marshwake', 'Cloudpup', 'Obsidrake', 'Kindlet', 'Spriglet', 'Cragjaw'],
   biped: ['Acorny', 'Ashwarden', 'Cobbleknight', 'Thistlewick', 'Gritling', 'Stalklet', 'Grimlet'],
   serpent: ['Gneissel', 'Coilit', 'Coilfang', 'Vinesque'],

@@ -2618,3 +2618,19 @@ export const TYPE_ITEMS = TYPE_DEVICE;
 export const STATUS_LIST = Object.keys(STATUS_INFO) as StatusName[];
 export const MOVE_NAMES = Object.keys(MOVES);
 export const ALL_ITEMS = ITEMS;
+
+/**
+ * Dev-only handle on the live store.
+ *
+ * The screenshot and text-size scripts drive the running game from `page.evaluate`, and a module
+ * URL that differs by a hot-reload stamp (Vite adds `?t=` to a file it has re-transformed) hands
+ * them a *second* copy of the store: the page is in the world, the copy says "no save loaded", and
+ * every call lands on nothing. Publishing the live instance makes the scripts drive the game that
+ * is actually on screen instead of a lookalike.
+ */
+// `import.meta.env` only exists under Vite; the smoke, playthrough and screenshot scripts bundle
+// this module for node, where reading `.DEV` off it directly would throw at import time.
+const viteEnv = (import.meta as unknown as { env?: { DEV?: boolean } }).env;
+if (viteEnv?.DEV && typeof window !== 'undefined') {
+  (window as unknown as { __game?: Game }).__game = game;
+}

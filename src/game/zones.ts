@@ -425,6 +425,9 @@ const BASE_ZONES: Record<string, Zone> = {
     roamers: [
       { species: 'Petalpuff', min: 6, max: 7, x: 8, y: 5, radius: 3 },
       { species: 'Boughbeast', min: 7, max: 7, x: 8, y: 12, radius: 4 },
+      // The coil line lives on the millrace: a Colit suns itself on the warm stone by the wheel,
+      // which is also the only place a coiled body can be seen walking in the field.
+      { species: 'Coilit', min: 6, max: 7, x: 14, y: 8, radius: 3 },
     ],
     encounters: [
       { species: 'Spriglet', min: 3, max: 6, weight: 20 },

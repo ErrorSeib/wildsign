@@ -14,6 +14,7 @@ verified.
 | Quad/biped/insect bodies | contact sheets at 6x/10x plus 1x and 2x in-game captures | quad frames differ at 1x (Puddlet deep-chested over the forelegs, Marshwake long with a dipping back, Cloudpup high-withered, Obsidrake low and long); bipeds differ (Acorny hunched, Cobbleknight plated taper, Gritling stone upright); insect abdomens are plated (v0.66.0) |
 | Evolution ornaments | 10x contact sheet of nine evolved species | antlers (Briarwold, Timberlord), dorsal crest (Elderfrond), back spikes (Marshwake), crown (Bedrockon), crest fan (Pyrelord), horns (Stalkthorn), eye stalks (Shellclaw), wing plates (Veilmoth) all still rooted in a surface (v0.66.0) |
 | Motion / poses | `npm run art:motion` (5 moods × 8 frames × 155 species) + `npm run art:pose <group>` at 6x–10x + 1x in-game frames (roamer walk, attack mid-resolve, hurt) | **0** colliding frame-pairs at or above 0.90 (worst 0.897) and **0** masses separated by animation across 6,200 frames; walk/attack/hurt/faint distinct at 1× (v0.67.0) |
+| Coil body / hit pose | `art:pose serpent 8`, a 12x Coilfang+Coilit strip, 1x idle/hurt pairs across 18 species, `creature-world-coil-1x`, `creature-battle-2x-serpent-hurt`, `-quad-hurt` | loop hole open and neck crossing in all seven poses; Coilfang's crest, hood and dorsal fins attached in idle, both walk frames, attack, hurt and faint; hit pose visibly tipped and dropped at 1x and 2x (v0.68.0) |
 | Bodies | contact sheets at 6x/8x plus 2x in-game battle captures per body plan | blob masses differ (pooled slime, sagging flower, ragged shroud, waisted column, squat lure, bell), serpents have scutes/ridge/collar, birds have breast + folded wing + tail fan + toed feet (v0.65.0) |
 | Body connectivity | ink-mass sweep vs the unshaped baseline | 0 species with a detached mass; six were introduced mid-pass (floating bird feet, floating slime sprig) and fixed before commit (v0.65.0) |
 | Limbs | contact sheets at 6x/10x plus in-game 1x battle captures | thigh → knee → cannon → foot reads on the base, boar, drake, floof and frill forms; five distinct feet; boar and floof stay low while base/drake/frill stand taller (v0.64.0) |
@@ -1507,3 +1508,53 @@ frame, and the hurt frame after the damage lands. 2× battle captures per plan: 
 
 A frame that has only been rendered is not a frame that has been looked at: every sheet above was opened,
 and the claims in CHANGELOG 0.67.0 are limited to what was seen at the stated zoom.
+
+## Coil rebuild and hit-pose evidence (v0.68.0)
+
+### What was rebuilt, and what was looked at before it was accepted
+
+The coil body was rebuilt four times in this pass. Each one was rendered and opened, and each was thrown
+away for a reason that is in the images rather than in a number:
+
+| construction | what it looked like at 10×–14× | kept? |
+| --- | --- | --- |
+| per-stage stacked loops (v0.67.0) | a three-tier pagoda with fins | no |
+| inward spiral, solid disc, no hole | a beanbag with a head on it | no |
+| flat spiral with radial gaps and a wander to radius 0 | a scribbled pancake with an ink knot in the middle | no |
+| rising helix, far pass thinned to a highlight | a ring with a dark bar across the hole — a mouth | no |
+| rising helix, far pass removed | arcs floating over inked holes | no |
+| solid disc with a spiral seam scored through it | a snail shell | no |
+| **single open loop + neck crossing it** (`serpentBase` now) | a coiled cobra: hole, crossing neck, hood, tail free | **yes** |
+
+The before/after pair is `docs/screenshots/pose-serpent-before-x10.png` and
+`docs/screenshots/pose-serpent-x8.png`; the evolved-ornament strip at 12× is
+`docs/screenshots/coil-poses-x12.png` (Coilfang and Coilit, idle · walk f2 · walk f6 · attack · hurt ·
+faint).
+
+### The numbers, from the tools rather than from the sheets
+
+- `npm run art:motion`: 155 species × 5 moods × 8 frames = **6,200 frames**, **0** silhouette collisions at
+  or above 0.90 (worst 0.897, Staticub vs Frostcub idle f0), **0** masses separated by animation.
+- Motion per plan (pixels of silhouette changed against the neutral pose): hurt is now larger than attack on
+  every plan — avian 603 → 919, biped 375 → 878, blob 475 → 681, insect 416 → 754, quad 576 → 923,
+  serpent 566 → ~820 — which is the numeric form of "the hit lands as hard as the other three".
+- Smoke: Coilfang's idle loop ground line reads **one row across eight frames** (it was four, which failed).
+
+### In the game, at the stated zoom
+
+| claim | file | zoom | what is visible |
+| --- | --- | --- | --- |
+| a coil roams the field | `creature-world-coil-1x.png` | 1× | Coilit, east of the player on Millrace Path: loop with an open hole, raised head |
+| a coil in battle | `creature-battle-2x-serpent-hurt.png` | 2× | Coilfang on the right, loop and hooded head, mid-hit: the loop is skewed and the body dropped under the damage flash |
+| a hit lands on a quadruped | `creature-battle-2x-quad-hurt.png` | 2× | Puddlet tipped back and dropped, unflashed — this is the pose itself, not the white hit flash |
+| the hit reads on every plan | `docs/screenshots/hurt-pairs-x1.png` | 1× | 26 species across all six plans, idle and hurt side by side |
+
+The white damage flash covers the recolour for its duration, so a capture taken during it proves the *state*
+but not the pose; the Puddlet frame was taken after the flash and is the one that shows the pose. Both are
+reported as what they are.
+
+### What was not checked
+
+- The coil's neck is still a thin stem at 12× on a stage-two adult; it reads at 2× and is the next polish,
+  not a fix.
+- Long-run battle feel (does the hit pose read *in motion* at 350 ms?) was not measured, only the still.

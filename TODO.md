@@ -67,11 +67,17 @@ bottom as a record.
       `npm run art:motion` gates all 6,200 shipped frames: 0 collisions at or above 0.90, 0 masses separated
       by animation. Fixed on the way: the stage-two crab's slab of double claws (it ran to both box edges),
       beaded mantis antennae, the serpent's bead ridge and stripe scutes, Acorny vs Stalklet.
-- [ ] **Next art pass: the coiled serpent body.** Coilfang and the other coil-plan adults are three stacked
-      loops, and at 2x in Millrace Path they read as a striped tower even after the scutes came off. Rebuild
-      as one continuous spiral spine sampled as a single tube (the trunk primitive already takes a spine),
-      with the last third carrying the neck and the head, and a tail tip that hooks out of the bottom loop.
-      Same gates: `npm run art:motion` 0/0, then 6x pose sheet and a 2x in-game capture.
+- [x] **The coiled serpent body** (v0.68.0). `serpentBase` is one continuous spiral spine stamped once:
+      a tail hooking out of the bottom of the loop, 1.25–1.75 turns, and the same tube becoming the neck.
+      Open loop + a neck that crosses it. Three other constructions were built and rejected with reasons
+      (D71). Grounded: no bob on the coil, half heave, tail trails sideways. Landed `hurt` at 1×: knock-back
+      + 3–5 lean + shut eyes. Coilit added to Millrace Path roamers. Gates 0/0 across 6,200 frames.
+- [ ] **Next art pass: the worst remaining silhouette pair.** Staticub vs Frostcub sits at 0.897 in idle
+      frame 0 and is the top of the audit; the pairs below it are same-plan lookalikes. Give one of each pair
+      a structural difference — a rime shelf bristling off Frostcub's back against Staticub's smooth coil, a
+      mane or tail where the other has none — and hold `art:motion` at 0/0. Then the field: four roamers is
+      thin for a world this size, so add a second roamer to Alder Hollow, Slagmoor Road and Cairn Hollow with
+      a species from each zone's own encounter table.
 - [ ] After that: the four deliberately bespoke bodies mapped in `docs/creature-art.md` (crystal and
       wraith blobs, vine and kraken serpents) if any of them still reads thin at 1x. The biggest remaining clusters are
       the blobs that are a shape with a face, the six generic serpent bodies, and the shared avian

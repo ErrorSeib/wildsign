@@ -140,12 +140,35 @@ Nothing generic. What is left is deliberately bespoke: the blob crystal (5) is a
 blob wraith (4) is a cloak polygon, the serpent vine (3) is a leaf-covered body and the serpent kraken (2)
 is a tentacled mass. Those four constructions are their own answer and were left alone.
 
+### The coiled serpent: one spiral, not stacked loops (v0.68.0)
+
+`serpentBase` (form 0 — Gneissel, Coilit, Coilfang) is one continuous spiral spine sampled once and
+stamped once with `serpentTrunk`. It starts at a tail tip that hooks out of the bottom of the loop,
+winds 1.25–1.75 turns, and the *same tube* leaves the last point of the coil and rises into the neck:
+the neck and head are the last stretch of the body, not a separate part parked on top.
+
+What makes it read as an animal at 40 px is the **open hole** plus a **body crossing in front of it**.
+The neck deliberately crosses over the loop on its way to the jaw, and the loop's pitch is wider than the
+tube is thick, so the turns are separated by ground rather than merged into mass. Stage adds *winding*,
+not height: a hatchling is one and a quarter turns, an adult one and three quarters.
+
+Three constructions were built, rendered and thrown away before this one; each is recorded in
+`DECISIONS.md` D71 with the frame that killed it. In one line: stacked per-stage loops read as a pagoda,
+a filled inward spiral read as a sack with a face, and every hollow variant whose far pass was drawn —
+thinned, hidden, or scored with a seam — put a two-tone bar across the hole and the coil read as a mouth.
+
+The coil rests on the floor: its lowest row does not breathe. `bob` is not applied to `cy` at all, the
+breath lives in the neck and head, and the silhouette heave is halved for this plan, because a pile of
+body lying on the ground cannot rock as far as a standing one. The tail trails *sideways* — it is the
+lowest ink on the coil, so a vertical trail moved the ground line and the idle loop was four pixels of
+foot travel.
+
 ### Next target
 
-**Motion with mass.** The idle loop is a one-pixel vertical bob for every creature and the attack is a
-flash, so the new bodies do not yet *move* like bodies. Next: per-family second-order motion — breathing
-driven by torso mass (a heavy chest rises later and further than a sprint frame), follow-through on ears,
-tails, frills and wings, and a walk/attack pose per body plan.
+**The worst remaining silhouette pair.** Staticub and Frostcub still sit at 0.897 in idle frame 0, and the
+frame-wide audit's next pairs are all lookalikes on the same plan rather than anatomy faults. The fix is
+structural — a different carried shape on one of each pair (a rime shelf against a static coil, a tail
+against a mane) — not another round of width and height.
 
 ## Limbs
 
@@ -289,6 +312,7 @@ while its move resolves, and anything at 0 HP uses `faint`.
 | frill fan | `quadFrill` | rides the lag, settles after the head |
 | tail fan | `avianBase` | trails the chest |
 | hood | `serpentBase` | rides the lag while the head leads |
+| coil tail | `serpentBase` | flicks **sideways** (a vertical trail moved the ground line) |
 | root pads | `blobFlower` | anchored to the stem, so they move with the body |
 | antennae | `insectBase`/moth | tick with the lag |
 | boughs | `bipedScarecrow` | hang and settle behind the sack |
@@ -302,10 +326,32 @@ while its move resolves, and anything at 0 HP uses `faint`.
 | `npm run art:pose` (`quad`, `biped`, `blob`, `serpent`, `avian`, `insect`, `plants`, `look`, `arachnid`, `evo`) | the same species across idle/walk/attack/hurt/faint at 6×–10× |
 | `scripts/art-shots.mjs` | 1× in-game frames (roamer walk, attack mid-resolve, hurt) and 2× battle captures per plan |
 
-Current state: **0** colliding frame-pairs at or above 0.90 (worst 0.897), **0** masses separated by
-animation, and 0 species whose ink touches the 96 px box. The next target is the serpent's **coiled body**:
-three stacked loops still read as a tower at 2× even without scutes, and the fix is one continuous spiral
-spine sampled as a single tube rather than one loop per row (see D70).
+Current state (v0.68.0): **0** colliding frame-pairs at or above 0.90 (worst 0.897, Staticub vs
+Frostcub in idle frame 0), **0** masses separated by animation, and 0 species whose ink touches the
+96 px box. Motion per plan, in pixels of silhouette changed against the neutral pose: avian idle 603 /
+hurt 919, biped 375 / 878, blob 475 / 681, insect 416 / 754, quad 576 / 923.
+
+### The hit pose (v0.68.0)
+
+`hurt` is a lean, never a squash: the whole animal is knocked back two pixels, thrown off balance by three
+to five (hashed per species, so the same plan does not flinch in lockstep), dropped two to three, and its
+eyes are squeezed shut. The knock-back and the eyes are what make it land: at 1× a lean of one or two
+pixels sits inside the breathing motion and was unreadable next to idle. `faint` keeps the squash (0.88
+about the ground) and the collapse; `attack` keeps the forward lean. Hairline: the shut-eye flag is
+`blinking`, so every face type — round eye, slit, socket, lens, button, pinprick — flinches together.
+
+16. **A tube as wide as its loop has no hole.** At `tube = 5.5` and `R = 12` the coil's interior was one
+    pixel of background, and a one-pixel hole is not a read: the serpent became a beanbag with a head on
+    it. The loop has to be several times wider than the body.
+17. **Drawing the far pass at all puts a bar across the hole.** Thinned to a highlight it read as a mouth;
+    hidden by zeroing its width it left inked holes. Separate the turns by *pitch* instead, and let the
+    neck cross the loop to say "this body goes round itself".
+18. **A spiral that winds to radius zero is an ink knot.** The innermost turn cannot fit a tube, so the
+    passes pile up and `finish()` inks every edge into a black blob at the centre. End the spiral where the
+    tube still fits and let the neck leave from there.
+19. **The lowest ink is the ground line.** On a coil that is the tail tip, so a vertical lag broke the idle
+    loop's ground-line rule (4 px of travel) while the head was the only part actually breathing. Trail the
+    tail sideways, keep the coil's own row fixed, and put the breath in the neck.
 
 ## Traps that have already bitten (motion)
 

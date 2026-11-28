@@ -183,6 +183,25 @@ await page.evaluate(async (urls) => {
 }, urls);
 await shot('creature-world-roamers-1x', { wait: 1200 });
 
+// 1c. A coiled serpent on the field path, at play scale. The coil body only ever appeared in battle
+//     captures, so its walk pose was never seen where players meet it.
+await page.evaluate(async (urls) => {
+  const { game } = await import(urls['store.ts']);
+  game.battle = null;
+  game.screen = 'world';
+  game.dialog = null;
+  game.menu = 'none';
+  game.zoneId = 'millrace_path';
+  game.spawnRoamers();
+  const r = game.roamers?.find((it) => it.species === 'Coilit') ?? game.roamers?.[0];
+  if (r) {
+    game.player.x = r.x;
+    game.player.y = r.y + 1;
+  }
+  game.touch();
+}, urls);
+await shot('creature-world-coil-1x', { wait: 1400 });
+
 // 2. Party list and guide list, at play scale.
 await page.evaluate(async (urls) => {
   const { game } = await import(urls['store.ts']);
@@ -281,6 +300,35 @@ for (const [who, label] of [
     game.battle.phase = 'menu';
   }, [urls, who]);
   await shot(`creature-battle-2x-${label}`, { wait: 800 });
+}
+
+// 3b. Hurt frames at 2x, driven through the shipped UI for a coiled serpent and a quadruped, so the
+//     hit pose is proved in the game and not only on a contact sheet.
+for (const [name, label] of [
+  ['Coilfang', 'serpent-hurt'],
+  ['Puddlet', 'quad-hurt'],
+]) {
+  await page.evaluate(async ([urls, who]) => {
+    const { game } = await import(urls['store.ts']);
+    const { makeCreature } = await import(urls['creature.ts']);
+    const { speciesByName } = await import(urls['creatures.ts']);
+    game.battle = null;
+    game.screen = 'world';
+    game.dialog = null;
+    game.menu = 'none';
+    const foe = makeCreature(speciesByName(who).id, 26);
+    await game.beginBattle({ kind: 'wild', foe, foeTeam: [foe] });
+    game.battle.phase = 'menu';
+  }, [urls, name]);
+  await page.getByRole('button', { name: 'Fight' }).click();
+  await page.waitForTimeout(350);
+  await page.keyboard.press('1');
+  await page.waitForTimeout(150);
+  await page.getByRole('button', { name: 'STRIKE' }).click();
+  // Wait for the *damage* rather than a fixed delay: the hit pose only lasts as long as the pop,
+  // and a fixed 700 ms caught the foe's counterattack instead of its flinch.
+  await page.waitForSelector('.battle-foe.struck', { timeout: 5000 });
+  await shot(`creature-battle-2x-${label}`, { wait: 0 });
 }
 
 await page.evaluate(async (urls) => {

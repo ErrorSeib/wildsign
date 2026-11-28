@@ -2075,66 +2075,105 @@ function serpentHead(ctx: Ctx, hx: number, hy: number, hr: number, len: number):
 function serpentBase(ctx: Ctx): void {
   const { g, p, bob, detail, feature } = ctx;
   const st = ctx.evoStage;
-  // Growth is stacking. A hatchling is one loose loop with a big head; an adult is
-  // three coils under a hood, and the tail hooks out past the stack so the outline
-  // is a spiral rather than a mound.
-  const rings = st + 1;
-  const baseY = 50;
-  const rx = [14, 16, 18][st];
-  const tube = [5, 6, 7][st];
-  // Two first-stage cobras share this plan, so the build knob shapes the head: a stone
-  // cobra is low and long-snouted, a dune cobra is upright under a wide hood.
+  // A coiled cobra is *one* animal wound once round itself, not a stack of loops. The old plan
+  // drew each coil as a separate horizontal trunk, one per stage, which is why an adult read as a
+  // three-tier pagoda at play scale. This is a single spiral spine: it starts at a tail tip hooking
+  // out of the bottom of the coil, winds inwards for one and a half to two and a half turns, and
+  // continues up the same tube into the neck. The spine is sampled once and stamped once, so the
+  // ridge, the shadowed underside and the taper are continuous from tail to jaw.
+  // Turns end on a half-turn so the innermost point is the *top* of the coil: the neck rises from the
+  // middle, which is the pose a resting cobra actually holds.
+  // One animal wound round itself. Two constructions failed here before this one: separate
+  // horizontal loops per stage (a three-tier pagoda) and a hollow rising helix (its far pass lay
+  // across the hole as a dark bar, so the coil read as a mouth). What a coiled snake looks like
+  // from the side is a *solid* disc of body with one continuous spiral line through it, so that is
+  // what this draws: the trunk fills the disc, then the same spine is walked again a half pitch
+  // inwards to score the seam between turns. Turns still end on a half turn, so the innermost point
+  // is the top of the coil and the neck rises out of the middle of it.
+  const turns = [1.25, 1.5, 1.75][st];
+  const tube = [2.9, 3.1, 3.3][st];
+  const R = [12, 13, 14][st];
+  const rise = [1.6, 1.8, 2][st];
+  const cx = [27, 27, 27][st];
+  // The coil rests on the ground, so its lowest row does not breathe: the breath travels up into
+  // the neck and the head, and the silhouette heaves with the pose's shear. Bobbing the whole pile
+  // moved the ground line four pixels across the idle loop, which is a hovering coil.
+  const cy = [52, 51, 50][st];
+  // One open loop, and the neck crosses over it on the way to the head. Every construction that
+  // filled the loop (stacked loops, an inward spiral, a solid disc) read as a pagoda, a sack or a
+  // shell; what says "coiled snake" at forty pixels is the *hole* plus a body crossing in front of
+  // it. The tube stays uniform — thinning the pass at the back put a two-tone bar over the hole.
+  const flatten = 0.62;
+  const rOuter = R + tube * 0.5;
   const headR = [10, 9, 8][st] + (ctx.build === 1 ? -1 : 0);
   const snout = 6 + st * 2 + (ctx.build === 1 ? 3 : 0);
-  const headY = [20, 17, 15][st] + bob;
-  ctx.geo = { cx: 30, cy: baseY, rx, ry: tube + 2, hx: 33, hy: headY, hr: headR, legTop: baseY, ground: 60 };
+  const headY = [23, 21, 19][st] + bob;
+  ctx.geo = { cx, cy, rx: rOuter, ry: tube + 2, hx: 33, hy: headY, hr: headR, legTop: cy + 6, ground: 60 };
 
-  // Tail: out of the bottom loop on the left, hooking up and tapering to a point.
-  taperedLimb(g, p, 30 - rx + 4, baseY + 2, 30 - rx - 6, baseY + 2, tube, 2, p.body);
-  taperedLimb(g, p, 30 - rx - 6, baseY + 2, 30 - rx - 3, baseY - 5 - st, 2, 1, p.body);
-  put(g, 30 - rx - 3, baseY - 6 - st, p.light);
+  const angleAt = (u: number): number => -Math.PI / 2 + turns * Math.PI * 2 * u;
+  const pointAt = (u: number): [number, number] => {
+    const th = angleAt(u);
+    return [cx + Math.cos(th) * R, cy - Math.sin(th) * R * flatten - u * rise * turns];
+  };
+
+  const spine: [number, number][] = [];
+  const thick: number[] = [];
+
+  // Tail: out of the bottom of the outermost turn, hooking left and then lifting to a point. It
+  // lags the coil, so the one part of a coiled animal that can trail still does.
+  // The tail trails sideways, not downwards: it is the lowest ink on a coil, so a vertical trail
+  // moved the ground line, while a lateral one keeps the hook's tip on its row and still flicks.
+  const lagX = ctx.motion.lag;
+  const tailRoot = pointAt(0);
+  const hook: [number, number][] = [
+    [tailRoot[0] - 6 + lagX, tailRoot[1] + 1],
+    [tailRoot[0] - 10 + lagX * 1.5, tailRoot[1] - 2],
+    [tailRoot[0] - 12 + lagX * 2, tailRoot[1] - 6],
+  ];
+  for (const [i, pt] of hook.entries()) {
+    spine.push(pt);
+    thick.push(1.1 + i * 0.7);
+  }
+
+  // The body: one continuous path, one tube call, wound from the tail inwards. Turns end on a half
+  // turn, so the innermost point is the top of the coil and the neck leaves it there.
+  const steps = 170 + st * 30;
+  for (let i = 0; i <= steps; i++) {
+    const u = i / steps;
+    spine.push(pointAt(u));
+    const swell = Math.min(1, u * 6);
+    const taper = 1 - 0.1 * Math.max(0, u - 0.88) / 0.12;
+    thick.push(Math.max(1.5, tube * (0.4 + 0.6 * swell) * taper));
+  }
+
+  // Neck: the same tube rising out of the middle of the coil into the jaw, so the last stretch of
+  // the body carries the neck and head instead of parking them on the coil.
+  const innerTop = spine[spine.length - 1];
+  const bx = 33;
+  const by = headY + headR * 0.75;
+  const segs = 16 + st * 2;
+  for (let i = 1; i <= segs; i++) {
+    const t = i / segs;
+    // A deliberate S: out of the loop, across the top of it, then up under the hood. The crossing
+    // is visible on purpose — that is the coil read at play scale.
+    const x = innerTop[0] + (bx - innerTop[0]) * t + Math.sin(t * Math.PI) * 5;
+    const y = innerTop[1] + (by - innerTop[1]) * t;
+    spine.push([x, y]);
+    thick.push(Math.max(2.2, tube * 1.05 * (1 - 0.16 * t)));
+  }
+
+  serpentTrunk(g, p, spine, thick, { scutes: false, ridge: true });
+
   if (ctx.build >= 2) {
+    // Sand-cobra fins ride the tail hook: rooted on the tube, not floating beside it.
     for (let i = 0; i < 3; i++) {
-      const ry2 = baseY - 2 - i * 3;
-      rect(g, 30 - rx - 5 - i, ry2, 4 - i, 2, i % 2 ? p.accent2 : p.belly);
+      const [hx, hy] = hook[Math.min(hook.length - 1, i)];
+      rect(g, hx - 2, hy - 2 - i, 4 - i, 2, i % 2 ? p.accent2 : p.belly);
     }
   }
 
-  // Every coil is its own tube with a dark underside and a seam where the next loop
-  // passes behind it, so the stack reads as separate loops and not one fat mound.
-  for (let i = 0; i < rings; i++) {
-    const y = baseY - i * (6 + st);
-    const r = rx - i * (2 + st);
-    const t = Math.max(3, tube - i);
-    // Each coil is a length of the same trunk: it swells at the near side and thins where it
-    // passes behind the loop above. Stamping the coil from the trunk primitive (instead of
-    // stacking two ellipses) is what gives the stack belly scutes and a lit dorsal edge.
-    const spine: [number, number][] = [];
-    const thick: number[] = [];
-    for (let k = 0; k <= 8; k++) {
-      const u = k / 8;
-      spine.push([30 + i - r + 2 * r * u, y - Math.round(Math.sin(Math.PI * u) * 2)]);
-      thick.push(Math.max(2, t * (0.5 + 0.72 * Math.sin(Math.PI * u))));
-    }
-    // No belly scutes on the coil: on a squeezed loop the scutes land close together and read as
-    // horizontal stripes, so a coiled adult looked like a striped cake rather than a snake. The
-    // seam and the dorsal ridge carry the form; scutes stay on the long ground serpents.
-    serpentTrunk(g, p, spine, thick, { scutes: false, ridge: i === rings - 1 });
-    if (i < rings - 1) thickLine(g, 30 + i + r - 2, y - t, 30 + i + r - 2, y + t, 1, p.dark);
-  }
-
-  // Neck: an S from the top coil to the head, thick at the base and thin at the jaw.
-  const segs = 7 + st;
-  const neckBaseY = baseY - (rings - 1) * (6 + st) - 3;
-  for (let i = 0; i < segs; i++) {
-    const t = i / (segs - 1);
-    const x = 31 + Math.round(Math.sin(t * 2.4) * 4) + Math.round(t * 3);
-    const y = neckBaseY - t * (neckBaseY - headY - headR * 0.5);
-    ellipse(g, x, y, tube - Math.round(t * 1.5), tube, i % 2 ? p.body : mix(p.body, p.dark, 0.2));
-  }
-
-  // Hood: what makes a cobra a cobra. A hatchling's is a small collar, an adult's is
-  // the full spread; without it at stage one a cobra read as a goose on a long neck.
+  // Hood: what makes a cobra a cobra. A hatchling's is a small collar, an adult's is the full
+  // spread; it is carried on the neck, so it rides the motion lag while the head leads.
   {
     const hy = headY + headR + ctx.motion.lag;
     const flare = [2, 5, 7][st] + (ctx.build === 2 ? 3 : ctx.build === 1 ? -2 : 0);
@@ -2151,15 +2190,21 @@ function serpentBase(ctx: Ctx): void {
     }
   }
 
-  // Head: one shared reptile head with a hinged jaw, longer snout every stage.
+  // Head: one shared reptile head with a hinged jaw, longer snout every stage. Drawn after the
+  // carried hood, so the draw order stays body → carried structure → head → face.
   serpentHead(ctx, 33, headY, headR, snout);
-  // Crest and dorsal spines, keyed to stage so they build up. The stone cobra has no
-  // crest, which is the other half of what tells it apart from the dune cobra.
+
+  // Crest and dorsal spines, keyed to stage so they build up. The stone cobra has no crest, which
+  // is the other half of what tells it apart from the dune cobra. The spines are rooted on the
+  // outer turn of the coil, at the angle where the rim is nearest the viewer.
   if ((detail > 0 || feature === 0) && ctx.build !== 1) {
     poly(g, [[33, headY - headR - 1], [29, headY - headR + 4], [37, headY - headR + 4]], p.accent);
     for (let i = 0; i < 2 + st; i++) {
-      const y = neckBaseY - i * 7;
-      poly(g, [[20 + i * 2, y], [12 + i * 2, y - 5], [19 + i * 2, y + 4]], p.accent2);
+      const a = Math.PI * (0.62 + i * 0.16);
+      const rx = rOuter - tube * 0.35;
+      const rx2 = cx + Math.cos(a) * rx;
+      const ry2 = cy - Math.sin(a) * rx * flatten - 2;
+      poly(g, [[rx2 - 2, ry2 + 1], [rx2 - 6, ry2 - 5], [rx2 + 1, ry2 - 3]], p.accent2);
     }
   }
   if (detail > 1) horn(ctx, 32, headY - headR + 1);
@@ -6922,7 +6967,9 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
   drawScale = CREATURE_SCALE;
   const f = ((frame % CREATURE_FRAMES) + CREATURE_FRAMES) % CREATURE_FRAMES;
   // A fainted creature's eyes are shut: the blink flag is read while the face is drawn.
-  blinking = f === CREATURE_FRAMES - 1 || mood === 'faint';
+  // Eyes shut on a faint, and squeezed shut on a hit: at 1x the face is the largest cue a flinch
+  // has, and a lean alone was too quiet to tell a hit from a breath in a match.
+  blinking = f === CREATURE_FRAMES - 1 || mood === 'faint' || mood === 'hurt';
   const rnd = seeded(species.id * 2654435761);
   const type = species.types[0] as TypeName;
   const type2 = species.types[1] as TypeName | undefined;
@@ -6962,7 +7009,11 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
   };
   // How the body heaves: the mass-driven breath, expressed as a lean of the silhouette rather than
   // a hop. Idle breathing for a heavy chest is visible here or nowhere.
-  const heave = Math.round(breath * prof.heave);
+  // A pile of body resting on the ground cannot rock as far as a standing one, and the coil's whole
+  // silhouette is on the floor: half the heave keeps its bottom edge inside one pixel across the
+  // breath (the smoke check's ground-line rule), while the neck and head still rise and fall.
+  const coilPlan = species.arch === 'serpent' && form === 0;
+  const heave = Math.round(breath * prof.heave * (coilPlan ? 0.5 : 1));
 
   const g = grid(CREATURE_W, CREATURE_H);
   const ctx: Ctx = {
@@ -7052,6 +7103,10 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
   }
   const dropRoom = CREATURE_H - 1 - inkBottom;
   const drop = Math.min(mood === 'faint' ? 3 + (h % 3) : mood === 'hurt' ? 2 + ((raw >>> 7) & 1) + ((raw >>> 13) & 1) : 0, dropRoom);
+  // A hit moves the whole animal, not just its lean: it is knocked back two pixels and thrown off
+  // balance by three to five. Measured at 1x, a lean of one or two pixels was inside the breathing motion,
+  // so the hit was unreadable next to idle; the knock-back and the shut eyes are what make it land.
+  const hurtDir = (raw >>> 5) & 1 ? 1 : -1;
   poseWarp(out, CREATURE_H - 3, {
     drop,
     shear:
@@ -7061,12 +7116,12 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
           ? fall
           : mood === 'hurt'
             ? // A hit throws the body back, and which way and how hard it turns is its own.
-              ((raw >>> 5) & 1 ? 1 : -1) * (1 + ((raw >>> 11) & 1))
+              hurtDir * (3 + ((raw >>> 11) & 1) + ((raw >>> 19) & 1))
             : heave,
     // A flinch leans; only a faint collapses. Squashing the hurt pose read as the creature shrinking
     // to a smaller size, which is a scale change, not a hit.
     squash: mood === 'faint' ? 0.88 : 1,
-    sway: motion.sway,
+    sway: mood === 'hurt' ? hurtDir * 2 : motion.sway,
   });
 
   // Water creatures have no legs and are drawn a few pixels above the ground

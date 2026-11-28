@@ -240,7 +240,7 @@ const closeDialogs = async (page) => {
     const d = page.locator('.dialog');
     if (!(await d.count())) return;
     if (await page.locator('.dialog-choices').count()) {
-      await page.evaluate(async () => (await import('/src/game/store.ts')).game.chooseDialog('c'));
+      await page.evaluate(async () => ((window.__game ??= (await import('/src/game/store.ts')).game)).chooseDialog('c'));
     } else {
       await d.click({ position: { x: 24, y: 24 } });
     }
@@ -285,12 +285,12 @@ for (const vp of VIEWPORTS) {
     await page.waitForTimeout(400);
     await closeDialogs(page);
     // A run starts with an empty party; the starter is picked in the workshop.
-    await page.evaluate(async () => (await import('/src/game/store.ts')).game.chooseStarter('Spriglet'));
+    await page.evaluate(async () => ((window.__game ??= (await import('/src/game/store.ts')).game)).chooseStarter('Spriglet'));
     await closeDialogs(page);
 
     // Dialog: the longest shape the game draws, a two-line speech with choices.
     await page.evaluate(async () => {
-      const { game } = await import('/src/game/store.ts');
+      const game = (window.__game ??= (await import('/src/game/store.ts')).game);
       game.say(
         [
           'The millrace has been taking things all season, and nobody in the hollow will say which things. Brann says it is silt. Brann says a lot of things.',
@@ -320,7 +320,7 @@ for (const vp of VIEWPORTS) {
     for (const tab of ['journal', 'party', 'bag', 'map', 'help']) {
       if (tab === 'map') {
         await page.evaluate(async () => {
-          const { game } = await import('/src/game/store.ts');
+          const game = (window.__game ??= (await import('/src/game/store.ts')).game);
           const { ZONES } = await import('/src/game/zones.ts');
           for (const z of Object.values(ZONES)) game.s.flags[`visited_${z.id}`] = true;
           for (const flag of ['sigilHollow', 'sigilBell', 'sigilFoundry']) {
@@ -332,7 +332,7 @@ for (const vp of VIEWPORTS) {
         await record(tab);
         continue;
       }
-      await page.evaluate(async (t) => (await import('/src/game/store.ts')).game.openMenu(t), tab);
+      await page.evaluate(async (t) => ((window.__game ??= (await import('/src/game/store.ts')).game)).openMenu(t), tab);
       await page.waitForTimeout(250);
       await record(tab);
     }
@@ -340,7 +340,7 @@ for (const vp of VIEWPORTS) {
     await page.waitForTimeout(250);
     await record('help-bottom');
 
-    await page.evaluate(async () => (await import('/src/game/store.ts')).game.openMenu('dex'));
+    await page.evaluate(async () => ((window.__game ??= (await import('/src/game/store.ts')).game)).openMenu('dex'));
     await page.waitForTimeout(350);
     await record('guide-top');
     await page.evaluate(() => {
@@ -350,7 +350,7 @@ for (const vp of VIEWPORTS) {
     await page.waitForTimeout(250);
     await record('guide-mid');
 
-    await page.evaluate(async () => (await import('/src/game/store.ts')).game.openMenu('options'));
+    await page.evaluate(async () => ((window.__game ??= (await import('/src/game/store.ts')).game)).openMenu('options'));
     await page.waitForTimeout(300);
     await record('settings-top');
     await scrollBody(page, 'bottom');
@@ -359,7 +359,7 @@ for (const vp of VIEWPORTS) {
 
     // Credits: the last screen of the run, at both ends of its scroller.
     await page.evaluate(async () => {
-      const { game } = await import('/src/game/store.ts');
+      const game = (window.__game ??= (await import('/src/game/store.ts')).game);
       game.closeMenu();
       game.creditsOpen = true;
       game.touch();
@@ -376,7 +376,7 @@ for (const vp of VIEWPORTS) {
 
     // Battle: console, then the four-move grid.
     await page.evaluate(async () => {
-      const { game } = await import('/src/game/store.ts');
+      const game = (window.__game ??= (await import('/src/game/store.ts')).game);
       game.closeCredits();
       game.doWarp('millrace_path', 15, 8);
       game.startWildBattle();

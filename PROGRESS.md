@@ -1,18 +1,20 @@
 # PROGRESS
 
-Last updated: v0.67.0 (motion with mass. Every body plan has its own motion preset — amplitude, phase,
-appendage lag, chest heave, walk stride and attack lean — and four poses beyond idle: a walk (diagonal
-stride plus lateral sway, per-creature gait offset), an attack (a lean across the whole silhouette), a hurt
-(a knock-back lean plus a short drop) and a faint (a collapse with the eyes shut, hashed per species so two
-similar creatures do not fall alike). Carried structures trail the torso: quad tails, the armoured frill
-fan, the avian tail fan, the serpent hood, the flower's root pads, the insect antennae and the scarecrow's
-boughs. Poses are applied after the scale, and the pose pass carries each drawn mass' label through the
-transform so it can bridge exactly what it tore and leave authored floating motes alone. New gates over
-every shipped frame: `art:motion` reports 0 colliding frame-pairs at or above 0.90 and 0 masses separated
-by animation across 6,200 frames. Fixed on the way: the stage-two crab's double claws merged into a slab
-that ran to both edges of the box, the mantis's beaded antennae, the serpent's bead-ridge and stripe
-scutes, and Acorny/Stalklet being one figure in two greens. Everything from the body, limb, silhouette,
-frill, deer-face, serpent-jaw, face-language, avian-growth, faint-sink and fence passes is intact).
+Last updated: v0.68.0 (the coiled serpent is one animal, and a hit lands. `serpentBase` — Gneissel, Coilit,
+Coilfang — is now a single spiral spine: a tail hooking out of the bottom of the loop, one and a quarter to
+one and three quarter turns of body, and the same tube leaving the last point to become the neck and carry
+the head. The hole in the loop is the read, so the turn pitch is wider than the tube and the neck crosses
+over the loop on purpose. Three other constructions were built and looked at first (stacked per-stage loops,
+a filled inward spiral, a disc with a scored seam) and each failed for a recorded reason — see DECISIONS D71.
+The coil rests on the floor: its lowest row no longer breathes, the breath lives in the neck and head, the
+heave is halved, and the tail flicks sideways, which fixed the smoke suite's ground-line rule. `hurt` now
+knocks the body back two pixels, tips it three to five and shuts its eyes, so a hit is readable at 1× on
+every plan instead of hiding inside the breath; `faint` still squashes and `attack` still leans forward.
+Coilit roams Millrace Path, so the coil has a field presence. Gates over all 6,200 shipped frames: 0
+collisions at or above 0.90 and 0 detached masses. Tooling: dev-only `window.__game`, a text-size audit that
+drives the live store again, 2× hurt captures, and a pose-sheet group that no longer names species that do
+not exist. Everything from the motion, body, limb, silhouette, frill, face, serpent-jaw and fence passes is
+intact).
 
 ## Where the game is now
 
@@ -34,7 +36,7 @@ release check.
 - **18** areas: 8 towns, 5 routes, 5 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
 - **586** smoke checks (incl. idle-loop ground-line and width checks) (+ `npm run art:sheet` contact sheets, `scripts/dup-audit.ts` and `scripts/art-shots.mjs`) + **3,992** battle-pass checks + **1** Playwright browser smoke + a **108
-  screen** text-size/viewport audit; renderer build **545.90 kB** (176.23 kB gzip), CSS **55.52 kB**
+  screen** text-size/viewport audit; renderer build **546.26 kB** (176.48 kB gzip), CSS **55.52 kB**
   (12.00 kB gzip).
 - Silhouette audit: 155 species, **0** pairs at or above 0.90 IoU inside one archetype and stage
   (89 at v0.61.0, 1 at v0.62.0); 0 species with a detached ink mass, the same as the unshaped

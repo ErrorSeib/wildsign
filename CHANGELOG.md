@@ -1,3 +1,38 @@
+## 0.68.0 — The coil is one animal, and a hit lands
+
+**The coiled serpent was rebuilt from the spine up.** `serpentBase` (Gneissel, Coilit, Coilfang) used to
+draw one horizontal trunk per evolution stage, so an adult was three stacked bars under a hood and read as a
+pagoda at play scale. It is now a single spiral spine: a tail tip hooking out of the bottom of the loop, a
+loop and a half of body, and the same tube leaving the last point to become the neck. The loop stays open —
+the hole is the read — with the neck crossing in front of it and the hood above.
+
+Three other constructions were built and looked at before this one, and each failed in a way worth
+recording: a filled inward spiral (a sack with a face), a solid disc scored with a spiral seam (a snail
+shell), and a hollow helix whose far pass was thinned, hidden or creased (a dark bar across the hole, i.e. a
+mouth). See DECISIONS D71.
+
+**The coil now rests on the floor.** Its lowest row no longer moves: the breath lives in the neck and head,
+the silhouette heave is halved for the coil, and the tail trails sideways instead of down. Before this, the
+idle loop's lowest ink travelled four pixels and the smoke suite caught the coil hovering.
+
+**A hit lands at 1×.** `hurt` knocks the whole animal back two pixels and tips it three to five (hashed per
+species), drops it two to three, and squeezes its eyes shut; `faint` keeps the squash and `attack` the
+forward lean. At 1× the old one-to-two-pixel lean was inside the breathing motion, so a hit looked like a
+breath.
+
+**The coil line is in the field.** Coilit now roams Millrace Path, so the body has a walk pose where players
+meet it instead of only in battle.
+
+**Tooling.** `window.__game` is published in dev, because a module URL carrying a hot-reload stamp gave the
+screenshot and text-size scripts a *second* store ("no save loaded" while the page was in the world); the
+text-size audit drives the live game again. `art-shots` now captures a coiled serpent roamer at 1× and 2×
+hurt frames for a serpent and a quadruped, waiting for the struck state instead of a fixed delay. The pose
+sheet's blob group named two species that do not exist and silently rendered four rows instead of six.
+
+Verified: `art:motion` 0 collisions ≥ 0.90 (worst 0.897) and 0 detached masses across 6,200 frames;
+`tsc` clean; smoke 587 checks; playthrough reaches the credits; build 546.26 kB; text-size 108 screens,
+0 failing.
+
 # CHANGELOG
 
 ## [0.67.0] — bodies with weight, and motion authored per plan

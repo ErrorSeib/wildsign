@@ -1169,3 +1169,39 @@ frame-wide audit caught as 0.90+ collisions in *idle* frames; the phase now come
 Cost: the pose must be measured over every shipped frame, not one, so `art:motion` evaluates 6,200 frames
 and takes ~16 s. Next: the serpent's coiled body — three stacked loops still read as a tower at 2×; the
 plan is one continuous spiral spine sampled as a single tube, with the head carried on the last third.
+
+## D71 — The coil is one open spiral loop, and a hit is a knock-back plus a flinch
+
+**Chosen.** `serpentBase` draws one continuous spiral spine with `serpentTrunk`, sampled once and stamped
+once: a tail tip hooking out of the bottom of the loop, 1.25 turns at stage one to 1.75 at stage two, and the
+same tube leaving the last point of the coil to become the neck and carry the head. The loop's pitch is
+wider than the tube, so the turns are separated by background rather than merged, and the neck crosses the
+loop on its way up so the eye reads "this body goes round itself". The coil's lowest row is fixed (no `bob`
+on `cy`, half `heave`), and the tail trails sideways.
+
+**Rejected, each after rendering and looking at the frame.**
+(a) *Per-stage stacked loops* (the v0.67.0 body): at 10× it is a three-tier pagoda with fins, because each
+loop is a horizontal bar rather than a curve.
+(b) *A filled inward spiral*: the tube is as wide as its loop, so the hole closes and the animal is a sack
+with a head on it.
+(c) *A flat spiral with radial gaps*: at this sprite size the pitch needed to separate three turns leaves a
+body thinner than the ink line, and the wandering centre ends at radius zero, where the passes pile up into
+an ink knot.
+(d) *A rising helix whose far pass is drawn*: thinned to a highlight it is a two-tone bar across the hole —
+a mouth; zeroing its width instead leaves inked holes between the crescents; hiding it behind a shallower
+nose leaves floating arcs.
+(e) *A solid disc with a spiral seam scored through it*: legible as a spiral, but it reads as a snail shell,
+not a snake, and the seam wobbles into a scribble at 1×.
+(f) *Two-pixel tail lag* (vertical): the tail tip is the coil's lowest ink, so a vertical trail moved the
+ground line and the smoke suite caught four pixels of foot travel across the idle loop. The trail is lateral
+now, which is also what a tail does when a body settles.
+(g) *A whole-body squash for `hurt`* (re-confirmed this pass): it still reads as the creature getting smaller.
+
+**Hurt pose.** A hit is a knock-back of two pixels, a lean of three to five (hashed across two bit fields so
+the direction and the magnitude are independent), a drop of two to three, and eyes squeezed shut via the
+existing `blinking` flag — the flinch rides every face type for free. At 1× the old 1–2 px lean sat inside the
+breathing motion; the knock-back and the shut eyes are what make a hit distinguishable from a breath, and the
+numbers agree (hurt changes 878 px of silhouette on a biped against 363 for the attack).
+Cost: `blinking` is global per frame, so the shut-eye flinch also applies to creatures whose faces are mostly
+eye geometry; no plan needed a special case, but a future pose with a *partial* squint would need a second
+flag. Next: the remaining 0.897 pair (Staticub vs Frostcub) and the field's roamer density.
