@@ -1107,3 +1107,17 @@ was the obvious alternative and was rejected on measurement: the same modulus fe
 every species with no authored form, so it reshuffled about forty sprites and produced two new
 0.95 twins. Lesson recorded because the failure mode is silent: an authored value that passes a
 modulus looks like a working assignment until you look at the render.
+
+## D67 — Limbs are articulated parts with a style, not rectangles with numbers
+
+Every quadruped and biped in the game stood on the same column: `leg()` drew one rectangle, a dark
+far side and a pale paw. That is why families read as one doll even after silhouettes, shapes and
+faces were separated — the silhouette audit normalises overall outline and never answered the
+anatomy question. The limb is now thigh → knee crease → narrower cannon → foot, with the knee
+breaking forward or back, a hock step on digitigrade hind legs, and a foot drawn per style (cloven
+hoof, hock-and-nails, flat paw, raptor toes, boot, or the original paw). Stance and leg length are
+per form, so the boar stays the low heavy animal while the base, drake and frill forms stand taller.
+Rejected: varying only width and height per species (that is the doll); reaching it through the
+silhouette knobs (moves IoU, not anatomy); one uniform leg lengthening (flattens the family
+contrast). Cost: proportions moved on five plans at once, so the animation geometry audit and the
+1x battle captures are now part of the check for any limb edit, not just the contact sheets.

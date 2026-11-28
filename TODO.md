@@ -49,9 +49,13 @@ bottom as a record.
 - [x] **Art contract documented** (v0.63.0): `docs/creature-art.md` covers the draw stack, the
       seven quadruped forms, each silhouette knob, the six eye constructions, the proof tools and
       the traps. Read it before adding a plan.
-- [ ] Next art pass: the shared plans still carry ~70 of 83 lines on six skeletons. Extend bespoke
-      plans to the biggest remaining clusters (blobs that are a shape with a face, the six generic
-      serpent bodies). Use `scripts/dup-audit.ts` plus `docs/creature-art.md` as the map.
+- [x] **Articulated limbs** (v0.64.0). `limb()` draws thigh → knee → narrower cannon → foot, with
+      five foot styles and per-form stance and leg length, so the five quadruped forms and the biped
+      base no longer share one column. Animation geometry audit clean; audit still 0 pairs.
+- [ ] Next art pass: the **bodies** are still one ellipse stack. The biggest remaining clusters are
+      the blobs that are a shape with a face, the six generic serpent bodies, and the shared avian
+      body. Use `scripts/dup-audit.ts` plus `docs/creature-art.md` as the map; pick one cluster and
+      give it its own torso construction the way the frill form did for limbs.
 - [x] **Art contract documented** (v0.63.0): `docs/creature-art.md` covers the draw stack, the
       seven quadruped forms, each silhouette knob, the six eye constructions, the proof tools and
       the traps. Read it before adding a plan.

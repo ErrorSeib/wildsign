@@ -60,6 +60,37 @@ Rules:
 - Two knobs that both flatten mass toward the middle will converge. Spread a dense cluster across
   *different* axes (one wide and low, one narrow and tall and leaning) rather than nudging one.
 
+## Limbs
+
+`limb(g, p, x, y, w, h, style, dir, far)` is the whole lower half of every quadruped an
+articulated animal part, not a column: **thigh → knee crease → narrower cannon → foot**. The
+knee breaks toward `dir` (`+1` forward, `-1` back); a digitigrade hind leg steps two pixels back
+at the hock, which is the zig-zag that reads as "hound" rather than "pony" at 1x. The cannon is
+two pixels narrower than the thigh on purpose — a one-pixel step disappears into the 1.5x pixel
+grid.
+
+| style | foot | family |
+| --- | --- | --- |
+| `ungulate` | pastern, then a cloven hoof in the accent tone with a dark divide | boar |
+| `digitigrade` | hock pad, toe block, two nails | base quadruped, frill |
+| `plantigrade` | wide flat paw, wrist crease, three toes | floof, biped boots |
+| `raptor` | three raised toes and a spur | drake |
+| `paw` | the original blunt paw | everything still on the shared plan |
+
+Stance and mass are per form, not per species: the body sits higher on the base, drake and frill
+forms (+2 px of leg) than on the boar and floof forms (+1 px), so the heavy animals stay heavy and
+the light ones stand tall. Leg length is the single most readable proportion change at 1x, which is
+why the pass moved `cy` per form rather than only redrawing feet.
+
+**Rejected while doing this**, so it is not re-tried:
+
+- Varying only limb width and height per species. That *is* the doll: six plans, one rectangle,
+  different numbers.
+- Getting there with silhouette `bulk`/`stance`. Measured earlier: it moves the IoU but not the
+  anatomy — the animal still has one straight column per corner.
+- Lengthening every form by the same two pixels. The boar is supposed to be the low, heavy animal
+  in the set; giving it the same leg as a fox flattens the family.
+
 ## Faces
 
 Six eye constructions, one shared idea: pale sclera → dark pupil → catchlight.
@@ -90,8 +121,9 @@ Hard lessons, both paid for in rendered output:
 | `scripts/anim-sheet.ts` | every frame of the reworked families plus a per-cell geometry audit |
 | connectivity sweep | does the shaped sprite carry a detached mass the plan did not intend? Compare ink-cluster counts against the unshaped baseline |
 
-Current state: **0** pairs at or above 0.90 across 155 species, 2,053 at or above 0.62, and 0
-species with a detached mass.
+Current state: **0** pairs at or above 0.90 across 155 species, 1,881 at or above 0.62, and 0
+species with a detached mass. Limbs are articulated on the six shared plans (v0.64.0); the next
+anatomical target is the ~70 lines that still draw their bodies from the same ellipse stack.
 
 ## Traps that have already bitten
 

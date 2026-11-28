@@ -358,15 +358,92 @@ function jawLine(g: Grid, p: Pal, x0: number, x1: number, y: number, lip: boolea
   if (lip) rect(g, x0 + 1, y + 1, x1 - x0 - 2, 1, p.dark);
 }
 
+/**
+ * A limb with a joint. Every quadruped in the game used to stand on one rectangle with a
+ * pale paw, which is why six plans read as one doll with different ornaments: the limb had
+ * no knee, no cannon and no foot that said what kind of animal owned it.
+ *
+ * The limb is thigh → knee → cannon → foot. The knee breaks toward `dir` (+1 forward, -1
+ * back), the cannon is one pixel narrower and offset by that break, and the foot is drawn
+ * per style: a cloven hoof, a hocked toe block with nails, a wide flat paw, three raised
+ * raptor toes, or the original blunt paw.
+ */
+type LimbStyle = 'paw' | 'digitigrade' | 'ungulate' | 'plantigrade' | 'raptor';
+
+function limb(
+  g: Grid,
+  p: Pal,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  style: LimbStyle = 'paw',
+  dir: 1 | -1 = -1,
+  far = false,
+): void {
+  const body = far ? darken(p.body, 0.14) : p.body;
+  const shade = far ? darken(p.dark, 0.08) : p.dark;
+  // Short-legged forms (boar, drake) only have six or seven pixels of limb, so the joint
+  // has to sit at the half-way mark to read at all; longer legs use the anatomical 42%.
+  const knee = h <= 9 ? Math.max(3, Math.round(h * 0.5)) : Math.max(3, Math.round(h * 0.42));
+  const lower = Math.max(2, h - knee);
+  // The cannon is two pixels narrower than the thigh: a step that survives the 1.5x pixel
+  // grid instead of the one-pixel sliver the first attempt drew.
+  const lw = Math.max(2, w - 2);
+  // Thigh, widest at the hip.
+  rect(g, x, y, w, knee, body);
+  rect(g, x + w - 1, y, 1, knee, shade);
+  // A lit front edge gives the thigh volume instead of leaving it a flat block.
+  if (!far) rect(g, x, y + 1, 1, Math.max(1, knee - 2), lighten(body, 0.12));
+  // The joint: a full-width dark crease, a lit knee cap on the leading side and a bump on
+  // the trailing side. This is the row that makes a leg read as bent at battle size.
+  rect(g, x, y + knee - 1, w, 1, p.dark);
+  rect(g, x + (dir > 0 ? 1 : w - 2), y + knee - 2, 1, 1, lighten(body, 0.22));
+  rect(g, x + (dir > 0 ? w - 2 : 1), y + knee, 2, 1, darken(body, 0.12));
+  // A digitigrade hind leg steps back at the hock and forward at the toe: that zig-zag is
+  // the read-at-1x difference between a hound and a pony, so it gets two pixels, not one.
+  const cx = style === 'digitigrade' && dir < 0 ? x - 2 : x + dir * 2;
+  rect(g, cx, y + knee, lw, lower, body);
+  rect(g, cx + lw - 1, y + knee, 1, lower, shade);
+  const fy = y + h;
+  if (style === 'ungulate') {
+    // Pastern, then a cloven hoof in the accent tone.
+    rect(g, cx + (dir > 0 ? 1 : 0), fy - 1, Math.max(2, lw - 1), 2, darken(p.belly, 0.12));
+    rect(g, cx, fy + 1, lw + 1, 3, p.accent2);
+    rect(g, cx + Math.floor((lw + 1) / 2), fy + 1, 1, 3, p.dark);
+    put(g, cx, fy + 1, lighten(p.accent2, 0.25));
+  } else if (style === 'digitigrade') {
+    // A hock pad and a toe block with two nails.
+    rect(g, cx, fy - 1, lw + 1, 2, darken(body, 0.1));
+    rect(g, cx - 1, fy + 1, lw + 2, 2, p.belly);
+    put(g, cx - 1, fy + 1, darken(p.belly, 0.24));
+    put(g, cx + lw, fy + 1, darken(p.belly, 0.24));
+    put(g, cx, fy + 2, p.dark);
+  } else if (style === 'plantigrade') {
+    // A wide flat paw with a wrist crease and three toes.
+    rect(g, cx - 1, fy, lw + 3, 3, p.belly);
+    rect(g, cx - 1, fy, lw + 3, 1, lighten(p.belly, 0.18));
+    for (let i = 0; i < 3; i++) put(g, cx + i * 2 - 1, fy + 2, darken(p.belly, 0.22));
+  } else if (style === 'raptor') {
+    // Three raised toes and a spur: a scaled foot, not a paw.
+    rect(g, cx, fy, lw, 2, body);
+    for (let i = 0; i < 3; i++) {
+      rect(g, cx - 1 + i * 2, fy + 2, 1, 2, p.belly);
+      put(g, cx - 1 + i * 2, fy + 3, p.dark);
+    }
+    put(g, cx + lw - 1, fy, p.accent);
+  } else {
+    rect(g, x - 1, fy, w + 2, 4, p.belly);
+    rect(g, x - 1, fy, w + 2, 1, lighten(p.belly, 0.2));
+    rect(g, x - 1, fy + 3, w + 2, 1, p.dark);
+    put(g, x, fy + 2, darken(p.belly, 0.24));
+    put(g, x + w - 1, fy + 2, darken(p.belly, 0.24));
+  }
+}
+
+/** The blunt paw the old code drew, kept for the plans whose animals do walk on paws. */
 function leg(g: Grid, p: Pal, x: number, y: number, w: number, h: number): void {
-  rect(g, x, y, w, h, p.body);
-  rect(g, x + w - 2, y, 2, h, p.dark);
-  rect(g, x - 1, y + h, w + 2, 4, p.belly);
-  rect(g, x - 1, y + h, w + 2, 1, lighten(p.belly, 0.2));
-  rect(g, x - 1, y + h + 3, w + 2, 1, p.dark);
-  // Two blunt toes read as feet at 4x without turning the leg into a paw.
-  put(g, x, y + h + 2, darken(p.belly, 0.24));
-  put(g, x + w - 1, y + h + 2, darken(p.belly, 0.24));
+  limb(g, p, x, y, w, h, 'paw', -1, false);
 }
 
 /**
@@ -518,7 +595,7 @@ function quadBase(ctx: Ctx): void {
   // the three stages of a line read as three animals instead of one animal that
   // grew a horn. Everything the ornament layers need is written to `geo`.
   const ground = 60;
-  const cy = 40 + bob;
+  const cy = 38 + bob;
   // The build knob: 1 is long and low, 2 is short and tall. Two lone species of the
   // same arch and stage used to be the same animal in two palettes; this is the
   // cheapest way to make them different animals.
@@ -534,8 +611,8 @@ function quadBase(ctx: Ctx): void {
   ctx.geo = { cx: 32, cy, rx, ry, hx, hy, hr: headR, legTop, ground };
 
   // Far pair first, so the near pair overlaps it.
-  leg(g, p, 21, legTop - 5, 5 + st, ground - legTop + 5);
-  leg(g, p, 37, legTop - 5, 5 + st, ground - legTop + 5);
+  limb(g, p, 21, legTop - 5, 5 + st, ground - legTop + 5, 'digitigrade', -1, true);
+  limb(g, p, 37, legTop - 5, 5 + st, ground - legTop + 5, 'digitigrade', 1, true);
   // Body and chest.
   ellipse(g, 32, cy, rx, ry, p.body);
   ellipse(g, 32, cy + 4, rx - 5, Math.max(4, ry - 5), p.belly);
@@ -549,8 +626,8 @@ function quadBase(ctx: Ctx): void {
   thickLine(g, 32 - rx + 16, cy - 1, tipX, tipY, 2 + st, p.body);
   rect(g, tipX - 1, tipY - 1, 4, 3, p.accent);
   // Near pair.
-  leg(g, p, 25, legTop, 6 + st, ground - legTop);
-  leg(g, p, 41, legTop, 6 + st, ground - legTop);
+  limb(g, p, 25, legTop, 6 + st, ground - legTop, 'digitigrade', -1);
+  limb(g, p, 41, legTop, 6 + st, ground - legTop, 'digitigrade', 1);
   // Shoulder and neck; the neck length is the stage's whole silhouette change.
   ellipse(g, 40, cy - ry + 4, 7 + st, 6 + st, p.body);
   poly(g, [[37, cy + 1], [hx - 5, hy + 1], [hx + 2, hy + 3], [hx - 2, cy - 2]], p.body);
@@ -628,11 +705,11 @@ function quadBoar(ctx: Ctx): void {
   const st = ctx.evoStage;
   const ground = 60;
   const legH = [6, 7, 8][st];
-  const cy = ground - legH - 12 + bob;
+  const cy = ground - legH - 13 + bob;
   const rx = [16, 19, 22][st];
   ctx.geo = { cx: 31, cy, rx, ry: 12, hx: 46, hy: cy - 8, hr: 11, legTop: cy + 9, ground };
-  leg(g, p, 21 - st, cy + 4, 8, ground - cy - 4);
-  leg(g, p, 35, cy + 4, 8, ground - cy - 4);
+  limb(g, p, 21 - st, cy + 4, 8, ground - cy - 4, 'ungulate', -1, true);
+  limb(g, p, 35, cy + 4, 8, ground - cy - 4, 'ungulate', 1);
   ellipse(g, 31, cy, rx, 12, p.body);
   ellipse(g, 33, cy + 4, rx - 6, 7, p.belly);
   // Shaggy mane across the shoulders, taller on the last stage.
@@ -672,7 +749,7 @@ function quadDrake(ctx: Ctx): void {
   const st = ctx.evoStage;
   const ground = 60;
   const legH = [4, 6, 8][st];
-  const cy = ground - legH - 8 + bob;
+  const cy = ground - legH - 10 + bob;
   const len = [17, 20, 23][st];
   ctx.geo = { cx: 32, cy, rx: len, ry: 9, hx: 52, hy: cy - 13, hr: 10, legTop: cy + 4, ground };
   // Long tail behind the body.
@@ -689,8 +766,8 @@ function quadDrake(ctx: Ctx): void {
   }
   ellipse(g, 32, cy, len, 9, p.body);
   ellipse(g, 34, cy + 3, len - 6, 5, p.belly);
-  leg(g, p, 20, cy + 4, 7, ground - cy - 4);
-  leg(g, p, 38, cy + 4, 7, ground - cy - 4);
+  limb(g, p, 20, cy + 4, 7, ground - cy - 4, 'raptor', -1, true);
+  limb(g, p, 38, cy + 4, 7, ground - cy - 4, 'raptor', 1);
   // Neck and long snout; the neck gets longer with every stage.
   const headR = [9, 10, 10][st];
   poly(g, [[41, cy], [47, cy - 12 - st * 2], [55, cy - 8 - st * 2], [50, cy + 2]], p.body);
@@ -738,7 +815,7 @@ function quadFloof(ctx: Ctx): void {
   // rest of the quadrupeds: a small round cub, a longer adult.
   const ground = 60;
   const legH = [5, 6, 7][st];
-  const cy = ground - legH - 10 + bob;
+  const cy = ground - legH - 11 + bob;
   const grow = [0, 3, 5][st];
   ctx.geo = { cx: 34, cy, rx: 12 + grow, ry: 10, hx: 46, hy: cy - 10, hr: 9, legTop: cy + 7, ground };
   const tufts: [number, number, number, number][] = [
@@ -749,8 +826,8 @@ function quadFloof(ctx: Ctx): void {
   ];
   for (const [x, y, rx, ry] of tufts) ellipse(g, x, y + bob, rx, ry, p.body);
   ellipse(g, 34, cy + 3 + bob, 13 + grow, 6, p.belly);
-  leg(g, p, 24, cy + 7 + bob, 7, ground - (cy + 7 + bob));
-  leg(g, p, 37, cy + 7 + bob, 7, ground - (cy + 7 + bob));
+  limb(g, p, 24, cy + 7 + bob, 7, ground - (cy + 7 + bob), 'plantigrade', -1, true);
+  limb(g, p, 37, cy + 7 + bob, 7, ground - (cy + 7 + bob), 'plantigrade', 1);
   // A fluffy tail instead of a thin one. The lobes are joined to the torso by a shaft:
   // drawn alone at a fixed x, a narrower silhouette trimmed the body back off them and
   // the tail read as a ball floating beside the animal.
@@ -776,7 +853,7 @@ function quadFrill(ctx: Ctx): void {
   const st = ctx.evoStage;
   const ground = 60;
   const legH = [5, 6, 7][st];
-  const cy = ground - legH - 13 + bob;
+  const cy = ground - legH - 15 + bob;
   const rx = [14, 17, 20][st];
   const headR = [10, 10, 9][st];
   const hx = 47;
@@ -803,15 +880,15 @@ function quadFrill(ctx: Ctx): void {
     put(g, tipX, tipY, lighten(p.accent, 0.3));
   }
   // Far legs, then the body: low and long, sitting closer to the ground than the wolf.
-  leg(g, p, 21, legTop - 3, 6 + st, ground - legTop + 3);
-  leg(g, p, 35, legTop - 3, 6 + st, ground - legTop + 3);
+  limb(g, p, 21, legTop - 3, 6 + st, ground - legTop + 3, 'digitigrade', -1, true);
+  limb(g, p, 35, legTop - 3, 6 + st, ground - legTop + 3, 'digitigrade', 1, true);
   ellipse(g, 32, cy, rx, 11, p.body);
   ellipse(g, 33, cy + 4, rx - 5, 6, p.belly);
   // Brush tail, rooted in the rump and flipping up: a hearth spark, not a whip.
   thickLine(g, 32 - rx + 15, cy, 32 - rx - 2 - st, cy - 4 - st * 2, 4 + st, p.body);
   ellipse(g, 32 - rx - 4 - st, cy - 6 - st * 2, 4, 5, p.accent);
-  leg(g, p, 24, legTop, 7 + st, ground - legTop);
-  leg(g, p, 38, legTop, 7 + st, ground - legTop);
+  limb(g, p, 24, legTop, 7 + st, ground - legTop, 'digitigrade', -1);
+  limb(g, p, 38, legTop, 7 + st, ground - legTop, 'digitigrade', 1);
   // Neck into a broad flat skull with a short muzzle: a fox under a fern.
   poly(g, [[38, cy - 2], [hx - 5, hy + 3], [hx + 3, hy + 6], [36, cy + 4]], p.body);
   ellipse(g, hx, hy, headR, headR - 2, p.body);
@@ -895,8 +972,8 @@ function bipedBase(ctx: Ctx): void {
   ctx.geo = { cx: 32, cy, rx, ry, hx: 32, hy: headCy, hr: headR, legTop: bodyBottom - 3, ground };
 
   // Legs and feet.
-  leg(g, p, 25, bodyBottom - 3, 7, ground - bodyBottom + 3);
-  leg(g, p, 35, bodyBottom - 3, 7, ground - bodyBottom + 3);
+  limb(g, p, 25, bodyBottom - 3, 7, ground - bodyBottom + 3, 'plantigrade', 1);
+  limb(g, p, 35, bodyBottom - 3, 7, ground - bodyBottom + 3, 'plantigrade', 1);
   // Body and belly.
   ellipse(g, 32, cy, rx, ry, p.body);
   ellipse(g, 32, cy + 3, rx - 4, ry - 6, p.belly);

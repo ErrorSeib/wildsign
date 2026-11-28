@@ -1,11 +1,12 @@
 # PROGRESS
 
-Last updated: v0.63.0 (Kindlet and Kindlemaw are drawn on a seventh quadruped form of their own —
-a low hearth-fox under a leaf frill — so the duplicate audit finally reads **zero** pairs at or
-above 0.90 across 155 species, from 89 at v0.61.0; the fix also found that authored forms were
-being wrapped by the hash modulus, which is why an earlier attempt at the same change silently
-drew the base animal, and why bumping the form count instead would have reshuffled forty species;
-everything from the silhouette pass, the deer/stag face rebuild, the seam repair and the earlier
+Last updated: v0.64.0 (every quadruped and biped leg is an articulated limb — thigh, knee crease,
+narrower cannon, and a foot that says what kind of animal owns it: cloven hoof, hock with nails,
+flat paw, raptor toes, boot, or the original blunt paw — with stance and mass set per form so the
+boar and floof stay low while the base, drake and frill forms stand taller, which means five
+families now differ in leg articulation at 1x instead of sharing one rectangle; the duplicate audit
+stays at 0 pairs at or above 0.90, the connectivity sweep is clean, the animation geometry audit is
+clean, and everything from the silhouette pass, the frill form, the deer face rebuild and the earlier
 serpent-jaw, face-language, avian-growth, faint-sink and fence work remains in place).
 
 ## Where the game is now
@@ -28,7 +29,7 @@ release check.
 - **18** areas: 8 towns, 5 routes, 5 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
 - **586** smoke checks (incl. idle-loop ground-line and width checks) (+ `npm run art:sheet` contact sheets, `scripts/dup-audit.ts` and `scripts/art-shots.mjs`) + **3,992** battle-pass checks + **1** Playwright browser smoke + a **108
-  screen** text-size/viewport audit; renderer build **535.13 kB** (172.26 kB gzip), CSS **55.52 kB**
+  screen** text-size/viewport audit; renderer build **536.44 kB** (172.66 kB gzip), CSS **55.52 kB**
   (12.00 kB gzip).
 - Silhouette audit: 155 species, **0** pairs at or above 0.90 IoU inside one archetype and stage
   (89 at v0.61.0, 1 at v0.62.0); 0 species with a detached ink mass, the same as the unshaped

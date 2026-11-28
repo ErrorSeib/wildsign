@@ -1,5 +1,36 @@
 # CHANGELOG
 
+## [0.64.0] — legs, not columns
+
+Six creature plans drew every quadruped and biped leg as one rectangle with a pale paw. That is the
+doll the art notes have been circling for three passes: silhouettes and faces were fixed, but every
+animal still stood on the same limb. This pass makes the limb an articulated part — thigh, knee,
+cannon, foot — with a different foot and stance per form, and gives three forms back the leg length
+the joint needs to read.
+
+### Changed
+- **`limb()` replaces the column.** Thigh → knee crease → cannon two pixels narrower → foot. The
+  knee breaks toward the animal's front or back, a digitigrade hind leg steps back two pixels at
+  the hock, and the thigh carries a lit front edge so it has volume. `leg()` remains as the paw
+  style, so every plan that did not need a change keeps its read.
+- **Five foot styles, one per family idea:** cloven hooves on the boar, hock-and-nails on the base
+  quadruped and the frill, wide flat paws on the floof and the biped boots, three raised raptor toes
+  on the drake, and the original blunt paw on the shared plans.
+- **Stance and mass are per form.** The base, drake and frill forms stand two design pixels higher;
+  the boar and floof forms only one, because the heavy animals are supposed to stay low. A knee in a
+  six-pixel leg cannot read at all, so the joint has to have room to exist.
+- Biped base legs are booted plantigrade feet instead of the shared paw.
+
+### Numbers
+- Duplicate audit: **0** pairs at or above 0.90 across 155 species (unchanged; the pass was measured
+  against it, not aimed at it). Pairs at or above 0.62: 2,053 → 1,881 (legs are a big share of a silhouette).
+- Connectivity: 0 of 155 species carry a detached ink mass, same as the unshaped baseline.
+- Animation geometry audit: every family's plant line, bottom, width and mass range clean.
+- 586 smoke checks, `npm run play` complete (8 sigils → Provost → credits), build 536.44 kB
+  (172.66 kB gzip), 108 text-size screens with 0 failing.
+- `docs/screenshots/creature-sheet-*-0-64.png` regenerated at 2x; in-game captures extended to one
+  species per limb style (Puddlet, Obsidrake, Snowlet, Pebblit, Acorny, Thistlevine).
+
 ## [0.63.0] — the last silhouette twin gets its own skeleton
 
 v0.62.0 left one pair over the audit's line, Kindlet / Joulet at 0.907, and named the reason: two
