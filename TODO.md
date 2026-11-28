@@ -77,9 +77,16 @@ bottom as a record.
       the third-stage crown's horizontal rays removed; armoured plates are a ridge, not
       slabs; Snowveil pinned to its own wisp signature; Eelip given a head. Review tools:
       `npm run art:sheet` (2x contact sheets) and `scripts/art-shots.mjs` (in-game shots).
-- [ ] **Creature art, next** (in order): the five specialised biped plans (KNOWN_ISSUES
-      28); Ashwarden's full-bleed band (27); same-type neighbours with one body (29);
-      serpent coil depth (30).
+- [x] **Biped families, cross-arch duplicates, the band, serpent coils, Quarryclaw**
+      (v0.59.0): all five specialised biped plans rebuilt on `taperedLimb` /
+      `jointedArm` / `jointedLeg` with stage-driven joints; Permafrost became an ice
+      bear on the build knob; the serpent coil is a stack with a tail hook, a hood from
+      stage one, a blunt muzzle and a sixth "dune" form for Sandwrithe; Quarryclaw's
+      crate was a bar mane plus a dotted dome, both redrawn; Ashwarden's band was two
+      orphaned overlay fists (D56) and is gone.
+- [ ] **Creature art, next** (in order): one face language per biped plan
+      (KNOWN_ISSUES 28); a systematic same-type duplicate audit (29); serpent jaw with
+      a hinge (30); then the blob and insect heads, which have had no pass yet.
 - [x] **Fence composition pass** (v0.57.0): run-aware rails and posts, a continuous
       depth rail on vertical runs, capped ends with braces on short runs, a lone tile as a
       single braced post, terrace-break caps, zone-tinted timber; Vesper Keep's two dead 2×2

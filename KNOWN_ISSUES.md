@@ -195,32 +195,36 @@ evolution, nor verified the final-battle credits delay in the browser.
 26. **Props have no interaction.** A barrel, bench or well is solid and silent:
     pressing A at one does nothing. A short line on a bench, or a well that
     restores a little, is authored content waiting to happen.
-27. **A few final forms still draw a full-bleed horizontal band.** The third-stage
-    "crown of light" used to put two horizontal rays across the sprite; v0.58.0
-    inset the sweep and cleared Magmafang and Quarryclaw, but Ashwarden (a
-    stage-three `biped`) still carries a solid run right across its rows. The band
-    is a fill artefact, not art: it survives disabling the crown, so the draw call
-    that produces it has not been found yet. One species, currently.
-28. **The biped plans are the weakest family left.** `bipedBase` gained real
-    growth this pass, but `bipedHooded`, `bipedGolem`, `bipedKnight`,
-    `bipedScarecrow` and `bipedBrute` are still one body with a new hat: a boxy
-    torso, two round shoulder lobes, mitten hands and a square head. They read as
-    dolls in a coat rather than as nine different creatures. This is the single
-    largest art job left.
-29. **Some cross-arch lines still share a body.** Glacierine and Permafrost are
-    both ice quadrupeds of nearly the same mass and read as one animal at battle
-    size; the growth rule separates stages *within* a line better than it
-    separates similar species across lines. Snowveil/Flurrit was fixed this pass;
-    a systematic pass over same-type neighbours has not been done.
-30. **Serpent coils are still shallow.** `serpentBase` now grows its coil and
-    adds a hood from stage two, but the low coil tiers and the ribbon plans read
-    flat next to the bespoke families: the "coil with a fan" silhouette survives
-    on Sandwrithe, Coilit and Coilfang.
-31. **Banded markings fight the armour ridge.** Quarryclaw's `markings` style
-    draws rows of bands, and the ridge of back plates sits under them, so the two
-    read as a crate strapped to the animal. Seen in battle at 1440x900 during the
-    v0.58.0 art review. The fix is to keep markings off the plate area, which needs
-    the marking pass to know where the plan drew its armour.
+27. ~~A few final forms still draw a full-bleed horizontal band.~~ **Fixed in
+    v0.59.0, and it was never a fill bug.** The band on Ashwarden was two dark
+    ellipses in `evolveBack`: the old golem's fists at x=7 and x=57, orphaned when
+    growth moved the arms onto the torso (D56). Deleted; the plan draws its own
+    fists now. Nothing else in the roster draws outside its cell (checked by the new
+    idle-loop width test).
+28. **The specialised bipeds are rebuilt; their heads are still the weak part.**
+    v0.59.0 gave `bipedGolem`, `bipedKnight`, `bipedScarecrow`, `bipedBrute` and
+    `bipedHooded` jointed limbs and stage-driven proportions, and they now read as
+    five different creatures by outline. What is left is the *face*: the scarecrow
+    and the hooded plan share one pair of button eyes and a stitched mouth, and at
+    battle scale the golem's wedge head and the knight's helm are the only two heads
+    in the family that are not a rounded blob with two eyes. A face pass (one face
+    language per plan) is the next job in this family.
+29. **Two cross-arch duplicates fixed, the rest not audited.** Glacierine and
+    Permafrost were one stag in two palettes; Permafrost is now a shaggy ice bear on
+    the short-and-tall build, and `quadBase` reads the build knob, so the mechanism
+    exists. The *audit* does not: no systematic pass has compared every pair of
+    same-type lone species, and there are around forty of them.
+30. **Serpent heads still read a little bird-like at 1x.** The coil stack, the
+    hood and the dune-serpent form are new in v0.59.0 and the "coil with a fan"
+    outline is gone. What remains is the head itself: a wide skull on a thin neck
+    with a short muzzle is close to a waterfowl's proportions, and Coilit and
+    Gneissel (the two first-stage cobras) are the species where it shows. Fixing it
+    properly means a jaw with a hinge rather than a rectangle, which is a head
+    rewrite, not a tweak.
+31. ~~Banded markings fight the armour ridge.~~ **Fixed in v0.59.0.** The shell
+    is three angular slabs instead of a dotted dome, the boar "mane" of parallel
+    bars is a row of spikes, and `markings` stops at `geo.markTop`. Quarryclaw reads
+    as a tusked boar in battle; confirmed in `creature-battle-quarryclaw.png`.
 22. **The mantis is the weakest of the ten hand-built families.** It reads as an
     upright insect with a hanging abdomen and a folded strike arm, but it is the
     thinnest silhouette in the roster: the walking legs are 2 px and the arm's

@@ -2,7 +2,7 @@
  * Creature art shots from the running game.
  *
  * Drives the real build in Chromium and captures what art review needs: a battle
- * frame for four species at play scale, the party and guide lists, and a 2x
+ * frame for each reviewed species at play scale, the party and guide lists, and a 2x
  * window scale inspection of the same four. Needs a dev server (default
  * http://127.0.0.1:3000) and Playwright's chromium.
  *
@@ -47,7 +47,20 @@ const urls = await page.evaluate(() =>
   ),
 );
 
-const SPECIES = ['Pyrewolf', 'Flurrend', 'Quarryclaw', 'Snowveil'];
+// The families this review pass touched, plus one untouched control (Pyrewolf).
+const SPECIES = [
+  'Ashwarden',
+  'Cobbleknight',
+  'Thistlewick',
+  'Acorny',
+  'Nightwarden',
+  'Glacierine',
+  'Permafrost',
+  'Coilfang',
+  'Sandwrithe',
+  'Quarryclaw',
+  'Pyrewolf',
+];
 
 const setup = async () => {
   await page.evaluate(async ([urls, names]) => {
@@ -142,7 +155,7 @@ await page.evaluate(async (urls) => {
   await game.beginBattle({
     kind: 'wild',
     foe: (await import(urls['creature.ts'])).makeCreature(
-      (await import(urls['creatures.ts'])).speciesByName('Flurrend').id,
+      (await import(urls['creatures.ts'])).speciesByName('Ashwarden').id,
       25,
     ),
     foeTeam: [],

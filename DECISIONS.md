@@ -1,5 +1,24 @@
 # DECISIONS
 
+## D56 — Limbs belong to the plan; overlay layers may not place body parts
+
+The orphaned fists that read as a band across Ashwarden were not a drawing mistake,
+they were an architectural one: `evolveBack` drew the golem's fists at fixed
+coordinates because, when it was written, the arms were at those coordinates. Then
+growth moved the arms, and the overlay kept drawing the old ones.
+
+**Decision: only the plan that owns a limb draws it, and it derives the joints from
+its own stage.** Overlay layers (`evolveBack`, `evolveFront`) may draw things that
+hang off the body — a crest, a mantle, a plume, a crown — and must position them
+from `ctx.geo`, never from a coordinate measured off one stage. Anything that is
+*part of the animal* (arms, legs, tail, head) is the plan's job.
+
+The general form of this failure is worth watching for: an overlay that was correct
+for the body it was written against silently becomes an artifact when the body
+changes, and because the artifact is a normal-looking shape in the right palette it
+reads as an art problem rather than a stale reference. The band was diagnosed twice
+as a fill bug before the trace showed two ellipses from a different layer.
+
 ## D55 — Growth is geometry, and the base plan owns it
 
 Every creature plan was authored once, at adult size. `detail` could add a horn or

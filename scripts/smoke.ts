@@ -252,6 +252,57 @@ const diffPixels = (a: string, b: string): number => {
   return n;
 };
 check('Creepcap and Sunbloom no longer share a silhouette', diffPixels(creepcap, sunbloom) > 300, `${diffPixels(creepcap, sunbloom)} pixels differ`);
+
+// Every frame of the idle loop has to sit on the same ground line. A stage that
+// changes proportions can easily push a frame's feet up or down, which reads in
+// game as the creature hovering for one frame of the loop.
+const frameBox = (name: string) => {
+  let minY = 999;
+  let maxY = -1;
+  let minX = 999;
+  let maxX = -1;
+  let ink = 0;
+  for (let f = 0; f < 8; f++) {
+    const g = creatureGrid(speciesByName(name), f);
+    for (let y = 0; y < g.length; y++) {
+      for (let x = 0; x < g[y].length; x++) {
+        if (!g[y][x]) continue;
+        ink += 1;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+      }
+    }
+  }
+  return { minY, maxY, minX, maxX, ink };
+};
+for (const name of ['Ashwarden', 'Cobbleknight', 'Acorny', 'Thistlewick', 'Nightwarden', 'Permafrost', 'Coilfang']) {
+  const boxes = Array.from({ length: 8 }, (_, f) => {
+    const g = creatureGrid(speciesByName(name), f);
+    let lo = 999;
+    let hi = -1;
+    let left = 999;
+    let right = -1;
+    for (let y = 0; y < g.length; y++) {
+      for (let x = 0; x < g[y].length; x++) {
+        if (!g[y][x]) continue;
+        if (y < lo) lo = y;
+        if (y > hi) hi = y;
+        if (x < left) left = x;
+        if (x > right) right = x;
+      }
+    }
+    return { lo, hi, left, right };
+  });
+  const footSpread = Math.max(...boxes.map((b) => b.hi)) - Math.min(...boxes.map((b) => b.hi));
+  const edgeSpread = Math.max(...boxes.map((b) => b.right)) - Math.min(...boxes.map((b) => b.right));
+  check(`${name}'s idle loop keeps one ground line`, footSpread <= 1, `${footSpread} px of foot travel`);
+  check(`${name}'s idle loop keeps one frame width`, edgeSpread <= 2, `${edgeSpread} px of width travel`);
+}
+const ashBox = frameBox('Ashwarden');
+check('no creature is drawn wider than its cell', ashBox.minX >= 0 && ashBox.maxX < 96, `${ashBox.minX}..${ashBox.maxX}`);
+
 const guideFamilyPlaces = new Map<number, number[]>();
 GUIDE.forEach((sp, index) => {
   const places = guideFamilyPlaces.get(sp.line) ?? [];

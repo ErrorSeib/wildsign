@@ -1,6 +1,6 @@
 # PROGRESS
 
-Last updated: v0.58.0 (evolution changes an animal's build — base plans compute body
+Last updated: v0.59.0 (the five specialised biped plans rebuilt on jointed limbs, Permafrost separated from Glacierine, the serpent coil stacked and given a sixth dune form, Quarryclaw's crate removed, and Ashwarden's band traced to two orphaned overlay fists; evolution changes an animal's build — base plans compute body
 mass, leg length, head size and neck from the stage and publish `ctx.geo` for the
 ornament layers — and two broken sprites are fixed; fence art is composed from the run, so a rail line reads as one
 barrier at play scale and at 2x; ten families — the three starter lines plus the boar, bird, beetle, drake,
@@ -30,7 +30,7 @@ release check.
 - **8** types, **8** capture devices, **3** healing tiers, status cures, revives.
 - **18** areas: 8 towns, 5 routes, 5 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
-- **567** smoke checks (+ `npm run art:sheet` contact sheets and `scripts/art-shots.mjs`) + **3,992** battle-pass checks + **1** Playwright browser smoke + a **108
+- **582** smoke checks (incl. idle-loop ground-line and width checks) (+ `npm run art:sheet` contact sheets and `scripts/art-shots.mjs`) + **3,992** battle-pass checks + **1** Playwright browser smoke + a **108
   screen** text-size/viewport audit; renderer build **516.72 kB** (164.77 kB gzip), CSS **55.18 kB**
   (11.91 kB gzip).
 - **Desktop:** Windows installer / portable exe / itch zip and Linux AppImage / tar.gz built from the

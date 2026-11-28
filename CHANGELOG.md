@@ -1,5 +1,81 @@
 # CHANGELOG
 
+## [0.59.0] — five bipeds that are five animals, and the truth about the band
+
+The last pass recorded five art weaknesses instead of fixing them. This pass fixes
+four and a half of them, and the fifth turned out to be a different bug than the
+one written down.
+
+### Changed
+- **The five specialised biped plans are rebuilt on a jointed skeleton.** A shared
+  `taperedLimb` / `jointedArm` / `jointedLeg` pair draws every limb as a tapered
+  segment with an elbow, a knee, a hand and a foot, and each plan places its own
+  joints from its own stage. They now read as five species by outline:
+  `bipedGolem` is a hard-edged slab with a wedge head and square fists (nothing
+  round above the knee); `bipedKnight` is tall, narrow-waisted, with a bell helm,
+  crest, layered pauldrons, greaves and sabatons; `bipedScarecrow` is a crossbar of
+  poles with straw at the wrists and stake feet; `bipedBrute` is a shoulder mass
+  with a small head under it and knuckles that reach the ground at the last stage;
+  `bipedHooded` is a cloth cone with bell sleeves and a void where a face should
+  be, and no legs at all.
+- **Ashwarden's horizontal band was not a fill bug.** It was two dark ellipses in
+  `evolveBack` — the *old* golem's fists, left at x=7 and x=57, where the arms hung
+  before growth moved them onto the torso. Two orphaned balls at the cell edges
+  read as a band straight across a wide final form. Deleted; the golem's fists are
+  now drawn by its own arm, at the hips, in the plan's colours. This also explains
+  why disabling the crown changed nothing, which is what confused the last pass.
+- **Glacierine and Permafrost are two animals.** Both are lone Frost quadrupeds, so
+  both drew the same stag frame in two palettes. Permafrost is now a shaggy ice
+  bear (`quadFloof`) on the short-and-tall build; Glacierine keeps the antlered
+  stag. The `build` knob now reaches `quadBase` (body length, height, leg length,
+  neck), so any two lone species of the same arch can be separated without a new
+  form.
+- **The serpent coil is stacked, not mounded.** `serpentBase` draws one loop per
+  stage, each its own tube with a dark underside, belly scutes and a seam where the
+  next loop passes behind it; the tail leaves the bottom loop and hooks upward past
+  the stack. The hood now exists from the first stage as a collar and spreads with
+  each stage, its coordinates fixed (the old hood passed `headY` as an *x* value,
+  which is why it sat on the body). The snout is a blunt muzzle with a jaw line
+  instead of a beak triangle, which is what made every cobra read as a goose.
+- **Sandwrithe is a dune serpent, not a cobra.** `serpentDune` is a sixth serpent
+  form: one long S on the floor with a dorsal ridge of plates and the head raised at
+  the far end. Coilfang keeps the cobra but gets a rattle; Coilit stays the small
+  cobra.
+- **Quarryclaw stopped carrying a crate.** Two things made it: the boar mane was a
+  row of parallel oblique bars (`evolveBack` form 2) and the Stone shell was a
+  filled dome with dots on it. The mane is now a row of single spikes and the shell
+  is three angular slabs down the spine. `markings` takes `geo` and stops its bands
+  at `geo.markTop`, so the banded markings no longer cross the armour.
+- **The serpent back-sail is gone.** `evolveBack` form 0 ran a polygon out to x=64,
+  so the cell clipped it into a flat sheet of card behind the head. The hood does
+  that job now.
+
+### Added
+- Fifteen idle-loop alignment checks in the smoke suite: for seven of the reworked
+  species, all eight frames must share one ground line (<=1 px) and one width
+  (<=2 px). This is the automated form of "no misaligned frames".
+
+### Verified
+- **Looked at** the seven 2x contact sheets again, plus 4x close-ups of
+  Quarryclaw, Glacierine, Permafrost, Coilfang, Coilit, Gneissel and Sandwrithe
+  while working, and fifteen fresh in-game frames at 1440x900 with no page errors
+  (`errors []`): battle for Ashwarden, Cobbleknight, Thistlewick, Acorny,
+  Nightwarden, Glacierine, Permafrost, Coilfang, Sandwrithe, Quarryclaw and
+  Pyrewolf as the untouched control, the party and field-guide lists, and the
+  battle and party frames at 2x window scale.
+- What those frames show: Ashwarden is a blocky construct with purple arms and one
+  waist band and **no horizontal band**; Cobbleknight is a plumed knight with a
+  cape; Thistlewick is a hunched green mass with its head above the chest; Acorny
+  is a stick effigy with straw hands and an acorn cap; Nightwarden is a hooded
+  cone with a crown; Glacierine is a slim antlered stag and Permafrost a broad
+  shaggy bear; Coilfang is a coil under a spiked hood with one fang; Sandwrithe is
+  a low plated serpent with its head raised; Quarryclaw is a tusked boar with a
+  gold crest and no crate; Pyrewolf is a flame-tailed fox. No frame shows clipping,
+  a sprite off its shadow, or a wrong scale.
+- `npx tsc --noEmit`, `npm test` (**582** checks, up from 567), `npm run play`
+  (full 8-sigil playthrough to credits), `npm run build` (524.15 kB js, 168.27 kB
+  gzip) and `npm run test:text` (108 screens, 0 failing).
+
 ## [0.58.0] — the roster grows up, and a band that should not have been there
 
 The art was still drawn a body at a time: a first stage and its final form were

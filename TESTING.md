@@ -28,6 +28,22 @@ rendered before the shapes held; the rejected ones and why are in `DECISIONS.md`
 `docs/screenshots/starters-before.png`, `starters-after.png`, `starters-title.png`,
 `starters-battle-fish.png`, `starters-battle-stag.png`.
 
+**v0.59.0 added the alignment test that the animation review needed.** "No misaligned
+frames" was a human judgement until now. The smoke suite renders all eight frames of
+seven reworked species (Ashwarden, Cobbleknight, Acorny, Thistlewick, Nightwarden,
+Permafrost, Coilfang) and asserts that every frame shares one ground line (within 1 px)
+and one right edge (within 2 px), plus that no creature is drawn outside its cell. A
+stage that changes proportions per frame — the exact class of bug growth introduces —
+fails these.
+
+The visual review for this pass: four in-game frames at 1440x900 per species list
+(battle, party, guide, 2x battle, 2x party via `scripts/art-shots.mjs`, which also
+asserts `errors []` from the page) and 4x contact-sheet close-ups while iterating.
+Animation beyond the idle loop (hurt, attack, evolution, catch) was exercised by
+`npm run play`, which runs the whole game to the credits, and by the smoke suite's
+battle and evolution checks — but it was **not** watched frame by frame in this pass;
+that is the gap to close next.
+
 **v0.58.0 reviewed the whole roster by eye (method recorded here).** Creature art
 had only ever been checked through numbers and two hand-built families. New tools:
 
