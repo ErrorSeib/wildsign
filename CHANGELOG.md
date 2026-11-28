@@ -1,5 +1,56 @@
 # CHANGELOG
 
+## [0.60.0] — six faces, a hinged jaw, and a faint you can see
+
+The last pass rebuilt the biped bodies and the serpent coils and wrote down what was
+still wrong with them. This pass closes those three items and adds a fourth check the
+project did not have: the battle shot frame by frame while it animates.
+
+### Changed
+- **Every biped family has its own face, in shape rather than colour.** A small face
+  vocabulary — `faceEye(kind)` with six eye geometries (`round`, `slit`, `socket`,
+  `lens`, `button`, `pinprick`), `stitchedMouth`, `jawLine` — is applied once per plan:
+  `bipedBase` gets round eyes, cheeks and a smile; `bipedGolem` two machined `lens`
+  eyes under an overhanging brow with a seam for a mouth; `bipedKnight` one visor slit
+  split by a nasal bar with two `pinprick` glints; `bipedScarecrow` two `button` eyes
+  (one a pixel lower) with a stitched grin and straw wisps; `bipedBrute` deep `socket`
+  eyes under a heavy dark brow with a lipped `jawLine`; `bipedHooded` two `pinprick`
+  points inside a void, with a cloth fold and no mouth at all. Scarecrow and hooded no
+  longer share a language. Read at 2x in `creature-sheet-biped-0-60.png` and at 1x in
+  `creature-battle-2x.png`.
+- **The serpent head is a skull with a jaw, not a wedge.** `serpentHead` (shared by the
+  cobra and dune plans) draws a cranium, a lit snout, an INK mouth line, a jaw slab that
+  drops further at each stage (`open = [0, 1, 2][stage]`), two hinge pixels, fangs
+  (1 / 2 / 4 by stage), a nostril and slit eyes under a brow ridge. Sandwrithe's
+  mushroom-cap "spade" is now a low crest behind the skull. Gneissel, Coilit, Coilfang
+  and Sandwrithe all read as reptiles at 1x and each stage's head differs.
+- **The duplicate audit found a systemic bird bug, not five bad sprites.** Silhouettes
+  resampled to 24x24 over their own bounding box and compared by IoU (shape, not size)
+  listed 42 pairs over 0.72; the visually real cluster was the stage-three avians.
+  Cause: `avianBase` grew an 18 px wing, a long tail and a crest at stage three whatever
+  the form, and `evolveBack` gave forms 0, 4 *and* 5 the same five display streamers, so
+  five lines ended as one fan bird in five palettes. Growth is now form-driven (wing
+  spread, tail length, crest presence), the streamers belong to the phoenix only, and
+  the duplicate pins moved: Tempestrel is a storm crow, Songstorm a membrane-winged
+  storm bird, Wander keeps the phoenix display, Swifttail is a swift, Rayfin a flat
+  glider, Thundershrike a kite. Judged genuinely distinct and left alone: Glacierine
+  (antlered stag) / Permafrost (ice bear), Quarryclaw / Basaltine, Gneissel / Coilit.
+- **A fainted creature now visibly faints.** The battle sprite used to stay standing
+  while the log said it had fainted. `battle-foe`/`battle-player` gain a `fainted` class
+  on zero HP and `faint-sink` sinks and dims the sprite where it stands, then holds.
+  Found by watching the battle frame by frame, not by reading the code.
+
+### Added
+- `scripts/anim-shots.mjs` — drives a real battle and screenshots the idle loop, a
+  move and its hurt flash, a faint, an evolution and a capture throw (17 frames into
+  `docs/screenshots/anim-*.png`). This is the first animation evidence that is
+  inspectable rather than asserted.
+
+### Verified
+- `npx tsc --noEmit` clean; `npm test` **582 checks**; `npm run play` reaches credits;
+  `npm run build` **525.58 kB** (168.80 kB gzip); `npm run test:text` 108 screens,
+  0 failing. Sheets regenerated at 2x as `creature-sheet-*-0-60.png`.
+
 ## [0.59.0] — five bipeds that are five animals, and the truth about the band
 
 The last pass recorded five art weaknesses instead of fixing them. This pass fixes

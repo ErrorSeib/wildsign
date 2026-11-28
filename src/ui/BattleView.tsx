@@ -220,7 +220,10 @@ export function BattleView() {
         <HpBar hp={b.foe.hp} max={foeStats.maxHp} />
       </div>
 
-      <div key={b.foe.uid} className={`battle-foe ${pops.foe && !pops.foe.heal ? 'struck' : ''}`}>
+      <div
+        key={b.foe.uid}
+        className={`battle-foe ${pops.foe && !pops.foe.heal ? 'struck' : ''} ${b.foe.hp <= 0 ? 'fainted' : ''}`}
+      >
         <CreatureSprite
           species={foeSpecies}
           className="battle-sprite foe-sprite"
@@ -233,7 +236,10 @@ export function BattleView() {
         ) : null}
       </div>
 
-      <div key={active.uid} className={`battle-player ${pops.me && !pops.me.heal ? 'struck' : ''}`}>
+      <div
+        key={active.uid}
+        className={`battle-player ${pops.me && !pops.me.heal ? 'struck' : ''} ${active.hp <= 0 ? 'fainted' : ''}`}
+      >
         <CreatureSprite
           species={activeSpecies}
           className="battle-sprite player-sprite"

@@ -35,6 +35,9 @@ bottom as a record.
 
 ## P2 — content and polish
 
+- [ ] Capture the whole eight-frame idle loop of every family as a filmstrip (v0.60.0
+      sampled three frames of two families). The loop exists; the evidence is partial.
+
 - [x] **Redraw a creature line on its own skeleton** (v0.50.0): the Emberling line is a bespoke
       three-stage wolf with a brush tail, mane and stage-specific fire, drawn with a frame counter
       for tail sway, ear flick and flame flicker; the line is `quad` in the data so its ACT reads
@@ -252,6 +255,11 @@ bottom as a record.
 - [ ] Final human playtest and balance pass.
 
 ## Done (kept for the record)
+
+- [x] Six biped face languages (`faceEye`, `stitchedMouth`, `jawLine`) — v0.60.0.
+- [x] Shared hinged-jaw `serpentHead` for the cobra and dune serpents — v0.60.0.
+- [x] Duplicate audit: normalised-silhouette IoU, avian cluster fixed per form — v0.60.0.
+- [x] `scripts/anim-shots.mjs` frame-by-frame animation evidence; faint sink added — v0.60.0.
 
 - [x] 151-creature guide with habitats, evolution and filters.
 - [x] All eight sigils, eight towns, five routes, four interiors.

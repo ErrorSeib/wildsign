@@ -2826,6 +2826,29 @@ img.pixel,
   animation: struck-shake 0.32s steps(4), struck-flash 0.32s steps(4);
 }
 
+/* A fainted creature used to stay standing while the log said it had fainted,
+   which read as a bug. It now sinks and dims where it stands, and stays there. */
+@keyframes faint-sink {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 1;
+  }
+  55% {
+    transform: translate(0, 14px) rotate(-3deg);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate(0, 26px) rotate(-6deg);
+    opacity: 0.25;
+  }
+}
+
+.battle-foe.fainted .battle-sprite,
+.battle-player.fainted .battle-sprite {
+  animation: faint-sink 0.5s steps(5) forwards;
+  filter: saturate(0.35) brightness(0.7);
+}
+
 @keyframes zone-in {
   0% {
     opacity: 1;

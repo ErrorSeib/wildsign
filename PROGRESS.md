@@ -1,6 +1,9 @@
 # PROGRESS
 
-Last updated: v0.59.0 (the five specialised biped plans rebuilt on jointed limbs, Permafrost separated from Glacierine, the serpent coil stacked and given a sixth dune form, Quarryclaw's crate removed, and Ashwarden's band traced to two orphaned overlay fists; evolution changes an animal's build — base plans compute body
+Last updated: v0.60.0 (six biped plans with six face languages, serpent heads rebuilt on
+a shared hinged-jaw `serpentHead`, the avian duplicate cluster traced to form-independent
+stage-three growth and fixed, and the battle's faint given a visible sink — the first
+animation evidence captured frame by frame; the five specialised biped plans rebuilt on jointed limbs, Permafrost separated from Glacierine, the serpent coil stacked and given a sixth dune form, Quarryclaw's crate removed, and Ashwarden's band traced to two orphaned overlay fists; evolution changes an animal's build — base plans compute body
 mass, leg length, head size and neck from the stage and publish `ctx.geo` for the
 ornament layers — and two broken sprites are fixed; fence art is composed from the run, so a rail line reads as one
 barrier at play scale and at 2x; ten families — the three starter lines plus the boar, bird, beetle, drake,

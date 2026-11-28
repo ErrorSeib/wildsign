@@ -16,6 +16,39 @@ verified.
 | Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0; final party 100/100/100/100 (v0.44.0) |
 | Full sweep | `npm run play:full` | complete, all 36 trainers, all 151 dex species obtainable, long-road scaling active, 89 wild species caught at Lv. 93–100 in **194.8s** with **0 failed**, 201s wall, exit 0 (v0.43.1) |
 
+## Animation evidence (v0.60.0)
+
+Animation used to be asserted (idle-loop geometry checks in smoke) rather than looked
+at. `scripts/anim-shots.mjs` now drives a real battle in Chromium and screenshots it
+while it moves:
+
+```
+node scripts/anim-shots.mjs          # 17 frames into docs/screenshots/anim-*.png
+ANIM_OUT=shots/anim node scripts/anim-shots.mjs
+```
+
+It boots a new game, imports the live modules from the page, puts Cobbleknight /
+Coilfang / Ashwarden in the party, and then:
+
+| Frames | What is happening |
+| --- | --- |
+| `anim-idle-0..2` | the battle menu, three moments 170 ms apart (the idle loop) |
+| `anim-attack-0..3` | a move landing, 60–200 ms in — catches the 0.32 s shake + flash |
+| `anim-faint-0..2` | a wild foe at 0 HP, 30 / 160 / 380 ms into the new faint sink |
+| `anim-evolve-0..2` | `checkEvolution()` on a Lv. 40 Quarrycub (text-paced sequence) |
+| `anim-catch-0..3` | a Field Orb thrown at a Sandwrithe |
+
+**v0.60.0 results, read frame by frame.** Idle: the sprite redraws on the same ground
+line with no leftover pixels between frames. Attack: both sprites flash to brightness 3
+and drop to 0.35 during the shake, damage pops above the foe, neither sprite leaves its
+baseline and neither changes scale. Faint: the foe dims, tilts about 6° and sinks, and
+stays sunk. Evolution: a dialog line over the world, then the evolved sprite — there is
+no morph animation by design. Catch: the orb line, the device breaking, and the foe's
+reply are all text-paced, no sprite overlay is left behind.
+
+The script fails loudly on a page error (prints `errors [...]`). It is not part of
+`npm test`: it needs the dev server and a browser.
+
 ## Creature art review (v0.50.0 → v0.51.0)
 
 All three starter lines were redrawn on bespoke skeletons. Each was reviewed as

@@ -138,17 +138,26 @@ const FORM_BY_NAME: Record<string, number> = {
   Grimlet: 5,
   Nightwarden: 5,
   // Avians: songbird, owl, crow, bat, kite, phoenix.
+  // Tempestrel, Songstorm and Wander all drew the phoenix display body at stage three,
+  // so three different lines ended in the same bird with three palettes.
+  // A sleek storm crow: it was the same fan as the wanderer's phoenix display.
+  Tempestrel: 2,
+  // A storm bird with membrane wings, not a second phoenix display.
+  Songstorm: 3,
   Fluffin: 0,
   Chirpet: 0,
   Pipwing: 1,
-  Swifttail: 5,
+  Swifttail: 2,
   Kitewing: 4,
   Stormcrow: 2,
   Aetherplume: 5,
-  Rayfin: 4,
+  // A ray is a flat glider, and it was drawing the same small kite as Kitewing.
+  Rayfin: 3,
   Battic: 3,
-  Thundershrike: 2,
-  Wander: 4,
+  // The storm herald flies like a kite; it was the same crow as Stormcrow.
+  Thundershrike: 4,
+  // The wanderer keeps the phoenix display, which is what makes it the road's bird.
+  Wander: 5,
   // Serpents: cobra, eel, wyrm, vine, kraken.
   Eelip: 1,
   Vinesque: 3,
@@ -276,6 +285,71 @@ function eye(g: Grid, x: number, y: number, w = 4, h = 5, iris?: string): void {
 function eyes(g: Grid, x1: number, x2: number, y: number, w = 4, h = 5, iris?: string): void {
   eye(g, x1, y, w, h, iris);
   eye(g, x2, y, w, h, iris);
+}
+
+/**
+ * Faces are a language per family, not a palette swap.
+ *
+ * Six biped families and six ways of making an eye: the generic creature's round
+ * eye with a white and a pupil, a reptile's slit, a brute's deep socket with a
+ * point of light in it, a construct's glowing lens, a scarecrow's sewn button and
+ * the hooded plan's two pinpricks in a void. A face is therefore an eye geometry
+ * plus a brow/jaw structure plus whether there is a mouth at all, and each plan
+ * places it on its own head.
+ */
+type FaceEye = 'round' | 'slit' | 'socket' | 'lens' | 'button' | 'pinprick';
+
+function faceEye(g: Grid, p: Pal, kind: FaceEye, x: number, y: number, w: number, h: number): void {
+  if (kind === 'round') {
+    eye(g, x, y, w, h, eyeIris(p));
+    return;
+  }
+  if (kind === 'slit') {
+    // A reptile's eye: an amber iris with a vertical pupil and a brow above it.
+    rect(g, x, y, w, h, p.accent);
+    rect(g, x + Math.floor(w / 2), y, 1, h, INK);
+    put(g, x, y, lighten(p.accent, 0.4));
+    rect(g, x, y + h, w, 1, p.dark);
+    return;
+  }
+  if (kind === 'socket') {
+    // A recess in the skull with one point of light at the back of it.
+    ellipse(g, x + w / 2, y + h / 2, w / 2 + 1, h / 2 + 1, p.dark);
+    rect(g, x, y, w, h, INK);
+    put(g, x + 1, y + 1, lighten(p.accent, 0.55));
+    return;
+  }
+  if (kind === 'lens') {
+    // A machined aperture: a dark housing with a lit bar inside it.
+    rect(g, x - 1, y - 1, w + 2, h + 2, p.dark);
+    rect(g, x, y, w, h, p.accent);
+    rect(g, x + 1, y + Math.floor(h / 2), Math.max(1, w - 2), 1, lighten(p.accent, 0.6));
+    return;
+  }
+  if (kind === 'button') {
+    // A sewn button: round, with two holes and a thread cross.
+    ellipse(g, x + w / 2, y + h / 2, w / 2 + 0.5, h / 2 + 0.5, p.belly);
+    put(g, x + 1, y + 1, INK);
+    put(g, x + w - 1, y + h - 1, INK);
+    put(g, x + 1, y + h - 1, p.accent2);
+    return;
+  }
+  // A pinprick of light, all that a hollow has.
+  put(g, x, y, p.accent);
+  put(g, x, y + 1, mix(p.accent, INK, 0.5));
+}
+
+/** A stitched mouth of dashes, used by anything sewn rather than grown. */
+function stitchedMouth(g: Grid, p: Pal, cx: number, y: number, half: number, bite: number): void {
+  for (let i = -half; i <= half; i += 2) {
+    put(g, cx + i, y + (i < 0 ? 0 : bite), i % 4 === 0 ? p.dark : INK);
+  }
+}
+
+/** A jaw line with a lip under it, used by anything with a mouth and a chin. */
+function jawLine(g: Grid, p: Pal, x0: number, x1: number, y: number, lip: boolean): void {
+  rect(g, x0, y, x1 - x0, 1, INK);
+  if (lip) rect(g, x0 + 1, y + 1, x1 - x0 - 2, 1, p.dark);
 }
 
 function leg(g: Grid, p: Pal, x: number, y: number, w: number, h: number): void {
@@ -732,9 +806,14 @@ function bipedBase(ctx: Ctx): void {
   rect(g, 30, headCy + headR - 2, 5, 4, p.body);
   ellipse(g, 32, headCy, headR, headR - 2, p.body);
   ellipse(g, 32, headCy + 4, headR - 5, 4, p.belly);
-  // Muzzle.
+  // Muzzle and the friendly face: round eyes with whites, a cheek on each side and a
+  // small smile. This is the "creature" language, and no specialised plan uses it.
   rect(g, 29, headCy + 3, 7, 4, p.body);
-  rect(g, 29, headCy + 7, 7, 1, INK);
+  put(g, 32 - headR + 2, headCy + 4, p.accent);
+  put(g, 32 + headR - 3, headCy + 4, p.accent);
+  put(g, 31, headCy + 7, INK);
+  put(g, 33, headCy + 7, INK);
+  put(g, 32, headCy + 6, INK);
   const eyeW = headR > 11 ? 5 : 4;
   eyes(g, 32 - headR + 3, 32 + headR - 3 - eyeW, headCy - 2, eyeW, eyeW + 1, eyeIris(p));
   rect(g, 32 - headR + 3, headCy - 3, eyeW, 1, p.dark);
@@ -924,13 +1003,15 @@ function bipedGolem(ctx: Ctx): void {
   }
   // Head: a wedge sunk between the shoulders, glowing slit eyes under a brow slab.
   poly(g, [[32 - 8, headY + 10], [32 - 6, headY], [32 + 6, headY], [32 + 8, headY + 10]], p.body);
+  // Face: two machined lenses under a brow that overhangs them, and no mouth — the
+  // "mouth" is a seam with two crack ticks, because this is a stone with a light in it.
   rect(g, 32 - 7, headY + 1, 14, 2, p.accent2);
-  rect(g, 32 - 8, headY + 4, 16, 1, p.dark);
-  for (const ex of [32 - 4, 32 + 2]) {
-    rect(g, ex, headY + 4, 2, 3, p.accent);
-    put(g, ex, headY + 4, lighten(p.accent, 0.45));
-  }
-  rect(g, 32 - 3, headY + 8, 6, 1, INK);
+  rect(g, 32 - 8, headY + 3, 16, 2, p.dark);
+  faceEye(g, p, 'lens', 32 - 6, headY + 6, 4, 2);
+  faceEye(g, p, 'lens', 32 + 2, headY + 6, 4, 2);
+  rect(g, 32 - 4, headY + 9, 9, 1, INK);
+  put(g, 32 - 6, headY + 8, p.dark);
+  put(g, 32 + 5, headY + 10, p.dark);
   // A core between the shoulder blades and cracks that spread from it.
   poly(g, [[32, top + 8], [28, top + 14], [36, top + 14]], p.accent);
   put(g, 32, top + 11, lighten(p.accent, 0.4));
@@ -988,9 +1069,14 @@ function bipedKnight(ctx: Ctx): void {
     [[32 - 6, helmY + 8], [32 - 7, helmY - 2], [32 - 3, helmY - 6], [32 + 3, helmY - 6], [32 + 7, helmY - 2], [32 + 6, helmY + 8]],
     p.accent2,
   );
+  // Face: one visor slit, split by a nasal bar, with two glints behind it. A helm has
+  // no mouth and no cheeks; the whole face is the gap in the steel.
   rect(g, 32 - 5, helmY + 1, 10, 3, INK);
-  for (const ex of [32 - 4, 32 + 2]) rect(g, ex, helmY + 2, 2, 1, p.accent);
-  rect(g, 31, helmY - 3, 2, 5, p.body);
+  rect(g, 32 - 5, helmY + 1, 10, 1, p.accent2);
+  faceEye(g, p, 'pinprick', 32 - 3, helmY + 2, 1, 1);
+  faceEye(g, p, 'pinprick', 32 + 2, helmY + 2, 1, 1);
+  rect(g, 31, helmY + 1, 2, 3, p.body);
+  rect(g, 31, helmY - 3, 2, 4, p.accent);
   rect(g, 32 - 4, helmY - 5, 8, 2, p.accent);
   if (st >= 1) {
     poly(g, [[32, helmY - 5], [29, helmY - 11], [32, helmY - 9], [35, helmY - 11]], p.accent);
@@ -1072,9 +1158,13 @@ function bipedScarecrow(ctx: Ctx): void {
     rect(g, 24, headY - 7, 16, 3, p.accent2);
     rect(g, 30, headY - 10, 4, 3, p.dark);
   }
-  // Button eyes and a stitched grin.
-  eyes(g, 28, 34, headY - 1, 3, 3, eyeIris(p));
-  for (let i = 0; i < 3; i++) put(g, 30 + i * 2, headY + 4, INK);
+  // Face: two sewn buttons, one a pixel lower than the other, and a stitched grin.
+  // Nothing on this plan is symmetrical, which is the whole tell.
+  faceEye(g, p, 'button', 28, headY - 1, 3, 3);
+  faceEye(g, p, 'button', 34, headY, 3, 3);
+  stitchedMouth(g, p, 32, headY + 4, 3, 1);
+  put(g, 26, headY + 5, p.accent);
+  put(g, 38, headY + 6, p.accent);
   if (detail > 0) {
     // Crows take the straw; a few loose stalks stuck in the hem.
     thickLine(g, 32 - 7, sackBottom, 32 - 10, sackBottom + 5, 1, p.accent);
@@ -1112,7 +1202,12 @@ function bipedBrute(ctx: Ctx): void {
   for (const side of [-1, 1]) {
     poly(g, [[32 + side * 3, headY + 8], [32 + side * 6, headY + 13], [32 + side * 4, headY + 8]], p.light);
   }
-  eyes(g, 27, 35, headY + 2, 3, 3, eyeIris(p));
+  // Face: deep sockets under a heavy brow, a wide jaw line with a lip. The tusks
+  // above sit outside the mouth, which is what makes it a brute and not a bear.
+  rect(g, 27, headY + 1, 11, 1, p.dark);
+  faceEye(g, p, 'socket', 27, headY + 4, 3, 3);
+  faceEye(g, p, 'socket', 34, headY + 4, 3, 3);
+  jawLine(g, p, 28, 36, headY + 9, true);
   // Arms: outside the torso, elbows out, knuckles low.
   for (const side of [-1, 1]) {
     const sx = 32 + side * (shoulder - 2);
@@ -1175,10 +1270,12 @@ function bipedHooded(ctx: Ctx): void {
   );
   ellipse(g, 32, top - 1, 7, 7, INK);
   ellipse(g, 33, top + 1, 5, 5, '#05070c');
-  for (const ex of [29, 35]) {
-    rect(g, ex, top - 2, 2, 2, p.accent);
-    put(g, ex, top - 2, lighten(p.accent, 0.35));
-  }
+  // A fold of cloth across the opening, so the void has depth to it.
+  poly(g, [[32 - 5, top - 3], [32 + 5, top - 3], [32 + 3, top + 1], [32 - 3, top + 1]], '#03050a');
+  // Face: no eyes, no mouth, no brow — two pinpricks of light deep in the dark. The
+  // hood is the face, and anything more stops it being a void.
+  faceEye(g, p, 'pinprick', 29, top - 2, 1, 1);
+  faceEye(g, p, 'pinprick', 34, top - 1, 1, 1);
   // A rope belt once the robe is long enough to need one.
   if (st >= 1) {
     rect(g, 32 - halfHem + 3, top + 22, (halfHem - 3) * 2, 2, p.accent2);
@@ -1231,6 +1328,50 @@ function biped(ctx: Ctx): void {
     default:
       bipedBase(ctx);
   }
+}
+
+/**
+ * A reptile head, shared by every serpent plan.
+ *
+ * The mouth is a *line*, not a slab: a lit snout above it, a jaw slab below it, and a
+ * hinge pixel at the corner where the two meet. The jaw drops one pixel per stage, so
+ * a hatchling's mouth is shut and an adult's is open with fangs hanging into the gap.
+ * A wedge snout with a thick dark band under it reads as a beak; a line with a jaw
+ * under it reads as a reptile.
+ */
+function serpentHead(ctx: Ctx, hx: number, hy: number, hr: number, len: number): void {
+  const { g, p } = ctx;
+  const st = ctx.evoStage;
+  const tip = hx + len;
+  const hingeX = hx - Math.round(hr * 0.45);
+  const mouthY = hy + 3;
+  const open = [0, 1, 2][st];
+  // Skull: flattened on top, widest at the hinge, jaw line low on the side.
+  ellipse(g, hx, hy, hr + 1, hr - 3, p.body);
+  rect(g, hx - hr + 1, hy - 2, hr * 2 - 2, 1, p.dark);
+  // Snout: two rows, lit on top, running out to a blunt tip.
+  rect(g, hx - 1, hy + 1, tip - hx, 2, p.body);
+  rect(g, hx - 1, hy + 1, tip - hx, 1, p.light);
+  // The mouth: one line from the hinge to the tip corner.
+  rect(g, hingeX, mouthY, tip - hingeX - 1, 1, INK);
+  // The jaw hangs below it, dropping with every stage.
+  rect(g, hingeX + 1, mouthY + 1, tip - hingeX - 3, 1 + open, p.belly);
+  rect(g, hingeX + 1, mouthY + 1 + open, tip - hingeX - 3, 1, p.dark);
+  put(g, hingeX, mouthY, INK);
+  put(g, hingeX, mouthY + 1, p.dark);
+  // Fangs hang from the top jaw into the gap, more of them every stage.
+  put(g, tip - 4, mouthY + 1, EYE_W);
+  if (st >= 1) put(g, tip - 7, mouthY + 1, EYE_W);
+  if (st >= 2) {
+    put(g, tip - 6, mouthY + 2, EYE_W);
+    put(g, tip - 10, mouthY + 1, EYE_W);
+  }
+  put(g, tip - 3, hy + 2, INK);
+  // Eyes on the side of the skull under a brow ridge: the reptile's slit.
+  const eyeW = hr > 9 ? 4 : 3;
+  rect(g, hx - 6, hy - 2, hr + 4, 1, p.dark);
+  faceEye(g, p, 'slit', hx - 5, hy - 1, eyeW, 2);
+  faceEye(g, p, 'slit', hx + 1, hy - 1, eyeW, 2);
 }
 
 function serpentBase(ctx: Ctx): void {
@@ -1298,22 +1439,8 @@ function serpentBase(ctx: Ctx): void {
     }
   }
 
-  // Head: skull, jaw, snout, nostril and fangs at the last stage.
-  ellipse(g, 33, headY, headR + 1, headR - 3, p.body);
-  ellipse(g, 34, headY + 3, headR - 4, 4, p.belly);
-  rect(g, 33 + headR - 4, headY - 1, 7, 5, p.body);
-  rect(g, 33 + headR - 4, headY + 4, 7, 1, INK);
-  rect(g, 33 + headR - 4, headY - 2, 7, 1, p.light);
-  put(g, 33 + headR + 1, headY + 2, p.dark);
-  put(g, 33 + headR + 4, headY - 1, INK);
-  if (st >= 2) {
-    put(g, 33 + headR + 1, headY + 5, EYE_W);
-    put(g, 33 + headR + 5, headY + 5, EYE_W);
-  }
-  const eyeW = headR > 9 ? 4 : 3;
-  eyes(g, 29, 37, headY - 3, eyeW, eyeW + 1, eyeIris(p));
-  rect(g, 29, headY - 4, eyeW, 1, p.dark);
-  rect(g, 37, headY - 4, eyeW, 1, p.dark);
+  // Head: one shared reptile head with a hinged jaw, longer snout every stage.
+  serpentHead(ctx, 33, headY, headR, 6 + st * 2);
   // Crest and dorsal spines, keyed to stage so they build up.
   if (detail > 0 || feature === 0) {
     poly(g, [[33, headY - headR - 1], [29, headY - headR + 4], [37, headY - headR + 4]], p.accent);
@@ -1354,10 +1481,11 @@ function serpentDune(ctx: Ctx): void {
     ellipse(g, 50 + t * 4, floor - 3 - t * (floor - 3 - headY - 6), thick - 1 - Math.round(t * 2), thick - 1 - Math.round(t * 2), p.body);
   }
   ctx.geo = { cx: 26, cy: floor, rx: 22, ry: thick, hx: 55, hy: headY, hr: 9, legTop: floor, ground: 58 };
-  ellipse(g, 55, headY, 9, 7, p.body);
-  poly(g, [[55, headY - 8], [48, headY + 2], [55, headY + 4], [62, headY + 2]], p.accent2);
-  ellipse(g, 56, headY + 3, 6, 3, p.belly);
-  eyes(g, 51, 58, headY - 2, 3, 4, eyeIris(p));
+  // A low crest behind the skull — not a plate over it, which read as a mushroom cap.
+  for (let i = 0; i < 3; i++) {
+    poly(g, [[47 + i * 3, headY - 2], [49 + i * 3, headY - 8 + i], [51 + i * 3, headY - 2]], p.accent2);
+  }
+  serpentHead(ctx, 54, headY, 8, 7);
   // A dorsal ridge of sand plates down the whole back.
   for (let i = 0; i < 5 + st; i++) {
     const t = 0.16 + i * 0.13;
@@ -1546,7 +1674,11 @@ function avianBase(ctx: Ctx): void {
   const cy = 34 + bob;
   const headR = [10, 9, 8][st];
   const headCy = cy - 14;
-  const wing = [11, 14, 18][st];
+  // The form decides how the adult grows. Every stage-three bird used to spread an
+  // 18 px wing and grow a long tail, which made five lines one fan with five palettes.
+  const longWing = ctx.form === 4 || ctx.form === 5;
+  const wing = [11, 14, 18][st] + (longWing ? 0 : -4);
+  const longTail = ctx.form === 2 || ctx.form === 4 || ctx.form === 5;
   ctx.geo = { cx: 32, cy, rx: bodyR, ry: bodyR, hx: 32, hy: headCy, hr: headR, legTop: cy + bodyR - 4, ground };
   // Legs.
   for (const lx of [28, 35]) {
@@ -1583,8 +1715,8 @@ function avianBase(ctx: Ctx): void {
   eyes(g, 32 - 3, 32 + 3, headCy - 3, eyeW, eyeW + 1, eyeIris(p));
   rect(g, 32 - 3, headCy - 4, eyeW, 1, p.dark);
   rect(g, 32 + 3, headCy - 4, eyeW, 1, p.dark);
-  // Crest.
-  if (detail > 0 || feature === 0) {
+  // Crest: songbirds, owls and kites have one, the crow and the bat do not.
+  if (ctx.form !== 2 && ctx.form !== 3 && (detail > 0 || feature === 0)) {
     poly(g, [[32, headCy - headR - 1], [29, headCy - headR - 7 - st], [35, headCy - headR - 3]], p.accent);
   }
   if (detail > 1 || (detail === 0 && feature === 1)) {
@@ -1593,8 +1725,9 @@ function avianBase(ctx: Ctx): void {
   if (feature === 2) {
     for (let i = 0; i < 3; i++) put(g, 44 + i, cy - 3 + i + bob, p.accent);
   }
-  // Tail feathers grow with the body.
-  poly(g, [[32 - bodyR + 2, cy], [32 - bodyR - 4 - st * 2, cy - 4], [32 - bodyR - 2 - st, cy + 5]], p.accent2);
+  // Tail feathers grow with the body — but only on the birds whose form has a tail.
+  const tail = longTail ? 4 + st * 3 : 1 + st;
+  poly(g, [[32 - bodyR + 2, cy], [32 - bodyR - tail, cy - 4], [32 - bodyR - tail + 2, cy + 5]], p.accent2);
 }
 
 function avianOwl(ctx: Ctx): void {
@@ -2637,7 +2770,9 @@ function evolveBack(ctx: Ctx): void {
   }
 
   if (ctx.arch === 'avian') {
-    if (form === 0 || form === 4 || form === 5) {
+    if (form === 5) {
+      // Long display streamers belong to the phoenix body. Drawn for forms 0 and 4 they
+      // gave every adult bird the same five-feather fan.
       const count = detail >= 2 ? 5 : 3;
       for (let i = 0; i < count; i++) {
         const tx = 20 + i * (24 / Math.max(1, count - 1));

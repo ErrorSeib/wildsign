@@ -1,5 +1,34 @@
 # DECISIONS
 
+## D59 — A fainted creature must visibly faint
+
+The battle log has said "Wild X fainted!" since v0.1 while the sprite kept standing,
+which reads as a rendering bug rather than a design choice. Faint is a state the player
+should see, not infer: `faint-sink` drops the sprite 26 px, tilts it six degrees and
+holds it at 25% opacity over half a second. It is keyed off `hp <= 0` on the battle
+view, so it cannot drift from the health bar, and it is CSS-only so the reduced-motion
+path can shorten it without touching the store.
+
+## D58 — The form decides how a creature grows; overlays may not decide its silhouette
+
+The avian duplicate cluster happened because two rules collided: `avianBase` grew the
+stage-three body the same way for every form, and `evolveBack` handed the same five
+streamers to three different forms. The result was one fan bird in five palettes, and
+it looked like five bad sprites. Growth knobs (wing spread, tail length, crest) now live
+in the base plan and read `ctx.form`; ornament layers may add to a form, never define
+one. This is the art-side twin of D55 (growth is geometry and the base plan owns it) and
+D56 (overlays may not place body parts).
+
+## D57 — One face vocabulary, six languages
+
+Six biped plans needed six faces without six private drawing routines that would drift.
+`faceEye(kind)` provides six eye geometries, `stitchedMouth` and `jawLine` provide the
+two mouths, and each plan spends exactly one combination, placed on its own head
+geometry and at its own height. Colour is deliberately not part of the vocabulary:
+palette already carries type, and a face that only differs by hue is the recolour
+problem again. Reading order is eye geometry first, mouth second, placement third —
+which is also the order they survive being scaled down to 64 px.
+
 ## D56 — Limbs belong to the plan; overlay layers may not place body parts
 
 The orphaned fists that read as a band across Ashwarden were not a drawing mistake,
