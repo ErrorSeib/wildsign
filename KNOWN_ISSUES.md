@@ -222,10 +222,19 @@ evolution, nor verified the final-battle credits delay in the browser.
     Coilit got different hoods, snouts and crests. **Judged genuinely distinct and left
     alone**: Glacierine (antlered stag) / Permafrost (shaggy bear); Quarryclaw (tusked
     boar, three-slab shell) / Basaltine (armoured quadruped); Sandwrithe (long low dune
-    serpent) / the coil cobras. **Still open, and the top art item:** the ~85 remaining
-    same-stage twin pairs. The fix is per-species silhouette data (stance, mass, neck,
-    limb count) rather than another table of pins — one plan cannot carry eight species
-    on ornaments alone.
+    serpent) / the coil cobras. **Resolved in v0.62.0**: authored per-species silhouette data
+    (`bulk`, `stance`, `neck`, `lean`, `back`) applied by one pass over whichever plan drew,
+    bespoke lines included. The audit went **89 → 1** pair at or above 0.90 (quad 50 → 1,
+    biped 21 → 0, blob 8 → 0, avian 5 → 0, serpent 3 → 0, insect 2 → 0; pairs at or above
+    0.62: 2,144 → 2,062). **The one pair still over the line is Kindlet / Joulet at 0.907**:
+    both first-stage `quad` animals whose authored masses (2/1/1/2 vs −2/3/2/3) converge after
+    shaping, and they already differ in back structure (`ridge` vs `hump`). Bulk and lean
+    nudges move it by under 0.01 and then push a neighbour over instead — the real fix is a
+    form of its own for one of them, which is a redraw. Silhouette work also exposed four
+    detached-part defects (a floating first-stage fin, the boar's curled tail, the floof tail,
+    the quad tail's stacked blocks); all are rooted, and `shapeBody` now ends with a seam
+    repair measured against the unshaped baseline: 0 species with a detached mass, the same
+    as with no silhouette data at all.
 30. ~~Serpent heads read bird-like, and the jaw was a fixed wedge.~~ **Fixed in v0.60.0
     and given motion in v0.61.0.** The head has a cranium, a lit snout, an INK mouth
     line, a hinge, fangs by stage and slit eyes under a brow; the jaw now opens and shuts

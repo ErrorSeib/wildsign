@@ -1,22 +1,15 @@
 # PROGRESS
 
-Last updated: v0.61.0 (the serpent jaw opens and shuts with the idle loop and gapes when
-struck, art reads a hurt beat through a mood channel, the animation evidence is every
-frame of every reworked family at 1x/2x/4x from the running game plus a per-cell geometry
-audit, and the duplicate audit was rebuilt and immediately contradicted its own last
-figure — 89 same-stage twin pairs, with the systemic cause and the plan recorded; six biped plans with six face languages, serpent heads rebuilt on
-a shared hinged-jaw `serpentHead`, the avian duplicate cluster traced to form-independent
-stage-three growth and fixed, and the battle's faint given a visible sink — the first
-animation evidence captured frame by frame; the five specialised biped plans rebuilt on jointed limbs, Permafrost separated from Glacierine, the serpent coil stacked and given a sixth dune form, Quarryclaw's crate removed, and Ashwarden's band traced to two orphaned overlay fists; evolution changes an animal's build — base plans compute body
-mass, leg length, head size and neck from the stage and publish `ctx.geo` for the
-ornament layers — and two broken sprites are fixed; fence art is composed from the run, so a rail line reads as one
-barrier at play scale and at 2x; ten families — the three starter lines plus the boar, bird, beetle, drake,
-mantis and bee families — are drawn from bespoke skeletons, and nothing on the `insectSpider`,
-`quadDrake`, `insectMantis` or `insectBee` plans uses the shared doll; the hoofed line has a
-per-species proportion knob; aquatic creatures cast a contact shadow; the Emberling line is quad in
-the data;
-the title screen is a drawn night view of Vespera; the pause map is a fitted schematic of the road
-north; every battle panel shows the active creature's health).
+Last updated: v0.62.0 (every species carries authored silhouette data — mass, stance, neck angle,
+whole-body lean and a back structure — applied by one pass over whichever plan drew it, so the
+duplicate audit's 89 same-stage twin pairs at or above 0.90 are down to 1, named and explained in
+`KNOWN_ISSUES` 29; the deer family's eye was rebuilt on the game's sclera/pupil/catchlight language
+after the audit's own sheets showed it reading as a smear, the shared quadruped face no longer
+hides its far eye behind an ear, and four detached parts — a floating fin, the boar's curled tail,
+the floof tail and the quad tail's stacked blocks — are rooted, with a seam-repair pass measured
+against the unshaped baseline; seven contact sheets and the in-game captures were regenerated, and
+the serpent jaw, the six face languages, the avian growth fix, the faint sink and the fence work
+from earlier passes are all still in place).
 
 ## Where the game is now
 
@@ -37,9 +30,11 @@ release check.
 - **8** types, **8** capture devices, **3** healing tiers, status cures, revives.
 - **18** areas: 8 towns, 5 routes, 5 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
-- **582** smoke checks (incl. idle-loop ground-line and width checks) (+ `npm run art:sheet` contact sheets and `scripts/art-shots.mjs`) + **3,992** battle-pass checks + **1** Playwright browser smoke + a **108
-  screen** text-size/viewport audit; renderer build **516.72 kB** (164.77 kB gzip), CSS **55.18 kB**
-  (11.91 kB gzip).
+- **586** smoke checks (incl. idle-loop ground-line and width checks) (+ `npm run art:sheet` contact sheets, `scripts/dup-audit.ts` and `scripts/art-shots.mjs`) + **3,992** battle-pass checks + **1** Playwright browser smoke + a **108
+  screen** text-size/viewport audit; renderer build **533.84 kB** (171.81 kB gzip), CSS **55.52 kB**
+  (12.00 kB gzip).
+- Silhouette audit: 155 species, **1** pair at or above 0.90 IoU inside one archetype and stage
+  (was 89 at v0.61.0); 0 species with a detached ink mass, the same as the unshaped baseline.
 - **Desktop:** Windows installer / portable exe / itch zip and Linux AppImage / tar.gz built from the
   same Vite renderer through Electron 45.5.0. New tags get their real `CHANGELOG.md` section as the
   GitHub prerelease body; download instructions are appended by `scripts/release-notes.mjs` instead

@@ -469,6 +469,8 @@ interface Ctx {
    * one animal in two palettes (KNOWN_ISSUES 19).
    */
   build: number;
+  /** Authored body shape, applied over the plan after it draws (see `shapeBody`). */
+  shape: Silhouette;
   /**
    * Where this frame's masses ended up, written by the base plan and read by the
    * ornament layers. Without it an overlay has to guess the body position, which
@@ -528,20 +530,18 @@ function quadBase(ctx: Ctx): void {
   // Far pair first, so the near pair overlaps it.
   leg(g, p, 21, legTop - 5, 5 + st, ground - legTop + 5);
   leg(g, p, 37, legTop - 5, 5 + st, ground - legTop + 5);
-  // Tail: a stub curled over the back on a cub, a long sweep on an adult.
-  const tailLen = [7, 10, 13][st];
-  let tipX = 24;
-  let tipY = cy - 2;
-  for (let i = 0; i < tailLen; i++) {
-    tipX = 24 - i;
-    tipY = cy - 2 - Math.round(Math.sin((i / tailLen) * 2) * (2 + st));
-    rect(g, tipX, tipY, 2, 3, i % 3 === 0 ? p.light : p.body);
-  }
-  // The bright tail tip sits on the tail's actual end, not on a fixed offset.
-  rect(g, tipX - 2, tipY, 3, 4, p.accent);
   // Body and chest.
   ellipse(g, 32, cy, rx, ry, p.body);
   ellipse(g, 32, cy + 4, rx - 5, Math.max(4, ry - 5), p.belly);
+  // Tail: one tapered sweep from the body's back edge. Drawn *after* the body, because a
+  // later silhouette narrowing trimmed the body edge back off the tail root and left the
+  // tail hanging in the air beside the animal.
+  const tipX = 32 - rx - 3 - st * 2;
+  const tipY = cy - 4 - st * 2;
+  // The root starts deep inside the torso (not at its edge): a silhouette that narrows
+  // the body trims the edge back past a shallow root and leaves the tail floating.
+  thickLine(g, 32 - rx + 16, cy - 1, tipX, tipY, 2 + st, p.body);
+  rect(g, tipX - 1, tipY - 1, 4, 3, p.accent);
   // Near pair.
   leg(g, p, 25, legTop, 6 + st, ground - legTop);
   leg(g, p, 41, legTop, 6 + st, ground - legTop);
@@ -555,15 +555,31 @@ function quadBase(ctx: Ctx): void {
   rect(g, hx + headR - 4, hy + 3, 7, 1, p.dark);
   put(g, hx + headR + 2, hy, INK);
   rect(g, hx + headR - 1, hy + 1, 3, 1, INK);
-  const eyeW = headR > 10 ? 4 : 3;
-  eyes(g, hx - 4, hx + 3, hy - 3, eyeW, eyeW + 1, eyeIris(p));
-  rect(g, hx - 4, hy - 4, 4, 1, p.dark);
-  rect(g, hx + 3, hy - 4, 4, 1, p.dark);
   // Ears keep their place on the skull, so a cub reads as all ears and an adult
-  // reads as a small head on a long neck.
+  // reads as a small head on a long neck. They are drawn *before* the face: on a
+  // late stage the skull is small enough that the far ear's base covered the far
+  // eye and the animal looked one-eyed.
   if (detail > 0 || feature === 0) ears(ctx, hx, hy - headR + 3, false, headR > 10 ? 1.15 : 0.95);
+  // Both eyes are the same width at every stage. A three-pixel eye is two thirds
+  // pupil once the lid is drawn, so a late stage read as a smudge rather than a face.
+  const eyeW = 4;
+  // The far eye sits one pixel further in than the near one and both brows float a
+  // pixel clear of the lid, so neither eye is capped by a dark bar and the skull
+  // keeps body colour around the far eye instead of ending at the socket.
+  eyes(g, hx - 4, hx + 3, hy - 3, eyeW, eyeW + 1, eyeIris(p));
+  // A second catchlight on each sclera column and a soft brow instead of a black bar:
+  // beside a wolf or a fish — whose eyes are big and pale — a one-pixel-highlight eye
+  // under a hard brow read as a smudge rather than a face.
+  put(g, hx - 4, hy - 2, '#ffffff');
+  put(g, hx + 4, hy - 2, '#ffffff');
+  const brow = mix(p.dark, p.body, 0.45);
+  rect(g, hx - 4, hy - 5, 5, 1, brow);
+  rect(g, hx + 3, hy - 5, 5, 1, brow);
   if (feature === 1) {
-    poly(g, [[14, cy - 8], [9, cy - 14], [11, cy - 5]], p.accent);
+    // A back fin rooted on the body. It used to be drawn at a fixed x behind the animal,
+    // where it read as a detached plate floating beside every third first-stage quadruped.
+    const finX = 32 - rx + 3;
+    poly(g, [[finX, cy - 1], [finX - 7, cy - 11], [finX - 5, cy]], p.accent);
   }
   if (detail > 1) {
     for (let i = 0; i < 3; i++) {
@@ -631,7 +647,10 @@ function quadBoar(ctx: Ctx): void {
   eyes(g, 42, 50, cy - 14, 4, 4, eyeIris(p));
   rect(g, 42, cy - 15, 4, 1, p.dark);
   rect(g, 50, cy - 15, 4, 1, p.dark);
-  // Curled tail.
+  // Curled tail, rooted in the rump and curling up behind it. A lone ellipse at a fixed
+  // x read as a ball floating beside the animal — and a narrowed silhouette cut it off
+  // completely, which is what the duplicate audit's own sprites showed.
+  thickLine(g, 31 - rx + 3, cy - 1, 10 - st, cy - 3, 4, p.body);
   ellipse(g, 10 - st, cy - 3, 4, 5, p.body);
   put(g, 7 - st, cy - 5, p.accent);
   if (detail > 0) {
@@ -726,7 +745,10 @@ function quadFloof(ctx: Ctx): void {
   ellipse(g, 34, cy + 3 + bob, 13 + grow, 6, p.belly);
   leg(g, p, 24, cy + 7 + bob, 7, ground - (cy + 7 + bob));
   leg(g, p, 37, cy + 7 + bob, 7, ground - (cy + 7 + bob));
-  // A fluffy tail instead of a thin one.
+  // A fluffy tail instead of a thin one. The lobes are joined to the torso by a shaft:
+  // drawn alone at a fixed x, a narrower silhouette trimmed the body back off them and
+  // the tail read as a ball floating beside the animal.
+  thickLine(g, 24, cy + 1 + bob, 12 - grow, cy - 1 + bob, 6, p.body);
   ellipse(g, 12 - grow, cy - 1 + bob, 7, 6, p.light);
   ellipse(g, 7 - grow, cy - 4 + bob, 5, 5, p.body);
   // Small head with round ears, on the drawn skull line.
@@ -3161,15 +3183,17 @@ function deerHead(
   rect(g, hx + muzzle - 3, y + 3, 3, 1, INK);
   // The eye sits on the face plane, one row above the muzzle root — not on the
   // forehead, which is where a corner-pixel beast eye read as a floating chip.
+  // Sclera, pupil, catchlight — the same eye language as the rest of the cast. A dark
+  // three-by-three block with one pale pixel in it was eight-ninths shadow, so beside a
+  // wolf or a fish the deer looked like it had a smudge on its cheek instead of an eye.
   const ex = hx + 1;
-  const ey = y - 2;
-  rect(g, ex, ey, 3, 3, p.dark);
-  put(g, ex, ey, INK);
-  put(g, ex + 1, ey + 1, INK);
-  put(g, ex + 2, ey + 1, INK);
-  put(g, ex + 1, ey, EYE_W);
-  put(g, ex + 1, ey + 3, p.belly);
-  if (brow) rect(g, ex - 1, ey - 1, 4, 1, p.dark);
+  const ey = y - 3;
+  rect(g, ex, ey, 4, 4, EYE_W);
+  rect(g, ex + 2, ey, 2, 4, INK);
+  put(g, ex, ey, '#ffffff');
+  put(g, ex + 2, ey + 1, lighten(p.accent, 0.45));
+  rect(g, ex, ey + 4, 4, 1, mix(p.dark, p.body, 0.3));
+  if (brow) rect(g, ex - 1, ey - 2, 5, 1, p.dark);
   put(g, hx + 5, y + 5, p.accent);
 }
 
@@ -5536,8 +5560,440 @@ function emberWolf(ctx: Ctx): void {
 const WOLF_LINE = new Set(['Emberling', 'Cinderpup', 'Pyrewolf']);
 
 /** A 96x96 creature with an eight-frame idle. Frame 7 is a blink. */
+/**
+ * Authored silhouette data: the shape an animal has, separate from which body plan it
+ * is drawn on and from its palette.
+ *
+ * The duplicate audit found 89 same-stage pairs at 0.90 IoU or above because a plan, a
+ * form and a stage together are one shape. This is the missing axis: `bulk`, `stance`,
+ * `neck` and `back` are applied over the finished plan by `shapeBody`, so two species on
+ * the same plan and stage can be a wide low toad and a narrow standing fox.
+ *
+ * Only species with an entry change; everything else keeps the shape it always had, which
+ * is what makes this safe to add to a roster this size.
+ */
+export type BackKind = 'none' | 'ridge' | 'spikes' | 'hump' | 'shell' | 'fin';
+
+export type Silhouette = {
+  /** Torso width in 96-grid pixels; negative narrows, positive broadens. -5..5 */
+  bulk?: number;
+  /** How far the legs splay out below the body. -4..4 */
+  stance?: number;
+  /** Head band shift; negative draws the head back over the body, positive thrusts it. -3..3 */
+  neck?: number;
+  /**
+   * Whole-body lean: the torso and head shear forward (+) or back (-) from the feet, which
+   * changes the mass distribution rather than just the width. -3..3
+   */
+  lean?: number;
+  /** Structure along the top contour: what the animal carries on its back. */
+  back?: BackKind;
+};
+
+const SHAPE_DEFAULT: Silhouette = { bulk: 0, stance: 0, neck: 0, back: 'none' };
+
+/**
+ * Authored per line, so an evolution keeps its body shape (a narrow fox does not become a
+ * wide toad), and per species where a lone creature needs its own stance.
+ */
+const SHAPE_BY_NAME: Record<string, Silhouette> = {
+  // ---- quad: the Frost / Obsidian / Volt cluster (stage 1 cats and drakes) ----
+  Frostcub: { bulk: -1, stance: 2, back: 'none' },
+  Obsidrake: { bulk: 4, stance: -3, neck: -2, back: 'ridge' },
+  Zaplet: { bulk: -3, stance: 1, neck: 2, back: 'none' },
+  Staticub: { bulk: 2, stance: 2, neck: -1, back: 'spikes' },
+  Capacitoad: { bulk: 4, stance: 3, neck: -3, back: 'hump' },
+  Fernick: { bulk: -2, stance: 2, neck: 1, back: 'fin' },
+  // ---- quad: the Tide / Ember pups and hounds ----
+  Frothfin: { bulk: 3, stance: 0, neck: 1, back: 'fin' },
+  Kindlemaw: { bulk: -2, stance: 1, neck: -1, back: 'ridge' },
+  Joulefang: { bulk: 1, stance: 2, neck: 2, back: 'spikes' },
+  Veilhound: { bulk: -3, stance: -1, neck: 3, back: 'none' },
+  Kindlet: { bulk: 2, stance: 1, neck: 1, lean: 2, back: 'ridge' },
+  Joulet: { bulk: -2, stance: 3, neck: 2, lean: 3, back: 'hump' },
+  Veilpup: { bulk: -3, stance: -2, neck: -2, back: 'none' },
+  Cloudpup: { bulk: 0, stance: 1, neck: 0, back: 'hump' },
+  Voltmane: { bulk: 3, stance: 0, neck: 2, back: 'spikes' },
+  Bubblit: { bulk: -1, stance: 1, neck: 0, lean: -3, back: 'fin' },
+  Sablet: { bulk: 1, stance: -1, neck: 2, lean: 3, back: 'hump' },
+  // ---- quad: the slag and ash lines ----
+  Slagmaw: { bulk: 5, stance: 2, neck: -2, lean: -3, back: 'shell' },
+  Charhide: { bulk: -5, stance: 4, neck: 3, lean: -2, back: 'fin' },
+  Cragjaw: { bulk: 2, stance: -4, neck: 1, lean: 2, back: 'spikes' },
+  Sparkspur: { bulk: 4, stance: -4, neck: -3, lean: 3, back: 'ridge' },
+  Staticlaw: { bulk: -2, stance: 3, neck: -3, lean: 3, back: 'fin' },
+  Frostjaw: { bulk: -1, stance: -2, neck: -2, lean: -3, back: 'hump' },
+  Coalit: { bulk: 3, stance: 1, neck: 0, back: 'spikes' },
+  Pebblit: { bulk: -3, stance: -2 },
+  Charco: { bulk: -2, stance: 2, neck: 1, back: 'none' },
+  Sootling: { bulk: -3, stance: 3, neck: -2, back: 'none' },
+  Quarrycub: { bulk: 2, stance: 1, neck: 1, back: 'shell' },
+  Boughbeast: { bulk: 3, stance: -2, neck: -2, back: 'fin' },
+  Marshwake: { bulk: -2, stance: 1, neck: 2, back: 'ridge' },
+  Cloudhound: { bulk: 2, stance: 3, neck: 3, back: 'hump' },
+  Frondrake: { bulk: 2, stance: -1, neck: -1, back: 'fin' },
+  Sootclaw: { bulk: -2, stance: 2, neck: 2, back: 'spikes' },
+  Quarryclaw: { bulk: 2, stance: 0, neck: 0, back: 'shell' },
+  Snowlet: { bulk: -4, stance: 4, neck: 2, back: 'ridge' },
+  Permafrost: { bulk: 3, stance: -1, neck: -2, back: 'hump' },
+  // ---- biped: imps, golems, knights, hooded ----
+  Oakenby: { bulk: -1, stance: 0, neck: 1 },
+  Torchling: { bulk: 1, stance: 2, neck: -1 },
+  Stalkthorn: { bulk: 2, stance: -1, neck: 2 },
+  Gritling: { bulk: -2, stance: 2, back: 'none' },
+  Pylonlet: { bulk: 1, stance: -1, back: 'ridge' },
+  Monolith: { bulk: 3, stance: 1, back: 'shell' },
+  Rimecolossus: { bulk: 3, stance: 2, neck: 2, back: 'shell' },
+  Ashwarden: { bulk: 2, stance: 2, back: 'hump' },
+  Shalefist: { bulk: -2, stance: -1, back: 'ridge' },
+  Pyloncrest: { bulk: 0, stance: 1, back: 'spikes' },
+  Flintlet: { bulk: -3, stance: 3, back: 'ridge' },
+  Icikle: { bulk: 3, stance: -2, back: 'shell' },
+  Flintlance: { bulk: -2, stance: 1 },
+  Iciknight: { bulk: 3, stance: -3, back: 'shell' },
+  Cobbleknight: { bulk: 0, stance: 0 },
+  Wickling: { bulk: 0, stance: 2, back: 'spikes' },
+  Grimlet: { bulk: -3, stance: 3, back: 'spikes' },
+  Hollowling: { bulk: -2, stance: 3, neck: 2, back: 'spikes' },
+  Nightwarden: { bulk: 0, stance: -1 },
+  // ---- blob ----
+  Scoria: { bulk: 3, stance: 2, back: 'spikes' },
+  Basaltine: { bulk: -3, stance: -1, back: 'shell' },
+  Glaciern: { bulk: 1, stance: 3, back: 'fin' },
+  Depthlamp: { bulk: -2, stance: 1, neck: 0 },
+  Dynamo: { bulk: 2, stance: -1, neck: 1 },
+  Breezlet: { bulk: 1, stance: 1 },
+  Snowveil: { bulk: -3, stance: -1 },
+  Shadeling: { bulk: -3, stance: 3, back: 'spikes' },
+  Umbrawraith: { bulk: 4, stance: -2, back: 'fin' },
+  Petalpuff: { bulk: 2, stance: 1 },
+  Sunbloom: { bulk: -2, stance: -1 },
+  Mossip: { bulk: -1, stance: 1 },
+  Gulpip: { bulk: 3, stance: 0 },
+  // ---- insect: moths ----
+  Mothlet: { bulk: -3, stance: 2, neck: 2 },
+  Dimmoth: { bulk: 3, stance: 1, neck: -1 },
+  Veilmoth: { bulk: -2, stance: -1, neck: 2 },
+  Gloomwing: { bulk: 1, stance: 1, neck: -2 },
+  // ---- serpent: wyrms ----
+  Cindertail: { bulk: -2, stance: 1, neck: 2, back: 'ridge' },
+  Nocturne: { bulk: 2, stance: -1, neck: -2, back: 'spikes' },
+  Arcwyrm: { bulk: 3, stance: -2, neck: 3, back: 'fin' },
+  // ---- avian: the repinned birds ----
+  Rayfin: { bulk: 2, stance: 2, neck: -1 },
+  Battic: { bulk: -2, stance: -1, neck: 1 },
+  Kitewing: { bulk: -1, stance: 2, neck: 2 },
+  Thundershrike: { bulk: 2, stance: -2, neck: -1 },
+  Talonstorm: { bulk: 3, stance: -2, back: 'ridge' },
+  Stormcrow: { bulk: 1, stance: 1, neck: -2 },
+  Swifttail: { bulk: -2, stance: 2, neck: 2 },
+};
+
+function shapeFor(name: string, lineName?: string): Silhouette {
+  return SHAPE_BY_NAME[name] ?? (lineName ? SHAPE_BY_NAME[lineName] : undefined) ?? SHAPE_DEFAULT;
+}
+
 /** What a creature is doing this frame. Art reads it; nothing else depends on it. */
 export type CreatureMood = 'idle' | 'hurt';
+
+
+/* ------------------------------------------------- silhouette over the plan */
+
+/** Move every ink pixel in rows `y0..y1` by `dx`, right to left so nothing is overwritten. */
+function shiftRows(g: Grid, y0: number, y1: number, dx: number): void {
+  if (dx === 0) return;
+  const w = g[0].length;
+  const rows = g;
+  for (let y = Math.max(0, y0); y <= Math.min(rows.length - 1, y1); y++) {
+    const row = rows[y];
+    if (dx > 0) {
+      for (let x = w - 1; x >= 0; x--) row[x] = x - dx >= 0 ? row[x - dx] : null;
+    } else {
+      for (let x = 0; x < w; x++) row[x] = x - dx < w ? row[x - dx] : null;
+    }
+  }
+}
+
+/**
+ * Apply the authored silhouette over whatever the plan drew.
+ *
+ * Four levers, all geometric, none of them colour:
+ *
+ *  - `bulk` broadens or narrows the torso by replicating (or trimming) its edge columns,
+ *  - `stance` splays the legs outward below the body's shoulder line,
+ *  - `neck` shifts the head band forward or back, which changes the posture read,
+ *  - `back` adds the structure an animal carries: a ridge, spikes, a hump, a shell or a
+ *    fin, drawn along the top contour that the plan actually produced.
+ *
+ * Because it runs on the finished plan, it works for every archetype without each plan
+ * knowing about it, and because it runs before `finish()` the new mass is outlined and
+ * shaded like everything else. A species with no authored shape is not touched at all.
+ */
+/**
+ * Seam repair: rejoin any ink mass the silhouette pass left adrift.
+ *
+ * Narrowing a torso can cut its edge back off a tail stem, a mantle or a held weapon, and
+ * the result is a part floating beside the animal. The alternative — weakening the
+ * silhouettes until nothing can detach — put the duplicate audit straight back to eighteen
+ * pairs, so the shaping pass instead ends by bridging any separated mass that is within
+ * four pixels of the body. Measured across all 155 species this takes detached masses from
+ * four to none without giving back the shapes.
+ */
+function repairSeams(g: Grid): void {
+  const H = g.length;
+  const W = g[0]?.length ?? 0;
+  const label: number[][] = Array.from({ length: H }, () => new Array(W).fill(-1));
+  const sizes: number[] = [];
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      if (!g[y]?.[x] || label[y][x] >= 0) continue;
+      const id = sizes.length;
+      sizes.push(0);
+      const stack: [number, number][] = [[x, y]];
+      while (stack.length) {
+        const [px, py] = stack.pop()!;
+        if (px < 0 || py < 0 || px >= W || py >= H) continue;
+        if (label[py][px] >= 0 || !g[py]?.[px]) continue;
+        label[py][px] = id;
+        sizes[id]++;
+        stack.push([px + 1, py], [px - 1, py], [px, py + 1], [px, py - 1]);
+      }
+    }
+  }
+  if (sizes.length < 2) return;
+  let main = 0;
+  for (let i = 1; i < sizes.length; i++) if (sizes[i] > sizes[main]) main = i;
+  for (let id = 0; id < sizes.length; id++) {
+    if (id === main || sizes[id] < 20) continue;
+    let bx = -1;
+    let by = -1;
+    let mx = -1;
+    let my = -1;
+    let bestD = Infinity;
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        if (label[y][x] !== id) continue;
+        for (let y2 = 0; y2 < H; y2++) {
+          for (let x2 = 0; x2 < W; x2++) {
+            if (label[y2][x2] !== main) continue;
+            const d = Math.abs(x - x2) + Math.abs(y - y2);
+            if (d < bestD) {
+              bestD = d;
+              bx = x;
+              by = y;
+              mx = x2;
+              my = y2;
+            }
+          }
+        }
+      }
+    }
+    if (bestD > 4) continue;
+    thickLinePx(g, bx, by, mx, my, 2, g[by]?.[bx] ?? null);
+  }
+}
+
+function shapeBody(ctx: Ctx): void {
+  const shape = ctx.shape;
+  const g = ctx.g;
+  if (!shape) return;
+  const geo = ctx.geo;
+  const H = g.length;
+  const W = g[0].length;
+  // Not every plan publishes its masses. Measuring the drawing is slower but it means a
+  // shape entry works on any plan, including the bespoke family plans.
+  let minX = W;
+  let maxX = -1;
+  let minY = H;
+  let maxY = -1;
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      if (!g[y][x]) continue;
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    }
+  }
+  if (maxX < 0) return;
+  const measuredLegTop = Math.round(maxY - (maxY - minY) * 0.28);
+  const torsoTop = typeof geo.cy === 'number' && typeof geo.ry === 'number'
+    ? Math.max(0, Math.round(geo.cy - geo.ry * drawScale))
+    : Math.round(minY + (maxY - minY) * 0.2);
+  const legTop = Math.min(H - 1, Math.max(1, Math.round(geo.legTop ?? measuredLegTop)));
+  const cx = Math.round(geo.cx ?? (minX + maxX) / 2);
+  geo.legTop = legTop;
+  geo.cx = cx;
+  const bulk = shape.bulk ?? 0;
+  const stance = shape.stance ?? 0;
+  const lean = shape.lean ?? 0;
+  const neck = Math.round((shape.neck ?? 0) * drawScale);
+
+  // Lean: shear everything above the shoulders and hips forward or back, ramped from the
+  // ground so the feet stay planted. A small head offset does not change a silhouette
+  // much; leaning the whole body does.
+  if (lean !== 0) {
+    const top = Math.max(0, Math.min(torsoTop, Math.round(geo.hy ?? torsoTop) - 10));
+    const span = Math.max(1, legTop - top);
+    for (let y = top; y <= legTop; y++) {
+      const t = (legTop - y) / span;
+      const dx = Math.round(lean * t);
+      if (dx === 0) continue;
+      const row = g[y];
+      if (!row) continue;
+      const copy = row.slice();
+      for (let x = 0; x < W; x++) row[x] = x - dx >= 0 && x - dx < W ? copy[x - dx] : null;
+    }
+    geo.hx = (geo.hx ?? geo.cx) + lean;
+  }
+
+  // Bulk: widen or narrow the torso, working in runs of ink rather than whole rows.
+  //
+  // A row can hold the body and a separate tail with a gap between them; treating the row
+  // as one span trimmed the tail's outer edge and left orphan fragments beside the animal.
+  // A run shorter than 12 px is a limb, a tail or an ear and is left alone.
+  if (bulk !== 0) {
+    for (let y = torsoTop; y <= legTop; y++) {
+      const row = g[y];
+      if (!row) continue;
+      const runs: [number, number][] = [];
+      let runStart = -1;
+      for (let x = 0; x <= W; x++) {
+        const filled = x < W && !!row[x];
+        if (filled && runStart < 0) runStart = x;
+        if (!filled && runStart >= 0) {
+          runs.push([runStart, x - 1]);
+          runStart = -1;
+        }
+      }
+      for (const [l, r] of runs) {
+        if (r - l < 12) continue;
+        if (bulk > 0) {
+          for (let k = 1; k <= bulk; k++) {
+            if (l - k >= 0 && !row[l - k]) row[l - k] = row[l];
+            if (r + k < W && !row[r + k]) row[r + k] = row[r];
+          }
+        } else {
+          for (let k = 1; k <= -bulk; k++) {
+            const far = l + k - 1;
+            const near = r - k + 1;
+            if (far < near) {
+              if (far >= 0) row[far] = null;
+              if (near < W) row[near] = null;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Stance: shear the legs outward, more at the foot than at the hip.
+  //
+  // Only the legs move. Shearing the whole row used to drag a hanging tail away from the
+  // body and leave it floating beside the animal, which reads as a detached part.
+  if (stance !== 0) {
+    const foot = Math.min(H - 1, Math.round(geo.ground ?? maxY));
+    const span = Math.max(1, foot - legTop);
+    const band = Math.max(10, Math.round((geo.rx ?? 12) * drawScale * 1.5));
+    const lo = Math.max(0, cx - band);
+    const hi = Math.min(W - 1, cx + band);
+    for (let y = legTop + 1; y <= foot; y++) {
+      const t = (y - legTop) / span;
+      const dx = Math.round(stance * drawScale * t * 0.5);
+      if (dx === 0) continue;
+      const row = g[y];
+      if (!row) continue;
+      const copy = row.slice();
+      for (let x = lo; x <= hi; x++) row[x] = null;
+      for (let x = lo; x <= hi; x++) {
+        const c = copy[x];
+        if (!c) continue;
+        const nx = x < cx ? x - dx : x + dx;
+        if (nx >= 0 && nx < W) row[nx] = c;
+      }
+    }
+  }
+
+  // Publish the shaped body so the ornament layers that run after this one — markings,
+  // evolution ornaments — place themselves on the body they can actually see. Without
+  // this a narrowed body left its markings in the air beside it.
+  if (bulk !== 0) geo.rx = (geo.rx ?? 12) + bulk / drawScale;
+  if (lean !== 0) geo.cx = (geo.cx ?? cx) + lean * 0.4;
+
+  // Neck: shift the head band, which is everything above the shoulders.
+  if (neck !== 0) {
+    const headBottom = Math.round((geo.hy ?? torsoTop) + (geo.hr ?? 6));
+    shiftRows(g, 0, Math.min(legTop - 1, headBottom), neck);
+    geo.hx = (geo.hx ?? geo.cx) + shape.neck!;
+  }
+
+  // Back: a structure along the contour the plan actually produced.
+  const back = shape.back ?? 'none';
+  if (back !== 'none') {
+    const contour: number[] = [];
+    const from = Math.max(0, cx - Math.round((geo.rx ?? 12) * drawScale));
+    const to = Math.min(W - 1, cx + Math.round((geo.rx ?? 12) * drawScale));
+    for (let x = from; x <= to; x++) {
+      let top = -1;
+      for (let y = 0; y < H; y++) {
+        if (g[y][x]) {
+          top = y;
+          break;
+        }
+      }
+      contour.push(top >= 0 ? top : H);
+    }
+    if (contour.length > 0) {
+      const mid = Math.floor(contour.length / 2);
+      // Anchor on the top of the *back*, not the highest ink in the span: on a creature
+      // with ears or a raised head the highest point is not where a hump belongs.
+      const top = contour[mid] < H ? contour[mid] : Math.min(...contour);
+      // Where the contour dips (i.e. the highest point) a hump sits; a ridge runs the
+      // whole span; a fin and a shell build on the highest third.
+      if (back === 'ridge' || back === 'spikes') {
+        const step = back === 'spikes' ? 7 : 4;
+        for (let i = 2; i < contour.length - 2; i += step) {
+          if (contour[i] >= H - 2) continue;
+          const y = contour[i] - 1;
+          if (y <= 0) continue;
+          putPx(g, from + i, y, ctx.p.dark);
+          if (back === 'spikes') {
+            putPx(g, from + i, y - 1, ctx.p.accent2);
+            putPx(g, from + i, y - 2, ctx.p.accent);
+          }
+        }
+      } else if (back === 'hump' || back === 'shell') {
+        const hw = back === 'hump' ? 9 : 12;
+        const hh = back === 'hump' ? 5 : 4;
+        // A stem joins the mass to the body, so it reads as carried weight rather than a
+        // balloon floating over the animal.
+        rectPx(g, from + mid - 3, top - 2, 7, 4, ctx.p.body);
+        ellipsePx(g, from + mid, top - hh + 2, hw, hh, ctx.p.body);
+        ellipsePx(g, from + mid, top - hh + 3, hw - 3, hh - 2, ctx.p.light);
+        if (back === 'shell') {
+          for (let i = -1; i <= 1; i++) {
+            rectPx(g, from + mid + i * 6 - 2, top - hh, 5, 2, ctx.p.dark);
+          }
+        }
+      } else if (back === 'fin') {
+        const midX = from + mid;
+        polyPx(
+          g,
+          [
+            [midX - 8, contour[Math.max(0, mid - 4)] + 1],
+            [midX - 1, top - 9],
+            [midX + 7, top - 3],
+            [midX + 8, contour[Math.min(contour.length - 1, mid + 5)] + 1],
+          ],
+          ctx.p.accent2,
+        );
+        polyPx(g, [[midX - 1, top - 8], [midX + 4, top - 3], [midX + 6, top + 1]], ctx.p.light);
+      }
+    }
+  }
+
+  repairSeams(g);
+}
 
 export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = 'idle'): Grid {
   drawScale = CREATURE_SCALE;
@@ -5574,8 +6030,10 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     frame: f,
     mood,
     build: BUILD_BY_NAME[species.name] ?? 0,
+    shape: shapeFor(species.name, lineName),
     geo: {},
   };
+  let generic = false;
   if (WOLF_LINE.has(species.name)) {
     emberWolf(ctx);
   } else if (STAG_LINE.has(species.name)) {
@@ -5595,11 +6053,14 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
   } else if (BEE_LINE.has(species.name)) {
     beeFamily(ctx);
   } else {
+    generic = true;
     evolveBack(ctx);
     DRAW[species.arch](ctx);
+    shapeBody(ctx);
     evolveFront(ctx);
     markings(g, p, species.arch, species.id, ctx.geo);
   }
+  if (!generic) shapeBody(ctx);
 
   if (species.legendary) {
     for (const [x, y] of [

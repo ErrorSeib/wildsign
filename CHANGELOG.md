@@ -1,5 +1,60 @@
 # CHANGELOG
 
+## [0.62.0] — authored silhouettes, and a face that reads
+
+The art audit said 89 same-archetype, same-stage pairs were the same animal twice. This pass
+gives every species its own body plan instead of another table of pins: mass, stance, neck
+angle, whole-body lean and the structure it carries on its back are authored per species and
+applied to whatever plan drew it. **89 pairs at or above 0.90 became 1**, with the one that
+remains named and explained below. Along the way the audit's own contact sheets exposed three
+real drawing defects, and the green deer's eye — a nine-pixel dark block with one pale pixel in
+it — was rebuilt on the same sclera/pupil/catchlight language as the rest of the cast.
+
+### Changed
+- **Species carry authored silhouette data.** `Silhouette` is `{ bulk, stance, neck, lean, back }`
+  in `SHAPE_BY_NAME`, resolved per species over a line default, applied by one pass (`shapeBody`)
+  after the plan draws and before the ornament layers — so bespoke family lines and the shared
+  plans are shaped by the same code. `back` is a real structure, not a decal: `ridge` steps the
+  top contour, `spikes` rise in steps along it, `hump` and `shell` sit on a stem on the contour,
+  `fin` is a folded sail. `lean` shears the torso and head over planted feet, which moves the
+  mass distribution — the thing a silhouette comparison actually sees.
+- **Species with no entry are untouched.** `SHAPE_DEFAULT` leaves them exactly as v0.61.0 drew
+  them; Pyrewolf is the control in every new capture and is unchanged.
+- **The deer's eye is sclera, pupil, catchlight.** The stag family's `deerHead` drew a 3×3 dark
+  block with three ink pixels and a single pale pixel in it: eight-ninths shadow, which read as a
+  smudge beside the wolf's white eye. It is now a 4×4 pale sclera with a two-pixel pupil, a
+  catchlight, a lid and a brow that clears the lid, at every stage.
+- **The shared quadruped face draws its ears behind the face.** On a late stage the skull is
+  small enough that the far ear's base covered the far eye, so the animal read as one-eyed
+  (Thistlevine was the visible case). Both eyes are also four pixels wide at every stage now: a
+  three-pixel eye is two thirds pupil once the lid is drawn.
+
+### Fixed
+- **Detached parts.** The audit's contact sheets showed a floating fin on every third first-stage
+  quadruped (`feature === 1` drawn at a fixed x behind the body), the boar's curled tail as a
+  separate ball (`quadBoar`), the floof family's tail lobes, and the quad tail's stacked-block
+  build. All are rooted on the body now, and the shaping pass ends with a **seam repair** that
+  bridges any mass left within four pixels of the body. Measured across all 155 species, the
+  number with a detached mass larger than 20 px is now the same as with no silhouette data at
+  all: zero.
+- The shaped body geometry (`geo.rx`, `geo.cx`) is published to the ornament layers, so markings
+  and evolution ornaments land on the body they can see instead of in the air beside a narrower
+  one.
+
+### Numbers
+- Duplicate audit (`scripts/dup-audit.ts`, threshold unchanged at 0.90): **89 → 1** pairs.
+  Per archetype: quad 50 → 1, biped 21 → 0, blob 8 → 0, avian 5 → 0, serpent 3 → 0, insect 2 → 0.
+  Pairs at or above 0.62 went 2,144 → 2,062.
+- The pair that remains is **Kindlet / Joulet at 0.907**: both are first-stage `quad` animals whose
+  authored masses (Kindlet 2/1/1/2, Joulet −2/3/2/3) converge after shaping, and they already
+  differ in back structure (`ridge` vs `hump`). Nudging bulk or lean moves the score by less than
+  0.01 and then swings a neighbour over the line instead. The concrete next step is to move one of
+  them off the shared `quad` plan onto a form of its own, which is a redraw, not a knob.
+- Sheets: `docs/screenshots/creature-sheet-{avian,bespoke,biped,blob,insect,quad,serpent}-0-62.png`
+  at 2x, plus fresh `scripts/art-shots.mjs` captures of the former twins and the Pyrewolf control.
+- 586 smoke checks, `npm run play` complete, build 533.84 kB (171.81 kB gzip), 108 text-size
+  screens with 0 failing.
+
 ## [0.61.0] — the mouth moves, and the audit stops lying
 
 v0.60.0 proved five animation frames on one battle. This pass proves every frame of

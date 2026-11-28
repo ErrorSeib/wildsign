@@ -1067,3 +1067,32 @@ feel decorative. The HUD badge, opening line, arena overlay and move markers all
 `WEATHER_BOOST` table as the damage formula, so the explanation cannot drift from the rule. Boosted
 moves are marked only when they deal damage; status moves are unaffected. The multiplier applies to
 both sides and is unchanged from the balance the playthrough was tuned against.
+
+## D63 — Silhouettes are authored per species, not pinned per form
+
+The duplicate audit found 89 same-archetype, same-stage pairs at or above 0.90 IoU because one
+plan plus one form plus one stage draws one shape. Pins (a horn, a crest, a marking table) change
+the outline by a few pixels and cannot separate eight species per plan. The fix is data:
+`SHAPE_BY_NAME` carries `bulk`, `stance`, `neck`, `lean` and a `back` structure per species, and a
+single pass applies it after whichever plan drew the animal — so a bespoke family line and the
+shared plans are shaped by the same code and cannot drift apart. Species with no entry resolve to
+`SHAPE_DEFAULT` and are untouched, which is also the control guarantee the art checks rely on.
+Cost: a species list to maintain, and a shaping pass whose edge cases (truncated tails, one-eyed
+skulls) had to be found in rendered output, not reasoned about.
+
+## D64 — Seam repair instead of weaker silhouettes
+
+Narrowing a torso can trim its edge back off a tail stem, a mantle or a held weapon, which leaves
+a part floating beside the animal. Weakening the knobs until nothing can detach took the audit
+from 6 pairs straight back to 18, so the shaping pass instead ends with `repairSeams`, which
+flood-fills the grid and bridges any separated mass within four pixels of the body. That keeps the
+silhouette strength and buys connectivity, and it is measurable: across all 155 species the count
+of sprites with a detached mass is now identical to the unshaped baseline (zero).
+
+## D65 — One eye language, per family expression
+
+Every family keeps its own eye shape (round, slit, socket, lens, button, pinprick) but they share
+one construction: a pale sclera, a dark pupil and a catchlight. The stag family's nine-pixel dark
+block with one pale pixel broke that rule and read as a smear beside the wolf's eye; the shared
+quadruped's far eye was hidden behind the far ear on late stages. Both are rebuilt on sclera,
+pupil and catchlight, and the quadruped now draws its ears before its face.

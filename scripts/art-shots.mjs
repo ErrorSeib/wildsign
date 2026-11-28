@@ -59,6 +59,21 @@ const SPECIES = [
   'Coilfang',
   'Sandwrithe',
   'Quarryclaw',
+  // Formerly exact silhouette twins: their shapes differ only by authored silhouette data.
+  'Frostcub',
+  'Capacitoad',
+  'Obsidrake',
+  'Slagmaw',
+  'Charhide',
+  'Depthlamp',
+  'Dynamo',
+  'Mothlet',
+  'Dimmoth',
+  'Cindertail',
+  'Arcwyrm',
+  'Rayfin',
+  'Battic',
+  // The control: no silhouette entry at all, so it must be pixel-identical to v0.61.0.
   'Pyrewolf',
 ];
 

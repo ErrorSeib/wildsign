@@ -37,9 +37,15 @@ bottom as a record.
 
 - [x] Full animation evidence: `scripts/anim-sheet.ts` (every frame + geometry audit) and
       `scripts/anim-shots.mjs` (46 in-game filmstrips, 14 families, 1x/2x/4x) — v0.61.0.
-- [ ] **Silhouette data per species.** The duplicate audit finds 89 same-archetype,
-      same-stage pairs because one plan + one form + one stage is one shape. Next pass
-      needs authored per-species stance/mass/neck/limb data, not more form pins.
+- [x] **Silhouette data per species** (v0.62.0). `Silhouette` in `SHAPE_BY_NAME` carries
+      `bulk`, `stance`, `neck`, `lean` and a `back` structure per species and is applied by one
+      pass after whichever plan draws, bespoke lines included. The duplicate audit went from 89
+      same-archetype-same-stage pairs at or above 0.90 to **1** (Kindlet / Joulet, 0.907).
+- [ ] **Separate Kindlet and Joulet properly.** They are the last pair over the audit's line. Both
+      are first-stage `quad` animals whose authored masses converge; the fix is a form of its own
+      for one of them, not another knob.
+- [ ] The stag family's eye and the shared quadruped face are rebuilt (v0.62.0); re-check every
+      other family's face against the new sclera/pupil/catchlight reference at 1x.
 
 - [x] **Redraw a creature line on its own skeleton** (v0.50.0): the Emberling line is a bespoke
       three-stage wolf with a brush tail, mane and stage-specific fire, drawn with a frame counter
