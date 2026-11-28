@@ -1,13 +1,14 @@
 # PROGRESS
 
-Last updated: v0.64.0 (every quadruped and biped leg is an articulated limb — thigh, knee crease,
-narrower cannon, and a foot that says what kind of animal owns it: cloven hoof, hock with nails,
-flat paw, raptor toes, boot, or the original blunt paw — with stance and mass set per form so the
-boar and floof stay low while the base, drake and frill forms stand taller, which means five
-families now differ in leg articulation at 1x instead of sharing one rectangle; the duplicate audit
-stays at 0 pairs at or above 0.90, the connectivity sweep is clean, the animation geometry audit is
-clean, and everything from the silhouette pass, the frill form, the deer face rebuild and the earlier
-serpent-jaw, face-language, avian-growth, faint-sink and fence work remains in place).
+Last updated: v0.65.0 (creature **bodies** are anatomy now, not one ellipse stack: a torso is a backline
+plus a belly filled column by column, with seven contour presets — a slime that pools and overhangs its own
+base with a crease, a bottom-heavy sagging flower, a ragged drift-shroud, a waisted column, a squat lure,
+a gathered bell, and a bird's high withers and full breast — and serpents are stamped trunks with belly
+scutes, a lit dorsal ridge and a collar at the neck/shoulder break. Fifty species across sixteen plans
+converted: the whole avian family with folded wings, tail fans and toed feet, twenty of twenty-nine blobs,
+ten of fifteen serpents. Duplicate audit 0 pairs at or above 0.90, connectivity clean, everything from the
+limb, silhouette, frill, deer-face, serpent-jaw, face-language, avian-growth, faint-sink and fence passes
+intact).
 
 ## Where the game is now
 

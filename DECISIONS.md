@@ -1121,3 +1121,16 @@ Rejected: varying only width and height per species (that is the doll); reaching
 silhouette knobs (moves IoU, not anatomy); one uniform leg lengthening (flattens the family
 contrast). Cost: proportions moved on five plans at once, so the animation geometry audit and the
 1x battle captures are now part of the check for any limb edit, not just the contact sheets.
+
+## D68 — A torso is a backline and a belly, not an ellipse
+
+After the limb pass every creature still hung off `ellipse(body)` + `ellipse(belly)`. Those two calls are
+the "shape with a face" criticism in code: whatever the palette, the family shared one construction. The
+body is now sampled per column between an authored backline and an authored belly line (`torsoMass`, seven
+presets), and serpents are stamped along an authored spine with a thickness list (`serpentTrunk`), so the
+contour itself is the anatomy — a pooled slime with a crease, a ragged shroud, a bird's withers and breast.
+Rejected: linear ramps (read as a tilted plane), flat-fraction bellies (a pale stripe / visor), drawing the
+folded wing on the chest (a bib), two-pixel bird tarsi (wire legs), and tuning width and height knobs, which
+is what the two previous passes did. Cost: every body change can detach a limb or a sprig, so the ink-mass
+connectivity sweep is now part of any body or foot edit, alongside the audit. Next: the quadrupeds (50) and
+generic bipeds (29) still use the ellipse stack.

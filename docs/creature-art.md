@@ -60,6 +60,60 @@ Rules:
 - Two knobs that both flatten mass toward the middle will converge. Spread a dense cluster across
   *different* axes (one wide and low, one narrow and tall and leaning) rather than nudging one.
 
+## Bodies
+
+A body is a **backline and a belly**, not an ellipse with trim. `torsoMass(g, p, cx, cy, rx, ry, preset, belly)`
+samples a contour per column and fills between the two lines, so the shape is the anatomy instead of
+a radius. Presets are different animals, not different sizes:
+
+| preset | contour | plans |
+| --- | --- | --- |
+| `slime` | shoulder hump, mass overhanging its base on the far side, a crease where it pools | blob slime (5) |
+| `sag` | bottom-heavy, hanging past its own base, crease under the overhang | blob flower (3), root (2) |
+| `drape` | narrow shoulders, gathered ragged hem, hem points | blob wisp (6), bat (5) |
+| `column` | waist, broad shoulders, wider base | mushroom stem (1), phoenix (2) |
+| `squat` | low and wide, weight on the floor | lantern (2), kite (2) |
+| `bell` | gathered skirt under broad shoulders | jelly (1) |
+| `breast` | high withers behind, full breast in front, tucked belly | every songbird/owl/crow (11) |
+
+Two structural rules fell out of building it:
+
+- **The lit backline is not decoration.** The top pixel of every column is drawn in `p.light`. A backline
+  in body tone is invisible at 1x, and the contour is the whole point of the primitive.
+- **The belly is an oval inside the mass, not a band across it.** Filling a flat fraction of each column
+  drew a pale stripe right through the animal — two blob families spent a render looking like they were
+  wearing a visor. The belly now tapers to nothing at the flanks.
+
+`serpentTrunk(g, p, spine, thick, {scutes, ridge})` is the same idea along a path: an authored spine, an
+authored thickness list, body stamped along it, then belly scutes on the horizontal runs, a lit dorsal
+ridge, a dark underside, and a **collar ring** where the trunk ends and the neck begins. The collar is the
+neck/shoulder break — without it a snake reads as a sock. Used by the coiled cobras, the frilled eels
+(a real tapering trunk instead of a 2 px ribbon) and the sand serpent.
+
+Birds get three more masses so the family is not an ellipse with a fan: `wingFold` (covert mass, feather
+tips, lit leading edge, drawn **before** the body), `tailFan` (tapering feathers spreading back) and
+`avianFoot` (three-pixel tarsus with a lit front edge, three toes and a hind toe, nails only at the tips).
+
+**Rejected, with the reason measured:**
+
+- Linear ramps for the backline. `top += ry * u` reads as a tilted plane — the first slime render looked
+  like it was wearing a hat. Bulges have to be bell curves.
+- Flat-fraction bellies (the visor).
+- Drawing the folded wing on top of the chest. The feather tips lay across the breast and read as a pale
+  bib; it goes behind the body.
+- A two-pixel bird tarsus. The outline pass inks both sides and the bird stands on wire.
+- A leg that starts at the body's lowest line. The body tapers at the flanks, so the foot floats: this
+  detached six species and the connectivity sweep is what caught it. The tarsus clamps to `ground - 6`
+  and the thigh block starts inside the mass.
+- Tuning width and height knobs instead of the contour. That was the previous two passes.
+
+### What is still an ellipse stack
+
+The **quadrupeds** (50 species) and the **generic bipeds** still build their torso from ellipses — the limbs
+are articulated, the torsos are not. That is the next pass: `quadBase` and the biped chest. The blob
+crystal (5) and wraith (4) lines are polyhedron and cloak constructions already and were left alone; the
+vine (3) and kraken (2) serpents keep bespoke bodies.
+
 ## Limbs
 
 `limb(g, p, x, y, w, h, style, dir, far)` is the whole lower half of every quadruped an
@@ -143,3 +197,7 @@ anatomical target is the ~70 lines that still draw their bodies from the same el
    both disappeared into the body.
 7. Bundled scratch tools cache. `node node_modules/.cache/sheet.mjs` after an edit rebuilds nothing;
    esbuild first, or you will judge a stale render and "prove" a change did nothing.
+8. A contour is a backline plus a belly. Anything sampled from one radius is a circle, and `top += k * u`
+   is a tilted plane, not a mass. Bulges are bell curves.
+9. A structure attached at the *lowest* line of a tapered body floats. The connectivity sweep is the test:
+   run it after any change that moves a limb's start, a wing's base or a carried ornament's root.

@@ -441,6 +441,242 @@ function limb(
   }
 }
 
+/**
+ * A torso is a backline and a belly, not an ellipse.
+ *
+ * Every generic creature used to hang off `ellipse(body)` plus `ellipse(belly)`: a circle with
+ * trim. That is why the blob families read as "a shape with a face" and why a wisp, a slime and a
+ * lantern were the same animal in three palettes. `torsoMass` fills the body column by column
+ * between an authored backline and an authored belly line, so the *contour* is the anatomy: a
+ * slime pools to one side and hangs past its base, a drift-shroud gathers at the hem, a bird has
+ * withers behind and a breast in front, a standing mass has a waist.
+ *
+ * The lit top pixel is not decoration. The backline is what reads at 1x in battle, so the contour
+ * it draws has to be a lighter tone than the body or it becomes one more soft ellipse.
+ */
+type MassPreset = 'slime' | 'sag' | 'column' | 'squat' | 'drape' | 'bell' | 'breast';
+
+/** Linear sample of a per-point list, clamped at both ends. */
+function sampleList(list: number[], at: number): number {
+  const i = Math.min(list.length - 2, Math.max(0, Math.floor(at)));
+  const t = Math.min(1, Math.max(0, at - i));
+  return list[i] + (list[i + 1] - list[i]) * t;
+}
+
+function torsoMass(
+  g: Grid,
+  p: Pal,
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  preset: MassPreset,
+  belly = 0.34,
+): void {
+  const cols = Math.max(14, Math.round(rx * 2.2));
+  const tops: number[] = [];
+  const bots: number[] = [];
+  for (let i = 0; i <= cols; i++) {
+    const u = i / cols;
+    const s = Math.sin(Math.PI * u);
+    // A bell curve is the workhorse: an asymmetric bulge is what makes a mass look soft and
+    // off-centre rather than constructed. A ramp cannot do it — it reads as a tilted plane.
+    const hump = (c: number, w: number): number => Math.exp(-Math.pow((u - c) / w, 2));
+    let top = cy - ry * Math.pow(s, 0.72);
+    let bot = cy + ry * Math.pow(s, 0.8);
+    switch (preset) {
+      case 'slime':
+        // Pools to the right: a hump on the near shoulder, the mass overhanging its base
+        // on the far side. The hump is a bell curve, not a ramp — a linear top reads as a
+        // tilted hat, which is exactly what the first version looked like.
+        top += ry * (0.22 * hump(0.32, 0.24) - 0.06);
+        bot += ry * (0.36 * hump(0.6, 0.3) + 0.04);
+        break;
+      case 'sag':
+        // Bottom-heavy: the belly hangs past the base on the left and creases there.
+        top = cy - ry * (0.78 * Math.pow(s, 0.55) + 0.16 * hump(0.62, 0.3));
+        bot = cy + ry * (0.6 * Math.pow(s, 0.45) + 0.34 * hump(0.34, 0.34));
+        break;
+      case 'drape':
+        // A shroud: shoulders narrow, hem gathered wide and ragged.
+        top = cy - ry * 0.85 * Math.pow(s, 0.55);
+        bot = cy + ry * (0.5 + 0.5 * Math.pow(s, 0.32)) + (i % 5 === 0 ? ry * 0.14 : 0);
+        break;
+      case 'bell':
+        top = cy - ry * (0.35 + 0.65 * Math.pow(s, 1.9));
+        bot = cy + ry * (0.8 + 0.2 * Math.pow(s, 0.3));
+        break;
+      case 'breast':
+        // A bird: withers high behind, a full breast hanging in front, a tucked belly.
+        top = cy - ry * 0.78 * Math.pow(s, 0.65) - ry * 0.14 * Math.max(0, u - 0.55);
+        bot = cy + ry * 0.4 * Math.pow(s, 0.7) + ry * 0.5 * Math.pow(Math.max(0, u - 0.3) / 0.7, 1.5);
+        break;
+      case 'column':
+        top = cy - ry * (0.5 + 0.5 * Math.pow(s, 2.2));
+        bot = cy + ry * (0.72 + 0.28 * Math.pow(s, 0.5));
+        break;
+      case 'squat':
+        top = cy - ry * (0.45 + 0.4 * Math.pow(s, 1.5));
+        bot = cy + ry * (0.68 + 0.32 * Math.pow(s, 0.6));
+        break;
+    }
+    tops.push(top);
+    bots.push(bot);
+  }
+  for (let i = 0; i <= cols; i++) {
+    const x = Math.round(cx - rx + (2 * rx * i) / cols);
+    const taper = Math.sin(Math.PI * (i / cols));
+    const top = Math.round(tops[i]);
+    const bot = Math.round(bots[i]);
+    if (bot - top < 1) continue;
+    rect(g, x, top, 1, bot - top + 1, p.body);
+    // The belly is an oval *inside* the body, so it thins to nothing at the flanks. Filling a
+    // flat fraction of every column drew a pale stripe right across the animal; two blob
+    // families spent a render looking like they were wearing a visor because of it.
+    const bh = Math.max(1, Math.round((bot - top) * belly * Math.pow(taper, 0.55)));
+    rect(g, x, bot - bh + 1, 1, bh, p.belly);
+    put(g, x, top, p.light);
+    rect(g, x, bot, 1, 1, p.dark);
+  }
+  // The crease is what says "this mass is hanging over something". Without it the overhang
+  // just reads as a wide ellipse, which is the bug this whole primitive exists to fix.
+  if (preset === 'slime' || preset === 'sag') {
+    const cy0 = Math.round(cy + ry * 0.42);
+    thickLine(g, cx - rx * 0.45, cy0, cx + rx * 0.55, cy0 - ry * 0.12, 1, p.dark);
+  }
+  if (preset === 'drape') {
+    // Hem points, so the skirt reads as cloth and not a mushroom.
+    for (let i = 1; i < 4; i++) {
+      const x = Math.round(cx - rx + (2 * rx * i) / 4);
+      put(g, x, Math.round(cy + ry * 1.02), p.dark);
+    }
+  }
+}
+
+/**
+ * A folded wing lying along the flank: covert mass, trailing feather tips, one lit leading edge.
+ * The spread-wing plans keep their spread; this is the mass under it, so a bird has a shoulder
+ * even at stage one instead of an ellipse with a fan glued to it.
+ */
+function wingFold(g: Grid, p: Pal, cx: number, cy: number, r: number, side: 1 | -1, extra = 0): void {
+  const bx = cx + side * Math.max(1, r - 3);
+  const reach = r + 2 + extra;
+  poly(
+    g,
+    [
+      [bx, cy - r * 0.5],
+      [bx - side * reach, cy - r * 0.1],
+      [bx - side * (reach - 2), cy + r * 0.6],
+      [bx + side, cy + r * 0.35],
+    ],
+    p.dark,
+  );
+  for (let i = 0; i < 3; i++) {
+    const t = (i + 1) / 4;
+    const fx = bx - side * reach * t;
+    const fy = cy - r * 0.1 + r * 0.5 * t;
+    poly(g, [[fx + side * 2, fy - 2], [fx - side * 2, fy + 1], [fx + side, fy + 3]], i % 2 ? p.accent : p.body);
+  }
+  put(g, Math.round(bx), Math.round(cy - r * 0.5), p.light);
+}
+
+/** A fan of tapering tail feathers spreading back from the rump. */
+function tailFan(g: Grid, p: Pal, x: number, y: number, len: number, count: number): void {
+  for (let i = 0; i < count; i++) {
+    const t = count === 1 ? 0.5 : i / (count - 1);
+    const tipX = x - len - (i % 2) * 2;
+    const tipY = y - len * 0.5 + len * t;
+    poly(g, [[x + 2, y - 2], [tipX, tipY], [x + 2, y + 2]], i % 2 ? p.accent : p.accent2);
+    put(g, Math.round(tipX), Math.round(tipY), p.light);
+  }
+}
+
+/**
+ * A bird's leg: feathered thigh, a scaly tarsus with a visible hock, three forward toes and a
+ * hind toe, all with dark nails. Every avian plan used to draw two 3 px rectangles with a flat
+ * bar for a foot, which is why twenty birds stood like tables however good their breasts got.
+ */
+function avianFoot(g: Grid, p: Pal, x: number, top: number, ground: number, thick = 2): void {
+  // Three pixels of tarsus with a lit front edge and a shaded back. Two pixels read as a
+  // wire once the outline pass inks both sides; three keeps a body between the lines.
+  const w = Math.max(3, thick + 1);
+  // A leg that starts too low leaves the foot floating under the belly (the connectivity
+  // sweep caught four birds doing exactly that). Clamp so there is always a real tarsus.
+  const topY = Math.min(top, ground - 6);
+  rect(g, x - 1, topY, w + 1, 3, p.dark);
+  rect(g, x, topY + 2, w, Math.max(2, ground - topY - 3), p.accent);
+  rect(g, x, topY + 2, 1, Math.max(2, ground - topY - 4), p.light);
+  rect(g, x + w - 1, topY + 3, 1, Math.max(2, ground - topY - 4), p.dark);
+  // Foot: three forward toes and one hind toe, nails only at the tips.
+  const fy = ground - 1;
+  for (let i = -1; i <= 1; i++) {
+    rect(g, x + i * 2, fy, 3, 1, p.accent);
+    put(g, x + i * 2 + 2, fy, INK);
+  }
+  rect(g, x - 3, fy - 1, 3, 1, p.accent);
+  put(g, x - 4, fy - 1, INK);
+}
+
+/**
+ * A serpent trunk: the spine is an authored path, the thickness an authored list, and the body is
+ * stamped along it. Tapering to the tail, swelling at the shoulder, banded belly scutes underneath
+ * and a lit dorsal ridge on top. The "neck/shoulder break" is the collar ring at the front: after
+ * it the neck is narrow, which is what stops a snake reading as a sock.
+ */
+function serpentTrunk(
+  g: Grid,
+  p: Pal,
+  spine: [number, number][],
+  thick: number[],
+  opts: { scutes?: boolean; ridge?: boolean } = {},
+): void {
+  const { scutes = true, ridge = true } = opts;
+  for (let i = 0; i < spine.length - 1; i++) {
+    const [x0, y0] = spine[i];
+    const [x1, y1] = spine[i + 1];
+    const steps = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0)));
+    for (let k = 0; k <= steps; k++) {
+      const t = k / steps;
+      const x = x0 + (x1 - x0) * t;
+      const y = y0 + (y1 - y0) * t;
+      const r = sampleList(thick, i + t);
+      ellipse(g, x, y, r, r, p.body);
+    }
+  }
+  // Underside, scutes and ridge in a second pass so they are not buried by later stamps.
+  for (let i = 0; i < spine.length - 1; i++) {
+    const [x0, y0] = spine[i];
+    const [x1, y1] = spine[i + 1];
+    const steps = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0)));
+    const horizontal = Math.abs(y1 - y0) < Math.abs(x1 - x0) * 0.55;
+    for (let k = 0; k <= steps; k++) {
+      const t = k / steps;
+      const x = Math.round(x0 + (x1 - x0) * t);
+      const y = Math.round(y0 + (y1 - y0) * t);
+      const r = Math.max(2, Math.round(sampleList(thick, i + t)));
+      rect(g, x, y + r, 1, 1, p.dark);
+      if (ridge) put(g, x, y - r, p.light);
+      if (scutes && horizontal && k % 3 === 0) {
+        rect(g, x - Math.max(1, r - 3), y + Math.round(r * 0.15), Math.max(2, 2 * r - 3), 1, p.belly);
+        rect(g, x - Math.max(1, r - 3), y + Math.round(r * 0.15) + 1, Math.max(2, 2 * r - 3), 1, p.dark);
+      }
+    }
+  }
+  // Collar: a dark ring where the trunk ends and the neck begins.
+  const last = spine[spine.length - 1];
+  const rLast = Math.max(2, Math.round(thick[thick.length - 1]));
+  poly(
+    g,
+    [
+      [last[0] - rLast, last[1] - 1],
+      [last[0] + rLast, last[1] - 1],
+      [last[0] + rLast - 1, last[1] + 1],
+      [last[0] - rLast + 1, last[1] + 1],
+    ],
+    p.dark,
+  );
+}
+
 /** The blunt paw the old code drew, kept for the plans whose animals do walk on paws. */
 function leg(g: Grid, p: Pal, x: number, y: number, w: number, h: number): void {
   limb(g, p, x, y, w, h, 'paw', -1, false);
@@ -477,7 +713,12 @@ function markings(g: Grid, p: Pal, arch: Arch, id: number, geo: Record<string, n
     // Rows of bands; the offset keeps them from reading as ribs. A plan that puts
     // armour on the back records the height it starts at, and the bands stop there.
     const bandTop = Math.max(y0 + 2, Math.ceil(geo.markTop ?? y0 + 2));
+    // On a blob the body *is* the face: a band across the torso draws a mask over the
+    // mouth. Mossheart wore a blue moustache for two versions because of this, so bands
+    // now start below the face on the one arch whose body carries the eyes.
+    const faceBottom = arch === 'blob' ? Math.round((geo.cy ?? 44) + 7) : -1;
     for (let y = bandTop; y <= y1; y += 5) {
+      if (y <= faceBottom) continue;
       for (let x = x0 + 1; x <= x1; x++) {
         if (!isBody(x, y)) continue;
         put(g, x, y, p.accent2);
@@ -1640,9 +1881,17 @@ function serpentBase(ctx: Ctx): void {
     const y = baseY - i * (6 + st);
     const r = rx - i * (2 + st);
     const t = Math.max(3, tube - i);
-    ellipse(g, 30 + i, y, r, t + 2, p.dark);
-    ellipse(g, 30 + i, y - 1, r, t + 1, p.body);
-    for (let x = -r + 3; x < r - 2; x += 3) put(g, 30 + i + x, y + t, p.belly);
+    // Each coil is a length of the same trunk: it swells at the near side and thins where it
+    // passes behind the loop above. Stamping the coil from the trunk primitive (instead of
+    // stacking two ellipses) is what gives the stack belly scutes and a lit dorsal edge.
+    const spine: [number, number][] = [];
+    const thick: number[] = [];
+    for (let k = 0; k <= 8; k++) {
+      const u = k / 8;
+      spine.push([30 + i - r + 2 * r * u, y - Math.round(Math.sin(Math.PI * u) * 2)]);
+      thick.push(Math.max(2, t * (0.5 + 0.72 * Math.sin(Math.PI * u))));
+    }
+    serpentTrunk(g, p, spine, thick, { scutes: true, ridge: i === rings - 1 });
     if (i < rings - 1) thickLine(g, 30 + i + r - 2, y - t, 30 + i + r - 2, y + t, 1, p.dark);
   }
 
@@ -1701,15 +1950,16 @@ function serpentDune(ctx: Ctx): void {
   const floor = 50 + bob;
   const segs = 26;
   const step = 44 / (segs - 1);
+  // The same S, but as a trunk: banded belly scutes underneath and a lit ridge along the back,
+  // so the sand serpent has a *body* and not a row of circles.
+  const spine: [number, number][] = [];
+  const trunkThick: number[] = [];
   for (let i = 0; i < segs; i++) {
     const t = i / (segs - 1);
-    const x = 6 + i * step;
-    const y = floor + Math.sin(t * 4.6) * (3 + st) - t * 3;
-    const r = Math.round(thick * (1 - t * 0.6));
-    ellipse(g, x, y, r, r, p.body);
-    if (i % 2 === 0) put(g, x, y + r, p.belly);
-    if (i % 3 === 0) put(g, x, y - r, p.light);
+    spine.push([6 + i * step, floor + Math.sin(t * 4.6) * (3 + st) - t * 3]);
+    trunkThick.push(Math.max(2, thick * (1 - t * 0.6)));
   }
+  serpentTrunk(g, p, spine, trunkThick);
   // Raised neck out of the last coil and a spade-shaped head.
   const headY = 16 + bob;
   for (let i = 0; i < 6; i++) {
@@ -1740,12 +1990,19 @@ function serpentEel(ctx: Ctx): void {
   const cy = 42;
   // A long horizontal ribbon rather than a coil. It stops short of the head so
   // the skull sits on the neck instead of merging into the tail.
+  // A rounded, tapering trunk instead of a 2 px ribbon: the eel was a striped rectangle.
+  const spine: [number, number][] = [];
+  const thick: number[] = [];
   for (let i = 0; i < 19; i++) {
+    const t = i / 18;
+    spine.push([6 + i * 2, cy + Math.round(Math.sin(i * 0.35) * 5) + bob]);
+    thick.push(4.2 - t * 1.8);
+  }
+  serpentTrunk(g, p, spine, thick);
+  for (let i = 0; i < 19; i += 5) {
     const x = 6 + i * 2;
     const y = cy + Math.round(Math.sin(i * 0.35) * 5) + bob;
-    rect(g, x, y, 2, 4, i % 3 === 0 ? p.light : p.body);
-    rect(g, x, y + 4, 2, 2, p.belly);
-    if (i % 5 === 0) poly(g, [[x, y], [x - 2, y - 6], [x + 4, y - 4]], p.accent2);
+    poly(g, [[x, y - 3], [x - 2, y - 9], [x + 4, y - 7]], p.accent2);
   }
   // Pectoral fin and tail fan.
   poly(g, [[18, cy + 3 + bob], [10, cy + 10 + bob], [24, cy + 7 + bob]], p.accent);
@@ -1905,7 +2162,9 @@ function avianBase(ctx: Ctx): void {
   const st = ctx.evoStage;
   // A chick is a round body with a huge head; a grown bird has a longer body,
   // a wider wing and a beak that has grown into a proper bill.
-  const ground = 60;
+  // Legs were a third of the body height, which made every songbird a wader. A shorter
+  // tarsus under a deeper breast is what makes the flock look like songbirds.
+  const ground = 57;
   const bodyR = [11, 12, 14][st];
   const cy = 34 + bob;
   const headR = [10, 9, 8][st];
@@ -1922,12 +2181,13 @@ function avianBase(ctx: Ctx): void {
   ctx.geo = { cx: 32, cy, rx: bodyR, ry: bodyR, hx: 32, hy: headCy, hr: headR, legTop: cy + bodyR - 4, ground };
   // Legs.
   for (const lx of [28 - Math.round(spread / 2), 35 + Math.round(spread / 2)]) {
-    rect(g, lx, cy + bodyR - 4, 3, ground - (cy + bodyR - 4), p.accent2);
-    rect(g, lx - 2, ground - 2, 7, 2, p.accent2);
-    put(g, lx - 3, ground, INK);
+    avianFoot(g, p, lx, cy + bodyR - 4, ground, 2);
   }
-  ellipse(g, 32, cy, bodyR, bodyR - 1, p.body);
-  ellipse(g, 32, cy + 4, bodyR - 5, bodyR - 7, p.belly);
+  // The folded wing is drawn *before* the body: a fold drawn on top of the chest read as a
+  // pale bib, because the feather tips were lying across the breast.
+  wingFold(g, p, 32, cy + 1, bodyR - 1, -1, ctx.evoStage);
+  // Breast and withers: the body is the bird's chest, not two circles.
+  torsoMass(g, p, 32, cy, bodyR, bodyR - 1, 'breast', 0.4);
   // Wings: layered feathers, spread wider with each stage.
   for (const side of [-1, 1]) {
     const bx = side < 0 ? 32 - bodyR + 1 : 32 + bodyR - 1;
@@ -1967,15 +2227,17 @@ function avianBase(ctx: Ctx): void {
   }
   // Tail feathers grow with the body — but only on the birds whose form has a tail.
   const tail = longTail ? 4 + st * 3 : 1 + st;
-  poly(g, [[32 - bodyR + 2, cy], [32 - bodyR - tail, cy - 4], [32 - bodyR - tail + 2, cy + 5]], p.accent2);
+  tailFan(g, p, 32 - bodyR + 2, cy, tail + 2, longTail ? 3 + st : 2);
 }
 
 function avianOwl(ctx: Ctx): void {
   const { g, p, bob, detail, feature } = ctx;
   const cy = 40;
   // Body and tucked wings.
-  ellipse(g, 32, cy + bob, 15, 13, p.body);
-  ellipse(g, 32, cy + 4 + bob, 10, 7, p.belly);
+  // Folded wings go behind the breast, then a deep chest in front of them.
+  wingFold(g, p, 32, cy + 1 + bob, 13, -1, 1);
+  wingFold(g, p, 32, cy + 1 + bob, 13, 1, 1);
+  torsoMass(g, p, 32, cy + bob, 15, 13, 'breast', 0.34);
   for (const side of [-1, 1]) {
     const x = side < 0 ? 19 : 40;
     ellipse(g, x, cy + 1 + bob, 6, 9, p.dark);
@@ -1989,10 +2251,10 @@ function avianOwl(ctx: Ctx): void {
   eyes(g, 23, 36, cy - 21 + bob, 6, 7, eyeIris(p));
   poly(g, [[30, cy - 13 + bob], [34, cy - 13 + bob], [32, cy - 8 + bob]], p.accent);
   rect(g, 31, cy - 13 + bob, 3, 1, INK);
-  // Talons.
-  for (const lx of [25, 35]) {
-    rect(g, lx, cy + 12 + bob, 3, 7, p.accent2);
-    rect(g, lx - 2, cy + 18 + bob, 7, 2, p.accent2);
+  // Talons. These start inside the breast — an owl's body tapers at the flanks, so a leg
+  // starting at the body's lowest line hangs off the animal (the connectivity sweep caught it).
+  for (const lx of [26, 37]) {
+    avianFoot(g, p, lx, cy + 6 + bob, cy + 20 + bob, 3);
   }
   if (detail > 1) {
     for (let i = 0; i < 3; i++) put(g, 18 + i * 5, cy + 2 + bob, p.accent);
@@ -2009,8 +2271,8 @@ function avianCrow(ctx: Ctx): void {
   for (let i = 0; i < 4; i++) {
     poly(g, [[26, cy + 2 + bob], [10 - i * 2, cy + 8 + i * 3 + bob], [22, cy + 12 + bob]], i % 2 ? p.dark : p.body);
   }
-  ellipse(g, 35, cy + bob, 12, 12, p.body);
-  ellipse(g, 35, cy + 3 + bob, 8, 6, p.belly);
+  wingFold(g, p, 35, cy + 1 + bob, 11, -1, 2);
+  torsoMass(g, p, 35, cy + bob, 12, 12, 'breast', 0.3);
   // Angular folded wing.
   poly(g, [[25, cy - 5 + bob], [18, cy + 9 + bob], [28, cy + 12 + bob], [34, cy + 2 + bob]], p.dark);
   for (let i = 0; i < 3; i++) put(g, 23 + i * 2, cy + 4 + i * 2 + bob, p.accent2);
@@ -2022,9 +2284,8 @@ function avianCrow(ctx: Ctx): void {
   eyes(g, 37, 45, cy - 17 + bob, 3, 4, eyeIris(p));
   rect(g, 37, cy - 18 + bob, 3, 1, p.dark);
   rect(g, 45, cy - 18 + bob, 3, 1, p.dark);
-  for (const lx of [30, 37]) {
-    rect(g, lx, cy + 11 + bob, 3, 6, p.accent2);
-    rect(g, lx - 2, cy + 16 + bob, 7, 2, p.accent2);
+  for (const lx of [31, 38]) {
+    avianFoot(g, p, lx, cy + 10 + bob, cy + 21 + bob, 2);
   }
   if (detail > 0) poly(g, [[16, cy + 7 + bob], [6, cy + 14 + bob], [20, cy + 13 + bob]], p.accent2);
   if (feature === 2) put(g, 44, cy - 20 + bob, p.belly);
@@ -2052,8 +2313,8 @@ function avianBat(ctx: Ctx): void {
       put(g, x, cy + 4 + i * 3 + bob, p.accent);
     }
   }
-  ellipse(g, 32, cy + 2 + bob, 10, 11, p.body);
-  ellipse(g, 32, cy + 5 + bob, 6, 6, p.belly);
+  // A bat hangs from a slung torso: narrow shoulders, heavy hips.
+  torsoMass(g, p, 32, cy + 2 + bob, 10, 11, 'drape', 0.32);
   // Ears and face.
   poly(g, [[24, cy - 9 + bob], [21, cy - 21 + bob], [30, cy - 12 + bob]], p.body);
   poly(g, [[40, cy - 9 + bob], [43, cy - 21 + bob], [34, cy - 12 + bob]], p.body);
@@ -2061,9 +2322,7 @@ function avianBat(ctx: Ctx): void {
   eyes(g, 27, 35, cy - 10 + bob, 3, 4, eyeIris(p));
   poly(g, [[29, cy - 3 + bob], [31, cy + 2 + bob], [32, cy - 3 + bob]], p.light);
   poly(g, [[33, cy - 3 + bob], [35, cy + 2 + bob], [36, cy - 3 + bob]], p.light);
-  // Small hooked feet.
-  rect(g, 27, cy + 12 + bob, 3, 5, p.accent2);
-  rect(g, 35, cy + 12 + bob, 3, 5, p.accent2);
+  // Hooked feet with visible toes.
   if (detail > 0) {
     for (let i = 0; i < 3; i++) put(g, 15 + i * 6, cy + 2 + i * 2 + bob, p.light);
   }
@@ -2109,8 +2368,8 @@ function avianKite(ctx: Ctx): void {
     thickLine(g, 24, cy + 20 + bob, 20, 60 + bob, 3, p.accent2);
     thickLine(g, 40, cy + 20 + bob, 44, 60 + bob, 3, p.accent2);
   }
-  ellipse(g, 32, cy + 2 + bob, 9, 9, p.body);
-  ellipse(g, 32, cy + 4 + bob, 6, 5, p.belly);
+  torsoMass(g, p, 32, cy + 2 + bob, 9, 9, 'squat', 0.3);
+  wingFold(g, p, 32, cy + 2 + bob, 8, 1, 1);
   ellipse(g, 32, cy - 9 + bob, 8, 7, p.body);
   poly(g, [[37, cy - 9 + bob], [45, cy - 7 + bob], [37, cy - 5 + bob]], p.accent);
   eyes(g, 28, 36, cy - 11 + bob, 3, 3, eyeIris(p));
@@ -2136,8 +2395,8 @@ function avianPhoenix(ctx: Ctx): void {
     thickLine(g, 32, cy - 1 + bob, side < 0 ? 8 : 56, cy - 8 + bob, 3, p.light);
   }
   // Tall body and small head.
-  ellipse(g, 32, cy + 3 + bob, 10, 12, p.body);
-  ellipse(g, 32, cy + 6 + bob, 7, 7, p.belly);
+  torsoMass(g, p, 32, cy + 3 + bob, 10, 12, 'column', 0.34);
+  wingFold(g, p, 32, cy + 3 + bob, 9, -1, 2);
   ellipse(g, 32, cy - 12 + bob, 8, 7, p.body);
   poly(g, [[38, cy - 12 + bob], [46, cy - 10 + bob], [38, cy - 8 + bob]], p.accent);
   eyes(g, 28, 36, cy - 14 + bob, 3, 3, eyeIris(p));
@@ -2208,8 +2467,8 @@ function blobSlime(ctx: Ctx): void {
       ellipse(g, ax, cy + 2, 3 + st, 4 + st, p.body);
     }
   }
-  ellipse(g, 32, cy, rx, ry, p.body);
-  ellipse(g, 32, cy + 4, rx - 5, Math.max(4, ry - 7), p.belly);
+  // A pooled mass, not a circle: it hangs past its base to the right and creases there.
+  torsoMass(g, p, 32, cy, rx, ry, 'slime', 0.32);
   // The face stays small on a big body and big on a small one.
   const eyeW = st === 0 ? 4 : 3;
   eyes(g, 32 - 7, 32 + 4, cy - ry / 2 + 1, eyeW, eyeW + 1, eyeIris(p));
@@ -2219,7 +2478,7 @@ function blobSlime(ctx: Ctx): void {
   put(g, 32 - rx + 2, cy + 2, p.accent);
   put(g, 32 + rx - 2, cy + 2, p.accent);
   if (detail > 0 || feature === 0) {
-    rect(g, 31, cy - ry - 6, 2, 6, p.accent2);
+    rect(g, 31, cy - ry - 6, 2, 9, p.accent2);
     ellipse(g, 26, cy - ry - 8, 5, 3, p.accent);
     ellipse(g, 38, cy - ry - 8, 5, 3, p.accent);
   }
@@ -2243,8 +2502,8 @@ function blobMushroom(ctx: Ctx): void {
   // Feet and a short stem first, so the cap reads as a separate mass.
   rect(g, 23, 58, 6, 4, p.belly);
   rect(g, 35, 58, 6, 4, p.belly);
-  ellipse(g, 32, 51 + bob, 11, 11, p.body);
-  ellipse(g, 32, 55 + bob, 7, 7, p.belly);
+  // A stem with a waist under the cap instead of a second circle.
+  torsoMass(g, p, 32, 51 + bob, 11, 11, 'column', 0.4);
   // Arms tucked against the stem.
   rect(g, 18, 49 + bob, 3, 8, p.dark);
   rect(g, 43, 49 + bob, 3, 8, p.dark);
@@ -2287,8 +2546,8 @@ function blobFlower(ctx: Ctx): void {
     put(g, Math.round(tipX), Math.round(tipY - 1), lighten(p.accent, 0.35));
   }
   // Face disc.
-  ellipse(g, 32, cy + 4, 14, 12, p.body);
-  ellipse(g, 32, cy + 5, 10, 9, p.belly);
+  // Bottom-heavy: the flower head sits on a mass that sags to one side under the petals.
+  torsoMass(g, p, 32, cy + 4, 14, 12, 'sag', 0.34);
   eyes(g, 26, 35, cy + 1, 3, 4, eyeIris(p));
   rect(g, 29, cy + 9, 1, 1, INK);
   rect(g, 30, cy + 10, 4, 1, INK);
@@ -2311,7 +2570,8 @@ function blobJelly(ctx: Ctx): void {
   const { g, p, bob, detail } = ctx;
   const bellY = 29 + bob;
   // Bell.
-  ellipse(g, 32, bellY, 20, 14, p.body);
+  // A bell does not sag like a slime: broad shoulders, gathered skirt.
+  torsoMass(g, p, 32, bellY, 20, 14, 'bell', 0.3);
   ellipse(g, 30, bellY - 4, 12, 6, p.light);
   rect(g, 12, bellY + 11, 41, 3, p.body);
   // Tentacles, each a short wavy strand so the silhouette stays airy.
@@ -2377,8 +2637,8 @@ function blobWisp(ctx: Ctx): void {
   // antlered frost. Same family, visibly different creatures.
   const bodyW = signature === 1 ? 13 : 13;
   const bodyH = signature === 1 ? 16 : signature === 2 ? 14 : 15;
-  ellipse(g, 32, cy, bodyW, bodyH, p.body);
-  ellipse(g, 32, cy + 2, bodyW - 4, bodyH - 5, p.belly);
+  // A gathered shroud: narrow shoulders, ragged hem, so a drift is not a ball with a tail.
+  torsoMass(g, p, 32, cy, bodyW, bodyH, 'drape', 0.28);
   if (signature === 1) {
     // Long ribbon tails trailing down and out, thick enough for the cel
     // finish to leave a coloured core.
@@ -2437,8 +2697,8 @@ function blobLantern(ctx: Ctx): void {
   put(g, 29, 17 + bob, p.light);
   put(g, 36, 25 + bob, p.light);
   // Body.
-  ellipse(g, 32, 47 + bob, 16, 13, p.body);
-  ellipse(g, 32, 51 + bob, 11, 8, p.belly);
+  // Low and wide, so the lure above it has distance to hang.
+  torsoMass(g, p, 32, 47 + bob, 16, 13, 'squat', 0.32);
   rect(g, 23, 58, 6, 4, p.belly);
   rect(g, 35, 58, 6, 4, p.belly);
   eyes(g, 25, 35, 43 + bob, 3, 4, eyeIris(p));
@@ -2458,8 +2718,8 @@ function blobRoot(ctx: Ctx): void {
       rect(g, x + Math.round(Math.sin(s * 0.8 + i) * 2), cy + 10 + s, 2, 2, i % 2 ? p.dark : p.body);
     }
   }
-  ellipse(g, 32, cy, 17, 13, p.body);
-  ellipse(g, 32, cy + 4, 11, 8, p.belly);
+  // Root-heavy: the mass slumps toward the roots it grows from.
+  torsoMass(g, p, 32, cy, 17, 13, 'sag', 0.36);
   // Sprout.
   rect(g, 31, cy - 22, 2, 10, p.body);
   poly(g, [[32, cy - 20], [19, cy - 28], [24, cy - 16]], p.accent);

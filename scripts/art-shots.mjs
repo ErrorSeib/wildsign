@@ -190,6 +190,33 @@ await page.evaluate(async (urls) => {
 }, urls);
 await shot('creature-battle-2x', { wait: 800 });
 
+// 2x battle captures per body plan. The first 2x set only ever showed a biped (Ashwarden),
+// which meant the limb and torso work was never proved at 2x in the real game.
+for (const [who, label] of [
+  ['Puddlet', 'quad-hoof'],
+  ['Obsidrake', 'quad-claw'],
+  ['Mossheart', 'blob'],
+  ['Coilfang', 'serpent'],
+  ['Stormcrow', 'avian'],
+]) {
+  await page.evaluate(async ([urls, name]) => {
+    const { game } = await import(urls['store.ts']);
+    const { makeCreature } = await import(urls['creature.ts']);
+    const { speciesByName } = await import(urls['creatures.ts']);
+    game.screen = 'world';
+    game.dialog = null;
+    game.menu = 'none';
+    await game.beginBattle({
+      kind: 'wild',
+      foe: makeCreature(speciesByName(name).id, 25),
+      foeTeam: [],
+    });
+    game.battle.foeTeam = [game.battle.foe];
+    game.battle.phase = 'menu';
+  }, [urls, who]);
+  await shot(`creature-battle-2x-${label}`, { wait: 800 });
+}
+
 await page.evaluate(async (urls) => {
   const { game } = await import(urls['store.ts']);
   game.battle = null;

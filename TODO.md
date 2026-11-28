@@ -49,10 +49,18 @@ bottom as a record.
 - [x] **Art contract documented** (v0.63.0): `docs/creature-art.md` covers the draw stack, the
       seven quadruped forms, each silhouette knob, the six eye constructions, the proof tools and
       the traps. Read it before adding a plan.
+- [x] **Body plans** (v0.65.0). `torsoMass` (backline + belly contour, seven presets) replaces the ellipse
+      stack on 20 blobs; `serpentTrunk` gives the serpents scutes, a dorsal ridge and a neck/shoulder break
+      (10 of 15); the whole avian family gets a breast, a folded wing mass, a tail fan and toed feet (20).
+      Audit 0 pairs, connectivity clean, verified at 1x and 2x in game.
 - [x] **Articulated limbs** (v0.64.0). `limb()` draws thigh → knee → narrower cannon → foot, with
       five foot styles and per-form stance and leg length, so the five quadruped forms and the biped
       base no longer share one column. Animation geometry audit clean; audit still 0 pairs.
-- [ ] Next art pass: the **bodies** are still one ellipse stack. The biggest remaining clusters are
+- [ ] Next art pass: the **quadrupeds and generic bipeds** still build their torso from ellipses (50 quad,
+      29 biped). Convert `quadBase`/quad forms and the biped chest to `torsoMass` with per-form backlines
+      (high withers, swayed spine, hunched shoulders) and give the insects their own thorax.
+- [ ] After that: the six-cluster map in `docs/creature-art.md` — the generic serpent vine/kraken bodies
+      and the crystal/wraith blobs, which are the last shared constructions. The biggest remaining clusters are
       the blobs that are a shape with a face, the six generic serpent bodies, and the shared avian
       body. Use `scripts/dup-audit.ts` plus `docs/creature-art.md` as the map; pick one cluster and
       give it its own torso construction the way the frill form did for limbs.

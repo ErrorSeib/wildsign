@@ -1,5 +1,32 @@
 # CHANGELOG
 
+## [0.65.0] — bodies, not ellipses
+
+Every generic creature hung off `ellipse(body)` plus `ellipse(belly)`. The limb pass fixed the legs and the
+silhouette pass fixed the outline, but the torso was still a circle with trim — which is why the blob
+families read as "a shape with a face", the serpents shared one tube and the avians one body. This pass
+replaces that with three body primitives and converts **50 species across 16 plans**: the whole avian
+family, twenty of the twenty-nine blobs, and ten of the fifteen serpents.
+
+### Added
+- **`torsoMass`** — a body is a backline and a belly line, filled column by column, with seven contour
+  presets (`slime`, `sag`, `drape`, `column`, `squat`, `bell`, `breast`). The top pixel of every column is
+  lit, so the backline reads at 1x; the belly is an oval inside the mass, not a stripe across it; the slime
+  and sag presets carry a crease where the mass overhangs its own base.
+- **`serpentTrunk`** — an authored spine and thickness list, stamped into a tapering trunk with banded belly
+  scutes, a lit dorsal ridge, a dark underside and a collar ring at the neck/shoulder break.
+- **`wingFold`, `tailFan`, `avianFoot`** — folded wing mass behind the body, fan of tail feathers, and a
+  three-pixel tarsus with three toes and a hind toe.
+- Bands of species markings no longer cross a blob's face (Mossheart wore a blue moustache for two versions).
+
+### Numbers
+- Duplicate audit: **0** pairs at or above 0.90 across 155 species.
+- Connectivity: **0** species with a detached mass (six were caught during the pass and fixed — floating
+  bird feet and a floating sprig).
+- 586 smoke checks, playthrough to credits, build 539.48 kB (173.79 kB gzip), 108 text screens 0 failing.
+- New 2x in-game captures per body plan: `creature-battle-2x-{quad-hoof,quad-claw,blob,serpent,avian}.png`,
+  plus regenerated `creature-sheet-*-0-65.png` at 2x.
+
 ## [0.64.0] — legs, not columns
 
 Six creature plans drew every quadruped and biped leg as one rectangle with a pale paw. That is the
