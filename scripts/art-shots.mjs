@@ -49,6 +49,11 @@ const urls = await page.evaluate(() =>
 
 // The families this review pass touched, plus one untouched control (Pyrewolf).
 const SPECIES = [
+  // One 1x capture per body-plan family, so the torso work is checked at play scale and not
+  // only on the contact sheets (a blob, an eel trunk and a songbird).
+  'Mossip',
+  'Eelip',
+  'Stormcrow',
   'Ashwarden',
   'Cobbleknight',
   'Thistlewick',
