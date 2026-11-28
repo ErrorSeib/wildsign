@@ -16,38 +16,65 @@ verified.
 | Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0; final party 100/100/100/100 (v0.44.0) |
 | Full sweep | `npm run play:full` | complete, all 36 trainers, all 151 dex species obtainable, long-road scaling active, 89 wild species caught at Lv. 93–100 in **194.8s** with **0 failed**, 201s wall, exit 0 (v0.43.1) |
 
-## Animation evidence (v0.60.0)
+## Animation and duplicate evidence (v0.61.0)
 
-Animation used to be asserted (idle-loop geometry checks in smoke) rather than looked
-at. `scripts/anim-shots.mjs` now drives a real battle in Chromium and screenshots it
-while it moves:
+Two scripts, because they answer different questions. Both are run by hand; neither is
+part of `npm test` (one needs a browser, the other is a review tool).
+
+### `scripts/anim-sheet.ts` — what every frame is
+
+Renders every frame of a family straight from `creatureGrid`, so no timer decides which
+frame got photographed, and measures each cell: the **plant line** (median of the lowest
+ink per column — the feet, not a trailing tail), the bbox, the ink mass, and whether ink
+touches the left or right edge.
 
 ```
-node scripts/anim-shots.mjs          # 17 frames into docs/screenshots/anim-*.png
-ANIM_OUT=shots/anim node scripts/anim-shots.mjs
+node scripts/anim-sheet.ts all 2      # 16 rows x 10 frames (8 idle + 2 hurt)
+node scripts/anim-sheet.ts serpent 4  # jaw at 4x
 ```
 
-It boots a new game, imports the live modules from the page, puts Cobbleknight /
-Coilfang / Ashwarden in the party, and then:
+v0.61.0: all 16 rows clean. The whole creature breathes up to 3 px (bob is ±1 design
+px, scaled 1.5x); nothing jumps, no row touches the edge of its box, ink mass varies
+2-4% across the loop.
 
-| Frames | What is happening |
+### `scripts/anim-shots.mjs` — what the game shows
+
+46 filmstrips from the running build: for each of the 14 reworked families it parks the
+shared idle clock on frames 0..7, reads the **live `<img>` the battle screen is showing**
+and tiles them into one strip at 1x and 2x (4x for serpents), then adds two frames of the
+hurt beat by landing a hit and reading the sprite mid-strike. Then scenario frames:
+attack, faint, evolution, catch, 2x window scale, phone width (560x882), party and
+bestiary.
+
+Output lands in `docs/screenshots/anim-*.png`:
+
+| File | What it shows |
 | --- | --- |
-| `anim-idle-0..2` | the battle menu, three moments 170 ms apart (the idle loop) |
-| `anim-attack-0..3` | a move landing, 60–200 ms in — catches the 0.32 s shake + flash |
-| `anim-faint-0..2` | a wild foe at 0 HP, 30 / 160 / 380 ms into the new faint sink |
-| `anim-evolve-0..2` | `checkEvolution()` on a Lv. 40 Quarrycub (text-paced sequence) |
-| `anim-catch-0..3` | a Field Orb thrown at a Sandwrithe |
+| `anim-loop-<family>-x1/x2` | the eight-frame idle loop of one family |
+| `anim-loop-serpent-*-x4` | the same for the four serpents, jaw readable |
+| `anim-beat-*.png` | the loop plus two hurt frames |
+| `anim-attack-0..3` | the 0.32 s shake + flash, 60-200 ms in |
+| `anim-faint-0..2` | the faint sink, 30 / 160 / 380 ms |
+| `anim-evolve-0..2` | the evolution dialog (text-paced, no morph) |
+| `anim-catch-0..3` | the capture throw |
+| `anim-battle-2x`, `anim-battle-phone` | the same battle doubled and at 560 px |
+| `anim-party`, `anim-dex`, `anim-party-phone`, `anim-dex-phone` | the panels |
 
-**v0.60.0 results, read frame by frame.** Idle: the sprite redraws on the same ground
-line with no leftover pixels between frames. Attack: both sprites flash to brightness 3
-and drop to 0.35 during the shake, damage pops above the foe, neither sprite leaves its
-baseline and neither changes scale. Faint: the foe dims, tilts about 6° and sinks, and
-stays sunk. Evolution: a dialog line over the world, then the evolved sprite — there is
-no morph animation by design. Catch: the orb line, the device breaking, and the foe's
-reply are all text-paced, no sprite overlay is left behind.
+Read in v0.61.0: every strip keeps one plant line, no clipping, no scale jump, no ghosted
+frame; the knight's visor, the hooded void, the golem lenses and the scarecrow buttons
+all read at 1x and 2x; the serpents' mouths open and shut between frames and the stage
+heads differ at 4x.
 
-The script fails loudly on a page error (prints `errors [...]`). It is not part of
-`npm test`: it needs the dev server and a browser.
+### `scripts/dup-audit.ts` — which two creatures are the same animal
+
+```
+node scripts/dup-audit.ts 0.62 40
+```
+
+Normalises every silhouette (24x24 over its own bbox) and prints pairs by IoU. The score
+is a prompt to look: two creatures can score high and still read differently. v0.61.0
+found 2,144 pairs ≥0.62, 91 ≥0.90 and 89 same-archetype-same-stage, which is the honest
+size of the duplicate problem and is recorded in KNOWN_ISSUES 29.
 
 ## Creature art review (v0.50.0 → v0.51.0)
 

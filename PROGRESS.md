@@ -1,6 +1,10 @@
 # PROGRESS
 
-Last updated: v0.60.0 (six biped plans with six face languages, serpent heads rebuilt on
+Last updated: v0.61.0 (the serpent jaw opens and shuts with the idle loop and gapes when
+struck, art reads a hurt beat through a mood channel, the animation evidence is every
+frame of every reworked family at 1x/2x/4x from the running game plus a per-cell geometry
+audit, and the duplicate audit was rebuilt and immediately contradicted its own last
+figure — 89 same-stage twin pairs, with the systemic cause and the plan recorded; six biped plans with six face languages, serpent heads rebuilt on
 a shared hinged-jaw `serpentHead`, the avian duplicate cluster traced to form-independent
 stage-three growth and fixed, and the battle's faint given a visible sink — the first
 animation evidence captured frame by frame; the five specialised biped plans rebuilt on jointed limbs, Permafrost separated from Glacierine, the serpent coil stacked and given a sixth dune form, Quarryclaw's crate removed, and Ashwarden's band traced to two orphaned overlay fists; evolution changes an animal's build — base plans compute body

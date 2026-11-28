@@ -1629,6 +1629,43 @@ check('start position walkable', WALKABLE.has(ZONES[START_ZONE].tiles[START_POS.
   );
 }
 
+// --- animation: the serpent jaw actually moves --------------------------------
+{
+  const { serpentJawGap, creatureGrid } = await import('../src/game/creatureArt');
+  const { SPECIES: ALL } = await import('../src/game/creatures');
+  const serpents = ['Gneissel', 'Coilit', 'Coilfang', 'Sandwrithe'];
+  const gaps = (stage: number) => [0, 1, 2, 3, 4, 5, 6, 7].map((f) => serpentJawGap(stage, f, 'idle'));
+  check(
+    'the serpent jaw opens and closes across the idle loop',
+    gaps(0).some((g) => g > gaps(0)[0]) && new Set(gaps(1)).size > 1,
+    `stage0 ${gaps(0).join('')} stage1 ${gaps(1).join('')}`,
+  );
+  check(
+    'a struck serpent gapes wider than an idle one at every stage',
+    [0, 1, 2].every((st) => serpentJawGap(st, 0, 'hurt') > serpentJawGap(st, 0, 'idle')),
+    [0, 1, 2].map((st) => `${st}:${serpentJawGap(st, 0, 'idle')}->${serpentJawGap(st, 0, 'hurt')}`).join(' '),
+  );
+  const differs = serpents.filter((name) => {
+    const sp = ALL.find((x) => x.name === name)!;
+    const idle = JSON.stringify(creatureGrid(sp, 4, 'idle'));
+    const hurt = JSON.stringify(creatureGrid(sp, 4, 'hurt'));
+    return idle !== hurt;
+  });
+  check(
+    'every serpent draws a different sprite when hurt',
+    differs.length === serpents.length,
+    `${differs.length}/${serpents.length}`,
+  );
+  // Two cobras sharing a plan must not share a head: the build knob shapes hood and snout.
+  const gneissel = ALL.find((x) => x.name === 'Gneissel')!;
+  const coilit = ALL.find((x) => x.name === 'Coilit')!;
+  check(
+    'Gneissel and Coilit are no longer one cobra in two palettes',
+    JSON.stringify(creatureGrid(gneissel, 0)) !== JSON.stringify(creatureGrid(coilit, 0)),
+    'compared at frame 0',
+  );
+}
+
 // --- report ------------------------------------------------------------------
 if (failures.length) {
   console.log(`\n${failures.length} FAILED, ${pass} passed\n`);

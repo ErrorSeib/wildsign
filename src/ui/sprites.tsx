@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import type { Species } from '../game/creatures';
-import { CREATURE_FRAMES, creatureGrid, personSheet } from '../game/creatureArt';
+import { CREATURE_FRAMES, creatureGrid, personSheet, type CreatureMood } from '../game/creatureArt';
 import type { Look } from '../game/looks';
 import { toDataUrl } from '../game/pixel';
 import type { DecorKind } from '../game/zones';
@@ -32,6 +32,16 @@ function subscribeIdle(cb: () => void): () => void {
 
 function idleSnapshot(): number {
   return idleFrame;
+}
+
+/**
+ * Park the shared clock on one frame. Used by the animation capture script so a
+ * filmstrip shows frames 0..7 in order instead of whatever the interval happened to
+ * land on; no game code calls it.
+ */
+export function setIdleFrame(frame: number): void {
+  idleFrame = ((frame % CREATURE_FRAMES) + CREATURE_FRAMES) % CREATURE_FRAMES;
+  for (const listener of idleListeners) listener();
 }
 
 function subscribeStatic(): () => void {
@@ -111,17 +121,22 @@ export function CreatureSprite({
   className,
   flip,
   frame,
+  mood = 'idle',
 }: {
   species: Species;
   className?: string;
   flip?: boolean;
   /** Override the shared idle clock for a deliberately frozen sprite. */
   frame?: number;
+  /** `hurt` while the creature is struck, so the art can react to the beat. */
+  mood?: CreatureMood;
 }) {
   const [ref, visible] = useOnScreen<HTMLImageElement>();
   const idle = useVisibleIdle(visible && frame === undefined);
   const shown = frame ?? idle;
-  const src = imageUrl(`c${species.id}:${shown}`, () => toDataUrl(creatureGrid(species, shown)));
+  const src = imageUrl(`c${species.id}:${shown}:${mood}`, () =>
+    toDataUrl(creatureGrid(species, shown, mood)),
+  );
   return (
     <img
       ref={ref}

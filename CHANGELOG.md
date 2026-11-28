@@ -1,5 +1,52 @@
 # CHANGELOG
 
+## [0.61.0] — the mouth moves, and the audit stops lying
+
+v0.60.0 proved five animation frames on one battle. This pass proves every frame of
+every reworked family, gives the serpent jaw real motion, carries the faces into the
+phone layout, and rebuilds the duplicate audit — which then contradicted the number the
+last pass wrote down.
+
+### Changed
+- **The serpent mouth moves.** `serpentJawGap(stage, frame, mood)` is a pure function:
+  the idle loop breathes the jaw 0,0,1,1,2,1,1,0 and a struck serpent gapes 3/4/5 by
+  stage. The head draws a throat and a tongue into the gap, and the lower jaw is body
+  tone with a lit top edge instead of a pale plate, so it reads as a jaw rather than a
+  bleached skull. Sandwrithe and Coilfang open visibly between frames in
+  `anim-loop-serpent-sand-x4.png`; smoke asserts the numbers instead of trusting an eye.
+- **Art can see the beat now.** `creatureGrid(species, frame, mood)` takes
+  `'idle' | 'hurt'`; the context carries it; the battle view passes `hurt` to whichever
+  sprite is struck. Nothing else reads it, so no plan can depend on battle state.
+- **Gneissel and Coilit were one cobra in two palettes.** Same posture, hood and head.
+  The build knob now shapes this family: the stone cobra is low with a long snout and no
+  crest, the dune cobra stands upright under a wide hood with one.
+- **The duplicate audit was too kind to itself.** New `scripts/dup-audit.ts` resamples
+  every silhouette to 24x24 over its own bounding box and compares by IoU: **155
+  species, 2,144 pairs at or above 0.62, 91 at or above 0.9, and 89 of those are the
+  same archetype at the same stage.** The real number is not forty; it is that one plan
+  plus one form plus one stage is one silhouette, and only palette and ornament differ.
+  Fixed what a knob could fix: avian stance and wing span (`build` now reaches
+  `avianBase`), slime aspect (wide puddle vs tall jelly), the cobra head split. The rest
+  is recorded as the top art item with the plan, not declared done.
+
+### Added
+- `scripts/anim-sheet.ts` — every frame of every reworked family from the art code, with
+  a geometry audit per cell: plant line (median of the lowest ink per column), bbox, ink
+  mass, and edge contact. All 16 rows clean; the whole creature breathes up to 3 px at
+  1.5x, which is the design bob rather than a jump.
+- `scripts/anim-shots.mjs` rewritten: 46 filmstrips from the running game — the live
+  sprite for each of the 14 reworked families across all eight idle frames at 1x and 2x
+  (4x for serpents), plus the hurt beat — and scenario frames for attack, faint,
+  evolution, catch, 2x window scale, phone width, party and bestiary.
+
+### Verified
+- `npx tsc --noEmit` clean; `npm test` **586 checks** (4 new animation assertions);
+  `npm run play` reaches credits; `npm run build` **526.35 kB** (169.12 kB gzip);
+  `npm run test:text` 108 screens, 0 failing. Sheets regenerated as
+  `creature-sheet-*-0-61.png`.
+- Read, frame by frame: `anim-loop-*-x1/x2` (14 families), `anim-loop-serpent-*-x4`,
+  `anim-battle-phone`, `anim-battle-2x`, `anim-party`, `anim-dex-phone`.
+
 ## [0.60.0] — six faces, a hinged jaw, and a faint you can see
 
 The last pass rebuilt the biped bodies and the serpent coils and wrote down what was

@@ -227,6 +227,7 @@ export function BattleView() {
         <CreatureSprite
           species={foeSpecies}
           className="battle-sprite foe-sprite"
+          mood={pops.foe && !pops.foe.heal ? 'hurt' : 'idle'}
         />
         {pops.foe ? (
           <span className={`dmg-pop${pops.foe.heal ? ' heal' : ''}`}>
@@ -243,6 +244,7 @@ export function BattleView() {
         <CreatureSprite
           species={activeSpecies}
           className="battle-sprite player-sprite"
+          mood={pops.me && !pops.me.heal ? 'hurt' : 'idle'}
           flip
         />
         {pops.me ? (

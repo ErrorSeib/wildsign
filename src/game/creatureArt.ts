@@ -196,7 +196,7 @@ for (const sp of SPECIES) {
   }
 }
 
-function formFor(sp: Species): number {
+export function formFor(sp: Species): number {
   const lineName = sp.line >= 0 ? LINE_FIRST.get(sp.line) : undefined;
   const chosen = FORM_BY_NAME[sp.name] ?? (lineName ? FORM_BY_NAME[lineName] : undefined);
   const count = FORM_COUNT[sp.arch];
@@ -457,6 +457,12 @@ interface Ctx {
   signature: number;
   /** The idle frame, 0..7, for art that needs more than the breathing bob. */
   frame: number;
+  /**
+   * What the creature is doing right now. `hurt` is set by the battle view while the
+   * creature is struck, so the art can react to the beat instead of guessing from the
+   * frame number alone.
+   */
+  mood: CreatureMood;
   /**
    * A per-species proportion knob (0 default). 1 is long and low, 2 is short
    * and tall, so two species on the same plan are different animals rather than
@@ -1339,13 +1345,28 @@ function biped(ctx: Ctx): void {
  * A wedge snout with a thick dark band under it reads as a beak; a line with a jaw
  * under it reads as a reptile.
  */
+/**
+ * How far the lower jaw hangs open, in design pixels.
+ *
+ * Pure and exported so a test and the animation sheet can assert the mouth actually
+ * moves: the idle loop breathes 0,0,1,1,2,1,1,0 and a struck creature gapes.
+ */
+export function serpentJawGap(stage: number, frame: number, mood: CreatureMood): number {
+  const st = Math.max(0, Math.min(2, stage));
+  if (mood === 'hurt') return [3, 4, 5][st];
+  return Math.min(3, [0, 1, 2][st] + [0, 0, 1, 1, 2, 1, 1, 0][((frame % 8) + 8) % 8]);
+}
+
 function serpentHead(ctx: Ctx, hx: number, hy: number, hr: number, len: number): void {
   const { g, p } = ctx;
   const st = ctx.evoStage;
   const tip = hx + len;
   const hingeX = hx - Math.round(hr * 0.45);
   const mouthY = hy + 3;
-  const open = [0, 1, 2][st];
+  // Two things move the jaw. The idle loop breathes it open and shut across the eight
+  // frames, so the mouth is never a fixed wedge; a struck creature gapes wide. Before
+  // v0.61 the drop was a constant per stage and looked like a drawn beak.
+  const open = serpentJawGap(st, ctx.frame, ctx.mood);
   // Skull: flattened on top, widest at the hinge, jaw line low on the side.
   ellipse(g, hx, hy, hr + 1, hr - 3, p.body);
   rect(g, hx - hr + 1, hy - 2, hr * 2 - 2, 1, p.dark);
@@ -1354,8 +1375,13 @@ function serpentHead(ctx: Ctx, hx: number, hy: number, hr: number, len: number):
   rect(g, hx - 1, hy + 1, tip - hx, 1, p.light);
   // The mouth: one line from the hinge to the tip corner.
   rect(g, hingeX, mouthY, tip - hingeX - 1, 1, INK);
-  // The jaw hangs below it, dropping with every stage.
-  rect(g, hingeX + 1, mouthY + 1, tip - hingeX - 3, 1 + open, p.belly);
+  // The throat, a tongue and then the lower jaw itself.
+  if (open >= 2) {
+    rect(g, hingeX + 1, mouthY + 1, tip - hingeX - 3, Math.min(open - 1, 4), p.accent2);
+  }
+  if (open >= 4) rect(g, hingeX + 3, mouthY + open - 1, Math.max(2, tip - hingeX - 8), 1, p.belly);
+  rect(g, hingeX + 1, mouthY + 1, tip - hingeX - 3, 1 + open, p.body);
+  rect(g, hingeX + 1, mouthY + 1, tip - hingeX - 3, 1, p.light);
   rect(g, hingeX + 1, mouthY + 1 + open, tip - hingeX - 3, 1, p.dark);
   put(g, hingeX, mouthY, INK);
   put(g, hingeX, mouthY + 1, p.dark);
@@ -1384,7 +1410,10 @@ function serpentBase(ctx: Ctx): void {
   const baseY = 50;
   const rx = [14, 16, 18][st];
   const tube = [5, 6, 7][st];
-  const headR = [10, 9, 8][st];
+  // Two first-stage cobras share this plan, so the build knob shapes the head: a stone
+  // cobra is low and long-snouted, a dune cobra is upright under a wide hood.
+  const headR = [10, 9, 8][st] + (ctx.build === 1 ? -1 : 0);
+  const snout = 6 + st * 2 + (ctx.build === 1 ? 3 : 0);
   const headY = [20, 17, 15][st] + bob;
   ctx.geo = { cx: 30, cy: baseY, rx, ry: tube + 2, hx: 33, hy: headY, hr: headR, legTop: baseY, ground: 60 };
 
@@ -1392,7 +1421,7 @@ function serpentBase(ctx: Ctx): void {
   taperedLimb(g, p, 30 - rx + 4, baseY + 2, 30 - rx - 6, baseY + 2, tube, 2, p.body);
   taperedLimb(g, p, 30 - rx - 6, baseY + 2, 30 - rx - 3, baseY - 5 - st, 2, 1, p.body);
   put(g, 30 - rx - 3, baseY - 6 - st, p.light);
-  if (ctx.build === 2) {
+  if (ctx.build >= 2) {
     for (let i = 0; i < 3; i++) {
       const ry2 = baseY - 2 - i * 3;
       rect(g, 30 - rx - 5 - i, ry2, 4 - i, 2, i % 2 ? p.accent2 : p.belly);
@@ -1425,7 +1454,7 @@ function serpentBase(ctx: Ctx): void {
   // the full spread; without it at stage one a cobra read as a goose on a long neck.
   {
     const hy = headY + headR;
-    const flare = [2, 5, 7][st];
+    const flare = [2, 5, 7][st] + (ctx.build === 2 ? 3 : ctx.build === 1 ? -2 : 0);
     poly(
       g,
       [[33, headY + 4], [33 - 6 - flare, hy], [33 - 5 - flare, hy + 7], [33, hy + 9], [33 + 5 + flare, hy + 7], [33 + 6 + flare, hy]],
@@ -1440,9 +1469,10 @@ function serpentBase(ctx: Ctx): void {
   }
 
   // Head: one shared reptile head with a hinged jaw, longer snout every stage.
-  serpentHead(ctx, 33, headY, headR, 6 + st * 2);
-  // Crest and dorsal spines, keyed to stage so they build up.
-  if (detail > 0 || feature === 0) {
+  serpentHead(ctx, 33, headY, headR, snout);
+  // Crest and dorsal spines, keyed to stage so they build up. The stone cobra has no
+  // crest, which is the other half of what tells it apart from the dune cobra.
+  if ((detail > 0 || feature === 0) && ctx.build !== 1) {
     poly(g, [[33, headY - headR - 1], [29, headY - headR + 4], [37, headY - headR + 4]], p.accent);
     for (let i = 0; i < 2 + st; i++) {
       const y = neckBaseY - i * 7;
@@ -1677,11 +1707,15 @@ function avianBase(ctx: Ctx): void {
   // The form decides how the adult grows. Every stage-three bird used to spread an
   // 18 px wing and grow a long tail, which made five lines one fan with five palettes.
   const longWing = ctx.form === 4 || ctx.form === 5;
-  const wing = [11, 14, 18][st] + (longWing ? 0 : -4);
+  // Birds on the same form still need their own body: the build knob sets the stance and
+  // the wing span, which is what separates a manta-glider from a bat and one owl from the
+  // other when both are the same stage of the same form.
+  const spread = ctx.build === 1 ? 4 : ctx.build === 2 ? -3 : 0;
+  const wing = [11, 14, 18][st] + (longWing ? 0 : -4) + (ctx.build === 1 ? 2 : ctx.build === 2 ? -3 : 0);
   const longTail = ctx.form === 2 || ctx.form === 4 || ctx.form === 5;
   ctx.geo = { cx: 32, cy, rx: bodyR, ry: bodyR, hx: 32, hy: headCy, hr: headR, legTop: cy + bodyR - 4, ground };
   // Legs.
-  for (const lx of [28, 35]) {
+  for (const lx of [28 - Math.round(spread / 2), 35 + Math.round(spread / 2)]) {
     rect(g, lx, cy + bodyR - 4, 3, ground - (cy + bodyR - 4), p.accent2);
     rect(g, lx - 2, ground - 2, 7, 2, p.accent2);
     put(g, lx - 3, ground, INK);
@@ -1954,8 +1988,9 @@ function blobSlime(ctx: Ctx): void {
   const st = ctx.evoStage;
   // A puddle grows into a body: taller, heavier, and finally with arms.
   const cy = 42 + bob;
-  const rx = [14, 17, 20][st];
-  const ry = [12, 14, 16][st];
+  // A low wide puddle and a tall standing jelly are different animals, not two palettes.
+  const rx = [14, 17, 20][st] + (ctx.build === 1 ? 3 : ctx.build === 2 ? -3 : 0);
+  const ry = [12, 14, 16][st] + (ctx.build === 1 ? -3 : ctx.build === 2 ? 4 : 0);
   ctx.geo = { cx: 32, cy, rx, ry, hx: 32, hy: cy - 4, hr: 5, legTop: cy + ry, ground: 62 };
   // Feet first, so the body sits on them.
   rect(g, 32 - rx + 3, cy + ry - 4, 6, 4, p.belly);
@@ -3935,6 +3970,20 @@ const BUILD_BY_NAME: Record<string, number> = {
   // A short, tall glacier bear instead of the long low frame the others share.
   Permafrost: 2,
   Coilfang: 2,
+  // A low, long-snouted stone cobra against Coilit's upright hooded dune cobra.
+  Gneissel: 1,
+  Coilit: 2,
+  // Same-form birds and slimes were exact silhouette twins; the build knob separates them.
+  Rayfin: 1,
+  Battic: 2,
+  Kitewing: 1,
+  Thundershrike: 2,
+  Skyswoop: 1,
+  Warblewing: 2,
+  Mawtide: 1,
+  Depthlamp: 2,
+  Dynamo: 1,
+  Snowveil: 1,
 };
 
 /* --------------------------------------------------------- the bird line */
@@ -5487,7 +5536,10 @@ function emberWolf(ctx: Ctx): void {
 const WOLF_LINE = new Set(['Emberling', 'Cinderpup', 'Pyrewolf']);
 
 /** A 96x96 creature with an eight-frame idle. Frame 7 is a blink. */
-export function creatureGrid(species: Species, frame = 0): Grid {
+/** What a creature is doing this frame. Art reads it; nothing else depends on it. */
+export type CreatureMood = 'idle' | 'hurt';
+
+export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = 'idle'): Grid {
   drawScale = CREATURE_SCALE;
   const f = ((frame % CREATURE_FRAMES) + CREATURE_FRAMES) % CREATURE_FRAMES;
   blinking = f === CREATURE_FRAMES - 1;
@@ -5520,6 +5572,7 @@ export function creatureGrid(species: Species, frame = 0): Grid {
     evoStage: Math.max(0, species.stage - 1),
     signature,
     frame: f,
+    mood,
     build: BUILD_BY_NAME[species.name] ?? 0,
     geo: {},
   };

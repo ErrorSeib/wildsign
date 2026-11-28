@@ -201,44 +201,40 @@ evolution, nor verified the final-battle credits delay in the browser.
     growth moved the arms onto the torso (D56). Deleted; the plan draws its own
     fists now. Nothing else in the roster draws outside its cell (checked by the new
     idle-loop width test).
-28. ~~The scarecrow and the hooded plan share one face.~~ **Fixed in v0.60.0.**
-    `faceEye(kind)` gives six eye geometries — `round`, `slit`, `socket`, `lens`,
-    `button`, `pinprick` — and each of the six biped plans now spends exactly one:
-    round eyes with cheeks and a smile (`bipedBase`), two machined lenses under an
-    overhanging brow with a seam mouth (golem), one visor slit split by a nasal bar
-    with two pinprick glints (knight), two button eyes one pixel apart with a stitched
-    grin and straw (scarecrow), deep sockets under a heavy dark brow with a lipped jaw
-    line (brute), two pinpricks inside a void with a cloth fold and no mouth (hooded).
-    Checked on `creature-sheet-biped-0-60.png` at 2x and on `creature-battle-2x.png`
-    at play scale. What is *not* covered: the same faces on phone-width battles, and
-    every one of the eight idle frames of each face rather than a sampled three.
-29. ~~No systematic duplicate audit.~~ **Done in v0.60.0 for the avians and the lone
-    species named below.** Method: each sprite's silhouette is resampled to 24x24
-    over its own bounding box and compared by IoU, which measures shape rather than
-    size (raw pixel diff and un-normalised IoU just flag big creatures against each
-    other — Hush and Wildsign dominate both lists). 42 pairs scored over 0.72; the
-    visually real cluster was the stage-three birds. The cause was systemic, not five
-    bad sprites: `avianBase` grew the same 18 px wing, long tail and crest at stage
-    three regardless of form, and `evolveBack` gave forms 0, 4 and 5 the same five
-    display streamers. Growth is now form-driven and the streamers are the phoenix's
-    alone; Tempestrel (storm crow), Songstorm (membrane wings), Wander (phoenix
-    display), Swifttail (swift), Rayfin (flat glider) and Thundershrike (kite) were
-    re-pinned so no two of them draw one body. **Judged genuinely distinct and left
-    alone**, with the reason: Glacierine (antlered stag, tall legs) vs Permafrost
-    (shaggy ice bear, short legs — the `build` knob reaches `quadBase`); Quarryclaw
-    (tusked boar with a three-slab shell) vs Basaltine (armoured quadruped, no tusks);
-    Gneissel and Coilit (both first-stage cobras, but one is a hooded dune snake with
-    a low crest and the other a stone-plated cobra with a wide hood, and they evolve
-    differently). Still unaudited: the low-IoU pairs of the same archetype that no
-    sheet has been read for, and every pair below the 0.72 cut.
-30. ~~Serpent heads read bird-like.~~ **Fixed in v0.60.0.** `serpentHead` is shared by
-    `serpentBase` and `serpentDune` and draws a cranium, a lit snout, an INK mouth
-    line, a jaw slab that drops a pixel further at each stage, two hinge pixels at the
-    corner of the mouth, fangs (1, 2 then 4 by stage), a nostril and slit eyes under a
-    brow ridge. Sandwrithe's mushroom-cap spade is a low crest behind the skull.
-    Confirmed at 4x in `Gneissel-Coilit-Coilfang-Sandwrithe-Chirpet-x4.png` and at 1x
-    in `anim-catch-1.png`. The hinge is a drawn corner, not a rotating joint: the jaw
-    opens in two fixed steps rather than animating.
+28. ~~The scarecrow and the hooded plan share one face.~~ **Fixed in v0.60.0, widened
+    in v0.61.0.** Six eye geometries (`round`, `slit`, `socket`, `lens`, `button`,
+    `pinprick`) plus `stitchedMouth` and `jawLine`, spent one combination per plan.
+    v0.61.0 checked the faces where they are actually seen: `anim-party` (party card),
+    `anim-dex-phone` (bestiary at 560 px), `anim-battle-phone` (narrow battle) and
+    `anim-battle-2x` (visored knight at double scale). Each reads. Not covered: a real
+    phone (the narrow window is Chromium at 560x882), and every idle frame of every face
+    rather than the eight-frame strips of one representative per family.
+29. ~~No systematic duplicate audit.~~ **The audit exists and it says the problem is
+    bigger than recorded (v0.61.0).** `scripts/dup-audit.ts` normalises each silhouette
+    into a 24x24 mask over its own bounding box and compares by IoU, so size does not
+    dominate. Result: **2,144 pairs at or above 0.62, 91 at or above 0.90, 89 of those
+    same-archetype-same-stage.** The cause is structural: one plan plus one form plus one
+    stage draws one silhouette, and only palette, marking hash and a small ornament
+    differ — the v0.60.0 figure of "42 pairs" understated it because that scratch tool
+    was never committed or re-run. Fixed where a knob could reach: avian stance and wing
+    span now read `build` (Rayfin/Battic, Kitewing/Thundershrike, Skyswoop/Warblewing),
+    slimes read `build` for aspect (Loamling/Mawtide, Depthlamp/Dynamo), and Gneissel /
+    Coilit got different hoods, snouts and crests. **Judged genuinely distinct and left
+    alone**: Glacierine (antlered stag) / Permafrost (shaggy bear); Quarryclaw (tusked
+    boar, three-slab shell) / Basaltine (armoured quadruped); Sandwrithe (long low dune
+    serpent) / the coil cobras. **Still open, and the top art item:** the ~85 remaining
+    same-stage twin pairs. The fix is per-species silhouette data (stance, mass, neck,
+    limb count) rather than another table of pins — one plan cannot carry eight species
+    on ornaments alone.
+30. ~~Serpent heads read bird-like, and the jaw was a fixed wedge.~~ **Fixed in v0.60.0
+    and given motion in v0.61.0.** The head has a cranium, a lit snout, an INK mouth
+    line, a hinge, fangs by stage and slit eyes under a brow; the jaw now opens and shuts
+    with the idle loop and gapes when struck (`serpentJawGap`). Stage difference is
+    visible at 4x: Gneissel is a flat low skull on a long snout with no crest, Coilit is
+    an upright hooded cobra with a crest, Coilfang adds the coil stack and plates, and
+    Sandwrithe is a long low serpent with a wide bleached skull. The hinge is still a
+    drawn corner, not a rotating joint: the jaw opens in discrete steps, which at 8 fps
+    reads as a mouth working rather than a jaw swinging.
 31. ~~Banded markings fight the armour ridge.~~ **Fixed in v0.59.0.** The shell
     is three angular slabs instead of a dotted dome, the boar "mane" of parallel
     bars is a row of spikes, and `markings` stops at `geo.markTop`. Quarryclaw reads

@@ -35,8 +35,11 @@ bottom as a record.
 
 ## P2 — content and polish
 
-- [ ] Capture the whole eight-frame idle loop of every family as a filmstrip (v0.60.0
-      sampled three frames of two families). The loop exists; the evidence is partial.
+- [x] Full animation evidence: `scripts/anim-sheet.ts` (every frame + geometry audit) and
+      `scripts/anim-shots.mjs` (46 in-game filmstrips, 14 families, 1x/2x/4x) — v0.61.0.
+- [ ] **Silhouette data per species.** The duplicate audit finds 89 same-archetype,
+      same-stage pairs because one plan + one form + one stage is one shape. Next pass
+      needs authored per-species stance/mass/neck/limb data, not more form pins.
 
 - [x] **Redraw a creature line on its own skeleton** (v0.50.0): the Emberling line is a bespoke
       three-stage wolf with a brush tail, mane and stage-specific fire, drawn with a frame counter

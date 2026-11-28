@@ -1,5 +1,31 @@
 # DECISIONS
 
+## D62 — The art gets a mood; a beat is not a frame number
+
+The serpent jaw needed to open on an attack and a hurt reaction, and a plan cannot know
+what the battle is doing from `frame` alone. `CreatureMood` is part of the art context:
+`creatureGrid(species, frame, mood)` and a `mood` prop on `CreatureSprite`. The battle
+view passes `hurt` to the sprite that was struck. Only the serpent head spends it today;
+the point is that art reacts to the beat explicitly instead of inferring it from a frame
+index and hoping the two stay in step.
+
+## D61 — `build` is the silhouette lever, and every base plan must read it
+
+Two species on one plan at one stage used to be one shape with two palettes, which is the
+recolour problem wearing a different hat. The `build` knob (0 default, 1 long/low, 2
+short/tall) now reaches every base plan that needed it: `quadBase`, `serpentBase`,
+`avianBase`, `blobSlime`. Form pins (`FORM_BY_NAME`) remain the coarse lever for "which
+body", build is the fine lever for "which animal on that body", and ornament hashes are
+the last 10%. When a new plan is written, it reads build on day one.
+
+## D60 — Evidence before verdict
+
+Three passes in a row wrote down an art problem, fixed something, and recorded a number
+that the next pass could not reproduce, because the measurement was a scratch script. The
+audit and the animation sheets are committed tools now (`scripts/dup-audit.ts`,
+`scripts/anim-sheet.ts`), and the numbers in KNOWN_ISSUES name the tool that produced
+them. A claim about the art that no committed tool can re-derive is treated as unproven.
+
 ## D59 — A fainted creature must visibly faint
 
 The battle log has said "Wild X fainted!" since v0.1 while the sprite kept standing,
