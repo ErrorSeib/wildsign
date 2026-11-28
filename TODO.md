@@ -45,8 +45,13 @@ bottom as a record.
       quadruped form, `quadFrill` (low hearth-fox under a leaf frill), so the audit reads 0 pairs
       at or above 0.90. Note for next time: `formFor` used to wrap authored forms with the hash
       modulus, which silently turned form 6 into form 0.
-- [ ] The stag family's eye and the shared quadruped face are rebuilt (v0.62.0); re-check every
-      other family's face against the new sclera/pupil/catchlight reference at 1x.
+- [x] The stag family's eye and the shared quadruped face are rebuilt (v0.62.0).
+- [x] **Art contract documented** (v0.63.0): `docs/creature-art.md` covers the draw stack, the
+      seven quadruped forms, each silhouette knob, the six eye constructions, the proof tools and
+      the traps. Read it before adding a plan.
+- [ ] Next art pass: the shared plans still carry ~70 of 83 lines on six skeletons. Extend bespoke
+      plans to the biggest remaining clusters (blobs with a face and nothing else; the six
+      generic serpent bodies). Use `scripts/dup-audit.ts` plus `docs/creature-art.md` as the map.
 
 - [x] **Redraw a creature line on its own skeleton** (v0.50.0): the Emberling line is a bespoke
       three-stage wolf with a brush tail, mane and stage-specific fire, drawn with a frame counter

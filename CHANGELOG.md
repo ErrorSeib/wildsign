@@ -34,6 +34,9 @@ above 0.90 across all 155 species — down from 89 two passes ago.
   (172.26 kB gzip), 108 text-size screens with 0 failing.
 - `docs/screenshots/creature-sheet-*-0-63.png` regenerated at 2x, plus fresh in-game captures
   including Kindlet and Kindlemaw at 1x and 2x.
+- **`docs/creature-art.md`** — the art contract that was missing: the draw stack, the seven
+  quadruped forms, what each silhouette knob actually does, the six eye constructions, how to
+  prove a change, and the four traps that have already cost an iteration each.
 
 ## [0.62.0] — authored silhouettes, and a face that reads
 
