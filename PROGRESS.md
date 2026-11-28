@@ -34,7 +34,7 @@ release check.
 - **18** areas: 8 towns, 5 routes, 5 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
 - **586** smoke checks (incl. idle-loop ground-line and width checks) (+ `npm run art:sheet` contact sheets, `scripts/dup-audit.ts` and `scripts/art-shots.mjs`) + **3,992** battle-pass checks + **1** Playwright browser smoke + a **108
-  screen** text-size/viewport audit; renderer build **536.44 kB** (172.66 kB gzip), CSS **55.52 kB**
+  screen** text-size/viewport audit; renderer build **545.90 kB** (176.23 kB gzip), CSS **55.52 kB**
   (12.00 kB gzip).
 - Silhouette audit: 155 species, **0** pairs at or above 0.90 IoU inside one archetype and stage
   (89 at v0.61.0, 1 at v0.62.0); 0 species with a detached ink mass, the same as the unshaped
