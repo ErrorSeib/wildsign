@@ -2462,9 +2462,17 @@ function deerHead(
   poly(g, [[hx + 4, y + 3], [hx + muzzle + 1, y + 3], [hx + muzzle - 1, y + 6]], p.belly);
   put(g, hx + muzzle + 3, y, INK);
   rect(g, hx + muzzle - 3, y + 3, 3, 1, INK);
-  const ey = y - 4;
-  beastEye(ctx, hx - 1, ey);
-  if (brow) rect(g, hx - 2, ey - 1, 5, 1, p.dark);
+  // The eye sits on the face plane, one row above the muzzle root — not on the
+  // forehead, which is where a corner-pixel beast eye read as a floating chip.
+  const ex = hx + 1;
+  const ey = y - 2;
+  rect(g, ex, ey, 3, 3, p.dark);
+  put(g, ex, ey, INK);
+  put(g, ex + 1, ey + 1, INK);
+  put(g, ex + 2, ey + 1, INK);
+  put(g, ex + 1, ey, EYE_W);
+  put(g, ex + 1, ey + 3, p.belly);
+  if (brow) rect(g, ex - 1, ey - 1, 4, 1, p.dark);
   put(g, hx + 5, y + 5, p.accent);
 }
 
@@ -2520,13 +2528,16 @@ function stagSpriglet(ctx: Ctx): void {
   poly(g, [[32, cy - 3 + bob], [37, cy - 13 + bob], [44, cy - 11 + bob], [41, cy + 1 + bob]], p.body);
   deerEar(ctx, 38, cy - 21, 9, 0, true);
   deerHead(ctx, 43, cy - 17, [8, 7], 7, false);
-  // Two budding tines: a fawn's first set, forked so they read as antler.
+  // Two budding tines: a fawn's first set. They are body-coloured shafts that
+  // start two rows inside the skull with pale tips, so the cel contour wraps
+  // head and antler as one silhouette instead of leaving two floating chips.
   for (const nx of [39, 46]) {
     const by = cy - 22 + bob;
-    rect(g, nx, by - 4, 3, 4, p.belly);
-    poly(g, [[nx - 2, by - 5], [nx + 1, by - 10], [nx + 4, by - 5]], p.belly);
-    put(g, nx + 1, by - 10, EYE_W);
-    put(g, nx, by - 6, lighten(p.belly, 0.3));
+    poly(g, [[nx - 1, by + 2], [nx, by - 7], [nx + 3, by - 7], [nx + 4, by + 2]], p.body);
+    put(g, nx + 3, by + 1, p.dark);
+    poly(g, [[nx, by - 7], [nx + 1, by - 11], [nx + 3, by - 7]], p.belly);
+    put(g, nx + 1, by - 11, EYE_W);
+    put(g, nx, by - 2, lighten(p.body, 0.18));
   }
   deerEar(ctx, 37, cy - 20, 8, 0, false);
   put(g, 39, cy - 12 + bob, p.accent);

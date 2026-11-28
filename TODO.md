@@ -71,6 +71,21 @@ bottom as a record.
 - [x] **Redraw the bee plan** (v0.54.0): Hearthbug is a banded bee with a swinging stinger, a fur
       collar, six jointed legs and two veined membrane wings; the three builds furl, half-open and
       spread the wings and add bands.
+- [ ] **Ten things the game most needs next** (v0.55.0 review, in order):
+      1. the fences-and-rails collision story (KNOWN_ISSUES 24);
+      2. props that answer when you interact with them (25);
+      3. `bipedHooded` is the largest unredrawn plan — every hooded trainer and
+         villager shares one body;
+      4. the bee's membrane wing at 96 px (23);
+      5. the mantis's 2 px legs and bright claw (22);
+      6. `serpent` forms still come off the coil;
+      7. encounter variety on the long northern roads: too many wild battles
+         reuse the same two-stage pairs;
+      8. side quests have no tracker: a quest log tab in the journal;
+      9. the post-chapter-two world has few reasons to return to the early towns
+         beyond shops;
+      10. sound: town and route music are single loops, and there is no ambience
+          layer.
 - [ ] **Redraw the next-worst lines**: `bipedHooded`, `insectBee`'s stage-2/3 builds (unused by the
       dex), `serpent` forms and `quad` forms other than the wolf and the drake.
 - [ ] Give the bee's membrane wings a solid silhouette at 96 px: the mesh reads as translucent at

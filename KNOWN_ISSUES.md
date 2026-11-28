@@ -182,6 +182,14 @@ evolution, nor verified the final-battle credits delay in the browser.
     nothing on the plan uses it, so it is exercised by the silhouette run and not by play. If a
     third frost species lands here it will need a pass of its own; the other choice is to delete the
     build and assert the plan is two-stage only.
+24. **Fences, rails and flower rows are flat decals.** They are drawn on
+    walkable tiles and do not block, unlike the standing props (D52). That is
+    deliberate — a solid fence post line would cut the garden lanes in half — but
+    it is still a place where the art promises more collision than the game has.
+    A fence that blocks its own tile would need every fence run re-authored.
+25. **Props have no interaction.** A barrel, bench or well is solid and silent:
+    pressing A at one does nothing. A short line on a bench, or a well that
+    restores a little, is authored content waiting to happen.
 22. **The mantis is the weakest of the ten hand-built families.** It reads as an
     upright insect with a hanging abdomen and a folded strike arm, but it is the
     thinnest silhouette in the roster: the walking legs are 2 px and the arm's

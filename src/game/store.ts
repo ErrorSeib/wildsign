@@ -42,6 +42,7 @@ import {
   START_ZONE,
   TRAINER_CLASS_FRAME,
   WALKABLE,
+  propAt,
   ZONES,
   tileAt,
   trainerClassOf,
@@ -723,7 +724,7 @@ export class Game {
       this.touch();
       return;
     }
-    if (this.objectAt(nx, ny)) {
+    if (this.objectAt(nx, ny) || propAt(zone, nx, ny)) {
       this.touch();
       return;
     }
@@ -809,7 +810,7 @@ export class Game {
       this.touch();
       return true;
     }
-    if (next.objects.some((o) => o.x === lx && o.y === ly)) {
+    if (next.objects.some((o) => o.x === lx && o.y === ly) || propAt(next, lx, ly)) {
       this.touch();
       return true;
     }
@@ -891,7 +892,12 @@ export class Game {
         const ny = r.y + dy;
         const inRange =
           Math.abs(nx - r.homeX) <= r.radius && Math.abs(ny - r.homeY) <= r.radius;
-        if (inRange && WALKABLE.has(tileAt(zone, nx, ny)) && !this.objectAt(nx, ny)) {
+        if (
+          inRange &&
+          WALKABLE.has(tileAt(zone, nx, ny)) &&
+          !this.objectAt(nx, ny) &&
+          !propAt(zone, nx, ny)
+        ) {
           r.x = nx;
           r.y = ny;
         }

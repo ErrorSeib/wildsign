@@ -7,8 +7,8 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.54.0) |
-| Build | `npm run build` | clean, 516.05 kB js (164.55 kB gzip), 55.18 kB css (11.91 kB gzip) (v0.54.0); the >500 kB advisory is raised to 540 kB in `vite.config.ts` (DECISIONS D50) |
+| Types | `npx tsc --noEmit` | clean (v0.55.0) |
+| Build | `npm run build` | clean, 516.40 kB js (164.66 kB gzip), 55.18 kB css (11.91 kB gzip) (v0.55.0); the >500 kB advisory is raised to 540 kB in `vite.config.ts` (DECISIONS D50) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
 | Smoke suite | `npm test` | 562 checks pass, including maps, save slots, keys, Mercy, ACT options/CHECK text, stored moves, trainer classes, status icons, post-game journal counts, long-road levels/wins, median-party anchoring and the route ramp, story trainer peaks and cap guards, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands, distinct max-level movesets at every evolution stage and family signatures, FPS defaults, old-pref migration and overworld relief invariants, the outdoor seam invariants and camera continuity at zone seams, seam-hedge ownership, map overlap and north-row placement, settlement music motifs and fight-theme routing, volume clamping/persistence, text-size snapping/range/persistence, and map card names short enough to fit at Largest text |
 | Browser smoke | `npm run test:browser` | 1 test passes in 13.8s on the cloud Chromium build: title → creator → starter → first battle → journal; independent Playwright server on port 4173 |
@@ -27,6 +27,23 @@ rendered before the shapes held; the rejected ones and why are in `DECISIONS.md`
 (D47 for the wolf, D48 for the deer and fish). Archive:
 `docs/screenshots/starters-before.png`, `starters-after.png`, `starters-title.png`,
 `starters-battle-fish.png`, `starters-battle-stag.png`.
+
+**v0.55.0 made street props solid.** Three checks changed meaning, and the
+playthrough grew a rule:
+
+- `no unreachable floor` now counts a prop tile as a wall, because the runtime
+  does (D52). It caught the Slagmoor planter, which sealed four tiles inside the
+  crop pen.
+- `no prop on a door or an interactable` is new: a solid prop on a warp, on an
+  NPC tile or on the start tile is the exact shape of "that door cannot be
+  reached".
+- `scripts/playthrough.ts` `blockers()` now includes props. Without it the
+  planner routed through a barrel and then walked into it for 4000 steps, which
+  is how the lamp-in-the-lane problem was found.
+
+Prop placement was checked tile by tile for every town (44 props, 10 zones) and
+the towns were re-walked afterwards; the mantis and bee art passes are unchanged
+by this.
 
 **v0.54.0 added the mantis and bee families**: **Marlbug, Marlcarapace** (mantis)
 and **Hearthbug** (bee), which together cover every species the dex puts on the

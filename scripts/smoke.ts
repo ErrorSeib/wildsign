@@ -11,6 +11,7 @@ import {
   START_ZONE,
   TRAINER_CLASS_FRAME,
   WALKABLE,
+  propAt,
   tileAt,
   trainerClassOf,
 } from '../src/game/zones';
@@ -511,7 +512,8 @@ while (frontier.length) {
       } else {
         const blocked = (bx: number, by: number) =>
           !WALKABLE.has(tileAt(zone, bx, by)) ||
-          zone.objects.some((o) => o.x === bx && o.y === by);
+          zone.objects.some((o) => o.x === bx && o.y === by) ||
+          propAt(zone, bx, by);
         const t = tileAt(zone, nx, ny);
         // A ledge is only crossed downward, and you land one tile past it.
         if (t === 'v') {
@@ -534,6 +536,7 @@ for (const zone of Object.values(ZONES)) {
     for (let x = 0; x < zone.tiles[y].length; x++) {
       if (!WALKABLE.has(zone.tiles[y][x]) || zone.tiles[y][x] === 'v') continue;
       if (zone.objects.some((o) => o.x === x && o.y === y)) continue;
+      if (propAt(zone, x, y)) continue;
       // A warp tile is a passage: the BFS leaves the zone instead of standing on it.
       if (zone.warps.some((w) => w.x === x && w.y === y)) continue;
       if (!reached.has(`${zone.id}:${x}:${y}`)) islands++;
@@ -541,6 +544,21 @@ for (const zone of Object.values(ZONES)) {
   }
 }
 check('no unreachable floor', islands === 0, `${islands} tiles`);
+
+// A prop is solid now, so it must never stand on a door, an interactable or the
+// tile the player starts on — that is exactly how a door becomes unreachable.
+const badProp: string[] = [];
+for (const zone of Object.values(ZONES)) {
+  for (const d of zone.decor ?? []) {
+    const onWarp = zone.warps.some((w) => w.x === d.x && w.y === d.y);
+    const onObj = zone.objects.some((o) => o.x === d.x && o.y === d.y);
+    const onStart = zone.id === START_ZONE && d.x === START_POS.x && d.y === START_POS.y;
+    // A prop on a wall or in water is inert: the tile is blocked already, so it
+    // cannot seal anything. What matters is the tiles a player has to stand on.
+    if (onWarp || onObj || onStart) badProp.push(`${zone.id}:${d.kind}@${d.x},${d.y}`);
+  }
+}
+check('no prop on a door or an interactable', badProp.length === 0, badProp.join(' '));
 
 // Every zone has to be leavable. The Foundry Yard shipped with a wall of trees
 // on every edge and one warp in, which made it a cell.

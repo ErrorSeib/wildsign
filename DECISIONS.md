@@ -1,5 +1,53 @@
 # DECISIONS
 
+## D52 — Props block, lamps do not, and a face gets a face
+
+The towns are dressed with `TOWN_DECOR`: barrels, crates, benches, planters,
+wells, stalls and laundry lines, deliberately kept out of `zone.objects` so they
+could never block a route. The cost was that the player walked *through* every
+one of them, which reads worse than a blocked tile: the art promises a solid
+object and the movement disagrees.
+
+**Decision: standing props are solid.** `propAt(zone, x, y)` is the single rule,
+and the player's step, the world-seam step and roamer wandering all consult it.
+The smoke reachability model consults it too, so the runtime and the test agree
+about what a wall is (they did not, and the first run of the playthrough walked
+into a barrel forever — the harness has its own `blockers()`).
+
+**Decision: lamps are not solid.** With lamps solid, the playthrough could not
+leave Alder Hollow: every town places its lamp at the centre of a one-tile lane
+(`x: 12-13` on the road row), and a lamp post there cuts the street in half. The
+prop is 6 px wide and 20 tall; walking past it is a much smaller lie than a road
+that stops at a lantern. Benches, barrels and stalls are wide enough that the
+opposite trade is right.
+
+**Consequence: placement is now a real constraint.** A solid prop in the gap of a
+fence pen or in a lane corner can seal floor. Two placements were wrong and are
+fixed: Slagmoor's planter sat in the crop pen's only opening (four walkable tiles
+stranded) and is now on the verge at (5,13); Alder Hollow's crate sat on the
+workshop's wall, which is inert, and stays there because moving it into the yard
+at (2,6) walled the yard, the workshop door and the whole workshop interior off
+from the street. New smoke check: no prop may stand on a door, an interactable or
+the start tile, and no prop may strand floor.
+
+**The face.** `deerHead` called the shared `beastEye` — a 3 × 3 dark square whose
+lit pixel is its *corner* — at `hx - 1, y - 4`: one pixel behind the skull's
+midline and three rows above the muzzle root, which on a deer cranium of 16 × 14
+put it on the forehead, next to the ear, detached from every facial landmark. On
+the title screen, where Spriglet sits at 200 px, it read as a floating chip. The
+eye is now placed by anatomy instead of by offset: `hx + 1` (the face plane,
+behind the muzzle root), `y - 2` (one row above the muzzle line), as a 3 × 3 dark
+almond with the glint in its middle cell and a lit lower lid. `beastEye` is left
+alone for the boar and wolf skulls, where a wide dark eye with a corner light is
+correct.
+
+**Rejected: pale antlers.** The fawn's first tines were drawn in `p.belly` (the
+light tone) as two separate primitives, and the cel finish contoured each one
+into a floating chip above the head. Rejected in favour of body-coloured shafts
+rooted two rows inside the skull, pale only at the tips: the finish then wraps the
+whole head-and-antler mass in one silhouette.
+
+
 ## D51 — A mantis has to stand up, and a wing is not a sliver
 
 D50 named `insectMantis` and `insectBee` as the next two plans. The dex puts

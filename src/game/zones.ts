@@ -2146,6 +2146,8 @@ export const ZONES: Record<string, Zone> = scaleCampaignTrainers({ ...BASE_ZONES
 const TOWN_DECOR: Record<string, DecorDef[]> = {
   alder_hollow: [
     { id: 'barrel_harlow', x: 2, y: 12, kind: 'barrel' },
+    // Against the workshop's west end. It stands on a wall tile, so it is inert:
+    // its base is drawn on the stone and it can never block the yard.
     { id: 'crate_workshop', x: 2, y: 5, kind: 'crate' },
     { id: 'bench_green', x: 12, y: 12, kind: 'bench' },
     { id: 'planter_ilse', x: 14, y: 6, kind: 'planter' },
@@ -2157,7 +2159,9 @@ const TOWN_DECOR: Record<string, DecorDef[]> = {
     { id: 'barrel_shop', x: 17, y: 6, kind: 'barrel' },
     { id: 'crate_quarry', x: 2, y: 6, kind: 'crate' },
     { id: 'bench_moor', x: 20, y: 12, kind: 'bench' },
-    { id: 'planter_brann', x: 7, y: 10, kind: 'planter' },
+    // Out of the crop pen: a solid planter in the pen's only gap walled four
+    // walkable tiles off from the rest of the town.
+    { id: 'planter_brann', x: 5, y: 13, kind: 'planter' },
     { id: 'lamp_office', x: 14, y: 7, kind: 'lamp' },
     { id: 'laundry_slag', x: 27, y: 10, kind: 'laundry' },
   ],
@@ -2206,6 +2210,31 @@ const TOWN_DECOR: Record<string, DecorDef[]> = {
     { id: 'bench_keep', x: 7, y: 16, kind: 'bench' },
   ],
 };
+
+/**
+ * Street props stand on walkable ground, so they have to block it: walking
+ * through a barrel is a bug the eye catches in the first minute. Fences, rails
+ * and flower rows are drawn flat on the grass and stay decorative.
+ */
+const SOLID_DECOR = new Set<string>([
+  'barrel',
+  'crate',
+  'bench',
+  'planter',
+  'well',
+  'stall',
+  'laundry',
+]);
+
+// Lamps are deliberately not in the list. Every town hangs its lamp on a
+// one-tile lane, and a solid post there walls the street in half: the
+// playthrough could not reach Millrace Path from Alder Hollow. A thin post you
+// walk past is a smaller lie than a road that ends at a lantern.
+
+/** True when a standing prop occupies this tile. */
+export function propAt(zone: Zone, x: number, y: number): boolean {
+  return !!zone.decor?.some((d) => SOLID_DECOR.has(d.kind) && d.x === x && d.y === y);
+}
 
 for (const [id, decor] of Object.entries(TOWN_DECOR)) {
   const zone = ZONES[id];

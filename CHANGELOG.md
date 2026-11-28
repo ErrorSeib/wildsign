@@ -1,5 +1,43 @@
 # CHANGELOG
 
+## [0.55.0] — the world obeys its own street furniture
+
+Two things a player notices in the first minute: barrels you walk straight
+through, and a deer whose eye floated on its forehead.
+
+### Fixed
+- **Street props are solid.** Barrels, crates, benches, planters, wells, market
+  stalls and laundry lines all stood on walkable ground and were walked through.
+  They now occupy their tile in the player's movement, in the world-seam step and
+  in roamer wandering, so the town matches what it looks like.
+- **No prop may stand where a player has to walk.** The planter in Slagmoor sat
+  in the only gap of the crop pen and walled four tiles off from the town; it is
+  now on the verge south of the field. The Alder Hollow crate stands against the
+  workshop's stone, where it is inert.
+- **Lamps stay non-blocking on purpose.** Every town hangs its lamp on a one-tile
+  lane; the playthrough could not reach Millrace Path with a solid lantern post
+  in the road. A thin post you walk past is a smaller lie than a road that ends at
+  a lantern (DECISIONS D52).
+- **The deer's eyes.** `deerHead` drew a corner-pixel beast eye at the top-back of
+  the cranium, above the skull's midline and behind the ear: at sprite scale it
+  read as a floating dark chip with a white corner, on the face that carries the
+  title screen. The eye now sits on the face plane one row above the muzzle root
+  as a 3 × 3 dark almond with a centred glint and a lit lower lid, for Spriglet,
+  Thistlevine and Briarwold.
+- **The fawn's antlers grew out of thin air.** The two budding tines were pale
+  rectangles stacked above a separate pale triangle, so the cel contour cut them
+  into floating chips. They are body-coloured shafts that start two rows inside
+  the skull with pale tips, so head and antler read as one silhouette.
+
+### Verified
+- `npx tsc --noEmit` clean; `npm test` **563 checks** (a new prop-placement
+  check); `npm run play` completes the whole chapter with props solid (the route
+  planner now knows about them); `npm run build` **516.40 kB** js
+  (164.66 kB gzip); `npm run test:text` **108 screens, 0 failing** after a
+  dev-server restart.
+- Walked the towns after the change: `zone-bellwether.png`, `zone-thornhollow.png`,
+  `zone-alder_hollow.png` and the title critter row, all with no page errors.
+
 ## [0.54.0] — a mantis that stands up, and a bee
 
 The last two insect plans are hand-built. `insectMantis` drew Marlbug and
