@@ -1134,3 +1134,18 @@ folded wing on the chest (a bib), two-pixel bird tarsi (wire legs), and tuning w
 is what the two previous passes did. Cost: every body change can detach a limb or a sprig, so the ink-mass
 connectivity sweep is now part of any body or foot edit, alongside the audit. Next: the quadrupeds (50) and
 generic bipeds (29) still use the ellipse stack.
+
+## D69 — Standing creatures sample rows, and a plan difference must be structural
+
+Quadrupeds are horizontal, so their body is a backline sampled per column. Bipeds are vertical: their
+backline is the *back* and their breast is the front, and sampling columns cannot express a hunch — that is
+why `torsoColumn` samples rows instead, with `hunch`, `upright` and `slouch` presets plus a `hipRatio`
+taper. Insects get their own construction (`insectAbdomen` + `insectThorax`): chitin plates and a rimmed
+hard thorax, because a mammal body with six legs is the exact failure the art notes keep naming.
+Rejected: expressing the biped frames by reshaping the old trapezoid polys (that keeps the slab and only
+moves its corners); giving every plan one preset and letting species differ by width (measured: a 1–2 px
+aspect change does not move the audit at all, because masks are resampled to 24×24). The rule that came out
+of the three collisions this pass: when two species share a plan, the difference must be **structural** —
+a second frame, a different wing span and sweep, a narrower silhouette — never a shifted bulge. Cost: any
+plan that narrows a contour must also pull its ornaments and hems inside it, or the connectivity sweep
+finds a detached fragment. Next: motion with mass — breathing and follow-through per body plan.

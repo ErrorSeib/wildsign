@@ -1,14 +1,14 @@
 # PROGRESS
 
-Last updated: v0.65.0 (creature **bodies** are anatomy now, not one ellipse stack: a torso is a backline
-plus a belly filled column by column, with seven contour presets — a slime that pools and overhangs its own
-base with a crease, a bottom-heavy sagging flower, a ragged drift-shroud, a waisted column, a squat lure,
-a gathered bell, and a bird's high withers and full breast — and serpents are stamped trunks with belly
-scutes, a lit dorsal ridge and a collar at the neck/shoulder break. Fifty species across sixteen plans
-converted: the whole avian family with folded wings, tail fans and toed feet, twenty of twenty-nine blobs,
-ten of fifteen serpents. Duplicate audit 0 pairs at or above 0.90, connectivity clean, everything from the
-limb, silhouette, frill, deer-face, serpent-jaw, face-language, avian-growth, faint-sink and fence passes
-intact).
+Last updated: v0.66.0 (every creature family is now built from an authored body contour — quadrupeds on
+four frames (sprint with high withers and a tucked loin, heavy with the chest over the forelegs, sway with
+a dipping long back, low carried near the floor), bipeds on a row-sampled contour with hunch/upright/slouch
+presets and a hip taper, and insects on a segmented abdomen under a rimmed thorax instead of a mammal
+ribcage. 91 creatures converted this pass: 50 quadrupeds, 29 bipeds, 12 insects. Three new duplicate
+collisions surfaced and were fixed by changing construction rather than size; the audit is back to 0 pairs
+at or above 0.90 and the connectivity sweep is clean; evolution ornaments were inspected directly at 10x.
+Everything from the body, limb, silhouette, frill, deer-face, serpent-jaw, face-language, avian-growth,
+faint-sink and fence passes is intact).
 
 ## Where the game is now
 

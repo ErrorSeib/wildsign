@@ -56,11 +56,15 @@ bottom as a record.
 - [x] **Articulated limbs** (v0.64.0). `limb()` draws thigh → knee → narrower cannon → foot, with
       five foot styles and per-form stance and leg length, so the five quadruped forms and the biped
       base no longer share one column. Animation geometry audit clean; audit still 0 pairs.
-- [ ] Next art pass: the **quadrupeds and generic bipeds** still build their torso from ellipses (50 quad,
-      29 biped). Convert `quadBase`/quad forms and the biped chest to `torsoMass` with per-form backlines
-      (high withers, swayed spine, hunched shoulders) and give the insects their own thorax.
-- [ ] After that: the six-cluster map in `docs/creature-art.md` — the generic serpent vine/kraken bodies
-      and the crystal/wraith blobs, which are the last shared constructions. The biggest remaining clusters are
+- [x] **Quadruped, biped and insect bodies** (v0.66.0). Four quad frames (`sprint`/`heavy`/`sway`/`low`),
+      `torsoColumn` with `hunch`/`upright`/`slouch` for the bipeds, and a segmented abdomen + rimmed thorax
+      for the insects. 91 creatures converted; audit 0 pairs, connectivity clean; 1x and 2x in-game
+      captures per family; evolution ornaments checked at 10x.
+- [ ] Next art pass: **motion with mass**. The idle loop is a one-pixel bob for every creature and the
+      attack is a flash. Per-family second-order motion — breathing weighted by torso mass, follow-through
+      on ears/tails/frills/wings — and a walk and attack pose per body plan.
+- [ ] After that: the four deliberately bespoke bodies mapped in `docs/creature-art.md` (crystal and
+      wraith blobs, vine and kraken serpents) if any of them still reads thin at 1x. The biggest remaining clusters are
       the blobs that are a shape with a face, the six generic serpent bodies, and the shared avian
       body. Use `scripts/dup-audit.ts` plus `docs/creature-art.md` as the map; pick one cluster and
       give it its own torso construction the way the frill form did for limbs.

@@ -454,7 +454,18 @@ function limb(
  * The lit top pixel is not decoration. The backline is what reads at 1x in battle, so the contour
  * it draws has to be a lighter tone than the body or it becomes one more soft ellipse.
  */
-type MassPreset = 'slime' | 'sag' | 'column' | 'squat' | 'drape' | 'bell' | 'breast';
+type MassPreset =
+  | 'slime'
+  | 'sag'
+  | 'column'
+  | 'squat'
+  | 'drape'
+  | 'bell'
+  | 'breast'
+  | 'sprint'
+  | 'heavy'
+  | 'sway'
+  | 'low';
 
 /** Linear sample of a per-point list, clamped at both ends. */
 function sampleList(list: number[], at: number): number {
@@ -472,6 +483,7 @@ function torsoMass(
   ry: number,
   preset: MassPreset,
   belly = 0.34,
+  variant = 0,
 ): void {
   const cols = Math.max(14, Math.round(rx * 2.2));
   const tops: number[] = [];
@@ -481,7 +493,10 @@ function torsoMass(
     const s = Math.sin(Math.PI * u);
     // A bell curve is the workhorse: an asymmetric bulge is what makes a mass look soft and
     // off-centre rather than constructed. A ramp cannot do it — it reads as a tilted plane.
-    const hump = (c: number, w: number): number => Math.exp(-Math.pow((u - c) / w, 2));
+    // `variant` slides the asymmetric bulges: two species that share a plan can carry the same
+    // mass in a different place instead of being the same animal twice (the audit said so).
+    const vs = variant * 0.07;
+    const hump = (c: number, w: number): number => Math.exp(-Math.pow((u - c - vs) / w, 2));
     let top = cy - ry * Math.pow(s, 0.72);
     let bot = cy + ry * Math.pow(s, 0.8);
     switch (preset) {
@@ -519,6 +534,30 @@ function torsoMass(
         top = cy - ry * (0.45 + 0.4 * Math.pow(s, 1.5));
         bot = cy + ry * (0.68 + 0.32 * Math.pow(s, 0.6));
         break;
+      case 'sprint':
+        // Greyhound frame: withers high behind the neck, a dip behind them, and a belly
+        // tucked up over the loin. The three contour features are what a sprint-built animal
+        // reads by at 1x — a longer body is not the same thing.
+        top = cy - ry * (0.72 * Math.pow(s, 0.55) + 0.34 * hump(0.82, 0.18));
+        bot = cy + ry * (0.6 * Math.pow(s, 0.7) - 0.3 * hump(0.3, 0.24) + 0.26 * hump(0.85, 0.18));
+        break;
+      case 'heavy':
+        // Mass over the forelegs: a deep chest in front, thin hips, the backline falling away
+        // toward the rear. Front-loaded, not symmetric.
+        top = cy - ry * (0.58 * Math.pow(s, 0.7) + 0.3 * hump(0.8, 0.28));
+        bot = cy + ry * (0.42 * Math.pow(s, 0.8) + 0.55 * hump(0.82, 0.26));
+        break;
+      case 'sway':
+        // Long-bodied with a swayed spine: the backline dips in the middle and the belly hangs
+        // under it, so the animal reads as a length of body between two lifts.
+        top = cy - ry * (0.82 * Math.pow(s, 0.75) - 0.24 * hump(0.45, 0.28));
+        bot = cy + ry * (0.6 * Math.pow(s, 0.7) + 0.3 * hump(0.5, 0.32));
+        break;
+      case 'low':
+        // Low-slung and wide: a flat backline carried near the floor, a heavy wide belly.
+        top = cy - ry * 0.82 * Math.pow(s, 0.45);
+        bot = cy + ry * 0.95 * Math.pow(s, 0.32);
+        break;
     }
     tops.push(top);
     bots.push(bot);
@@ -550,6 +589,103 @@ function torsoMass(
       const x = Math.round(cx - rx + (2 * rx * i) / 4);
       put(g, x, Math.round(cy + ry * 1.02), p.dark);
     }
+  }
+}
+
+/**
+ * The standing-creature twin of `torsoMass`: rows between a left edge and a right edge.
+ *
+ * A quadruped's backline runs along x, so `torsoMass` samples columns. A biped stands up, so its
+ * backline is the *back* (left edge) and its breast is the front (right edge), and sampling rows is
+ * the only way to author a hunch, a tapered chest or a slouch. Every biped in the game was a
+ * trapezoid before this, which is why the rosters of knights and golems read as the same slab.
+ */
+type ColumnPreset = 'hunch' | 'upright' | 'slouch';
+
+function torsoColumn(
+  g: Grid,
+  p: Pal,
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+  preset: ColumnPreset,
+  belly = 0.3,
+  hipRatio = 1,
+): void {
+  const rows = Math.max(14, Math.round(ry * 2.6));
+  for (let i = 0; i <= rows; i++) {
+    const v = i / rows; // 0 at the shoulders, 1 at the hips
+    const s = Math.sin(Math.PI * v);
+    const hump = (c: number, w: number): number => Math.exp(-Math.pow((v - c) / w, 2));
+    let half = rx * Math.pow(s, 0.55);
+    let shift = 0;
+    switch (preset) {
+      case 'hunch':
+        // Shoulders rolled forward, chest pushed out in front of the hips: the mass sits
+        // forward of the stance and the head has somewhere to hang.
+        half = rx * Math.pow(s, 0.45) * (0.85 + 0.35 * hump(0.2, 0.28));
+        shift = rx * 0.2 * Math.max(0, 0.6 - v);
+        break;
+      case 'upright':
+        // Tapered chest: broad at the shoulders, narrow at the waist, a small flare at the hips.
+        half = rx * Math.pow(s, 0.3) * (0.7 + 0.4 * hump(0.16, 0.3) + 0.18 * hump(0.86, 0.2));
+        break;
+      case 'slouch':
+        // Hangs over its own stance: the chest sags forward and the hips trail behind it.
+        half = rx * Math.pow(s, 0.55) * (0.9 + 0.28 * hump(0.58, 0.3));
+        shift = rx * 0.24 * (v - 0.3);
+        break;
+    }
+    half *= 1 + (hipRatio - 1) * v;
+    const y = Math.round(cy - ry + (2 * ry * i) / rows);
+    const left = Math.round(cx - half + shift);
+    const right = Math.round(cx + half + shift);
+    if (right - left < 1) continue;
+    rect(g, left, y, right - left + 1, 1, p.body);
+    if (belly > 0) {
+      const bh = Math.max(1, Math.round((right - left) * belly * Math.pow(s, 0.55)));
+      rect(g, right - bh + 1, y, bh, 1, p.belly);
+    }
+    put(g, left, y, p.light);
+    rect(g, right, y, 1, 1, p.dark);
+  }
+}
+
+/**
+ * An insect's body: a segmented abdomen and a hard thorax, not a mammal ribcage.
+ *
+ * Insects read by *segment* — stacked chitin plates with dark seams between them — and by a thorax
+ * that is a separate, rimmed mass with shoulder spurs. An ellipse with a belly is the one thing an
+ * insect body is not.
+ */
+function insectAbdomen(g: Grid, p: Pal, cx: number, cy: number, w: number, h: number, plates = 3): void {
+  torsoColumn(g, p, cx, cy, w, h, 'upright', 0.18);
+  for (let i = 0; i < plates; i++) {
+    const y = Math.round(cy + h * (0.05 + i * 0.26));
+    const halfw = Math.round(w * (0.92 - i * 0.2));
+    rect(g, cx - halfw, y, halfw * 2, 1, p.dark);
+    rect(g, cx - halfw + 1, y + 1, Math.max(1, halfw * 2 - 2), 1, p.light);
+  }
+}
+
+function insectThorax(g: Grid, p: Pal, cx: number, cy: number, w: number, h: number): void {
+  torsoColumn(g, p, cx, cy, w, h, 'upright', 0.1);
+  // A rim across the shoulders and a spur each side: the thorax is armour, not flesh.
+  rect(g, cx - w + 1, Math.round(cy - h * 0.15), Math.max(2, w * 2 - 2), 1, p.dark);
+  for (const side of [-1, 1]) {
+    // Short spurs, body-coloured with a dark edge: a long accent wedge read as a bib over the
+    // wings on the moth line.
+    poly(
+      g,
+      [
+        [cx + side * (w - 1), cy - h * 0.5],
+        [cx + side * (w + 2), cy - h * 0.8],
+        [cx + side * (w + 1), cy - h * 0.1],
+      ],
+      p.body,
+    );
+    put(g, Math.round(cx + side * (w + 2)), Math.round(cy - h * 0.8), p.dark);
   }
 }
 
@@ -779,6 +915,8 @@ interface Ctx {
   evoStage: number;
   /** A second, slower hash used for markings within a silhouette family. */
   signature: number;
+  /** Species id, for plans that need a deterministic per-species difference. */
+  id: number;
   /** The idle frame, 0..7, for art that needs more than the breathing bob. */
   frame: number;
   /**
@@ -854,9 +992,23 @@ function quadBase(ctx: Ctx): void {
   // Far pair first, so the near pair overlaps it.
   limb(g, p, 21, legTop - 5, 5 + st, ground - legTop + 5, 'digitigrade', -1, true);
   limb(g, p, 37, legTop - 5, 5 + st, ground - legTop + 5, 'digitigrade', 1, true);
-  // Body and chest.
-  ellipse(g, 32, cy, rx, ry, p.body);
-  ellipse(g, 32, cy + 4, rx - 5, Math.max(4, ry - 5), p.belly);
+  // Body and chest. The frame is a property of the *body plan*, not of the species: wolves and
+  // deer carry high withers and a tucked loin, the armoured line is long and sway-backed, the low
+  // build is carried near the floor, and the two-stage build knob can drop a lone species onto the
+  // low frame so two same-stage creatures in one arch are not the same animal.
+  const frame: MassPreset =
+    ctx.form === 2
+      ? 'heavy'
+      : ctx.form === 3
+        ? 'low'
+        : ctx.form === 4 || ctx.form === 6
+          ? 'sway'
+          : ctx.build === 1
+            ? 'low'
+            : ctx.build === 2
+              ? 'sway'
+              : 'sprint';
+  torsoMass(g, p, 32, cy, rx, ry, frame, 0.34);
   // Tail: one tapered sweep from the body's back edge. Drawn *after* the body, because a
   // later silhouette narrowing trimmed the body edge back off the tail root and left the
   // tail hanging in the air beside the animal.
@@ -951,7 +1103,24 @@ function quadBoar(ctx: Ctx): void {
   ctx.geo = { cx: 31, cy, rx, ry: 12, hx: 46, hy: cy - 8, hr: 11, legTop: cy + 9, ground };
   limb(g, p, 21 - st, cy + 4, 8, ground - cy - 4, 'ungulate', -1, true);
   limb(g, p, 35, cy + 4, 8, ground - cy - 4, 'ungulate', 1);
-  ellipse(g, 31, cy, rx, 12, p.body);
+  // Front-loaded: the chest over the forelegs is the boar's whole read.
+  // Two species share this plan at the same stage, so parity decides the build: one is long and
+  // low, the other shorter and taller. Sliding the hump a few tenths was not enough to separate
+  // them at the audit — the aspect has to change.
+  const tallBoar = ctx.id % 2 === 1;
+  // The second frame is a long-backed boar rather than a front-loaded one: same family, different
+  // animal. Aspect alone left the pair at 0.900 on the audit, because 2 px of height disappears
+  // when the mask is resampled to 24x24 — the backline is what actually differs.
+  torsoMass(
+    g,
+    p,
+    31,
+    cy - (tallBoar ? 1 : 0),
+    tallBoar ? rx + 1 : rx,
+    tallBoar ? 13 : 12,
+    tallBoar ? 'sway' : 'heavy',
+    0.36,
+  );
   ellipse(g, 33, cy + 4, rx - 6, 7, p.belly);
   // Shaggy mane across the shoulders, taller on the last stage.
   for (let i = 0; i < 7; i++) {
@@ -1005,7 +1174,8 @@ function quadDrake(ctx: Ctx): void {
     const x = 20 + i * (len * 2 / spines);
     poly(g, [[x, cy - 7], [x + 3, cy - 14 - (i % 2) * 2 - st], [x + 6, cy - 7]], p.accent);
   }
-  ellipse(g, 32, cy, len, 9, p.body);
+  // Low and wide, backline flat: a drake is carried near the floor, not stacked on legs.
+  torsoMass(g, p, 32, cy, len, 9, 'low', 0.32);
   ellipse(g, 34, cy + 3, len - 6, 5, p.belly);
   limb(g, p, 20, cy + 4, 7, ground - cy - 4, 'raptor', -1, true);
   limb(g, p, 38, cy + 4, 7, ground - cy - 4, 'raptor', 1);
@@ -1065,8 +1235,9 @@ function quadFloof(ctx: Ctx): void {
     [42 + grow, cy + 1, 9, 8],
     [28, cy + 5, 13, 8],
   ];
+  // A real mass under the tufts: front-loaded and heavy, so the floof is not a cloud of circles.
+  torsoMass(g, p, 34, cy + 1 + bob, 15 + grow, 9, 'heavy', 0.34);
   for (const [x, y, rx, ry] of tufts) ellipse(g, x, y + bob, rx, ry, p.body);
-  ellipse(g, 34, cy + 3 + bob, 13 + grow, 6, p.belly);
   limb(g, p, 24, cy + 7 + bob, 7, ground - (cy + 7 + bob), 'plantigrade', -1, true);
   limb(g, p, 37, cy + 7 + bob, 7, ground - (cy + 7 + bob), 'plantigrade', 1);
   // A fluffy tail instead of a thin one. The lobes are joined to the torso by a shaft:
@@ -1109,7 +1280,8 @@ function quadFrill(ctx: Ctx): void {
   // Far legs, then the body: low and long, sitting closer to the ground than the wolf.
   limb(g, p, 21, legTop - 3, 6 + st, ground - legTop + 3, 'digitigrade', -1, true);
   limb(g, p, 35, legTop - 3, 6 + st, ground - legTop + 3, 'digitigrade', 1, true);
-  ellipse(g, 32, cy, rx, 11, p.body);
+  // Long-backed and sway-backed, so the frill line is not the wolf line with a fan.
+  torsoMass(g, p, 32, cy, rx, 11, 'sway', 0.32);
   ellipse(g, 33, cy + 4, rx - 5, 6, p.belly);
   // Brush tail, rooted in the rump and flipping up: a hearth spark, not a whip.
   thickLine(g, 32 - rx + 15, cy, 32 - rx - 2 - st, cy - 4 - st * 2, 4 + st, p.body);
@@ -1229,9 +1401,9 @@ function bipedBase(ctx: Ctx): void {
   // Legs and feet.
   limb(g, p, 25, bodyBottom - 3, 7, ground - bodyBottom + 3, 'plantigrade', 1);
   limb(g, p, 35, bodyBottom - 3, 7, ground - bodyBottom + 3, 'plantigrade', 1);
-  // Body and belly.
-  ellipse(g, 32, cy, rx, ry, p.body);
-  ellipse(g, 32, cy + 3, rx - 4, ry - 6, p.belly);
+  // Body and belly. A hunched frame: shoulders rolled forward and the chest ahead of the hips,
+  // which is what every generic biped was missing while it stood on an ellipse.
+  torsoColumn(g, p, 32, cy, rx, ry, 'hunch', 0.34);
   // Arms: one continuous limb from shoulder to paw. A limb plus a separate ball
   // hand reads as a floating ball at battle size, so the paw is part of the same
   // shape and only the shading separates it.
@@ -1434,7 +1606,8 @@ function bipedGolem(ctx: Ctx): void {
     );
   }
   // Torso: a hard-edged trapezoid, lit from the left, shadowed down the right.
-  poly(g, [[32 - shoulder, top], [32 + shoulder, top], [32 + hip, waist], [32 - hip, waist]], p.body);
+  // A tapered slab: broad at the shoulders, narrower at the waist, from an authored contour.
+  torsoColumn(g, p, 32, (top + waist) / 2, shoulder, (waist - top) / 2, 'upright', 0.1, hip / shoulder);
   rect(g, 32 + hip - 3, top + 2, 3, waist - top - 2, p.dark);
   rect(g, 32 - shoulder + 1, top + 1, 3, 9, p.light);
   // Waist band: two bands of a different rock, so the torso is not one flat slab.
@@ -1501,7 +1674,8 @@ function bipedKnight(ctx: Ctx): void {
     );
   }
   // Breastplate with a V waist, lit on the left, edged on the right.
-  poly(g, [[32 - 8, top], [32 + 8, top], [32 + 6, waist - 4], [32, waist + 1], [32 - 6, waist - 4]], p.body);
+  // Breastplate: a tapered chest contour with a V at the waist, not a five-point trapezoid.
+  torsoColumn(g, p, 32, (top + waist) / 2, 8, (waist - top) / 2, 'upright', 0.16, 0.78);
   poly(g, [[32 - 6, top + 2], [32, top + 2], [32, waist - 7], [32 - 4, waist - 5]], p.light);
   rect(g, 32 + 3, top + 1, 5, waist - top - 6, p.accent2);
   rect(g, 31, top + 3, 2, waist - top - 4, p.accent);
@@ -1564,11 +1738,13 @@ function bipedScarecrow(ctx: Ctx): void {
     put(g, 32 + side * 5, sackBottom + 8, p.dark);
   }
   // Burlap torso: narrow at the shoulders, tied at the waist, ragged at the hem.
-  poly(
-    g,
-    [[32 - 6, sackTop], [32 + 6, sackTop], [32 + 9, sackBottom - 6], [32 + 7, sackBottom], [32 - 7, sackBottom], [32 - 9, sackBottom - 6]],
-    p.body,
-  );
+  // A sack that hangs over its own stake: narrow at the shoulders, sagging wide at the hem.
+  torsoColumn(g, p, 32, (sackTop + sackBottom) / 2, 7.5, (sackBottom - sackTop) / 2, 'slouch', 0.12, 1.25);
+  // The hem is still ragged: five points of burlap below the contour.
+  for (let i = 0; i < 5; i++) {
+    const x = 24 + i * 4;
+    poly(g, [[x, sackBottom - 2], [x + 2, sackBottom + 2], [x + 4, sackBottom - 2]], p.body);
+  }
   rect(g, 32 - 7, armY - 4, 3, 12, p.light);
   // Stitches down the seam and a patch on the chest.
   for (let i = 0; i < 4; i++) put(g, 32, sackTop + 3 + i * 4, p.dark);
@@ -1642,11 +1818,9 @@ function bipedBrute(ctx: Ctx): void {
   for (const side of [-1, 1]) {
     jointedLeg(g, p, 32 + side * (hip - 2), waist - 1, 32 + side * (hip + 1), waist + 6, 32 + side * (hip + 1), 60, 6, p.body, 'hoof');
   }
-  // Torso: a broad trapezoid with a hump over the shoulders, belly slung low.
-  poly(g, [[32 - shoulder + 2, top + 3], [32 + shoulder - 2, top + 3], [32 + hip + 1, waist], [32 - hip - 1, waist]], p.body);
-  ellipse(g, 32, top + 4, shoulder - 1, 7 + st, p.body);
+  // Torso: a hunched mass with the shoulder hump built into the contour, belly slung low.
+  torsoColumn(g, p, 32, (top + 3 + waist) / 2, shoulder - 1, (waist - top - 3) / 2, 'hunch', 0.3, hip / shoulder);
   ellipse(g, 32, top + 2, shoulder - 5, 4, p.light);
-  ellipse(g, 32, waist - 5, hip + 1, 7, p.belly);
   rect(g, 32 + hip - 3, top + 6, 3, waist - top - 8, p.dark);
   // Head: small, low, set forward of the chest, with tusks and a heavy brow.
   ellipse(g, 32, headY + 5, 8, 7, p.body);
@@ -1692,22 +1866,22 @@ function bipedHooded(ctx: Ctx): void {
   const halfHem = 11 + st * 2;
   const headY = top - 2;
 
-  // Robe: a cone with a ragged hem of five points.
-  poly(
-    g,
-    [
-      [32 - halfTop, top],
-      [32 + halfTop, top],
-      [32 + halfHem, hem - 6],
-      [32 + halfHem - 4, hem],
-      [32 + 5, hem - 5],
-      [32, hem],
-      [32 - 5, hem - 5],
-      [32 - halfHem + 4, hem],
-      [32 - halfHem, hem - 6],
-    ],
-    p.body,
-  );
+  // Robe: a slouched cone — it hangs forward over its own hem instead of standing straight —
+  // with the ragged hem kept as points below the contour.
+  // Narrower than the wraith's cloak on purpose: a hooded biped is a tall cone, and a robe as wide
+  // as the blob wraith's shroud made the two silhouettes interchangeable at the audit.
+  torsoColumn(g, p, 32, (top + hem) / 2, halfHem * 0.82, (hem - top) / 2, 'slouch', 0.08, 1.05);
+  // The points start *inside* the hem and stay within the narrower contour: a point hung past
+  // the robe's own edge is a detached fragment (the connectivity sweep caught the outer one).
+  for (const [x, dy] of [
+    [-halfHem * 0.6, 0],
+    [-4, -2],
+    [0, 1],
+    [4, -2],
+    [halfHem * 0.6, 0],
+  ] as [number, number][]) {
+    poly(g, [[32 + x - 2, hem - 6], [32 + x, hem + dy], [32 + x + 2, hem - 6]], p.body);
+  }
   // The lit fold down the left and a dark fold down the right.
   poly(g, [[32 - halfTop + 1, top + 2], [32 - 2, top + 2], [32 - 2, hem - 8], [32 - halfHem + 3, hem - 8]], p.light);
   poly(g, [[32 + 3, top + 3], [32 + halfTop - 1, top + 2], [32 + halfHem - 3, hem - 8], [32 + 3, hem - 9]], p.dark);
@@ -2295,12 +2469,17 @@ function avianBat(ctx: Ctx): void {
   const { g, p, bob, detail, feature } = ctx;
   const cy = 39;
   // Wide scalloped wings behind everything else.
+  // Two bat species share this plan: one is a tall bat with a narrow wing, the other a wide one
+  // with a shorter body. Span alone left them at 0.90, so the body aspect changes too.
+  const tallBat = ctx.signature === 1;
+  const span = tallBat ? 4 : 0;
+  const tipY = cy - 3 + bob;
   for (const side of [-1, 1]) {
     poly(
       g,
       [
         [32, cy - 8 + bob],
-        [side < 0 ? 2 : 62, cy - 3 + bob],
+        [side < 0 ? 2 - span : 62 + span, tipY],
         [side < 0 ? 8 : 56, cy + 10 + bob],
         [side < 0 ? 17 : 47, cy + 7 + bob],
         [side < 0 ? 13 : 51, cy + 17 + bob],
@@ -2313,8 +2492,9 @@ function avianBat(ctx: Ctx): void {
       put(g, x, cy + 4 + i * 3 + bob, p.accent);
     }
   }
-  // A bat hangs from a slung torso: narrow shoulders, heavy hips.
-  torsoMass(g, p, 32, cy + 2 + bob, 10, 11, 'drape', 0.32);
+  // A bat hangs from a slung torso: narrow shoulders, heavy hips. Two species share this plan,
+  // so the signature picks between a shroud torso and a compressed upright one.
+  torsoMass(g, p, 32, cy + 2 + bob, tallBat ? 8 : 12, tallBat ? 13 : 9, tallBat ? 'column' : 'drape', 0.3);
   // Ears and face.
   poly(g, [[24, cy - 9 + bob], [21, cy - 21 + bob], [30, cy - 12 + bob]], p.body);
   poly(g, [[40, cy - 9 + bob], [43, cy - 21 + bob], [34, cy - 12 + bob]], p.body);
@@ -2844,10 +3024,11 @@ function insectMoth(ctx: Ctx): void {
       put(g, side < 0 ? 12 + i * 5 : 50 - i * 5, cy - 5 + i * 5 + bob, p.light);
     }
   }
-  // Fuzzy body and head.
-  ellipse(g, 32, cy + 3 + bob, 8, 13, p.body);
-  for (let i = 0; i < 4; i++) ellipse(g, 32, cy - 1 + i * 4 + bob, 5, 2, p.light);
-  ellipse(g, 32, cy - 11 + bob, 7, 6, p.body);
+  // Fuzzy body and head: a segmented abdomen under a fur band, then a hard thorax.
+  insectAbdomen(g, p, 32, cy + 3 + bob, 8, 13, 4);
+  for (let i = 0; i < 3; i++) ellipse(g, 32, cy + 1 + i * 4 + bob, 4, 1, p.light);
+  insectThorax(g, p, 32, cy - 8 + bob, 6, 5);
+  ellipse(g, 32, cy - 13 + bob, 7, 6, p.body);
   // Feathery antennae.
   for (const side of [-1, 1]) {
     const x = side < 0 ? 29 : 34;
@@ -2882,10 +3063,9 @@ function insectSpider(ctx: Ctx): void {
     }
   }
   // Abdomen, thorax, head.
-  ellipse(g, 32, cy + 7 + bob, 13, 11, p.body);
-  ellipse(g, 32, cy + 9 + bob, 9, 7, p.belly);
+  insectAbdomen(g, p, 32, cy + 7 + bob, 13, 11, 3);
   for (let i = 0; i < 3; i++) put(g, 27 + i * 5, cy + 3 + bob, p.accent);
-  ellipse(g, 32, cy - 4 + bob, 7, 7, p.body);
+  insectThorax(g, p, 32, cy - 4 + bob, 7, 7);
   ellipse(g, 32, cy - 13 + bob, 8, 7, p.body);
   // Four bright eyes.
   eyes(g, 27, 35, cy - 16 + bob, 3, 4, eyeIris(p));
@@ -2902,9 +3082,9 @@ function insectSpider(ctx: Ctx): void {
 
 function insectMantis(ctx: Ctx): void {
   const { g, p, bob, detail, feature } = ctx;
-  // Narrow upright body.
-  ellipse(g, 32, 51 + bob, 7, 8, p.body);
-  ellipse(g, 32, 38 + bob, 8, 10, p.body);
+  // Narrow upright body: a plated abdomen under an armoured thorax.
+  insectAbdomen(g, p, 32, 51 + bob, 7, 8, 2);
+  insectThorax(g, p, 32, 38 + bob, 8, 10);
   ellipse(g, 32, 39 + bob, 5, 7, p.belly);
   for (const side of [-1, 1]) {
     const sx = side < 0 ? 28 : 36;
@@ -2945,11 +3125,11 @@ function insectBee(ctx: Ctx): void {
       p.accent,
     );
   }
-  ellipse(g, 32, cy + 5 + bob, 11, 10, p.body);
+  insectAbdomen(g, p, 32, cy + 5 + bob, 11, 10, 3);
   for (let i = 0; i < 3; i++) {
     rect(g, 22 + i, cy + 1 + i * 4 + bob, 20 - i * 2, 2, i % 2 ? p.dark : p.accent2);
   }
-  ellipse(g, 32, cy - 10 + bob, 8, 7, p.body);
+  insectThorax(g, p, 32, cy - 10 + bob, 8, 7);
   // Stinger and antennae.
   poly(g, [[32, cy + 14 + bob], [30, cy + 20 + bob], [34, cy + 14 + bob]], p.accent2);
   for (const side of [-1, 1]) {
@@ -2978,8 +3158,8 @@ function insectCrab(ctx: Ctx): void {
     put(g, x + 1, cy - 20 + bob, EYE_W);
     put(g, x + 2, cy - 20 + bob, INK);
   }
-  ellipse(g, 32, cy + bob, 20, 11, p.body);
-  ellipse(g, 32, cy + 3 + bob, 14, 6, p.belly);
+  // A crab's shell is segments, not a belly: a wide plated abdomen under a low carapace.
+  insectAbdomen(g, p, 32, cy + bob, 20, 11, 2);
   // Big claws.
   for (const side of [-1, 1]) {
     const x = side < 0 ? 11 : 45;
@@ -6471,6 +6651,7 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     form,
     evoStage: Math.max(0, species.stage - 1),
     signature,
+    id: species.id,
     frame: f,
     mood,
     build: BUILD_BY_NAME[species.name] ?? 0,

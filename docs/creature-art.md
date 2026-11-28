@@ -75,6 +75,10 @@ a radius. Presets are different animals, not different sizes:
 | `squat` | low and wide, weight on the floor | lantern (2), kite (2) |
 | `bell` | gathered skirt under broad shoulders | jelly (1) |
 | `breast` | high withers behind, full breast in front, tucked belly | every songbird/owl/crow (11) |
+| `sprint` | withers high behind the neck, a dip behind them, belly tucked over the loin | wolf/deer/frill frames, `quadBase` |
+| `heavy` | deep chest over the forelegs, thin hips, backline falling to the rear | boar, floof (15) |
+| `sway` | long body, backline dipping in the middle, belly slung under it | armoured quad frame, frill (14) |
+| `low` | flat backline carried near the floor, wide heavy belly | drake (11) |
 
 Two structural rules fell out of building it:
 
@@ -107,12 +111,41 @@ tips, lit leading edge, drawn **before** the body), `tailFan` (tapering feathers
   and the thigh block starts inside the mass.
 - Tuning width and height knobs instead of the contour. That was the previous two passes.
 
+### Standing bodies: `torsoColumn`
+
+A quadruped's backline runs along x, so `torsoMass` samples columns. A biped stands up, so its backline is
+its **back** (the left edge) and its breast is the front (the right edge) — sampling rows is the only way
+to author a hunch. `torsoColumn(g, p, cx, cy, rx, ry, preset, belly, hipRatio)` does that:
+
+| preset | contour | plans |
+| --- | --- | --- |
+| `hunch` | shoulders rolled forward, chest pushed out ahead of the hips | `bipedBase`, brute (3) |
+| `upright` | broad shoulders, narrow waist, small flare at the hips | golem (8), knight (7) |
+| `slouch` | hangs over its own stance: chest sags forward, hips trail | scarecrow (6), hooded (5) |
+
+`hipRatio` sets hip width as a fraction of shoulder width, so a knight tapers harder than a golem without
+either becoming a trapezoid again. Robe and sack hems keep their ragged points, but the points start
+*inside* the contour — a point hung past a narrowed hem is a detached fragment.
+
+### Insect bodies are segmented, not mammalian
+
+`insectAbdomen` draws an upright egg from the column primitive and then lays **chitin plates** across it
+(dark seam, lit lip per segment); `insectThorax` is a separate hard mass with a rim across the shoulders
+and a short spur each side. That is the difference between an insect and a mammal ribcage with legs. The
+moth, spider, mantis, bee and crab plans all use both.
+
 ### What is still an ellipse stack
 
-The **quadrupeds** (50 species) and the **generic bipeds** still build their torso from ellipses — the limbs
-are articulated, the torsos are not. That is the next pass: `quadBase` and the biped chest. The blob
-crystal (5) and wraith (4) lines are polyhedron and cloak constructions already and were left alone; the
-vine (3) and kraken (2) serpents keep bespoke bodies.
+Nothing generic. What is left is deliberately bespoke: the blob crystal (5) is a faceted polyhedron, the
+blob wraith (4) is a cloak polygon, the serpent vine (3) is a leaf-covered body and the serpent kraken (2)
+is a tentacled mass. Those four constructions are their own answer and were left alone.
+
+### Next target
+
+**Motion with mass.** The idle loop is a one-pixel vertical bob for every creature and the attack is a
+flash, so the new bodies do not yet *move* like bodies. Next: per-family second-order motion — breathing
+driven by torso mass (a heavy chest rises later and further than a sprint frame), follow-through on ears,
+tails, frills and wings, and a walk/attack pose per body plan.
 
 ## Limbs
 

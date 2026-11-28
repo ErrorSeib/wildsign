@@ -1,5 +1,42 @@
 # CHANGELOG
 
+## [0.66.0] — quadrupeds, bipeds and insects get bodies
+
+The blob, serpent and avian families were rebuilt on authored contours last pass; the quadrupeds (50) and
+bipeds (29) still hung off an ellipse, and the insects off a mammal-ish body. All three are converted now,
+and the two collisions the conversion introduced were fixed by changing *construction*, not size.
+
+### Added
+- **Four quadruped frames** on `torsoMass`: `sprint` (high withers, dip behind, tucked loin), `heavy`
+  (deep chest over the forelegs, thin hips), `sway` (long body, backline dipping mid-span) and `low` (flat
+  backline near the floor). Assigned per body plan: wolf/deer/frill sprint, boar and floof heavy, armoured
+  sway, drake low — so the quad roster stops being one body with different heads.
+- **`torsoColumn`** — the standing twin of `torsoMass`, sampling rows between a back and a breast, with
+  `hunch`, `upright` and `slouch` presets and a `hipRatio` taper. Every biped plan now uses it: generic
+  hunch, golem/knight upright taper, scarecrow/hooded slouch. Robe and sack hems keep ragged points.
+- **`insectAbdomen` + `insectThorax`** — segmented abdomen with chitin plates and a separate rimmed thorax
+  with shoulder spurs, used by the moth, spider, mantis, bee and crab plans. An insect no longer has a
+  mammal ribcage.
+- `Ctx.id` so a plan can derive a deterministic per-species difference; `torsoMass` gained a `variant`
+  that slides its asymmetric bulges.
+
+### Fixed during the pass
+- The audit caught three new ≥0.90 collisions (two boars, two bats, and the legendary robe against the
+  blob wraith). Each was fixed by a structural difference: a second boar frame, a tall-vs-wide bat body
+  with a different wing span, and a narrower hooded robe. Shifting a bulge or a body height by 1–2 px was
+  measured and did *not* move the score — the mask is resampled to 24x24.
+- The robe's outer hem point detached when the robe narrowed; hem points now start inside the contour.
+
+### Numbers
+- Duplicate audit: **0** pairs at or above 0.90 across 155 species (3 appeared mid-pass, all fixed).
+- Connectivity: **0** species with a detached mass.
+- 586 smoke checks, playthrough to credits, build 541.51 kB (174.09 kB gzip), 108 text screens 0 failing.
+- Evolution ornaments inspected directly at 10x on nine evolved species (Briarwold antlers, Elderfrond
+  dorsal crest, Marshwake back spikes, Bedrockon crown, Pyrelord crest fan, Timberlord boughs, Stalkthorn
+  horns, Shellclaw eye stalks, Veilmoth wing plates): every ornament still roots in a surface.
+- 1x captures of Puddlet, Marshwake, Cloudpup, Acorny, Cobbleknight and Gritling; 2x captures per frame
+  (`creature-battle-2x-quad-{hoof,claw,sway,sprint}`, `-biped-{sack,plate,stone}`).
+
 ## [0.65.0] — bodies, not ellipses
 
 Every generic creature hung off `ellipse(body)` plus `ellipse(belly)`. The limb pass fixed the legs and the
