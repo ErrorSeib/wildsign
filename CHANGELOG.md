@@ -1,5 +1,54 @@
 # CHANGELOG
 
+## [0.56.0] — the fences mean it, and only one rule decides
+
+Fences already blocked in the tile layer. What did not exist was *proof*, a
+single rule, or art that told the truth about where the barrier is.
+
+### Changed
+- **One source of truth for collision.** `blockedAt(zone, x, y)` in `zones.ts` is
+  now the only answer to "can the player stand here": not a walkable tile
+  (walls, water, hedges, every fence post and rail run) or a standing prop. The
+  player's step, the world-seam step, roamer wandering, the smoke reachability
+  model and the playthrough route planner all call it, so runtime and test can
+  no longer drift (they had, for props, and the harness walked into a barrel for
+  4000 steps).
+- **Fence art is confined to its own tile.** Rails used to run four to fourteen
+  pixels past the tile edge (only ever into another fence tile, but the join was
+  invisible to anyone reading the code). Rails now stop exactly at the edge when
+  a run continues, and short of it when a run ends, where a capped **end post**
+  makes the opening legible. A contact shadow seats the run on the grass.
+- **North-south fence runs read as fences.** Without a rail in the depth
+  direction a vertical run drew as a stack of detached horizontal sticks. Each
+  tile now draws a short vertical connector, one row up, into the next fence tile
+  only.
+- **Vesper Keep's gate is a lane.** The two 1×2 fence panels either side of the
+  keep gate floated in the courtyard; they now continue as rails along the
+  approach row, so they frame the way to the gate instead of standing loose.
+
+### Verified
+- **Barrier probe, in the running game**: 1405 approaches — every walkable tile
+  that faces a `'='` fence or a `'T'` hedge, in all 18 zones, from all four
+  directions — stepped into with the real `game.move`. **0 walk-throughs.** The
+  6 cases that changed zone are world-seam crossings onto the neighbouring map's
+  own tile, which is the tile that map draws.
+- **Walk feel, in the running game**: walking into a run stops the player and
+  sliding along it moves exactly one tile; walking into an inside corner leaves
+  the player free to step out both ways (no stuck state); the tile beside the end
+  of a run walks while the run itself does not.
+- **New smoke checks** (567 total): `every barrier drawn is a barrier` (every
+  fence, hedge, boulder, wall and water tile is a barrier under `blockedAt`),
+  `every fence tile borders reachable ground` (a fence may not pinch a lane
+  shut), `the towns still have fences`, and `every door lands on standable
+  ground` (a warp may land on the far side's own doorway, never inside a fence,
+  wall, water or prop).
+- `npx tsc --noEmit` clean; `npm test` **567 checks**; `npm run play` completes
+  with all eight sigils and the Provost; `npm run build` clean; `npm run
+  test:text` **108 screens, 0 failing** after a dev-server restart.
+- Looked at the result on rendered pixels at 2×: Aldermoor's garden rows and the
+  Vesper Keep gate lane (`docs/screenshots/fence-along-0-56.png`,
+  `keep-gate-0-56.png`).
+
 ## [0.55.0] — the world obeys its own street furniture
 
 Two things a player notices in the first minute: barrels you walk straight

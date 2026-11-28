@@ -10,7 +10,9 @@ import {
   START_POS,
   START_ZONE,
   TRAINER_CLASS_FRAME,
+  BARRIER_ART,
   WALKABLE,
+  blockedAt,
   propAt,
   tileAt,
   trainerClassOf,
@@ -511,9 +513,7 @@ while (frontier.length) {
         next = [warp.to, warp.tx, warp.ty];
       } else {
         const blocked = (bx: number, by: number) =>
-          !WALKABLE.has(tileAt(zone, bx, by)) ||
-          zone.objects.some((o) => o.x === bx && o.y === by) ||
-          propAt(zone, bx, by);
+          blockedAt(zone, bx, by) || zone.objects.some((o) => o.x === bx && o.y === by);
         const t = tileAt(zone, nx, ny);
         // A ledge is only crossed downward, and you land one tile past it.
         if (t === 'v') {
@@ -536,7 +536,7 @@ for (const zone of Object.values(ZONES)) {
     for (let x = 0; x < zone.tiles[y].length; x++) {
       if (!WALKABLE.has(zone.tiles[y][x]) || zone.tiles[y][x] === 'v') continue;
       if (zone.objects.some((o) => o.x === x && o.y === y)) continue;
-      if (propAt(zone, x, y)) continue;
+      if (blockedAt(zone, x, y)) continue;
       // A warp tile is a passage: the BFS leaves the zone instead of standing on it.
       if (zone.warps.some((w) => w.x === x && w.y === y)) continue;
       if (!reached.has(`${zone.id}:${x}:${y}`)) islands++;
@@ -544,6 +544,65 @@ for (const zone of Object.values(ZONES)) {
   }
 }
 check('no unreachable floor', islands === 0, `${islands} tiles`);
+
+// The promise the art makes. A fence post, rail run, hedge, boulder, wall or
+// water tile is drawn as something you cannot walk through, so the movement rule
+// must agree — in the runtime, through the one shared `blockedAt`.
+const softBarrier: string[] = [];
+for (const zone of Object.values(ZONES)) {
+  for (let y = 0; y < zone.tiles.length; y++) {
+    for (let x = 0; x < zone.tiles[y].length; x++) {
+      if (!BARRIER_ART.has(zone.tiles[y][x])) continue;
+      if (!blockedAt(zone, x, y)) softBarrier.push(`${zone.id}:${zone.tiles[y][x]}@${x},${y}`);
+    }
+  }
+}
+check('every barrier drawn is a barrier', softBarrier.length === 0, softBarrier.slice(0, 5).join(' '));
+
+// A fence may not pinch a lane shut: every walkable tile that touches a fence
+// has to be reachable from the start, or the fence is sealing ground.
+const pinched: string[] = [];
+let fenceTiles = 0;
+for (const zone of Object.values(ZONES)) {
+  for (let y = 0; y < zone.tiles.length; y++) {
+    for (let x = 0; x < zone.tiles[y].length; x++) {
+      if (zone.tiles[y][x] !== '=') continue;
+      fenceTiles++;
+      for (const [dx, dy] of DIRS) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (!WALKABLE.has(tileAt(zone, nx, ny))) continue;
+        if (!blockedAt(zone, nx, ny) && !zone.objects.some((o) => o.x === nx && o.y === ny)) {
+          if (!reached.has(`${zone.id}:${nx}:${ny}`)) pinched.push(`${zone.id}@${x},${y}`);
+        }
+      }
+    }
+  }
+}
+check('every fence tile borders reachable ground', pinched.length === 0, pinched.slice(0, 5).join(' '));
+check('the towns still have fences', fenceTiles > 40, `${fenceTiles} tiles`);
+
+// Doors arrive on a tile that must be standable, or the warp drops the player
+// into a wall. This covers landing tiles the generic floor sweep skips because
+// a warp tile is treated as a passage rather than a place.
+const badLanding: string[] = [];
+for (const zone of Object.values(ZONES)) {
+  for (const w of zone.warps) {
+    const target = ZONES[w.to];
+    if (!target) continue;
+    const landing = `${w.to}:${w.tx}:${w.ty}`;
+    // A door tile is a passage, not a place: arriving on the far side's own
+    // doorway ('D') is how every interior exit works, and stepping off it is the
+    // first thing the player does. What must never happen is arriving inside a
+    // fence, a wall, water or a prop.
+    const ontoDoor = target.warps.some((t) => t.x === w.tx && t.y === w.ty);
+    if (blockedAt(target, w.tx, w.ty) && !ontoDoor) badLanding.push(`${zone.id}->${w.to} into a barrier`);
+    else if (target.world && !ontoDoor && !reached.has(landing)) {
+      badLanding.push(`${zone.id}->${w.to}@${w.tx},${w.ty} unreached`);
+    }
+  }
+}
+check('every door lands on standable ground', badLanding.length === 0, badLanding.slice(0, 5).join(' '));
 
 // A prop is solid now, so it must never stand on a door, an interactable or the
 // tile the player starts on — that is exactly how a door becomes unreachable.

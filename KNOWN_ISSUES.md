@@ -182,12 +182,16 @@ evolution, nor verified the final-battle credits delay in the browser.
     nothing on the plan uses it, so it is exercised by the silhouette run and not by play. If a
     third frost species lands here it will need a pass of its own; the other choice is to delete the
     build and assert the plan is two-stage only.
-24. **Fences, rails and flower rows are flat decals.** They are drawn on
-    walkable tiles and do not block, unlike the standing props (D52). That is
-    deliberate — a solid fence post line would cut the garden lanes in half — but
-    it is still a place where the art promises more collision than the game has.
-    A fence that blocks its own tile would need every fence run re-authored.
-25. **Props have no interaction.** A barrel, bench or well is solid and silent:
+24. **Fence runs are tile-exact, which shows at two tiles.** A run of a single
+    fence tile reads as a rail panel with posts at both ends rather than as part
+    of a longer boundary, and Vesper Keep still has two 2×2 rail blocks at the
+    courtyard edge that enclose nothing (art passes on the level, not the code).
+    Neither lies about collision any more; both are composition, not truth.
+25. **The north-south fence connector reaches one row.** A vertical run reads as
+    a receding line of panels, but the connector is drawn per tile and only one
+    row up, so a long vertical run has a two-pixel joint at each row boundary.
+    Visible at 2× zoom, invisible at play scale.
+26. **Props have no interaction.** A barrel, bench or well is solid and silent:
     pressing A at one does nothing. A short line on a bench, or a well that
     restores a little, is authored content waiting to happen.
 22. **The mantis is the weakest of the ten hand-built families.** It reads as an

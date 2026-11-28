@@ -7,7 +7,7 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.55.0) |
+| Types | `npx tsc --noEmit` | clean (v0.56.0) |
 | Build | `npm run build` | clean, 516.40 kB js (164.66 kB gzip), 55.18 kB css (11.91 kB gzip) (v0.55.0); the >500 kB advisory is raised to 540 kB in `vite.config.ts` (DECISIONS D50) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
 | Smoke suite | `npm test` | 562 checks pass, including maps, save slots, keys, Mercy, ACT options/CHECK text, stored moves, trainer classes, status icons, post-game journal counts, long-road levels/wins, median-party anchoring and the route ramp, story trainer peaks and cap guards, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands, distinct max-level movesets at every evolution stage and family signatures, FPS defaults, old-pref migration and overworld relief invariants, the outdoor seam invariants and camera continuity at zone seams, seam-hedge ownership, map overlap and north-row placement, settlement music motifs and fight-theme routing, volume clamping/persistence, text-size snapping/range/persistence, and map card names short enough to fit at Largest text |
@@ -27,6 +27,25 @@ rendered before the shapes held; the rejected ones and why are in `DECISIONS.md`
 (D47 for the wolf, D48 for the deer and fish). Archive:
 `docs/screenshots/starters-before.png`, `starters-after.png`, `starters-title.png`,
 `starters-battle-fish.png`, `starters-battle-stag.png`.
+
+**v0.56.0 made the barrier rule single and the fences honest.** New checks:
+
+- `every barrier drawn is a barrier`: every tile in `BARRIER_ART` (fence `=`,
+  hedge `T`, boulder `c`, water `w`, wall `H`/`D`, interior `b`/`k`) must be a
+  barrier under `blockedAt`.
+- `every fence tile borders reachable ground`: a fence may not pinch a lane shut.
+- `the towns still have fences`: a floor on how many fence tiles exist, so the
+  feature cannot quietly disappear.
+- `every door lands on standable ground`: a warp whose landing tile is a fence,
+  wall, water or prop fails, unless the landing is the far side's own doorway
+  (`D`), which is how every interior exit works.
+
+**The runtime probe (`scripts/` scratch, results recorded here).** A Playwright
+pass put the player on every walkable tile facing a fence or hedge in every zone
+and called the real `game.move`: 1405 approaches, 0 walk-throughs, 6 world-seam
+crossings (legitimate: the neighbouring map owns and draws that tile). The same
+pass walked along a run (blocked, then slid one tile), into an inside corner
+(blocked both ways, then escaped both ways) and around the end of a run.
 
 **v0.55.0 made street props solid.** Three checks changed meaning, and the
 playthrough grew a rule:

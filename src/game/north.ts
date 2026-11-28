@@ -200,8 +200,12 @@ const keepTiles = townTiles([
   { x: 17, y: 4, w: 11, h: 1, tile: 'H' },
   { x: 2, y: 3, w: 4, h: 1, tile: 'H' },
   { x: 24, y: 3, w: 3, h: 1, tile: 'H' },
+  // Gate rails: two short runs framing the approach to the keep gate, so the
+  // fence is a lane rather than two loose panels in the courtyard (D53).
   { x: 11, y: 5, w: 1, h: 2, tile: '=' },
   { x: 18, y: 5, w: 1, h: 2, tile: '=' },
+  { x: 8, y: 6, w: 4, h: 1, tile: '=' },
+  { x: 19, y: 6, w: 4, h: 1, tile: '=' },
 ]);
 
 export const NORTH_ZONES: Record<string, Zone> = {

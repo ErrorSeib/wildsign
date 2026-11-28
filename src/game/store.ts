@@ -41,8 +41,7 @@ import {
   START_POS,
   START_ZONE,
   TRAINER_CLASS_FRAME,
-  WALKABLE,
-  propAt,
+  blockedAt,
   ZONES,
   tileAt,
   trainerClassOf,
@@ -715,7 +714,8 @@ export class Game {
       return;
     }
     const next = tileAt(zone, nx, ny);
-    if (!WALKABLE.has(next)) {
+    // Fences, hedges, walls, water and standing props all come through here.
+    if (blockedAt(zone, nx, ny)) {
       this.touch();
       return;
     }
@@ -724,7 +724,7 @@ export class Game {
       this.touch();
       return;
     }
-    if (this.objectAt(nx, ny) || propAt(zone, nx, ny)) {
+    if (this.objectAt(nx, ny)) {
       this.touch();
       return;
     }
@@ -735,7 +735,7 @@ export class Game {
     if (tileAt(zone, nx, ny) === 'v') {
       const bx = nx;
       const by = ny + 1;
-      if (WALKABLE.has(tileAt(zone, bx, by)) && !this.objectAt(bx, by)) {
+      if (!blockedAt(zone, bx, by) && !this.objectAt(bx, by)) {
         this.player.x = bx;
         this.player.y = by;
       }
@@ -806,11 +806,11 @@ export class Game {
     const lx = wx - next.world.x;
     const ly = wy - next.world.y;
     const t = next.tiles[ly][lx];
-    if (!WALKABLE.has(t) || (t === 'v' && dir !== 'down')) {
+    if (blockedAt(next, lx, ly) || (t === 'v' && dir !== 'down')) {
       this.touch();
       return true;
     }
-    if (next.objects.some((o) => o.x === lx && o.y === ly) || propAt(next, lx, ly)) {
+    if (next.objects.some((o) => o.x === lx && o.y === ly)) {
       this.touch();
       return true;
     }
@@ -892,12 +892,7 @@ export class Game {
         const ny = r.y + dy;
         const inRange =
           Math.abs(nx - r.homeX) <= r.radius && Math.abs(ny - r.homeY) <= r.radius;
-        if (
-          inRange &&
-          WALKABLE.has(tileAt(zone, nx, ny)) &&
-          !this.objectAt(nx, ny) &&
-          !propAt(zone, nx, ny)
-        ) {
+        if (inRange && !blockedAt(zone, nx, ny) && !this.objectAt(nx, ny)) {
           r.x = nx;
           r.y = ny;
         }

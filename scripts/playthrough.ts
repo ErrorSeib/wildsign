@@ -9,7 +9,7 @@
  * The run is deterministic: Math.random is seeded, and the battle queue is
  * flushed on the microtask queue instead of at 620ms a line.
  */
-import { ZONES, WALKABLE, propAt, tileAt } from '../src/game/zones';
+import { ZONES, WALKABLE, blockedAt, tileAt } from '../src/game/zones';
 import type { Dir, Interactable } from '../src/game/zones';
 import { movesOf, speciesOf, statsOf } from '../src/game/creature';
 import type { Creature } from '../src/game/creature';
@@ -93,7 +93,7 @@ function objectAt(zoneId: string, x: number, y: number): Interactable | undefine
 function blockers(zoneId: string, x: number, y: number): boolean {
   // Props are solid now, so the route planner has to know about them or it walks
   // into a barrel forever (which is exactly how this harness failed first).
-  return !!objectAt(zoneId, x, y) || propAt(ZONES[zoneId], x, y);
+  return !!objectAt(zoneId, x, y) || blockedAt(ZONES[zoneId], x, y);
 }
 
 interface Step {

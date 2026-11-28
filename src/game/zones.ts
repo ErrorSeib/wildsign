@@ -2236,6 +2236,30 @@ export function propAt(zone: Zone, x: number, y: number): boolean {
   return !!zone.decor?.some((d) => SOLID_DECOR.has(d.kind) && d.x === x && d.y === y);
 }
 
+/**
+ * The single source of truth for "the player cannot stand here".
+ *
+ * A tile is a barrier when it is not walkable by its own artwork — walls, water,
+ * hedges, and every fence post and rail run ('=') — or when a standing prop
+ * shares it. The step, the world-seam step, roamer wandering, the smoke
+ * reachability model and the playthrough route planner all call this one
+ * function, so the runtime and the tests can never drift into disagreeing about
+ * what a wall is (they did, for props, and the harness walked into a barrel).
+ */
+export function blockedAt(zone: Zone, x: number, y: number): boolean {
+  return !WALKABLE.has(tileAt(zone, x, y)) || propAt(zone, x, y);
+}
+
+/**
+ * Every tile that is *drawn* as something you cannot walk through: fence posts
+ * and rail runs ('='), border trees and hedges ('T'), boulders ('c'), water
+ * ('w'), buildings ('H', 'D'), interior bunks and benches ('b', 'k').
+ *
+ * This exists so a test can pin the promise the art makes: if a tile looks like
+ * a barrier, `blockedAt` must agree.
+ */
+export const BARRIER_ART = new Set(['=', 'T', 'c', 'w', 'H', 'D', 'b', 'k']);
+
 for (const [id, decor] of Object.entries(TOWN_DECOR)) {
   const zone = ZONES[id];
   if (zone) zone.decor = decor;

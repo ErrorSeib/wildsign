@@ -1,5 +1,53 @@
 # DECISIONS
 
+## D53 — One barrier rule, and the fence art stays inside its tile
+
+The world had three answers to "can I stand here": `WALKABLE` in the tile layer,
+`propAt` for street furniture, and a copy of both inside the smoke test and again
+inside the playthrough's route planner. They disagreed once already (props were
+solid in the runtime and not in the tests) and the harness spent 4000 steps
+walking into a barrel. They cannot be allowed to disagree about a *fence*, which
+is the one barrier a player reads as decoration.
+
+**Decision: `blockedAt(zone, x, y)` is the only rule.** It is
+`!WALKABLE.has(tile) || propAt(...)`. The step handler, the world-seam step,
+roamer wandering, the smoke reachability sweep and the playthrough planner all
+call it. Nothing else may test walkability directly — `grep -rn "WALKABLE.has"
+src/` finds exactly one call site, inside `blockedAt` itself.
+
+**Decision: every tile drawn as a barrier is a barrier.** `BARRIER_ART` lists
+the tiles whose art is a wall: fence post and rail run (`=`), border tree and
+hedge (`T`), boulder (`c`), water (`w`), building (`H`, `D`), interior bunk and
+bench (`b`, `k`). A smoke check walks every such tile in every zone and asserts
+`blockedAt` is true, so a future tile character that looks solid and walks will
+fail the build rather than ship.
+
+**Decision: fence art never leaves its tile.** `drawFence` used to draw rails
+from `X - 4` to `X + 69` to join neighbouring runs, which meant a fence painted
+five pixels over the tile next to it. It only ever did so when that neighbour was
+also a fence, so nothing walkable was ever covered — but the rule "the fence tile
+is the barrier, everything outside it is ground" was not true in the code, and the
+join was invisible to anyone reading it. Rails now run from the tile's own left
+edge to its own right edge, end exactly at the edge when the run continues, and
+stop at `X + 5 / X + 59` behind a capped end post when it does not, so an opening
+between two runs reads as an opening you can walk through.
+
+**Rejected: making fences decorative again.** The cheapest way to clear every
+"unreachable" report would be to drop `'='` from the barrier set. It was rejected
+on principle and would have been a lie: a player who meets a rail and walks
+through it stops trusting every wall in the game.
+
+**Rejected: blocking on the rail's drawn pixels.** The art is a 4 px rail on a
+64 px tile; collision follows the tile, not the pixels, because sub-tile
+collision in a 64 px grid either needs per-pixel pathfinding or produces the
+worse bug — a 40 px wide hole in a fence you cannot fit through.
+
+**The seam case, deliberately.** Stepping over a world seam consults the
+*neighbouring map's* tile at that world coordinate, because that is the tile the
+neighbour draws. Six of the 1405 probe approaches switch zone instead of blocking
+for exactly this reason; they are not walk-throughs, they are the seam.
+
+
 ## D52 — Props block, lamps do not, and a face gets a face
 
 The towns are dressed with `TOWN_DECOR`: barrels, crates, benches, planters,

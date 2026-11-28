@@ -72,8 +72,9 @@ bottom as a record.
       collar, six jointed legs and two veined membrane wings; the three builds furl, half-open and
       spread the wings and add bands.
 - [ ] **Ten things the game most needs next** (v0.55.0 review, in order):
-      1. the fences-and-rails collision story (KNOWN_ISSUES 24);
-      2. props that answer when you interact with them (25);
+      1. two-tile fence runs and the loose 2×2 rail blocks in Vesper Keep read as
+         fragments — a composition pass on the level, not the rules (KNOWN_ISSUES 24);
+      2. props that answer when you interact with them (26);
       3. `bipedHooded` is the largest unredrawn plan — every hooded trainer and
          villager shares one body;
       4. the bee's membrane wing at 96 px (23);

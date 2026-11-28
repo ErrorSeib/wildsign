@@ -1208,16 +1208,43 @@ function drawRock(ctx: Ctx2, X: number, Y: number, rnd: () => number): void {
 
 function drawFence(ctx: Ctx2, X: number, Y: number, zone: Zone, x: number, y: number): void {
   const base = Y + 58;
+  const top = Y + 30;
   const rail = '#a97f4d';
+  // A fence may never paint a pixel outside its own tile: the tile is a barrier,
+  // the eight pixels either side are ground the player can stand on, and a rail
+  // drawn there reads as a fence you walked through (D53). Rails therefore stop
+  // exactly at the tile edge when the run continues, and short of it when the
+  // run ends, where an end post caps them so the opening reads as an opening.
   const left = tileAt(zone, x - 1, y) === '=';
   const right = tileAt(zone, x + 1, y) === '=';
-  const top = Y + 30;
-  quad(ctx, [X + 5, base], [X + 8, base], [X + 8, top], [X + 5, top], darken(rail, 0.38));
-  quad(ctx, [X + 55, base], [X + 58, base], [X + 58, top], [X + 55, top], darken(rail, 0.38));
+  const x0 = left ? X : X + 5;
+  const x1 = right ? X + TILE : X + 59;
+
+  // A soft contact shadow, so the run sits on the grass instead of floating.
+  quad(ctx, [x0, base], [x1, base], [x1, base + 2], [x0, base + 2], 'rgba(24,34,22,0.26)');
+
   for (const ry of [Y + 36, Y + 48]) {
-    if (left) quad(ctx, [X - 4, ry], [X + 8, ry], [X + 8, ry + 4], [X - 4, ry + 4], rail);
-    if (right) quad(ctx, [X + 55, ry], [X + 69, ry], [X + 69, ry + 4], [X + 55, ry + 4], rail);
-    quad(ctx, [X + 4, ry], [X + 59, ry], [X + 59, ry + 3], [X + 4, ry + 3], lighten(rail, 0.12));
+    quad(ctx, [x0, ry], [x1, ry], [x1, ry + 4], [x0, ry + 4], rail);
+    quad(ctx, [x0, ry], [x1, ry + 1], [x1, ry + 2], [x0, ry + 2], lighten(rail, 0.2));
+  }
+
+  // Posts every half tile, plus a capped end wherever the run stops.
+  const post = (px: number) => {
+    quad(ctx, [px, base], [px + 5, base], [px + 5, top], [px, top], darken(rail, 0.4));
+    quad(ctx, [px, top], [px + 1, top], [px + 1, base], [px, base], lighten(rail, 0.12));
+    quad(ctx, [px, top - 2], [px + 5, top - 2], [px + 5, top], [px, top], darken(rail, 0.18));
+  };
+  post(X + 29);
+  if (!left) post(X + 5);
+  if (!right) post(X + 54);
+
+  // A fence running north-south is seen edge-on: without a rail in the depth
+  // direction a vertical run reads as a stack of detached horizontal sticks.
+  // The connector reaches one row up, but only ever into another fence tile.
+  if (tileAt(zone, x, y - 1) === '=') {
+    quad(ctx, [X + 30, Y - 6], [X + 34, Y - 6], [X + 34, base], [X + 30, base], rail);
+    quad(ctx, [X + 30, Y - 6], [X + 31, Y - 6], [X + 31, base], [X + 30, base], lighten(rail, 0.16));
+    quad(ctx, [X + 30, Y - 6], [X + 34, Y - 6], [X + 34, Y - 4], [X + 30, Y - 4], darken(rail, 0.3));
   }
 }
 
