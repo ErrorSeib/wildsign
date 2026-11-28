@@ -20,14 +20,19 @@ the joint needs to read.
   the boar and floof forms only one, because the heavy animals are supposed to stay low. A knee in a
   six-pixel leg cannot read at all, so the joint has to have room to exist.
 - Biped base legs are booted plantigrade feet instead of the shared paw.
+- **Kindlet's frill is a filled, ribbed fan.** Three shapes were tried against the 1x battle
+  capture: separate blade wedges rooted inside the torso were swallowed by the body, thin blades in
+  near-body tones vanished into the body colour, and only a filled sector with six dark ribs and a
+  lit rim read as one structure at play scale. The frill is drawn after the body and before the
+  head, so the head keeps a clean outline.
 
 ### Numbers
 - Duplicate audit: **0** pairs at or above 0.90 across 155 species (unchanged; the pass was measured
   against it, not aimed at it). Pairs at or above 0.62: 2,053 → 1,881 (legs are a big share of a silhouette).
 - Connectivity: 0 of 155 species carry a detached ink mass, same as the unshaped baseline.
 - Animation geometry audit: every family's plant line, bottom, width and mass range clean.
-- 586 smoke checks, `npm run play` complete (8 sigils → Provost → credits), build 536.44 kB
-  (172.66 kB gzip), 108 text-size screens with 0 failing.
+- 586 smoke checks, `npm run play` complete (8 sigils → Provost → credits), build 536.48 kB
+  (172.69 kB gzip), 108 text-size screens with 0 failing.
 - `docs/screenshots/creature-sheet-*-0-64.png` regenerated at 2x; in-game captures extended to one
   species per limb style (Puddlet, Obsidrake, Snowlet, Pebblit, Acorny, Thistlevine).
 

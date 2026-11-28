@@ -135,3 +135,11 @@ anatomical target is the ~70 lines that still draw their bodies from the same el
    `rx`/`cx`, ornaments hang in the air beside a narrower body.
 4. Palette strings are not a reliable way to test "does this creature have an eye" — cel shading
    remaps them after drawing. Read the plan, or measure clusters, not colour literals.
+5. A structure drawn **before** the body is a structure the body will eat. Blades rooted inside the
+   torso became a few specks; the frill only read once it was drawn after the body, before the head,
+   as a filled sector. Draw order is anatomy: body → carried structure → head → face.
+6. A near-body tone is not a colour. Anything meant to read as a separate structure at 1x needs
+   either a dark accent, a lit rim, or a silhouette edge — the first frill and the first raptor toes
+   both disappeared into the body.
+7. Bundled scratch tools cache. `node node_modules/.cache/sheet.mjs` after an edit rebuilds nothing;
+   esbuild first, or you will judge a stale render and "prove" a change did nothing.

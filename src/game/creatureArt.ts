@@ -865,20 +865,6 @@ function quadFrill(ctx: Ctx): void {
   // The frill is the whole idea of this animal: a fan of leaf blades standing up behind
   // the skull. It is drawn first so the neck and head sit in front of it, and it grows a
   // blade per stage so the second stage reads as the same animal older.
-  // Thin blades in a fan, alternating the two accents for depth, all rooted at the
-  // shoulder so the head drawn afterwards keeps a clean outline in front of them.
-  const blades = [7, 9, 11][st];
-  for (let i = 0; i < blades; i++) {
-    const t = i / Math.max(1, blades - 1);
-    const a = -1.15 + t * 2.3;
-    const len = 9 + st * 3 + Math.round(Math.sin(t * Math.PI) * 3);
-    const rootX = hx - 8;
-    const rootY = hy + 5 - Math.round(Math.sin(t * Math.PI) * 2);
-    const tipX = rootX + Math.round(Math.cos(a) * len * 0.9);
-    const tipY = rootY - Math.round(Math.sin(a) * len);
-    poly(g, [[rootX - 2, rootY + 1], [tipX, tipY], [rootX + 2, rootY + 2]], i % 2 ? p.accent2 : p.accent);
-    put(g, tipX, tipY, lighten(p.accent, 0.3));
-  }
   // Far legs, then the body: low and long, sitting closer to the ground than the wolf.
   limb(g, p, 21, legTop - 3, 6 + st, ground - legTop + 3, 'digitigrade', -1, true);
   limb(g, p, 35, legTop - 3, 6 + st, ground - legTop + 3, 'digitigrade', 1, true);
@@ -889,6 +875,34 @@ function quadFrill(ctx: Ctx): void {
   ellipse(g, 32 - rx - 4 - st, cy - 6 - st * 2, 4, 5, p.accent);
   limb(g, p, 24, legTop, 7 + st, ground - legTop, 'digitigrade', -1);
   limb(g, p, 38, legTop, 7 + st, ground - legTop, 'digitigrade', 1);
+  // The frill: a filled fan behind the head with dark ribs, like a ruff of leaves. Three
+  // earlier shapes failed the same way — separate blades rooted inside the torso were
+  // swallowed by the body and read as a few specks at 1x. A filled sector plus ribs reads
+  // as one structure at play scale, and the ribs give it the leaf idea without needing
+  // colour separation from the body.
+  const fanX = hx - 6;
+  const fanY = hy + 6;
+  const fanR = 13 + st * 2;
+  const arc: [number, number][] = [[fanX, fanY]];
+  for (let i = 0; i <= 12; i++) {
+    const ang = Math.PI * (1.06 - (i / 12) * 1.12);
+    arc.push([fanX + Math.cos(ang) * fanR, fanY - Math.sin(ang) * fanR * 0.92]);
+  }
+  poly(g, arc, p.accent2);
+  for (let i = 1; i < 6; i++) {
+    const ang = Math.PI * (1.06 - (i / 6) * 1.12);
+    thickLine(
+      g,
+      fanX,
+      fanY,
+      fanX + Math.cos(ang) * (fanR - 1),
+      fanY - Math.sin(ang) * (fanR - 1) * 0.92,
+      1,
+      p.dark,
+    );
+  }
+  // A lit rim so the fan separates from a dark background as well as from the body.
+  for (let i = 1; i <= 12; i += 2) put(g, Math.round(arc[i][0]), Math.round(arc[i][1]), lighten(p.accent, 0.3));
   // Neck into a broad flat skull with a short muzzle: a fox under a fern.
   poly(g, [[38, cy - 2], [hx - 5, hy + 3], [hx + 3, hy + 6], [36, cy + 4]], p.body);
   ellipse(g, hx, hy, headR, headR - 2, p.body);
