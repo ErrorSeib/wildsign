@@ -7,14 +7,36 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.49.0) |
-| Build | `npm run build` | clean, 478.46 kB js (152.81 kB gzip), 55.18 kB css (11.91 kB gzip) (v0.49.0) |
+| Types | `npx tsc --noEmit` | clean (v0.50.0) |
+| Build | `npm run build` | clean, 482.14 kB js (153.95 kB gzip), 55.18 kB css (11.91 kB gzip) (v0.50.0) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
 | Smoke suite | `npm test` | 562 checks pass, including maps, save slots, keys, Mercy, ACT options/CHECK text, stored moves, trainer classes, status icons, post-game journal counts, long-road levels/wins, median-party anchoring and the route ramp, story trainer peaks and cap guards, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands, distinct max-level movesets at every evolution stage and family signatures, FPS defaults, old-pref migration and overworld relief invariants, the outdoor seam invariants and camera continuity at zone seams, seam-hedge ownership, map overlap and north-row placement, settlement music motifs and fight-theme routing, volume clamping/persistence, text-size snapping/range/persistence, and map card names short enough to fit at Largest text |
 | Browser smoke | `npm run test:browser` | 1 test passes in 13.8s on the cloud Chromium build: title → creator → starter → first battle → journal; independent Playwright server on port 4173 |
 | Battle pass | `npm run battle:pass` | 3,992 checks pass; 155 species, 620 native Lv. 100 entries, all 172 moves, per-family stage/signature checks, PP/zero-PP/Struggle and AI PP (v0.43.0) |
 | Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0; final party 100/100/100/100 (v0.44.0) |
 | Full sweep | `npm run play:full` | complete, all 36 trainers, all 151 dex species obtainable, long-road scaling active, 89 wild species caught at Lv. 93–100 in **194.8s** with **0 failed**, 201s wall, exit 0 (v0.43.1) |
+
+## Creature art review (v0.50.0)
+
+The Emberling line was redrawn on its own skeleton. It was reviewed as a
+**144 px contact sheet** (three stages × eight idle frames, on the battle
+background) and in the running game — the title card's starter row and a Lv. 6
+Emberling against a Lv. 30 Pyrewolf — with every shot inspected by eye rather
+than scored by a check. Six revisions were rendered before the shapes held; the
+rejected ones and why are in `DECISIONS.md` (D47). The smoke suite's evolution
+guard (≥ 300 px silhouette difference per stage) reported **1,747 px** and
+**1,348 px** for this family and is the only automated art check there is.
+
+### Dev-server note
+
+`npm run test:text` (and every harness that reaches into the game with
+`import('/src/game/store.ts')`) can fail with **“No save loaded”** after a long
+dev-server session: Vite starts serving `store.ts` under an HMR-timestamped URL,
+so the harness's bare import instantiates a *second* store with no save. Restart
+the dev server before a verification run (`kill <vite pid>` then
+`node ./node_modules/.bin/vite --host 0.0.0.0 --port 3000`). A ~94-minute
+session hit this at v0.50.0 and passed 108/108 after the restart; no game code
+was involved.
 
 ## Text-size / viewport audit (v0.48.0)
 

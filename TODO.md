@@ -35,6 +35,17 @@ bottom as a record.
 
 ## P2 — content and polish
 
+- [x] **Redraw a creature line on its own skeleton** (v0.50.0): the Emberling line is a bespoke
+      three-stage wolf with a brush tail, mane and stage-specific fire, drawn with a frame counter
+      for tail sway, ear flick and flame flicker; the line is `quad` in the data so its ACT reads
+      Pet/Fetch. Reviewed at 144 px and in a real battle.
+- [ ] **Redraw the Finlet line** (Finlet → Tidefin → Tidalisk): it is under-scaled on the contact
+      sheet and reads as a spike ball rather than a fish. Give it volume, a proper caudal fin and a
+      pose that fills the 96 px frame.
+- [ ] **Redraw the Spriglet line** (Spriglet → Thistlevine → Briarwold): long necks and crowded
+      antlers; simplify the head furniture and give the final stage a heavier, rooted stance.
+- [ ] Review every species' eight idle frames at display scale, not just frame 0.
+
 - [x] Outdoor projection pass: 0.72 ground depth, 0.49 shear, counter-scaled trees/roofs/characters,
       per-settlement roofs and facade details, doors on their authored tile, continuous elevation
       across zone seams and eased terrace climbs (v0.44.0).

@@ -102,7 +102,7 @@ const LINES: LineDef[] = [
     flavor: '' },
   { type: 'Gale', arch: 'avian', names: ['Aetherplume'],
     flavor: 'Feathers so light they fall upwards.' },
-  { type: 'Ember', type2: 'Gloom', arch: 'biped', evo: [16, 32], names: ['Emberling', 'Cinderpup', 'Pyrewolf'],
+  { type: 'Ember', type2: 'Gloom', arch: 'quad', evo: [16, 32], names: ['Emberling', 'Cinderpup', 'Pyrewolf'],
     flavor: 'A hearth-coal with legs and a serious appetite for kindling.' },
   { type: 'Ember', type2: 'Stone', arch: 'quad', evo: [16, 32], names: ['Coalit', 'Slagmaw', 'Magmafang'],
     flavor: 'Chews slag for the taste of iron.' },

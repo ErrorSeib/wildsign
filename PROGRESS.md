@@ -1,7 +1,8 @@
 # PROGRESS
 
-Last updated: v0.49.0 (the title screen is a drawn night view of Vespera; the pause map is a fitted
-schematic of the road north; every battle panel shows the active creature's health).
+Last updated: v0.50.0 (the Emberling line is a bespoke three-stage wolf and is quad in the data;
+the title screen is a drawn night view of Vespera; the pause map is a fitted schematic of the road
+north; every battle panel shows the active creature's health).
 
 ## Where the game is now
 
@@ -23,7 +24,7 @@ release check.
 - **18** areas: 8 towns, 5 routes, 5 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
 - **562** smoke checks + **3,992** battle-pass checks + **1** Playwright browser smoke + a **108
-  screen** text-size/viewport audit; renderer build **478.46 kB** (152.81 kB gzip), CSS **55.18 kB**
+  screen** text-size/viewport audit; renderer build **482.14 kB** (153.95 kB gzip), CSS **55.18 kB**
   (11.91 kB gzip).
 - **Desktop:** Windows installer / portable exe / itch zip and Linux AppImage / tar.gz built from the
   same Vite renderer through Electron 45.5.0. New tags get their real `CHANGELOG.md` section as the
@@ -34,6 +35,14 @@ release check.
 
 ## What was completed recently (details in CHANGELOG)
 
+- **The Emberling line (v0.50.0)**: Emberling, Cinderpup and Pyrewolf are a
+  bespoke three-stage wolf instead of the shared upright `biped` doll — one
+  skeleton, a brush tail that ends in fire, a mane that grows in, and three
+  clearly different masses (a round pup, a lean young wolf, a broad adult with a
+  purple ruff and ember cracks). The line is `arch: 'quad'` in the data now, so
+  its ACT options read Pet and Fetch instead of Bow and Joke. The art context
+  gained a frame counter for tail sway, ear flick and flame flicker. That is one
+  of 83 lines; the Finlet and Spriglet lines are next (see `TODO.md`).
 - **Title card (v0.49.0)**: the first screen is now a drawn night view of
   Vespera — the old moon ringed by seven of the eight sigils (the gap is at the
   north), three low-poly ridges, fog in the valley, pines on the crest, the road

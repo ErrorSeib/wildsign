@@ -1,5 +1,62 @@
 # CHANGELOG
 
+## [0.50.0] — the Emberling line is a wolf
+
+One in three players meets this game by choosing Emberling in Rook's workshop,
+and the creature they got was a rounded upright doll with ears: the shared
+`biped` body plan that also draws the humanoid species. Emberling, Cinderpup and
+Pyrewolf are named for a wolf, their evolutions were the plan's generic
+decorations (horns, then bat wings) rather than one animal growing up, and their
+ACT buttons offered **Bow** and **Joke** to a quadruped. All three stages are now
+drawn on their own skeleton, and the line is quadruped in the data too.
+
+### Added
+- **A bespoke three-stage wolf** in `src/game/creatureArt.ts`, bypassing
+  `evolveBack` / `DRAW` / `evolveFront` / `markings` for these three names.
+  One skeleton across the family: head carried forward of the shoulders on a
+  short neck, a wedge muzzle with a stop under the brow, nose and jaw line,
+  upright ears with a flame lining, a lean barrel over four legs, a mane ridge
+  from shoulder to nape, and a crescent brush of a tail ending in fire. The
+  stages differ in mass and ornament — the pup is round with a head too big for
+  it, Cinderpup is leaner with a taller brush and a first mane, Pyrewolf carries
+  a purple ruff, ember cracks down the flank and the tallest pyre.
+- **`Ctx.frame`** on the art context, so these sprites can animate something
+  other than the shared bob: the tail sways on a slow sine, one ear flicks on
+  two frames, and the flame lifts and dims in a two-frame flicker. `bob` alone
+  repeats every eight frames, which is why the earlier animations read as a
+  bounce rather than breathing.
+
+### Changed
+- **`LINES` in `creatures.ts`**: the Emberling line is `arch: 'quad'`, so its ACT
+  options read **Pet** and **Fetch** (`ARCH_ACTS`) instead of bowing and joking.
+  The type pair (Ember / Gloom), the evolution levels (16, 32) and every stat are
+  unchanged — this is a redesign, not a rebalance.
+- `FORM_BY_NAME` no longer pins Emberling to form 0; the bespoke art does not use
+  a body-plan form.
+
+### Fixed
+- **Stage three drew stage two.** The first cut dispatched on `Ctx.detail`, which
+  is `min(2, stage)`, so Cinderpup and Pyrewolf produced the identical 0-pixel
+  silhouette (the smoke suite's 300-pixel evolution guard caught it). Dispatch is
+  now on `Ctx.evoStage`, the 0-based index.
+- The first two attempts at this line are recorded in `DECISIONS.md` (D47) so the
+  next artist does not repeat them: a chain of overlapping ellipses as a tail
+  read as a bone with a spark on the end, and a bigger version of the same read
+  as a fist.
+
+### Verified
+- **Contact sheet at 144 px**, three stages × eight frames, inspected across six
+  revisions: the doll became a wolf, the tail became a brush, and the three
+  stages now read as one animal at three ages rather than three recolours.
+- **In game**: the title card's starter row (Emberling now a wolf pup between the
+  deer and the fish) and a Lv. 6 Emberling against a Lv. 30 Pyrewolf, both
+  screenshots inspected at 1440×900.
+- Silhouette distance: Emberling → Cinderpup **1,747 px**, Cinderpup → Pyrewolf
+  **1,348 px** (guard: 300).
+- `npx tsc --noEmit` clean; `npm test` **562 checks**; `npm run play` complete
+  (8/8 sigils); `npm run build` **482.14 kB** js (153.95 kB gzip), CSS 55.18 kB
+  (11.91 kB gzip); `npm run test:text` **108 screens, 0 failing**.
+
 ## [0.49.0] — the title card is a place
 
 The first screen a player sees was a gradient, a dot grid and a silhouette

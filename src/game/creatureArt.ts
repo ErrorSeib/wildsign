@@ -122,7 +122,6 @@ const FORM_BY_NAME: Record<string, number> = {
   Snowlet: 5,
   Glacierine: 1,
   // Bipeds: imp, golem, knight, scarecrow, brute, hooded.
-  Emberling: 0,
   Acorny: 3,
   Stalklet: 3,
   Thistlewick: 4,
@@ -375,6 +374,8 @@ interface Ctx {
   evoStage: number;
   /** A second, slower hash used for markings within a silhouette family. */
   signature: number;
+  /** The idle frame, 0..7, for art that needs more than the breathing bob. */
+  frame: number;
 }
 
 function ears(ctx: Ctx, cx: number, cy: number, long: boolean): void {
@@ -2387,6 +2388,271 @@ function scaleAbout(g: Grid, s: number): Grid {
   return out;
 }
 
+/* ------------------------------------------------------- the Emberling line */
+
+/**
+ * A bespoke family. The Emberling line is a wolf — Emberling, Cinderpup,
+ * Pyrewolf — but the shared biped skeleton drew it as a doll with ears, which
+ * also made its ACT options ("bow", "joke") wrong for the animal. All three
+ * stages now sit on one wolf skeleton: head carried forward of the shoulders,
+ * long wedge muzzle, upright ears, lean barrel over four clear legs, and a
+ * crescent brush of a tail that ends in whatever fire the stage has earned.
+ */
+function flame(ctx: Ctx, x: number, y: number, size: number): void {
+  const { g, frame } = ctx;
+  const lift = frame % 2 === 0 ? 1 : 0;
+  const h = size + lift;
+  poly(
+    g,
+    [
+      [x - size * 0.85, y + 1],
+      [x - size * 0.35, y - h * 0.55],
+      [x - size * 0.12, y - h * 0.9],
+      [x + size * 0.12, y - h * 0.5],
+      [x + size * 0.42, y - h * 0.72],
+      [x + size * 0.85, y + 1],
+    ],
+    '#ff9d2e',
+  );
+  poly(
+    g,
+    [
+      [x - size * 0.45, y],
+      [x - size * 0.05, y - h * 0.58],
+      [x + size * 0.45, y],
+    ],
+    '#ffd75e',
+  );
+  poly(
+    g,
+    [
+      [x - size * 0.22, y],
+      [x, y - h * 0.36],
+      [x + size * 0.22, y],
+    ],
+    '#fff6d2',
+  );
+}
+
+/** An upright ear with a flame-coloured lining; the near one flicks. */
+function wolfEars(ctx: Ctx, baseY: number, lx: number, rx: number, h: number, flick: boolean): void {
+  const { g, p, bob } = ctx;
+  const y = baseY + bob;
+  const leftH = h + (flick ? -2 : 0);
+  poly(g, [[lx, y + 1], [lx - 3, y - leftH], [lx + 7, y - 1]], p.body);
+  poly(g, [[lx + 1, y], [lx - 1, y - leftH + 4], [lx + 5, y - 1]], p.accent2);
+  poly(g, [[rx, y + 1], [rx + 5, y - h], [rx + 9, y - 1]], p.body);
+  poly(g, [[rx + 2, y], [rx + 5, y - h + 4], [rx + 7, y - 1]], p.accent2);
+}
+
+/**
+ * Skull, wedge muzzle, nose, jaw and eyes. The head leans forward of the neck
+ * and the muzzle finishes ahead of the skull, which is what makes the shape
+ * read as a wolf rather than a cat.
+ */
+function wolfFace(
+  ctx: Ctx,
+  hx: number,
+  hy: number,
+  skull: [number, number],
+  muzzle: number,
+  brow: boolean,
+): void {
+  const { g, p, bob } = ctx;
+  const y = hy + bob;
+  poly(g, [[hx - skull[0] + 2, y + 2], [hx - skull[0] - 2, y + 8], [hx + 6, y + 7]], p.body);
+  ellipse(g, hx, y, skull[0], skull[1], p.body);
+  // Muzzle: a wedge with a stop under the brow.
+  poly(
+    g,
+    [
+      [hx + 2, y - 2],
+      [hx + muzzle + 3, y - 1],
+      [hx + muzzle + 3, y + 3],
+      [hx + 2, y + 4],
+    ],
+    p.body,
+  );
+  poly(g, [[hx + 4, y + 4], [hx + muzzle + 1, y + 3], [hx + muzzle - 1, y + 6]], p.belly);
+  put(g, hx + muzzle + 3, y, INK);
+  rect(g, hx + 5, y + 3, 4, 1, INK);
+  const ey = y - 6;
+  const iris = eyeIris(p);
+  eyes(g, hx - 5, hx + 3, ey, 4, 5, iris);
+  if (brow) {
+    rect(g, hx - 6, ey - 1, 4, 1, p.dark);
+    rect(g, hx + 2, ey - 1, 4, 1, p.dark);
+  }
+  // Ember freckles on the near cheek.
+  put(g, hx + 4, y + 6, p.accent);
+  put(g, hx + 7, y + 6, lighten(p.accent, 0.35));
+  put(g, hx + 1, y + 7, p.accent2);
+}
+
+/** A ridge of fur from shoulder to nape: a mane, not a collar. */
+function wolfMane(ctx: Ctx, fromX: number, fromY: number, toX: number, toY: number, count: number): void {
+  const { g, p, bob } = ctx;
+  for (let i = 0; i < count; i++) {
+    const t = i / (count - 1);
+    const x = Math.round(fromX + (toX - fromX) * t);
+    const y = Math.round(fromY + (toY - fromY) * t) + bob;
+    const up = 4 + (i % 2) * 2;
+    poly(g, [[x - 2, y], [x + 1, y - up], [x + 4, y + 1]], p.accent2);
+    put(g, x + 1, y - up, p.accent);
+  }
+}
+
+function wolfPup(ctx: Ctx): void {
+  const { g, p, bob, frame, detail } = ctx;
+  const cy = 45;
+  const sway = Math.round(Math.sin((frame / 8) * Math.PI * 2) * 2);
+  const flick = frame === 2 || frame === 3;
+  // Rear and front legs, far pair first.
+  leg(g, p, 19, cy + 3 + bob, 6, 8);
+  leg(g, p, 33, cy + 3 + bob, 6, 8);
+  // A short brush, already lit: rounded tip, fur notches on the outer edge.
+  poly(
+    g,
+    [
+      [16, cy + 2 + bob],
+      [11, cy + 1 + bob],
+      [7, cy - 4 + bob],
+      [6, cy - 11 + bob],
+      [8, cy - 16 + bob],
+      [11, cy - 14 + bob],
+      [11, cy - 9 + bob],
+      [10, cy - 3 + bob],
+      [13, cy + 1 + bob],
+    ],
+    p.body,
+  );
+  poly(g, [[7, cy - 8 + bob], [4, cy - 10 + bob], [7, cy - 11 + bob]], p.body);
+  put(g, 9, cy - 8 + bob, p.light);
+  put(g, 10, cy - 5 + bob, p.light);
+  flame(ctx, 9 + sway * 0.4, cy - 13 + bob, 6);
+  // Round puppy barrel, then the paws.
+  ellipse(g, 29, cy + bob, 13, 10, p.body);
+  ellipse(g, 36, cy + 2 + bob, 7, 4, p.belly);
+  leg(g, p, 23, cy + 4 + bob, 7, 8);
+  leg(g, p, 37, cy + 4 + bob, 7, 8);
+  // Chest, neck and a head too big for the body.
+  ellipse(g, 40, cy - 2 + bob, 10, 9, p.body);
+  poly(g, [[37, cy + 1 + bob], [42, cy - 9 + bob], [50, cy - 6 + bob], [47, cy + 3 + bob]], p.body);
+  wolfFace(ctx, 46, cy - 13, [12, 10.5], 6, false);
+  wolfEars(ctx, cy - 22, 40, 48, 10, flick);
+  if (detail >= 0) {
+    put(g, 42, cy - 18 + bob, p.accent);
+    put(g, 53, cy - 19 + bob, lighten(p.accent, 0.35));
+  }
+}
+
+function wolfCinder(ctx: Ctx): void {
+  const { g, p, bob, frame, detail } = ctx;
+  const cy = 41;
+  const sway = Math.round(Math.sin((frame / 8) * Math.PI * 2) * 2);
+  const flick = frame === 2 || frame === 3;
+  leg(g, p, 18, cy + 4 + bob, 6, 10);
+  leg(g, p, 33, cy + 4 + bob, 6, 10);
+  // Crescent brush, carried high.
+  poly(
+    g,
+    [
+      [17, cy + 3 + bob],
+      [11, cy + 2 + bob],
+      [5, cy - 4 + bob],
+      [3, cy - 13 + bob],
+      [5, cy - 20 + bob],
+      [8, cy - 21 + bob],
+      [10, cy - 14 + bob],
+      [9, cy - 5 + bob],
+      [13, cy + 1 + bob],
+    ],
+    p.body,
+  );
+  poly(g, [[4, cy - 8 + bob], [1, cy - 11 + bob], [4, cy - 12 + bob]], p.body);
+  poly(g, [[5, cy - 15 + bob], [2, cy - 18 + bob], [6, cy - 18 + bob]], p.body);
+  put(g, 8, cy - 7 + bob, p.light);
+  put(g, 7, cy - 11 + bob, p.light);
+  put(g, 6, cy - 15 + bob, p.light);
+  flame(ctx, 7 + sway * 0.5, cy - 18 + bob, 7);
+  // Lean barrel, chest deeper than the flank.
+  ellipse(g, 29, cy + bob, 15, 9.5, p.body);
+  ellipse(g, 39, cy - 3 + bob, 10, 9.5, p.body);
+  ellipse(g, 39, cy + 2 + bob, 7, 4, p.belly);
+  leg(g, p, 23, cy + 4 + bob, 7, 11);
+  leg(g, p, 37, cy + 4 + bob, 7, 11);
+  poly(g, [[38, cy + 1 + bob], [43, cy - 13 + bob], [50, cy - 10 + bob], [47, cy + 4 + bob]], p.body);
+  wolfMane(ctx, 38, cy - 8, 45, cy - 18, 4);
+  wolfFace(ctx, 48, cy - 15, [11.5, 10], 8, true);
+  wolfEars(ctx, cy - 24, 42, 50, 12, flick);
+  if (detail > 0) {
+    for (let i = 0; i < 3; i++) put(g, 23 + i * 6, cy - 1 + bob + (i % 2) * 3, p.accent);
+  }
+  put(g, 42, cy + 6 + bob, p.accent2);
+}
+
+function wolfPyre(ctx: Ctx): void {
+  const { g, p, bob, frame, detail } = ctx;
+  const cy = 39;
+  const sway = Math.round(Math.sin((frame / 8) * Math.PI * 2) * 3);
+  const flick = frame === 2 || frame === 4;
+  leg(g, p, 17, cy + 4 + bob, 7, 11);
+  leg(g, p, 32, cy + 4 + bob, 7, 11);
+  // The great brush, and a pyre on the end of it.
+  poly(
+    g,
+    [
+      [18, cy + 4 + bob],
+      [11, cy + 3 + bob],
+      [4, cy - 5 + bob],
+      [2, cy - 16 + bob],
+      [4, cy - 25 + bob],
+      [8, cy - 27 + bob],
+      [11, cy - 18 + bob],
+      [10, cy - 6 + bob],
+      [14, cy + 1 + bob],
+    ],
+    p.body,
+  );
+  poly(g, [[3, cy - 9 + bob], [0, cy - 13 + bob], [4, cy - 14 + bob]], p.body);
+  poly(g, [[3, cy - 18 + bob], [0, cy - 22 + bob], [5, cy - 22 + bob]], p.body);
+  put(g, 8, cy - 8 + bob, p.light);
+  put(g, 7, cy - 13 + bob, p.light);
+  put(g, 6, cy - 18 + bob, p.light);
+  put(g, 5, cy - 22 + bob, p.light);
+  flame(ctx, 6 + sway * 0.5, cy - 24 + bob, 9);
+  // Broad barrel, deep chest, four heavy legs.
+  ellipse(g, 28, cy + bob, 17, 10.5, p.body);
+  ellipse(g, 40, cy - 5 + bob, 11, 10, p.body);
+  ellipse(g, 40, cy + 2 + bob, 8, 4, p.belly);
+  leg(g, p, 22, cy + 4 + bob, 8, 12);
+  leg(g, p, 37, cy + 4 + bob, 8, 12);
+  poly(g, [[39, cy + bob], [44, cy - 17 + bob], [52, cy - 14 + bob], [48, cy + 4 + bob]], p.body);
+  wolfMane(ctx, 38, cy - 10, 47, cy - 21, 6);
+  wolfFace(ctx, 50, cy - 19, [12, 10.5], 9, true);
+  wolfEars(ctx, cy - 27, 44, 52, 12, flick);
+  // Ember cracks down the flank.
+  for (let i = 0; i < 4; i++) {
+    const x = 20 + (i % 2) * 2 + i * 4;
+    const y = cy - 1 + bob + (i % 2) * 4;
+    rect(g, x, y, 1, 3, p.accent);
+    put(g, x, y + 3, lighten(p.accent, 0.4));
+  }
+  if (detail > 1) put(g, 55, cy - 24 + bob, '#fff1c9');
+  put(g, 47, cy + 6 + bob, p.accent2);
+}
+
+function emberWolf(ctx: Ctx): void {
+  // evoStage is the stage index (0, 1, 2); detail clamps at 2 and cannot tell
+  // stage 2 from stage 3.
+  if (ctx.evoStage === 0) wolfPup(ctx);
+  else if (ctx.evoStage === 1) wolfCinder(ctx);
+  else wolfPyre(ctx);
+}
+
+/** The three names that get the bespoke wolf skeleton instead of a body plan. */
+const WOLF_LINE = new Set(['Emberling', 'Cinderpup', 'Pyrewolf']);
+
 /** A 96x96 creature with an eight-frame idle. Frame 7 is a blink. */
 export function creatureGrid(species: Species, frame = 0): Grid {
   drawScale = CREATURE_SCALE;
@@ -2420,11 +2686,16 @@ export function creatureGrid(species: Species, frame = 0): Grid {
     form,
     evoStage: Math.max(0, species.stage - 1),
     signature,
+    frame: f,
   };
-  evolveBack(ctx);
-  DRAW[species.arch](ctx);
-  evolveFront(ctx);
-  markings(g, p, species.arch, species.id);
+  if (WOLF_LINE.has(species.name)) {
+    emberWolf(ctx);
+  } else {
+    evolveBack(ctx);
+    DRAW[species.arch](ctx);
+    evolveFront(ctx);
+    markings(g, p, species.arch, species.id);
+  }
 
   if (species.legendary) {
     for (const [x, y] of [

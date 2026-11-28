@@ -62,9 +62,14 @@ evolution, nor verified the final-battle credits delay in the browser.
     goals were checked against a valid injected late-game save, and the full bot reaches Lv. 100 and
     records post-credits wild wins, but no one has completed a genuine post-game rematch/guide run in
     the browser from start to finish.
-11. **Creature-art variety is checked at sprite scale, not every display size.** All 155 species were
-    reviewed on a 96-pixel contact sheet and Mossheart/Briarwold in a real battle; phone-width
-    battles, all eight idle frames of every species, and every evolution in motion remain unreviewed.
+11. **Creature art is being reworked line by line, and most of it is still only checked at sprite
+    scale.** The Emberling line was rebuilt in v0.50.0 on its own wolf skeleton and reviewed on a
+    144-pixel contact sheet (three stages × eight frames) and in the running game; the other lines
+    were reviewed on a 96-pixel sheet and only Mossheart/Briarwold in a real battle. Known weak
+    lines still to redraw: **Finlet → Tidefin → Tidalisk** (under-scaled, reads as a spike ball) and
+    **Spriglet → Thistlevine → Briarwold** (long necks, antlers that crowd the silhouette).
+    Phone-width battles, all eight idle frames of every species, and every evolution in motion
+    remain unreviewed.
 12. **Timing and ACT are desktop-checked only.** The timing bar, fifth console button and ACT panel
     were reviewed at 1440×900 in one real wild battle. Phone-width wrapping, touch timing, the
     reduced-motion path, and the perfect/good bands by hand remain unverified.

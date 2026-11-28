@@ -1,5 +1,39 @@
 # DECISIONS
 
+## D47 — One bespoke skeleton for the Emberling line
+
+`Emberling`, `Cinderpup` and `Pyrewolf` were drawn by the shared `biped` plan,
+which is built for people: a rounded body, a small head, two arms. With ears and a
+snout it read as a doll, and its ACT options announced **Bow** and **Joke**. The
+line is now drawn by `emberWolf()` on its own wolf skeleton — head forward of the
+shoulders, wedge muzzle, four legs, brush tail — and is `arch: 'quad'` in
+`creatures.ts` so the ACT words match the animal. Stats, types and evolution
+levels were not touched: this is a redesign, not a rebalance.
+
+The alternative was to add a `wolf` body plan to `DRAW`. It was rejected because
+the plan map exists to keep silhouettes distinct across 83 lines; adding one plan
+per animal family would turn it into 83 plans with no shared shading vocabulary.
+A per-line function that still uses `leg`, `ellipse`, `poly` and `finish` keeps
+the cel-shading, rim light and outline identical to the rest of the guide.
+
+**Dispatch on `evoStage`, not `detail`.** `Ctx.detail` is `min(2, stage)`, so it
+cannot tell stage 2 from stage 3. The first cut used it and Cinderpup and
+Pyrewolf came out as the same sprite (0 px silhouette difference); `evoStage` is
+the 0-based index (`stage - 1`) and is the right key for anything that needs to
+count evolution steps.
+
+**Two rejected tail shapes.** A chain of overlapping ellipses (a "bushy" tail)
+read as a bone with a spark on it; a bigger version at the rump read as a fist.
+The crescent polygon with notches on its outer edge, a lit upper edge and the
+flame overlapping the tip, is the one that reads as fur at 96 px. The same
+lesson applies to any future animal tail: at this scale a tail is a silhouette
+first and a volume second.
+
+**Frame counter.** The idle used `bob`, which is a repeating 8-frame sine, so
+every part of a sprite moved together. `Ctx.frame` is now available and this
+family uses it for tail sway (opposite phase to the bob), a two-frame ear flick
+and a flame that lifts a pixel on even frames.
+
 ## D46 — Compress the ground, not the buildings
 
 A three-quarter camera only reads as depth if the ground plane is foreshortened while upright

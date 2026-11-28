@@ -1,8 +1,8 @@
 {
   "name": "wildsign",
   "private": true,
-  "version": "0.49.0",
-  "description": "Poketales: Undermon \u2014 a creature-capture RPG in Vespera.",
+  "version": "0.50.0",
+  "description": "Poketales: Undermon — a creature-capture RPG in Vespera.",
   "author": "kidseib",
   "productName": "Poketales Undermon",
   "desktopName": "Poketales Undermon",
