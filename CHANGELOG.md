@@ -65,7 +65,7 @@ walk, an attack and a faint that a player can tell apart at 1×.
   count; decoration-sized masses < 8 px are ignored).
 - Motion per plan (median pixels of silhouette changed against the neutral pose): blob idle 469, quad
   idle 357–490, biped 357, serpent 347, avian 603, insect 440; attack 379–601; faint 1,082–1,622.
-- `tsc` clean; `npm test` 586 checks; `npm run play` reaches the credits; `npm run build` 543 kB;
+- `tsc` clean; `npm test` 586 checks; `npm run play` reaches the credits; `npm run build` 545.90 kB (176.23 kB gzip);
   `npm run test:text` 108 screens, 0 failing.
 
 ## [0.66.0] — quadrupeds, bipeds and insects get bodies
