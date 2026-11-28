@@ -50,6 +50,12 @@ bottom as a record.
       seven quadruped forms, each silhouette knob, the six eye constructions, the proof tools and
       the traps. Read it before adding a plan.
 - [ ] Next art pass: the shared plans still carry ~70 of 83 lines on six skeletons. Extend bespoke
+      plans to the biggest remaining clusters (blobs that are a shape with a face, the six generic
+      serpent bodies). Use `scripts/dup-audit.ts` plus `docs/creature-art.md` as the map.
+- [x] **Art contract documented** (v0.63.0): `docs/creature-art.md` covers the draw stack, the
+      seven quadruped forms, each silhouette knob, the six eye constructions, the proof tools and
+      the traps. Read it before adding a plan.
+- [ ] Next art pass: the shared plans still carry ~70 of 83 lines on six skeletons. Extend bespoke
       plans to the biggest remaining clusters (blobs with a face and nothing else; the six
       generic serpent bodies). Use `scripts/dup-audit.ts` plus `docs/creature-art.md` as the map.
 
