@@ -1416,6 +1416,18 @@ check('start position walkable', WALKABLE.has(ZONES[START_ZONE].tiles[START_POS.
     `${seamPairs} seam pairs, ${hedgeFaults.length} faults${hedgeFaults.length ? `: ${hedgeFaults.slice(0, 3).join(', ')}` : ''}`,
   );
 
+  // The map tab draws one fixed-width card per stretch with a single line of
+  // text. A name longer than thirteen characters would reach the sigil mark at
+  // Largest text, so the data has to keep names short.
+  const longMapNames = outdoor
+    .map((z) => z.name.replace(/^The /, ''))
+    .filter((name) => name.length > 13);
+  check(
+    'map card names stay short enough to fit at Largest text',
+    longMapNames.length === 0,
+    longMapNames.length ? longMapNames.join(', ') : `${outdoor.length} names`,
+  );
+
   // An edge tile must read the zone across the seam, not fall back to zero.
   let edges = 0;
   const phantoms: string[] = [];

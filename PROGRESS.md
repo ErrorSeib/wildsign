@@ -1,7 +1,7 @@
 # PROGRESS
 
-Last updated: v0.47.0 (the text matrix now runs two window sizes × three text steps over 102
-screens, including credits; it caught and closed a clipped party flavour line).
+Last updated: v0.48.0 (the pause map is a fitted schematic of the road north, and every battle
+panel now shows the active creature's health; the text matrix is 108 screens).
 
 ## Where the game is now
 
@@ -22,9 +22,9 @@ release check.
 - **8** types, **8** capture devices, **3** healing tiers, status cures, revives.
 - **18** areas: 8 towns, 5 routes, 5 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
-- **561** smoke checks + **3,992** battle-pass checks + **1** Playwright browser smoke + a **102
-  screen** text-size/viewport audit; renderer build **470.59 kB** (150.00 kB gzip), CSS **54.23 kB**
-  (11.74 kB gzip).
+- **562** smoke checks + **3,992** battle-pass checks + **1** Playwright browser smoke + a **108
+  screen** text-size/viewport audit; renderer build **473.83 kB** (151.23 kB gzip), CSS **55.42 kB**
+  (11.98 kB gzip).
 - **Desktop:** Windows installer / portable exe / itch zip and Linux AppImage / tar.gz built from the
   same Vite renderer through Electron 45.5.0. New tags get their real `CHANGELOG.md` section as the
   GitHub prerelease body; download instructions are appended by `scripts/release-notes.mjs` instead
@@ -34,6 +34,16 @@ release check.
 
 ## What was completed recently (details in CHANGELOG)
 
+- **Map and battle vitals (v0.48.0)**: the pause map is now a schematic of the
+  valley drawn from the zones' own world offsets — tinted cards per stretch, the
+  roads that really join them, a current-position marker, sigil diamonds on
+  Warden towns and a legend beside a map that fits the panel at every text step.
+  It replaces a 540 × 1,200 px drawing that was clipped to a dark slab. Every
+  battle panel now repeats the active creature's vitals (and the foe's on Act and
+  Mercy) because the panel covers the card that used to show them. The audit
+  gained the Mercy panel and three new checks — row overflow, SVG map labels
+  leaving their card, and the map sitting below the fold — and both new checks
+  were proved to fire before the fixes landed. `npm test` is **562 checks**.
 - **Text matrix (v0.47.0)**: the text audit became a permanent viewport × text
   step matrix — 1440×900 and 560×882 at 0.9/1/1.3 across 102 screens including
   the credits — with stricter checks (vertical clipping, control overflow,

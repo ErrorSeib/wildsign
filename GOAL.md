@@ -33,7 +33,7 @@ Not a tech demo — a game with authored routes, towns with opinions, and a prop
 - **36 authored trainers**, with at least four new faces on each of the five routes, level bands that
   follow the route, and short intro/defeat/win/after lines. Every beaten trainer has a repeatable
   **five-tier rematch ladder** (+3 levels and +35% purse per tier, capped at tier 5).
-- **17 areas**: 8 towns, 5 routes, 4 interiors, with 8 sigils and a two-chapter ending.
+- **18 areas**: 8 towns, 5 routes, 5 interiors, with 8 sigils and a two-chapter ending.
 
 ### Mechanics
 

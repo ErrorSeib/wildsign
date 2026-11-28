@@ -1,5 +1,67 @@
 # CHANGELOG
 
+## [0.48.0] — the map is a map, and the battle panels show your health
+
+Two screens a player opens constantly were failing them. The Map tab drew the
+thirteen outdoor stretches at a fixed six pixels per tile, so its 540 × 1,200 px
+drawing was clipped to the top third of a dark panel: opening it in Alder Hollow
+showed four unlabelled brown rectangles, no roads and no "you are here". And
+every battle panel was drawn straight over the player's own card, so a player
+picked a move, an item or a Spare without being able to see their HP.
+
+### Changed
+- **The Map tab is a drawn schematic** (`src/ui/MenuOverlay.tsx`, `src/styles.css`).
+  One card per outdoor stretch, placed from the zones' own world offsets and
+  sized by their tile extents, so the shape of the road north is the data's own
+  shape. Cards are tinted by kind (town, route, foundry); a stretch you have not
+  walked is dashed and unnamed; the stretch you are standing in has a gold border
+  and a marker; a walked stretch is named; and a Warden town that has handed over
+  its sigil carries a gold diamond. Roads are drawn between stretches whose
+  world rectangles share an edge — exactly what walking across a boundary does —
+  so the drawn roads cannot drift from the real ones, and an optional branch
+  reached by a warp gets a line to its nearest card. A legend, a one-line note
+  and the indoor list sit beside the map, the header counts walked stretches and
+  sigils, and the tab uses the wide menu card so the whole valley fits beside the
+  legend at every text step.
+- **Battle panels carry the active creature's vitals.** Moves, Act, Bag, Party
+  and Mercy now show the creature, a health bar and the numbers in the panel
+  head; Act and Mercy show the foe's vitals too, because those panels cover the
+  foe's card as well. This is the item that had been sitting in `TODO.md` as
+  "the moves panel covers the player's HP panel".
+
+### Fixed
+- **The Mercy header at Largest text** pushed the player's health under the Back
+  button — a 31 px row overflow found by the audit's new check. The panel head
+  keeps Back in its corner and wraps the vitals inside the meta instead.
+- **The map's labels ran into the sigil diamond** ("THE FOUNDRY YAR"). Names are
+  one line inside a 200 px card, and the card label drops a leading "The"
+  ("Foundry Yard").
+- The old map drew nothing but a dark slab at every window size; it is now
+  measured, not assumed: the audit fails if a label leaves its card or the map
+  reaches below the fold of its tab.
+
+### Verified
+- `npm run test:text`: **108 screens, 0 failing**, exit 0 — 18 screens per run
+  (the Mercy panel is new) over the same two windows × three text steps. New
+  checks: a flex row whose children spill past it, an SVG map label that leaves
+  its card, and a map that sits below the fold of its tab. The map is recorded
+  with the whole valley walked, so every name and every sigil mark is drawn at
+  every step.
+- Both new checks were proved live, not assumed. Forcing the map labels to 26 px
+  produced 10 label-overflow findings; the Mercy head measured a 31 px row
+  overflow before the wrap fix and 0 after it.
+- Screenshots inspected at 1440×900 and 560×882: the map with one stretch walked,
+  the map with every stretch walked at Default and Largest, the moves panel and
+  the Mercy panel at Largest.
+- `npx tsc --noEmit` clean; `npm test` **562 checks**; `npm run play` complete
+  (8/8 sigils, credits); `npm run build` 473.83 kB js (151.23 kB gzip), CSS
+  55.56 kB (12.01 kB gzip).
+
+### Known limit
+- The map is a schematic: it shows which stretches touch each other and where
+  you are standing, not the terrain inside a stretch. Indoor rooms are listed by
+  name, not drawn.
+
 ## [0.47.0] — the text-size matrix, and what it caught
 
 v0.46.0 verified text size on one 1440×900 window. The audit is now a permanent

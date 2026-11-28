@@ -35,6 +35,25 @@ function infoNameClass(name: string): string {
   return name.length > 14 ? 'info-name long' : 'info-name';
 }
 
+/**
+ * The active creature's vitals, repeated in every battle panel. An open panel
+ * is drawn over the player's own card, so without this a player picks a move,
+ * an item or a spare without being able to see their health.
+ */
+function Vitals({ name, hp, max }: { name: string; hp: number; max: number }) {
+  return (
+    <span className="card-vitals" title={`${name} — ${hp} of ${max} HP`}>
+      <span className="vitals-name">{name}</span>
+      <span className="vitals-bar">
+        <HpBar hp={hp} max={max} />
+      </span>
+      <span className="vitals-hp">
+        {hp}/{max}
+      </span>
+    </span>
+  );
+}
+
 export function BattleView() {
   const b = game.battle;
   if (!b) return null;
@@ -305,7 +324,7 @@ export function BattleView() {
           <div className="card-head">
             <span className="card-title">Moves</span>
             <span className="card-meta">
-              {displayName(active)} · Lv {active.level}
+              <Vitals name={displayName(active)} hp={active.hp} max={activeStats.maxHp} />
             </span>
             <button className="mini-btn" onClick={() => setPanel('main')}>
               Back
@@ -360,7 +379,10 @@ export function BattleView() {
         <div className="panel-card act-card">
           <div className="card-head">
             <span className="card-title">Act</span>
-            <span className="card-meta">{b.foeName}</span>
+            <span className="card-meta">
+              <Vitals name={b.foeName} hp={b.foe.hp} max={foeStats.maxHp} />
+              <Vitals name={displayName(active)} hp={active.hp} max={activeStats.maxHp} />
+            </span>
             <button className="mini-btn" onClick={() => setPanel('main')}>
               Back
             </button>
@@ -393,7 +415,10 @@ export function BattleView() {
         <div className="panel-card">
           <div className="card-head">
             <span className="card-title">Bag</span>
-            <span className="card-meta">{bagTab === 'items' ? 'Healing' : 'Devices'}</span>
+            <span className="card-meta">
+              {bagTab === 'items' ? 'Healing' : 'Devices'}
+              <Vitals name={displayName(active)} hp={active.hp} max={activeStats.maxHp} />
+            </span>
             <button className="mini-btn" onClick={() => setPanel('main')}>
               Back
             </button>
@@ -459,6 +484,8 @@ export function BattleView() {
             <span className="card-title">Mercy</span>
             <span className="card-meta">
               {b.kind === 'wild' ? `${b.calm}/${MERCY_CALM} calm` : 'Trainer battle'}
+              <Vitals name={b.foeName} hp={b.foe.hp} max={foeStats.maxHp} />
+              <Vitals name={displayName(active)} hp={active.hp} max={activeStats.maxHp} />
             </span>
             <button className="mini-btn" onClick={() => setPanel('main')}>
               Back

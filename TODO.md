@@ -119,15 +119,22 @@ bottom as a record.
       (0.9/1/1.15/1.3) in Settings → Text with a live sample, one CSS variable
       behind every font size, snapped on load, audited across 39 screens at both
       extremes with `scripts/text-size-qa.mjs`.
+- [x] Map tab rebuilt as a schematic (v0.48.0): fixed-size cards per outdoor
+      stretch placed from the zones' own world offsets, road lines between
+      stretches that really share an edge, a current-position marker, sigil
+      diamonds on Warden towns, a legend, and a fitted map instead of a 1,200 px
+      drawing clipped to a dark slab. Guarded by the audit's map-label and
+      below-fold checks.
 - [x] Text-size matrix (v0.47.0): wide 1440×900 and narrow 560×882 at 0.9/1/1.3
       over 102 screens including the credits, with clipping, control-overflow,
       sideways-scroll and truncation checks and a failing exit code. It caught the
       party flavour clamp and the cramped two-per-row party grid; both fixed.
 - [ ] Add the 'whole' and '2×' window-scale modes to the text matrix, and a phone
       narrower than 560px.
-- [ ] While the moves panel is open it covers the player's HP panel (pre-existing
-      layering, not a text-size defect). Show HP in the panel header or trim the
-      panel's height.
+- [x] Every battle panel is drawn over the player's card, so Moves, Act, Bag,
+      Party and Mercy now repeat the active creature's vitals in the header, and
+      Act and Mercy show the foe's too (v0.48.0). The audit gained a row-overflow
+      check for the head at Largest text.
 - [ ] Visual pass for town and interior-hall arena variants, plus reduced motion.
 
 ## P3 — presentation / accessibility

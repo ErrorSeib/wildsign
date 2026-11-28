@@ -16,9 +16,12 @@ Honest list of what is broken, thin, or unverified. Newest first.
    reload are tested, and the logic paths for level-up and evolution are asserted in smoke. A human
    has not yet watched the prompt appear from a normal battle level-up or immediately after an
 evolution, nor verified the final-battle credits delay in the browser.
-4. **Text size is audited at two window sizes, in Chromium only.** v0.47.0
-   ran the full matrix — 1440×900 and 560×882 at 0.9×, 1× and 1.3× over 102
-   screens including the credits — with zero findings. Two limits remain. The
+4. **Text size is audited at two window sizes, in Chromium only.** v0.48.0
+   runs the same matrix — 1440×900 and 560×882 at 0.9×, 1× and 1.3× — over 108
+   screens including the credits, the Mercy panel and the whole map, with zero
+   findings. Its newer checks (a flex row whose children spill out, an SVG map
+   label outside its card, the map below the fold) were each proved to fire
+   before the fix that cleared them. Two limits remain. The
    game is a fixed 1280×720 stage scaled by CSS transform, so the narrow window
    repeats the same layout at 0.375 scale rather than exercising a responsive
    relayout; a window narrower than 560, and the 'whole'/'2×' window-scale modes,
@@ -100,7 +103,22 @@ evolution, nor verified the final-battle credits delay in the browser.
     levels lower or higher. There has not been a human full playthrough since v0.42.0, and the
     pacing of the five northern Wardens has only been exercised by that bot.
 
+17. **The map is a schematic, not a survey.** v0.48.0 draws one card per
+    outdoor stretch, the roads that really join them and where the player is
+    standing; it does not draw terrain inside a stretch, unopened interiors, or
+    trainers still standing on a route. It shows where you are and what is left
+    to walk, not a minimap of each screen. The known gap inside the world view
+    (the Alder/Millrace water seam, item 6) does not appear on it at all.
+
 ## Resolved (kept for reference)
+
+- The Map tab drew the world at a fixed six pixels per tile, so a 540 × 1,200 px
+  drawing was clipped to the top third of a dark panel and a player in Alder
+  Hollow saw four unlabelled rectangles. It is now a fitted schematic with named
+  stretches, drawn roads, a current-position marker and sigil marks (v0.48.0).
+- Battle panels covered the player's own HP card with no replacement, so a move,
+  item or Spare was chosen blind. Every panel head now carries the vitals
+  (v0.48.0).
 
 - One Lv. 100 partner pinned every post-credits wild to Lv. 99–100 → long-road scaling now follows
   the party median with an early-route ramp, so a mixed party trains new catches at their own band

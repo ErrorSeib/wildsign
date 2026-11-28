@@ -7,16 +7,16 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.47.0) |
-| Build | `npm run build` | clean, 470.59 kB js (150.00 kB gzip), 54.23 kB css (11.74 kB gzip) (v0.47.0) |
+| Types | `npx tsc --noEmit` | clean (v0.48.0) |
+| Build | `npm run build` | clean, 473.83 kB js (151.23 kB gzip), 55.56 kB css (12.01 kB gzip) (v0.48.0) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
-| Smoke suite | `npm test` | 561 checks pass, including maps, save slots, keys, Mercy, ACT options/CHECK text, stored moves, trainer classes, status icons, post-game journal counts, long-road levels/wins, median-party anchoring and the route ramp, story trainer peaks and cap guards, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands, distinct max-level movesets at every evolution stage and family signatures, FPS defaults, old-pref migration and overworld relief invariants, the outdoor seam invariants and camera continuity at zone seams, seam-hedge ownership, map overlap and north-row placement, settlement music motifs and fight-theme routing, volume clamping/persistence, and text-size snapping/range/persistence |
+| Smoke suite | `npm test` | 562 checks pass, including maps, save slots, keys, Mercy, ACT options/CHECK text, stored moves, trainer classes, status icons, post-game journal counts, long-road levels/wins, median-party anchoring and the route ramp, story trainer peaks and cap guards, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands, distinct max-level movesets at every evolution stage and family signatures, FPS defaults, old-pref migration and overworld relief invariants, the outdoor seam invariants and camera continuity at zone seams, seam-hedge ownership, map overlap and north-row placement, settlement music motifs and fight-theme routing, volume clamping/persistence, text-size snapping/range/persistence, and map card names short enough to fit at Largest text |
 | Browser smoke | `npm run test:browser` | 1 test passes in 13.8s on the cloud Chromium build: title → creator → starter → first battle → journal; independent Playwright server on port 4173 |
 | Battle pass | `npm run battle:pass` | 3,992 checks pass; 155 species, 620 native Lv. 100 entries, all 172 moves, per-family stage/signature checks, PP/zero-PP/Struggle and AI PP (v0.43.0) |
 | Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0; final party 100/100/100/100 (v0.44.0) |
 | Full sweep | `npm run play:full` | complete, all 36 trainers, all 151 dex species obtainable, long-road scaling active, 89 wild species caught at Lv. 93–100 in **194.8s** with **0 failed**, 201s wall, exit 0 (v0.43.1) |
 
-## Text-size / viewport audit (v0.47.0)
+## Text-size / viewport audit (v0.48.0)
 
 `scripts/text-size-qa.mjs` — `npm run test:text` — needs the dev server up
 (`./node_modules/.bin/vite --host 0.0.0.0 --port 3000`) and Playwright's Chromium:
@@ -29,17 +29,20 @@ It plays a run (starter, dialog with choices, every menu tab, a wild battle), fo
 screen open, and audits each screen at every (window, text size) pair. A screen fails on: text
 clipped inside its own box (either axis), a fixed panel shorter than its content, a key panel leaving
 the 1280×720 frame, two opaque panels overlapping, a panel that scrolls sideways instead of wrapping,
-a button whose label does not fit its hit area, or text shortened with an ellipsis. The run exits
-non-zero when anything fails and names the viewport, step, screen and element.
+a button whose label does not fit its hit area, text shortened with an ellipsis, a flex row whose
+children spill past it, an SVG map label that leaves its stretch card, or a map that reaches below
+the fold of its tab. The run exits non-zero when anything fails and names the viewport, step, screen
+and element.
 
 | matrix | screens per run | runs | audits | findings |
 | --- | --- | --- | --- | --- |
-| wide 1440×900 | 17 | 3 (0.9, 1, 1.3) | 51 | 0 |
-| narrow 560×882 | 17 | 3 (0.9, 1, 1.3) | 51 | 0 |
+| wide 1440×900 | 18 | 3 (0.9, 1, 1.3) | 54 | 0 |
+| narrow 560×882 | 18 | 3 (0.9, 1, 1.3) | 54 | 0 |
 
-The 17 screens: title, dialog, dialog choices, journal, party, bag, map, help, help scrolled to the
+The 18 screens: title, dialog, dialog choices, journal, party, bag, map, help, help scrolled to the
 type matrix, field guide top, field guide mid, Settings top, Settings bottom, credits top, credits
-bottom, battle, four-move grid. Stage scale was 1.063 wide and 0.375 narrow; measured font sizes were
+bottom, battle, four-move grid, Mercy panel. The map is recorded with the whole valley walked, so
+every stretch name and every sigil mark is drawn at every text step. Stage scale was 1.063 wide and 0.375 narrow; measured font sizes were
 28.8 / 32 / 41.6 px for dialog text and 21.6 / 24 / 31.2 px for the battle log.
 
 **What this pass found and fixed** (they were real, not theoretical):
@@ -47,6 +50,15 @@ bottom, battle, four-move grid. Stage scale was 1.063 wide and 0.375 narrow; mea
   at Compact and 70 px at Largest. The clamp is removed; the card grows and the menu body scrolls.
 - Two party cards per row squeezed the stat row and wrapped the flavour to four lines at large
   sizes, so the party grid is one card per row at Large and Largest.
+- v0.48.0's row check caught the Mercy panel head at Largest: the player's vitals ran 31 px under
+  the Back button. The head now keeps Back in its corner and wraps the vitals inside the meta.
+- v0.48.0's map checks hold a rebuilt Map tab: each stretch is a fixed 200 px card, so a label
+  longer than thirteen characters or a map taller than its tab fails the run instead of being
+  discovered by a player.
+
+**Proving the checks fire:** a check that has never failed proves nothing. Forcing the map's label
+font to 26 px produced 10 `map-label-overflow` findings, and the Mercy head measured a 31 px
+`row-overflow` before its fix and 0 after it. Both were run against the real page.
 
 **Why the narrow window passes:** the game is a fixed 1280×720 stage scaled by CSS transform, so a
 narrow window keeps the same layout at 0.375 scale. The matrix proves the composed result is fully

@@ -31,8 +31,6 @@ const TABS: { id: Tab; label: string }[] = [
   { id: 'options', label: 'Settings' },
 ];
 
-const MAP_SCALE = 6;
-
 /** Where each species lives, for the guide. Built once from the zone tables. */
 const HOMES = new Map<number, string[]>();
 for (const zone of Object.values(ZONES)) {
@@ -60,102 +58,255 @@ function clock(seconds: number): string {
   return h > 0 ? `${h}:${String(m).padStart(2, '0')}` : `${m}m`;
 }
 
+/*
+/*
+ * The map is a schematic, not a second renderer: one card per outdoor stretch,
+ * laid out from the zones' own world offsets, so the shape of the valley is
+ * the data's shape. Cards are a fixed width because names have to stay legible
+ * at every text step; only their positions and heights come from the grid.
+ */
+const MAP_NODE_W = 200;
+const MAP_COL_GAP = 30;
+const MAP_PAD = 12;
+const MAP_Y_SCALE = 1.85;
+
+const MAP_KINDS = {
+  town: { fill: '#5c4d33', edge: '#93794a', label: 'Town' },
+  route: { fill: '#3d4f34', edge: '#6f8557', label: 'Route' },
+  forge: { fill: '#573123', edge: '#9a573c', label: 'Foundry' },
+} as const;
+
+/** Fills for a stretch nobody has walked: dark, but still distinguishable by kind. */
+const MAP_UNWALKED = { town: '#2a2419', route: '#1f2619', forge: '#291c16' } as const;
+
+/** The sigil each Warden town hands over, so the map can mark who still owes one. */
+const ZONE_SIGIL: Record<string, string> = {
+  alder_hollow: 'sigilHollow',
+  foundry_yard: 'sigilFoundry',
+  bellwether: 'sigilBell',
+  saltmarch: 'sigilSalt',
+  coppervale: 'sigilCopper',
+  highfen: 'sigilFen',
+  thornhollow: 'sigilThorn',
+  vesper_keep: 'sigilKeep',
+};
+
+const mapKindOf = (id: string, kind: string): keyof typeof MAP_KINDS =>
+  id === 'foundry_yard' || id === 'ashgate' ? 'forge' : kind === 'town' ? 'town' : 'route';
+
 /** A schematic of the outdoor world, drawn from the zones' own grid offsets. */
 function ZoneMap() {
   const outdoor = Object.values(ZONES).filter((z) => z.world);
-  const minX = Math.min(...outdoor.map((z) => z.world!.x));
   const minY = Math.min(...outdoor.map((z) => z.world!.y));
-  const maxX = Math.max(...outdoor.map((z) => z.world!.x + z.tiles[0].length));
   const maxY = Math.max(...outdoor.map((z) => z.world!.y + z.tiles.length));
-  const w = (maxX - minX) * MAP_SCALE;
-  const h = (maxY - minY) * MAP_SCALE;
+  const cols = [...new Set(outdoor.map((z) => z.world!.x))].sort((a, b) => a - b);
+  const colX = new Map(cols.map((x, i) => [x, MAP_PAD + i * (MAP_NODE_W + MAP_COL_GAP)]));
+  const width = MAP_PAD * 2 + cols.length * (MAP_NODE_W + MAP_COL_GAP) - MAP_COL_GAP;
+  const height = MAP_PAD * 2 + (maxY - minY) * MAP_Y_SCALE;
+
+  const nodes = outdoor.map((zone) => {
+    const x = colX.get(zone.world!.x)!;
+    const y = MAP_PAD + (zone.world!.y - minY) * MAP_Y_SCALE;
+    const h = zone.tiles.length * MAP_Y_SCALE;
+    return { zone, x, y, h, cx: x + MAP_NODE_W / 2, cy: y + h / 2 };
+  });
   const here = game.zone().id;
+  const seen = (id: string) => !!game.s.flags[`visited_${id}`] || id === here;
+
+  // Two stretches are joined when their world rectangles share an edge: that is
+  // exactly what walking across the boundary does, so the drawn roads and the
+  // real ones cannot drift apart.
+  const roads: { ax: number; ay: number; bx: number; by: number }[] = [];
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      const a = nodes[i];
+      const b = nodes[j];
+      const aw = a.zone.tiles[0].length;
+      const ah = a.zone.tiles.length;
+      const bw = b.zone.tiles[0].length;
+      const bh = b.zone.tiles.length;
+      const ax0 = a.zone.world!.x;
+      const ay0 = a.zone.world!.y;
+      const bx0 = b.zone.world!.x;
+      const by0 = b.zone.world!.y;
+      const sideBySide = (ax0 + aw === bx0 || bx0 + bw === ax0) && ay0 < by0 + bh && by0 < ay0 + ah;
+      const endToEnd = (ay0 + ah === by0 || by0 + bh === ay0) && ax0 < bx0 + bw && bx0 < ax0 + aw;
+      if (sideBySide || endToEnd) roads.push({ ax: a.cx, ay: a.cy, bx: b.cx, by: b.cy });
+    }
+  }
+  const linked = (node: (typeof nodes)[number]) =>
+    roads.some(
+      (r) => (r.ax === node.cx && r.ay === node.cy) || (r.bx === node.cx && r.by === node.cy),
+    );
+  // An optional branch reached by a grate or a gate instead of a shared edge
+  // still gets a line, to the nearest card, rather than floating unconnected.
+  for (const node of nodes) {
+    if (linked(node)) continue;
+    const near = nodes
+      .filter((n) => n !== node)
+      .sort(
+        (p, q) =>
+          Math.hypot(p.cx - node.cx, p.cy - node.cy) - Math.hypot(q.cx - node.cx, q.cy - node.cy),
+      )[0];
+    if (near) roads.push({ ax: node.cx, ay: node.cy, bx: near.cx, by: near.cy });
+  }
+
+  const walked = outdoor.filter((z) => seen(z.id)).length;
   const indoors = Object.values(ZONES).filter((z) => !z.world && z.kind === 'interior');
 
   return (
     <div className="map-tab">
       <div className="menu-section">
-        <strong className="card-title">The Hollow and the moor</strong>
+        <strong className="card-title">The road north</strong>
         <span>
-          {outdoor.filter((z) => game.s.flags[`visited_${z.id}`]).length} of {outdoor.length}{' '}
-          stretches walked
+          {walked} of {outdoor.length} stretches walked · {game.sigilCount()}/8 sigils
         </span>
       </div>
 
-      <svg
-        className="zone-map"
-        viewBox={`0 0 ${w} ${h}`}
-        width={w}
-        height={h}
-        role="img"
-        aria-label="Map of the hollows, the moor and the foundry"
-      >
-        <rect x={0} y={0} width={w} height={h} fill="#12100e" />
-        {outdoor.map((z) => {
-          const x = (z.world!.x - minX) * MAP_SCALE;
-          const y = (z.world!.y - minY) * MAP_SCALE;
-          const zw = z.tiles[0].length * MAP_SCALE;
-          const zh = z.tiles.length * MAP_SCALE;
-          const seen = !!game.s.flags[`visited_${z.id}`] || z.id === here;
-          const fill =
-            z.kind === 'town' ? (seen ? '#6b5a3a' : '#2a251d') : seen ? '#4a5a3a' : '#231f1a';
-          const isFoundry = z.id === 'foundry_yard';
-          return (
-            <g key={z.id}>
-              <rect
-                x={x + 1}
-                y={y + 1}
-                width={zw - 2}
-                height={zh - 2}
-                fill={isFoundry && seen ? '#5a3a2a' : fill}
-                stroke={z.id === here ? '#e8b64c' : '#3a332a'}
-                strokeWidth={z.id === here ? 3 : 1}
+      <div className="map-grid">
+        <svg
+          className="zone-map"
+          viewBox={`0 0 ${width} ${height}`}
+          role="img"
+          aria-label={`Map of Vespera: ${walked} of ${outdoor.length} stretches walked, currently in ${game.zone().name}.`}
+        >
+          <defs>
+            <pattern id="zone-map-grain" width="8" height="8" patternUnits="userSpaceOnUse">
+              <circle cx="1.5" cy="1.5" r="1" fill="#1c1915" />
+            </pattern>
+          </defs>
+          <rect width={width} height={height} fill="#12100e" />
+          <rect width={width} height={height} fill="url(#zone-map-grain)" />
+
+          {roads.map((r, i) => (
+            <g key={i}>
+              <line x1={r.ax} y1={r.ay} x2={r.bx} y2={r.by} stroke="#0c0b09" strokeWidth={9} />
+              <line x1={r.ax} y1={r.ay} x2={r.bx} y2={r.by} stroke="#6a5c41" strokeWidth={4} />
+              <line
+                x1={r.ax}
+                y1={r.ay}
+                x2={r.bx}
+                y2={r.by}
+                stroke="#9c8b66"
+                strokeWidth={1.5}
+                strokeDasharray="5 7"
               />
-              {seen ? (
-                <text x={x + 8} y={y + zh / 2 + 4} className="zone-map-label">
-                  {z.name}
-                </text>
-              ) : null}
             </g>
-          );
-        })}
-        {(() => {
-          const z = game.zone();
-          if (!z.world) return null;
-          const cx = (z.world.x - minX + game.player.x) * MAP_SCALE + MAP_SCALE / 2;
-          const cy = (z.world.y - minY + game.player.y) * MAP_SCALE + MAP_SCALE / 2;
-          return <circle cx={cx} cy={cy} r={5} fill="#ffd76a" stroke="#2a1d10" strokeWidth={2} />;
-        })()}
-      </svg>
+          ))}
 
-      <div className="map-legend">
-        <span>
-          <i style={{ background: '#6b5a3a' }} /> town
-        </span>
-        <span>
-          <i style={{ background: '#4a5a3a' }} /> route
-        </span>
-        <span>
-          <i style={{ background: '#5a3a2a' }} /> foundry
-        </span>
-        <span>
-          <i style={{ background: '#ffd76a', borderRadius: '50%' }} /> you
-        </span>
-      </div>
+          {nodes.map((node) => {
+            const { zone, x, y, h } = node;
+            const kind = mapKindOf(zone.id, zone.kind);
+            const style = MAP_KINDS[kind];
+            const open = seen(zone.id);
+            const current = zone.id === here;
+            const sigil = ZONE_SIGIL[zone.id];
+            const earned = !!sigil && !!game.s.flags[sigil];
+            return (
+              <g key={zone.id}>
+                <title>
+                  {`${zone.name} — ${style.label}${earned ? ', sigil earned' : ''}${
+                    open ? '' : ', not walked yet'
+                  }`}
+                </title>
+                <rect
+                  x={x + 1.5}
+                  y={y + 1.5}
+                  width={MAP_NODE_W - 3}
+                  height={Math.max(18, h - 3)}
+                  fill={open ? style.fill : MAP_UNWALKED[kind]}
+                  stroke={current ? '#ffd76a' : open ? style.edge : '#3d362b'}
+                  strokeWidth={current ? 3 : 2}
+                  strokeDasharray={open ? undefined : '7 5'}
+                />
+                {open ? (
+                  <>
+                    <rect
+                      x={x + 3.5}
+                      y={y + 3.5}
+                      width={MAP_NODE_W - 7}
+                      height={3}
+                      fill="rgba(255,255,255,0.16)"
+                    />
+                    <rect
+                      x={x + 3.5}
+                      y={y + h - 6.5}
+                      width={MAP_NODE_W - 7}
+                      height={3}
+                      fill="rgba(0,0,0,0.28)"
+                    />
+                    <text
+                      className={`zone-map-name${current ? ' current' : ''}`}
+                      x={x + 14}
+                      y={y + h / 2 + 4}
+                    >
+                      {zone.name.replace(/^The /, '')}
+                    </text>
+                  </>
+                ) : (
+                  <text className="zone-map-name unknown" x={x + 14} y={y + h / 2 + 4}>
+                    ?
+                  </text>
+                )}
+                {earned ? (
+                  <polygon
+                    points={`${x + MAP_NODE_W - 14},${y + h / 2 - 6} ${x + MAP_NODE_W - 8},${y + h / 2} ${x + MAP_NODE_W - 14},${y + h / 2 + 6} ${x + MAP_NODE_W - 20},${y + h / 2}`}
+                    fill="#ffd76a"
+                    stroke="#3d2a0c"
+                    strokeWidth={2}
+                  />
+                ) : null}
+                {current ? (
+                  <polygon
+                    points={`${x - 9},${node.cy} ${x - 1},${node.cy - 7} ${x - 1},${node.cy + 7}`}
+                    fill="#ffd76a"
+                  />
+                ) : null}
+              </g>
+            );
+          })}
+        </svg>
 
-      <div className="menu-section">
-        <strong className="card-title">Indoors</strong>
-        <span>
-          {indoors
-            .filter((z) => game.s.flags[`visited_${z.id}`])
-            .map((z) => z.name)
-            .join(' · ') || 'None yet.'}
-        </span>
+        <div className="map-side">
+          <div className="map-legend">
+            <span>
+              <i style={{ background: MAP_KINDS.town.fill }} /> town
+            </span>
+            <span>
+              <i style={{ background: MAP_KINDS.route.fill }} /> route
+            </span>
+            <span>
+              <i style={{ background: MAP_KINDS.forge.fill }} /> foundry
+            </span>
+            <span>
+              <i style={{ background: '#ffd76a', borderRadius: '50%' }} /> you
+            </span>
+            <span>
+              <i className="legend-sigil" /> sigil earned
+            </span>
+            <span>
+              <i className="legend-unwalked" /> not walked yet
+            </span>
+          </div>
+
+          <p className="map-caption">
+            A stretch is named once you walk it; the roads come from the maps themselves.
+          </p>
+
+          <div className="map-side-block">
+            <strong className="card-title">Indoors</strong>
+            <span>
+              {indoors
+                .filter((z) => seen(z.id))
+                .map((z) => z.name)
+                .join(' · ') || 'None yet.'}
+            </span>
+          </div>
+        </div>
       </div>
     </div>
   );
 }
-
 export function MenuOverlay() {
   const s = game.s;
   const [dexFilter, setDexFilter] = useState<'all' | 'caught' | 'missing'>('all');
@@ -211,7 +362,7 @@ export function MenuOverlay() {
   return (
     <div className="overlay" onClick={() => game.closeMenu()}>
       <div
-        className={`menu-card${tab === 'options' ? ' menu-wide' : ''}`}
+        className={`menu-card${tab === 'options' || tab === 'map' ? ' menu-wide' : ''}`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="menu-head">

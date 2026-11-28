@@ -113,6 +113,45 @@ const audit = () => {
     }
   }
 
+  // A flex row whose children spill past it: a header label can collide with a
+  // button without either box being clipped, so nothing above would see it.
+  for (const sel of ['.card-head', '.menu-head', '.card-meta', '.menu-meta']) {
+    for (const el of frameEl.querySelectorAll(sel)) {
+      if (el.scrollWidth > el.clientWidth + 1) {
+        add('row-overflow', el, { over: el.scrollWidth - el.clientWidth });
+      }
+    }
+  }
+
+  // The map is drawn as SVG, so none of the HTML clipping checks see it. Its
+  // labels must sit inside their card, and the whole map must be visible in the
+  // tab without scrolling.
+  for (const label of frameEl.querySelectorAll('text.zone-map-name')) {
+    const box = label.getBBox();
+    const card = label.parentElement?.querySelector('rect');
+    if (!card) continue;
+    const cx = Number(card.getAttribute('x'));
+    const cy = Number(card.getAttribute('y'));
+    const cw = Number(card.getAttribute('width'));
+    const ch = Number(card.getAttribute('height'));
+    const overX = box.x + box.width - (cx + cw - 6);
+    const overY = box.y + box.height - (cy + ch - 2);
+    if (overX > 0 || overY > 0) {
+      findings.push({
+        kind: 'map-label-overflow',
+        el: 'text.zone-map-name',
+        text: text(label),
+        over: Math.round(Math.max(overX, overY)),
+      });
+    }
+  }
+  const zoneMap = frameEl.querySelector('.zone-map');
+  const menuBody = frameEl.querySelector('.menu-body');
+  if (zoneMap && menuBody) {
+    const over = zoneMap.getBoundingClientRect().bottom - menuBody.getBoundingClientRect().bottom;
+    if (over > 1) findings.push({ kind: 'map-below-fold', el: 'svg.zone-map', over: Math.round(over) });
+  }
+
   const blocks = [
     '.toast',
     '.battle-weather',
@@ -264,8 +303,24 @@ for (const vp of VIEWPORTS) {
     await record('dialog-choices');
     await closeDialogs(page);
 
-    // Every pause tab, with the scrolled end of the three long ones.
+    // Every pause tab, with the scrolled end of the three long ones. The map is
+    // recorded with the whole valley walked, so its longest names and every
+    // sigil mark are drawn at every text step.
     for (const tab of ['journal', 'party', 'bag', 'map', 'help']) {
+      if (tab === 'map') {
+        await page.evaluate(async () => {
+          const { game } = await import('/src/game/store.ts');
+          const { ZONES } = await import('/src/game/zones.ts');
+          for (const z of Object.values(ZONES)) game.s.flags[`visited_${z.id}`] = true;
+          for (const flag of ['sigilHollow', 'sigilBell', 'sigilFoundry']) {
+            game.s.flags[flag] = true;
+          }
+          game.openMenu('map');
+        });
+        await page.waitForTimeout(350);
+        await record(tab);
+        continue;
+      }
       await page.evaluate(async (t) => (await import('/src/game/store.ts')).game.openMenu(t), tab);
       await page.waitForTimeout(250);
       await record(tab);
@@ -323,6 +378,16 @@ for (const vp of VIEWPORTS) {
       await fight.click();
       await page.waitForTimeout(500);
       await record('battle-moves');
+      // Mercy carries the most rows of any panel: calm pips, copy, three
+      // actions and now both vitals.
+      await page.locator('.card-head .mini-btn').first().click();
+      await page.waitForTimeout(200);
+      const mercy = page.locator('.console-menu .battle-btn').nth(4);
+      if (await mercy.count()) {
+        await mercy.click();
+        await page.waitForTimeout(350);
+        await record('battle-mercy');
+      }
     }
 
     rows.push({ viewport: vp.name, scale, screen: 'errors', findings: errors, counts: '' });

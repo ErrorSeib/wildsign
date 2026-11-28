@@ -201,6 +201,47 @@ img.pixel,
   border-bottom: 3px solid var(--seam);
 }
 
+/* A battle panel head carries up to two creatures' vitals, and at Largest text
+   that is wider than the row. The meta wraps inside itself so Back keeps its
+   corner instead of being pushed onto a line of its own. */
+.panel-card .card-head {
+  align-items: flex-start;
+}
+
+.panel-card .card-meta {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+/* The battle panels cover the player card; these carry the vitals instead. */
+.card-vitals {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  font-family: var(--pixel);
+  font-size: var(--l-sm);
+  letter-spacing: 0.05em;
+}
+
+.card-vitals .vitals-name {
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.card-vitals .vitals-bar {
+  display: block;
+  flex: 0 0 auto;
+  width: clamp(72px, 8vw, 112px);
+}
+
+.card-vitals .vitals-hp {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
 .card-meta,
 .menu-meta {
   margin-left: auto;
@@ -3633,24 +3674,81 @@ html.fx-lite .arena-rays {
   gap: 2px;
 }
 
+/* The map is a drawn schematic: it scales to the panel instead of sitting at
+   one pixel-per-tile size, and its labels scale with the text setting. */
+.map-grid {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.map-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding-top: 4px;
+}
+
 .zone-map {
+  display: block;
+  flex: 0 0 auto;
+  width: 684px;
+  max-width: 100%;
+  height: auto;
   border: 4px solid var(--edge);
   background: #12100e;
   image-rendering: pixelated;
 }
 
-.zone-map-label {
+.zone-map-name {
   font-family: var(--pixel);
   font-size: calc(11px * var(--text-scale));
-  letter-spacing: 0.04em;
-  fill: rgba(247, 233, 205, 0.82);
+  letter-spacing: 0.03em;
+  fill: #f6ecd4;
+}
+
+.zone-map-name.current {
+  fill: #ffd76a;
+}
+
+.zone-map-name.unknown {
+  fill: #7c7261;
+}
+
+.zone-map-kind {
+  font-family: var(--pixel);
+  font-size: calc(9px * var(--text-scale));
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: rgba(246, 236, 212, 0.55);
+}
+
+.map-caption,
+.map-side-block {
+  max-width: 330px;
+  margin: 0;
+  font-size: calc(12px * var(--text-scale));
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.map-side-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.map-side-block .card-title {
+  color: var(--ink);
 }
 
 .map-legend {
   display: flex;
-  gap: 16px;
+  flex-direction: column;
+  gap: 6px;
   font-size: calc(12px * var(--text-scale));
-  opacity: 0.8;
+  opacity: 0.85;
 }
 
 .map-legend i {
@@ -3660,4 +3758,15 @@ html.fx-lite .arena-rays {
   margin-right: 6px;
   border: 1px solid #3a332a;
   vertical-align: -1px;
+}
+
+.map-legend .legend-sigil {
+  border: 0;
+  background: #ffd76a;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.map-legend .legend-unwalked {
+  border: 1px dashed #4b4336;
+  background: #211d17;
 }
