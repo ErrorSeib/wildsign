@@ -60,9 +60,18 @@ bottom as a record.
       `torsoColumn` with `hunch`/`upright`/`slouch` for the bipeds, and a segmented abdomen + rimmed thorax
       for the insects. 91 creatures converted; audit 0 pairs, connectivity clean; 1x and 2x in-game
       captures per family; evolution ornaments checked at 10x.
-- [ ] Next art pass: **motion with mass**. The idle loop is a one-pixel bob for every creature and the
-      attack is a flash. Per-family second-order motion — breathing weighted by torso mass, follow-through
-      on ears/tails/frills/wings — and a walk and attack pose per body plan.
+- [x] **Motion with mass** (v0.67.0). A motion preset per body plan (amplitude, phase, appendage lag,
+      chest heave, walk stride, attack lean) and four poses beyond idle: walk, attack, hurt, faint, wired to
+      real screens (roamers walk, the player lunges while a move resolves, 0 HP faints). Follow-through on
+      quad tails, the frill fan, the avian tail fan, the serpent hood, insect antennae and scarecrow boughs.
+      `npm run art:motion` gates all 6,200 shipped frames: 0 collisions at or above 0.90, 0 masses separated
+      by animation. Fixed on the way: the stage-two crab's slab of double claws (it ran to both box edges),
+      beaded mantis antennae, the serpent's bead ridge and stripe scutes, Acorny vs Stalklet.
+- [ ] **Next art pass: the coiled serpent body.** Coilfang and the other coil-plan adults are three stacked
+      loops, and at 2x in Millrace Path they read as a striped tower even after the scutes came off. Rebuild
+      as one continuous spiral spine sampled as a single tube (the trunk primitive already takes a spine),
+      with the last third carrying the neck and the head, and a tail tip that hooks out of the bottom loop.
+      Same gates: `npm run art:motion` 0/0, then 6x pose sheet and a 2x in-game capture.
 - [ ] After that: the four deliberately bespoke bodies mapped in `docs/creature-art.md` (crystal and
       wraith blobs, vine and kraken serpents) if any of them still reads thin at 1x. The biggest remaining clusters are
       the blobs that are a shape with a face, the six generic serpent bodies, and the shared avian

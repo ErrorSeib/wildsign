@@ -13,6 +13,7 @@ verified.
 | Detached masses | scratch flood-fill over all 155 species, with and without `SHAPE_BY_NAME` | 0 species gain a detached mass over 20 px, i.e. the shaped sprites are as connected as the unshaped baseline (v0.62.0) |
 | Quad/biped/insect bodies | contact sheets at 6x/10x plus 1x and 2x in-game captures | quad frames differ at 1x (Puddlet deep-chested over the forelegs, Marshwake long with a dipping back, Cloudpup high-withered, Obsidrake low and long); bipeds differ (Acorny hunched, Cobbleknight plated taper, Gritling stone upright); insect abdomens are plated (v0.66.0) |
 | Evolution ornaments | 10x contact sheet of nine evolved species | antlers (Briarwold, Timberlord), dorsal crest (Elderfrond), back spikes (Marshwake), crown (Bedrockon), crest fan (Pyrelord), horns (Stalkthorn), eye stalks (Shellclaw), wing plates (Veilmoth) all still rooted in a surface (v0.66.0) |
+| Motion / poses | `npm run art:motion` (5 moods × 8 frames × 155 species) + `npm run art:pose <group>` at 6x–10x + 1x in-game frames (roamer walk, attack mid-resolve, hurt) | **0** colliding frame-pairs at or above 0.90 (worst 0.897) and **0** masses separated by animation across 6,200 frames; walk/attack/hurt/faint distinct at 1× (v0.67.0) |
 | Bodies | contact sheets at 6x/8x plus 2x in-game battle captures per body plan | blob masses differ (pooled slime, sagging flower, ragged shroud, waisted column, squat lure, bell), serpents have scutes/ridge/collar, birds have breast + folded wing + tail fan + toed feet (v0.65.0) |
 | Body connectivity | ink-mass sweep vs the unshaped baseline | 0 species with a detached mass; six were introduced mid-pass (floating bird feet, floating slime sprig) and fixed before commit (v0.65.0) |
 | Limbs | contact sheets at 6x/10x plus in-game 1x battle captures | thigh → knee → cannon → foot reads on the base, boar, drake, floof and frill forms; five distinct feet; boar and floof stay low while base/drake/frill stand taller (v0.64.0) |
@@ -1466,3 +1467,43 @@ proven by construction, and `npm run play` exercises the queue but not the wall-
 - [x] Old completed save migration: a save with `sigilKeep` and no `creditsSeen` was written and
       continued; the credits opened and set `creditsSeen`.
 - [ ] Not hand-played; no fresh human campaign.
+
+## Motion and pose evidence (v0.67.0)
+
+Three tools, because motion fails in three different ways.
+
+### `npm run art:motion` — every shipped frame, both gates
+
+`scripts/motion-audit.ts` renders 155 species × 5 moods × 8 frames (6,200 grids) and asks two questions.
+
+1. **Do two species collide in silhouette in the same mood and frame?** Masks are normalised to 24×24 over
+   their own bounding box (the same measure as the duplicate audit) and compared pairwise *within* a mood
+   and frame, because the idle clock is shared and two creatures at the same frame are on screen together.
+   Gate: 0 pairs at or above 0.90.
+2. **Does a pose separate ink the drawing held together?** A frame fails when it has more four-connected
+   masses than the creature's own idle loop *and* its main mass holds less of the ink than any idle frame
+   (a 2 % margin). The first condition alone counts authored floating decorations — song notes, spores,
+   motes — which touch and part as the body breathes; masses under 8 px are ignored for the same reason.
+   Gate: 0 frames separated by animation.
+
+It also prints, per plan, the median pixels of silhouette changed against the neutral pose, so "it moves"
+is a number: blob idle 469, quad 357–490, biped 357, serpent 347, avian 603, insect 440, faint 1,082–1,622.
+
+### `npm run art:pose <group>` — the same species across the moods
+
+`scripts/pose-sheet.ts` lays out seven columns (idle f0, idle f4, walk f2, walk f6, attack, hurt, faint) per
+row at 6×–10×. Groups: `quad`, `biped`, `blob`, `serpent`, `avian`, `insect`, `plants`, `look`, `arachnid`
+(mantis + spider + crabs), `evo` (crowned, antlered, crested and spiked final forms). Used this pass at 6×
+for every plan and 10× for the evolved ornaments, naming species: Briarwold's antlers, Elderfrond's crest,
+Marshwake's dorsal spikes, Bedrockon's crown, Pyrelord's crest fan, Timberlord's boughs, Stalkthorn's horns,
+Shellclaw's stalk eyes and big claw — all in the same place on the same surface in all seven frames.
+
+### `scripts/art-shots.mjs` — what the game shows
+
+1× frames of the real build: a roamer on screen in **Millrace Path** using the walk pose, a battle driven
+through the shipped UI (FIGHT → move → STRIKE) captured mid-resolve so the player's attack lunge is in the
+frame, and the hurt frame after the damage lands. 2× battle captures per plan: `quad-hoof`, `quad-claw`,
+`quad-sway`, `quad-sprint`, `biped-sack`, `biped-plate`, `biped-stone`, `blob`, `serpent`, `avian`.
+
+A frame that has only been rendered is not a frame that has been looked at: every sheet above was opened,
+and the claims in CHANGELOG 0.67.0 are limited to what was seen at the stated zoom.

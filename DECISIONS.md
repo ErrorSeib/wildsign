@@ -1149,3 +1149,23 @@ of the three collisions this pass: when two species share a plan, the difference
 a second frame, a different wing span and sweep, a narrower silhouette — never a shifted bulge. Cost: any
 plan that narrows a contour must also pull its ornaments and hems inside it, or the connectivity sweep
 finds a detached fragment. Next: motion with mass — breathing and follow-through per body plan.
+
+## D70 — Poses are raster transforms with a label-exact seam repair, and motion is per plan
+
+Four moods beyond idle (`walk`, `attack`, `hurt`, `faint`) and a motion preset per body plan, applied as a
+warp of the finished sprite rather than by re-authoring every plan's geometry. The warp is a vertical
+drop, a squash about the ground line, a lateral sway and a shear across x; it is applied **after**
+`scaleAbout`, because the scale resamples and can drop a one-pixel join, and it is followed by a repair
+that carries each drawn mass' label through the transform and bridges only the masses that were joined
+before the pose. Rejected: (a) per-plan hand-posed fragment geometry — 25 plans × 5 moods, and every plan
+would need its own limb poses for a walk; (b) gluing every mass within N pixels — it also welds the song
+notes, spores and motes that were authored to float; (c) a whole-body squash for `hurt` — measured and
+looked at: it reads as the creature shrinking to a smaller size, not as taking a hit, so squash is
+reserved for the faint and a hit leans; (d) a two-pixel travelling breath for the heaviest frames — it
+tears one-pixel stems across the plant lines and the crab's stalk eyes, so travel is capped at one pixel
+and the extra mass becomes a chest heave (a shear of the whole silhouette); (e) deriving the breath phase
+from `id % 8` — sibling species differ by multiples of eight and ended up posed identically, which the
+frame-wide audit caught as 0.90+ collisions in *idle* frames; the phase now comes from a mixed hash.
+Cost: the pose must be measured over every shipped frame, not one, so `art:motion` evaluates 6,200 frames
+and takes ~16 s. Next: the serpent's coiled body — three stacked loops still read as a tower at 2×; the
+plan is one continuous spiral spine sampled as a single tube, with the head carried on the last third.

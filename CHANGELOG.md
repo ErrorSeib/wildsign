@@ -1,5 +1,73 @@
 # CHANGELOG
 
+## [0.67.0] — bodies with weight, and motion authored per plan
+
+Every creature in the game breathed the same one-pixel bob and answered a hit with the same flash. The
+bodies had chests, withers, swayed spines, hunched shoulders and chitin plates, and none of that mass had
+inertia. Motion is now authored per body plan, every carried structure trails the torso, and there is a
+walk, an attack and a faint that a player can tell apart at 1×.
+
+### Added
+- **`motionFor(arch, form)`** — a motion preset per body plan: amplitude, a phase offset, how far the
+  carried appendages lag, how much of the breath becomes a chest heave, how far the legs swing in a walk
+  and how far the body leans in an attack. Blobs get the largest excursion with the slowest settle,
+  serpents put the work in the spine, avians breathe high and quick, chitin *ticks* (0.5 px) instead of
+  expanding, bipeds breathe from the shoulders up, and the four quadruped frames each move differently
+  (sprint quickest, heavy slowest, sway with a phase offset along the spine, low barely at all).
+- **`Motion` on `Ctx`** — `bob` (the breath), `lag` (the same breath, delayed, for carried structures),
+  `stride` (walk) and `sway` (walk). Legs on the quad and biped plans now swing the near diagonal
+  against the far one, with a per-creature gait offset.
+- **Follow-through** on quad tails, the armoured frill fan, the avian tail fan, the serpent hood, the
+  flower's root pads, the insect antennae and the scarecrow's boughs: they run a fifth of a loop behind
+  the torso and settle, instead of being welded to it.
+- **Four moods** — `idle`, `walk`, `attack`, `hurt`, `faint`. The attack is a lean (head down, tail up)
+  applied across the whole silhouette; the hurt is a knock-back lean plus a short drop; the faint
+  collapses (0.88 squash about the ground, a drop, a lean) with the eyes shut. The faint direction and
+  distance are hashed per species, so two similar creatures do not fall identically.
+- **Poses wired into the shipped screens**: roamers walk (world), the player's creature lunges while its
+  move resolves, and a creature at 0 HP faints instead of standing.
+- **`scripts/motion-audit.ts`** — the two gates over *every* shipped frame (5 moods × 8 frames × 155
+  species = 6,200 frames): silhouette collisions in the same mood and frame, and ink masses separated by
+  animation. It also reports motion by plan so "it moves" is a number.
+- **`scripts/pose-sheet.ts`** — contact sheets of the same species across the moods at 6×–10×, with
+  groups for each body plan, the plant lines, the arachnids and the evolved ornaments.
+
+### Fixed
+- **Poses were tearing ink.** A shear rasterises into diagonal steps, so a one-pixel stem could end up
+  touching its body only at a corner, and a squash could open a seam. The pose pass now carries each
+  drawn mass' label through the transform and bridges only the masses that were joined before the pose
+  (6 px reach, in the mass' own colour) — authored floating decorations stay floating.
+- **The pose ran before the scale.** `scaleAbout` resamples and can drop a one-pixel join, so the pose is
+  now applied after it, in the pixels that ship, and the seam repair sees the whole loss.
+- **Drops deleted ink.** A drop pushed rows past the bottom of the box, and a deleted row between a foot
+  and a leg reads as a detached foot; the drop is clamped to the room below the lowest ink.
+- **Hurt was squashed** and read as the creature shrinking to a smaller size — a scale change, not a hit.
+  Squash is now reserved for the faint; a hit leans.
+- **The stage-two crab was a pancake.** `evolveFront` drew a second, larger pair of claws on top of the
+  crab's own, and the two pairs merged into a flat slab that ran to both edges of the 96 px box
+  (measured: x 0..95). The ornament is now a carapace ridge inside the shell, the claws are narrower and
+  sit clear of the carapace, and the grown crab carries one oversized fiddler claw — which is also what
+  keeps two crab stages from being one silhouette at two sizes.
+- **Mantis antennae were beads**, the serpent's dorsal ridge was a row of lit pixels, and the coil's belly
+  scutes landed close enough to read as stripes on a cake. Antennae and ridge are continuous now, and the
+  coil keeps the ridge and seam but no scutes.
+- **Acorny and Stalklet were one figure in two greens.** Both sprout children on the scarecrow plan: they
+  now differ structurally — Acorny grows a wide pair of side leaves, Stalklet one tall bare stalk.
+- **The smoke check for the idle loop was measuring one arbitrary pair of frames.** With a per-creature
+  breath phase, two frames a quarter-loop apart can round to the same offset; the check now compares the
+  whole loop.
+
+### Numbers
+- `art:motion` (0.90 threshold, same mood + frame): **0 colliding frame-pairs** across 6,200 frames;
+  worst pair **0.897** (Staticub vs Frostcub, idle f0), down from 0.917 for Cragjaw vs Sparkspur at the
+  start of the pass. **0 masses separated by animation** (a frame fails only when it has more masses than
+  the idle loop *and* the main mass holds less ink than any idle frame, so authored floating motes do not
+  count; decoration-sized masses < 8 px are ignored).
+- Motion per plan (median pixels of silhouette changed against the neutral pose): blob idle 469, quad
+  idle 357–490, biped 357, serpent 347, avian 603, insect 440; attack 379–601; faint 1,082–1,622.
+- `tsc` clean; `npm test` 586 checks; `npm run play` reaches the credits; `npm run build` 543 kB;
+  `npm run test:text` 108 screens, 0 failing.
+
 ## [0.66.0] — quadrupeds, bipeds and insects get bodies
 
 The blob, serpent and avian families were rebuilt on authored contours last pass; the quadrupeds (50) and

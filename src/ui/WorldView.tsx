@@ -156,6 +156,7 @@ export function WorldView({ running = false }: { running?: boolean }) {
               <CreatureSprite
                 species={speciesByName(o.species)}
                 className="roamer-sprite"
+                mood="walk"
               />
             </div>
           );
@@ -256,6 +257,7 @@ export function WorldView({ running = false }: { running?: boolean }) {
                         <CreatureSprite
                           species={game.speciesById(r.speciesId)}
                           className="roamer-sprite"
+                          mood="walk"
                         />
                       </div>
                     </div>

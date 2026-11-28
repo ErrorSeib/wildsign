@@ -134,6 +134,55 @@ for (const name of SPECIES) {
   await shot(`creature-battle-${name.toLowerCase()}`);
 }
 
+// 1b. The walk pose in the world, where roamers actually use it, and a battle driven by real
+//     input so the attack and hurt poses are captured from the shipped UI rather than forced.
+await page.evaluate(async ([urls, name]) => {
+  const { game } = await import(urls['store.ts']);
+  const { makeCreature } = await import(urls['creature.ts']);
+  const { speciesByName } = await import(urls['creatures.ts']);
+  game.battle = null;
+  game.screen = 'world';
+  game.dialog = null;
+  game.menu = 'none';
+  const foe = makeCreature(speciesByName(name).id, 26);
+  await game.beginBattle({ kind: 'wild', foe, foeTeam: [foe] });
+  game.battle.phase = 'menu';
+}, [urls, 'Puddlet']);
+await page.getByRole('button', { name: 'Fight' }).click();
+await page.waitForTimeout(350);
+await page.keyboard.press('1');
+await page.waitForTimeout(150);
+await page.getByRole('button', { name: 'STRIKE' }).click();
+await page.waitForTimeout(220);
+await shot('creature-battle-attack-1x', { wait: 0 });
+await page.waitForTimeout(700);
+await shot('creature-battle-hurt-1x', { wait: 0 });
+
+await page.evaluate(async (urls) => {
+  const { game } = await import(urls['store.ts']);
+  game.battle = null;
+  game.screen = 'world';
+  game.dialog = null;
+  game.menu = 'none';
+  // Stand next to a roamer so the walk pose is in frame. The starting zone may have none, so find a
+  // zone that does, spawn its roamers and stand beside the first.
+  if (!game.roamers?.length) {
+    const { ZONES } = await import(urls['zones.ts']);
+    const key = Object.keys(ZONES).find((k) => (ZONES[k].roamers ?? []).length > 0);
+    if (key !== undefined) {
+      game.zoneId = Number.isNaN(Number(key)) ? key : Number(key);
+      game.spawnRoamers();
+    }
+  }
+  const r = game.roamers?.[0];
+  if (r) {
+    game.player.x = r.x;
+    game.player.y = r.y + 1;
+  }
+  game.touch();
+}, urls);
+await shot('creature-world-roamers-1x', { wait: 1200 });
+
 // 2. Party list and guide list, at play scale.
 await page.evaluate(async (urls) => {
   const { game } = await import(urls['store.ts']);

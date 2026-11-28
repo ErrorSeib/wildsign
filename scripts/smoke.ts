@@ -330,14 +330,20 @@ const idleA = creatureGrid(speciesByName('Mossheart'), 0);
 const idleB = creatureGrid(speciesByName('Mossheart'), 2);
 check('creature sprites are authored at 96x96', CREATURE_W === 96 && CREATURE_H === 96, `${CREATURE_W}x${CREATURE_H}`);
 check('creature idle loop has eight frames', CREATURE_FRAMES === 8, String(CREATURE_FRAMES));
+// The loop has to change the sprite, but not necessarily between frames 0 and 2: with a per-creature
+// breath phase, two frames a quarter-loop apart can round to the same one-pixel offset for a given
+// species. What matters is that the loop moves at all, so every frame is compared against the first.
+const idleSil = (g: string[][]) => g.map((row) => row.map((c) => (c ? '1' : '0')).join('')).join('');
+const idleFirst = idleSil(idleA);
+let idleMoved = 0;
+for (let f = 0; f < CREATURE_FRAMES; f++) {
+  idleMoved = Math.max(idleMoved, diffPixels(idleFirst, idleSil(creatureGrid(speciesByName('Mossheart'), f))));
+}
+void idleB;
 check(
   'the idle loop changes the sprite',
-  idleA.length === CREATURE_H &&
-    idleA[0].length === CREATURE_W &&
-    diffPixels(
-      idleA.map((row) => row.map((c) => (c ? '1' : '0')).join('')).join(''),
-      idleB.map((row) => row.map((c) => (c ? '1' : '0')).join('')).join(''),
-    ) > 0,
+  idleA.length === CREATURE_H && idleA[0].length === CREATURE_W && idleMoved > 0,
+  `${idleMoved} px move across the loop`,
 );
 check(
   'every species renders a non-empty sprite',

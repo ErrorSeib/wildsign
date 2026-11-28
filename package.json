@@ -1,8 +1,8 @@
 {
   "name": "wildsign",
   "private": true,
-  "version": "0.66.0",
-  "description": "Poketales: Undermon \u2014 a creature-capture RPG in Vespera.",
+  "version": "0.67.0",
+  "description": "Poketales: Undermon — a creature-capture RPG in Vespera.",
   "author": "kidseib",
   "productName": "Poketales Undermon",
   "desktopName": "Poketales Undermon",
@@ -25,7 +25,9 @@
     "package:dir": "npm run build && electron-builder --dir",
     "package:win:zip": "npm run build && electron-builder --win zip --x64 --publish never",
     "test:text": "node scripts/text-size-qa.mjs",
-    "art:sheet": "esbuild scripts/spritesheet.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/sheet.mjs --log-level=error && node node_modules/.cache/sheet.mjs all 2"
+    "art:sheet": "esbuild scripts/spritesheet.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/sheet.mjs --log-level=error && node node_modules/.cache/sheet.mjs all 2",
+    "art:motion": "esbuild scripts/motion-audit.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/motion.mjs --log-level=error && node node_modules/.cache/motion.mjs 0.90 40 8",
+    "art:pose": "esbuild scripts/pose-sheet.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/pose.mjs --log-level=error && node node_modules/.cache/pose.mjs quad 6"
   },
   "dependencies": {
     "react": "18.3.1",

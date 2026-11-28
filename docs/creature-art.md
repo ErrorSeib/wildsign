@@ -208,9 +208,11 @@ Hard lessons, both paid for in rendered output:
 | `scripts/anim-sheet.ts` | every frame of the reworked families plus a per-cell geometry audit |
 | connectivity sweep | does the shaped sprite carry a detached mass the plan did not intend? Compare ink-cluster counts against the unshaped baseline |
 
-Current state: **0** pairs at or above 0.90 across 155 species, 1,881 at or above 0.62, and 0
-species with a detached mass. Limbs are articulated on the six shared plans (v0.64.0); the next
-anatomical target is the ~70 lines that still draw their bodies from the same ellipse stack.
+Current state: **0** pairs at or above 0.90 across 155 species (worst 0.897) and 0 species with a mass
+separated by animation, measured across every shipped frame — 5 moods × 8 frames × 155 species= 6,200
+frames (v0.67.0). Limbs are articulated on the six shared plans (v0.64.0), bodies are authored contours
+(v0.66.0) and motion is authored per plan (v0.67.0). The next target is the serpent's coiled body: see the
+Motion section and D70.
 
 ## Traps that have already bitten
 
@@ -234,3 +236,91 @@ anatomical target is the ~70 lines that still draw their bodies from the same el
    is a tilted plane, not a mass. Bulges are bell curves.
 9. A structure attached at the *lowest* line of a tapered body floats. The connectivity sweep is the test:
    run it after any change that moves a limb's start, a wing's base or a carried ornament's root.
+
+## Motion: mass, lag and poses (v0.67.0)
+
+Every creature used to breathe the same one-pixel bob and answer a hit with the same flash. Bodies carried
+chests, withers, swayed spines, hunched shoulders and chitin plates, and none of that mass had inertia.
+Motion is now a preset per body plan, every carried structure trails the torso, and each plan has a walk,
+an attack and a faint.
+
+### The presets (`motionFor`)
+
+| plan | amp (px) | phase | appendage lag | heave | stride | attack lean |
+| --- | --- | --- | --- | --- | --- | --- |
+| blob | 1.4 | 0 | 1.1 / gain 1.0 | 0.9 | – | 1 |
+| serpent | 1.2 | 0.4 | 1.4 / gain 0.9 | 0.5 | – | 1 |
+| avian | 1.0 | 0.8 | 1.2 / gain 0.9 | 0.4 | – | 1 |
+| insect | 0.5 | 0 | 0.5 / gain 0.4 | 0.2 | – | 1 |
+| biped | 1.1 | 0.2 | 1.1 / gain 0.7 | 0.5 | 1 | 2 |
+| quad sprint (0,1,5) | 1.3 | 0.3 | 0.9 / gain 0.7 | 0.6 | 1 | 2 |
+| quad heavy (2) | 1.3 | 0 | 1.1 / gain 0.8 | 0.8 | 1 | 2 |
+| quad low (3) | 0.8 | 2.1 | 0.8 / gain 0.6 | 0.3 | 1 | 1 |
+| quad sway (4,6) | 1.4 | 0.6 | 1.3 / gain 1.0 | 0.7 | 1 | 2 |
+
+`amp` is where the mass is: a soft blob has the largest excursion, a chitin shell does not expand at all,
+it *ticks*. `heave` turns the part of the breath that would need a second pixel of travel into a shear of
+the whole silhouette, so a deep chest heaves without a hop. `phase` and the per-creature hash offset stop
+the roster breathing in lockstep.
+
+### The poses
+
+| mood | construction | what it reads as |
+| --- | --- | --- |
+| `idle` | breath `bob` (±1 px) + `heave` shear | breathing; the chest leads on heavy frames |
+| `walk` | `stride` on near/far diagonal legs + ±1 lateral `sway` | a gait, tail and hems trailing |
+| `attack` | shear of `prof.lean` across the body | head down, tail up, a lunge |
+| `hurt` | 1–2 px drop + 1–2 px shear, direction hashed per creature | knocked back |
+| `faint` | 0.88 squash about the ground + 3–5 px drop + ±1–2 shear, eyes shut | collapsed, fallen forward or rolled back |
+
+Every pose is applied **after** `scaleAbout`, so the seam repair works in the pixels that ship. The pose
+pass carries each drawn mass' label through the transform and bridges only masses that were joined before
+it (6 px reach, in the mass' own colour); authored floating decorations (song notes, spores, motes) stay
+floating.
+
+The poses are wired to real screens: roamers use `walk` in the world, the player's creature uses `attack`
+while its move resolves, and anything at 0 HP uses `faint`.
+
+### Follow-through, by plan
+
+| carried structure | plan | what it does |
+| --- | --- | --- |
+| tail | `quadBase`, `quadFloof` | trails the body by a fifth of a loop |
+| frill fan | `quadFrill` | rides the lag, settles after the head |
+| tail fan | `avianBase` | trails the chest |
+| hood | `serpentBase` | rides the lag while the head leads |
+| root pads | `blobFlower` | anchored to the stem, so they move with the body |
+| antennae | `insectBase`/moth | tick with the lag |
+| boughs | `bipedScarecrow` | hang and settle behind the sack |
+| legs | quad + biped plans | near diagonal against far diagonal in a walk |
+
+### Evidence
+
+| tool | what it answers |
+| --- | --- |
+| `npm run art:motion` | collisions and detached masses across all 6,200 shipped frames, plus motion per plan |
+| `npm run art:pose` (`quad`, `biped`, `blob`, `serpent`, `avian`, `insect`, `plants`, `look`, `arachnid`, `evo`) | the same species across idle/walk/attack/hurt/faint at 6×–10× |
+| `scripts/art-shots.mjs` | 1× in-game frames (roamer walk, attack mid-resolve, hurt) and 2× battle captures per plan |
+
+Current state: **0** colliding frame-pairs at or above 0.90 (worst 0.897), **0** masses separated by
+animation, and 0 species whose ink touches the 96 px box. The next target is the serpent's **coiled body**:
+three stacked loops still read as a tower at 2× even without scutes, and the fix is one continuous spiral
+spine sampled as a single tube rather than one loop per row (see D70).
+
+## Traps that have already bitten (motion)
+
+10. **A shear rasterises into diagonal steps.** Two pixels that were stacked vertically land corner to
+    corner, which is not a connection: one-pixel stems tear, and a four-neighbour connectivity sweep finds
+    two masses. Repair by carrying the *drawn mass' label* through the transform and bridging only what
+    was joined before — never by gluing every nearby mass, or the authored floating motes disappear.
+11. **A two-pixel body bob tears one-pixel stems** (the plant lines, the crab's stalk eyes). Cap the
+    travelling breath at one pixel and put the extra mass in the shear.
+12. **Whole-body squash reads as scale, not as pose.** Squashing a hit made the creature look smaller;
+    squash belongs to the faint only, and a hit leans.
+13. **A drop deletes ink.** Pushing rows past the bottom of the box removes them, and a deleted row
+    between a foot and a leg reads as a detached foot. Clamp the drop to the room below the lowest ink.
+14. **`id % 8` is not a spread.** Species ids one line apart differ by multiples of eight, so sibling
+    species got the same breath phase and therefore the same pose in the same frame — the audit caught
+    exactly those pairs. Use a mixed hash and take direction and magnitude from different bits.
+15. **A plan that ignores `bob` does not animate**, whatever the profile says. Motion is only real where
+    the drawing reads it.

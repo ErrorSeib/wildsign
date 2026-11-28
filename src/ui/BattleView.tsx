@@ -78,6 +78,9 @@ export function BattleView() {
   }, [trainerIntro]);
   const [bagTab, setBagTab] = useState<'items' | 'devices'>('items');
   const [strike, setStrike] = useState<{ index: number; name: string } | null>(null);
+  // The lunge outlives the timing meter: while the move resolves, the player's creature is posed into
+  // its attack stance instead of standing in its idle loop behind the panel.
+  const [lunge, setLunge] = useState(false);
   const [pops, setPops] = useState<{ foe: Pop | null; me: Pop | null }>({ foe: null, me: null });
   // Flash and shake whoever just changed health, and float the number that did
   // it. Identities are part of the comparison: a trainer's next creature starts
@@ -227,7 +230,7 @@ export function BattleView() {
         <CreatureSprite
           species={foeSpecies}
           className="battle-sprite foe-sprite"
-          mood={pops.foe && !pops.foe.heal ? 'hurt' : 'idle'}
+          mood={b.foe.hp <= 0 ? 'faint' : pops.foe && !pops.foe.heal ? 'hurt' : 'idle'}
         />
         {pops.foe ? (
           <span className={`dmg-pop${pops.foe.heal ? ' heal' : ''}`}>
@@ -244,7 +247,7 @@ export function BattleView() {
         <CreatureSprite
           species={activeSpecies}
           className="battle-sprite player-sprite"
-          mood={pops.me && !pops.me.heal ? 'hurt' : 'idle'}
+          mood={active.hp <= 0 ? 'faint' : lunge ? 'attack' : pops.me && !pops.me.heal ? 'hurt' : 'idle'}
           flip
         />
         {pops.me ? (
@@ -606,6 +609,8 @@ export function BattleView() {
           onResolve={(multiplier) => {
             const chosen = strike;
             setStrike(null);
+            setLunge(true);
+            setTimeout(() => setLunge(false), 620);
             game.useBattleMove(chosen.index, multiplier);
           }}
           onCancel={() => setStrike(null)}

@@ -759,6 +759,21 @@ function avianFoot(g: Grid, p: Pal, x: number, top: number, ground: number, thic
  * and a lit dorsal ridge on top. The "neck/shoulder break" is the collar ring at the front: after
  * it the neck is narrow, which is what stops a snake reading as a sock.
  */
+/** The ridge point one step back along the trunk, for a continuous dorsal line. */
+function spineIndexBefore(
+  spine: [number, number][],
+  i: number,
+  t: number,
+  steps: number,
+): [number, number, number] | null {
+  const back = Math.max(0, i + t - 1 / steps);
+  const idx = Math.min(spine.length - 2, Math.floor(back));
+  const frac = back - idx;
+  const [ax, ay] = spine[idx];
+  const [bx, by] = spine[idx + 1];
+  return [Math.round(ax + (bx - ax) * frac), Math.round(ay + (by - ay) * frac), 0];
+}
+
 function serpentTrunk(
   g: Grid,
   p: Pal,
@@ -791,8 +806,15 @@ function serpentTrunk(
       const y = Math.round(y0 + (y1 - y0) * t);
       const r = Math.max(2, Math.round(sampleList(thick, i + t)));
       rect(g, x, y + r, 1, 1, p.dark);
-      if (ridge) put(g, x, y - r, p.light);
-      if (scutes && horizontal && k % 3 === 0) {
+      // A continuous dorsal ridge. Stamping one lit pixel per step leaves a row of beads at 2x,
+      // which turned a coiled serpent into a striped tower.
+      if (ridge) {
+        const prev = spineIndexBefore(spine, i, t, steps);
+        if (prev) thickLine(g, prev[0], prev[1] - prev[2], x, y - r, 1, p.light);
+      }
+      // Scutes are belly plates, not stripes: one every five steps reads as a snake, one every
+      // three reads as a stack of bands.
+      if (scutes && horizontal && k % 5 === 0) {
         rect(g, x - Math.max(1, r - 3), y + Math.round(r * 0.15), Math.max(2, 2 * r - 3), 1, p.belly);
         rect(g, x - Math.max(1, r - 3), y + Math.round(r * 0.15) + 1, Math.max(2, 2 * r - 3), 1, p.dark);
       }
@@ -917,6 +939,10 @@ interface Ctx {
   signature: number;
   /** Species id, for plans that need a deterministic per-species difference. */
   id: number;
+  /** Species name, for the few plans that carry one species' own silhouette trait. */
+  name: string;
+  /** This frame's motion: breath, appendage lag, walk stride and sway. */
+  motion: Motion;
   /** The idle frame, 0..7, for art that needs more than the breathing bob. */
   frame: number;
   /**
@@ -969,6 +995,10 @@ function horn(ctx: Ctx, cx: number, cy: number): void {
 function quadBase(ctx: Ctx): void {
   const { g, p, bob, detail, feature } = ctx;
   const st = ctx.evoStage;
+  // Walk stride and tail lag come from the motion profile: the far diagonal swings one way while
+  // the near one swings the other, and the tail trails the breathing body by a fifth of a cycle.
+  const stride = ctx.motion.stride;
+  const lag = ctx.motion.lag;
   // Growth, not decoration. A first stage is a big head on short legs; a final
   // stage stands taller on longer legs under a small head and a heavy chest, so
   // the three stages of a line read as three animals instead of one animal that
@@ -990,8 +1020,8 @@ function quadBase(ctx: Ctx): void {
   ctx.geo = { cx: 32, cy, rx, ry, hx, hy, hr: headR, legTop, ground };
 
   // Far pair first, so the near pair overlaps it.
-  limb(g, p, 21, legTop - 5, 5 + st, ground - legTop + 5, 'digitigrade', -1, true);
-  limb(g, p, 37, legTop - 5, 5 + st, ground - legTop + 5, 'digitigrade', 1, true);
+  limb(g, p, 21 - stride, legTop - 5, 5 + st, ground - legTop + 5, 'digitigrade', -1, true);
+  limb(g, p, 37 - stride, legTop - 5, 5 + st, ground - legTop + 5, 'digitigrade', 1, true);
   // Body and chest. The frame is a property of the *body plan*, not of the species: wolves and
   // deer carry high withers and a tucked loin, the armoured line is long and sway-backed, the low
   // build is carried near the floor, and the two-stage build knob can drop a lone species onto the
@@ -1013,14 +1043,14 @@ function quadBase(ctx: Ctx): void {
   // later silhouette narrowing trimmed the body edge back off the tail root and left the
   // tail hanging in the air beside the animal.
   const tipX = 32 - rx - 3 - st * 2;
-  const tipY = cy - 4 - st * 2;
+  const tipY = cy - 4 - st * 2 + lag;
   // The root starts deep inside the torso (not at its edge): a silhouette that narrows
   // the body trims the edge back past a shallow root and leaves the tail floating.
   thickLine(g, 32 - rx + 16, cy - 1, tipX, tipY, 2 + st, p.body);
   rect(g, tipX - 1, tipY - 1, 4, 3, p.accent);
   // Near pair.
-  limb(g, p, 25, legTop, 6 + st, ground - legTop, 'digitigrade', -1);
-  limb(g, p, 41, legTop, 6 + st, ground - legTop, 'digitigrade', 1);
+  limb(g, p, 25 + stride, legTop, 6 + st, ground - legTop, 'digitigrade', -1);
+  limb(g, p, 41 + stride, legTop, 6 + st, ground - legTop, 'digitigrade', 1);
   // Shoulder and neck; the neck length is the stage's whole silhouette change.
   ellipse(g, 40, cy - ry + 4, 7 + st, 6 + st, p.body);
   poly(g, [[37, cy + 1], [hx - 5, hy + 1], [hx + 2, hy + 3], [hx - 2, cy - 2]], p.body);
@@ -1101,8 +1131,9 @@ function quadBoar(ctx: Ctx): void {
   const cy = ground - legH - 13 + bob;
   const rx = [16, 19, 22][st];
   ctx.geo = { cx: 31, cy, rx, ry: 12, hx: 46, hy: cy - 8, hr: 11, legTop: cy + 9, ground };
-  limb(g, p, 21 - st, cy + 4, 8, ground - cy - 4, 'ungulate', -1, true);
-  limb(g, p, 35, cy + 4, 8, ground - cy - 4, 'ungulate', 1);
+  const stride = ctx.motion.stride;
+  limb(g, p, 21 - st - stride, cy + 4, 8, ground - cy - 4, 'ungulate', -1, true);
+  limb(g, p, 35 + stride, cy + 4, 8, ground - cy - 4, 'ungulate', 1);
   // Front-loaded: the chest over the forelegs is the boar's whole read.
   // Two species share this plan at the same stage, so parity decides the build: one is long and
   // low, the other shorter and taller. Sliding the hump a few tenths was not enough to separate
@@ -1177,8 +1208,9 @@ function quadDrake(ctx: Ctx): void {
   // Low and wide, backline flat: a drake is carried near the floor, not stacked on legs.
   torsoMass(g, p, 32, cy, len, 9, 'low', 0.32);
   ellipse(g, 34, cy + 3, len - 6, 5, p.belly);
-  limb(g, p, 20, cy + 4, 7, ground - cy - 4, 'raptor', -1, true);
-  limb(g, p, 38, cy + 4, 7, ground - cy - 4, 'raptor', 1);
+  const stride = ctx.motion.stride;
+  limb(g, p, 20 - stride, cy + 4, 7, ground - cy - 4, 'raptor', -1, true);
+  limb(g, p, 38 + stride, cy + 4, 7, ground - cy - 4, 'raptor', 1);
   // Neck and long snout; the neck gets longer with every stage.
   const headR = [9, 10, 10][st];
   poly(g, [[41, cy], [47, cy - 12 - st * 2], [55, cy - 8 - st * 2], [50, cy + 2]], p.body);
@@ -1238,14 +1270,16 @@ function quadFloof(ctx: Ctx): void {
   // A real mass under the tufts: front-loaded and heavy, so the floof is not a cloud of circles.
   torsoMass(g, p, 34, cy + 1 + bob, 15 + grow, 9, 'heavy', 0.34);
   for (const [x, y, rx, ry] of tufts) ellipse(g, x, y + bob, rx, ry, p.body);
-  limb(g, p, 24, cy + 7 + bob, 7, ground - (cy + 7 + bob), 'plantigrade', -1, true);
-  limb(g, p, 37, cy + 7 + bob, 7, ground - (cy + 7 + bob), 'plantigrade', 1);
+  const stride = ctx.motion.stride;
+  const lag = ctx.motion.lag;
+  limb(g, p, 24 - stride, cy + 7 + bob, 7, ground - (cy + 7 + bob), 'plantigrade', -1, true);
+  limb(g, p, 37 + stride, cy + 7 + bob, 7, ground - (cy + 7 + bob), 'plantigrade', 1);
   // A fluffy tail instead of a thin one. The lobes are joined to the torso by a shaft:
   // drawn alone at a fixed x, a narrower silhouette trimmed the body back off them and
   // the tail read as a ball floating beside the animal.
-  thickLine(g, 24, cy + 1 + bob, 12 - grow, cy - 1 + bob, 6, p.body);
-  ellipse(g, 12 - grow, cy - 1 + bob, 7, 6, p.light);
-  ellipse(g, 7 - grow, cy - 4 + bob, 5, 5, p.body);
+  thickLine(g, 24, cy + 1 + bob, 12 - grow, cy - 1 + bob + lag, 6, p.body);
+  ellipse(g, 12 - grow, cy - 1 + bob + lag, 7, 6, p.light);
+  ellipse(g, 7 - grow, cy - 4 + bob + lag, 5, 5, p.body);
   // Small head with round ears, on the drawn skull line.
   ellipse(g, 46, cy - 10 + bob, 9, 8, p.body);
   ellipse(g, 42, cy - 18 + bob, 4, 4, p.body);
@@ -1278,23 +1312,25 @@ function quadFrill(ctx: Ctx): void {
   // the skull. It is drawn first so the neck and head sit in front of it, and it grows a
   // blade per stage so the second stage reads as the same animal older.
   // Far legs, then the body: low and long, sitting closer to the ground than the wolf.
-  limb(g, p, 21, legTop - 3, 6 + st, ground - legTop + 3, 'digitigrade', -1, true);
-  limb(g, p, 35, legTop - 3, 6 + st, ground - legTop + 3, 'digitigrade', 1, true);
+  const stride = ctx.motion.stride;
+  limb(g, p, 21 - stride, legTop - 3, 6 + st, ground - legTop + 3, 'digitigrade', -1, true);
+  limb(g, p, 35 - stride, legTop - 3, 6 + st, ground - legTop + 3, 'digitigrade', 1, true);
   // Long-backed and sway-backed, so the frill line is not the wolf line with a fan.
   torsoMass(g, p, 32, cy, rx, 11, 'sway', 0.32);
   ellipse(g, 33, cy + 4, rx - 5, 6, p.belly);
   // Brush tail, rooted in the rump and flipping up: a hearth spark, not a whip.
   thickLine(g, 32 - rx + 15, cy, 32 - rx - 2 - st, cy - 4 - st * 2, 4 + st, p.body);
   ellipse(g, 32 - rx - 4 - st, cy - 6 - st * 2, 4, 5, p.accent);
-  limb(g, p, 24, legTop, 7 + st, ground - legTop, 'digitigrade', -1);
-  limb(g, p, 38, legTop, 7 + st, ground - legTop, 'digitigrade', 1);
+  limb(g, p, 24 + stride, legTop, 7 + st, ground - legTop, 'digitigrade', -1);
+  limb(g, p, 38 + stride, legTop, 7 + st, ground - legTop, 'digitigrade', 1);
   // The frill: a filled fan behind the head with dark ribs, like a ruff of leaves. Three
   // earlier shapes failed the same way — separate blades rooted inside the torso were
   // swallowed by the body and read as a few specks at 1x. A filled sector plus ribs reads
   // as one structure at play scale, and the ribs give it the leaf idea without needing
   // colour separation from the body.
   const fanX = hx - 6;
-  const fanY = hy + 6;
+  // The fan is carried: it trails the head by the profile's lag instead of moving with it.
+  const fanY = hy + 6 + ctx.motion.lag;
   const fanR = 13 + st * 2;
   const arc: [number, number][] = [[fanX, fanY]];
   for (let i = 0; i <= 12; i++) {
@@ -1399,8 +1435,9 @@ function bipedBase(ctx: Ctx): void {
   ctx.geo = { cx: 32, cy, rx, ry, hx: 32, hy: headCy, hr: headR, legTop: bodyBottom - 3, ground };
 
   // Legs and feet.
-  limb(g, p, 25, bodyBottom - 3, 7, ground - bodyBottom + 3, 'plantigrade', 1);
-  limb(g, p, 35, bodyBottom - 3, 7, ground - bodyBottom + 3, 'plantigrade', 1);
+  const stride = ctx.motion.stride;
+  limb(g, p, 25 - stride, bodyBottom - 3, 7, ground - bodyBottom + 3, 'plantigrade', 1);
+  limb(g, p, 35 + stride, bodyBottom - 3, 7, ground - bodyBottom + 3, 'plantigrade', 1);
   // Body and belly. A hunched frame: shoulders rolled forward and the chest ahead of the hips,
   // which is what every generic biped was missing while it stood on an ellipse.
   torsoColumn(g, p, 32, cy, rx, ry, 'hunch', 0.34);
@@ -1755,7 +1792,7 @@ function bipedScarecrow(ctx: Ctx): void {
   put(g, 32 - 10, sackBottom - 7, p.accent);
   put(g, 32 + 9, sackBottom - 8, p.accent);
   // The crossbar: a pole through the shoulders, straw hanging off both ends.
-  rect(g, 32 - armLen, armY, armLen * 2, 3, p.body);
+  rect(g, 32 - armLen, armY + ctx.motion.lag, armLen * 2, 3, p.body);
   rect(g, 32 - armLen, armY + 2, armLen * 2, 1, p.dark);
   for (const side of [-1, 1]) {
     const tx = 32 + side * armLen;
@@ -1768,6 +1805,19 @@ function bipedScarecrow(ctx: Ctx): void {
   // tall hat and a stitched hood.
   ellipse(g, 32, headY, 7, 7, p.body);
   ellipse(g, 32, headY + 3, 5, 4, p.accent2);
+  // Acorny and Stalklet are both sprout children on this plan and used to be the same figure in two
+  // greens. They now differ where the eye lands first: Acorny grows a wide pair of side leaves that
+  // broaden the head and the silhouette; Stalklet grows one tall bare stalk, which makes it narrow
+  // and high. Both are carried on the head, so they move with the body instead of floating.
+  if (ctx.name === 'Acorny') {
+    poly(g, [[23, headY - 2], [14, headY - 6], [19, headY + 1]], p.light);
+    poly(g, [[41, headY - 2], [50, headY - 7], [45, headY + 1]], p.accent);
+    ellipse(g, 32, headY - 6, 9, 4, p.accent2);
+  } else if (ctx.name === 'Stalklet') {
+    rect(g, 31, headY - 18, 2, 12, p.body);
+    poly(g, [[31, headY - 14], [24, headY - 17], [26, headY - 10]], p.light);
+    poly(g, [[33, headY - 16], [40, headY - 19], [38, headY - 12]], p.accent);
+  }
   if (signature === 0) {
     const cap = mix(p.accent2, '#6b4a2a', 0.6);
     ellipse(g, 32, headY - 5, 9, 5, cap);
@@ -1903,6 +1953,7 @@ function bipedHooded(ctx: Ctx): void {
   // hood is the face, and anything more stops it being a void.
   faceEye(g, p, 'pinprick', 29, top - 2, 1, 1);
   faceEye(g, p, 'pinprick', 34, top - 1, 1, 1);
+
   // A rope belt once the robe is long enough to need one.
   if (st >= 1) {
     rect(g, 32 - halfHem + 3, top + 22, (halfHem - 3) * 2, 2, p.accent2);
@@ -2065,7 +2116,10 @@ function serpentBase(ctx: Ctx): void {
       spine.push([30 + i - r + 2 * r * u, y - Math.round(Math.sin(Math.PI * u) * 2)]);
       thick.push(Math.max(2, t * (0.5 + 0.72 * Math.sin(Math.PI * u))));
     }
-    serpentTrunk(g, p, spine, thick, { scutes: true, ridge: i === rings - 1 });
+    // No belly scutes on the coil: on a squeezed loop the scutes land close together and read as
+    // horizontal stripes, so a coiled adult looked like a striped cake rather than a snake. The
+    // seam and the dorsal ridge carry the form; scutes stay on the long ground serpents.
+    serpentTrunk(g, p, spine, thick, { scutes: false, ridge: i === rings - 1 });
     if (i < rings - 1) thickLine(g, 30 + i + r - 2, y - t, 30 + i + r - 2, y + t, 1, p.dark);
   }
 
@@ -2082,7 +2136,7 @@ function serpentBase(ctx: Ctx): void {
   // Hood: what makes a cobra a cobra. A hatchling's is a small collar, an adult's is
   // the full spread; without it at stage one a cobra read as a goose on a long neck.
   {
-    const hy = headY + headR;
+    const hy = headY + headR + ctx.motion.lag;
     const flare = [2, 5, 7][st] + (ctx.build === 2 ? 3 : ctx.build === 1 ? -2 : 0);
     poly(
       g,
@@ -2401,7 +2455,7 @@ function avianBase(ctx: Ctx): void {
   }
   // Tail feathers grow with the body — but only on the birds whose form has a tail.
   const tail = longTail ? 4 + st * 3 : 1 + st;
-  tailFan(g, p, 32 - bodyR + 2, cy, tail + 2, longTail ? 3 + st : 2);
+  tailFan(g, p, 32 - bodyR + 2, cy + ctx.motion.lag, tail + 2, longTail ? 3 + st : 2);
 }
 
 function avianOwl(ctx: Ctx): void {
@@ -2736,8 +2790,10 @@ function blobFlower(ctx: Ctx): void {
   rect(g, 30, cy + 14, 4, 10, p.body);
   poly(g, [[30, cy + 17], [16, cy + 14], [22, cy + 24]], p.accent2);
   poly(g, [[34, cy + 17], [47, cy + 12], [42, cy + 24]], p.body);
-  rect(g, 23, 60, 5, 3, p.belly);
-  rect(g, 35, 60, 5, 3, p.belly);
+  // Root pads sit on the stem, not on the tile: at a fixed y they separate from the stem as soon as
+  // the body breathes or flinches, which reads as two loose shoes under the flower.
+  rect(g, 23, cy + 22, 5, 3, p.belly);
+  rect(g, 35, cy + 22, 5, 3, p.belly);
   if (detail > 1) {
     for (let i = 0; i < petals; i += 2) {
       const a = (i / petals) * Math.PI * 2 - Math.PI / 2;
@@ -2985,8 +3041,8 @@ function insectBase(ctx: Ctx): void {
   poly(g, [[28, cy - 12 + bob], [31, cy - 8 + bob], [33, cy - 12 + bob]], p.accent2);
   eyes(g, 25, 34, cy - 21 + bob, 5, 6, eyeIris(p));
   if (detail > 0 || feature < 2) {
-    rect(g, 27, cy - 27 + bob, 1, 4 + feature, p.accent2);
-    rect(g, 36, cy - 27 + bob, 1, 4 + feature, p.accent2);
+    rect(g, 27, cy - 27 + ctx.motion.lag, 1, 4 + feature, p.accent2);
+    rect(g, 36, cy - 27 + ctx.motion.lag, 1, 4 + feature, p.accent2);
     put(g, 26, cy - 28 + bob, p.accent);
     put(g, 37, cy - 28 + bob, p.accent);
   }
@@ -3158,14 +3214,26 @@ function insectCrab(ctx: Ctx): void {
     put(g, x + 1, cy - 20 + bob, EYE_W);
     put(g, x + 2, cy - 20 + bob, INK);
   }
-  // A crab's shell is segments, not a belly: a wide plated abdomen under a low carapace.
-  insectAbdomen(g, p, 32, cy + bob, 20, 11, 2);
-  // Big claws.
+  // A crab's shell is segments, not a belly: a plated abdomen under a low carapace. The carapace is
+  // narrower than the claws' reach, and the claws sit clear of it — at the old width the two claws
+  // and the shell merged into one flat slab that ran to both edges of the box.
+  insectAbdomen(g, p, 32, cy + bob, 15, 10, 2);
+  // Claws, each on its own short arm so there is a gap between claw and shell. The grown crab
+  // carries one oversized claw — a fiddler's asymmetry, and the structural difference that keeps
+  // the two stages from being the same silhouette at a different size.
+  const big = ctx.evoStage >= 1;
   for (const side of [-1, 1]) {
-    const x = side < 0 ? 11 : 45;
-    ellipse(g, x, cy + 6 + bob, 7, 6, p.body);
-    poly(g, [[x + side * 2, cy + 3 + bob], [x - side * 4, cy + 1 + bob], [x + side * 1, cy + 8 + bob]], p.accent2);
-    put(g, x - side * 3, cy + 1 + bob, p.light);
+    const x = side < 0 ? 14 : 50;
+    const rx2 = big && side < 0 ? 9 : 6;
+    const ry2 = big && side < 0 ? 7 : 5;
+    rect(g, side < 0 ? x + rx2 - 1 : x - 8, cy + 4 + bob, 3, 2, p.accent2);
+    ellipse(g, x, cy + 5 + bob, rx2, ry2, p.body);
+    poly(g, [[x + side * 2, cy + 2 + bob], [x - side * 3, cy + bob], [x + side, cy + 7 + bob]], p.accent2);
+    put(g, x - side * 2, cy + bob, p.light);
+    if (big && side < 0) {
+      // Serrations on the big claw's inner edge.
+      for (let i = 0; i < 3; i++) put(g, x + 4 + i, cy + 1 + i * 2 + bob, p.light);
+    }
   }
   // Walking legs.
   for (const side of [-1, 1]) {
@@ -3711,8 +3779,11 @@ function evolveFront(ctx: Ctx): void {
       thickLine(g, 32, 12 + bob, 32, 2 + bob, 3, p.accent);
     }
     if (form === 5) {
-      for (const side of [-1, 1]) { ellipse(g, side < 0 ? 10 : 54, 46 + bob, 8, 6, p.accent2); poly(g, [[side < 0 ? 4 : 60, 43 + bob], [side < 0 ? 1 : 63, 50 + bob], [side < 0 ? 10 : 54, 52 + bob]], p.accent); }
-      if (detail >= 2) { for (let i = 0; i < 3; i++) poly(g, [[23 + i * 6, 35 + bob], [25 + i * 6, 28 + bob], [28 + i * 6, 35 + bob]], p.light); }
+      // A second, larger pair of claws used to be drawn here on top of the crab's own claws. The two
+      // pairs overlapped into one flat slab that reached both edges of the box, so the stage-two crab
+      // read as a pancake. The growth is now a carapace ridge along the shell, drawn inside it.
+      for (let i = 0; i < 3; i++) poly(g, [[27 + i * 4, 44 + bob], [29 + i * 4, 38 + bob], [31 + i * 4, 44 + bob]], p.light);
+      if (detail >= 2) { for (let i = 0; i < 3; i++) poly(g, [[24 + i * 6, 34 + bob], [26 + i * 6, 28 + bob], [29 + i * 6, 34 + bob]], p.accent); }
     }
   }
 }
@@ -5538,11 +5609,16 @@ function mantisHead(ctx: Ctx, hx: number, hy: number, size: number, sway: number
     [-1, 5],
     [2, 4],
   ] as [number, number][]) {
+    let prevY = -99;
     for (let i = 1; i <= len; i++) {
       const px = hx - w + 1 - i;
       const py = y - h + 1 + drop + Math.round(i * 0.4) + (sway && i > len - 3 ? 1 : 0);
+      // Fill the corner where the antenna steps down: a staircase of corner-touching pixels reads as
+      // a dotted line at 8x, which is how a mantis ended up looking like it had beads on its head.
+      if (prevY !== -99 && py !== prevY) put(g, px, prevY, darken(p.body, 0.22));
       put(g, px, py, darken(p.body, 0.22));
       if (i === len) put(g, px - 1, py, p.accent);
+      prevY = py;
     }
   }
 }
@@ -6318,7 +6394,230 @@ function shapeFor(name: string, lineName?: string): Silhouette {
 }
 
 /** What a creature is doing this frame. Art reads it; nothing else depends on it. */
-export type CreatureMood = 'idle' | 'hurt';
+export type CreatureMood = 'idle' | 'hurt' | 'walk' | 'attack' | 'faint';
+
+/**
+ * How a body plan moves.
+ *
+ * Every creature used to breathe the same one-pixel bob, which is why a sway-backed serpent, a
+ * front-loaded boar and a chitin thorax all animated identically. The profile below is per body
+ * plan: the amplitude and the frame offset say where the mass is and how long it takes to settle,
+ * `lag` is how far behind the torso the carried appendages run, and `stride` is how far the legs
+ * swing when the plan walks.
+ */
+type MotionProfile = {
+  /** Breathing amplitude in pixels. */
+  amp: number;
+  /** Frame offset in radians, so families do not breathe in lockstep. */
+  phase: number;
+  /** How far behind the torso the carried appendages run, in radians. */
+  lag: number;
+  lagGain: number;
+  /** How far the legs swing in a walk, in pixels. */
+  stride: number;
+  /** How far the body leans forward in an attack, in pixels across the whole body. */
+  lean: number;
+  /**
+   * How much of the breath becomes a shear instead of a translation. A one-pixel stalk tears if its
+   * base and its tip move by different whole pixels, so heavy frames heave the chest with the shear
+   * (which moves the whole silhouette) rather than lifting the body further off the ground.
+   */
+  heave: number;
+};
+
+function motionFor(arch: Arch, form: number): MotionProfile {
+  switch (arch) {
+    case 'blob':
+      // A soft mass has the biggest excursion and the slowest settle: the whole body is the wobble.
+      return { amp: 1.4, phase: 0, lag: 1.1, lagGain: 1.0, stride: 0, lean: 1, heave: 0.9 };
+    case 'serpent':
+      // The spine does the work, so the head lags the coil by nearly a quarter of the loop.
+      return { amp: 1.2, phase: 0.4, lag: 1.4, lagGain: 0.9, stride: 0, lean: 1, heave: 0.5 };
+    case 'avian':
+      // Bird breathing sits high and quick, and the tail fan trails the chest.
+      return { amp: 1.0, phase: 0.8, lag: 1.2, lagGain: 0.9, stride: 0, lean: 1, heave: 0.4 };
+    case 'insect':
+      // A chitin shell does not expand: it ticks, one frame on and one frame off.
+      return { amp: 0.5, phase: 0, lag: 0.5, lagGain: 0.4, stride: 0, lean: 1, heave: 0.2 };
+    case 'biped':
+      // Shoulders lead and the hips follow: a standing biped breathes from the chest up.
+      return { amp: 1.1, phase: 0.2, lag: 1.1, lagGain: 0.7, stride: 1, lean: 2, heave: 0.5 };
+    default:
+      // Quadrupeds, by frame: a heavy front-loaded chest heaves slowly, a sway-backed long body
+      // ripples with a phase offset, and the low frame barely moves at all.
+      if (form === 2) return { amp: 1.3, phase: 0, lag: 1.1, lagGain: 0.8, stride: 1, lean: 2, heave: 0.8 };
+      if (form === 3) return { amp: 0.8, phase: 2.1, lag: 0.8, lagGain: 0.6, stride: 1, lean: 1, heave: 0.3 };
+      if (form === 4 || form === 6) return { amp: 1.4, phase: 0.6, lag: 1.3, lagGain: 1.0, stride: 1, lean: 2, heave: 0.7 };
+      return { amp: 1.3, phase: 0.3, lag: 0.9, lagGain: 0.7, stride: 1, lean: 2, heave: 0.6 };
+  }
+}
+
+/** 4-connected labels of the ink, one id per mass, -1 for empty. */
+function labelInk(g: Grid): Int32Array {
+  const h = g.length;
+  const w = g[0]?.length ?? 0;
+  const labels = new Int32Array(w * h).fill(-1);
+  let next = 0;
+  const stack: number[] = [];
+  for (let i = 0; i < labels.length; i++) {
+    if (labels[i] !== -1 || !g[(i / w) | 0]?.[i % w]) continue;
+    const id = next++;
+    labels[i] = id;
+    stack.push(i);
+    while (stack.length) {
+      const at = stack.pop()!;
+      const x = at % w;
+      const y = (at / w) | 0;
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ]) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+        const ni = ny * w + nx;
+        if (labels[ni] !== -1 || !g[ny][nx]) continue;
+        labels[ni] = id;
+        stack.push(ni);
+      }
+    }
+  }
+  return labels;
+}
+
+/**
+ * Reconnect exactly what the pose separated, and nothing else.
+ *
+ * A shear rasterises into diagonal steps and a squash can drop a row, so a one-pixel join can come
+ * apart into two masses that were one mass in the drawing. The label grid carries each drawn mass
+ * through the transform, so the repair can be exact: any authored mass that arrives in more than one
+ * piece is bridged back together with a one-pixel seam in its own colour. Decorations that were
+ * authored to float (a song note, a spore) were already separate masses, so they are left alone.
+ */
+function reconnectLabels(g: Grid, labels: Int32Array): void {
+  const h = g.length;
+  const w = g[0]?.length ?? 0;
+  const byLabel = new Map<number, number[]>();
+  for (let i = 0; i < labels.length; i++) {
+    const l = labels[i];
+    if (l < 0) continue;
+    const list = byLabel.get(l) ?? [];
+    list.push(i);
+    byLabel.set(l, list);
+  }
+  for (const pixels of byLabel.values()) {
+    if (pixels.length < 2) continue;
+    // Split this authored mass into its post-pose pieces.
+    const seen = new Set<number>();
+    const pieces: number[][] = [];
+    for (const startAt of pixels) {
+      if (seen.has(startAt)) continue;
+      const piece: number[] = [];
+      const stack = [startAt];
+      seen.add(startAt);
+      while (stack.length) {
+        const at = stack.pop()!;
+        piece.push(at);
+        const x = at % w;
+        const y = (at / w) | 0;
+        for (const [dx, dy] of [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ]) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+          const ni = ny * w + nx;
+          if (seen.has(ni) || labels[ni] < 0 || !pixels.includes(ni)) continue;
+          seen.add(ni);
+          stack.push(ni);
+        }
+      }
+      pieces.push(piece);
+    }
+    if (pieces.length < 2) continue;
+    pieces.sort((a, b) => b.length - a.length);
+    const main = pieces[0];
+    for (const piece of pieces.slice(1)) {
+      let best: { ax: number; ay: number; bx: number; by: number; d: number } | null = null;
+      for (const at of piece) {
+        const ax = at % w;
+        const ay = (at / w) | 0;
+        for (const other of main) {
+          const bx = other % w;
+          const by = (other / w) | 0;
+          const d = Math.abs(ax - bx) + Math.abs(ay - by);
+          if (d <= 6 && (!best || d < best.d)) best = { ax, ay, bx, by, d };
+        }
+      }
+      if (!best) continue;
+      const steps = Math.max(Math.abs(best.bx - best.ax), Math.abs(best.by - best.ay));
+      const seam = g[best.by][best.bx];
+      for (let t = 0; t <= steps; t++) {
+        const x = Math.round(best.ax + ((best.bx - best.ax) * t) / Math.max(1, steps));
+        const y = Math.round(best.ay + ((best.by - best.ay) * t) / Math.max(1, steps));
+        if (!g[y]?.[x]) g[y][x] = seam;
+      }
+    }
+  }
+}
+
+/** The motion a single frame of a single creature is showing. */
+export type Motion = {
+  /** Vertical body offset in pixels: the breath. */
+  bob: number;
+  /** The same breath, delayed: carried appendages use this instead of `bob`. */
+  lag: number;
+  /** Leg swing in pixels (walk). */
+  stride: number;
+  /** Lateral body offset in pixels (walk). */
+  sway: number;
+};
+
+/**
+ * Warp the drawn sprite into a pose.
+ *
+ * Applied after the art is drawn and before the ink outline, so the outline follows the pose
+ * instead of being cut by it. A shear across x gives the lean (a lunging animal puts its head
+ * down and its tail up), the squash compresses toward the ground for a faint, and everything is
+ * integer steps so the pixel grid stays intact.
+ */
+function poseWarp(
+  g: Grid,
+  ground: number,
+  opts: { drop: number; shear: number; squash: number; sway: number },
+): void {
+  if (opts.drop === 0 && opts.shear === 0 && opts.squash === 1 && opts.sway === 0) return;
+  const h = g.length;
+  const w = g[0]?.length ?? 0;
+  const before = labelInk(g);
+  const labels = new Int32Array(w * h).fill(-1);
+  const copy: Grid = Array.from({ length: h }, () => new Array<string | null>(w).fill(null));
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const c = g[y][x];
+      if (c) copy[y][x] = c;
+    }
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) g[y][x] = null;
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const c = copy[y][x];
+      if (!c) continue;
+      const nx = Math.max(0, Math.min(w - 1, x + opts.sway));
+      const dyShear = Math.round((opts.shear * (x - w / 2)) / (w / 2));
+      const ny = ground - Math.round((ground - y) * opts.squash) + opts.drop + dyShear;
+      if (ny < 0 || ny >= h) continue;
+      g[ny][nx] = c;
+      labels[ny * w + nx] = before[y * w + x];
+    }
+  }
+  reconnectLabels(g, labels);
+}
 
 
 /* ------------------------------------------------- silhouette over the plan */
@@ -6622,7 +6921,8 @@ function shapeBody(ctx: Ctx): void {
 export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = 'idle'): Grid {
   drawScale = CREATURE_SCALE;
   const f = ((frame % CREATURE_FRAMES) + CREATURE_FRAMES) % CREATURE_FRAMES;
-  blinking = f === CREATURE_FRAMES - 1;
+  // A fainted creature's eyes are shut: the blink flag is read while the face is drawn.
+  blinking = f === CREATURE_FRAMES - 1 || mood === 'faint';
   const rnd = seeded(species.id * 2654435761);
   const type = species.types[0] as TypeName;
   const type2 = species.types[1] as TypeName | undefined;
@@ -6635,7 +6935,34 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
   const p = palette(type, type2, rnd, form, signature);
   const detail = Math.min(2, Math.max(0, species.stage));
   const scale = [0.86, 0.96, 1.05][detail] ?? 1;
-  const bob = Math.round(Math.sin((f / CREATURE_FRAMES) * Math.PI * 2) * 1.2);
+  // Per-plan motion instead of one roster-wide bob. The profile decides amplitude, phase and how
+  // far the carried appendages trail; the mood decides the pose the frame is posed into.
+  const prof = motionFor(species.arch, form);
+  // Every creature breathes on its own clock. The shared idle tick keeps the roster in sync as a
+  // picture, but two creatures that breathe in lockstep also hold the same pose in the same frame,
+  // which is how two similar species can end up sharing a silhouette on screen.
+  // Phase from a mixed hash, not from `id % 8`: ids one line apart often differ by a multiple of
+  // eight, which put two similar species on the same breath and posed them identically.
+  const phaseSeed = ((species.id * 2654435761) >>> 9) % 8;
+  const phase = (f / CREATURE_FRAMES) * Math.PI * 2 + prof.phase + phaseSeed * (Math.PI / 4);
+  const breath = Math.sin(phase) * prof.amp;
+  const moodBob = mood === 'hurt' ? -1 : mood === 'attack' ? 0 : mood === 'faint' ? 0 : 0;
+  const bob = Math.round(breath) + moodBob;
+  // Two creatures on the same plan do not put the same foot down on the same frame, and the gait
+  // offset keeps their walk frames from collapsing into one silhouette.
+  const gait = (species.id % 8) * (Math.PI / 4);
+  const lagRaw = Math.round(Math.sin(phase - prof.lag) * prof.amp * prof.lagGain);
+  const motion: Motion = {
+    bob,
+    // A carried structure may trail the body by one pixel, no further: two pixels is a tear, not a
+    // lag, on a one-pixel stem.
+    lag: bob + Math.max(-1, Math.min(1, lagRaw - bob)) + (mood === 'faint' ? 2 : 0),
+    stride: mood === 'walk' ? Math.round(Math.sin(phase + gait) * prof.stride * 2) : 0,
+    sway: mood === 'walk' ? Math.round(Math.cos(phase + gait)) : 0,
+  };
+  // How the body heaves: the mass-driven breath, expressed as a lean of the silhouette rather than
+  // a hop. Idle breathing for a heavy chest is visible here or nowhere.
+  const heave = Math.round(breath * prof.heave);
 
   const g = grid(CREATURE_W, CREATURE_H);
   const ctx: Ctx = {
@@ -6652,6 +6979,8 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     evoStage: Math.max(0, species.stage - 1),
     signature,
     id: species.id,
+    name: species.name,
+    motion,
     frame: f,
     mood,
     build: BUILD_BY_NAME[species.name] ?? 0,
@@ -6701,6 +7030,45 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
   finish(g);
   blinking = false;
   const out = scaleAbout(g, scale);
+  // Pose after the scale, not before it: the scale resamples the drawing and can drop a one-pixel
+  // join, so posing afterwards means the seam repair sees (and fixes) everything the shipping pixels
+  // actually lost, in the pixels that ship.
+  //
+  // Two creatures that look alike should not go down the same way, so the pose is hashed per
+  // species: a hit throws some forward and some back, and a faint collapses by a different amount.
+  // Bit fields of one hash, so direction and magnitude are independent: taking both from the same
+  // modulus put two similar species in the same pose, which is exactly what the audit caught.
+  const raw = (species.id * 2654435761) >>> 0;
+  const h = raw % 97;
+  const fall = ((raw >>> 3) & 1 ? 1 : -1) * (1 + (h % 2));
+  // A drop pushes ink out of the bottom of the box if there is no room, and a deleted row between a
+  // foot and a leg reads as a detached foot: clamp it to the room that is actually there.
+  let inkBottom = 0;
+  for (let y = CREATURE_H - 1; y >= 0; y--) {
+    if (out[y].some((c) => c)) {
+      inkBottom = y;
+      break;
+    }
+  }
+  const dropRoom = CREATURE_H - 1 - inkBottom;
+  const drop = Math.min(mood === 'faint' ? 3 + (h % 3) : mood === 'hurt' ? 2 + ((raw >>> 7) & 1) + ((raw >>> 13) & 1) : 0, dropRoom);
+  poseWarp(out, CREATURE_H - 3, {
+    drop,
+    shear:
+      mood === 'attack'
+        ? prof.lean
+        : mood === 'faint'
+          ? fall
+          : mood === 'hurt'
+            ? // A hit throws the body back, and which way and how hard it turns is its own.
+              ((raw >>> 5) & 1 ? 1 : -1) * (1 + ((raw >>> 11) & 1))
+            : heave,
+    // A flinch leans; only a faint collapses. Squashing the hurt pose read as the creature shrinking
+    // to a smaller size, which is a scale change, not a hit.
+    squash: mood === 'faint' ? 0.88 : 1,
+    sway: motion.sway,
+  });
+
   // Water creatures have no legs and are drawn a few pixels above the ground
   // line, which reads as floating wherever they stand next to a land creature.
   // A contact shadow puts them back on the floor. Added after `finish()` so the

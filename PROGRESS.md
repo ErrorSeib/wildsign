@@ -1,14 +1,18 @@
 # PROGRESS
 
-Last updated: v0.66.0 (every creature family is now built from an authored body contour — quadrupeds on
-four frames (sprint with high withers and a tucked loin, heavy with the chest over the forelegs, sway with
-a dipping long back, low carried near the floor), bipeds on a row-sampled contour with hunch/upright/slouch
-presets and a hip taper, and insects on a segmented abdomen under a rimmed thorax instead of a mammal
-ribcage. 91 creatures converted this pass: 50 quadrupeds, 29 bipeds, 12 insects. Three new duplicate
-collisions surfaced and were fixed by changing construction rather than size; the audit is back to 0 pairs
-at or above 0.90 and the connectivity sweep is clean; evolution ornaments were inspected directly at 10x.
-Everything from the body, limb, silhouette, frill, deer-face, serpent-jaw, face-language, avian-growth,
-faint-sink and fence passes is intact).
+Last updated: v0.67.0 (motion with mass. Every body plan has its own motion preset — amplitude, phase,
+appendage lag, chest heave, walk stride and attack lean — and four poses beyond idle: a walk (diagonal
+stride plus lateral sway, per-creature gait offset), an attack (a lean across the whole silhouette), a hurt
+(a knock-back lean plus a short drop) and a faint (a collapse with the eyes shut, hashed per species so two
+similar creatures do not fall alike). Carried structures trail the torso: quad tails, the armoured frill
+fan, the avian tail fan, the serpent hood, the flower's root pads, the insect antennae and the scarecrow's
+boughs. Poses are applied after the scale, and the pose pass carries each drawn mass' label through the
+transform so it can bridge exactly what it tore and leave authored floating motes alone. New gates over
+every shipped frame: `art:motion` reports 0 colliding frame-pairs at or above 0.90 and 0 masses separated
+by animation across 6,200 frames. Fixed on the way: the stage-two crab's double claws merged into a slab
+that ran to both edges of the box, the mantis's beaded antennae, the serpent's bead-ridge and stripe
+scutes, and Acorny/Stalklet being one figure in two greens. Everything from the body, limb, silhouette,
+frill, deer-face, serpent-jaw, face-language, avian-growth, faint-sink and fence passes is intact).
 
 ## Where the game is now
 
