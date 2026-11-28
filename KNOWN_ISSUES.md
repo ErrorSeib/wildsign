@@ -226,7 +226,10 @@ evolution, nor verified the final-battle credits delay in the browser.
     (`bulk`, `stance`, `neck`, `lean`, `back`) applied by one pass over whichever plan drew,
     bespoke lines included. The audit went **89 → 1** pair at or above 0.90 (quad 50 → 1,
     biped 21 → 0, blob 8 → 0, avian 5 → 0, serpent 3 → 0, insect 2 → 0; pairs at or above
-    0.62: 2,144 → 2,062). **The one pair still over the line is Kindlet / Joulet at 0.907**:
+    0.62: 2,144 → 2,062). **v0.63.0 closes it**: Kindlet and Kindlemaw moved to their own plan, so the
+    audit now reports **0** pairs at or above 0.90 (2,053 at or above 0.62). The pair that had
+    been over the line — Kindlet / Joulet at 0.907 — was separated by a plan, not a knob, exactly
+    as predicted:
     both first-stage `quad` animals whose authored masses (2/1/1/2 vs −2/3/2/3) converge after
     shaping, and they already differ in back structure (`ridge` vs `hump`). Bulk and lean
     nudges move it by under 0.01 and then push a neighbour over instead — the real fix is a

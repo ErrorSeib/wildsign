@@ -1,15 +1,12 @@
 # PROGRESS
 
-Last updated: v0.62.0 (every species carries authored silhouette data — mass, stance, neck angle,
-whole-body lean and a back structure — applied by one pass over whichever plan drew it, so the
-duplicate audit's 89 same-stage twin pairs at or above 0.90 are down to 1, named and explained in
-`KNOWN_ISSUES` 29; the deer family's eye was rebuilt on the game's sclera/pupil/catchlight language
-after the audit's own sheets showed it reading as a smear, the shared quadruped face no longer
-hides its far eye behind an ear, and four detached parts — a floating fin, the boar's curled tail,
-the floof tail and the quad tail's stacked blocks — are rooted, with a seam-repair pass measured
-against the unshaped baseline; seven contact sheets and the in-game captures were regenerated, and
-the serpent jaw, the six face languages, the avian growth fix, the faint sink and the fence work
-from earlier passes are all still in place).
+Last updated: v0.63.0 (Kindlet and Kindlemaw are drawn on a seventh quadruped form of their own —
+a low hearth-fox under a leaf frill — so the duplicate audit finally reads **zero** pairs at or
+above 0.90 across 155 species, from 89 at v0.61.0; the fix also found that authored forms were
+being wrapped by the hash modulus, which is why an earlier attempt at the same change silently
+drew the base animal, and why bumping the form count instead would have reshuffled forty species;
+everything from the silhouette pass, the deer/stag face rebuild, the seam repair and the earlier
+serpent-jaw, face-language, avian-growth, faint-sink and fence work remains in place).
 
 ## Where the game is now
 
@@ -31,10 +28,11 @@ release check.
 - **18** areas: 8 towns, 5 routes, 5 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
 - **586** smoke checks (incl. idle-loop ground-line and width checks) (+ `npm run art:sheet` contact sheets, `scripts/dup-audit.ts` and `scripts/art-shots.mjs`) + **3,992** battle-pass checks + **1** Playwright browser smoke + a **108
-  screen** text-size/viewport audit; renderer build **533.84 kB** (171.81 kB gzip), CSS **55.52 kB**
+  screen** text-size/viewport audit; renderer build **535.13 kB** (172.26 kB gzip), CSS **55.52 kB**
   (12.00 kB gzip).
-- Silhouette audit: 155 species, **1** pair at or above 0.90 IoU inside one archetype and stage
-  (was 89 at v0.61.0); 0 species with a detached ink mass, the same as the unshaped baseline.
+- Silhouette audit: 155 species, **0** pairs at or above 0.90 IoU inside one archetype and stage
+  (89 at v0.61.0, 1 at v0.62.0); 0 species with a detached ink mass, the same as the unshaped
+  baseline.
 - **Desktop:** Windows installer / portable exe / itch zip and Linux AppImage / tar.gz built from the
   same Vite renderer through Electron 45.5.0. New tags get their real `CHANGELOG.md` section as the
   GitHub prerelease body; download instructions are appended by `scripts/release-notes.mjs` instead

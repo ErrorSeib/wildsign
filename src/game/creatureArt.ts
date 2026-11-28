@@ -110,6 +110,8 @@ const FORM_BY_NAME: Record<string, number> = {
   Umbrawraith: 8,
   Hush: 8,
   // Quadrupeds: wolf, stag, boar, drake, armoured, floof.
+  // Kindlet / Kindlemaw: a low hearth-fox under a leaf frill, its own skeleton.
+  Kindlet: 6,
   Fernick: 3,
   Boughbeast: 2,
   Coalit: 4,
@@ -200,7 +202,11 @@ export function formFor(sp: Species): number {
   const lineName = sp.line >= 0 ? LINE_FIRST.get(sp.line) : undefined;
   const chosen = FORM_BY_NAME[sp.name] ?? (lineName ? FORM_BY_NAME[lineName] : undefined);
   const count = FORM_COUNT[sp.arch];
-  if (chosen !== undefined) return chosen % count;
+  // An authored form is returned as written, not wrapped into the hash range: the
+  // quadruped frill is form 6 of six hashed forms, and wrapping it turned Kindlet back
+  // into the base animal. Bumping the count instead would have reshuffled the hashed
+  // fallback for forty other species.
+  if (chosen !== undefined) return chosen;
   return Math.abs(sp.id * 13 + (sp.line + 1) * 7) % count;
 }
 
@@ -765,6 +771,90 @@ function quadFloof(ctx: Ctx): void {
   }
 }
 
+function quadFrill(ctx: Ctx): void {
+  const { g, p, bob, detail, feature } = ctx;
+  const st = ctx.evoStage;
+  const ground = 60;
+  const legH = [5, 6, 7][st];
+  const cy = ground - legH - 13 + bob;
+  const rx = [14, 17, 20][st];
+  const headR = [10, 10, 9][st];
+  const hx = 47;
+  const hy = cy - 9 - st * 2;
+  const legTop = cy + 8;
+  const groundY = ground;
+  ctx.geo = { cx: 32, cy, rx, ry: 11, hx, hy, hr: headR, legTop, ground: groundY };
+
+  // The frill is the whole idea of this animal: a fan of leaf blades standing up behind
+  // the skull. It is drawn first so the neck and head sit in front of it, and it grows a
+  // blade per stage so the second stage reads as the same animal older.
+  // Thin blades in a fan, alternating the two accents for depth, all rooted at the
+  // shoulder so the head drawn afterwards keeps a clean outline in front of them.
+  const blades = [7, 9, 11][st];
+  for (let i = 0; i < blades; i++) {
+    const t = i / Math.max(1, blades - 1);
+    const a = -1.15 + t * 2.3;
+    const len = 9 + st * 3 + Math.round(Math.sin(t * Math.PI) * 3);
+    const rootX = hx - 8;
+    const rootY = hy + 5 - Math.round(Math.sin(t * Math.PI) * 2);
+    const tipX = rootX + Math.round(Math.cos(a) * len * 0.9);
+    const tipY = rootY - Math.round(Math.sin(a) * len);
+    poly(g, [[rootX - 2, rootY + 1], [tipX, tipY], [rootX + 2, rootY + 2]], i % 2 ? p.accent2 : p.accent);
+    put(g, tipX, tipY, lighten(p.accent, 0.3));
+  }
+  // Far legs, then the body: low and long, sitting closer to the ground than the wolf.
+  leg(g, p, 21, legTop - 3, 6 + st, ground - legTop + 3);
+  leg(g, p, 35, legTop - 3, 6 + st, ground - legTop + 3);
+  ellipse(g, 32, cy, rx, 11, p.body);
+  ellipse(g, 33, cy + 4, rx - 5, 6, p.belly);
+  // Brush tail, rooted in the rump and flipping up: a hearth spark, not a whip.
+  thickLine(g, 32 - rx + 15, cy, 32 - rx - 2 - st, cy - 4 - st * 2, 4 + st, p.body);
+  ellipse(g, 32 - rx - 4 - st, cy - 6 - st * 2, 4, 5, p.accent);
+  leg(g, p, 24, legTop, 7 + st, ground - legTop);
+  leg(g, p, 38, legTop, 7 + st, ground - legTop);
+  // Neck into a broad flat skull with a short muzzle: a fox under a fern.
+  poly(g, [[38, cy - 2], [hx - 5, hy + 3], [hx + 3, hy + 6], [36, cy + 4]], p.body);
+  ellipse(g, hx, hy, headR, headR - 2, p.body);
+  poly(
+    g,
+    [
+      [hx + headR - 3, hy - 2],
+      [hx + headR + 6, hy + 1],
+      [hx + headR + 5, hy + 5],
+      [hx + headR - 3, hy + 5],
+    ],
+    p.body,
+  );
+  rect(g, hx + headR - 1, hy + 4, 6, 1, p.dark);
+  put(g, hx + headR + 6, hy + 1, INK);
+  // Eyes on the shared language: sclera, pupil, catchlight, a brow that clears the lid.
+  const ex = hx - 3;
+  const ey = hy - 2;
+  rect(g, ex, ey, 4, 4, EYE_W);
+  rect(g, ex + 2, ey, 2, 4, INK);
+  put(g, ex, ey, '#ffffff');
+  put(g, ex + 2, ey + 1, lighten(p.accent, 0.45));
+  rect(g, ex - 1, ey - 2, 6, 1, mix(p.dark, p.body, 0.35));
+  // Small upright ears in front of the frill, so the head keeps its own outline.
+  for (const side of [-1, 1]) {
+    const earX = side < 0 ? hx - 6 : hx + 3;
+    poly(
+      g,
+      [
+        [earX, hy - headR + 5],
+        [earX + (side < 0 ? -2 : 3), hy - headR - 4],
+        [earX + 4, hy - headR + 5],
+      ],
+      p.body,
+    );
+  }
+  // A lit chest ember, and heavier shoulders on the last stage.
+  if (feature === 1) poly(g, [[34, cy - 1], [32, cy + 5], [37, cy + 5]], p.accent);
+  if (detail > 0) {
+    for (let i = 0; i < 2 + st; i++) put(g, 20 + i * 7, cy - 9, p.accent2);
+  }
+}
+
 function quad(ctx: Ctx): void {
   switch (ctx.form) {
     case 1:
@@ -781,6 +871,9 @@ function quad(ctx: Ctx): void {
       break;
     case 5:
       quadFloof(ctx);
+      break;
+    case 6:
+      quadFrill(ctx);
       break;
     default:
       quadBase(ctx);

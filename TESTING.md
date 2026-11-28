@@ -9,7 +9,7 @@ verified.
 | --- | --- | --- |
 | Types | `npx tsc --noEmit` | clean (v0.56.0) |
 | Build | `npm run build` | clean, 516.40 kB js (164.66 kB gzip), 55.18 kB css (11.91 kB gzip) (v0.55.0); the >500 kB advisory is raised to 540 kB in `vite.config.ts` (DECISIONS D50) |
-| Duplicate silhouettes | `scripts/dup-audit.ts` (0.90 threshold) | **1** pair at or above 0.90 inside one archetype+stage, down from 89 at v0.61.0; the survivor is Kindlet / Joulet 0.907, listed with its reason in `KNOWN_ISSUES` 29 (v0.62.0) |
+| Duplicate silhouettes | `scripts/dup-audit.ts` (0.90 threshold) | **0** pairs at or above 0.90 inside one archetype+stage across 155 species (89 at v0.61.0, 1 at v0.62.0, 0 at v0.63.0 after Kindlet/Kindlemaw moved to their own plan); 2,053 pairs at or above 0.62 |
 | Detached masses | scratch flood-fill over all 155 species, with and without `SHAPE_BY_NAME` | 0 species gain a detached mass over 20 px, i.e. the shaped sprites are as connected as the unshaped baseline (v0.62.0) |
 | Faces | rendered contact sheets at 6x and 8x (`scripts/spritesheet.ts`) | stag family (Spriglet → Elderfrond) now reads sclera+pupil+catchlight at every stage; the shared quadruped face no longer loses its far eye behind an ear; Pyrewolf, the no-entry control, is unchanged (v0.62.0) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |

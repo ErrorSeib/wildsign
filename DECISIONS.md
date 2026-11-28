@@ -1096,3 +1096,14 @@ one construction: a pale sclera, a dark pupil and a catchlight. The stag family'
 block with one pale pixel broke that rule and read as a smear beside the wolf's eye; the shared
 quadruped's far eye was hidden behind the far ear on late stages. Both are rebuilt on sclera,
 pupil and catchlight, and the quadruped now draws its ears before its face.
+
+## D66 — Authored forms bypass the hash modulus
+
+`formFor` picked a form from `FORM_BY_NAME` and then returned `chosen % FORM_COUNT[arch]`, a wrap
+that only ever mattered for the hashed fallback. Adding a seventh quadruped form therefore turned
+`6 % 6` into `0` and quietly drew the base animal — the change looked implemented and changed
+nothing on screen. Authored forms are now returned as written. Raising `FORM_COUNT.quad` to seven
+was the obvious alternative and was rejected on measurement: the same modulus feeds the hash for
+every species with no authored form, so it reshuffled about forty sprites and produced two new
+0.95 twins. Lesson recorded because the failure mode is silent: an authored value that passes a
+modulus looks like a working assignment until you look at the render.

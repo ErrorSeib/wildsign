@@ -1,5 +1,40 @@
 # CHANGELOG
 
+## [0.63.0] — the last silhouette twin gets its own skeleton
+
+v0.62.0 left one pair over the audit's line, Kindlet / Joulet at 0.907, and named the reason: two
+first-stage quadrupeds whose authored masses converge, so no amount of bulk or lean could separate
+them. This pass gives Kindlet its own plan instead, and the audit reaches **zero** pairs at or
+above 0.90 across all 155 species — down from 89 two passes ago.
+
+### Added
+- **`quadFrill`, a seventh quadruped form.** Kindlet and Kindlemaw are a low hearth-fox under a
+  fan of leaf blades: short legs, a long low body, a brush tail that flips up as a spark, a broad
+  flat skull with a short muzzle, small upright ears in front of the frill and the shared
+  sclera/pupil/catchlight eye. The frill grows from seven blades to eleven across the two stages
+  and alternates the two accent tones for depth, with a lit tip on each blade. The body is
+  published through `ctx.geo` like every other plan, so the evolution ornament layers still land
+  on it.
+
+### Fixed
+- **Authored forms are no longer wrapped into the hash range.** `formFor` returned
+  `chosen % FORM_COUNT[arch]`, so a seventh authored quadruped form became 6 % 6 = 0 and Kindlet
+  silently drew the base animal again. Authoring a form now returns it as written. Bumping
+  `FORM_COUNT.quad` to 7 was the obvious alternative and was rejected: it changes the modulus of
+  the *hashed* fallback, which reshuffled forty species that have no authored form and created two
+  brand-new 0.95 twins in the process.
+
+### Numbers
+- Duplicate audit (`scripts/dup-audit.ts`, threshold unchanged): **0 pairs at or above 0.90**
+  inside one archetype and stage, from 1 at v0.62.0 and 89 at v0.61.0. Pairs at or above 0.62:
+  2,062 → 2,053.
+- Connectivity unchanged: 0 of 155 species carry a detached ink mass, the same as the unshaped
+  baseline.
+- 586 smoke checks, `npm run play` complete (8 sigils → Provost → credits), build 535.13 kB
+  (172.26 kB gzip), 108 text-size screens with 0 failing.
+- `docs/screenshots/creature-sheet-*-0-63.png` regenerated at 2x, plus fresh in-game captures
+  including Kindlet and Kindlemaw at 1x and 2x.
+
 ## [0.62.0] — authored silhouettes, and a face that reads
 
 The art audit said 89 same-archetype, same-stage pairs were the same animal twice. This pass

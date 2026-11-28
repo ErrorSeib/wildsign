@@ -41,9 +41,10 @@ bottom as a record.
       `bulk`, `stance`, `neck`, `lean` and a `back` structure per species and is applied by one
       pass after whichever plan draws, bespoke lines included. The duplicate audit went from 89
       same-archetype-same-stage pairs at or above 0.90 to **1** (Kindlet / Joulet, 0.907).
-- [ ] **Separate Kindlet and Joulet properly.** They are the last pair over the audit's line. Both
-      are first-stage `quad` animals whose authored masses converge; the fix is a form of its own
-      for one of them, not another knob.
+- [x] **Separate Kindlet and Joulet properly** (v0.63.0). Kindlet and Kindlemaw moved to a seventh
+      quadruped form, `quadFrill` (low hearth-fox under a leaf frill), so the audit reads 0 pairs
+      at or above 0.90. Note for next time: `formFor` used to wrap authored forms with the hash
+      modulus, which silently turned form 6 into form 0.
 - [ ] The stag family's eye and the shared quadruped face are rebuilt (v0.62.0); re-check every
       other family's face against the new sclera/pupil/catchlight reference at 1x.
 

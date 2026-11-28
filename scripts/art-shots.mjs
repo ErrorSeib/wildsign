@@ -73,6 +73,9 @@ const SPECIES = [
   'Arcwyrm',
   'Rayfin',
   'Battic',
+  // Seventh quadruped form: the hearth-fox under a leaf frill.
+  'Kindlet',
+  'Kindlemaw',
   // The control: no silhouette entry at all, so it must be pixel-identical to v0.61.0.
   'Pyrewolf',
 ];
