@@ -16,6 +16,8 @@ drives the live store again, 2× hurt captures, and a pose-sheet group that no l
 not exist. Everything from the motion, body, limb, silhouette, frill, face, serpent-jaw and fence passes is
 intact).
 
+Checkpoint: **`4a00d1a`** (v0.68.0), pushed to `freebuff/b41d45a065e6e4fc70ab34ee` on the private remote. `git log --oneline | head` is the next checkpoint.
+
 ## Where the game is now
 
 One complete run: starter → Juno → Hollow sigil → Millrace → Slagmoor → Cairn Hollow → the three
