@@ -28,6 +28,29 @@ rendered before the shapes held; the rejected ones and why are in `DECISIONS.md`
 `docs/screenshots/starters-before.png`, `starters-after.png`, `starters-title.png`,
 `starters-battle-fish.png`, `starters-battle-stag.png`.
 
+**v0.58.0 reviewed the whole roster by eye (method recorded here).** Creature art
+had only ever been checked through numbers and two hand-built families. New tools:
+
+- `npm run art:sheet` (`scripts/spritesheet.ts`) renders every species to a 2x
+  contact sheet in `shots/art/` — `all` (155 in one 3072x1920 image) or one arch,
+  or a comma-separated list of names — by compositing the colour grid straight to
+  a PNG with zlib. No browser, no canvas. The sheet background is mid grey so
+  neither a near-black nor a pale body can hide on it.
+- `scripts/art-shots.mjs` drives the running game and captures battle, party,
+  guide and 2x window shots into `docs/screenshots/`.
+
+The review itself: seven sheets at 2x (quad 50, biped 29, serpent 15, avian 20,
+blob 29, insect 12, bespoke 22) and eight in-game shots. What the sheets showed,
+in order of damage: final forms shared their line's body and only wore more
+ornament; Flurrend was a hollow ring (its aura was painted over the body); every
+third stage carried a horizontal band (the crown of light's horizontal rays);
+`quadArmored` read as a basket on the back; Snowveil and Flurrit were one sprite.
+All five are fixed or reduced; the rest is in KNOWN_ISSUES 27-30.
+
+**The standing rule for new art**: a plan's proportions come from `ctx.evoStage`,
+the masses are published on `ctx.geo`, and an ornament layer reads `ctx.geo` after
+the base plan returns (D55).
+
 **v0.57.0 composed the fence art from the run (results recorded here).** The
 probe was re-run after the level edits (Vesper's 2x2 blocks and Thornhollow's
 occluded rail deleted, Millrace's rail unchanged): **1398 approaches, 0

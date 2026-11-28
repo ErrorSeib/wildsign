@@ -71,6 +71,15 @@ bottom as a record.
 - [x] **Redraw the bee plan** (v0.54.0): Hearthbug is a banded bee with a swinging stinger, a fur
       collar, six jointed legs and two veined membrane wings; the three builds furl, half-open and
       spread the wings and add bands.
+- [x] **Creature growth + two broken sprites** (v0.58.0): base plans compute body
+      mass, leg, head and neck from `evoStage` and publish `ctx.geo` for the ornament
+      layers; Flurrend's aura moved behind the body (it rendered as an empty ring);
+      the third-stage crown's horizontal rays removed; armoured plates are a ridge, not
+      slabs; Snowveil pinned to its own wisp signature; Eelip given a head. Review tools:
+      `npm run art:sheet` (2x contact sheets) and `scripts/art-shots.mjs` (in-game shots).
+- [ ] **Creature art, next** (in order): the five specialised biped plans (KNOWN_ISSUES
+      28); Ashwarden's full-bleed band (27); same-type neighbours with one body (29);
+      serpent coil depth (30).
 - [x] **Fence composition pass** (v0.57.0): run-aware rails and posts, a continuous
       depth rail on vertical runs, capped ends with braces on short runs, a lone tile as a
       single braced post, terrace-break caps, zone-tinted timber; Vesper Keep's two dead 2×2
@@ -80,7 +89,8 @@ bottom as a record.
          fragments~~ — done in v0.57.0 (KNOWN_ISSUES 24 now covers only terrace steps);
       2. props that answer when you interact with them (26);
       3. `bipedHooded` is the largest unredrawn plan — every hooded trainer and
-         villager shares one body;
+         villager shares one body (see 28: growth landed in `bipedBase` in v0.58.0,
+         the five specialised biped plans are untouched);
       4. the bee's membrane wing at 96 px (23);
       5. the mantis's 2 px legs and bright claw (22);
       6. `serpent` forms still come off the coil;

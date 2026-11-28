@@ -1,5 +1,66 @@
 # CHANGELOG
 
+## [0.58.0] — the roster grows up, and a band that should not have been there
+
+The art was still drawn a body at a time: a first stage and its final form were
+the same animal with a new horn, because every plan was authored at adult size and
+`detail` only added decoration. This pass makes evolution change the animal, and
+fixes two sprites that were broken rather than merely plain.
+
+### Changed
+- **Evolution changes build, not just ornaments.** `quadBase`, `bipedBase`,
+  `serpentBase`, `blobSlime` and `avianBase` now read `ctx.evoStage` for their
+  proportions: body mass, leg length, head size and neck all move with the stage,
+  so a first stage is a big head on short legs and a final form is a small head
+  over a heavy chest. Spriglet → Thistlevine → Briarwold now reads as cub →
+  yearling → stag by silhouette alone.
+- **`ctx.geo`: the base plan publishes where it put its masses.** The ornament
+  layers (antlers, plates, tufts, wings) previously used hard-coded coordinates
+  that only fit one body. They now read `ctx.geo` after the base plan has written
+  it, so antlers root on the skull that was drawn. A destructured `geo` captured
+  before the call was the first bug this found (an empty object and `NaN` pixels);
+  the rule is to read it after.
+- **Flurrend is a creature again.** Its frost aura was drawn in `evolveFront` as an
+  ellipse with the middle erased, i.e. a ring painted over the body it circled:
+  the species rendered as an empty hoop. The aura is now drawn behind the body in
+  `evolveBack`, with five motes in front. In battle it reads as a pale wisp inside
+  a ring of ice.
+- **The third-stage crown no longer cuts the sprite in half.** Every final form
+  drew eight rays of light over a half-circle; the first and last ray are
+  horizontal, and a 3–4 px horizontal line at the body's own height read as a
+  band straight across the creature (Magmafang, Quarryclaw, and every other stage
+  three). The sweep is inset so no ray is horizontal.
+- **The armoured plans stop carrying cargo.** `quadArmored`'s three overlapping
+  slabs read as a basket strapped to the back; it is now a short ridge of
+  separated plates. The stage-three stone mantle behind it was redrawn as two
+  ellipses with three spikes instead of one five-point polygon.
+- **Snowveil is no longer Flurrit.** Both were the wisp plan with the same
+  signature, so two frost stage-twos were one sprite in two palettes. Snowveil is
+  pinned to the haloed wisp (D54's signature table).
+- **Eelip gets a head.** The ribbon ran through the skull; it now stops short of
+  it, and the head has a jaw line and gill slits.
+
+### Added
+- `npm run art:sheet` and `scripts/spritesheet.ts`: renders every species (or one
+  arch, or a named list) to a 2x contact sheet in `shots/art/`, compositing the
+  colour grid into a PNG with no browser. Art review can now look at the whole
+  roster instead of describing it.
+- `scripts/art-shots.mjs`: captures battle, party, guide and 2x window shots of
+  chosen species from the running game into `docs/screenshots/`.
+
+### Verified
+- **Looked at**: seven 2x contact sheets (quad 50, biped 29, serpent 15, avian 20,
+  blob 29, insect 12, bespoke 22 — 155 plus the legendaries) and eight in-game
+  shots at 1440x900: `creature-battle-{pyrewolf,flurrend,quarryclaw,snowveil}.png`,
+  `creature-party-list.png`, `creature-guide-list.png`, `creature-battle-2x.png`,
+  `creature-party-2x.png`. The battle frames show Pyrewolf as a flame-tailed wolf
+  and Flurrend as a wisp inside a frost ring, party and guide thumbnails agree
+  with the battle renders, and no frame shows a clipped or mis-scaled sprite.
+- `npx tsc --noEmit`, `npm test` (567 checks, including the silhouette-distance
+  and one-shape-per-plan checks), `npm run play` (8/8 sigils, Provost, credits),
+  `npm run build` (519.60 kB js, 166.42 kB gzip) and `npm run test:text`
+  (108 screens) are green.
+
 ## [0.57.0] — the rails read the way the rules behave
 
 0.56.0 made the collision rule single and proved it. It left the art: a rail line

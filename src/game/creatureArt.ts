@@ -169,6 +169,9 @@ const SIGNATURE_BY_NAME: Record<string, number> = {
   Rayfin: 0,
   Kitewing: 1,
   Wander: 2,
+  // Snowveil and Flurrit were the same wisp with a different palette; the halo
+  // reads at battle size and costs nothing.
+  Snowveil: 0,
 };
 
 const LINE_FIRST = new Map<number, string>();
@@ -380,12 +383,18 @@ interface Ctx {
    * one animal in two palettes (KNOWN_ISSUES 19).
    */
   build: number;
+  /**
+   * Where this frame's masses ended up, written by the base plan and read by the
+   * ornament layers. Without it an overlay has to guess the body position, which
+   * is why growth could only ever be a horn: the coordinate was fixed.
+   */
+  geo: Record<string, number>;
 }
 
-function ears(ctx: Ctx, cx: number, cy: number, long: boolean): void {
+function ears(ctx: Ctx, cx: number, cy: number, long: boolean, scale = 1): void {
   const { g, p, bob } = ctx;
-  const h = long ? 11 : 8;
-  const w = long ? 5 : 6;
+  const h = Math.round((long ? 11 : 8) * scale);
+  const w = Math.round((long ? 5 : 6) * scale);
   for (const side of [-1, 1]) {
     const ex = side < 0 ? cx - 7 : cx + 2;
     poly(g, [[ex, cy + 2 + bob], [ex + side * 1 + (side < 0 ? 0 : w), cy - h + bob], [ex + w, cy + 2 + bob]], p.body);
@@ -409,157 +418,189 @@ function horn(ctx: Ctx, cx: number, cy: number): void {
 
 function quadBase(ctx: Ctx): void {
   const { g, p, bob, detail, feature } = ctx;
-  const cy = 40;
-  // far legs first
-  leg(g, p, 22, cy + 6 + bob, 6, 11);
-  leg(g, p, 38, cy + 6 + bob, 6, 11);
-  // tail
-  for (let i = 0; i < 10; i++) {
-    const tx = 20 - i;
-    const ty = cy - 2 - Math.round(Math.sin((i / 10) * 2) * 4) + bob;
-    rect(g, tx, ty, 2, 3, i % 3 === 0 ? p.light : p.body);
+  const st = ctx.evoStage;
+  // Growth, not decoration. A first stage is a big head on short legs; a final
+  // stage stands taller on longer legs under a small head and a heavy chest, so
+  // the three stages of a line read as three animals instead of one animal that
+  // grew a horn. Everything the ornament layers need is written to `geo`.
+  const ground = 60;
+  const cy = 40 + bob;
+  const rx = [13, 16, 19][st];
+  const ry = [10, 11, 12][st];
+  const headR = [12, 11, 9][st];
+  const hx = 45;
+  const hy = cy - [6, 9, 12][st];
+  const legTop = cy + ry - 3;
+  ctx.geo = { cx: 32, cy, rx, ry, hx, hy, hr: headR, legTop, ground };
+
+  // Far pair first, so the near pair overlaps it.
+  leg(g, p, 21, legTop - 5, 5 + st, ground - legTop + 5);
+  leg(g, p, 37, legTop - 5, 5 + st, ground - legTop + 5);
+  // Tail: a stub curled over the back on a cub, a long sweep on an adult.
+  const tailLen = [7, 10, 13][st];
+  let tipX = 24;
+  let tipY = cy - 2;
+  for (let i = 0; i < tailLen; i++) {
+    tipX = 24 - i;
+    tipY = cy - 2 - Math.round(Math.sin((i / tailLen) * 2) * (2 + st));
+    rect(g, tipX, tipY, 2, 3, i % 3 === 0 ? p.light : p.body);
   }
-  rect(g, 10, cy - 7 + bob, 3, 4, p.accent);
-  // body
-  ellipse(g, 32, cy + bob, 16, 11, p.body);
-  ellipse(g, 32, cy + 5 + bob, 11, 6, p.belly);
-  // near legs
-  leg(g, p, 26, cy + 7 + bob, 7, 12);
-  leg(g, p, 42, cy + 7 + bob, 7, 12);
-  // shoulder into neck
-  ellipse(g, 42, cy - 3 + bob, 9, 8, p.body);
-  poly(g, [[40, cy + 2 + bob], [46, cy - 8 + bob], [51, cy - 1 + bob]], p.body);
-  // head
-  ellipse(g, 47, cy - 12 + bob, 11, 9, p.body);
-  ellipse(g, 49, cy - 8 + bob, 7, 5, p.belly);
-  // muzzle
-  rect(g, 54, cy - 11 + bob, 7, 6, p.body);
-  rect(g, 54, cy - 6 + bob, 7, 1, p.dark);
-  put(g, 60, cy - 10 + bob, INK);
-  rect(g, 56, cy - 7 + bob, 3, 1, INK);
-  eyes(g, 45, 52, cy - 17 + bob, 4, 5, eyeIris(p));
-  // brow
-  rect(g, 45, cy - 18 + bob, 4, 1, p.dark);
-  rect(g, 52, cy - 18 + bob, 4, 1, p.dark);
-  if (detail > 0 || feature === 0) ears(ctx, 47, cy - 20, false);
+  // The bright tail tip sits on the tail's actual end, not on a fixed offset.
+  rect(g, tipX - 2, tipY, 3, 4, p.accent);
+  // Body and chest.
+  ellipse(g, 32, cy, rx, ry, p.body);
+  ellipse(g, 32, cy + 4, rx - 5, Math.max(4, ry - 5), p.belly);
+  // Near pair.
+  leg(g, p, 25, legTop, 6 + st, ground - legTop);
+  leg(g, p, 41, legTop, 6 + st, ground - legTop);
+  // Shoulder and neck; the neck length is the stage's whole silhouette change.
+  ellipse(g, 40, cy - ry + 4, 7 + st, 6 + st, p.body);
+  poly(g, [[37, cy + 1], [hx - 5, hy + 1], [hx + 2, hy + 3], [hx - 2, cy - 2]], p.body);
+  // Head, cheek and muzzle.
+  ellipse(g, hx, hy, headR, Math.max(6, headR - 2), p.body);
+  ellipse(g, hx + 1, hy + 3, Math.max(4, headR - 4), 4, p.belly);
+  rect(g, hx + headR - 4, hy - 1, 7, 5, p.body);
+  rect(g, hx + headR - 4, hy + 3, 7, 1, p.dark);
+  put(g, hx + headR + 2, hy, INK);
+  rect(g, hx + headR - 1, hy + 1, 3, 1, INK);
+  const eyeW = headR > 10 ? 4 : 3;
+  eyes(g, hx - 4, hx + 3, hy - 3, eyeW, eyeW + 1, eyeIris(p));
+  rect(g, hx - 4, hy - 4, 4, 1, p.dark);
+  rect(g, hx + 3, hy - 4, 4, 1, p.dark);
+  // Ears keep their place on the skull, so a cub reads as all ears and an adult
+  // reads as a small head on a long neck.
+  if (detail > 0 || feature === 0) ears(ctx, hx, hy - headR + 3, false, headR > 10 ? 1.15 : 0.95);
   if (feature === 1) {
-    poly(g, [[13, cy - 9 + bob], [8, cy - 15 + bob], [10, cy - 6 + bob]], p.accent);
+    poly(g, [[14, cy - 8], [9, cy - 14], [11, cy - 5]], p.accent);
   }
   if (detail > 1) {
     for (let i = 0; i < 3; i++) {
-      const bx = 27 + i * 6;
-      poly(g, [[bx, cy - 5 + bob], [bx + 2, cy - 12 + bob], [bx + 5, cy - 5 + bob]], p.accent);
+      const bx = 26 + i * 7;
+      poly(g, [[bx, cy - ry + 4], [bx + 2, cy - ry - 4], [bx + 5, cy - ry + 4]], p.accent);
     }
   } else if (feature === 2) {
     for (let i = 0; i < 2; i++) {
       const bx = 28 + i * 9;
-      poly(g, [[bx, cy - 4 + bob], [bx + 2, cy - 9 + bob], [bx + 5, cy - 4 + bob]], p.accent2);
+      poly(g, [[bx, cy - ry + 5], [bx + 2, cy - ry], [bx + 5, cy - ry + 5]], p.accent2);
     }
   }
 }
 
 function quadStag(ctx: Ctx): void {
-  const { g, p, bob, detail, feature } = ctx;
+  const { g, p, detail, feature } = ctx;
   quadBase(ctx);
-  // Antlers rise clear of the head; the branches fork differently by species.
+  const geo = ctx.geo;
+  // Antlers root on the skull that was just drawn and rise clear of it; the
+  // branches fork differently by species.
+  const rootY = geo.hy - geo.hr + 3;
   for (const side of [-1, 1]) {
-    const bx = side < 0 ? 43 : 50;
-    const top = 8 + bob;
-    rect(g, bx, 8 + bob, 2, 12, p.accent2);
-    rect(g, bx + 2, 13 + bob, 7, 2, p.accent2);
-    rect(g, bx + 6, 9 + bob, 2, 5, p.accent2);
-    put(g, bx, top, p.accent);
+    const bx = side < 0 ? geo.hx - 7 : geo.hx + 2;
+    rect(g, bx, rootY - 12, 2, 13, p.accent2);
+    rect(g, bx + 1, rootY - 8, 6, 2 + (detail > 0 ? 1 : 0), p.accent2);
+    rect(g, bx + 5, rootY - 13, 2, 6, p.accent2);
+    put(g, bx, rootY - 13, p.accent);
     if (detail > 0) {
-      rect(g, bx + 4, 16 + bob, 6, 2, p.accent2);
-      rect(g, bx + 8, 13 + bob, 2, 4, p.accent2);
+      rect(g, bx + 3, rootY - 5, 6, 2, p.accent2);
+      rect(g, bx + 7, rootY - 9, 2, 5, p.accent2);
     }
-    if (feature === 1) put(g, bx - side * 2, 11 + bob, p.belly);
+    if (feature === 1) put(g, bx - side * 2, rootY - 9, p.belly);
   }
   // A long pale throat marks the stag apart from the wolves.
-  rect(g, 50, 24 + bob, 3, 6, p.belly);
+  rect(g, geo.hx + 1, geo.hy + geo.hr - 2, 3, 5, p.belly);
 }
 
 function quadBoar(ctx: Ctx): void {
   const { g, p, bob, detail, feature } = ctx;
-  const cy = 43;
-  leg(g, p, 21, cy + 4 + bob, 8, 8);
-  leg(g, p, 35, cy + 4 + bob, 8, 8);
-  ellipse(g, 31, cy + bob, 19, 12, p.body);
-  ellipse(g, 33, cy + 4 + bob, 13, 7, p.belly);
-  // Shaggy mane across the shoulders.
+  const st = ctx.evoStage;
+  const ground = 60;
+  const legH = [6, 7, 8][st];
+  const cy = ground - legH - 12 + bob;
+  const rx = [16, 19, 22][st];
+  ctx.geo = { cx: 31, cy, rx, ry: 12, hx: 46, hy: cy - 8, hr: 11, legTop: cy + 9, ground };
+  leg(g, p, 21 - st, cy + 4, 8, ground - cy - 4);
+  leg(g, p, 35, cy + 4, 8, ground - cy - 4);
+  ellipse(g, 31, cy, rx, 12, p.body);
+  ellipse(g, 33, cy + 4, rx - 6, 7, p.belly);
+  // Shaggy mane across the shoulders, taller on the last stage.
   for (let i = 0; i < 7; i++) {
-    const x = 16 + i * 5;
-    poly(g, [[x, cy - 7 + bob], [x + 2, cy - 14 - (i % 2) * 2 + bob], [x + 5, cy - 6 + bob]], p.accent2);
+    const x = 16 - st * 2 + i * 5;
+    poly(g, [[x, cy - 7], [x + 2, cy - 13 - (i % 2) * 2 - st * 2], [x + 5, cy - 6]], p.accent2);
   }
-  // Head and snout.
-  ellipse(g, 46, cy - 8 + bob, 12, 10, p.body);
-  rect(g, 51, cy - 8 + bob, 9, 7, p.body);
-  rect(g, 51, cy - 3 + bob, 9, 1, p.dark);
-  put(g, 58, cy - 7 + bob, INK);
-  put(g, 58, cy - 3 + bob, INK);
-  // Tusks.
-  poly(g, [[54, cy - 2 + bob], [52, cy + 4 + bob], [56, cy + 1 + bob]], p.belly);
-  poly(g, [[58, cy - 2 + bob], [61, cy + 4 + bob], [56, cy + 1 + bob]], p.belly);
-  eyes(g, 42, 50, cy - 14 + bob, 4, 4, eyeIris(p));
-  rect(g, 42, cy - 15 + bob, 4, 1, p.dark);
-  rect(g, 50, cy - 15 + bob, 4, 1, p.dark);
+  // Head and snout, longer with every stage.
+  const headR = [10, 11, 12][st];
+  ellipse(g, 46, cy - 8, headR, headR - 1, p.body);
+  rect(g, 51, cy - 8, 6 + st * 2, 7, p.body);
+  rect(g, 51, cy - 3, 6 + st * 2, 1, p.dark);
+  put(g, 56 + st * 2, cy - 7, INK);
+  put(g, 56 + st * 2, cy - 3, INK);
+  // Tusks, which are the one thing that should grow with age.
+  poly(g, [[54, cy - 2], [52 - st, cy + 3 + st], [56, cy + 1]], p.belly);
+  poly(g, [[58, cy - 2], [61 + st, cy + 3 + st], [56, cy + 1]], p.belly);
+  eyes(g, 42, 50, cy - 14, 4, 4, eyeIris(p));
+  rect(g, 42, cy - 15, 4, 1, p.dark);
+  rect(g, 50, cy - 15, 4, 1, p.dark);
   // Curled tail.
-  ellipse(g, 10, cy - 3 + bob, 4, 5, p.body);
-  put(g, 7, cy - 5 + bob, p.accent);
+  ellipse(g, 10 - st, cy - 3, 4, 5, p.body);
+  put(g, 7 - st, cy - 5, p.accent);
   if (detail > 0) {
-    for (let i = 0; i < 3; i++) put(g, 25 + i * 6, cy - 10 + bob, p.accent);
+    for (let i = 0; i < 3; i++) put(g, 25 + i * 6, cy - 10, p.accent);
   }
   if (feature === 2) {
-    rect(g, 18, cy + 2 + bob, 4, 9, p.accent);
+    rect(g, 18, cy + 2, 4, 9, p.accent);
   }
 }
 
 function quadDrake(ctx: Ctx): void {
-  const { g, p, bob, detail, feature } = ctx;
-  const cy = 44;
+  const { g, p, bob, feature } = ctx;
+  const st = ctx.evoStage;
+  const ground = 60;
+  const legH = [4, 6, 8][st];
+  const cy = ground - legH - 8 + bob;
+  const len = [17, 20, 23][st];
+  ctx.geo = { cx: 32, cy, rx: len, ry: 9, hx: 52, hy: cy - 13, hr: 10, legTop: cy + 4, ground };
   // Long tail behind the body.
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < len; i++) {
     const x = 26 - i;
-    const y = cy + 2 - Math.round(Math.sin(i / 4) * 3) + bob;
+    const y = cy + 2 - Math.round(Math.sin(i / 4) * 3);
     rect(g, x, y, 2, 3, i % 4 === 0 ? p.accent2 : p.body);
   }
-  // Dorsal sail.
-  for (let i = 0; i < 4 + (detail > 0 ? 2 : 0); i++) {
-    const x = 22 + i * 6;
-    poly(g, [[x, cy - 7 + bob], [x + 3, cy - 16 - (i % 2) * 2 + bob], [x + 6, cy - 7 + bob]], p.accent);
+  // Dorsal sail: each stage raises another pair of spines.
+  const spines = 3 + st * 2;
+  for (let i = 0; i < spines; i++) {
+    const x = 20 + i * (len * 2 / spines);
+    poly(g, [[x, cy - 7], [x + 3, cy - 14 - (i % 2) * 2 - st], [x + 6, cy - 7]], p.accent);
   }
-  ellipse(g, 32, cy + bob, 20, 9, p.body);
-  ellipse(g, 34, cy + 3 + bob, 14, 5, p.belly);
-  leg(g, p, 20, cy + 4 + bob, 7, 7);
-  leg(g, p, 38, cy + 4 + bob, 7, 7);
-  // Neck and long snout.
-  poly(g, [[41, cy + bob], [47, cy - 14 + bob], [55, cy - 10 + bob], [50, cy + 2 + bob]], p.body);
-  ellipse(g, 52, cy - 13 + bob, 10, 8, p.body);
-  rect(g, 57, cy - 13 + bob, 7, 5, p.body);
-  rect(g, 57, cy - 9 + bob, 7, 1, INK);
-  eyes(g, 49, 57, cy - 18 + bob, 4, 4, eyeIris(p));
-  rect(g, 49, cy - 19 + bob, 4, 1, p.dark);
-  rect(g, 57, cy - 19 + bob, 4, 1, p.dark);
-  poly(g, [[48, cy - 20 + bob], [46, cy - 27 + bob], [51, cy - 22 + bob]], p.accent2);
-  put(g, 60, cy - 8 + bob, p.accent);
+  ellipse(g, 32, cy, len, 9, p.body);
+  ellipse(g, 34, cy + 3, len - 6, 5, p.belly);
+  leg(g, p, 20, cy + 4, 7, ground - cy - 4);
+  leg(g, p, 38, cy + 4, 7, ground - cy - 4);
+  // Neck and long snout; the neck gets longer with every stage.
+  const headR = [9, 10, 10][st];
+  poly(g, [[41, cy], [47, cy - 12 - st * 2], [55, cy - 8 - st * 2], [50, cy + 2]], p.body);
+  ellipse(g, 52, cy - 12 - st * 2, headR, headR - 2, p.body);
+  rect(g, 57, cy - 12 - st * 2, 6, 5, p.body);
+  rect(g, 57, cy - 8 - st * 2, 6, 1, INK);
+  eyes(g, 49, 57, cy - 17 - st * 2, 4, 4, eyeIris(p));
+  rect(g, 49, cy - 18 - st * 2, 4, 1, p.dark);
+  rect(g, 57, cy - 18 - st * 2, 4, 1, p.dark);
+  poly(g, [[48, cy - 19 - st * 2], [46, cy - 26 - st * 2], [51, cy - 21 - st * 2]], p.accent2);
+  put(g, 60, cy - 7 - st * 2, p.accent);
   if (feature === 0) {
-    rect(g, 15, cy - 3 + bob, 2, 8, p.accent2);
-    rect(g, 20, cy - 1 + bob, 2, 6, p.accent2);
+    rect(g, 15, cy - 3, 2, 8, p.accent2);
+    rect(g, 20, cy - 1, 2, 6, p.accent2);
   }
 }
 
 function quadArmored(ctx: Ctx): void {
   const { g, p, bob, detail, feature } = ctx;
   quadBase(ctx);
-  // Slabs along the back and shoulders turn the wolf body into a walking wall.
-  const plates: [number, number, number, number][] = [
-    [18, 30, 10, 9],
-    [28, 27, 12, 10],
-    [38, 29, 9, 7],
-  ];
-  for (const [x, y, w, h] of plates) {
-    poly(g, [[x, y + h + bob], [x + 3, y + bob], [x + w, y + 3 + bob], [x + w - 2, y + h + bob]], p.accent2);
-    rect(g, x + 3, y + 2 + bob, w - 5, 2, p.light);
+  // Short separated plates along the spine. Overlapping slabs read as cargo; a
+  // ridge with gaps between plates reads as armour.
+  for (let i = 0; i < 4 + detail; i++) {
+    const x = 20 + i * 6;
+    const h = 5 + (i % 2) * 2 + detail;
+    poly(g, [[x, 41 + bob], [x + 3, 41 - h + bob], [x + 6, 41 + bob]], p.accent2);
+    put(g, x + 3, 40 - h + bob, p.light);
   }
   // A brow horn and heavier cheek.
   poly(g, [[52, 18 + bob], [49, 9 + bob], [55, 16 + bob]], p.accent);
@@ -575,26 +616,32 @@ function quadArmored(ctx: Ctx): void {
 
 function quadFloof(ctx: Ctx): void {
   const { g, p, bob, detail, feature } = ctx;
-  const cy = 43;
-  // A cloud made of overlapping tufts.
+  const st = ctx.evoStage;
+  // A cloud made of overlapping tufts. It stands on the same growth rule as the
+  // rest of the quadrupeds: a small round cub, a longer adult.
+  const ground = 60;
+  const legH = [5, 6, 7][st];
+  const cy = ground - legH - 10 + bob;
+  const grow = [0, 3, 5][st];
+  ctx.geo = { cx: 34, cy, rx: 12 + grow, ry: 10, hx: 46, hy: cy - 10, hr: 9, legTop: cy + 7, ground };
   const tufts: [number, number, number, number][] = [
-    [24, cy - 2, 10, 9],
-    [34, cy - 6, 11, 10],
-    [42, cy + 1, 9, 8],
+    [24 - grow, cy - 2, 10, 9],
+    [34, cy - 6 - grow, 11, 10],
+    [42 + grow, cy + 1, 9, 8],
     [28, cy + 5, 13, 8],
   ];
   for (const [x, y, rx, ry] of tufts) ellipse(g, x, y + bob, rx, ry, p.body);
-  ellipse(g, 34, cy + 3 + bob, 13, 6, p.belly);
-  leg(g, p, 24, cy + 9 + bob, 7, 7);
-  leg(g, p, 37, cy + 9 + bob, 7, 7);
+  ellipse(g, 34, cy + 3 + bob, 13 + grow, 6, p.belly);
+  leg(g, p, 24, cy + 7 + bob, 7, ground - (cy + 7 + bob));
+  leg(g, p, 37, cy + 7 + bob, 7, ground - (cy + 7 + bob));
   // A fluffy tail instead of a thin one.
-  ellipse(g, 12, cy - 1 + bob, 7, 6, p.light);
-  ellipse(g, 7, cy - 4 + bob, 5, 5, p.body);
-  // Small head with round ears.
-  ellipse(g, 46, cy - 10 + bob, 10, 9, p.body);
+  ellipse(g, 12 - grow, cy - 1 + bob, 7, 6, p.light);
+  ellipse(g, 7 - grow, cy - 4 + bob, 5, 5, p.body);
+  // Small head with round ears, on the drawn skull line.
+  ellipse(g, 46, cy - 10 + bob, 9, 8, p.body);
   ellipse(g, 42, cy - 18 + bob, 4, 4, p.body);
   ellipse(g, 51, cy - 18 + bob, 4, 4, p.body);
-  eyes(g, 42, 51, cy - 14 + bob, 4, 4, eyeIris(p));
+  eyes(g, 42, 51, cy - 14 + bob, 3, 4, eyeIris(p));
   rect(g, 45, cy - 8 + bob, 5, 1, INK);
   if (detail > 0) {
     for (let i = 0; i < 3; i++) ellipse(g, 20 + i * 8, cy - 9 + bob, 4, 3, p.light);
@@ -628,36 +675,68 @@ function quad(ctx: Ctx): void {
 
 function bipedBase(ctx: Ctx): void {
   const { g, p, bob, detail, feature } = ctx;
-  const cy = 38;
-  leg(g, p, 24, cy + 10 + bob, 7, 12);
-  leg(g, p, 34, cy + 10 + bob, 7, 12);
-  // body
-  ellipse(g, 32, cy + bob, 12, 13, p.body);
-  ellipse(g, 32, cy + 4 + bob, 7, 7, p.belly);
-  // arms
-  for (const ax of [18, 41]) {
-    rect(g, ax, cy - 6 + bob, 5, 13, p.body);
-    rect(g, ax + 3, cy - 6 + bob, 2, 13, p.dark);
-    rect(g, ax - 1, cy + 6 + bob, 7, 4, p.belly);
+  const st = ctx.evoStage;
+  // The same growth rule as the quadrupeds: legs lengthen, the body broadens and
+  // the head shrinks, so a first stage reads as a child and a third as an adult.
+  const ground = 62;
+  const rx = [11, 12, 14][st];
+  const ry = [12, 13, 15][st];
+  const headR = [13, 12, 10][st];
+  const cy = 38 + bob;
+  const bodyBottom = cy + ry - 2;
+  const headCy = cy - 17;
+  ctx.geo = { cx: 32, cy, rx, ry, hx: 32, hy: headCy, hr: headR, legTop: bodyBottom - 3, ground };
+
+  // Legs and feet.
+  leg(g, p, 25, bodyBottom - 3, 7, ground - bodyBottom + 3);
+  leg(g, p, 35, bodyBottom - 3, 7, ground - bodyBottom + 3);
+  // Body and belly.
+  ellipse(g, 32, cy, rx, ry, p.body);
+  ellipse(g, 32, cy + 3, rx - 4, ry - 6, p.belly);
+  // Arms: one continuous limb from shoulder to paw. A limb plus a separate ball
+  // hand reads as a floating ball at battle size, so the paw is part of the same
+  // shape and only the shading separates it.
+  const armLen = [9, 11, 14][st];
+  const armW = [4, 5, 6][st];
+  for (const side of [-1, 1]) {
+    const ax = side < 0 ? 32 - rx + 1 : 32 + rx - armW - 1;
+    const ay = cy - ry + 4;
+    const px = ax + (side < 0 ? -1 : armW + 1);
+    poly(
+      g,
+      [
+        [ax, ay],
+        [ax + armW, ay],
+        [ax + armW + (side < 0 ? -1 : 1), ay + armLen],
+        [px + (side < 0 ? 2 : -2) - armW + armW, ay + armLen + 3 + st],
+        [px + (side < 0 ? -1 : 1), ay + armLen + 3 + st],
+        [ax + (side < 0 ? -1 : 1), ay + armLen - 2],
+      ],
+      p.body,
+    );
+    rect(g, ax + (side < 0 ? 0 : armW - 2), ay, 2, armLen - 1, p.dark);
   }
-  // head
-  ellipse(g, 32, cy - 17 + bob, 13, 11, p.body);
-  ellipse(g, 32, cy - 12 + bob, 8, 5, p.belly);
-  rect(g, 29, cy - 12 + bob, 6, 4, p.body);
-  rect(g, 29, cy - 9 + bob, 6, 1, INK);
-  eyes(g, 24, 34, cy - 22 + bob, 4, 5, eyeIris(p));
-  rect(g, 24, cy - 23 + bob, 4, 1, p.dark);
-  rect(g, 34, cy - 23 + bob, 4, 1, p.dark);
-  if (detail > 0 || feature === 0) ears(ctx, 32, cy - 26, ctx.type === 'Verdant');
-  if (detail > 1 || (detail > 0 && feature === 1)) horn(ctx, 32, cy - 28);
+  // Head on a short neck.
+  rect(g, 30, headCy + headR - 2, 5, 4, p.body);
+  ellipse(g, 32, headCy, headR, headR - 2, p.body);
+  ellipse(g, 32, headCy + 4, headR - 5, 4, p.belly);
+  // Muzzle.
+  rect(g, 29, headCy + 3, 7, 4, p.body);
+  rect(g, 29, headCy + 7, 7, 1, INK);
+  const eyeW = headR > 11 ? 5 : 4;
+  eyes(g, 32 - headR + 3, 32 + headR - 3 - eyeW, headCy - 2, eyeW, eyeW + 1, eyeIris(p));
+  rect(g, 32 - headR + 3, headCy - 3, eyeW, 1, p.dark);
+  rect(g, 32 + headR - 3 - eyeW, headCy - 3, eyeW, 1, p.dark);
+  if (detail > 0 || feature === 0) ears(ctx, 32, headCy - headR + 3, ctx.type === 'Verdant', headR > 11 ? 1.1 : 0.95);
+  if (detail > 1 || (detail > 0 && feature === 1)) horn(ctx, 32, headCy - headR - 2);
   if (detail === 0 && feature === 2) {
-    poly(g, [[32, cy - 29 + bob], [28, cy - 24 + bob], [36, cy - 24 + bob]], p.accent);
+    poly(g, [[32, headCy - headR - 1], [28, headCy - headR + 5], [36, headCy - headR + 5]], p.accent);
   }
-  // chest spike
-  if (detail > 0) poly(g, [[32, cy - 4 + bob], [29, cy + 3 + bob], [35, cy + 3 + bob]], p.accent);
+  // Chest spike.
+  if (detail > 0) poly(g, [[32, cy - 4], [29, cy + 3], [35, cy + 3]], p.accent);
   if (detail === 0 && feature === 1) {
-    rect(g, 19, cy - 6 + bob, 3, 8, p.accent2);
-    rect(g, 42, cy - 6 + bob, 3, 8, p.accent2);
+    rect(g, 32 - rx - 1, cy - 5, 3, 8, p.accent2);
+    rect(g, 32 + rx - 2, cy - 5, 3, 8, p.accent2);
   }
 }
 
@@ -871,49 +950,67 @@ function biped(ctx: Ctx): void {
 
 function serpentBase(ctx: Ctx): void {
   const { g, p, bob, detail, feature } = ctx;
-  // coil
-  ellipse(g, 30, 52, 17, 8, p.dark);
-  ellipse(g, 31, 49, 16, 7, p.body);
-  ellipse(g, 21, 46, 10, 6, p.body);
-  ellipse(g, 40, 47, 9, 5, p.body);
-  // rising column
-  for (let i = 0; i < 7; i++) {
-    const x = 22 + Math.round(i * 1.5);
-    const y = 44 - i * 5;
-    ellipse(g, x, y + bob, 8 - Math.floor(i / 3), 6, i % 2 ? p.body : mix(p.body, p.dark, 0.3));
+  const st = ctx.evoStage;
+  // Growth runs along the body: a cub is one loose coil with a big head, an adult
+  // is a stack of thick coils under a raised hood and a small head.
+  const coilY = 52;
+  const coilR = [14, 16, 18][st];
+  const tube = [5, 6, 7][st];
+  const headR = [11, 10, 9][st];
+  const headY = 11 + bob;
+  ctx.geo = { cx: 30, cy: coilY, rx: coilR, ry: 8, hx: 32, hy: headY, hr: headR, legTop: coilY, ground: 62 };
+  // Coils: a dark seat, then the body loops.
+  ellipse(g, 30, coilY + 3, coilR + 3, 8, p.dark);
+  ellipse(g, 30, coilY, coilR, 8, p.body);
+  ellipse(g, 31, coilY - 3, coilR - 2, 6, p.body);
+  if (st > 0) ellipse(g, 28, coilY - 7, coilR - 5, 5, p.body);
+  // Belly scutes along the top coil.
+  for (let i = 0; i < 6 + st; i++) rect(g, 20 + i * 2, coilY - 2 - i * 0, 3, 1, p.belly);
+  // Rising column: an S-neck, thicker at the bottom, pushed forward at the top.
+  const segs = 6 + st;
+  for (let i = 0; i < segs; i++) {
+    const t = i / (segs - 1);
+    const x = 26 + Math.round(Math.sin(t * 2.1) * 4) + Math.round(t * 4);
+    const y = coilY - 10 - i * ((coilY - 14 - headY) / segs);
+    ellipse(g, x, y, tube - Math.round(t * 1.5), tube, i % 2 ? p.body : mix(p.body, p.dark, 0.22));
   }
-  // head
-  ellipse(g, 32, 10 + bob, 11, 9, p.body);
-  ellipse(g, 33, 13 + bob, 8, 5, p.belly);
-  rect(g, 37, 7 + bob, 8, 6, p.body);
-  rect(g, 37, 12 + bob, 8, 1, INK);
-  put(g, 44, 8 + bob, INK);
-  // fangs
-  put(g, 40, 13 + bob, EYE_W);
-  put(g, 43, 13 + bob, EYE_W);
-  eyes(g, 29, 37, 5 + bob, 4, 5, eyeIris(p));
-  rect(g, 29, 4 + bob, 4, 1, p.dark);
-  rect(g, 37, 4 + bob, 4, 1, p.dark);
-  // belly scutes
-  for (let i = 0; i < 7; i++) rect(g, 18 + i * 2, 47 - i * 5, 3, 1, p.belly);
+  // Hood, which is what makes a cobra read as a cobra, and only from stage 2.
+  if (st >= 1) {
+    poly(g, [[headY + headR - 2, 22], [14, headY + 2], [18, headY + 16], [32, headY + headR + 2], [46, headY + 16], [50, headY + 2]], p.accent2);
+    poly(g, [[headY + headR + 2, 26], [20, headY + 6], [24, headY + 16], [32, headY + headR + 4], [40, headY + 16], [44, headY + 6]], p.body);
+  }
+  // Head, jaw and fangs.
+  ellipse(g, 32, headY, headR, headR - 2, p.body);
+  ellipse(g, 33, headY + 3, headR - 4, 4, p.belly);
+  poly(g, [[32 + headR - 3, headY - 1], [32 + headR + 7, headY + 1], [32 + headR - 3, headY + 5]], p.body);
+  rect(g, 32 + headR - 3, headY + 4, 9, 1, INK);
+  put(g, 32 + headR + 4, headY - 1, INK);
+  put(g, 32 + headR + 1, headY + 5, EYE_W);
+  put(g, 32 + headR + 5, headY + 5, EYE_W);
+  const eyeW = headR > 10 ? 4 : 3;
+  eyes(g, 32 - 4, 32 + 3, headY - 3, eyeW, eyeW + 1, eyeIris(p));
+  rect(g, 32 - 4, headY - 4, eyeW, 1, p.dark);
+  rect(g, 32 + 3, headY - 4, eyeW, 1, p.dark);
+  // A crest and dorsal spines, keyed to stage so they build up.
   if (detail > 0 || feature === 0) {
-    poly(g, [[32, 1 + bob], [28, 6 + bob], [36, 6 + bob]], p.accent);
-    for (let i = 0; i < 3; i++) {
-      const y = 40 - i * 8;
-      poly(g, [[14 + i * 3, y], [6 + i * 3, y - 5], [13 + i * 3, y + 4]], p.accent2);
+    poly(g, [[32, headY - headR - 1], [28, headY - headR + 4], [36, headY - headR + 4]], p.accent);
+    for (let i = 0; i < 2 + st; i++) {
+      const y = coilY - 14 - i * 7;
+      poly(g, [[16 + i * 2, y], [8 + i * 2, y - 5], [15 + i * 2, y + 4]], p.accent2);
     }
   }
-  if (detail > 1) horn(ctx, 31, 2);
+  if (detail > 1) horn(ctx, 31, headY - headR + 1);
   if (feature === 1) {
-    for (let i = 0; i < 3; i++) put(g, 42 + i, 14 + i + bob, p.accent);
+    for (let i = 0; i < 3; i++) put(g, 44 + i, headY + 8 + i + bob, p.accent);
   }
 }
 
 function serpentEel(ctx: Ctx): void {
   const { g, p, bob, detail, feature } = ctx;
   const cy = 42;
-  // A long horizontal ribbon rather than a coil.
-  for (let i = 0; i < 24; i++) {
+  // A long horizontal ribbon rather than a coil. It stops short of the head so
+  // the skull sits on the neck instead of merging into the tail.
+  for (let i = 0; i < 19; i++) {
     const x = 6 + i * 2;
     const y = cy + Math.round(Math.sin(i * 0.35) * 5) + bob;
     rect(g, x, y, 2, 4, i % 3 === 0 ? p.light : p.body);
@@ -923,7 +1020,10 @@ function serpentEel(ctx: Ctx): void {
   // Pectoral fin and tail fan.
   poly(g, [[18, cy + 3 + bob], [10, cy + 10 + bob], [24, cy + 7 + bob]], p.accent);
   poly(g, [[52, 43 + bob], [59, 36 + bob], [58, 52 + bob]], p.accent2);
-  // Eel head.
+  // Eel head, on a short neck: skull, jaw, brow.
+  ellipse(g, 47, 36 + bob, 11, 9, p.body);
+  rect(g, 41, 40 + bob, 8, 2, p.dark);
+  for (let i = 0; i < 3; i++) rect(g, 38 + i * 2, 34 + bob, 1, 3, p.accent2);
   ellipse(g, 48, 38 + bob, 10, 8, p.body);
   ellipse(g, 50, 41 + bob, 7, 4, p.belly);
   rect(g, 54, 35 + bob, 8, 5, p.body);
@@ -1069,60 +1169,63 @@ function serpent(ctx: Ctx): void {
 
 function avianBase(ctx: Ctx): void {
   const { g, p, bob, detail, feature } = ctx;
-  const cy = 34;
-  // legs
-  for (const lx of [26, 35]) {
-    rect(g, lx, cy + 12 + bob, 3, 8, p.accent2);
-    rect(g, lx - 2, cy + 19, 7, 2, p.accent2);
-    put(g, lx - 3, cy + 21, INK);
+  const st = ctx.evoStage;
+  // A chick is a round body with a huge head; a grown bird has a longer body,
+  // a wider wing and a beak that has grown into a proper bill.
+  const ground = 60;
+  const bodyR = [11, 12, 14][st];
+  const cy = 34 + bob;
+  const headR = [10, 9, 8][st];
+  const headCy = cy - 14;
+  const wing = [11, 14, 18][st];
+  ctx.geo = { cx: 32, cy, rx: bodyR, ry: bodyR, hx: 32, hy: headCy, hr: headR, legTop: cy + bodyR - 4, ground };
+  // Legs.
+  for (const lx of [28, 35]) {
+    rect(g, lx, cy + bodyR - 4, 3, ground - (cy + bodyR - 4), p.accent2);
+    rect(g, lx - 2, ground - 2, 7, 2, p.accent2);
+    put(g, lx - 3, ground, INK);
   }
-  // body
-  ellipse(g, 32, cy + bob, 13, 12, p.body);
-  ellipse(g, 32, cy + 4 + bob, 8, 6, p.belly);
-  // wings: layered feathers
+  ellipse(g, 32, cy, bodyR, bodyR - 1, p.body);
+  ellipse(g, 32, cy + 4, bodyR - 5, bodyR - 7, p.belly);
+  // Wings: layered feathers, spread wider with each stage.
   for (const side of [-1, 1]) {
-    const bx = side < 0 ? 20 : 44;
+    const bx = side < 0 ? 32 - bodyR + 1 : 32 + bodyR - 1;
     poly(
       g,
       [
-        [bx, cy - 7 + bob],
-        [bx - side * 14, cy + bob],
-        [bx - side * 9, cy + 11 + bob],
-        [bx + side * 2, cy + 4 + bob],
+        [bx, cy - 6],
+        [bx - side * wing, cy + 1],
+        [bx - side * (wing - 5), cy + 9],
+        [bx + side * 2, cy + 3],
       ],
       p.dark,
     );
     for (let i = 0; i < 3; i++) {
-      const fx = bx - side * (4 + i * 4);
-      poly(
-        g,
-        [
-          [fx, cy + bob],
-          [fx - side * 5, cy + 6 + i * 2 + bob],
-          [fx - side * 1, cy + 8 + i * 2 + bob],
-        ],
-        i % 2 ? p.body : p.accent,
-      );
+      const fx = bx - side * (3 + i * (wing / 4));
+      poly(g, [[fx, cy], [fx - side * 5, cy + 6 + i * 2], [fx - side * 1, cy + 8 + i * 2]], i % 2 ? p.body : p.accent);
     }
   }
-  // head
-  ellipse(g, 32, cy - 14 + bob, 10, 9, p.body);
-  // beak
-  poly(g, [[39, cy - 15 + bob], [48, cy - 13 + bob], [39, cy - 10 + bob]], p.accent);
-  rect(g, 39, cy - 13 + bob, 7, 1, INK);
-  eyes(g, 28, 36, cy - 18 + bob, 4, 5, eyeIris(p));
-  rect(g, 28, cy - 19 + bob, 4, 1, p.dark);
-  rect(g, 36, cy - 19 + bob, 4, 1, p.dark);
-  // crest
+  // Head and bill.
+  ellipse(g, 32, headCy, headR, headR - 1, p.body);
+  const bill = 6 + st * 2;
+  poly(g, [[32 + headR - 3, headCy - 1], [32 + headR + bill, headCy + 1], [32 + headR - 3, headCy + 4]], p.accent);
+  rect(g, 32 + headR - 3, headCy + 1, bill, 1, INK);
+  const eyeW = headR > 9 ? 4 : 3;
+  eyes(g, 32 - 3, 32 + 3, headCy - 3, eyeW, eyeW + 1, eyeIris(p));
+  rect(g, 32 - 3, headCy - 4, eyeW, 1, p.dark);
+  rect(g, 32 + 3, headCy - 4, eyeW, 1, p.dark);
+  // Crest.
   if (detail > 0 || feature === 0) {
-    poly(g, [[32, cy - 22 + bob], [29, cy - 29 + bob], [35, cy - 25 + bob]], p.accent);
+    poly(g, [[32, headCy - headR - 1], [29, headCy - headR - 7 - st], [35, headCy - headR - 3]], p.accent);
   }
   if (detail > 1 || (detail === 0 && feature === 1)) {
-    poly(g, [[34, cy - 23 + bob], [40, cy - 30 + bob], [40, cy - 21 + bob]], p.accent2);
+    poly(g, [[34, headCy - headR - 1], [40, headCy - headR - 8 - st], [40, headCy - headR + 1]], p.accent2);
   }
   if (feature === 2) {
     for (let i = 0; i < 3; i++) put(g, 44 + i, cy - 3 + i + bob, p.accent);
   }
+  // Tail feathers grow with the body.
+  poly(g, [[32 - bodyR + 2, cy], [32 - bodyR - 4 - st * 2, cy - 4], [32 - bodyR - 2 - st, cy + 5]], p.accent2);
 }
 
 function avianOwl(ctx: Ctx): void {
@@ -1346,32 +1449,45 @@ function avian(ctx: Ctx): void {
 
 function blobSlime(ctx: Ctx): void {
   const { g, p, bob, detail, feature } = ctx;
-  const cy = 40;
-  rect(g, 24, cy + 14, 6, 4, p.belly);
-  rect(g, 35, cy + 14, 6, 4, p.belly);
-  ellipse(g, 32, cy + bob, 18, 15, p.body);
-  ellipse(g, 32, cy + 5 + bob, 13, 9, p.belly);
-  eyes(g, 23, 36, cy - 5 + bob, 4, 5, eyeIris(p));
-  // mouth
-  rect(g, 28, cy + 3 + bob, 1, 1, INK);
-  rect(g, 29, cy + 4 + bob, 5, 1, INK);
-  rect(g, 34, cy + 3 + bob, 1, 1, INK);
-  // cheeks
-  put(g, 20, cy + 3 + bob, p.accent);
-  put(g, 44, cy + 3 + bob, p.accent);
+  const st = ctx.evoStage;
+  // A puddle grows into a body: taller, heavier, and finally with arms.
+  const cy = 42 + bob;
+  const rx = [14, 17, 20][st];
+  const ry = [12, 14, 16][st];
+  ctx.geo = { cx: 32, cy, rx, ry, hx: 32, hy: cy - 4, hr: 5, legTop: cy + ry, ground: 62 };
+  // Feet first, so the body sits on them.
+  rect(g, 32 - rx + 3, cy + ry - 4, 6, 4, p.belly);
+  rect(g, 32 + rx - 9, cy + ry - 4, 6, 4, p.belly);
+  // Arms, only once the line has grown them.
+  if (st >= 1) {
+    for (const side of [-1, 1]) {
+      const ax = side < 0 ? 32 - rx - 2 : 32 + rx - 2;
+      ellipse(g, ax, cy + 2, 3 + st, 4 + st, p.body);
+    }
+  }
+  ellipse(g, 32, cy, rx, ry, p.body);
+  ellipse(g, 32, cy + 4, rx - 5, Math.max(4, ry - 7), p.belly);
+  // The face stays small on a big body and big on a small one.
+  const eyeW = st === 0 ? 4 : 3;
+  eyes(g, 32 - 7, 32 + 4, cy - ry / 2 + 1, eyeW, eyeW + 1, eyeIris(p));
+  rect(g, 30, cy + 2, 1, 1, INK);
+  rect(g, 31, cy + 3, 4, 1, INK);
+  rect(g, 35, cy + 2, 1, 1, INK);
+  put(g, 32 - rx + 2, cy + 2, p.accent);
+  put(g, 32 + rx - 2, cy + 2, p.accent);
   if (detail > 0 || feature === 0) {
-    rect(g, 31, cy - 19 + bob, 2, 6, p.accent2);
-    ellipse(g, 26, cy - 21 + bob, 5, 3, p.accent);
-    ellipse(g, 38, cy - 21 + bob, 5, 3, p.accent);
+    rect(g, 31, cy - ry - 6, 2, 6, p.accent2);
+    ellipse(g, 26, cy - ry - 8, 5, 3, p.accent);
+    ellipse(g, 38, cy - ry - 8, 5, 3, p.accent);
   }
   if (feature === 1) {
-    rect(g, 18, cy - 2 + bob, 2, 9, p.accent);
-    rect(g, 44, cy - 2 + bob, 2, 9, p.accent);
+    rect(g, 32 - rx - 1, cy - 2, 2, 9, p.accent);
+    rect(g, 32 + rx - 1, cy - 2, 2, 9, p.accent);
   }
   if (detail > 1) {
     for (let i = 0; i < 4; i++) {
-      const x = 19 + i * 8;
-      const y = cy - 11 + (i % 2) * 4 + bob;
+      const x = 32 - rx + 4 + i * 7;
+      const y = cy - ry + 3 + (i % 2) * 4;
       rect(g, x, y, 3, 2, p.accent);
       put(g, x, y, lighten(p.accent, 0.35));
     }
@@ -1948,6 +2064,16 @@ function evolveBack(ctx: Ctx): void {
       poly(g, [[28, 30 + bob], [32, 6 + bob], [36, 30 + bob]], p.accent);
       if (detail >= 2) poly(g, [[18, 48 + bob], [10, 18 + bob], [24, 40 + bob]], p.accent2);
     }
+    if (form === 5 && signature === 2 && detail >= 1) {
+      // Flurrend's frost aura: a wide ring behind the body, so the creature
+      // stands inside it instead of being painted out by it.
+      ellipse(g, 32, 34 + bob, 21, 25, p.accent);
+      ellipse(g, 32, 34 + bob, 18, 22, null);
+      for (let i = 0; i < 6; i++) {
+        const a = (i / 6) * Math.PI * 2;
+        put(g, 32 + Math.round(Math.cos(a) * 19), 34 + Math.round(Math.sin(a) * 23) + bob, p.light);
+      }
+    }
     if (form === 5) {
       if (signature === 1) {
         // Driftwing: the ribbons become broad swept fins and a dorsal crest.
@@ -2039,11 +2165,23 @@ function evolveBack(ctx: Ctx): void {
       }
     }
     if (form === 4) {
+      // A stone mantle behind the body. The old version was one five-point
+      // polygon whose horizontal base edge spilled a five-pixel band across the
+      // whole sprite (Magmafang, Quarryclaw). Two ellipses and separate spikes
+      // give the same silhouette with nothing for the scanline to smear.
       if (detail >= 2) {
-        poly(g, [[14, 50 + bob], [18, 26 + bob], [32, 14 + bob], [46, 26 + bob], [50, 50 + bob]], p.accent2);
-        for (let i = 0; i < 4; i++) poly(g, [[18 + i * 8, 30 + bob], [20 + i * 8, 18 + bob], [24 + i * 8, 30 + bob]], p.accent);
+        ellipse(g, 32, 33 + bob, 14, 14, p.accent2);
+        ellipse(g, 32, 29 + bob, 10, 11, p.accent);
+        for (let i = 0; i < 3; i++) {
+          const x = 22 + i * 9;
+          // Bases are one pixel apart in y: a perfectly horizontal base edge is
+          // what the scanline fill smears across the row.
+          poly(g, [[x, 24 + bob], [x + 3, 15 + bob], [x + 7, 25 + bob]], p.accent2);
+          put(g, x + 3, 17 + bob, p.light);
+        }
       } else {
-        for (let i = 0; i < 4; i++) poly(g, [[20 + i * 6, 32 + bob], [22 + i * 6, 23 + bob], [25 + i * 6, 32 + bob]], p.accent2);
+        ellipse(g, 32, 33 + bob, 13, 13, p.accent2);
+        for (let i = 0; i < 4; i++) poly(g, [[20 + i * 6, 30 + bob], [22 + i * 6, 21 + bob], [25 + i * 6, 30 + bob]], p.accent);
       }
     }
     if (form === 5) {
@@ -2169,8 +2307,11 @@ function evolveBack(ctx: Ctx): void {
   if (detail >= 2) {
     // Final forms carry a crown of light behind the body, so stage three has
     // a silhouette no stage two can be mistaken for.
+    // The rays must not run along the horizontal. The first and last ray of a
+    // half-circle do exactly that: a fat horizontal line at the body's own height,
+    // which is why every third stage carried a five-pixel band across its sprite.
     for (let i = 0; i < 8; i++) {
-      const a = Math.PI + (i / 7) * Math.PI;
+      const a = Math.PI + 0.34 + (i / 7) * (Math.PI - 0.68);
       const x1 = 32 + Math.cos(a) * 18;
       const y1 = 34 + Math.sin(a) * 18;
       const x2 = 32 + Math.cos(a) * 31;
@@ -2211,8 +2352,12 @@ function evolveFront(ctx: Ctx): void {
       thickLine(g, 32, 28 + bob, 32, 10 + bob, 3, p.light);
     }
     if (form === 5 && detail >= 1 && signature === 2) {
-      ellipse(g, 32, 34 + bob, 20, 24, p.accent);
-      ellipse(g, 32, 34 + bob, 17, 21, null);
+      // Frost motes, in front. The aura itself is drawn behind the body in
+      // evolveBack: a ring drawn here used to erase the creature it circled.
+      for (let i = 0; i < 5; i++) {
+        const a = (i / 5) * Math.PI * 2 + 0.4;
+        put(g, 32 + Math.round(Math.cos(a) * 19), 34 + Math.round(Math.sin(a) * 21) + bob, p.light);
+      }
     }
     if (form === 5 && detail >= 1 && signature === 1) {
       put(g, 32, 31 + bob, p.light);
@@ -4849,6 +4994,7 @@ export function creatureGrid(species: Species, frame = 0): Grid {
     signature,
     frame: f,
     build: BUILD_BY_NAME[species.name] ?? 0,
+    geo: {},
   };
   if (WOLF_LINE.has(species.name)) {
     emberWolf(ctx);

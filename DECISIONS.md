@@ -1,5 +1,32 @@
 # DECISIONS
 
+## D55 — Growth is geometry, and the base plan owns it
+
+Every creature plan was authored once, at adult size. `detail` could add a horn or
+a second row of spines, so an evolution line was one animal wearing more
+decoration — visible in any contact sheet as nine foxes with nine tail ornaments.
+The fix is not more ornaments: it is that proportions belong to the stage.
+
+**Decision: the base plan computes its masses from `ctx.evoStage` and publishes
+them on `ctx.geo`; ornament layers read `ctx.geo`.** Body radius, leg length, head
+radius and neck length are the four numbers that make a line read as growth, and
+they are the four the base plans now vary. An overlay that draws antlers, plates,
+a mane or a wing roots itself on `geo.hx`/`geo.hy`/`geo.hr` rather than on the
+coordinate the author measured off one stage.
+
+Two traps this created, both worth remembering:
+
+1. **Read `geo` after the call, not before.** `const { geo } = ctx` captures the
+   object reference; `quadBase` assigns a *new* object to `ctx.geo`, so the
+   captured reference is still the empty one and every derived number is `NaN`.
+   `put` silently ignores `NaN` and the sprite loses half its pixels instead of
+   crashing, which is why this looked like an art change and not a bug.
+2. **Keep the masses on the authored band.** The overlays in `evolveBack` and
+   `evolveFront` were tuned against a body centred near y=40 with the head near
+   y=20–28. Growth is expressed inside that band — wider bodies, shorter legs,
+   smaller heads — rather than by moving the animal up the cell, which would have
+   detached every hand-tuned ornament at once.
+
 ## D54 — Fence art is composed from the run, not from the tile
 
 Collision is settled (D53). The art has to agree with it, and a tile at a time

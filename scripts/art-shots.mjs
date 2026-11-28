@@ -1,0 +1,165 @@
+/**
+ * Creature art shots from the running game.
+ *
+ * Drives the real build in Chromium and captures what art review needs: a battle
+ * frame for four species at play scale, the party and guide lists, and a 2x
+ * window scale inspection of the same four. Needs a dev server (default
+ * http://127.0.0.1:3000) and Playwright's chromium.
+ *
+ *   node scripts/art-shots.mjs            # writes docs/screenshots/creature-*.png
+ *   ART_OUT=shots/art node scripts/art-shots.mjs
+ */
+import { chromium } from 'playwright';
+import { mkdirSync } from 'node:fs';
+
+const BASE = process.env.ART_BASE ?? 'http://127.0.0.1:3000';
+const OUT = process.env.ART_OUT ?? 'docs/screenshots';
+mkdirSync(OUT, { recursive: true });
+
+const browser = await chromium.launch({
+  executablePath: process.env.PLAYWRIGHT_EXECUTABLE_PATH || undefined,
+  args: ['--no-sandbox', '--enable-unsafe-swiftshader'],
+});
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const errors = [];
+page.on('pageerror', (e) => errors.push(e.message));
+page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+
+await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+await page.waitForTimeout(1200);
+await page.getByRole('button', { name: 'New game' }).click();
+await page.waitForTimeout(300);
+await page.fill('#wren-name', 'Art');
+await page.getByRole('button', { name: 'Begin' }).click();
+await page.waitForTimeout(1400);
+for (let i = 0; i < 8; i++) {
+  await page.keyboard.press('Space');
+  await page.waitForTimeout(120);
+}
+
+const urls = await page.evaluate(() =>
+  Object.fromEntries(
+    performance
+      .getEntriesByType('resource')
+      .map((r) => r.name)
+      .filter((n) => n.includes('/src/game/'))
+      .map((n) => [n.split('/src/game/')[1].split('?')[0], n]),
+  ),
+);
+
+const SPECIES = ['Pyrewolf', 'Flurrend', 'Quarryclaw', 'Snowveil'];
+
+const setup = async () => {
+  await page.evaluate(async ([urls, names]) => {
+    const { game } = await import(urls['store.ts']);
+    const { makeCreature } = await import(urls['creature.ts']);
+    const { speciesByName } = await import(urls['creatures.ts']);
+    game.screen = 'world';
+    game.dialog = null;
+    game.menu = 'none';
+    game.s.party = names.map((n, i) => makeCreature(speciesByName(n).id, 24 + i * 4));
+    game.s.party.forEach((c) => { c.hp = c.maxHp; });
+    game.touch();
+  }, [urls, SPECIES]);
+};
+
+const shot = async (name, opts = {}) => {
+  await page.waitForTimeout(opts.wait ?? 450);
+  const path = `${OUT}/${name}.png`;
+  await page.screenshot({ path, fullPage: false });
+  console.log('shot', path);
+};
+
+// 1. Battle at play scale, one frame per species.
+await setup();
+for (const name of SPECIES) {
+  await page.evaluate(async ([urls, name]) => {
+    const { game } = await import(urls['store.ts']);
+    const { makeCreature } = await import(urls['creature.ts']);
+    const { speciesByName } = await import(urls['creatures.ts']);
+    const foe = makeCreature(speciesByName(name).id, 26);
+    game.beginBattle({ kind: 'wild', foe, foeTeam: [foe] });
+    game.battle.phase = 'menu';
+  }, [urls, name]);
+  await shot(`creature-battle-${name.toLowerCase()}`);
+}
+
+// 2. Party list and guide list, at play scale.
+await page.evaluate(async (urls) => {
+  const { game } = await import(urls['store.ts']);
+  game.battle = null;
+  game.screen = 'menu';
+  game.menu = 'party';
+  game.touch();
+}, urls);
+await shot('creature-party-list', { wait: 700 });
+
+await page.evaluate(async (urls) => {
+  const { game } = await import(urls['store.ts']);
+  game.menu = 'dex';
+  game.touch();
+}, urls);
+await shot('creature-guide-list', { wait: 700 });
+
+// 3. The same battle at 2x window scale, and one guide card at 2x.
+const setScale = async (scale) => {
+  await page.evaluate(async ([urls, scale]) => {
+    const { prefs } = await import(urls['prefs.ts']);
+    prefs.set({ windowScale: scale });
+  }, [urls, scale]);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForTimeout(1500);
+  // Continue the autosave the first pass wrote.
+  const cont = page.getByRole('button', { name: /Continue/i });
+  if (await cont.count()) {
+    await cont.first().click();
+    await page.waitForTimeout(1200);
+    for (let i = 0; i < 8; i++) {
+      await page.keyboard.press('Space');
+      await page.waitForTimeout(100);
+    }
+  }
+};
+
+await setScale('2');
+// The reload dropped the injected party, so put it back before fighting.
+await page.evaluate(async ([urls, names]) => {
+  const { game } = await import(urls['store.ts']);
+  const { makeCreature } = await import(urls['creature.ts']);
+  const { speciesByName } = await import(urls['creatures.ts']);
+  game.screen = 'world';
+  game.dialog = null;
+  game.menu = 'none';
+  game.s.party = names.map((n, i) => makeCreature(speciesByName(n).id, 24 + i * 4));
+  game.s.party.forEach((c) => { c.hp = c.maxHp; });
+  game.touch();
+}, [urls, SPECIES]);
+await page.evaluate(async (urls) => {
+  const { game } = await import(urls['store.ts']);
+  game.screen = 'world';
+  game.dialog = null;
+  game.menu = 'none';
+  await game.beginBattle({
+    kind: 'wild',
+    foe: (await import(urls['creature.ts'])).makeCreature(
+      (await import(urls['creatures.ts'])).speciesByName('Flurrend').id,
+      25,
+    ),
+    foeTeam: [],
+  });
+  game.battle.foeTeam = [game.battle.foe];
+  game.battle.phase = 'menu';
+}, urls);
+await shot('creature-battle-2x', { wait: 800 });
+
+await page.evaluate(async (urls) => {
+  const { game } = await import(urls['store.ts']);
+  game.battle = null;
+  game.screen = 'menu';
+  game.menu = 'party';
+  game.touch();
+}, urls);
+await shot('creature-party-2x', { wait: 800 });
+
+console.log('errors', JSON.stringify(errors));
+await browser.close();

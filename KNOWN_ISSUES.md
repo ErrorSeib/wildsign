@@ -195,6 +195,27 @@ evolution, nor verified the final-battle credits delay in the browser.
 26. **Props have no interaction.** A barrel, bench or well is solid and silent:
     pressing A at one does nothing. A short line on a bench, or a well that
     restores a little, is authored content waiting to happen.
+27. **A few final forms still draw a full-bleed horizontal band.** The third-stage
+    "crown of light" used to put two horizontal rays across the sprite; v0.58.0
+    inset the sweep and cleared Magmafang and Quarryclaw, but Ashwarden (a
+    stage-three `biped`) still carries a solid run right across its rows. The band
+    is a fill artefact, not art: it survives disabling the crown, so the draw call
+    that produces it has not been found yet. One species, currently.
+28. **The biped plans are the weakest family left.** `bipedBase` gained real
+    growth this pass, but `bipedHooded`, `bipedGolem`, `bipedKnight`,
+    `bipedScarecrow` and `bipedBrute` are still one body with a new hat: a boxy
+    torso, two round shoulder lobes, mitten hands and a square head. They read as
+    dolls in a coat rather than as nine different creatures. This is the single
+    largest art job left.
+29. **Some cross-arch lines still share a body.** Glacierine and Permafrost are
+    both ice quadrupeds of nearly the same mass and read as one animal at battle
+    size; the growth rule separates stages *within* a line better than it
+    separates similar species across lines. Snowveil/Flurrit was fixed this pass;
+    a systematic pass over same-type neighbours has not been done.
+30. **Serpent coils are still shallow.** `serpentBase` now grows its coil and
+    adds a hood from stage two, but the low coil tiers and the ribbon plans read
+    flat next to the bespoke families: the "coil with a fan" silhouette survives
+    on Sandwrithe, Coilit and Coilfang.
 22. **The mantis is the weakest of the ten hand-built families.** It reads as an
     upright insect with a hanging abdomen and a folded strike arm, but it is the
     thinnest silhouette in the roster: the walking legs are 2 px and the arm's
