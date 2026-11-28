@@ -1209,42 +1209,80 @@ function drawRock(ctx: Ctx2, X: number, Y: number, rnd: () => number): void {
 function drawFence(ctx: Ctx2, X: number, Y: number, zone: Zone, x: number, y: number): void {
   const base = Y + 58;
   const top = Y + 30;
-  const rail = '#a97f4d';
-  // A fence may never paint a pixel outside its own tile: the tile is a barrier,
-  // the eight pixels either side are ground the player can stand on, and a rail
-  // drawn there reads as a fence you walked through (D53). Rails therefore stop
-  // exactly at the tile edge when the run continues, and short of it when the
-  // run ends, where an end post caps them so the opening reads as an opening.
-  const left = tileAt(zone, x - 1, y) === '=';
-  const right = tileAt(zone, x + 1, y) === '=';
-  const x0 = left ? X : X + 5;
-  const x1 = right ? X + TILE : X + 59;
+  // Timber, tinted a third of the way to the zone's own walls, so a rail line in
+  // Vesper Keep's cold stone does not look borrowed from a warm village.
+  const rail = mix('#a97f4d', zone.palette.wall, 0.34);
+  const F = (fx: number, fy: number) => tileAt(zone, fx, fy) === '=';
+  // A fence may never paint a pixel outside its own tile: the tile is the
+  // barrier, the pixels either side belong to ground the player can stand on.
+  const left = F(x - 1, y);
+  const right = F(x + 1, y);
+  const up = F(x, y - 1);
+  const down = F(x, y + 1);
+  const hasH = left || right;
+  const hasV = up || down;
+  // Which tile of its horizontal run this is. Posts are placed by run position,
+  // not once per tile, so a two-tile run reads as one fence and not two panels.
+  let runStart = x;
+  while (F(runStart - 1, y)) runStart -= 1;
+  let runEnd = x;
+  while (F(runEnd + 1, y)) runEnd += 1;
+  const idx = x - runStart;
+  const runLen = runEnd - runStart + 1;
 
-  // A soft contact shadow, so the run sits on the grass instead of floating.
-  quad(ctx, [x0, base], [x1, base], [x1, base + 2], [x0, base + 2], 'rgba(24,34,22,0.26)');
-
-  for (const ry of [Y + 36, Y + 48]) {
-    quad(ctx, [x0, ry], [x1, ry], [x1, ry + 4], [x0, ry + 4], rail);
-    quad(ctx, [x0, ry], [x1, ry + 1], [x1, ry + 2], [x0, ry + 2], lighten(rail, 0.2));
-  }
-
-  // Posts every half tile, plus a capped end wherever the run stops.
   const post = (px: number) => {
     quad(ctx, [px, base], [px + 5, base], [px + 5, top], [px, top], darken(rail, 0.4));
     quad(ctx, [px, top], [px + 1, top], [px + 1, base], [px, base], lighten(rail, 0.12));
     quad(ctx, [px, top - 2], [px + 5, top - 2], [px + 5, top], [px, top], darken(rail, 0.18));
   };
-  post(X + 29);
-  if (!left) post(X + 5);
-  if (!right) post(X + 54);
 
-  // A fence running north-south is seen edge-on: without a rail in the depth
-  // direction a vertical run reads as a stack of detached horizontal sticks.
-  // The connector reaches one row up, but only ever into another fence tile.
-  if (tileAt(zone, x, y - 1) === '=') {
-    quad(ctx, [X + 30, Y - 6], [X + 34, Y - 6], [X + 34, base], [X + 30, base], rail);
-    quad(ctx, [X + 30, Y - 6], [X + 31, Y - 6], [X + 31, base], [X + 30, base], lighten(rail, 0.16));
-    quad(ctx, [X + 30, Y - 6], [X + 34, Y - 6], [X + 34, Y - 4], [X + 30, Y - 4], darken(rail, 0.3));
+  // Rails: post to post along the row, stopping at the tile edge only when the
+  // run continues, so adjacent tiles join without a seam and without bleed.
+  const x0 = left ? X : X + 6;
+  const x1 = right ? X + TILE : X + 58;
+  if (hasH) {
+    quad(ctx, [x0, base], [x1, base], [x1, base + 2], [x0, base + 2], 'rgba(24,34,22,0.26)');
+    for (const ry of [Y + 36, Y + 48]) {
+      quad(ctx, [x0, ry], [x1, ry], [x1, ry + 4], [x0, ry + 4], rail);
+      quad(ctx, [x0, ry], [x1, ry + 1], [x1, ry + 2], [x0, ry + 2], lighten(rail, 0.2));
+    }
+    // A run that follows a terrace break steps down with the ground. Capping the
+    // rail at the break keeps the step reading as a fence built on a slope rather
+    // than as two fences that happen to end near each other.
+    const stepL = left && terrainHeight(zone, x - 1, y) !== terrainHeight(zone, x, y);
+    const stepR = right && terrainHeight(zone, x + 1, y) !== terrainHeight(zone, x, y);
+    if (!left || stepL) post(X + 4);
+    if (!right || stepR) post(X + 55);
+    if (idx % 2 === 0) post(X + 29);
+    // A short run is a panel, not part of a long line. A diagonal stay at each
+    // capped end braces it, so two posts and a rail read as installed fence
+    // rather than a stick lying in the grass.
+    if (runLen <= 2) {
+      if (!left) {
+        quad(ctx, [X + 9, Y + 38], [X + 12, Y + 38], [X + 24, base], [X + 21, base], darken(rail, 0.24));
+      }
+      if (!right) {
+        quad(ctx, [X + 50, Y + 38], [X + 53, Y + 38], [X + 41, base], [X + 38, base], darken(rail, 0.24));
+      }
+    }
+  }
+
+  // A run running north-south is seen edge-on. Its rail lives in the depth
+  // direction: it starts one row up — only ever inside another fence tile — and
+  // ends on this row's base line, which is exactly where the next tile's rail
+  // begins, so a long run has no joint at the row boundary.
+  if (hasV) {
+    const yTop = up ? Y - 6 : top;
+    quad(ctx, [X + 15, yTop], [X + 19, yTop], [X + 19, base], [X + 15, base], 'rgba(24,34,22,0.24)');
+    quad(ctx, [X + 30, yTop], [X + 34, yTop], [X + 34, base], [X + 30, base], rail);
+    quad(ctx, [X + 30, yTop], [X + 31, yTop], [X + 31, base], [X + 30, base], lighten(rail, 0.16));
+    quad(ctx, [X + 30, yTop], [X + 34, yTop], [X + 34, yTop + 2], [X + 30, yTop + 2], darken(rail, 0.3));
+    post(X + 26);
+  } else if (!hasH) {
+    // A lone post: an end marker with a leaning stay, never a two-post panel.
+    post(X + 26);
+    quad(ctx, [X + 31, Y + 34], [X + 36, Y + 34], [X + 44, base], [X + 38, base], darken(rail, 0.22));
+    quad(ctx, [X + 31, Y + 34], [X + 36, Y + 34], [X + 35, Y + 40], [X + 31, Y + 40], rail);
   }
 }
 

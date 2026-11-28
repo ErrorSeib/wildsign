@@ -1,5 +1,30 @@
 # DECISIONS
 
+## D54 — Fence art is composed from the run, not from the tile
+
+Collision is settled (D53). The art has to agree with it, and a tile at a time
+cannot: a post at every tile edge says "something ends here" four times per tile,
+which is false, and a horizontal rail that stops at every tile edge says the same.
+So `drawFence` reads the run before it draws. It walks the row to the run's start
+and end, then decides per tile: rails to the edge when the run continues, rails
+stopping short with a capped end post when it ends, and a post on a two-tile
+rhythm measured from the run's start (so post spacing is stable along a long run
+instead of resetting per tile). A vertical run draws its depth rail from the base
+line of the row below so consecutive rows meet exactly.
+
+Two rules behind the details: **a short run gets a brace**, because a one- or
+two-tile run is a panel and an unbraced panel reads as a stick; and **a lone tile
+gets a single post with a stay**, never two posts, because two posts at a lone
+tile is the only composition that lies about how much fence is there. Where a run
+crosses a terrace break the rail is capped on both sides of the step, because a
+rail drawn at each tile's own ground height otherwise appears to break in mid-air.
+
+The consequence to keep in mind when editing levels: **do not put a fence tile in
+the two rows under a house roof or a tree canopy**. Tall scenery is drawn by row
+depth above the ground image, so a rail two rows north of a roof is painted over —
+a barrier the player cannot see. Thornhollow had one; it was deleted rather than
+preserved.
+
 ## D53 — One barrier rule, and the fence art stays inside its tile
 
 The world had three answers to "can I stand here": `WALKABLE` in the tile layer,

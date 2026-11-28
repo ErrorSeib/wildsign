@@ -28,6 +28,18 @@ rendered before the shapes held; the rejected ones and why are in `DECISIONS.md`
 `docs/screenshots/starters-before.png`, `starters-after.png`, `starters-title.png`,
 `starters-battle-fish.png`, `starters-battle-stag.png`.
 
+**v0.57.0 composed the fence art from the run (results recorded here).** The
+probe was re-run after the level edits (Vesper's 2x2 blocks and Thornhollow's
+occluded rail deleted, Millrace's rail unchanged): **1398 approaches, 0
+walk-throughs, 6 world-seam crossings**. The same pass walked along a run, into
+an inside corner, through the Alder pen gate at (9,14) and back, and past the
+Bellwether barrel at (8,7) with a rail beside it — all clean. Visually checked at
+2x in the running game in six places: `docs/screenshots/fence-pen-alder-0-57.png`,
+`fence-pen-slagmoor-0-57.png`, `fence-keep-gate-0-57.png`,
+`fence-bellwether-0-57.png`, `fence-millrace-0-57.png`, `fence-coppervale-0-57.png`.
+The standing limit: a run that crosses a terrace break is capped at the break, not
+curved over it.
+
 **v0.56.0 made the barrier rule single and the fences honest.** New checks:
 
 - `every barrier drawn is a barrier`: every tile in `BARRIER_ART` (fence `=`,

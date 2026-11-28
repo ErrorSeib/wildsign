@@ -177,8 +177,10 @@ const thornhollowTiles = townTiles([
   { x: 20, y: 4, w: 1, h: 9, tile: 'T' },
   { x: 2, y: 8, w: 5, h: 3, tile: 'g' },
   { x: 23, y: 8, w: 5, h: 2, tile: 'g' },
-  { x: 5, y: 12, w: 1, h: 1, tile: '=' },
-  { x: 6, y: 12, w: 1, h: 1, tile: '=' },
+  // (A two-tile rail stood here, in front of the house at (3,14). The roof of
+  // that house draws over rows 12-13, so the rail was a barrier the player could
+  // see but not judge. Removed: it guarded no boundary — the orchard rows and the
+  // town trees already are the town's edges.)
 ]);
 
 const keepTiles = townTiles([
@@ -190,8 +192,8 @@ const keepTiles = townTiles([
   { x: 27, y: 3, w: 1, h: 3, tile: 'H' },
   { x: 6, y: 3, w: 6, h: 2, tile: 'H' },
   { x: 18, y: 3, w: 6, h: 2, tile: 'H' },
-  { x: 4, y: 8, w: 2, h: 2, tile: '=' },
-  { x: 24, y: 8, w: 2, h: 2, tile: '=' },
+  // The courtyard's 2x2 rail blocks were removed: they enclosed nothing and
+  // read as fences guarding no boundary. What remains is the gate lane.
   { x: 2, y: 12, w: 4, h: 3, tile: 'c' },
   { x: 24, y: 12, w: 4, h: 3, tile: 'c' },
   { x: 11, y: 9, w: 8, h: 2, tile: 'f' },

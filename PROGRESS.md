@@ -1,6 +1,7 @@
 # PROGRESS
 
-Last updated: v0.56.0 (ten families — the three starter lines plus the boar, bird, beetle, drake,
+Last updated: v0.57.0 (fence art is composed from the run, so a rail line reads as one
+barrier at play scale and at 2x; ten families — the three starter lines plus the boar, bird, beetle, drake,
 mantis and bee families — are drawn from bespoke skeletons, and nothing on the `insectSpider`,
 `quadDrake`, `insectMantis` or `insectBee` plans uses the shared doll; the hoofed line has a
 per-species proportion knob; aquatic creatures cast a contact shadow; the Emberling line is quad in
@@ -27,7 +28,7 @@ release check.
 - **8** types, **8** capture devices, **3** healing tiers, status cures, revives.
 - **18** areas: 8 towns, 5 routes, 5 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
-- **562** smoke checks + **3,992** battle-pass checks + **1** Playwright browser smoke + a **108
+- **567** smoke checks + **3,992** battle-pass checks + **1** Playwright browser smoke + a **108
   screen** text-size/viewport audit; renderer build **516.72 kB** (164.77 kB gzip), CSS **55.18 kB**
   (11.91 kB gzip).
 - **Desktop:** Windows installer / portable exe / itch zip and Linux AppImage / tar.gz built from the

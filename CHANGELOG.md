@@ -1,5 +1,58 @@
 # CHANGELOG
 
+## [0.57.0] — the rails read the way the rules behave
+
+0.56.0 made the collision rule single and proved it. It left the art: a rail line
+was still drawn tile by tile with a post at both ends of every tile, so a run read
+as a row of panels rather than one barrier, a vertical run had a visible joint at
+every row boundary, a short run looked like a stick lying in the grass, and two
+2x2 rail blocks at the Vesper Keep courtyard edge guarded nothing.
+
+### Changed
+- **Rails run.** `drawFence` is run-aware: it walks the row to find where the run
+  starts, then spans rails from the tile's edge to its other edge when the run
+  continues, and stops short with a capped **end post** where it ends. Interior
+  posts land on a two-tile rhythm from the run's start, so posts read as a rhythm
+  along a fence instead of four per tile.
+- **Vertical runs are one receding line.** The depth-direction rail is drawn from
+  the base line of the row below (or from this tile's top when the run starts
+  here), so consecutive rows meet exactly: no joint at a row boundary.
+- **Short runs are braced panels.** A one- or two-tile run gets a diagonal stay
+  at each capped end. Two posts and a rail now read as a fence someone built,
+  which is what Bellwether's two-yard rails and Coppervale's three-tile rail are.
+- **A lone fence tile is a post, not a panel.** Nothing in the world has an
+  isolated fence tile today; if a level edit makes one, it draws a single post
+  with a leaning stay instead of a two-post panel.
+- **A run that follows a terrace break steps with a cap.** Where a run crosses a
+  change in ground height the rail is capped on both sides of the break, so the
+  step reads as a fence built on a bank rather than two fences that end near each
+  other (Alder's garden and Millrace's roadside rail both do this).
+- **Timber belongs to its zone.** Rail colour is the timber brown mixed a third
+  of the way to the zone's own wall colour, so Vesper Keep's rails read as slate
+  timber instead of a warm-village fence standing in a stone courtyard.
+- **The dead rails are gone.** Vesper Keep's two 2x2 rail blocks (which enclosed
+  nothing at the courtyard edge) were deleted, leaving the gate lane's four rails.
+  Thornhollow's two-tile rail was deleted as well: the house at (3,14) draws its
+  roof over rows 12-13, so the rail was a barrier the player could see but not
+  judge, and it guarded no boundary.
+
+### Verified
+- **Barrier probe, in the running game**: 1398 approaches (every walkable tile
+  facing a fence or hedge, all zones, four directions) via the real `game.move`.
+  **0 walk-throughs**, 6 legitimate world-seam crossings.
+- **Walk feel, in the running game**: along a run (bump, slide one tile, come
+  back, step away), into an inside corner (blocked both ways, escape both ways),
+  through the Alder pen gate at (9,14) and back, and around Bellwether's barrel at
+  (8,7) with the rail beside it — the barrel blocks, the rail beside it blocks,
+  the grass beside them walks. No stuck state.
+- **Looked at 2x**, in the running game: Alder Hollow's pen (long horizontal run,
+  vertical side, gate opening), Slagmoor's crop pen (all four sides plus its gap),
+  Vesper Keep's gate lane (capped gate piers, no dead blocks), Bellwether's braced
+  short rails beside the market stall, Millrace's roadside rail over a terrace
+  break, and Coppervale's rail. Screenshots in `docs/screenshots/fence-*-0-57.png`.
+- `npx tsc --noEmit`, `npm test` (567 checks), `npm run play`, `npm run build`
+  (517.15 kB js, 165.00 kB gzip) and `npm run test:text` (108 screens) all green.
+
 ## [0.56.0] — the fences mean it, and only one rule decides
 
 Fences already blocked in the tile layer. What did not exist was *proof*, a
