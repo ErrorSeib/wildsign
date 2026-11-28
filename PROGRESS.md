@@ -1,8 +1,9 @@
 # PROGRESS
 
-Last updated: v0.52.0 (three starter lines plus the boar and bird families on the first routes are
-drawn from bespoke skeletons; aquatic creatures cast a contact shadow; the Emberling line is quad in
-the data;
+Last updated: v0.53.0 (eight families — three starter lines plus the boar, bird, beetle and drake
+families — are drawn from bespoke skeletons and nothing on the `insectSpider` or `quadDrake` plans
+uses the shared doll; the hoofed line has a per-species proportion knob; aquatic creatures cast a
+contact shadow; the Emberling line is quad in the data;
 the title screen is a drawn night view of Vespera; the pause map is a fitted schematic of the road
 north; every battle panel shows the active creature's health).
 
@@ -26,7 +27,7 @@ release check.
 - **18** areas: 8 towns, 5 routes, 5 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
 - **562** smoke checks + **3,992** battle-pass checks + **1** Playwright browser smoke + a **108
-  screen** text-size/viewport audit; renderer build **498.59 kB** (158.82 kB gzip), CSS **55.18 kB**
+  screen** text-size/viewport audit; renderer build **507.99 kB** (161.94 kB gzip), CSS **55.18 kB**
   (11.91 kB gzip).
 - **Desktop:** Windows installer / portable exe / itch zip and Linux AppImage / tar.gz built from the
   same Vite renderer through Electron 45.5.0. New tags get their real `CHANGELOG.md` section as the
@@ -36,6 +37,18 @@ release check.
   a post-battle forget/replace choice, PP, reload-safe pending moves and evolution build preservation.
 
 ## What was completed recently (details in CHANGELOG)
+
+- **The beetle and drake families (v0.53.0)**: the two frost species on the
+  shared insect plan are a beetle now — domed elytra with a seam and ribs, a
+  pronotum plate, a head with compound eye, mandibles and antennae, six
+  articulated legs planted on the ground and an ice crest that grows per stage —
+  and the ten species on the shared drake plan are a quadruped drake with a
+  carried jawed head, four clawed legs, a counterweight tail, a horn and crest
+  that grow per stage, and a shoulder-mounted leathery wing that folds, half
+  opens and spreads. The hoofed line also gained `BUILD_BY_NAME`/`Ctx.build`, a
+  per-species proportion knob that took Titanslate and Brinemaw from 163 px to
+  970 px apart. Eight of 83 lines are hand-built; the next targets are named in
+  `TODO.md`.
 
 - **The boar and bird families (v0.52.0)**: the five species on the shared boar
   plan (Puddlet, Brinemaw, Cloudpup, Titanslate, Voltmane) are now a heavy

@@ -1,5 +1,72 @@
 # CHANGELOG
 
+## [0.53.0] — the beetle, the drake, and two boars that stop being the same animal
+
+The last two shared body plans big enough to notice are gone. `insectSpider` drew
+two frost species as a ball with eight straight sticks, and `quadDrake` drew ten
+road species — every young drake, pup, cub and toad on the first half of the map
+— as one smooth barrel with a fin of loose triangles and a head stuck on the end.
+Both are hand-built now. The hoofed family also got the per-species proportion
+knob it needed, because Titanslate and Brinemaw were still one animal in two
+palettes.
+
+### Added
+- **A chitinous family** (`family` dispatch `spiderFamily`, species list
+  `SPIDER_LINE`) for **Chillbug** and **Chillcarapace**: a domed elytra with a
+  centre seam, ribs, a lit top and a pale rim; a pronotum plate between shell and
+  head; a head with a compound eye, a mouth line, mandibles and two clubbed
+  antennae; six articulated legs drawn with a coxa at the body, a femur out to a
+  knee block and a tibia down to a flat tarsus on the ground; and an ice crest on
+  the pronotum whose shards grow and lean further back per stage.
+- **A draconic family** (`drakeFamily`, `DRAKE_LINE`) for **Fernick, Frondrake,
+  Elderfrond, Marshwake, Cloudhound, Obsidrake, Zaplet, Staticub, Capacitoad and
+  Frostcub**: a hip, a barrel and a chest with a lit back line and a shoulder
+  blade over the front leg; four legs with a tapered thigh, a knee seal, a shin
+  and three claws; a curved neck to a skull with a snout, jaw, teeth, nostril and
+  a dark eye with a brow; a brow horn and a dorsal crest that grow per stage; and
+  a leathery wing hung from the shoulder — leading edge, elbow joint, wrist,
+  three spars with a scalloped web between them — folded at stage one, half-open
+  at two, spread at three. The crest follows the type (frond lobes, a fin, angular
+  spines, fur tufts), so the ten species still read apart at a glance.
+- **`BUILD_BY_NAME` and `Ctx.build`**: a per-species proportion knob. `0` is the
+  default build, `1` is long and low, `2` is short and tall. Titanslate is `2`,
+  Brinemaw is `1`.
+
+### Changed
+- **`beastGreat` honours the knob**: leg height, body depth, head height, skull
+  size, muzzle length, tusk height, tail length, shell size and fin height all
+  move with it (plus a 3 px crouch or lift of the neck). Titanslate and Brinemaw
+  were **163 px** apart in silhouette — recolours — and are **970 px** apart now.
+  Every consecutive stage in the family clears the 300 px guard by a wide margin
+  (Puddlet → Brinemaw 1,560 px).
+- **The boar tusk is a tusk again.** It was a 4 × 10 pale slab on the jaw; it now
+  tapers from three pixels to one, curves up and back, and carries a lit edge and
+  a dark base ring.
+- **Beetle crest colour** comes from a pale tint of the body rather than
+  `accent2`, which is tan in Stone palettes and read as a brown blotch on a teal
+  shell.
+- **`vite.config.ts`** sets `build.chunkSizeWarningLimit: 540`. The hand-authored
+  sprite module is now roughly 10 kB of art tables in a single boot chunk; the
+  build sits at 507.99 kB against Vite's advisory 500 kB. This is a documented
+  threshold, not a suppressed error — DECISIONS.md D50 has the reasoning and
+  TODO.md the plan if the chunk has to come down for real.
+
+### Verified
+- `npx tsc --noEmit` clean; `npm test` **562 checks**; `npm run play` completes
+  the critical path; `npm run build` **507.99 kB** js (161.94 kB gzip), CSS
+  55.18 kB; `npm run test:text` **108 screens, 0 failing** after a dev-server
+  restart.
+- Contact sheets, every species × eight frames at 144 px, plus a pure-black
+  silhouette pass: `docs/screenshots/beetle-drake-sheet.png` and
+  `beetle-drake-silhouettes.png`.
+- In game at 1440 × 900: `battle-beetle.png`, `battle-drake.png`,
+  `battle-hoofed.png` (the new build knob) and `title-row-0-53.png` (the starter
+  row, still grounded on the v0.52 shadow).
+- Silhouette distances, max over eight frames: Chillbug → Chillcarapace **1,260**;
+  Fernick → Frondrake **1,453**; Frondrake → Elderfrond **1,330**;
+  Titanslate ↔ Brinemaw **970**; Puddlet → Brinemaw **1,560**.
+- No type, stat, evolution level, learnset, ACT set or balance number changed.
+
 ## [0.52.0] — the boar and the bird, and the fish touch the ground
 
 The three starter lines are bespoke, but one screen from the title the shared

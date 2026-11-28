@@ -63,13 +63,14 @@ evolution, nor verified the final-battle credits delay in the browser.
     records post-credits wild wins, but no one has completed a genuine post-game rematch/guide run in
     the browser from start to finish.
 11. **Creature art is being reworked line by line, and most of it is still only checked at sprite
-    scale.** Six lines are hand-built now: Emberling's wolf (v0.50.0), Finlet's fish and Spriglet's
-    deer (v0.51.0), and the boar plan (Puddlet, Brinemaw, Cloudpup, Titanslate, Voltmane) and bird
-    plan (Chirpet, Skatide, Galecrest) in v0.52.0. Each was reviewed on a 144-pixel contact sheet
-    with eight frames and in the running game. The other ~75 lines still come off the shared body
-    plans; the most generic left are `insectSpider`, `quadDrake` and `bipedHooded`. Phone-width
-    battles, all eight idle frames of every species, and every evolution in motion remain
-    unreviewed.
+    scale.** Eight families are hand-built now: Emberling's wolf (v0.50.0), Finlet's fish and
+    Spriglet's deer (v0.51.0), the boar and bird plans (v0.52.0), and the beetle and drake plans
+    (v0.53.0) — which between them cover every species that used to draw from `insectSpider` and
+    `quadDrake`. Each was reviewed on a 144-pixel contact sheet with eight frames, a silhouette pass
+    and in the running game. The other ~72 lines still come off the shared body plans; the most
+    generic left are `bipedHooded`, `insectMantis`, `insectBee` and the `quad` forms other than the
+    wolf and the drake. Phone-width battles, all eight idle frames of every species, and every
+    evolution in motion remain unreviewed.
 12. **Timing and ACT are desktop-checked only.** The timing bar, fifth console button and ACT panel
     were reviewed at 1440×900 in one real wild battle. Phone-width wrapping, touch timing, the
     reduced-motion path, and the perfect/good bands by hand remain unverified.
@@ -172,7 +173,16 @@ evolution, nor verified the final-battle credits delay in the browser.
     contact shadow at the ground line (three rows, added after the cel pass, only into empty pixels).
     Verified on the title card's starter row and in battle. The rule to keep: any future legless
     creature gets a shadow, not a pair of sticks.
-19. **Two stage-three boars are close cousins.** Titanslate and Brinemaw share the boar skeleton and
-    differ by ornament and palette, **163 px** apart in silhouette (stage-to-stage inside a line is
-    1,500+ px). A dedicated build per species would need a per-species skeleton knob rather than the
-    three stage builds — worth doing if more species land on this family.
+19. **Two stage-three boars were close cousins — fixed in v0.53.0.** `Ctx.build` (from
+    `BUILD_BY_NAME`) moves leg height, body depth, head height, skull and muzzle size, tail length,
+    shell size and horn length per species, so Titanslate is short and tall where Brinemaw is long
+    and low: **970 px** apart in silhouette instead of 163. The rule for any future plan that hosts
+    two same-stage species is to add a build knob or a per-species variant rather than an ornament.
+20. **The beetle plan has no stage-three species.** `beetleGreat` (the third build) is drawn but
+    nothing on the plan uses it, so it is exercised by the silhouette run and not by play. If a
+    third frost species lands here it will need a pass of its own; the other choice is to delete the
+    build and assert the plan is two-stage only.
+21. **The main chunk is 507.99 kB.** One boot chunk, of which roughly 10 kB is the hand-authored
+    sprite module. Vite's 500 kB figure is an advisory that was raised to 540 kB with a reason
+    (DECISIONS D50) rather than silenced; if it needs to come down for real, the plan in TODO.md is
+    to split `creatureArt.ts` behind a dynamic import at the first screen that needs a sprite.

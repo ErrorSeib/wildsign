@@ -7,8 +7,8 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.52.0) |
-| Build | `npm run build` | clean, 498.59 kB js (158.82 kB gzip), 55.18 kB css (11.91 kB gzip) (v0.52.0) |
+| Types | `npx tsc --noEmit` | clean (v0.53.0) |
+| Build | `npm run build` | clean, 507.99 kB js (161.94 kB gzip), 55.18 kB css (11.91 kB gzip) (v0.53.0); the >500 kB advisory is raised to 540 kB in `vite.config.ts` (DECISIONS D50) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
 | Smoke suite | `npm test` | 562 checks pass, including maps, save slots, keys, Mercy, ACT options/CHECK text, stored moves, trainer classes, status icons, post-game journal counts, long-road levels/wins, median-party anchoring and the route ramp, story trainer peaks and cap guards, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands, distinct max-level movesets at every evolution stage and family signatures, FPS defaults, old-pref migration and overworld relief invariants, the outdoor seam invariants and camera continuity at zone seams, seam-hedge ownership, map overlap and north-row placement, settlement music motifs and fight-theme routing, volume clamping/persistence, text-size snapping/range/persistence, and map card names short enough to fit at Largest text |
 | Browser smoke | `npm run test:browser` | 1 test passes in 13.8s on the cloud Chromium build: title → creator → starter → first battle → journal; independent Playwright server on port 4173 |
@@ -27,6 +27,31 @@ rendered before the shapes held; the rejected ones and why are in `DECISIONS.md`
 (D47 for the wolf, D48 for the deer and fish). Archive:
 `docs/screenshots/starters-before.png`, `starters-after.png`, `starters-title.png`,
 `starters-battle-fish.png`, `starters-battle-stag.png`.
+
+**v0.53.0 added the beetle and drake families**, which between them cover every
+species that used the `insectSpider` and `quadDrake` plans: **Chillbug,
+Chillcarapace** (beetle) and **Fernick, Frondrake, Elderfrond, Marshwake,
+Cloudhound, Obsidrake, Zaplet, Staticub, Capacitoad, Frostcub** (drake). Both
+were reviewed as 144 px contact sheets with all eight frames and a pure-black
+silhouette pass (`docs/screenshots/beetle-drake-sheet.png`,
+`beetle-drake-silhouettes.png`) and in battle at 1440 × 900. Rejected passes are
+in `DECISIONS.md` D50.
+
+**The build knob.** `Ctx.build` (from `BUILD_BY_NAME`) is how two species on one
+plan stop being one animal in two palettes: `0` default, `1` long and low, `2`
+short and tall. `beastGreat` reads it; every new family must either read it or
+be genuinely per-species. The stage-three boars it was added for:
+
+| pair | before | after |
+| --- | --- | --- |
+| Titanslate ↔ Brinemaw | 163 px | **970 px** |
+| Puddlet → Brinemaw | 1,547 px | 1,560 px |
+
+| pair (new families) | distance |
+| --- | --- |
+| Chillbug → Chillcarapace | 1,260 px |
+| Fernick → Frondrake | 1,453 px |
+| Frondrake → Elderfrond | 1,330 px |
 
 **v0.52.0 added two more bespoke families**: the boar plan (Puddlet, Brinemaw,
 Cloudpup, Titanslate, Voltmane) and the bird plan (Chirpet, Skatide, Galecrest).

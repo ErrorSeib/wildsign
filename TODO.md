@@ -54,10 +54,23 @@ bottom as a record.
       shoulder-mounted layered wing, beak, talons, tail feathers and a crest.
 - [x] **Ground the fish** (v0.52.0): the fish family casts a contact shadow at the ground line; the
       rule is recorded in `DECISIONS.md` (D49).
-- [ ] **Redraw the next-worst lines**: `insectSpider`, `quadDrake` and `bipedHooded` are the most
-      generic silhouettes left in the guide.
-- [ ] Give the boar family a per-species build knob so two stage-three cousins are not just
-      ornament variants (Titanslate ↔ Brinemaw are 163 px apart; KNOWN_ISSUES 19).
+- [x] **Redraw the insect plan** (v0.53.0): Chillbug and Chillcarapace are a frost beetle — domed
+      elytra with a seam and ribs, a pronotum plate, a head with a compound eye, mandibles and
+      clubbed antennae, six articulated legs planted on the ground, and an ice crest on the
+      pronotum that grows and leans back per stage.
+- [x] **Redraw the drake plan** (v0.53.0): Fernick, Frondrake, Elderfrond, Marshwake, Cloudhound,
+      Obsidrake, Zaplet, Staticub, Capacitoad and Frostcub are a quadruped drake — hip/barrel/chest
+      masses with a lit back, four clawed legs, a curved neck to a jawed snout, a counterweight
+      tail, a horn and type crest that grow per stage, and a shoulder-mounted leathery wing that
+      folds, half opens and spreads. No species on the plan uses the shared doll.
+- [x] **Per-species build knob** (v0.53.0): `Ctx.build`/`BUILD_BY_NAME` took Titanslate and
+      Brinemaw from 163 px to 970 px apart in silhouette; the rule is in TESTING.md.
+- [ ] **Redraw the next-worst lines**: `bipedHooded`, `insectMantis` and `insectBee` are the most
+      generic silhouettes left, and `quad` forms other than the wolf and the drake.
+- [ ] Give the beetle's legs one more pass: six 2–3 px legs read at 144 px but the front pair is
+      the weakest line in the family, and `beetleGreat` has no species to play (KNOWN_ISSUES 20).
+- [ ] If the main chunk has to come down: split `creatureArt.ts` behind a dynamic import at the
+      first screen that needs a sprite (DECISIONS D50, KNOWN_ISSUES 21).
 - [ ] Review every species' eight idle frames at display scale, not just frame 0.
 
 - [x] Outdoor projection pass: 0.72 ground depth, 0.49 shear, counter-scaled trees/roofs/characters,

@@ -1,5 +1,77 @@
 # DECISIONS
 
+## D50 — A beetle is not a spider, a build knob beats an ornament, and ten drakes need a wing
+
+D49 left the boar and bird families hand-built and named `insectSpider`,
+`quadDrake` and `bipedHooded` as the worst silhouettes left. This pass took the
+first two, plus the knob D49 promised for the two stage-three boars.
+
+**The species, from the dex.** The shared `insectSpider` plan drew **Chillbug**
+(Frost, stage 1) and **Chillcarapace** (Frost/Stone, stage 2). The shared
+`quadDrake` plan drew **Fernick, Frondrake, Elderfrond, Marshwake, Cloudhound,
+Obsidrake, Zaplet, Staticub, Capacitoad and Frostcub** — ten species, stages one
+to three, six types, including a toad and three cubs. (Thistlevine is listed on
+the drake form in the data but the deer family claims it first; the dispatch
+order matters and is asserted by the silhouette runs below.)
+
+**Rejected pass 1 — a spider.** The first build was eight legs with the femur
+raised above the back and a long tibia back down to the ground. At 96 px the two
+long legs on each side met high over the body and the silhouette read as a
+creature with **horns**, and eight 2 px legs read as noise rather than anatomy.
+Rejected pass 2 moved the knees outside the body; it read as a wide blob on
+stilts. The species are named *Chillbug* and *Chillcarapace*, so the third
+approach abandoned the spider: a beetle has one dominant mass, a plate and a head
+— the same three reads that make the bird family work — and six legs is exactly
+what an insect has. That is the version in the game, and it is the reason the
+file still says `spiderFamily`: the plan name is the data's, the animal is the
+dex's.
+
+**Rejected pass 3 — a birthday crown.** The beetle's ice crest was initially
+centred over the pronotum with three equal shards on a bar; at sprite scale it
+read as a party hat. The crest is now asymmetric, leans further back per stage
+and is rooted on the pronotum behind the head, and its colour is a pale tint of
+the **body**, not `accent2` — `accent2` is tan in Stone palettes and turned into
+a brown blotch on a teal shell.
+
+**Rejected pass 4 — the paper wing.** The first drake wings reused `birdWing`,
+which is built for feathers: at this scale a five-primary fan over a quadruped
+became a plain triangle that read as a sheet of paper laid over the back, and in
+stage one the shoulder root sat above the back line so the wing floated. The
+drake now has its own `drakeWing`: leathery membrane, a lit leading edge, an
+elbow joint, a wrist, three spars with a claw on each and a scalloped web
+between them, rooted inside the chest so the body overlaps the root. The pose
+carries the stage: folded against the flank, half-open over the back, spread.
+
+**Rejected pass 5 — floating crest and a stitched belly.** The dorsal crest was
+drawn one pixel above the back line, so all ten drakes had floating triangles
+above the spine, and the belly band alternated two colours per column and read
+as stitching. The crest is rooted two pixels inside the back; the belly is a
+solid two-row band with a dark line under it.
+
+**The build knob.** D49 recorded Titanslate and Brinemaw 163 px apart — the same
+skeleton with different ornaments — and said a per-species knob was the next
+step. `Ctx.build` reads `BUILD_BY_NAME`: `1` is long and low (Brinemaw), `2` is
+short and tall (Titanslate). The knob moves leg height, body depth, head height,
+skull size, muzzle length, tusk height, tail length, shell size and fin height,
+and adds a 3 px crouch or lift of the neck, so the two read as a hippo-ish water
+boar and a stocky slate titan rather than two paint jobs. 163 px → **970 px**.
+The rule is now in TESTING.md: a plan that hosts two same-stage species gets a
+knob or a per-species variant, never an ornament.
+
+**The tusk.** The 4 × 10 pale slab that passed as a tusk in v0.52 read as a
+white flag on Titanslate once his skull grew. It is a tapered tusk now: three
+pixels at the jaw, one at the tip, curving up and back with a lit edge, a shaded
+side and a dark base ring.
+
+**The chunk threshold.** The build crossed Vite's advisory 500 kB (507.99 kB) as
+the art module grew. Rather than hide it, `chunkSizeWarningLimit` is set to
+540 with the reason in the config: this is a warning, not a cap, the whole game
+is one boot chunk by design, and the real fix if it needs to come down is to
+load `creatureArt.ts` dynamically at the first screen that needs a sprite. That
+is written down in TODO.md and KNOWN_ISSUES 21 so it is a decision, not an
+accident.
+
+
 ## D49 — A beast with two masses, a wing with a joint, and shadows for swimmers
 
 D47 and D48 gave the starter lines their own skeletons; the shared plans still

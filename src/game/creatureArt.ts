@@ -374,6 +374,12 @@ interface Ctx {
   signature: number;
   /** The idle frame, 0..7, for art that needs more than the breathing bob. */
   frame: number;
+  /**
+   * A per-species proportion knob (0 default). 1 is long and low, 2 is short
+   * and tall, so two species on the same plan are different animals rather than
+   * one animal in two palettes (KNOWN_ISSUES 19).
+   */
+  build: number;
 }
 
 function ears(ctx: Ctx, cx: number, cy: number, long: boolean): void {
@@ -3066,18 +3072,20 @@ function beastHead(
   beastEye(ctx, hx + 1, y - 4);
   rect(g, hx, y - 5, 5, 1, p.dark);
   if (tusk > 0) {
-    const tx = hx + muzzle;
-    poly(
-      g,
-      [
-        [tx, y + 4 + jaw],
-        [tx + 3, y + 3 + jaw],
-        [tx + 2, y + 1 - tusk],
-        [tx - 1, y + 2 - tusk],
-      ],
-      lighten(p.belly, 0.3),
-    );
-    put(g, tx + 1, y + 1 - tusk, EYE_W);
+    // A tusk that tapers and curves up out of the jaw, not a pale slab.
+    const tx = hx + muzzle - 1;
+    const by = y + 4 + jaw;
+    const horn = mix(p.belly, p.body, 0.25);
+    for (let i = 0; i < tusk; i++) {
+      const t = i / Math.max(1, tusk - 1);
+      const w = Math.max(1, Math.round(3 - t * 2));
+      const px = tx + Math.round(t * 2);
+      rect(g, px, by - i, w, 1, i > tusk - 3 ? EYE_W : horn);
+      put(g, px, by - i, lighten(horn, 0.25));
+      if (i > 1) put(g, px + w - 1, by - i, darken(horn, 0.2));
+    }
+    put(g, tx + 2, by - tusk + 1, EYE_W);
+    rect(g, tx - 1, by, 4, 1, p.dark);
   }
   if (horn) {
     poly(
@@ -3188,24 +3196,41 @@ function beastGreat(ctx: Ctx): void {
   const cy = 40;
   const sway = Math.round(Math.sin((frame / 8) * Math.PI * 2) * 2);
   const shift = frame === 1 || frame === 2 ? 1 : 0;
-  beastLeg(ctx, 14, cy + 4 + bob, 7, 10, true);
-  beastLeg(ctx, 36, cy + 4 + bob, 7, 10, true);
-  beastTail(ctx, 9, cy - 3, 9, sway, type === 'Volt');
-  beastBody(ctx, cy, [12, 11], [17, 11], [11, 10]);
-  beastLeg(ctx, 19 + shift, cy + 5 + bob, 8, 11, false);
-  beastLeg(ctx, 41 + shift, cy + 5 + bob, 8, 11, false);
+  // The build knob (BUILD_BY_NAME): 1 is long and low, 2 is short and tall, so
+  // two stage-three cousins are two animals rather than one in two palettes.
+  const build = ctx.build;
+  const tall = build === 2 ? 2 : 0;
+  const crouch = build === 1 ? 3 : build === 2 ? -3 : 0;
+  const legH = 10 + tall - (build === 1 ? 1 : 0);
+  const legH2 = 11 + tall - (build === 1 ? 1 : 0);
+  beastLeg(ctx, 14, cy + 4 + bob, 7, legH, true);
+  beastLeg(ctx, 36, cy + 4 + bob, 7, legH, true);
+  beastTail(ctx, 9, cy - 3, 9 + (build === 1 ? 4 : build === 2 ? -2 : 0), sway, type === 'Volt');
+  beastBody(ctx, cy, [12 + (build === 1 ? 1 : 0), 11], [17, 11 + (build === 2 ? 1 : 0)], [11, 10]);
+  beastLeg(ctx, 19 + shift, cy + 5 + bob, 8, legH2, false);
+  beastLeg(ctx, 41 + shift, cy + 5 + bob, 8, legH2, false);
   // A stone boar wears a domed shell over the shoulders; water beasts grow a
   // tall dorsal fin. Both change the outline, not just the colour.
   if (type === 'Stone') {
-    ellipse(g, 38, cy - 12 + bob, 11, 5, p.accent2);
-    ellipse(g, 38, cy - 13 + bob, 8, 3, p.dark);
+    const shell = build === 2 ? 3 : 0;
+    ellipse(g, 38, cy - 12 - shell + bob, 11 + shell, 5 + shell * 0.6, p.accent2);
+    ellipse(g, 38, cy - 13 - shell + bob, 8 + shell, 3 + shell * 0.5, p.dark);
     for (let i = 0; i < 5; i++) put(g, 33 + i * 3, cy - 15 + bob + (i % 2), p.belly);
     for (let i = 0; i < 3; i++) put(g, 42 + i, cy - 9 + bob + i, p.belly);
   }
-  beastFins(ctx, 27, cy - 10, type === 'Tide' ? 9 : 0, ctx.type2 === 'Frost' && type !== 'Tide' ? 3 : 0);
-  poly(g, [[34, cy - 5 + bob], [37, cy - 15 + bob], [46, cy - 13 + bob], [45, cy - 1 + bob]], p.body);
-  poly(g, [[36, cy - 6 + bob], [38, cy - 12 + bob], [44, cy - 11 + bob], [43, cy - 4 + bob]], p.light);
-  beastHead(ctx, 43, cy - 8, [10, 8], 10, 2, type === 'Tide' || type === 'Stone' ? 7 : 0, type === 'Stone');
+  beastFins(ctx, 27, cy - 10, type === 'Tide' ? 9 + (build === 1 ? 2 : 0) : 0, ctx.type2 === 'Frost' && type !== 'Tide' ? 3 : 0);
+  poly(g, [[34, cy - 5 + bob + crouch], [37, cy - 15 + bob], [46, cy - 13 + crouch + bob], [45, cy - 1 + bob + crouch]], p.body);
+  poly(g, [[36, cy - 6 + bob + crouch], [38, cy - 12 + bob], [44, cy - 11 + crouch + bob], [43, cy - 4 + bob + crouch]], p.light);
+  beastHead(
+    ctx,
+    43,
+    cy - 8 + crouch,
+    [10 + (build === 2 ? 1 : 0), 8 + (build === 2 ? 1 : 0)],
+    10 + (build === 1 ? 3 : 0),
+    2,
+    type === 'Tide' || type === 'Stone' ? 7 + (build === 2 ? 2 : 0) : 0,
+    type === 'Stone',
+  );
   if (type === 'Volt' || type === 'Gale') beastBristles(ctx, 33, cy - 13, 43, cy - 22, 6, sway);
   for (let i = 0; i < 5; i++) put(g, 20 + i * 5, cy - 5 + bob + (i % 2), p.accent);
 }
@@ -3218,6 +3243,16 @@ function beastFamily(ctx: Ctx): void {
 
 /** Species the shared boar plan used to draw. */
 const BOAR_LINE = new Set(['Puddlet', 'Brinemaw', 'Cloudpup', 'Titanslate', 'Voltmane']);
+
+/**
+ * Proportion knobs for species that share a plan. 1 = long and low, 2 = short
+ * and tall. Titanslate and Brinemaw are both stage-three boars and were 163 px
+ * apart in silhouette before this; the knob is what makes them two animals.
+ */
+const BUILD_BY_NAME: Record<string, number> = {
+  Brinemaw: 1,
+  Titanslate: 2,
+};
 
 /* --------------------------------------------------------- the bird line */
 
@@ -3433,6 +3468,604 @@ function birdFamily(ctx: Ctx): void {
 
 /** Species the shared bat plan used to draw. */
 const BIRD_LINE = new Set(['Chirpet', 'Skatide', 'Galecrest']);
+
+/* ------------------------------------------------------- the frost spider line */
+
+/**
+ * A chitinous family. The shared `insectSpider` plan hung eight straight sticks
+ * off one ball, so the two frost species read as a squashed star with a bump.
+ * This is a spider: abdomen, thorax and head are three masses with a waist
+ * between them, the thorax wears a plated carapace, four pairs of legs have a
+ * coxa at the body, a femur raised above the back and a tibia coming down to a
+ * planted foot, and the head carries a cluster of eyes, chelicerae and fangs.
+ * The crest of ice grows with the stage.
+ */
+
+/** One jointed leg: coxa at the body, femur out to the knee, tibia to the foot. */
+function spiderLeg(
+  ctx: Ctx,
+  hip: [number, number],
+  knee: [number, number],
+  foot: [number, number],
+  far: boolean,
+): void {
+  const { g, p, bob } = ctx;
+  const femur = far ? darken(p.body, 0.3) : p.accent2;
+  const tibia = far ? darken(p.body, 0.42) : p.body;
+  const hx = hip[0];
+  const hy = hip[1] + bob;
+  const kx = knee[0];
+  const ky = knee[1] + bob;
+  const fx = foot[0];
+  const fy = foot[1] + bob;
+  thickLine(g, hx, hy, kx, ky, far ? 2 : 3, femur);
+  thickLine(g, kx, ky, fx, fy, far ? 2 : 2, tibia);
+  // The knee: a block over the bend, so the joint is a joint.
+  rect(g, kx - 1, ky - 1, 2, 2, far ? darken(p.body, 0.2) : lighten(p.accent2, 0.25));
+  put(g, kx - 1, ky - 1, far ? darken(p.body, 0.05) : lighten(p.accent2, 0.5));
+  // Coxa: a stub where the leg meets the body.
+  rect(g, hx - 1, hy - 1, 2, 2, far ? darken(p.body, 0.15) : lighten(p.body, 0.1));
+  // Foot: flat on the ground, two toes.
+  rect(g, fx - 2, fy, 4, 1, far ? darken(p.dark, 0.2) : p.dark);
+  put(g, fx + 1, fy - 1, far ? darken(p.belly, 0.45) : p.belly);
+}
+
+/** Ice grown out of the pronotum, swept back: the family's crest. */
+function insectCrest(ctx: Ctx, x: number, y: number, count: number, h: number, sway: number): void {
+  const { g, p, bob } = ctx;
+  // Pale body colour, not the accent: an accent crest reads as a brown blotch
+  // in Stone palettes, where accent2 is tan.
+  const ice = lighten(p.body, 0.5);
+  for (let i = 0; i < count; i++) {
+    const sx = x + i * 5;
+    const tip = h - i * 2;
+    const lean = -2 - i + sway;
+    poly(
+      g,
+      [
+        [sx - 2, y + 2 + bob],
+        [sx + lean, y - tip + bob],
+        [sx + 2, y + 2 + bob],
+      ],
+      ice,
+    );
+    for (let k = 2; k < tip; k += 2) put(g, sx - 1 + Math.round((lean + 1) * (k / tip)), y - k + bob, lighten(ice, 0.3));
+    put(g, sx + lean, y - tip + bob, EYE_W);
+    put(g, sx - 2, y + 2 + bob, p.dark);
+  }
+}
+
+/** Elytra: a domed shell with a centre seam, ribs and a lit top. */
+function beetleShell(ctx: Ctx, cx: number, cy: number, r: [number, number], ribs: number): void {
+  const { g, p, bob } = ctx;
+  const y = cy + bob;
+  ellipse(g, cx, y, r[0], r[1], p.body);
+  // The seam down the middle of the wing cases.
+  for (let k = -r[1] + 2; k <= r[1] - 3; k++) {
+    const t = k / r[1];
+    put(g, cx + Math.round(t * 3), y + k, darken(p.body, 0.3));
+  }
+  // Ribs: shallow arcs that follow the dome.
+  for (let i = 1; i <= ribs; i++) {
+    const ox = cx - Math.round(r[0] * 0.55) + i * 3;
+    for (let k = -r[1] + 3; k <= r[1] - 4; k++) {
+      const t = k / r[1];
+      if (Math.abs(t) > 0.85) continue;
+      put(g, ox + Math.round(t * t * 3), y + k, darken(p.body, 0.16));
+    }
+  }
+  // Lit top, shadowed skirt, pale rim at the bottom edge.
+  ellipse(g, cx - 1, y - Math.round(r[1] * 0.55), Math.round(r[0] * 0.62), 2, lighten(p.body, 0.22));
+  for (let x = cx - r[0] + 2; x <= cx + r[0] - 2; x++) {
+    const d = Math.abs(x - cx) / r[0];
+    put(g, x, y + Math.round(r[1] * (0.7 + d * 0.22)), mix(p.belly, p.body, 0.5));
+    put(g, x, y + Math.round(r[1] * (0.86 + d * 0.1)), darken(p.body, 0.34));
+  }
+  // Rear tip, so the shell is not a plain oval.
+  poly(g, [[cx - r[0] + 2, y + 2], [cx - r[0] - 3, y + 1], [cx - r[0] + 1, y + 5]], darken(p.body, 0.1));
+}
+
+/** The pronotum: a hard plate between the shell and the head. */
+function beetleThorax(ctx: Ctx, cx: number, cy: number, w: number, h: number): void {
+  const { g, p, bob } = ctx;
+  const y = cy + bob;
+  poly(
+    g,
+    [
+      [cx - w, y + h],
+      [cx - w + 1, y - h],
+      [cx + w - 2, y - h + 1],
+      [cx + w - 1, y + h],
+    ],
+    p.body,
+  );
+  poly(
+    g,
+    [
+      [cx - w + 2, y - h + 1],
+      [cx + w - 2, y - h + 2],
+      [cx + w - 2, y - 1],
+      [cx - w + 2, y - 1],
+    ],
+    darken(p.body, 0.22),
+  );
+  rect(g, cx - w, y + h - 1, w * 2, 2, darken(p.body, 0.25));
+  for (let i = 0; i < 2; i++) put(g, cx - 1 + i * 3, y - h + 2, lighten(p.accent2, 0.35));
+  rect(g, cx + w - 1, y - h + 2, 1, h * 2 - 3, darken(p.body, 0.2));
+}
+
+/** Head with mandibles, a compound eye and antennae. */
+function beetleHead(ctx: Ctx, hx: number, hy: number, grow: number, mouth: boolean): void {
+  const { g, p, bob } = ctx;
+  const y = hy + bob;
+  ellipse(g, hx, y, 5 + grow, 4.5 + grow, p.body);
+  ellipse(g, hx - 1, y - 2, 3, 1, lighten(p.body, 0.2));
+  // A dark mouth line under the eye, so the head is not a blank ball.
+  rect(g, hx - 2, y + 2, 4, 1, darken(p.body, 0.3));
+  // Compound eye: a dark lozenge with a catchlight, the anatomy of an insect.
+  poly(g, [[hx + 1, y - 2], [hx + 4, y - 1], [hx + 4, y + 1], [hx + 1, y + 2]], INK);
+  put(g, hx + 3, y - 1, EYE_W);
+  put(g, hx + 1, y + 1, darken(p.dark, 0.2));
+  // Mandibles: two tusks that open forward.
+  if (mouth) {
+    poly(g, [[hx + 3, y + 2], [hx + 7, y + 3], [hx + 4, y + 4]], mix(p.belly, p.dark, 0.4));
+    poly(g, [[hx + 3, y + 3], [hx + 6, y + 5], [hx + 2, y + 4]], mix(p.belly, p.body, 0.35));
+    put(g, hx + 6, y + 3, EYE_W);
+    put(g, hx + 3, y + 3, p.dark);
+  }
+  // Antennae: two feelers with club tips.
+  for (const [dx, dy, len] of [
+    [1, -1, 5],
+    [2, 0, 4],
+  ] as [number, number, number][]) {
+    for (let i = 1; i <= len; i++) {
+      put(g, hx + 2 + dx * i - Math.round(i * 0.4), y - 3 - dy * i, i === len ? p.accent : p.dark);
+    }
+    rect(g, hx + 2 + dx * len - Math.round(len * 0.4), y - 3 - dy * len, 2, 1, p.accent);
+  }
+}
+
+function beetleHatchling(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const sway = frame === 2 || frame === 3 ? 1 : 0;
+  // Far legs first: shorter, darker, planted a little inside.
+  for (const [hipX, hipY, kneeX, kneeY, footX] of [
+    [40, 46, 46, 47, 51],
+    [36, 47, 40, 50, 45],
+    [30, 47, 26, 42, 21],
+  ]) {
+    spiderLeg(ctx, [hipX, hipY], [kneeX, kneeY], [footX, 54], true);
+  }
+  beetleShell(ctx, 26, 45, [11, 10], 2);
+  beetleThorax(ctx, 37, 43, 4, 4);
+  // Ice crest on the pronotum, sweeping back over the shell.
+  insectCrest(ctx, 32, 36, 2, 5, sway);
+  for (const [hipX, hipY, kneeX, kneeY, footX] of [
+    [42, 46, 50, 47, 56],
+    [37, 48, 44, 52, 50],
+    [30, 48, 24, 44, 16],
+  ]) {
+    spiderLeg(ctx, [hipX, hipY], [kneeX, kneeY], [footX, 57], false);
+  }
+  beetleHead(ctx, 46, 41, 0, true);
+  put(g, 41, 39 + bob, p.accent);
+}
+
+function beetleCarapace(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const sway = frame === 2 || frame === 3 ? 2 : 0;
+  for (const [hipX, hipY, kneeX, kneeY, footX] of [
+    [41, 45, 48, 44, 52],
+    [37, 46, 42, 49, 46],
+    [30, 46, 25, 40, 19],
+  ]) {
+    spiderLeg(ctx, [hipX, hipY], [kneeX, kneeY], [footX, 51], true);
+  }
+  beetleShell(ctx, 24, 44, [13, 11], 3);
+  beetleThorax(ctx, 38, 41, 4.5, 4.5);
+  insectCrest(ctx, 32, 33, 3, 7, sway);
+  for (const [hipX, hipY, kneeX, kneeY, footX] of [
+    [43, 45, 53, 45, 59],
+    [38, 47, 47, 52, 52],
+    [30, 47, 23, 42, 13],
+  ]) {
+    spiderLeg(ctx, [hipX, hipY], [kneeX, kneeY], [footX, 55], false);
+  }
+  beetleHead(ctx, 48, 39, 0.5, true);
+  put(g, 42, 37 + bob, p.accent);
+  put(g, 32, 47 + bob, p.accent2);
+}
+
+function beetleGreat(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const sway = frame === 2 || frame === 3 ? 2 : 0;
+  for (const [hipX, hipY, kneeX, kneeY, footX] of [
+    [43, 43, 51, 42, 54],
+    [38, 44, 44, 48, 48],
+    [30, 44, 24, 38, 17],
+  ]) {
+    spiderLeg(ctx, [hipX, hipY], [kneeX, kneeY], [footX, 49], true);
+  }
+  beetleShell(ctx, 22, 42, [15, 13], 4);
+  beetleThorax(ctx, 39, 39, 5, 5);
+  insectCrest(ctx, 33, 31, 4, 9, sway);
+  for (const [hipX, hipY, kneeX, kneeY, footX] of [
+    [45, 43, 56, 43, 61],
+    [40, 45, 50, 51, 54],
+    [30, 45, 22, 40, 10],
+  ]) {
+    spiderLeg(ctx, [hipX, hipY], [kneeX, kneeY], [footX, 54], false);
+  }
+  beetleHead(ctx, 50, 37, 1, true);
+  put(g, 43, 35 + bob, p.accent);
+  put(g, 30, 46 + bob, p.accent2);
+}
+
+function spiderFamily(ctx: Ctx): void {
+  if (ctx.evoStage === 0) beetleHatchling(ctx);
+  else if (ctx.evoStage === 1) beetleCarapace(ctx);
+  else beetleGreat(ctx);
+}
+
+/** Species the shared spider plan used to draw. */
+const SPIDER_LINE = new Set(['Chillbug', 'Chillcarapace']);
+
+/* --------------------------------------------------------- the drake line */
+
+/**
+ * A draconic family. The shared `quadDrake` plan was a smooth barrel with a fin
+ * of loose triangles on top and a head stuck on the end, so ten species shared
+ * one silhouette. This is a quadruped: four legs with a thigh, a shin and claws,
+ * a chest that carries the weight forward over a hip with its own mass, a neck
+ * that curves up to a jawed snout, a tapering counterweight tail, a crest and
+ * brow horn that grow with the stage, and leathery wings hung from the shoulder
+ * with a leading edge, spars and a scalloped membrane.
+ */
+
+/** One leg: thigh, shin, and three claws on the ground. */
+function drakeLeg(
+  ctx: Ctx,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  hind: boolean,
+  far: boolean,
+): void {
+  const { g, p } = ctx;
+  const thigh = far ? darken(p.body, 0.24) : p.body;
+  const shin = far ? darken(p.body, 0.36) : p.dark;
+  const kneeY = y + Math.round(h * 0.42);
+  // Thigh: wide at the hip, narrowing to the knee.
+  for (let i = 0; i < kneeY - y; i++) {
+    const k = 1 - i / Math.max(1, kneeY - y);
+    const ww = Math.max(2, Math.round(w * (0.7 + 0.3 * k)));
+    const xx = x + (hind ? Math.round((1 - k) * -2) : Math.round((1 - k) * 1));
+    rect(g, xx, y + i, ww, 1, thigh);
+    put(g, xx, y + i, far ? darken(p.body, 0.14) : lighten(p.body, 0.12));
+  }
+  // Shin: thinner, vertical, with a hock that kicks back on the hind leg.
+  const shx = x + (hind ? -2 : 1);
+  // Seal the knee: without this the thigh's taper leaves a gap beside the shin.
+  rect(g, shx - 1, kneeY - 1, Math.max(3, w - 1), 2, thigh);
+  rect(g, shx, kneeY, Math.max(2, w - 2), h - (kneeY - y), shin);
+  put(g, shx, kneeY, lighten(shin, 0.2));
+  put(g, shx, kneeY + 1, darken(shin, 0.2));
+  // Claws: three short toes, not a pale boot.
+  const fy = y + h;
+  const toe = far ? darken(p.accent2, 0.3) : p.accent2;
+  rect(g, shx - 1, fy, Math.max(3, w), 1, p.dark);
+  for (let i = 0; i < 3; i++) {
+    rect(g, shx - 1 + i * 2, fy + 1, 1, 1, toe);
+    put(g, shx - 1 + i * 2, fy + 2, darken(toe, 0.25));
+  }
+}
+
+/** Body: hip, barrel and chest as three overlapping masses with a lit back. */
+function drakeBody(ctx: Ctx, cy: number, len: number, tall: number): void {
+  const { g, p, bob } = ctx;
+  const y = cy + bob;
+  const hipX = 22;
+  const chestX = 40;
+  ellipse(g, hipX, y + 1, 8 + tall, 7 + tall, p.body);
+  ellipse(g, 32, y, 9 + len, 7.5 + tall, p.body);
+  ellipse(g, chestX, y - 2, 8 + tall, 8 + tall, p.body);
+  // Lit back from the withers to the hip: the line that says quadruped.
+  for (let x = 18; x <= chestX + 2; x++) {
+    const t = (x - 18) / (chestX + 2 - 18);
+    const top = Math.round(y - (7 + tall) + Math.abs(t - 0.8) * 4);
+    put(g, x, top, lighten(p.body, 0.2));
+    put(g, x, top + 1, lighten(p.body, 0.08));
+  }
+  // Shoulder blade over the front leg, hip over the back one.
+  ellipse(g, chestX - 1, y - 3, 5, 4, lighten(p.body, 0.06));
+  ellipse(g, hipX, y - 1, 4, 3, lighten(p.body, 0.05));
+  // Underside in shadow, belly lighter, a dark line where they meet.
+  const under = y + 4 + tall;
+  for (let x = 19; x <= chestX + 4; x++) {
+    const t = x < 32 ? (x - 19) / 13 : (chestX + 4 - x) / 12;
+    if (t < 0.25) continue;
+    const yy = under + (x > 32 ? 0 : 1);
+    rect(g, x, yy, 1, 2, mix(p.belly, p.body, 0.35));
+    put(g, x, yy + 2, darken(p.body, 0.3));
+  }
+  put(g, 30, y + 2, darken(p.body, 0.16));
+  put(g, 31, y + 3, darken(p.body, 0.16));
+}
+
+/** A neck that curves, tapering from the chest to the skull. */
+function drakeNeck(ctx: Ctx, x0: number, y0: number, x1: number, y1: number, w: number): void {
+  const { g, p, bob } = ctx;
+  const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 4);
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const x = Math.round(x0 + (x1 - x0) * t);
+    const y = Math.round(y0 + (y1 - y0) * t - Math.sin(t * Math.PI) * 1) + bob;
+    const ww = Math.max(2, Math.round(w * (1 - t * 0.35)));
+    rect(g, x, y, ww + 1, 4, p.body);
+    put(g, x, y, lighten(p.body, 0.16));
+    put(g, x, y + 3, darken(p.body, 0.24));
+    if (i % 3 === 0) put(g, x + ww, y + 2, p.dark);
+  }
+}
+
+/** Skull, snout, jaw, teeth, eye and the brow horn that grows per stage. */
+function drakeSkull(
+  ctx: Ctx,
+  hx: number,
+  hy: number,
+  skullR: [number, number],
+  snout: number,
+  horn: number,
+): void {
+  const { g, p, bob } = ctx;
+  const y = hy + bob;
+  // Jaw underneath first, so the skull overlaps it.
+  poly(
+    g,
+    [
+      [hx - 1, y + 2],
+      [hx + snout - 1, y + 2],
+      [hx + snout - 3, y + 5],
+      [hx - 2, y + 5],
+    ],
+    mix(p.belly, p.body, 0.45),
+  );
+  rect(g, hx + 1, y + 3, snout - 3, 1, INK);
+  for (let i = 0; i < 3; i++) put(g, hx + 3 + i * 2, y + 3, EYE_W);
+  ellipse(g, hx, y, skullR[0], skullR[1], p.body);
+  // Snout: a wedge with a nostril and a lip.
+  poly(
+    g,
+    [
+      [hx + 1, y - skullR[1] + 1],
+      [hx + snout, y - 1],
+      [hx + snout, y + 2],
+      [hx + 1, y + 2],
+    ],
+    p.body,
+  );
+  rect(g, hx + 1, y - skullR[1] + 1, snout - 1, 1, lighten(p.body, 0.18));
+  put(g, hx + snout, y - 1, INK);
+  put(g, hx + snout - 1, y - 2, p.dark);
+  put(g, hx + snout - 1, y + 1, darken(p.body, 0.2));
+  // Brow, eye, cheek scale.
+  rect(g, hx - 3, y - 4, 6, 1, p.dark);
+  beastEye(ctx, hx, y - 3);
+  put(g, hx - 4, y + 2, p.accent);
+  put(g, hx - 3, y + 3, p.accent2);
+  // Horn from the brow, swept back.
+  if (horn > 0) {
+    const baseY = y - skullR[1] + 1;
+    const tipY = baseY - horn;
+    poly(
+      g,
+      [
+        [hx - 4, baseY],
+        [hx - 1 - Math.round(horn * 0.5), tipY],
+        [hx + 1, baseY],
+      ],
+      p.belly,
+    );
+    for (let i = 1; i < horn; i++) {
+      const t = i / horn;
+      put(g, hx - 1 - Math.round(horn * 0.5 * t), baseY - i, lighten(p.belly, 0.25));
+    }
+    put(g, hx - 1 - Math.round(horn * 0.5), tipY, EYE_W);
+    rect(g, hx - 4, baseY, 5, 1, darken(p.belly, 0.35));
+  }
+  // Ear fin.
+  poly(g, [[hx - 4, y - 3], [hx - 7, y - 6], [hx - 5, y - 1]], p.accent2);
+}
+
+/** Counterweight tail: thick at the root, tapering, ridged on top. */
+function drakeTail(ctx: Ctx, x: number, y: number, len: number, sway: number, fin: boolean): void {
+  const { g, p, bob } = ctx;
+  for (let i = 0; i < len; i++) {
+    const tx = x - i - Math.round(i * 0.25);
+    const ty = y + Math.round(i * 0.45) - Math.round(Math.sin(i / 6) * 2) + bob;
+    const w = i < len * 0.35 ? 5 : i < len * 0.7 ? 4 : i < len * 0.9 ? 3 : 2;
+    rect(g, tx, ty, w, Math.max(2, w - 1), i % 5 === 4 ? darken(p.body, 0.12) : p.body);
+    put(g, tx, ty, lighten(p.body, 0.16));
+    put(g, tx, ty + Math.max(1, w - 2), darken(p.body, 0.28));
+    if (i % 3 === 0 && i > 2) put(g, tx + 1, ty - 1, p.accent2);
+    if (i === len - 1) {
+      const tipX = tx;
+      const tipY = ty;
+      if (fin) {
+        poly(g, [[tipX + 2, tipY], [tipX - 1 + sway, tipY - 5], [tipX - 3, tipY + 1], [tipX + 1, tipY + 4]], p.accent2);
+        put(g, tipX - 1 + sway, tipY - 5, p.accent);
+        put(g, tipX + 1, tipY + 1, darken(p.accent2, 0.3));
+      } else {
+        poly(g, [[tipX + 2, tipY], [tipX - 2 + sway, tipY - 1], [tipX, tipY + 3]], p.accent2);
+      }
+    }
+  }
+}
+
+/** Type crest along the spine: leaves, fin, spines or fur. */
+function drakeCrest(ctx: Ctx, y: number, count: number, h: number, sway: number): void {
+  const { g, p, type, bob } = ctx;
+  const root = y + 2 + bob;
+  for (let i = 0; i < count; i++) {
+    const sx = 22 + i * 5;
+    const tipY = root - h - (i % 2) * 2;
+    if (type === 'Verdant') {
+      // Frond: a rounded lobe, so the plant drakes read as leaves, not spikes.
+      ellipse(g, sx, tipY + 3, 3, 4, p.accent2);
+      put(g, sx - 1, tipY, p.accent);
+      rect(g, sx, root - 1, 1, 2, darken(p.accent2, 0.3));
+    } else if (type === 'Tide') {
+      poly(g, [[sx - 3, root + 1], [sx + sway, tipY], [sx + 4, root + 1]], p.accent2);
+      put(g, sx + sway, tipY, p.accent);
+    } else if (type === 'Volt' || type === 'Stone') {
+      poly(g, [[sx - 2, root + 1], [sx, tipY], [sx + 3, root + 1]], p.accent2);
+      put(g, sx, tipY, p.accent);
+      put(g, sx - 1, root, p.dark);
+    } else {
+      // Frost and Gale: a short tuft, softened at the base.
+      poly(g, [[sx - 2, root + 1], [sx + sway, tipY + 1], [sx + 3, root + 1]], lighten(p.belly, 0.15));
+      put(g, sx, tipY + 1, p.belly);
+    }
+  }
+}
+
+/** Leathery wing: shoulder, elbow, wrist, three spars, scalloped membrane. */
+function drakeWing(
+  ctx: Ctx,
+  shoulder: [number, number],
+  elbow: [number, number],
+  wrist: [number, number],
+  far: boolean,
+  settle: number,
+): void {
+  const { g, p } = ctx;
+  const sx = shoulder[0];
+  const sy = shoulder[1] + settle;
+  const ex = elbow[0];
+  const ey = elbow[1] + settle;
+  const wx = wrist[0];
+  const wy = wrist[1] + settle;
+  const membrane = far ? mix(darken(p.body, 0.32), p.dark, 0.35) : mix(p.dark, p.accent2, 0.4);
+  const bone = far ? darken(p.body, 0.35) : lighten(p.accent2, 0.25);
+  // Spar tips fan off the wrist, back towards the flank.
+  const tips: [number, number][] = [
+    [wx - 4, wy + 7],
+    [wx - 1, wy + 10],
+    [wx + 3, wy + 12],
+  ];
+  poly(
+    g,
+    [[sx, sy], [ex, ey], [wx, wy], ...tips, [ex + 4, ey + 5], [sx + 3, sy + 4]],
+    membrane,
+  );
+  // Leading edge, lit, then the elbow joint.
+  const edge = Math.max(Math.abs(ex - sx), Math.abs(ey - sy), Math.abs(wx - ex), Math.abs(wy - ey), 1);
+  for (let i = 0; i <= edge; i++) {
+    const t = i / edge;
+    const x = t < 0.5 ? sx + (ex - sx) * t * 2 : ex + (wx - ex) * (t - 0.5) * 2;
+    const y = t < 0.5 ? sy + (ey - sy) * t * 2 : ey + (wy - ey) * (t - 0.5) * 2;
+    put(g, Math.round(x), Math.round(y), lighten(bone, 0.3));
+  }
+  rect(g, ex - 1, ey - 1, 3, 2, bone);
+  // The three spars, each ending in a claw, with the web scalloped between them.
+  const spar = darken(membrane, 0.3);
+  for (const [tx, ty] of tips) {
+    thickLine(g, wx, wy, tx, ty, 1, spar);
+    const steps = Math.max(Math.abs(tx - wx), Math.abs(ty - wy), 1);
+    for (let k = 1; k < steps; k++) {
+      const t = k / steps;
+      const x = Math.round(wx + (tx - wx) * t);
+      const y = Math.round(wy + (ty - wy) * t + Math.round(Math.sin(t * Math.PI) * 2));
+      put(g, x, y - 1, mix(membrane, p.body, 0.35));
+    }
+    put(g, tx, ty, far ? darken(p.accent, 0.3) : lighten(p.accent, 0.35));
+  }
+  // Covert band at the shoulder.
+  rect(g, sx - 2, sy + 1, 4, 3, far ? darken(p.accent2, 0.35) : p.accent2);
+  put(g, sx - 2, sy + 1, lighten(p.accent2, 0.3));
+}
+
+function drakeHatchling(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const cy = 44;
+  const sway = frame === 2 || frame === 3 ? 1 : 0;
+  const shift = frame === 1 || frame === 2 ? 1 : 0;
+  const fin = ctx.type === 'Tide';
+  drakeTail(ctx, 18, cy + 1 + bob, 8, sway, fin);
+  drakeWing(ctx, [39, cy - 4], [33, cy - 7], [27, cy - 2], true, 0);
+  drakeLeg(ctx, 24, cy + 3, 5, 8, true, true);
+  drakeLeg(ctx, 43, cy + 3, 5, 8, false, true);
+  drakeBody(ctx, cy, -2, -1);
+  drakeLeg(ctx, 20 + shift, cy + 2, 6, 10, true, false);
+  drakeLeg(ctx, 42 + shift, cy + 2, 6, 10, false, false);
+  drakeCrest(ctx, cy - 6 + bob, 2, 3, sway);
+  drakeNeck(ctx, 44, cy - 6 + bob, 48, cy - 11 + bob, 4);
+  drakeSkull(ctx, 49, cy - 13, [5.5, 5], 7, 3);
+  drakeWing(ctx, [38, cy - 4], [32, cy - 5], [28, cy + 2], false, 0);
+  put(g, 36, cy + 1 + bob, p.accent);
+}
+
+function drakeJuvenile(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const cy = 42;
+  const sway = frame === 2 || frame === 3 ? 2 : 0;
+  const shift = frame === 1 || frame === 2 ? 1 : 0;
+  const fin = ctx.type === 'Tide';
+  drakeTail(ctx, 18, cy + 1 + bob, 13, sway, fin);
+  drakeWing(ctx, [40, cy - 5], [30, cy - 9], [23, cy - 1], true, 0);
+  drakeLeg(ctx, 25, cy + 3, 5, 9, true, true);
+  drakeLeg(ctx, 45, cy + 3, 5, 9, false, true);
+  drakeBody(ctx, cy, 1, 0);
+  drakeLeg(ctx, 21 + shift, cy + 2, 7, 12, true, false);
+  drakeLeg(ctx, 44 + shift, cy + 2, 7, 12, false, false);
+  drakeCrest(ctx, cy - 7 + bob, 3, 4, sway);
+  drakeNeck(ctx, 45, cy - 7 + bob, 50, cy - 13 + bob, 5);
+  drakeSkull(ctx, 51, cy - 15, [6, 5.5], 8, 5);
+  drakeWing(ctx, [38, cy - 5], [29, cy - 7], [21, cy + 1], false, 0);
+  put(g, 36, cy + 1 + bob, p.accent);
+}
+
+function drakeGreat(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const cy = 40;
+  const sway = frame === 2 || frame === 3 ? 2 : 0;
+  const shift = frame === 1 || frame === 2 ? 1 : 0;
+  const fin = ctx.type === 'Tide';
+  drakeTail(ctx, 17, cy + 1 + bob, 17, sway, fin);
+  drakeWing(ctx, [41, cy - 7], [30, cy - 17], [21, cy - 8], true, 0);
+  drakeLeg(ctx, 26, cy + 3, 6, 10, true, true);
+  drakeLeg(ctx, 47, cy + 3, 6, 10, false, true);
+  drakeBody(ctx, cy, 2, 1);
+  drakeLeg(ctx, 22 + shift, cy + 2, 8, 13, true, false);
+  drakeLeg(ctx, 46 + shift, cy + 2, 8, 13, false, false);
+  drakeCrest(ctx, cy - 9 + bob, 4, 6, sway);
+  drakeNeck(ctx, 46, cy - 8 + bob, 52, cy - 16 + bob, 6);
+  drakeSkull(ctx, 53, cy - 18, [6.5, 6], 9, 8);
+  drakeWing(ctx, [39, cy - 6], [29, cy - 15], [19, cy - 5], false, 0);
+  put(g, 37, cy + 1 + bob, p.accent);
+  put(g, 30, cy + 3 + bob, p.accent2);
+}
+
+function drakeFamily(ctx: Ctx): void {
+  if (ctx.evoStage === 0) drakeHatchling(ctx);
+  else if (ctx.evoStage === 1) drakeJuvenile(ctx);
+  else drakeGreat(ctx);
+}
+
+/** Species the shared drake plan used to draw (Thistlevine is the deer line). */
+const DRAKE_LINE = new Set([
+  'Fernick',
+  'Frondrake',
+  'Elderfrond',
+  'Marshwake',
+  'Cloudhound',
+  'Obsidrake',
+  'Zaplet',
+  'Staticub',
+  'Capacitoad',
+  'Frostcub',
+]);
 
 function scaleAbout(g: Grid, s: number): Grid {
   if (Math.abs(s - 1) < 0.01) return g;
@@ -3751,6 +4384,7 @@ export function creatureGrid(species: Species, frame = 0): Grid {
     evoStage: Math.max(0, species.stage - 1),
     signature,
     frame: f,
+    build: BUILD_BY_NAME[species.name] ?? 0,
   };
   if (WOLF_LINE.has(species.name)) {
     emberWolf(ctx);
@@ -3762,6 +4396,10 @@ export function creatureGrid(species: Species, frame = 0): Grid {
     beastFamily(ctx);
   } else if (BIRD_LINE.has(species.name)) {
     birdFamily(ctx);
+  } else if (SPIDER_LINE.has(species.name)) {
+    spiderFamily(ctx);
+  } else if (DRAKE_LINE.has(species.name)) {
+    drakeFamily(ctx);
   } else {
     evolveBack(ctx);
     DRAW[species.arch](ctx);
