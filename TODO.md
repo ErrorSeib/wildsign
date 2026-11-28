@@ -105,7 +105,12 @@ bottom as a record.
 - [ ] Alder/Millrace water seam: shared channel or a deliberate embankment; currently a map redesign.
 - [x] Narrow-window fit: lower the fit floor so the full frame is visible at 568px rather than
       cropping the right-hand menus (v0.36.0).
-- [ ] Title-screen art pass; refresh README screenshots from the current build.
+- [x] Title-screen art pass (v0.49.0): a drawn night view of Vespera — the moon
+      ringed by seven of the eight sigils, three low-poly ridges, fog, pines, the
+      road north tapering to a lit pass and the three starters on the hillside —
+      as one static SVG. The audit holds the wordmark clear of the subtitle at
+      every text step.
+- [ ] Refresh the README screenshots from the current build.
 - [ ] Camera framing for tall roofs near a map's north edge; the ridge can leave the play frame.
 - [ ] Optional: bulk "release duplicates" filter in the box (current release is one at a time).
 - [x] Music per place (v0.45.0): eight settlement motifs, foundry/cairn/credits themes, harmony

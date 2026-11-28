@@ -123,6 +123,17 @@ const audit = () => {
     }
   }
 
+  // The title wordmark's drop shadow hangs twelve pixels under its glyphs, so
+  // the subtitle has to clear it at every text step. Measured in stage pixels,
+  // not the scaled ones the transform reports.
+  const logoMain = frameEl.querySelector('.logo-main');
+  const logoSub = frameEl.querySelector('.logo-sub');
+  if (logoMain && logoSub) {
+    const stage = frameEl.getBoundingClientRect().width / 1280;
+    const gap = (logoSub.getBoundingClientRect().top - logoMain.getBoundingClientRect().bottom) / stage;
+    if (gap < 18) findings.push({ kind: 'logo-gap', el: '.logo', over: Math.round(18 - gap) });
+  }
+
   // The map is drawn as SVG, so none of the HTML clipping checks see it. Its
   // labels must sit inside their card, and the whole map must be visible in the
   // tab without scrolling.

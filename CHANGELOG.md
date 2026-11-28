@@ -1,5 +1,41 @@
 # CHANGELOG
 
+## [0.49.0] — the title card is a place
+
+The first screen a player sees was a gradient, a dot grid and a silhouette
+strip: it said the name and nothing about the world. It is now a drawn night
+view of Vespera — the old moon ringed by seven of the eight sigils with the gap
+at the north, three low-poly ridge lines, fog in the valley, pines on the near
+crest, the road north tapering up to a lit pass, and the three starter creatures
+standing on the hillside below it.
+
+### Added
+- **`src/ui/TitleArt.tsx`**: the title card, drawn as one static SVG — sky
+gradient, pixel stars, the moon with craters and glow, the sigil ring, far, mid
+and near ridges, two fog bands, pines, the road drawn as a tapering ribbon
+rather than a stroked line, the pass rocks and its lantern. Static on purpose:
+no animation, so it costs nothing on the frame budget and needs no
+reduced-motion variant.
+- **`logo-gap` check in the audit**: the wordmark's 12 px drop shadow must never
+reach the subtitle at any text step, measured in stage pixels rather than the
+scaled ones the frame transform reports. The logo's gap is now `22 px × text
+scale`.
+
+### Fixed
+- **The subtitle collided with the wordmark's drop shadow at Largest text** — on
+the very first screen of the game. The gap now scales with the text setting.
+- The old title's clipped silhouette strip and dot-grid sky are gone, along with
+their CSS.
+
+### Verified
+- Screenshots inspected at 1440×900 (Default and Largest) and 560×882. The card
+  holds a steady ~60 FPS because nothing on it animates.
+- `npm run test:text`: **108 screens, 0 failing**, including the new logo-gap
+  check at all six window/text combinations.
+- `npx tsc --noEmit` clean; `npm test` **562 checks**; `npm run play` complete
+  (8/8 sigils); `npm run build` 478.46 kB js (152.81 kB gzip), CSS 55.18 kB
+  (11.91 kB gzip).
+
 ## [0.48.0] — the map is a map, and the battle panels show your health
 
 Two screens a player opens constantly were failing them. The Map tab drew the

@@ -2548,41 +2548,15 @@ img.pixel,
   position: absolute;
   inset: 0;
   overflow: hidden;
-  background: linear-gradient(180deg, #0a1622 0 46%, #142433 46% 72%, #0d1a24 72% 100%);
+  background: #071019;
 }
-.title-sky {
+
+/* The title card is one drawn SVG; see TitleArt.tsx. */
+.title-art {
   position: absolute;
   inset: 0;
-  background-image: radial-gradient(circle, #2b4460 1px, transparent 1.6px);
-  background-size: 8px 8px;
-  opacity: 0.55;
-}
-.title-rings {
-  display: none;
-}
-.title-screen::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 220px;
-  background: #0a121b;
-  clip-path: polygon(
-    0 62%,
-    7% 44%,
-    15% 58%,
-    25% 32%,
-    35% 54%,
-    47% 28%,
-    59% 52%,
-    71% 36%,
-    83% 58%,
-    92% 44%,
-    100% 62%,
-    100% 100%,
-    0 100%
-  );
+  width: 100%;
+  height: 100%;
 }
 .title-critters {
   position: absolute;
@@ -2611,13 +2585,16 @@ img.pixel,
   transform: translateX(-50%);
   display: grid;
   justify-items: center;
-  gap: 12px;
+  /* The title's drop shadow hangs 12px below its glyphs, so the subtitle needs
+     more than a default gap once the text scale grows. */
+  gap: calc(22px * var(--text-scale));
   z-index: 3;
 }
 .logo-main {
   font-family: var(--pixel);
   font-size: var(--t-hero);
   letter-spacing: 0.1em;
+  line-height: 1.05;
   color: #f5ead2;
   text-shadow: 0 6px 0 #7a5a16, 0 12px 0 #241a06, 8px 8px 0 rgba(0, 0, 0, 0.4);
 }

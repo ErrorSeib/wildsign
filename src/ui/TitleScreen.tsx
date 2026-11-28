@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { speciesByName } from '../game/creatures';
 import { game } from '../game/store';
 import { CharacterCreator } from './CharacterCreator';
+import { TitleArt } from './TitleArt';
 import { SaveSlotPicker } from './SaveSlots';
 import { SettingsPanel } from './SettingsPanel';
 import { CreatureSprite } from './sprites';
@@ -24,8 +25,7 @@ export function TitleScreen() {
 
   return (
     <div className="title-screen">
-      <div className="title-sky" />
-      <div className="title-rings" />
+      <TitleArt />
       <div className="title-critters">
         {['Spriglet', 'Emberling', 'Finlet'].map((name) => (
           <CreatureSprite key={name} species={speciesByName(name)} className="title-critter" />

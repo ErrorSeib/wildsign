@@ -1,7 +1,7 @@
 # PROGRESS
 
-Last updated: v0.48.0 (the pause map is a fitted schematic of the road north, and every battle
-panel now shows the active creature's health; the text matrix is 108 screens).
+Last updated: v0.49.0 (the title screen is a drawn night view of Vespera; the pause map is a fitted
+schematic of the road north; every battle panel shows the active creature's health).
 
 ## Where the game is now
 
@@ -23,8 +23,8 @@ release check.
 - **18** areas: 8 towns, 5 routes, 5 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
 - **562** smoke checks + **3,992** battle-pass checks + **1** Playwright browser smoke + a **108
-  screen** text-size/viewport audit; renderer build **473.83 kB** (151.23 kB gzip), CSS **55.42 kB**
-  (11.98 kB gzip).
+  screen** text-size/viewport audit; renderer build **478.46 kB** (152.81 kB gzip), CSS **55.18 kB**
+  (11.91 kB gzip).
 - **Desktop:** Windows installer / portable exe / itch zip and Linux AppImage / tar.gz built from the
   same Vite renderer through Electron 45.5.0. New tags get their real `CHANGELOG.md` section as the
   GitHub prerelease body; download instructions are appended by `scripts/release-notes.mjs` instead
@@ -34,6 +34,13 @@ release check.
 
 ## What was completed recently (details in CHANGELOG)
 
+- **Title card (v0.49.0)**: the first screen is now a drawn night view of
+  Vespera — the old moon ringed by seven of the eight sigils (the gap is at the
+  north), three low-poly ridges, fog in the valley, pines on the crest, the road
+  north tapering up to a lit pass, and the three starters on the hillside. It is
+  one static SVG (`src/ui/TitleArt.tsx`), so it adds no per-frame cost. The audit
+  gained a logo-gap check for the wordmark's drop shadow, which now clears the
+  subtitle at every text step.
 - **Map and battle vitals (v0.48.0)**: the pause map is now a schematic of the
   valley drawn from the zones' own world offsets — tinted cards per stretch, the
   roads that really join them, a current-position marker, sigil diamonds on

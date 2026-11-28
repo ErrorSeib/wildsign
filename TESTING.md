@@ -7,8 +7,8 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.48.0) |
-| Build | `npm run build` | clean, 473.83 kB js (151.23 kB gzip), 55.56 kB css (12.01 kB gzip) (v0.48.0) |
+| Types | `npx tsc --noEmit` | clean (v0.49.0) |
+| Build | `npm run build` | clean, 478.46 kB js (152.81 kB gzip), 55.18 kB css (11.91 kB gzip) (v0.49.0) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
 | Smoke suite | `npm test` | 562 checks pass, including maps, save slots, keys, Mercy, ACT options/CHECK text, stored moves, trainer classes, status icons, post-game journal counts, long-road levels/wins, median-party anchoring and the route ramp, story trainer peaks and cap guards, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands, distinct max-level movesets at every evolution stage and family signatures, FPS defaults, old-pref migration and overworld relief invariants, the outdoor seam invariants and camera continuity at zone seams, seam-hedge ownership, map overlap and north-row placement, settlement music motifs and fight-theme routing, volume clamping/persistence, text-size snapping/range/persistence, and map card names short enough to fit at Largest text |
 | Browser smoke | `npm run test:browser` | 1 test passes in 13.8s on the cloud Chromium build: title → creator → starter → first battle → journal; independent Playwright server on port 4173 |
@@ -55,6 +55,8 @@ every stretch name and every sigil mark is drawn at every text step. Stage scale
 - v0.48.0's map checks hold a rebuilt Map tab: each stretch is a fixed 200 px card, so a label
   longer than thirteen characters or a map taller than its tab fails the run instead of being
   discovered by a player.
+- v0.49.0's logo-gap check caught a first-screen defect: at Largest text the wordmark's 12 px drop
+  shadow reached the subtitle. The logo's gap now scales with the text setting.
 
 **Proving the checks fire:** a check that has never failed proves nothing. Forcing the map's label
 font to 26 px produced 10 `map-label-overflow` findings, and the Mercy head measured a 31 px
@@ -70,6 +72,20 @@ Compact.
 **Still unverified:** only Chromium; only the two window sizes above (a phone narrower than 560 and
 the 'whole'/'2×' window-scale modes are outside the matrix); the audit is geometric and cannot judge
 whether a screen looks pleasant.
+
+## Browser verification (v0.49.0)
+
+The title card was reviewed as a rendered screenshot, not as source.
+
+| check | what was seen |
+| --- | --- |
+| Wide, Default | One drawn night view: starfield, the moon with its craters and glow, seven gold sigils ringing it with the gap at the north, three ridge lines reading back to front, a fog band in the valley, pines on the near crest, and the road tapering up to a lit pass between two rocks. The three starters stand on the hillside; the wordmark and buttons are clear of the art. |
+| Wide, Largest | The subtitle clears the wordmark's drop shadow, which the pre-v0.49 logo did not. |
+| Narrow 560×882 | The same composition at 0.375 stage scale: nothing important is cropped and the buttons stay centred. |
+| Cost | 60–62 FPS on the title screen; the art is one static SVG with no animation. |
+
+**Not checked:** a real phone, a low-end GPU and a colour-blind review of the dark palette. The
+contrast was judged by eye on these screenshots.
 
 ## Browser verification (v0.45.0)
 
