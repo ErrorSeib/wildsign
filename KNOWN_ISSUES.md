@@ -63,12 +63,13 @@ evolution, nor verified the final-battle credits delay in the browser.
     records post-credits wild wins, but no one has completed a genuine post-game rematch/guide run in
     the browser from start to finish.
 11. **Creature art is being reworked line by line, and most of it is still only checked at sprite
-    scale.** The three starter lines are now bespoke — Emberling's wolf (v0.50.0), and Finlet's fish
-    and Spriglet's deer (v0.51.0) — and each was reviewed on a 144-pixel contact sheet (three stages
-    × eight frames) and in the running game. The other ~80 lines still come off the six shared body
-    plans and were reviewed on a 96-pixel sheet only. The most generic silhouettes left are
-    `quadBoar`, `avianBat` and `insectSpider`. Phone-width battles, all eight idle frames of every
-    species, and every evolution in motion remain unreviewed.
+    scale.** Six lines are hand-built now: Emberling's wolf (v0.50.0), Finlet's fish and Spriglet's
+    deer (v0.51.0), and the boar plan (Puddlet, Brinemaw, Cloudpup, Titanslate, Voltmane) and bird
+    plan (Chirpet, Skatide, Galecrest) in v0.52.0. Each was reviewed on a 144-pixel contact sheet
+    with eight frames and in the running game. The other ~75 lines still come off the shared body
+    plans; the most generic left are `insectSpider`, `quadDrake` and `bipedHooded`. Phone-width
+    battles, all eight idle frames of every species, and every evolution in motion remain
+    unreviewed.
 12. **Timing and ACT are desktop-checked only.** The timing bar, fifth console button and ACT panel
     were reviewed at 1440×900 in one real wild battle. Phone-width wrapping, touch timing, the
     reduced-motion path, and the perfect/good bands by hand remain unverified.
@@ -167,8 +168,11 @@ evolution, nor verified the final-battle credits delay in the browser.
 - Text speed and reduced motion were fixed → Options tab.
 - Save files were base64-only → plain JSON after the `WILDSIGN1:` header, legacy import retained.
 
-18. **Fish sprites hover.** `Finlet`, `Shoalfin` and `Tidalisk` have no legs and are drawn a few
-    pixels above the ground line with bubbles under them. In battle that reads as swimming; on the
-    title card's starter row, where the other two starters are standing, it reads as a floating
-    sprite. A shared hover shadow (or a small ripple under the fish) would fix it for every water
-    creature at once — queued in `TODO.md`.
+18. **Fish sprites hovered — fixed in v0.52.0.** `Finlet`, `Shoalfin` and `Tidalisk` now cast a soft
+    contact shadow at the ground line (three rows, added after the cel pass, only into empty pixels).
+    Verified on the title card's starter row and in battle. The rule to keep: any future legless
+    creature gets a shadow, not a pair of sticks.
+19. **Two stage-three boars are close cousins.** Titanslate and Brinemaw share the boar skeleton and
+    differ by ornament and palette, **163 px** apart in silhouette (stage-to-stage inside a line is
+    1,500+ px). A dedicated build per species would need a per-species skeleton knob rather than the
+    three stage builds — worth doing if more species land on this family.

@@ -1,5 +1,57 @@
 # DECISIONS
 
+## D49 — A beast with two masses, a wing with a joint, and shadows for swimmers
+
+D47 and D48 gave the starter lines their own skeletons; the shared plans still
+drew most of the roster, and the first two a player meets after the title were
+the boar plan (`quadBoar`, five species) and the bat plan (`avianBat`, three).
+Both are now hand-built, still from the shared vocabulary (`ellipse`, `poly`,
+`leg`-style limbs, `finish()`), and stay untouched in data: no type, stat,
+evolution level, learnset, ACT set or balance number changed.
+
+**Boar anatomy.** The old plan was one barrel with a mane laid over the top and
+a head parked on the torso. The new one draws the body as three overlapping
+masses — haunch, barrel, chest — with a seam where the haunch meets the barrel
+and the back rising to the withers, because "heavy animal" is a silhouette of
+two humps, not a bigger ellipse. The neck is short and thick and the head is
+carried **low**, level with the shoulder; the first pass had a tall neck with the
+head on top and read as a llama, which is why the head now overlaps the chest.
+
+**Ornaments must change the outline.** After the first pass, Titanslate and
+Brinemaw — both stage-three boars in different lines — were **64 px** apart in
+silhouette: recolours, which the art direction forbids. Type now drives
+silhouette, not paint: a dorsal fin and spine shards for Tide/Frost, a bristle
+ridge for Volt/Gale, a domed shell and brow horn for Stone. That took the pair to
+**163 px**. It is still the weakest number in the family and is recorded as
+KNOWN_ISSUES 19; a per-species build knob is the next step if more species land
+here.
+
+**Wings need a joint and a membrane.** The old bat wing was two flat polygons
+beside a ball with no shoulder. The first attempt at feathers drew each primary
+as its own 2 px beam and the result read as scratches on the flank; the second
+drew a membrane from shoulder to wrist to the primary tips and put the feather
+separations *inside* it, with a lit leading edge and a covert band. That is the
+version in the game. The wrist position is the stage difference: folded along the
+flank for the chick, half-open above the back for the fledgling, wide for the
+raptor.
+
+**Three named blemishes from v0.51.0.** (1) The shared `eye()` draws a white
+sclera block that reads as a badge on a small skull; the deer and both new
+families now use `beastEye()` — a dark eye with a catchlight and a brow. (2) The
+fawn's antler buds were two 3 px bumps; they are a forked pair of pale tines now.
+(3) Tidalisk's crest was a row of separate spikes that read as coral; it is one
+sail with spine ribs rooted on the back.
+
+**Grounding rule.** A legless creature must cast a contact shadow. The fish
+family gets a three-row soft shadow at the ground line, drawn after `finish()`
+(so the ink contour does not harden it) and only into empty pixels (so it never
+paints over a fin). Any future water or flying creature should reuse this rather
+than growing stick legs.
+
+**Dispatch.** Both families key on `Ctx.evoStage`, never `detail` (see D47).
+Silhouette distances are above the 300 px guard for every stage pair tested:
+Puddlet → Brinemaw 1,547; Chirpet → Skatide 1,166; Skatide → Galecrest 1,406.
+
 ## D48 — Deer and fish, not body plans with antlers or spikes
 
 After D47 the trio was lopsided: Emberling was a bespoke wolf while Finlet and

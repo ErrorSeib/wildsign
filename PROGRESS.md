@@ -1,7 +1,8 @@
 # PROGRESS
 
-Last updated: v0.51.0 (all three starter lines — Spriglet's deer, Emberling's wolf and Finlet's
-fish — are drawn from bespoke skeletons; the Emberling line is quad in the data;
+Last updated: v0.52.0 (three starter lines plus the boar and bird families on the first routes are
+drawn from bespoke skeletons; aquatic creatures cast a contact shadow; the Emberling line is quad in
+the data;
 the title screen is a drawn night view of Vespera; the pause map is a fitted schematic of the road
 north; every battle panel shows the active creature's health).
 
@@ -25,7 +26,7 @@ release check.
 - **18** areas: 8 towns, 5 routes, 5 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
 - **562** smoke checks + **3,992** battle-pass checks + **1** Playwright browser smoke + a **108
-  screen** text-size/viewport audit; renderer build **490.15 kB** (156.19 kB gzip), CSS **55.18 kB**
+  screen** text-size/viewport audit; renderer build **498.59 kB** (158.82 kB gzip), CSS **55.18 kB**
   (11.91 kB gzip).
 - **Desktop:** Windows installer / portable exe / itch zip and Linux AppImage / tar.gz built from the
   same Vite renderer through Electron 45.5.0. New tags get their real `CHANGELOG.md` section as the
@@ -35,6 +36,16 @@ release check.
   a post-battle forget/replace choice, PP, reload-safe pending moves and evolution build preservation.
 
 ## What was completed recently (details in CHANGELOG)
+
+- **The boar and bird families (v0.52.0)**: the five species on the shared boar
+  plan (Puddlet, Brinemaw, Cloudpup, Titanslate, Voltmane) are now a heavy
+  hoofed beast — chest heavier than haunch, seam between the masses, short neck
+  to a jawed head with a disc snout, cloven hooves — with a dorsal fin, bristle
+  ridge or stone shell/horn following the type. The three on the bat plan
+  (Chirpet, Skatide, Galecrest) are a perched bird with a shoulder, layered wing,
+  beak, talons and crest. The fish family also casts a contact shadow now, so
+  they stand instead of hovering. Six of 83 lines done by hand; the next art
+  targets are named in `TODO.md`.
 
 - **The starter trio (v0.51.0)**: Spriglet's line is a deer — spotted fawn → lean
   young stag with a first mane → broad stag with stone shoulder plates and a

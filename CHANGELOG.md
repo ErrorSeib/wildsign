@@ -1,5 +1,69 @@
 # CHANGELOG
 
+## [0.52.0] — the boar and the bird, and the fish touch the ground
+
+The three starter lines are bespoke, but one screen from the title the shared
+dolls were back: five species drew from the `quadBoar` plan (one barrel, a mane
+laid on top, a head parked on the torso) and three from `avianBat` (flat bat
+wings beside a ball, no shoulders, no legs). Both plans are now real animals.
+
+### Added
+- **A heavy-hoofed family** (`beastFamily`, `BOAR_LINE`) for **Puddlet,
+  Brinemaw, Cloudpup, Titanslate and Voltmane**: a deep chest heavier than the
+  haunch, a back that rises to the withers, a seam where the two masses meet, a
+  short thick neck carrying a head with a jowl, a wedge snout ending in a flat
+disc with nostrils, a pale lower jaw and a dark eye with a catchlight, four
+  stout legs with knees and cloven hooves, and a thin tufted tail. Stage growth
+  is mass, not scale: a round piglet, a barrel-chested young boar, a great boar
+  with a heavy neck.
+- **Type ornaments that change the outline**: a dorsal fin and spine shards for
+  water and frost beasts (Puddlet, Brinemaw), a bristle ridge from shoulder to
+  crown for storm and volt beasts (Cloudpup, Voltmane), a domed stone shell and
+  a brow horn for the slate titan (Titanslate). Two stage-three boars were 64 px
+  apart in silhouette before this — recolours; they are 163 px apart now.
+- **A perched bird family** (`birdFamily`, `BIRD_LINE`) for **Chirpet, Skatide
+  and Galecrest**: a breast and back with the wing hanging from a shoulder —
+  leading edge, covert band, then primaries fanning back off the wrist with
+  feather separations and lit tips — a short neck to a skull with a beak (short
+  cone, needle, or hooked), a dark eye, cheek and throat, three-toed legs (webbed
+  for the water bird), and a three-feather tail. The chick's wings are folded,
+  the fledgling half-open, the raptor's are wide and layered, and the Stone type
+  grows a crest.
+- **A contact shadow for the fish family.** `Finlet`, `Shoalfin` and `Tidalisk`
+  have no legs, so they hovered beside creatures that stand. They now cast a
+  soft three-row shadow at the ground line, drawn after `finish()` so the ink
+  contour does not harden it and only into empty pixels so it never paints over
+  a fin. This settles KNOWN_ISSUES 18.
+
+### Fixed
+- **The deer's eye** is a dark eye with a catchlight and a brow instead of the
+  shared white block that read as a badge on a small skull.
+- **The fawn's antler buds** are a forked pair of pale tines, large enough to
+  read as the first set rather than two bumps.
+- **Tidalisk's crest** is one sail — a membrane with spine ribs rooted on the
+  back — instead of a row of separate spikes that read as coral.
+- **No flat fills**: every new family shades with a lit back, a mid body, a
+  shadowed underside and a pale belly, from one light direction (the cel pass in
+  `finish()` adds the rim light and contour on top).
+
+### Verified
+- **Contact sheets at 144 px**, every species × eight idle frames, plus a
+  pure-black silhouette pass: [boar-bird-sheet.png](docs/screenshots/boar-bird-sheet.png),
+  [boar-bird-silhouettes.png](docs/screenshots/boar-bird-silhouettes.png).
+  Three revisions were rendered and rejected on the pixels; the reasons are
+  recorded in `DECISIONS.md` (D49).
+- Silhouette distance: Puddlet → Brinemaw **1,547 px**, Chirpet → Skatide
+  **1,166 px**, Skatide → Galecrest **1,406 px**, Chirpet → Galecrest **2,064 px**
+  (guard: 300). Dispatch keyed on `Ctx.evoStage` for both families, as in D47/D48.
+- **In game at 1440×900**: the title row (unchanged trio, now with the fish
+  grounded — [starters-title-grounded.png](docs/screenshots/starters-title-grounded.png)),
+  [Puddlet vs Brinemaw](docs/screenshots/boar-battle.png) and
+  [Chirpet vs Galecrest](docs/screenshots/bird-battle.png).
+- `npx tsc --noEmit` clean; `npm test` **562 checks**; `npm run play` complete
+  (8/8 sigils); `npm run build` **498.59 kB** js (158.82 kB gzip), CSS 55.18 kB
+  (11.91 kB gzip); `npm run test:text` **108 screens, 0 failing** after a
+  dev-server restart.
+
 ## [0.51.0] — the other two starters get their own bodies
 
 v0.50.0 rebuilt the Emberling line on its own wolf skeleton, which left the

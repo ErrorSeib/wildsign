@@ -46,11 +46,18 @@ bottom as a record.
 - [x] **Redraw the Spriglet line** (v0.51.0): Spriglet → Thistlevine → Briarwold are drawn as deer —
       small cranium on a narrow neck, slim legs with hooves, short deer tail, bone antlers rooted in
       the skull with sky between the tines — and each stage has its own mass, mane and crown.
-- [ ] **Redraw the next-worst lines**: the bobcat/boar family (`quadBoar`), the bat family
-      (`avianBat`) and the spider family (`insectSpider`) still come off the shared plans and are
-      the most generic silhouettes left in the guide.
-- [ ] Give the fish families a hover shadow or wake on the title card and in battle; a floating
-      sprite with no ground contact reads as a bug at a glance.
+- [x] **Redraw the boar plan** (v0.52.0): Puddlet, Brinemaw, Cloudpup, Titanslate and Voltmane are
+      a heavy hoofed beast with a two-mass body, low jawed head, disc snout and cloven hooves, plus
+      type ornaments that change the outline (dorsal fin and shards, bristle ridge, stone shell and
+      horn).
+- [x] **Redraw the bat plan** (v0.52.0): Chirpet, Skatide and Galecrest are a perched bird with a
+      shoulder-mounted layered wing, beak, talons, tail feathers and a crest.
+- [x] **Ground the fish** (v0.52.0): the fish family casts a contact shadow at the ground line; the
+      rule is recorded in `DECISIONS.md` (D49).
+- [ ] **Redraw the next-worst lines**: `insectSpider`, `quadDrake` and `bipedHooded` are the most
+      generic silhouettes left in the guide.
+- [ ] Give the boar family a per-species build knob so two stage-three cousins are not just
+      ornament variants (Titanslate ↔ Brinemaw are 163 px apart; KNOWN_ISSUES 19).
 - [ ] Review every species' eight idle frames at display scale, not just frame 0.
 
 - [x] Outdoor projection pass: 0.72 ground depth, 0.49 shear, counter-scaled trees/roofs/characters,

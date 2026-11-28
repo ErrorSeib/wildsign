@@ -7,8 +7,8 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.51.0) |
-| Build | `npm run build` | clean, 490.15 kB js (156.19 kB gzip), 55.18 kB css (11.91 kB gzip) (v0.51.0) |
+| Types | `npx tsc --noEmit` | clean (v0.52.0) |
+| Build | `npm run build` | clean, 498.59 kB js (158.82 kB gzip), 55.18 kB css (11.91 kB gzip) (v0.52.0) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
 | Smoke suite | `npm test` | 562 checks pass, including maps, save slots, keys, Mercy, ACT options/CHECK text, stored moves, trainer classes, status icons, post-game journal counts, long-road levels/wins, median-party anchoring and the route ramp, story trainer peaks and cap guards, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands, distinct max-level movesets at every evolution stage and family signatures, FPS defaults, old-pref migration and overworld relief invariants, the outdoor seam invariants and camera continuity at zone seams, seam-hedge ownership, map overlap and north-row placement, settlement music motifs and fight-theme routing, volume clamping/persistence, text-size snapping/range/persistence, and map card names short enough to fit at Largest text |
 | Browser smoke | `npm run test:browser` | 1 test passes in 13.8s on the cloud Chromium build: title → creator → starter → first battle → journal; independent Playwright server on port 4173 |
@@ -27,6 +27,25 @@ rendered before the shapes held; the rejected ones and why are in `DECISIONS.md`
 (D47 for the wolf, D48 for the deer and fish). Archive:
 `docs/screenshots/starters-before.png`, `starters-after.png`, `starters-title.png`,
 `starters-battle-fish.png`, `starters-battle-stag.png`.
+
+**v0.52.0 added two more bespoke families**: the boar plan (Puddlet, Brinemaw,
+Cloudpup, Titanslate, Voltmane) and the bird plan (Chirpet, Skatide, Galecrest).
+Both were reviewed as 144 px contact sheets with all eight frames plus a
+pure-black silhouette pass (`docs/screenshots/boar-bird-sheet.png`,
+`boar-bird-silhouettes.png`) and in one battle each. Rejected passes for every
+family are in `DECISIONS.md` (D47 wolf, D48 deer/fish, D49 boar/bird).
+
+| pair | distance |
+| --- | --- |
+| Puddlet → Brinemaw (boar stage 1 → 3) | 1,547 px |
+| Chirpet → Skatide (bird 1 → 2) | 1,166 px |
+| Skatide → Galecrest (bird 2 → 3) | 1,406 px |
+| Titanslate ↔ Brinemaw (two stage-3 boars) | 163 px |
+
+The last row is the honest limit of this approach: two stage-three cousins share
+one skeleton and differ by ornament (stone shell and horn vs dorsal fin and
+shards) plus palette. 163 px is distinguishable but not a different animal; the
+lines they belong to are separate, so the smoke guard does not compare them.
 
 The only automated art check is the smoke suite's evolution guard (≥ 300 px
 silhouette difference per stage). Current numbers, all above the guard:

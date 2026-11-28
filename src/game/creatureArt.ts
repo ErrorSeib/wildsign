@@ -2456,9 +2456,9 @@ function deerHead(
   poly(g, [[hx + 4, y + 3], [hx + muzzle + 1, y + 3], [hx + muzzle - 1, y + 6]], p.belly);
   put(g, hx + muzzle + 3, y, INK);
   rect(g, hx + muzzle - 3, y + 3, 3, 1, INK);
-  const ey = y - 5;
-  eye(g, hx - 1, ey, 3, 4, eyeIris(p));
-  if (brow) rect(g, hx - 2, ey - 1, 4, 1, p.dark);
+  const ey = y - 4;
+  beastEye(ctx, hx - 1, ey);
+  if (brow) rect(g, hx - 2, ey - 1, 5, 1, p.dark);
   put(g, hx + 5, y + 5, p.accent);
 }
 
@@ -2514,10 +2514,13 @@ function stagSpriglet(ctx: Ctx): void {
   poly(g, [[32, cy - 3 + bob], [37, cy - 13 + bob], [44, cy - 11 + bob], [41, cy + 1 + bob]], p.body);
   deerEar(ctx, 38, cy - 21, 9, 0, true);
   deerHead(ctx, 43, cy - 17, [8, 7], 7, false);
-  // Two budding tines: a fawn's first set.
-  for (const nx of [40, 47]) {
-    poly(g, [[nx, cy - 23 + bob], [nx + 1, cy - 27 + bob], [nx + 3, cy - 23 + bob]], p.belly);
-    put(g, nx + 1, cy - 27 + bob, lighten(p.belly, 0.3));
+  // Two budding tines: a fawn's first set, forked so they read as antler.
+  for (const nx of [39, 46]) {
+    const by = cy - 22 + bob;
+    rect(g, nx, by - 4, 3, 4, p.belly);
+    poly(g, [[nx - 2, by - 5], [nx + 1, by - 10], [nx + 4, by - 5]], p.belly);
+    put(g, nx + 1, by - 10, EYE_W);
+    put(g, nx, by - 6, lighten(p.belly, 0.3));
   }
   deerEar(ctx, 37, cy - 20, 8, 0, false);
   put(g, 39, cy - 12 + bob, p.accent);
@@ -2833,22 +2836,42 @@ function fishTidal(ctx: Ctx): void {
     p.accent2,
     lighten(p.accent, 0.3),
   );
-  // The tallest sail in the family, notched like a ridge.
-  fin(
-    ctx,
+  // The tallest sail in the family: one membrane, then spine ribs rooted on
+  // the back. Separate spikes read as coral.
+  poly(
+    g,
     [
-      [18, cy - 12 + bob],
-      [22, cy - 13 + bob],
-      [25, cy - 23 + bob],
-      [28, cy - 19 + bob],
-      [33, cy - 27 + bob - (frame % 2 === 0 ? 1 : 0)],
-      [36, cy - 20 + bob],
-      [40, cy - 24 + bob],
-      [43, cy - 12 + bob],
+      [17, cy - 12 + bob],
+      [22, cy - 20 + bob],
+      [28, cy - 25 + bob],
+      [33, cy - 26 + bob - (frame % 2 === 0 ? 1 : 0)],
+      [38, cy - 22 + bob],
+      [43, cy - 14 + bob],
+      [44, cy - 11 + bob],
     ],
     p.accent2,
-    lighten(p.accent2, 0.3),
   );
+  poly(
+    g,
+    [
+      [20, cy - 12 + bob],
+      [24, cy - 18 + bob],
+      [29, cy - 22 + bob],
+      [34, cy - 22 + bob],
+      [39, cy - 17 + bob],
+    ],
+    lighten(p.accent2, 0.2),
+  );
+  for (const [rx, ry] of [
+    [22, 18],
+    [27, 23],
+    [32, 24],
+    [37, 19],
+  ]) {
+    for (let k = 0; k <= ry - 12; k++) {
+      put(g, Math.round(rx + k * 0.18), cy - 12 - k + bob, k % 3 === 0 ? p.belly : lighten(p.belly, -0.1));
+    }
+  }
   fishBody(
     ctx,
     [
@@ -2918,6 +2941,498 @@ function fishFamily(ctx: Ctx): void {
 
 /** The three names drawn as fish instead of the shared serpent plan. */
 const FISH_LINE = new Set(['Finlet', 'Shoalfin', 'Tidalisk']);
+
+/* --------------------------------------------------------- the boar line */
+
+/**
+ * A heavy-hoofed family. The shared `quadBoar` plan laid a mane over a barrel,
+ * parked a head on the torso and mirrored two legs, so five species met on the
+ * first routes all read as the same animal. This is a real beast: a deep chest
+ * and a heavier shoulder than haunch, a back that slopes up to the withers, a
+ * short thick neck carrying a head with a working jaw and a disc snout, four
+ * stout legs with cloven hooves, and a thin tail. Tusks, bristle ridge and horn
+ * root follow the species' type, so a water boar, a storm pup, a slate titan
+ * and a voltmane share anatomy without sharing a silhouette.
+ */
+
+/** A stout leg with a knee break and a cloven hoof. */
+function beastLeg(ctx: Ctx, x: number, y: number, w: number, h: number, far: boolean): void {
+  const { g, p } = ctx;
+  const upper = far ? darken(p.body, 0.22) : p.body;
+  const lower = far ? darken(p.body, 0.34) : p.dark;
+  const knee = Math.max(2, Math.round(h * 0.45));
+  rect(g, x, y, w, knee, upper);
+  rect(g, x + 1, y + knee, w - 2, h - knee, lower);
+  rect(g, x, y, 1, h, far ? darken(p.body, 0.4) : lighten(p.body, 0.12));
+  const fy = y + h;
+  rect(g, x, fy, w, 3, far ? darken(p.belly, 0.28) : p.belly);
+  put(g, x + Math.floor(w / 2), fy + 1, p.accent2);
+  rect(g, x, fy + 3, w, 1, p.accent2);
+}
+
+/** A ridge of bristles: shoulder to crown, tips catching the light. */
+function beastBristles(
+  ctx: Ctx,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  count: number,
+  sway: number,
+): void {
+  const { g, p, bob } = ctx;
+  for (let i = 0; i < count; i++) {
+    const t = i / (count - 1);
+    const x = Math.round(x0 + (x1 - x0) * t);
+    const y = Math.round(y0 + (y1 - y0) * t) + bob;
+    const h = 3 + (i % 2) * 2;
+    poly(g, [[x - 2, y], [x + sway, y - h - 2], [x + 3, y + 1]], p.accent2);
+    put(g, x + sway, y - h - 1, p.accent);
+  }
+}
+
+/** A thin tail, tufted or plain, off the haunch. */
+function beastTail(ctx: Ctx, x: number, y: number, len: number, sway: number, plume: boolean): void {
+  const { g, p, bob } = ctx;
+  for (let i = 0; i < len; i++) {
+    const tx = x - Math.round(i * 0.55) + (i > len - 3 ? sway : 0);
+    const ty = y - i + bob;
+    put(g, tx, ty, i % 3 === 0 ? p.dark : p.body);
+    put(g, tx + 1, ty, i % 3 === 0 ? p.body : p.light);
+  }
+  if (plume) {
+    ellipse(g, x - Math.round(len * 0.55) + sway, y - len + bob, 3, 4, p.accent2);
+    put(g, x - Math.round(len * 0.55) + sway, y - len - 2 + bob, p.accent);
+  }
+}
+
+/** A dark eye with a catchlight: at 96 px a white block reads as a badge. */
+function beastEye(ctx: Ctx, x: number, y: number): void {
+  const { g, p } = ctx;
+  rect(g, x, y, 3, 3, p.dark);
+  put(g, x + 1, y, INK);
+  put(g, x + 1, y + 1, INK);
+  put(g, x + 2, y + 1, p.dark);
+  put(g, x, y, EYE_W);
+}
+
+/**
+ * Skull, jowl, disc snout, jaw, eye, ears — then the species ornaments: tusks
+ * off the lower jaw (Tide, Stone) and a horn out of the brow (Stone).
+ */
+function beastHead(
+  ctx: Ctx,
+  hx: number,
+  hy: number,
+  skull: [number, number],
+  muzzle: number,
+  jaw: number,
+  tusk: number,
+  horn: boolean,
+): void {
+  const { g, p, bob } = ctx;
+  const y = hy + bob;
+  // Far ear behind the skull.
+  poly(g, [[hx - 5, y - skull[1] + 2], [hx - 10, y - skull[1] - 3], [hx - 1, y - skull[1] - 1]], darken(p.body, 0.24));
+  ellipse(g, hx, y, skull[0], skull[1], p.body);
+  // Jowl: the heavy cheek that hangs past the skull on a boar.
+  poly(
+    g,
+    [
+      [hx - 1, y + 1],
+      [hx + 5, y + 2],
+      [hx + muzzle - 2, y + 6],
+      [hx + 1, y + 8],
+    ],
+    mix(p.body, p.belly, 0.3),
+  );
+  // Snout: a wedge that ends in a flat disc, not a tube.
+  poly(
+    g,
+    [
+      [hx + 2, y - 3],
+      [hx + muzzle + 1, y - 1],
+      [hx + muzzle + 1, y + 4],
+      [hx + 2, y + 5],
+    ],
+    p.body,
+  );
+  rect(g, hx + muzzle - 1, y - 1, 3, 5, mix(p.body, p.belly, 0.35));
+  put(g, hx + muzzle + 1, y, INK);
+  put(g, hx + muzzle + 1, y + 2, INK);
+  // Jaw line: a pale lower lip under the snout, dropped by `jaw`.
+  rect(g, hx + 4, y + 5 + jaw, muzzle - 3, 1, INK);
+  rect(g, hx + 4, y + 6 + jaw, muzzle - 4, 1, mix(p.belly, p.body, 0.55));
+  beastEye(ctx, hx + 1, y - 4);
+  rect(g, hx, y - 5, 5, 1, p.dark);
+  if (tusk > 0) {
+    const tx = hx + muzzle;
+    poly(
+      g,
+      [
+        [tx, y + 4 + jaw],
+        [tx + 3, y + 3 + jaw],
+        [tx + 2, y + 1 - tusk],
+        [tx - 1, y + 2 - tusk],
+      ],
+      lighten(p.belly, 0.3),
+    );
+    put(g, tx + 1, y + 1 - tusk, EYE_W);
+  }
+  if (horn) {
+    poly(
+      g,
+      [
+        [hx - 3, y - skull[1] - 1],
+        [hx - 1, y - skull[1] - 9],
+        [hx + 3, y - skull[1] - 1],
+      ],
+      p.accent2,
+    );
+    put(g, hx - 1, y - skull[1] - 7, p.belly);
+    rect(g, hx - 2, y - skull[1], 4, 1, p.dark);
+  }
+  // Near ear over the skull edge.
+  poly(g, [[hx - 6, y - skull[1] + 3], [hx - 10, y - skull[1] - 2], [hx - 1, y - skull[1] - 1]], p.body);
+  poly(g, [[hx - 6, y - skull[1] + 2], [hx - 9, y - skull[1] - 1], [hx - 4, y - skull[1]]], p.accent2);
+}
+
+/**
+ * Type ornaments that change the silhouette rather than the paint: a dorsal
+ * fin for water beasts, ice shards along the spine for frost ones. Without
+ * these, two stage-three boars of different species came out 64 px apart —
+ * recolours, which the art direction forbids.
+ */
+function beastFins(ctx: Ctx, x: number, y: number, h: number, shards: number): void {
+  const { g, p, bob } = ctx;
+  if (h > 0) {
+    poly(g, [[x - 3, y + bob], [x + 1, y - h + bob], [x + 5, y + 1 + bob]], p.accent2);
+    put(g, x + 1, y - h + bob, lighten(p.accent, 0.5));
+    put(g, x, y - Math.round(h / 2) + bob, p.accent);
+  }
+  for (let i = 0; i < shards; i++) {
+    const sx = x - 8 + i * 4;
+    poly(g, [[sx, y + bob], [sx + 1, y - 5 - (i % 2) * 2 + bob], [sx + 3, y + bob]], p.belly);
+  }
+}
+
+/** Chest, barrel and haunch as three masses with one lit back line. */
+function beastBody(
+  ctx: Ctx,
+  cy: number,
+  chest: [number, number],
+  barrel: [number, number],
+  haunch: [number, number],
+): void {
+  const { g, p, bob } = ctx;
+  ellipse(g, 20, cy + 1 + bob, haunch[0], haunch[1], p.body);
+  ellipse(g, 33, cy + bob, barrel[0], barrel[1], p.body);
+  ellipse(g, 43, cy - 2 + bob, chest[0], chest[1], p.body);
+  // Withers: the highest point of the back, lit.
+  ellipse(g, 41, cy - 3 + bob, chest[0] - 4, 1, lighten(p.body, 0.14));
+  // Underside in shadow, then the pale belly under the barrel.
+  ellipse(g, 33, cy + barrel[1] - 3 + bob, barrel[0] - 3, 2, p.dark);
+  for (let y = -4; y <= 4; y++) put(g, 26, cy + y + bob, darken(p.body, 0.18));
+  poly(
+    g,
+    [
+      [24, cy + 5 + bob],
+      [33, cy + 7 + bob],
+      [43, cy + 6 + bob],
+      [41, cy + 9 + bob],
+      [26, cy + 9 + bob],
+    ],
+    mix(p.belly, p.body, 0.25),
+  );
+}
+
+function beastPiglet(ctx: Ctx): void {
+  const { g, p, bob, frame, type } = ctx;
+  const cy = 44;
+  const sway = Math.round(Math.sin((frame / 8) * Math.PI * 2) * 1);
+  const shift = frame === 2 || frame === 3 ? 1 : 0;
+  beastLeg(ctx, 18, cy + 5 + bob, 5, 5, true);
+  beastLeg(ctx, 36, cy + 5 + bob, 5, 5, true);
+  beastTail(ctx, 12, cy - 2, 5, sway, true);
+  beastBody(ctx, cy, [9, 8], [13, 9], [9, 8]);
+  beastLeg(ctx, 22 + shift, cy + 5 + bob, 6, 6, false);
+  beastLeg(ctx, 39 + shift, cy + 5 + bob, 6, 6, false);
+  poly(g, [[36, cy - 2 + bob], [38, cy - 10 + bob], [44, cy - 9 + bob], [43, cy + bob]], p.body);
+  beastHead(ctx, 41, cy - 6, [8.5, 7], 8, 0, type === 'Tide' || type === 'Stone' ? 3 : 0, false);
+  if (type === 'Volt' || type === 'Gale') beastBristles(ctx, 36, cy - 11, 41, cy - 15, 3, sway);
+  beastFins(ctx, 26, cy - 8, type === 'Tide' ? 4 : 0, ctx.type2 === 'Frost' && type !== 'Tide' ? 2 : 0);
+  for (let i = 0; i < 3; i++) put(g, 24 + i * 6, cy - 3 + bob, p.accent);
+}
+
+function beastBoar(ctx: Ctx): void {
+  const { g, p, bob, frame, type } = ctx;
+  const cy = 42;
+  const sway = Math.round(Math.sin((frame / 8) * Math.PI * 2) * 2);
+  const shift = frame === 1 || frame === 2 ? 1 : 0;
+  beastLeg(ctx, 16, cy + 4 + bob, 6, 8, true);
+  beastLeg(ctx, 36, cy + 4 + bob, 6, 8, true);
+  beastTail(ctx, 11, cy - 2, 7, sway, false);
+  beastBody(ctx, cy, [10, 9], [15, 10], [10, 9]);
+  beastLeg(ctx, 20 + shift, cy + 5 + bob, 7, 9, false);
+  beastLeg(ctx, 40 + shift, cy + 5 + bob, 7, 9, false);
+  poly(g, [[35, cy - 3 + bob], [38, cy - 12 + bob], [45, cy - 11 + bob], [44, cy - 1 + bob]], p.body);
+  poly(g, [[37, cy - 4 + bob], [39, cy - 10 + bob], [43, cy - 9 + bob], [42, cy - 3 + bob]], p.light);
+  beastHead(ctx, 42, cy - 7, [9, 7.5], 9, 1, type === 'Tide' || type === 'Stone' ? 5 : 0, type === 'Stone');
+  if (type === 'Volt' || type === 'Gale') beastBristles(ctx, 34, cy - 11, 42, cy - 18, 4, sway);
+  beastFins(ctx, 26, cy - 9, type === 'Tide' ? 6 : 0, 0);
+  for (let i = 0; i < 4; i++) put(g, 22 + i * 5, cy - 4 + bob + (i % 2), p.accent);
+}
+
+function beastGreat(ctx: Ctx): void {
+  const { g, p, bob, frame, type } = ctx;
+  const cy = 40;
+  const sway = Math.round(Math.sin((frame / 8) * Math.PI * 2) * 2);
+  const shift = frame === 1 || frame === 2 ? 1 : 0;
+  beastLeg(ctx, 14, cy + 4 + bob, 7, 10, true);
+  beastLeg(ctx, 36, cy + 4 + bob, 7, 10, true);
+  beastTail(ctx, 9, cy - 3, 9, sway, type === 'Volt');
+  beastBody(ctx, cy, [12, 11], [17, 11], [11, 10]);
+  beastLeg(ctx, 19 + shift, cy + 5 + bob, 8, 11, false);
+  beastLeg(ctx, 41 + shift, cy + 5 + bob, 8, 11, false);
+  // A stone boar wears a domed shell over the shoulders; water beasts grow a
+  // tall dorsal fin. Both change the outline, not just the colour.
+  if (type === 'Stone') {
+    ellipse(g, 38, cy - 12 + bob, 11, 5, p.accent2);
+    ellipse(g, 38, cy - 13 + bob, 8, 3, p.dark);
+    for (let i = 0; i < 5; i++) put(g, 33 + i * 3, cy - 15 + bob + (i % 2), p.belly);
+    for (let i = 0; i < 3; i++) put(g, 42 + i, cy - 9 + bob + i, p.belly);
+  }
+  beastFins(ctx, 27, cy - 10, type === 'Tide' ? 9 : 0, ctx.type2 === 'Frost' && type !== 'Tide' ? 3 : 0);
+  poly(g, [[34, cy - 5 + bob], [37, cy - 15 + bob], [46, cy - 13 + bob], [45, cy - 1 + bob]], p.body);
+  poly(g, [[36, cy - 6 + bob], [38, cy - 12 + bob], [44, cy - 11 + bob], [43, cy - 4 + bob]], p.light);
+  beastHead(ctx, 43, cy - 8, [10, 8], 10, 2, type === 'Tide' || type === 'Stone' ? 7 : 0, type === 'Stone');
+  if (type === 'Volt' || type === 'Gale') beastBristles(ctx, 33, cy - 13, 43, cy - 22, 6, sway);
+  for (let i = 0; i < 5; i++) put(g, 20 + i * 5, cy - 5 + bob + (i % 2), p.accent);
+}
+
+function beastFamily(ctx: Ctx): void {
+  if (ctx.evoStage === 0) beastPiglet(ctx);
+  else if (ctx.evoStage === 1) beastBoar(ctx);
+  else beastGreat(ctx);
+}
+
+/** Species the shared boar plan used to draw. */
+const BOAR_LINE = new Set(['Puddlet', 'Brinemaw', 'Cloudpup', 'Titanslate', 'Voltmane']);
+
+/* --------------------------------------------------------- the bird line */
+
+/**
+ * A perched bird family. `avianBat` hung a pair of flat wings beside a ball, so
+ * the three species on it had no shoulders, no coverts and no legs. Here the
+ * wing grows from a shoulder: leading edge, covert row, then primaries fanning
+ * back off the wrist, with the body it hangs from showing between them. Beak,
+ * feet and crest follow the species' type.
+ */
+type Beak = 'short' | 'long' | 'hook';
+
+/** One tapered feather from (x,y) along (dx,dy). */
+function feather(ctx: Ctx, x: number, y: number, dx: number, dy: number, col: string, tip: string): void {
+  const { g } = ctx;
+  const steps = Math.max(Math.abs(dx), Math.abs(dy), 1);
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const px = Math.round(x + dx * t);
+    const py = Math.round(y + dy * t);
+    rect(g, px, py, t > 0.7 ? 1 : 2, 2, col);
+  }
+  put(g, Math.round(x + dx), Math.round(y + dy), tip);
+}
+
+/**
+ * A wing grown from the shoulder. `wrist` is where the primaries fan from, so a
+ * folded wing has its wrist back along the flank and an open one has it above
+ * the back; the primaries always sweep back and down off that joint.
+ */
+function birdWing(
+  ctx: Ctx,
+  shoulder: [number, number],
+  wrist: [number, number],
+  primaries: number,
+  far: boolean,
+  settle: number,
+): void {
+  const { g, p } = ctx;
+  const hide = far ? darken(p.body, 0.3) : mix(p.body, p.accent2, 0.45);
+  const covert = far ? darken(p.accent2, 0.32) : p.accent2;
+  const tip = far ? darken(p.accent, 0.28) : lighten(p.accent, 0.42);
+  const sx = shoulder[0];
+  const sy = shoulder[1] + settle;
+  const wx = wrist[0];
+  const wy = wrist[1] + settle;
+  const dir = Math.sign(wx - sx) || -1;
+  // One membrane from shoulder to wrist to the primary tips and back to the
+  // body: a bundle of separate feathers reads as scratches at 96 px.
+  const pts: [number, number][] = [
+    [sx, sy],
+    [wx, wy],
+  ];
+  const tips: [number, number][] = [];
+  for (let i = 0; i < primaries; i++) {
+    const t = primaries === 1 ? 0 : i / (primaries - 1);
+    const tx = wx + dir * (2 + Math.round(t * 3));
+    const ty = wy + 4 + Math.round(t * 8);
+    pts.push([tx, ty]);
+    tips.push([tx, ty]);
+  }
+  pts.push([sx + dir * 4, sy + 7]);
+  poly(g, pts, hide);
+  // Leading edge catches the light.
+  const steps = Math.max(Math.abs(wx - sx), Math.abs(wy - sy), 1);
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    put(g, Math.round(sx + (wx - sx) * t), Math.round(sy + (wy - sy) * t), lighten(hide, 0.22));
+  }
+  // Covert band under the leading edge.
+  for (let i = 0; i < 3; i++) {
+    const t = 0.18 + i * 0.26;
+    const cx2 = Math.round(sx + (wx - sx) * t);
+    const cy2 = Math.round(sy + (wy - sy) * t) + 2;
+    rect(g, cx2 - 1, cy2, 3, 2, covert);
+    put(g, cx2 - 1, cy2, lighten(covert, 0.3));
+  }
+  // Feather separations, then the tips.
+  for (const [tx, ty] of tips) {
+    const fs = Math.max(Math.abs(tx - wx), Math.abs(ty - wy), 1);
+    for (let k = 0; k <= fs; k++) {
+      const t = k / fs;
+      put(g, Math.round(wx + (tx - wx) * t), Math.round(wy + (ty - wy) * t), darken(hide, 0.22));
+    }
+    put(g, tx, ty, tip);
+  }
+}
+
+/** Skull on a short neck, beak, eye, cheek and crest. */
+function birdHead(
+  ctx: Ctx,
+  hx: number,
+  hy: number,
+  skull: [number, number],
+  beak: Beak,
+  crest: boolean,
+  sway: number,
+): void {
+  const { g, p, bob } = ctx;
+  const y = hy + bob;
+  ellipse(g, hx, y, skull[0], skull[1], p.body);
+  const bx = hx + skull[0] - 1;
+  if (beak === 'hook') {
+    poly(g, [[bx, y - 3], [bx + 8, y - 1], [bx + 7, y + 3], [bx + 4, y + 5], [bx + 2, y + 1]], p.accent2);
+    put(g, bx + 4, y + 4, p.dark);
+    put(g, bx + 3, y + 1, p.belly);
+  } else if (beak === 'long') {
+    poly(g, [[bx, y - 2], [bx + 11, y + 1], [bx, y + 3]], p.accent2);
+    rect(g, bx + 1, y + 1, 4, 1, p.dark);
+  } else {
+    poly(g, [[bx, y - 2], [bx + 6, y], [bx, y + 3]], p.accent2);
+    put(g, bx + 3, y + 1, p.dark);
+  }
+  beastEye(ctx, hx - 1, y - 3);
+  rect(g, hx - 2, y - 4, 5, 1, p.dark);
+  // Cheek and throat in the pale tone: head reads apart from the wing.
+  put(g, hx + 1, y + 4, mix(p.belly, p.body, 0.3));
+  put(g, hx - 1, y + 5, mix(p.belly, p.body, 0.45));
+  if (crest) {
+    for (let i = 0; i < 3; i++) {
+      feather(ctx, hx - 4 + i * 2, y - skull[1] + 1, -2 - i + (i === 2 ? sway : 0), -5 - i, p.accent2, p.accent);
+    }
+  }
+}
+
+/** A thin leg with three toes; webbed for water birds. */
+function birdLeg(ctx: Ctx, x: number, y: number, h: number, webbed: boolean): void {
+  const { g, p } = ctx;
+  rect(g, x, y, 2, h, p.accent2);
+  put(g, x, y + 1, p.accent);
+  rect(g, x - 2, y + h, 6, 1, p.belly);
+  put(g, x - 1, y + h + 1, p.accent2);
+  put(g, x + 3, y + h + 1, p.accent2);
+  if (webbed) rect(g, x - 2, y + h + 1, 6, 1, mix(p.belly, p.accent, 0.35));
+}
+
+/** Three tail feathers, fanned and swaying. */
+function birdTail(ctx: Ctx, x: number, y: number, len: number, sway: number): void {
+  const { p, g } = ctx;
+  for (let i = 0; i < 3; i++) {
+    feather(ctx, x, y + i, -len - i, 2 + i * 2, p.accent2, p.accent);
+  }
+  put(g, x - len + sway, y + 5, p.light);
+}
+
+function birdChick(ctx: Ctx): void {
+  const { g, p, bob, frame, type2 } = ctx;
+  const cy = 44;
+  const settle = frame === 2 || frame === 3 ? 1 : 0;
+  const sway = Math.round(Math.sin((frame / 8) * Math.PI * 2) * 1);
+  birdLeg(ctx, 32, cy + 5 + bob, 5, false);
+  birdLeg(ctx, 38, cy + 5 + bob, 5, false);
+  birdTail(ctx, 20, cy + 1 + bob, 5, sway);
+  // Far wing behind the body, near wing folded along the flank.
+  birdWing(ctx, [35, cy - 4], [26, cy - 7], 3, true, settle);
+  ellipse(g, 30, cy + bob, 12, 9.5, p.body);
+  ellipse(g, 36, cy - 2 + bob, 8, 8, p.body);
+  ellipse(g, 34, cy + 4 + bob, 8, 4, mix(p.belly, p.body, 0.45));
+  ellipse(g, 29, cy + 7 + bob, 9, 2, p.dark);
+  // Head on a short neck, forward of the breast.
+  poly(g, [[36, cy - 6 + bob], [39, cy - 12 + bob], [44, cy - 10 + bob], [42, cy - 3 + bob]], p.body);
+  birdHead(ctx, 41, cy - 13, [7.5, 7], 'short', type2 === 'Stone', sway);
+  birdWing(ctx, [33, cy - 5], [25, cy - 9], 4, false, settle);
+  put(g, 30, cy - 3 + bob, p.accent);
+}
+
+function birdFledgling(ctx: Ctx): void {
+  const { g, p, bob, frame, type } = ctx;
+  const cy = 42;
+  const settle = frame === 2 || frame === 3 ? 1 : 0;
+  const sway = Math.round(Math.sin((frame / 8) * Math.PI * 2) * 2);
+  birdLeg(ctx, 31, cy + 5 + bob, 7, type === 'Tide');
+  birdLeg(ctx, 38, cy + 5 + bob, 7, type === 'Tide');
+  birdTail(ctx, 17, cy + bob, 8, sway);
+  birdWing(ctx, [34, cy - 6], [22, cy - 14], 4, true, settle);
+  ellipse(g, 29, cy + bob, 14, 9, p.body);
+  ellipse(g, 36, cy - 2 + bob, 9, 8.5, p.body);
+  ellipse(g, 33, cy + 4 + bob, 9, 4, mix(p.belly, p.body, 0.45));
+  ellipse(g, 27, cy + 7 + bob, 10, 2, p.dark);
+  poly(g, [[37, cy - 7 + bob], [40, cy - 13 + bob], [45, cy - 11 + bob], [43, cy - 3 + bob]], p.body);
+  birdHead(ctx, 43, cy - 14, [7.5, 7], 'long', false, sway);
+  // Near wing half-open: the silhouette step between this stage and the last.
+  birdWing(ctx, [34, cy - 6], [20, cy - 15], 5, false, settle);
+  put(g, 28, cy - 2 + bob, p.accent);
+  put(g, 33, cy - 1 + bob, p.accent);
+}
+
+function birdRaptor(ctx: Ctx): void {
+  const { g, p, bob, frame, type, type2 } = ctx;
+  const cy = 40;
+  const settle = frame === 2 || frame === 4 ? 1 : 0;
+  const sway = Math.round(Math.sin((frame / 8) * Math.PI * 2) * 2);
+  birdLeg(ctx, 29, cy + 5 + bob, 8, type === 'Tide');
+  birdLeg(ctx, 39, cy + 5 + bob, 8, type === 'Tide');
+  birdTail(ctx, 15, cy + bob, 11, sway);
+  birdWing(ctx, [35, cy - 8], [18, cy - 19], 5, true, settle);
+  ellipse(g, 29, cy + bob, 16, 9.5, p.body);
+  ellipse(g, 37, cy - 3 + bob, 11, 9.5, p.body);
+  ellipse(g, 33, cy + 5 + bob, 10, 4.5, mix(p.belly, p.body, 0.4));
+  ellipse(g, 27, cy + 8 + bob, 11, 2, p.dark);
+  poly(g, [[38, cy - 9 + bob], [42, cy - 16 + bob], [47, cy - 13 + bob], [45, cy - 3 + bob]], p.body);
+  birdHead(ctx, 45, cy - 17, [9, 8], 'hook', type === 'Stone' || type2 === 'Stone', sway);
+  // Near wing open and layered over the shoulder.
+  birdWing(ctx, [36, cy - 8], [17, cy - 21], 6, false, settle);
+  for (let i = 0; i < 4; i++) put(g, 23 + i * 6, cy - 3 + bob + (i % 2), p.accent);
+}
+
+function birdFamily(ctx: Ctx): void {
+  if (ctx.evoStage === 0) birdChick(ctx);
+  else if (ctx.evoStage === 1) birdFledgling(ctx);
+  else birdRaptor(ctx);
+}
+
+/** Species the shared bat plan used to draw. */
+const BIRD_LINE = new Set(['Chirpet', 'Skatide', 'Galecrest']);
 
 function scaleAbout(g: Grid, s: number): Grid {
   if (Math.abs(s - 1) < 0.01) return g;
@@ -3243,6 +3758,10 @@ export function creatureGrid(species: Species, frame = 0): Grid {
     stagFamily(ctx);
   } else if (FISH_LINE.has(species.name)) {
     fishFamily(ctx);
+  } else if (BOAR_LINE.has(species.name)) {
+    beastFamily(ctx);
+  } else if (BIRD_LINE.has(species.name)) {
+    birdFamily(ctx);
   } else {
     evolveBack(ctx);
     DRAW[species.arch](ctx);
@@ -3263,7 +3782,26 @@ export function creatureGrid(species: Species, frame = 0): Grid {
 
   finish(g);
   blinking = false;
-  return scaleAbout(g, scale);
+  const out = scaleAbout(g, scale);
+  // Water creatures have no legs and are drawn a few pixels above the ground
+  // line, which reads as floating wherever they stand next to a land creature.
+  // A contact shadow puts them back on the floor. Added after `finish()` so the
+  // ink contour does not turn it into a hard line, and only into empty pixels so
+  // it never paints over a fin.
+  if (FISH_LINE.has(species.name)) {
+    const width = [30, 38, 44][Math.min(2, species.stage)] ?? 36;
+    const cx = 48;
+    for (let row = 0; row < 3; row++) {
+      const inset = row === 1 ? 0 : 5 + row * 2;
+      const alpha = row === 1 ? 0.4 : 0.2;
+      const y = 89 + row;
+      for (let x = cx - width / 2 + inset; x <= cx + width / 2 - inset; x++) {
+        if (out[y]?.[x]) continue;
+        put(out, x, y, `rgba(7,9,14,${alpha})`);
+      }
+    }
+  }
+  return out;
 }
 
 /* ------------------------------------------------------------------ people */
