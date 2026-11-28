@@ -63,14 +63,14 @@ evolution, nor verified the final-battle credits delay in the browser.
     records post-credits wild wins, but no one has completed a genuine post-game rematch/guide run in
     the browser from start to finish.
 11. **Creature art is being reworked line by line, and most of it is still only checked at sprite
-    scale.** Eight families are hand-built now: Emberling's wolf (v0.50.0), Finlet's fish and
-    Spriglet's deer (v0.51.0), the boar and bird plans (v0.52.0), and the beetle and drake plans
-    (v0.53.0) — which between them cover every species that used to draw from `insectSpider` and
-    `quadDrake`. Each was reviewed on a 144-pixel contact sheet with eight frames, a silhouette pass
-    and in the running game. The other ~72 lines still come off the shared body plans; the most
-    generic left are `bipedHooded`, `insectMantis`, `insectBee` and the `quad` forms other than the
-    wolf and the drake. Phone-width battles, all eight idle frames of every species, and every
-    evolution in motion remain unreviewed.
+    scale.** Ten families are hand-built now: Emberling's wolf (v0.50.0), Finlet's fish and
+    Spriglet's deer (v0.51.0), the boar and bird plans (v0.52.0), the beetle and drake plans
+    (v0.53.0) and the mantis and bee plans (v0.54.0) — which between them cover every species that
+    used to draw from `insectSpider`, `quadDrake`, `insectMantis` and `insectBee`. Each was reviewed
+    on a 144-pixel contact sheet with eight frames, a silhouette pass and in the running game. The
+    other ~70 lines still come off the shared body plans; the most generic left are `bipedHooded`,
+    the `serpent` forms and the `quad` forms other than the wolf and the drake. Phone-width battles,
+    all eight idle frames of every species, and every evolution in motion remain unreviewed.
 12. **Timing and ACT are desktop-checked only.** The timing bar, fifth console button and ACT panel
     were reviewed at 1440×900 in one real wild battle. Phone-width wrapping, touch timing, the
     reduced-motion path, and the perfect/good bands by hand remain unverified.
@@ -182,6 +182,16 @@ evolution, nor verified the final-battle credits delay in the browser.
     nothing on the plan uses it, so it is exercised by the silhouette run and not by play. If a
     third frost species lands here it will need a pass of its own; the other choice is to delete the
     build and assert the plan is two-stage only.
+22. **The mantis is the weakest of the ten hand-built families.** It reads as an
+    upright insect with a hanging abdomen and a folded strike arm, but it is the
+    thinnest silhouette in the roster: the walking legs are 2 px and the arm's
+    claw is brighter than anything else on the body. A pass with thicker legs and
+    a darker claw is the next improvement.
+23. **The bee's wings read as a mesh at sprite scale.** They are a lens filled by
+    distance to the axis with a leading edge and two veins, which reads as
+    translucent membrane at 144 px and as a dotted band at 96 px — the family's
+    weakest line. A solid one-pixel outline that survives the cel finish is the
+    fix to try.
 21. **The main chunk is 507.99 kB.** One boot chunk, of which roughly 10 kB is the hand-authored
     sprite module. Vite's 500 kB figure is an advisory that was raised to 540 kB with a reason
     (DECISIONS D50) rather than silenced; if it needs to come down for real, the plan in TODO.md is

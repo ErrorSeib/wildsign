@@ -1,5 +1,55 @@
 # CHANGELOG
 
+## [0.54.0] — a mantis that stands up, and a bee
+
+The last two insect plans are hand-built. `insectMantis` drew Marlbug and
+Marlcarapace as a stick with a head and two bent arms; `insectBee` drew
+Hearthbug as a striped blob with two pale ovals pasted on. Both read as insects
+now, and neither uses the shared doll.
+
+### Added
+- **A mantis family** (`mantisFamily`, `MANTIS_LINE`) for **Marlbug** (Stone,
+  stage 1) and **Marlcarapace** (Stone/Tide, stage 2): the abdomen hangs down and
+  back off a tall upright thorax, a short thick pronotum carries a wide
+  triangular head with mandibles, corner-mounted compound eyes with catchlights
+  and swept-back antennae, and a raptorial foreleg pair — coxa, femur up, tibia
+  folded back — with a spined inner edge and a hooked claw. Marlbug crouches with
+  the trap tight; Marlcarapace stands taller, grows wing cases and opens the trap
+  above the head.
+- **A bee family** (`beeFamily`, `BEE_LINE`) for **Hearthbug** (Ember, stage 1,
+  the only species the dex puts on the plan): a banded abdomen with seam shading,
+  a lit top and a stinger that swings with the frame; a thorax with a fur collar
+  and collar plates; a head with two compound eyes, mandibles and bent antennae;
+  six jointed legs on the ground; and two wing pairs hung inside the thorax, each
+  a lens filled by distance to its axis with a dark leading edge, two veins and a
+  lit tip. Wings furl, half-open and spread across the three builds, and the band
+  count climbs 3 → 4 → 5.
+
+### Changed
+- Both families animate on `Ctx.frame`: antenna sway, a foreleg flex, a head
+  twitch, a stinger swing and a wing shimmer, instead of the shared bob alone.
+- Both dispatch on `Ctx.evoStage`. Re-checked the D47 class of bug across every
+  hand-built family: none reads `detail`; only the generic `evolveBack` path does.
+- `beeWing` fills its membrane by distance to the root-tip axis. A scanline fill
+  of a thin quad produced a one-pixel sliver at sprite scale.
+
+### Verified
+- `npx tsc --noEmit` clean; `npm test` **562 checks**; `npm run play` completes
+  the critical path (8/8 sigils); `npm run build` **516.05 kB** js
+  (164.55 kB gzip), CSS 55.18 kB; `npm run test:text` **108 screens, 0 failing**
+  after a dev-server restart.
+- Contact sheets with eight frames per species plus pure-black silhouette passes:
+  `docs/screenshots/mantis-bee-sheet.png`, `mantis-bee-silhouettes.png`.
+- In game at 1440 × 900: `battle-mantis.png`, `battle-bee.png`, plus
+  `battle-hoofed.png` (the build knob), `battle-drake.png` (v0.53.0 art) and
+  `title-row-0-54.png` (the starter row and the aquatic shadow).
+- Silhouette distances, max over eight frames: Marlbug → Marlcarapace **1,053**
+  (guard 300); Hearthbug ↔ Chillbug **723** and Hearthbug ↔ Marlbug **1,397**,
+  measured to prove the bee does not collide with the other stage-one insects.
+  The bee family has no consecutive stage pair to measure: Hearthbug does not
+  evolve.
+- No type, stat, evolution level, learnset, ACT set or balance number changed.
+
 ## [0.53.0] — the beetle, the drake, and two boars that stop being the same animal
 
 The last two shared body plans big enough to notice are gone. `insectSpider` drew

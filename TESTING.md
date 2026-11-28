@@ -7,8 +7,8 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.53.0) |
-| Build | `npm run build` | clean, 507.99 kB js (161.94 kB gzip), 55.18 kB css (11.91 kB gzip) (v0.53.0); the >500 kB advisory is raised to 540 kB in `vite.config.ts` (DECISIONS D50) |
+| Types | `npx tsc --noEmit` | clean (v0.54.0) |
+| Build | `npm run build` | clean, 516.05 kB js (164.55 kB gzip), 55.18 kB css (11.91 kB gzip) (v0.54.0); the >500 kB advisory is raised to 540 kB in `vite.config.ts` (DECISIONS D50) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
 | Smoke suite | `npm test` | 562 checks pass, including maps, save slots, keys, Mercy, ACT options/CHECK text, stored moves, trainer classes, status icons, post-game journal counts, long-road levels/wins, median-party anchoring and the route ramp, story trainer peaks and cap guards, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands, distinct max-level movesets at every evolution stage and family signatures, FPS defaults, old-pref migration and overworld relief invariants, the outdoor seam invariants and camera continuity at zone seams, seam-hedge ownership, map overlap and north-row placement, settlement music motifs and fight-theme routing, volume clamping/persistence, text-size snapping/range/persistence, and map card names short enough to fit at Largest text |
 | Browser smoke | `npm run test:browser` | 1 test passes in 13.8s on the cloud Chromium build: title → creator → starter → first battle → journal; independent Playwright server on port 4173 |
@@ -27,6 +27,30 @@ rendered before the shapes held; the rejected ones and why are in `DECISIONS.md`
 (D47 for the wolf, D48 for the deer and fish). Archive:
 `docs/screenshots/starters-before.png`, `starters-after.png`, `starters-title.png`,
 `starters-battle-fish.png`, `starters-battle-stag.png`.
+
+**v0.54.0 added the mantis and bee families**: **Marlbug, Marlcarapace** (mantis)
+and **Hearthbug** (bee), which together cover every species the dex puts on the
+`insectMantis` and `insectBee` plans. Reviewed as eight-frame 144 px contact
+sheets and a pure-black silhouette pass (`mantis-bee-sheet.png`,
+`mantis-bee-silhouettes.png`) and in battle at 1440 × 900. Rejected passes are in
+`DECISIONS.md` D51.
+
+| pair | distance |
+| --- | --- |
+| Marlbug → Marlcarapace | 1,053 px |
+| Hearthbug ↔ Chillbug (different lines) | 723 px |
+| Hearthbug ↔ Marlbug (different lines) | 1,397 px |
+
+The bee family is one species that does not evolve, so it has **no consecutive
+stage pair**; the two cross-family figures above are what stand in for that check
+and show the bee cannot be confused with the other stage-one insects. The second
+and third bee builds exist for the silhouette run only.
+
+**The dispatch rule, re-checked.** Every hand-built family dispatches on
+`Ctx.evoStage`; only the generic `evolveBack`/`DRAW` path reads `detail`. The D47
+bug class (a family keyed to the detail layer, so it stopped changing after one
+evolution) is checked by grepping the family functions for `detail` — ten
+families, zero uses.
 
 **v0.53.0 added the beetle and drake families**, which between them cover every
 species that used the `insectSpider` and `quadDrake` plans: **Chillbug,

@@ -65,8 +65,16 @@ bottom as a record.
       folds, half opens and spreads. No species on the plan uses the shared doll.
 - [x] **Per-species build knob** (v0.53.0): `Ctx.build`/`BUILD_BY_NAME` took Titanslate and
       Brinemaw from 163 px to 970 px apart in silhouette; the rule is in TESTING.md.
-- [ ] **Redraw the next-worst lines**: `bipedHooded`, `insectMantis` and `insectBee` are the most
-      generic silhouettes left, and `quad` forms other than the wolf and the drake.
+- [x] **Redraw the mantis plan** (v0.54.0): Marlbug and Marlcarapace stand on a
+      hanging abdomen, tall thorax, short pronotum, wide triangular head and a spined raptorial pair
+      that folds and opens per stage.
+- [x] **Redraw the bee plan** (v0.54.0): Hearthbug is a banded bee with a swinging stinger, a fur
+      collar, six jointed legs and two veined membrane wings; the three builds furl, half-open and
+      spread the wings and add bands.
+- [ ] **Redraw the next-worst lines**: `bipedHooded`, `insectBee`'s stage-2/3 builds (unused by the
+      dex), `serpent` forms and `quad` forms other than the wolf and the drake.
+- [ ] Give the bee's membrane wings a solid silhouette at 96 px: the mesh reads as translucent at
+      144 px but as dots at sprite scale (KNOWN_ISSUES 23).
 - [ ] Give the beetle's legs one more pass: six 2–3 px legs read at 144 px but the front pair is
       the weakest line in the family, and `beetleGreat` has no species to play (KNOWN_ISSUES 20).
 - [ ] If the main chunk has to come down: split `creatureArt.ts` behind a dynamic import at the

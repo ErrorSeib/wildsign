@@ -1,5 +1,56 @@
 # DECISIONS
 
+## D51 — A mantis has to stand up, and a wing is not a sliver
+
+D50 named `insectMantis` and `insectBee` as the next two plans. The dex puts
+**Marlbug** (Stone, stage 1) and **Marlcarapace** (Stone/Tide, stage 2) on the
+mantis plan, and **Hearthbug** (Ember, stage 1) — a single species that does not
+evolve — on the bee plan.
+
+**Rejected pass 1 — the camel.** The first mantis had the abdomen horizontal at
+mid height, a long thin pronotum rising to a small head, and the arms tucked
+against the neck. Every mass sat on one diagonal, so the silhouette read as a
+quadruped with a giraffe neck and the arms read as ears. Rejected.
+
+**Rejected pass 2 — the saw.** The second pass dropped the abdomen lower and
+brought the arms forward, but kept a 15 px pronotum and drew five 2 px spines in
+a row along the tibia: at 96 px that is a saw blade floating beside a long neck.
+Rejected. The fixes that stayed: a **short, thick** pronotum (10 px, 5 wide, so it
+reads as a neck joint rather than a neck) and a **wide triangular head** with the
+eyes on its corners.
+
+**Rejected pass 3 — the detached head.** Overlap matters more than spacing. The
+head was placed 5 px above the pronotum's top and floated; the same mistake
+detached the bee's wings from its thorax twice. The rule taken from this: every
+appendage is rooted 2–3 px *inside* the mass it belongs to and drawn before that
+mass when the mass should cover the root.
+
+**The mantis that shipped** stands up: the abdomen hangs down and back off a tall
+upright thorax, the thorax carries a short pronotum, the pronotum carries a wide
+triangular head, and the raptorial pair folds in front of the chest — coxa,
+femur up-forward, tibia back down with a spined inner edge and a hooked claw.
+Marlbug crouches with the trap tight (arm elbow at 47,26); Marlcarapace stands
+taller, grows wing cases and opens the trap above the head (elbow at 44,20). That
+is a posture change, not a scale change, and the pair measures **1,053 px** apart.
+
+**Rejected pass 4 — the sliver wing.** The bee's first wing was a thin quad
+filled by scanline: at a 1–3 px width the fill degenerates and the wing is a
+dotted line. Rejected pass 5 put a dark rim inside the lens, which for a 4 px lens
+is *mostly rim*, so the wing became a black arc over a winged bee. The shipped
+`beeWing` fills the membrane by distance to the root-tip axis (`d <= width *
+sin(pi t)`) so the panel is solid from root to tip, and draws the dark edge along
+the axis only. The rim inside the fill is a light shade, not the contour colour.
+
+**What is still weak, on the record.** The bee's mesh still reads as dots at 96
+px (KNOWN_ISSUES 23), and the mantis is the thinnest of the ten families (22).
+Both are named rather than hidden; the fix for each is written down in TODO.md.
+
+**Dispatch, re-checked.** Ten families now dispatch on `Ctx.evoStage`. A grep over
+every family function for `detail` returns nothing outside the generic path, so
+the D47 class of bug (a family keyed to the detail layer) is absent by
+construction, not by luck.
+
+
 ## D50 — A beetle is not a spider, a build knob beats an ornament, and ten drakes need a wing
 
 D49 left the boar and bird families hand-built and named `insectSpider`,

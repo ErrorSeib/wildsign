@@ -1,9 +1,10 @@
 # PROGRESS
 
-Last updated: v0.53.0 (eight families — three starter lines plus the boar, bird, beetle and drake
-families — are drawn from bespoke skeletons and nothing on the `insectSpider` or `quadDrake` plans
-uses the shared doll; the hoofed line has a per-species proportion knob; aquatic creatures cast a
-contact shadow; the Emberling line is quad in the data;
+Last updated: v0.54.0 (ten families — the three starter lines plus the boar, bird, beetle, drake,
+mantis and bee families — are drawn from bespoke skeletons, and nothing on the `insectSpider`,
+`quadDrake`, `insectMantis` or `insectBee` plans uses the shared doll; the hoofed line has a
+per-species proportion knob; aquatic creatures cast a contact shadow; the Emberling line is quad in
+the data;
 the title screen is a drawn night view of Vespera; the pause map is a fitted schematic of the road
 north; every battle panel shows the active creature's health).
 
@@ -27,7 +28,7 @@ release check.
 - **18** areas: 8 towns, 5 routes, 5 interiors.
 - **36** trainers; at least four new faces on each route; five-tier rematch ladder for every one.
 - **562** smoke checks + **3,992** battle-pass checks + **1** Playwright browser smoke + a **108
-  screen** text-size/viewport audit; renderer build **507.99 kB** (161.94 kB gzip), CSS **55.18 kB**
+  screen** text-size/viewport audit; renderer build **516.05 kB** (164.55 kB gzip), CSS **55.18 kB**
   (11.91 kB gzip).
 - **Desktop:** Windows installer / portable exe / itch zip and Linux AppImage / tar.gz built from the
   same Vite renderer through Electron 45.5.0. New tags get their real `CHANGELOG.md` section as the
@@ -37,6 +38,15 @@ release check.
   a post-battle forget/replace choice, PP, reload-safe pending moves and evolution build preservation.
 
 ## What was completed recently (details in CHANGELOG)
+
+- **The mantis and bee families (v0.54.0)**: Marlbug and Marlcarapace are an
+  upright mantis — hanging abdomen, tall thorax, short thick pronotum, wide
+  triangular head, and a raptorial pair that folds with a spined edge — and
+  Hearthbug is a bee with a banded abdomen, a swinging stinger, a fur collar, six
+  jointed legs and two veined membrane wings that furl, half-open and spread
+  across the builds. Ten of 83 lines are hand-built; the next targets are in
+  `TODO.md`, and the weakest shipped family (the mantis, then the bee's wing
+  mesh) is named in `KNOWN_ISSUES.md`.
 
 - **The beetle and drake families (v0.53.0)**: the two frost species on the
   shared insect plan are a beetle now — domed elytra with a seam and ribs, a

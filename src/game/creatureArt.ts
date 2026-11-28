@@ -4067,6 +4067,459 @@ const DRAKE_LINE = new Set([
   'Frostcub',
 ]);
 
+/* ------------------------------------------------------- the mantis line */
+
+/**
+ * A mantis family. The shared `insectMantis` plan was a stick with a head and
+ * two bent arms, so Marlbug and Marlcarapace read as a grasshopper in boxing
+ * gloves. This is a mantis: the abdomen lies out behind, the thorax stands
+ * upright under a narrow pronotum, the head is a wide triangle on the end of it,
+ * and the raptorial forelegs are a folded trap in front of the chest — coxa,
+ * femur up-forward, tibia back down, spines on the inner edge facing the femur.
+ * Marlbug crouches with the arms tight; Marlcarapace stands taller, opens the
+ * trap and grows wing cases; the third build is a full mantis with wings.
+ */
+
+/** A raptorial foreleg: coxa, femur up, tibia folded back, spines inside. */
+function mantisArm(
+  ctx: Ctx,
+  shoulder: [number, number],
+  elbow: [number, number],
+  tip: [number, number],
+  spines: number,
+  far: boolean,
+): void {
+  const { g, p, bob } = ctx;
+  const sx = shoulder[0];
+  const sy = shoulder[1] + bob;
+  const ex = elbow[0];
+  const ey = elbow[1] + bob;
+  const tx = tip[0];
+  const ty = tip[1] + bob;
+  const bone = far ? darken(p.body, 0.28) : p.accent2;
+  const blade = far ? darken(p.body, 0.4) : p.body;
+  rect(g, sx - 1, sy - 1, 3, 3, far ? darken(p.body, 0.22) : lighten(p.body, 0.14));
+  beam(ctx, sx, sy, ex, ey, bone, far ? 3 : 4);
+  beam(ctx, ex, ey, tx, ty, blade, far ? 2 : 3);
+  // Spines on the inner edge of the tibia: the trap reads as teeth.
+  const segs = Math.max(3, spines);
+  for (let i = 1; i <= segs; i++) {
+    const t = (i - 0.5) / segs;
+    const x = Math.round(ex + (tx - ex) * t);
+    const y = Math.round(ey + (ty - ey) * t);
+    rect(g, x, y - 1, 1, 1, far ? darken(p.belly, 0.35) : lighten(p.belly, 0.2));
+    put(g, x, y - 2, far ? darken(p.belly, 0.25) : p.belly);
+  }
+  rect(g, ex - 1, ey - 1, 2, 2, far ? darken(p.accent2, 0.3) : lighten(p.accent2, 0.3));
+  // Claw at the end of the fold, hooked back towards the femur.
+  poly(g, [[tx, ty], [tx - 3, ty - 2], [tx - 2, ty + 1]], far ? darken(p.belly, 0.3) : lighten(p.belly, 0.25));
+  put(g, tx - 3, ty - 2, far ? darken(p.belly, 0.2) : EYE_W);
+}
+
+/** Wide triangular head: apex forward, eyes on the corners, antennae back. */
+function mantisHead(ctx: Ctx, hx: number, hy: number, size: number, sway: number): void {
+  const { g, p, bob } = ctx;
+  const y = hy + bob;
+  const w = 4 + size;
+  const h = 3 + size;
+  poly(
+    g,
+    [
+      [hx - w, y - h],
+      [hx + w + 1, y],
+      [hx - w, y + h],
+    ],
+    p.body,
+  );
+  poly(
+    g,
+    [
+      [hx - w + 1, y - h + 1],
+      [hx + w - 2, y - 1],
+      [hx - 1, y - 1],
+    ],
+    lighten(p.body, 0.2),
+  );
+  rect(g, hx - 2, y + h - 1, w + 1, 1, darken(p.body, 0.3));
+  // Compound eyes on the wide corners, catchlit.
+  for (const [ex, ey, ew] of [
+    [hx - 1, y - 2, 3],
+    [hx - 4, y - 2, 2],
+  ] as [number, number, number][]) {
+    rect(g, ex, ey, ew, 2, INK);
+    put(g, ex, ey, EYE_W);
+    put(g, ex, ey + 1, darken(p.dark, 0.1));
+  }
+  // Mandibles at the apex.
+  poly(g, [[hx + 1, y + 1], [hx + 4, y + 2], [hx + 1, y + 3]], lighten(p.belly, 0.15));
+  poly(g, [[hx, y + 3], [hx + 3, y + 4], [hx - 2, y + 4]], mix(p.belly, p.body, 0.4));
+  // Antennae swept back over the pronotum.
+  for (const [drop, len] of [
+    [-1, 5],
+    [2, 4],
+  ] as [number, number][]) {
+    for (let i = 1; i <= len; i++) {
+      const px = hx - w + 1 - i;
+      const py = y - h + 1 + drop + Math.round(i * 0.4) + (sway && i > len - 3 ? 1 : 0);
+      put(g, px, py, darken(p.body, 0.22));
+      if (i === len) put(g, px - 1, py, p.accent);
+    }
+  }
+}
+
+/** Abdomen laid out behind, tapering, with segment ridges and wing cases. */
+function mantisAbdomen(ctx: Ctx, x: number, y: number, len: number, rise: number, wings: number): void {
+  const { g, p, bob } = ctx;
+  for (let i = 0; i < len; i++) {
+    const t = i / Math.max(1, len - 1);
+    const ax = x - i;
+    const ay = y - Math.round(t * rise) + bob;
+    const h = Math.max(2, Math.round(6 - t * 3.5));
+    rect(g, ax, ay, 2, h, i % 2 === 0 ? p.body : darken(p.body, 0.14));
+    put(g, ax, ay, lighten(p.body, 0.2));
+    put(g, ax, ay + h - 1, darken(p.body, 0.32));
+  }
+  // A pale underside strip, so the abdomen has a lit side and a dark one.
+  for (let i = 1; i < len - 1; i += 2) {
+    const t = i / Math.max(1, len - 1);
+    put(g, x - i, y - Math.round(t * rise) + 4 + Math.round(t * -2) + bob, mix(p.belly, p.body, 0.5));
+  }
+  // Wing cases: short over the base at stage two, long at stage three.
+  if (wings > 0) {
+    const wl = Math.round(len * (wings === 1 ? 0.6 : 0.9));
+    for (let i = 0; i < wl; i++) {
+      const t = i / wl;
+      const ax = x - 1 - i;
+      const ay = y - Math.round(t * rise) - 3 + bob;
+      rect(g, ax, ay, 2, 3, i % 3 === 0 ? darken(p.accent2, 0.2) : mix(p.accent2, p.body, 0.4));
+      put(g, ax, ay, lighten(p.accent2, 0.25));
+      put(g, ax, ay + 2, darken(p.body, 0.28));
+    }
+  }
+}
+
+function mantisAmbusher(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const sway = frame === 2 || frame === 3 ? 1 : 0;
+  const twitch = frame === 5 ? 1 : 0;
+  // Far legs and the far arm first.
+  spiderLeg(ctx, [32, 46], [30, 51], [30, 56], true);
+  spiderLeg(ctx, [28, 46], [24, 50], [23, 56], true);
+  mantisArm(ctx, [36, 33], [42, 26], [37, 31], 2, true);
+  // Abdomen: hangs down and back off the thorax, a fat teardrop.
+  mantisAbdomen(ctx, 29, 44, 13, -6, 0);
+  // Thorax: tall, upright, the axis of the whole animal.
+  ellipse(g, 33, 41 + bob, 6, 6.5, p.body);
+  poly(g, [[27, 41 + bob], [33, 33 + bob], [39, 38 + bob], [34, 46 + bob]], mix(p.accent2, p.body, 0.45));
+  for (let i = 0; i < 3; i++) put(g, 31 + i * 2, 37 + bob, p.belly);
+  put(g, 29, 45 + bob, darken(p.body, 0.28));
+  // Walking legs, close under the thorax.
+  spiderLeg(ctx, [34, 46], [31, 52], [30, 58], false);
+  spiderLeg(ctx, [29, 46], [24, 51], [21, 58], false);
+  // Pronotum: short and thick, so it reads as a neck joint, not a neck.
+  poly(g, [[31, 37 + bob], [32, 26 + bob], [37, 26 + bob], [34, 38 + bob]], p.body);
+  put(g, 33, 31 + bob, lighten(p.body, 0.22));
+  put(g, 35, 34 + bob, darken(p.body, 0.2));
+  mantisHead(ctx, 39, 21, 2, sway + twitch);
+  // The trap: two folded arms held in front of the face.
+  mantisArm(ctx, [36, 34], [43, 26], [37, 31 + twitch], 3, false);
+  put(g, 27, 39 + bob, p.accent);
+}
+
+function mantisStriker(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const sway = frame === 2 || frame === 3 ? 2 : 0;
+  const flex = frame === 1 || frame === 6 ? 1 : 0;
+  spiderLeg(ctx, [32, 42], [30, 48], [30, 53], true);
+  spiderLeg(ctx, [28, 42], [23, 47], [21, 53], true);
+  mantisArm(ctx, [36, 29], [43, 21], [37, 26], 2, true);
+  mantisAbdomen(ctx, 28, 40, 16, -7, 1);
+  ellipse(g, 33, 37 + bob, 6.5, 7, p.body);
+  poly(g, [[26, 37 + bob], [33, 28 + bob], [40, 34 + bob], [34, 43 + bob]], mix(p.accent2, p.body, 0.45));
+  for (let i = 0; i < 4; i++) put(g, 30 + i * 2, 33 + bob, p.belly);
+  put(g, 29, 42 + bob, darken(p.body, 0.28));
+  spiderLeg(ctx, [34, 42], [31, 49], [30, 56], false);
+  spiderLeg(ctx, [28, 42], [22, 48], [18, 56], false);
+  poly(g, [[31, 34 + bob], [32, 19 + bob], [38, 19 + bob], [34, 35 + bob]], p.body);
+  put(g, 33, 26 + bob, lighten(p.body, 0.22));
+  put(g, 35, 30 + bob, darken(p.body, 0.2));
+  mantisHead(ctx, 39, 13, 2.5, sway);
+  // The trap, open and raised: this stage's silhouette.
+  mantisArm(ctx, [36, 30], [44, 20 - flex], [37, 25], 4, false);
+  put(g, 26, 35 + bob, p.accent);
+  put(g, 24, 41 + bob, p.accent2);
+}
+
+function mantisGreat(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const sway = frame === 2 || frame === 3 ? 2 : 0;
+  const flex = frame === 1 || frame === 6 ? 1 : 0;
+  spiderLeg(ctx, [32, 39], [30, 45], [30, 50], true);
+  spiderLeg(ctx, [27, 39], [22, 44], [20, 50], true);
+  mantisArm(ctx, [38, 28], [45, 20], [39, 26], 2, true);
+  mantisAbdomen(ctx, 27, 37, 19, -8, 2);
+  ellipse(g, 33, 34 + bob, 7, 7.5, p.body);
+  poly(g, [[25, 34 + bob], [33, 25 + bob], [41, 31 + bob], [34, 40 + bob]], mix(p.accent2, p.body, 0.4));
+  for (let i = 0; i < 5; i++) put(g, 29 + i * 2, 30 + bob, p.belly);
+  put(g, 29, 39 + bob, darken(p.body, 0.28));
+  spiderLeg(ctx, [34, 39], [31, 46], [30, 53], false);
+  spiderLeg(ctx, [27, 39], [21, 45], [17, 53], false);
+  poly(g, [[31, 31 + bob], [32, 15 + bob], [38, 15 + bob], [34, 32 + bob]], p.body);
+  put(g, 33, 22 + bob, lighten(p.body, 0.22));
+  put(g, 35, 27 + bob, darken(p.body, 0.2));
+  mantisHead(ctx, 39, 9, 3, sway);
+  mantisArm(ctx, [37, 29], [45, 18 - flex], [38, 24], 5, false);
+  // Chitin crest along the pronotum: the third build earns its own shape.
+  for (let i = 0; i < 3; i++) {
+    const sx = 33 + i * 2;
+    const sy = 24 - i * 4 + bob;
+    poly(g, [[sx, sy], [sx + 2, sy - 3], [sx + 3, sy + 1]], p.accent2);
+    put(g, sx + 2, sy - 3, p.accent);
+  }
+  put(g, 26, 32 + bob, p.accent);
+}
+
+function mantisFamily(ctx: Ctx): void {
+  if (ctx.evoStage === 0) mantisAmbusher(ctx);
+  else if (ctx.evoStage === 1) mantisStriker(ctx);
+  else mantisGreat(ctx);
+}
+
+/** Species the shared mantis plan used to draw. */
+const MANTIS_LINE = new Set(['Marlbug', 'Marlcarapace']);
+
+/* --------------------------------------------------------- the bee line */
+
+/**
+ * A bee family. Hearthbug is the only species the dex puts on the shared
+ * `insectBee` plan, and it was a striped blob with two pale ovals pasted on.
+ * This one has its mass in the right places: a banded abdomen with seam shading
+ * and a stinger that swings, a thorax with a fur collar and collar plates, a head
+ * with compound eyes, mandibles and bent antennae, two pairs of veined membrane
+ * wings hung off the thorax, and six jointed legs on the ground. Wings furl,
+ * half-open and spread across the three builds, and the band count climbs.
+ */
+
+/**
+ * One membrane wing: a lens filled by distance to the root-tip axis, so a
+ * narrow wing is still a solid panel with a lit plane and a dark outline,
+ * instead of the one-pixel sliver a thin quad scanline fill produces.
+ */
+function beeWing(
+  ctx: Ctx,
+  root: [number, number],
+  tip: [number, number],
+  width: number,
+  far: boolean,
+  sweep: number,
+): void {
+  const { g, p, bob } = ctx;
+  const rx = root[0];
+  const ry = root[1] + bob;
+  const tx = tip[0];
+  const ty = tip[1] + bob;
+  const dx = tx - rx;
+  const dy = ty - ry;
+  const len2 = dx * dx + dy * dy;
+  if (len2 < 4) return;
+  const len = Math.sqrt(len2);
+  // `belly` is a dark tone in some palettes, so the membrane is built from
+  // `light` and the accent instead: a pale panel in every family.
+  // The far wing is only a shade darker than the near one: a wing is
+  // translucent, and a dark far wing reads as a black arc over the back.
+  const membrane = far ? mix(lighten(p.light, 0.2), p.accent2, 0.35) : mix(lighten(p.light, 0.45), p.accent2, 0.3);
+  const edge = far ? darken(p.body, 0.4) : darken(p.dark, 0.15);
+  const vein = far ? darken(p.body, 0.24) : darken(membrane, 0.3);
+  const minX = Math.min(rx, tx) - width - 2;
+  const maxX = Math.max(rx, tx) + width + 2;
+  const minY = Math.min(ry, ty) - width - 2;
+  const maxY = Math.max(ry, ty) + width + 2 + Math.abs(sweep);
+  for (let y = minY; y <= maxY; y++) {
+    for (let x = minX; x <= maxX; x++) {
+      const px = x - rx;
+      const py = y - ry - sweep * 0.05;
+      const t = (px * dx + py * dy) / len2;
+      if (t < 0 || t > 1) continue;
+      // Perpendicular distance from the axis, and the wing's half-width at t.
+      const d = Math.abs(px * dy - py * dx) / len;
+      const half = Math.max(1, width * Math.sin(Math.PI * Math.min(1, t * 1.06)));
+      if (d > half) continue;
+      put(g, x, y, d > half - 1 ? darken(membrane, 0.16) : membrane);
+    }
+  }
+  // A dark leading edge along the axis, which is what reads as the wing's
+  // outline at sprite scale; a dark rim around a narrow lens is mostly rim.
+  const steps = Math.max(Math.abs(tx - rx), Math.abs(ty - ry), 1);
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    put(g, Math.round(rx + (tx - rx) * t), Math.round(ry + (ty - ry) * t), edge);
+  }
+  // Veins fanning from the root, and a lit streak near the leading edge.
+  for (const vt of [0.4, 0.68]) {
+    const vx = rx + dx * vt;
+    const vy = ry + dy * vt;
+    for (let k = 1; k <= width; k++) {
+      const nx = (dy / len) * k * 0.7;
+      const ny = (-dx / len) * k * 0.7;
+      if (k <= width * Math.sin(Math.PI * vt)) put(g, Math.round(vx + nx), Math.round(vy + ny), vein);
+    }
+  }
+  rect(g, rx, ry - 1, 2, 2, darken(p.dark, 0.12));
+  put(g, tx, ty, far ? darken(p.belly, 0.25) : lighten(p.belly, 0.4));
+}
+
+/** Banded abdomen with seam shadows, a lit top and a swinging stinger. */
+function beeAbdomen(ctx: Ctx, cx: number, cy: number, r: [number, number], bands: number, sway: number): void {
+  const { g, p, bob } = ctx;
+  const y = cy + bob;
+  ellipse(g, cx, y, r[0], r[1], p.body);
+  for (let i = 1; i <= bands; i++) {
+    const bx = cx - r[0] + Math.round((i * (r[0] * 2 - 2)) / (bands + 1));
+    const half = Math.round(r[1] * 0.78);
+    for (let k = -half; k <= half; k++) {
+      const t = k / r[1];
+      if (Math.abs(t) > 0.86) continue;
+      put(g, bx + Math.round(t * t * 2), y + k, i % 2 === 0 ? p.accent2 : darken(p.body, 0.36));
+      put(g, bx + Math.round(t * t * 2) + 1, y + k, darken(p.body, 0.12));
+    }
+  }
+  ellipse(g, cx - 1, y - Math.round(r[1] * 0.58), Math.round(r[0] * 0.5), 1, lighten(p.body, 0.28));
+  for (let x = cx - Math.round(r[0] * 0.7); x <= cx + Math.round(r[0] * 0.7); x++) {
+    const d = Math.abs(x - cx) / r[0];
+    put(g, x, y + Math.round(r[1] * (0.74 + d * 0.18)), mix(p.belly, p.body, 0.5));
+    put(g, x, y + Math.round(r[1] * (0.88 + d * 0.1)), darken(p.body, 0.38));
+  }
+  // Stinger: a tapered spike off the rear tip, swinging with the pose.
+  const sx = cx - r[0];
+  const sy = y + 1;
+  for (let i = 0; i < 4; i++) {
+    rect(g, sx - i, sy + Math.round(i * 0.4) + (i > 1 ? sway : 0), 1, Math.max(1, 3 - i), darken(p.dark, 0.1));
+  }
+  put(g, sx - 4, sy + 2 + sway, EYE_W);
+}
+
+/** Head with compound eyes, mandibles and bent antennae. */
+function beeHead(ctx: Ctx, hx: number, hy: number, size: number, sway: number): void {
+  const { g, p, bob } = ctx;
+  const y = hy + bob;
+  const r = 3.5 + size;
+  ellipse(g, hx, y, r, r - 0.5, p.body);
+  ellipse(g, hx - 1, y - Math.round(r * 0.5), 2, 1, lighten(p.body, 0.26));
+  for (const [ex, ey, ew] of [
+    [hx + 1, y - 2, 3],
+    [hx - 3, y - 2, 2],
+  ] as [number, number, number][]) {
+    rect(g, ex, ey, ew, 3, INK);
+    put(g, ex, ey, EYE_W);
+    put(g, ex + ew - 1, ey + 2, darken(p.dark, 0.1));
+  }
+  poly(g, [[hx + 1, y + 3], [hx + r + 1, y + 4], [hx + 1, y + 5]], mix(p.belly, p.body, 0.35));
+  put(g, hx + r, y + 4, lighten(p.belly, 0.2));
+  rect(g, hx - 2, y + 3, 3, 1, darken(p.body, 0.32));
+  for (const [dx, len] of [
+    [1, 4],
+    [2, 3],
+  ] as [number, number][]) {
+    for (let i = 1; i <= len; i++) {
+      const px = hx + Math.round(i * 0.6) + dx;
+      const py = y - r - i + (sway && i > 2 ? 1 : 0);
+      put(g, px, py, darken(p.body, 0.26));
+    }
+    put(g, hx + Math.round(len * 0.6) + dx + 1, y - r - len, p.accent);
+    put(g, hx + Math.round(len * 0.6) + dx + 2, y - r - len - 1, p.accent);
+  }
+}
+
+/** Thorax with a fur collar, collar plates and a lit back. */
+function beeThorax(ctx: Ctx, cx: number, cy: number, r: number): void {
+  const { g, p, bob } = ctx;
+  const y = cy + bob;
+  ellipse(g, cx, y, r, r - 0.5, p.body);
+  poly(g, [[cx - r + 2, y - 2], [cx + r - 2, y - 3], [cx + r - 3, y + 2], [cx - r + 2, y + 2]], mix(p.accent2, p.body, 0.4));
+  ellipse(g, cx - 1, y - Math.round(r * 0.72), Math.round(r * 0.55), 1, lighten(p.body, 0.24));
+  rect(g, cx - r + 1, y + Math.round(r * 0.55), r * 2 - 2, 1, darken(p.body, 0.32));
+  for (let i = 0; i < 3; i++) {
+    const fx = cx + r - 1 + (i % 2);
+    const fy = y - 3 + i * 2;
+    rect(g, fx, fy, 2, 1, i === 1 ? p.accent : lighten(p.belly, 0.2));
+    put(g, fx + 2, fy, mix(p.belly, p.body, 0.4));
+  }
+}
+
+function beeHatchling(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const cy = 42;
+  const sway = frame === 2 || frame === 3 ? 1 : 0;
+  const shimmer = frame === 1 || frame === 6 ? 1 : 0;
+  spiderLeg(ctx, [43, 43], [45, 48], [45, 54], true);
+  spiderLeg(ctx, [38, 44], [39, 50], [39, 55], true);
+  spiderLeg(ctx, [32, 44], [27, 48], [24, 55], true);
+  beeWing(ctx, [38, 40], [17, 28], 4, true, 0);
+  beeAbdomen(ctx, 23, cy + 2, [9, 8], 3, sway);
+  beeThorax(ctx, 36, cy - 1, 6);
+  spiderLeg(ctx, [44, 43], [48, 48], [50, 57], false);
+  spiderLeg(ctx, [38, 44], [37, 50], [36, 58], false);
+  spiderLeg(ctx, [32, 44], [26, 49], [22, 58], false);
+  beeWing(ctx, [37, 40], [15, 28], 5, false, shimmer);
+  beeHead(ctx, 46, cy - 4, 1, sway);
+  put(g, 30, cy - 3 + bob, p.accent);
+  put(g, 26, cy + 5 + bob, p.accent2);
+}
+
+function beeForager(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const cy = 40;
+  const sway = frame === 2 || frame === 3 ? 1 : 0;
+  const shimmer = frame === 1 || frame === 6 ? 1 : 0;
+  spiderLeg(ctx, [44, 41], [46, 46], [46, 51], true);
+  spiderLeg(ctx, [39, 42], [40, 48], [40, 53], true);
+  spiderLeg(ctx, [32, 42], [26, 46], [22, 53], true);
+  beeWing(ctx, [39, 38], [20, 15], 5, true, 0);
+  beeAbdomen(ctx, 22, cy + 2, [10, 9], 4, sway);
+  beeThorax(ctx, 37, cy - 1, 6.5);
+  spiderLeg(ctx, [45, 41], [49, 46], [51, 55], false);
+  spiderLeg(ctx, [39, 42], [38, 48], [37, 56], false);
+  spiderLeg(ctx, [32, 42], [25, 47], [21, 56], false);
+  beeWing(ctx, [38, 38], [18, 13], 6, false, shimmer);
+  beeHead(ctx, 47, cy - 4, 1, sway);
+  put(g, 30, cy - 2 + bob, p.accent);
+  put(g, 26, cy + 6 + bob, p.accent2);
+}
+
+function beeQueen(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const cy = 38;
+  const sway = frame === 2 || frame === 3 ? 2 : 0;
+  const shimmer = frame === 1 || frame === 6 ? 1 : 0;
+  spiderLeg(ctx, [45, 39], [47, 44], [48, 49], true);
+  spiderLeg(ctx, [40, 40], [41, 46], [41, 51], true);
+  spiderLeg(ctx, [32, 40], [25, 44], [21, 51], true);
+  beeWing(ctx, [40, 36], [22, 6], 6, true, 0);
+  beeAbdomen(ctx, 20, cy + 3, [11, 10], 5, sway);
+  beeThorax(ctx, 38, cy - 1, 7);
+  spiderLeg(ctx, [46, 39], [50, 45], [52, 53], false);
+  spiderLeg(ctx, [40, 40], [39, 47], [38, 54], false);
+  spiderLeg(ctx, [32, 40], [24, 46], [20, 54], false);
+  beeWing(ctx, [39, 36], [19, 5], 7, false, shimmer);
+  beeHead(ctx, 48, cy - 4, 1.5, sway);
+  for (let i = 0; i < 3; i++) {
+    const sx = 34 + i * 3;
+    poly(g, [[sx, cy - 9 + bob], [sx + 1, cy - 13 - i + bob], [sx + 2, cy - 9 + bob]], lighten(p.belly, 0.2));
+    put(g, sx + 1, cy - 13 - i + bob, EYE_W);
+  }
+  put(g, 30, cy - 2 + bob, p.accent);
+  put(g, 26, cy + 7 + bob, p.accent2);
+}
+
+function beeFamily(ctx: Ctx): void {
+  if (ctx.evoStage === 0) beeHatchling(ctx);
+  else if (ctx.evoStage === 1) beeForager(ctx);
+  else beeQueen(ctx);
+}
+
+/** Species the shared bee plan used to draw (Hearthbug is the only one). */
+const BEE_LINE = new Set(['Hearthbug']);
+
 function scaleAbout(g: Grid, s: number): Grid {
   if (Math.abs(s - 1) < 0.01) return g;
   const h = g.length;
@@ -4400,6 +4853,10 @@ export function creatureGrid(species: Species, frame = 0): Grid {
     spiderFamily(ctx);
   } else if (DRAKE_LINE.has(species.name)) {
     drakeFamily(ctx);
+  } else if (MANTIS_LINE.has(species.name)) {
+    mantisFamily(ctx);
+  } else if (BEE_LINE.has(species.name)) {
+    beeFamily(ctx);
   } else {
     evolveBack(ctx);
     DRAW[species.arch](ctx);
