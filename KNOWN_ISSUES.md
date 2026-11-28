@@ -216,6 +216,11 @@ evolution, nor verified the final-battle credits delay in the browser.
     adds a hood from stage two, but the low coil tiers and the ribbon plans read
     flat next to the bespoke families: the "coil with a fan" silhouette survives
     on Sandwrithe, Coilit and Coilfang.
+31. **Banded markings fight the armour ridge.** Quarryclaw's `markings` style
+    draws rows of bands, and the ridge of back plates sits under them, so the two
+    read as a crate strapped to the animal. Seen in battle at 1440x900 during the
+    v0.58.0 art review. The fix is to keep markings off the plate area, which needs
+    the marking pass to know where the plan drew its armour.
 22. **The mantis is the weakest of the ten hand-built families.** It reads as an
     upright insect with a hanging abdomen and a folded strike arm, but it is the
     thinnest silhouette in the roster: the walking legs are 2 px and the arm's

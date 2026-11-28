@@ -53,9 +53,12 @@ fixes two sprites that were broken rather than merely plain.
   blob 29, insect 12, bespoke 22 — 155 plus the legendaries) and eight in-game
   shots at 1440x900: `creature-battle-{pyrewolf,flurrend,quarryclaw,snowveil}.png`,
   `creature-party-list.png`, `creature-guide-list.png`, `creature-battle-2x.png`,
-  `creature-party-2x.png`. The battle frames show Pyrewolf as a flame-tailed wolf
-  and Flurrend as a wisp inside a frost ring, party and guide thumbnails agree
-  with the battle renders, and no frame shows a clipped or mis-scaled sprite.
+  `creature-party-2x.png`. The battle frames show Pyrewolf as a flame-tailed wolf,
+  Flurrend as a wisp inside a frost ring, Snowveil as a haloed frost wisp (no
+  longer Flurrit's antlered twin) and Quarryclaw as a four-legged stone beast
+  whose banded markings still sit on top of its back plates and read as a crate —
+  recorded in KNOWN_ISSUES 31, not fixed. Party and guide thumbnails agree with
+  the battle renders. No frame shows a clipped or mis-scaled sprite.
 - `npx tsc --noEmit`, `npm test` (567 checks, including the silhouette-distance
   and one-shape-per-plan checks), `npm run play` (8/8 sigils, Provost, credits),
   `npm run build` (519.60 kB js, 166.42 kB gzip) and `npm run test:text`
