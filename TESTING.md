@@ -7,8 +7,8 @@ verified.
 
 | check | command | result |
 | --- | --- | --- |
-| Types | `npx tsc --noEmit` | clean (v0.50.0) |
-| Build | `npm run build` | clean, 482.14 kB js (153.95 kB gzip), 55.18 kB css (11.91 kB gzip) (v0.50.0) |
+| Types | `npx tsc --noEmit` | clean (v0.51.0) |
+| Build | `npm run build` | clean, 490.15 kB js (156.19 kB gzip), 55.18 kB css (11.91 kB gzip) (v0.51.0) |
 | Species data | esbuild bundle of `creatures.ts` | 155 species, 151 dex, 83 lines, stages 83/53/15 |
 | Smoke suite | `npm test` | 562 checks pass, including maps, save slots, keys, Mercy, ACT options/CHECK text, stored moves, trainer classes, status icons, post-game journal counts, long-road levels/wins, median-party anchoring and the route ramp, story trainer peaks and cap guards, route-ledger data, Tamsin's House, repeat-spare refusal, art variety, evolution growth, 96×96 sizing, a moving idle frame, whole guide families, level caps, wild bands, distinct max-level movesets at every evolution stage and family signatures, FPS defaults, old-pref migration and overworld relief invariants, the outdoor seam invariants and camera continuity at zone seams, seam-hedge ownership, map overlap and north-row placement, settlement music motifs and fight-theme routing, volume clamping/persistence, text-size snapping/range/persistence, and map card names short enough to fit at Largest text |
 | Browser smoke | `npm run test:browser` | 1 test passes in 13.8s on the cloud Chromium build: title → creator → starter → first battle → journal; independent Playwright server on port 4173 |
@@ -16,16 +16,31 @@ verified.
 | Full playthrough | `npm run play` | complete, 8/8 sigils, credits seen, exit 0; final party 100/100/100/100 (v0.44.0) |
 | Full sweep | `npm run play:full` | complete, all 36 trainers, all 151 dex species obtainable, long-road scaling active, 89 wild species caught at Lv. 93–100 in **194.8s** with **0 failed**, 201s wall, exit 0 (v0.43.1) |
 
-## Creature art review (v0.50.0)
+## Creature art review (v0.50.0 → v0.51.0)
 
-The Emberling line was redrawn on its own skeleton. It was reviewed as a
-**144 px contact sheet** (three stages × eight idle frames, on the battle
-background) and in the running game — the title card's starter row and a Lv. 6
-Emberling against a Lv. 30 Pyrewolf — with every shot inspected by eye rather
-than scored by a check. Six revisions were rendered before the shapes held; the
-rejected ones and why are in `DECISIONS.md` (D47). The smoke suite's evolution
-guard (≥ 300 px silhouette difference per stage) reported **1,747 px** and
-**1,348 px** for this family and is the only automated art check there is.
+All three starter lines were redrawn on bespoke skeletons. Each was reviewed as
+a **144 px contact sheet** (three stages × eight idle frames, on the battle
+background), with detailed passes at 288 px, and then in the running game — the
+title card's starter row and one battle per line — with every shot inspected by
+eye rather than scored by a check. Five revisions of the two new lines were
+rendered before the shapes held; the rejected ones and why are in `DECISIONS.md`
+(D47 for the wolf, D48 for the deer and fish). Archive:
+`docs/screenshots/starters-before.png`, `starters-after.png`, `starters-title.png`,
+`starters-battle-fish.png`, `starters-battle-stag.png`.
+
+The only automated art check is the smoke suite's evolution guard (≥ 300 px
+silhouette difference per stage). Current numbers, all above the guard:
+
+| family | stage 1 → 2 | stage 2 → 3 |
+| --- | --- | --- |
+| Spriglet → Thistlevine → Briarwold | 1,761 px | 1,226 px |
+| Finlet → Shoalfin → Tidalisk | 1,651 px | 1,025 px |
+| Emberling → Cinderpup → Pyrewolf | 1,747 px | 1,348 px |
+
+The guard is what caught last pass's dispatch bug (stage 3 drawn as stage 2,
+0 px). Both new families dispatch on `Ctx.evoStage` and were checked per stage
+by the same measurement, so the numbers above also prove no stage is drawing
+another stage's art.
 
 ### Dev-server note
 

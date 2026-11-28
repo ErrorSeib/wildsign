@@ -110,7 +110,6 @@ const FORM_BY_NAME: Record<string, number> = {
   Umbrawraith: 8,
   Hush: 8,
   // Quadrupeds: wolf, stag, boar, drake, armoured, floof.
-  Spriglet: 1,
   Fernick: 3,
   Boughbeast: 2,
   Coalit: 4,
@@ -148,7 +147,6 @@ const FORM_BY_NAME: Record<string, number> = {
   Thundershrike: 2,
   Wander: 4,
   // Serpents: cobra, eel, wyrm, vine, kraken.
-  Finlet: 1,
   Eelip: 1,
   Vinesque: 3,
   Cindertail: 2,
@@ -2370,6 +2368,557 @@ function evolveFront(ctx: Ctx): void {
   }
 }
 
+/* ------------------------------------------------------- the Spriglet line */
+
+/**
+ * A bespoke stag family. The shared quadruped plan put a horse's head on a long
+ * neck and hung the antlers off the same cluster, so all three stages read as
+ * one animal with more spikes: the neck and the head were the same column, and
+ * the crown became a hat. Here the head is a small cranium carried forward on a
+ * narrow neck, the antlers fork upward with sky between the tines, and the
+ * stages grow like a deer does — fawn proportions, then legs, then mass.
+ */
+
+/** A bone beam, 3 px wide so the cel finish leaves a lit core rather than ink. */
+function beam(ctx: Ctx, x1: number, y1: number, x2: number, y2: number, col: string, w = 3): void {
+  const { g } = ctx;
+  const steps = Math.max(Math.abs(x2 - x1), Math.abs(y2 - y1), 1);
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
+    const x = Math.round(x1 + (x2 - x1) * t);
+    const y = Math.round(y1 + (y2 - y1) * t);
+    rect(g, x - 1, y, w, 2, col);
+    put(g, x - 1, y, lighten(col, 0.24));
+  }
+}
+
+/**
+ * One antler: a main beam leaning out from the crown, a brow tine forward, and
+ * up to three upper tines. `dir` is -1 for the far side.
+ */
+function antler(ctx: Ctx, rootX: number, rootY: number, dir: -1 | 1, tines: number, sway: number): void {
+  const { p } = ctx;
+  const bone = p.belly;
+  const tipX = rootX + dir * (3 + tines);
+  const tipY = rootY - (5 + tines);
+  beam(ctx, rootX, rootY, tipX, tipY, bone, 4);
+  // Brow tine: forward and level, so the crown never closes into a solid hat.
+  beam(ctx, rootX + dir, rootY - 2, rootX + dir * 6, rootY - 3, bone, 3);
+  if (tines >= 1) beam(ctx, tipX - dir, tipY + 4, tipX + dir * 4, tipY + 2, bone, 3);
+  if (tines >= 2) beam(ctx, tipX, tipY + 2, tipX - dir * 3, tipY - 4, bone, 2);
+  if (tines >= 3) beam(ctx, tipX + dir * 2, tipY + 6, tipX + dir * 6, tipY + 4, bone, 2);
+  if (tines >= 4) beam(ctx, tipX + dir * 3, tipY + 2, tipX + dir * 6, tipY - 1 + sway, bone, 2);
+  put(ctx.g, tipX, tipY - 1, lighten(bone, 0.3));
+}
+
+/** A young deer's ear: a leaf swept back off the cranium. */
+function deerEar(ctx: Ctx, ex: number, ey: number, len: number, sway: number, far: boolean): void {
+  const { g, p, bob } = ctx;
+  const y = ey + bob;
+  const col = far ? darken(p.body, 0.18) : p.body;
+  poly(g, [[ex, y + 1], [ex - 5, y - len + sway], [ex - 8, y - len + 3 + sway], [ex - 3, y + 2]], col);
+  poly(
+    g,
+    [
+      [ex - 1, y],
+      [ex - 5, y - len + 4 + sway],
+      [ex - 6, y - len + 6 + sway],
+      [ex - 2, y + 1],
+    ],
+    far ? p.accent2 : p.belly,
+  );
+}
+
+/** Cranium, wedge muzzle, nose pad, jaw, eye and cheek. */
+function deerHead(
+  ctx: Ctx,
+  hx: number,
+  hy: number,
+  skull: [number, number],
+  muzzle: number,
+  brow: boolean,
+): void {
+  const { g, p, bob } = ctx;
+  const y = hy + bob;
+  // Jaw behind the cheek, so the head reads as a head and not a ball.
+  poly(g, [[hx - skull[0] + 2, y + 1], [hx - skull[0] - 1, y + 7], [hx + 5, y + 6]], p.body);
+  ellipse(g, hx, y, skull[0], skull[1], p.body);
+  poly(
+    g,
+    [
+      [hx + 2, y - 3],
+      [hx + muzzle + 3, y - 1],
+      [hx + muzzle + 3, y + 3],
+      [hx + 2, y + 4],
+    ],
+    p.body,
+  );
+  poly(g, [[hx + 4, y + 3], [hx + muzzle + 1, y + 3], [hx + muzzle - 1, y + 6]], p.belly);
+  put(g, hx + muzzle + 3, y, INK);
+  rect(g, hx + muzzle - 3, y + 3, 3, 1, INK);
+  const ey = y - 5;
+  eye(g, hx - 1, ey, 3, 4, eyeIris(p));
+  if (brow) rect(g, hx - 2, ey - 1, 4, 1, p.dark);
+  put(g, hx + 5, y + 5, p.accent);
+}
+
+/** Pastern and hoof: two pale pixels under a dark horn. */
+function hoof(ctx: Ctx, x: number, y: number, w: number, far: boolean): void {
+  const { g, p } = ctx;
+  const col = far ? darken(p.belly, 0.22) : p.belly;
+  rect(g, x, y, w, 3, col);
+  rect(g, x, y + 3, w, 2, p.accent2);
+  put(g, x + w - 1, y + 4, INK);
+}
+
+/** A slim deer leg with a knee: thigh, cannon, hoof. */
+function deerLeg(ctx: Ctx, x: number, y: number, w: number, h: number, far: boolean): void {
+  const { g, p } = ctx;
+  const col = far ? darken(p.body, 0.16) : p.body;
+  const knee = Math.max(2, Math.round(h * 0.45));
+  rect(g, x, y, w, knee, col);
+  rect(g, x + 1, y + knee, w - 1, h - knee, col);
+  rect(g, x + w - 2, y, 1, h, far ? darken(p.dark, 0.1) : p.dark);
+  hoof(ctx, x + 1, y + h, w - 1, far);
+}
+
+/** The short upright deer tail, with the white underside. */
+function deerTail(ctx: Ctx, x: number, y: number, len: number, sway: number): void {
+  const { g, p, bob } = ctx;
+  const yy = y + bob;
+  poly(g, [[x + 1, yy], [x - 2 + sway, yy - len], [x + 4 + sway, yy - len + 1], [x + 5, yy + 1]], p.body);
+  poly(g, [[x + 2, yy - 1], [x - 1 + sway, yy - len + 2], [x + 3 + sway, yy - len + 3]], p.belly);
+}
+
+function stagSpriglet(ctx: Ctx): void {
+  const { g, p, bob, frame, detail } = ctx;
+  const cy = 44;
+  const sway = Math.round(Math.sin((frame / 8) * Math.PI * 2) * 1);
+  deerLeg(ctx, 16, cy + 3 + bob, 5, 6, true);
+  deerLeg(ctx, 31, cy + 3 + bob, 5, 6, true);
+  deerTail(ctx, 15, cy - 2, 6, sway);
+  ellipse(g, 29, cy + bob, 13, 8.5, p.body);
+  poly(g, [[21, cy + 5 + bob], [30, cy + 7 + bob], [38, cy + 5 + bob], [36, cy + 8 + bob], [24, cy + 8 + bob]], mix(p.belly, p.body, 0.35));
+  // Fawn spots, high on the back where the light falls.
+  for (const [sx, sy] of [
+    [23, cy - 4],
+    [28, cy - 5],
+    [33, cy - 4],
+    [26, cy - 1],
+  ]) {
+    if (detail >= 0) put(g, sx, sy + bob, lighten(p.belly, 0.2));
+  }
+  deerLeg(ctx, 23, cy + 4 + bob, 6, 7, false);
+  deerLeg(ctx, 39, cy + 4 + bob, 6, 7, false);
+  // A short neck that is narrower than the head it carries.
+  poly(g, [[32, cy - 3 + bob], [37, cy - 13 + bob], [44, cy - 11 + bob], [41, cy + 1 + bob]], p.body);
+  deerEar(ctx, 38, cy - 21, 9, 0, true);
+  deerHead(ctx, 43, cy - 17, [8, 7], 7, false);
+  // Two budding tines: a fawn's first set.
+  for (const nx of [40, 47]) {
+    poly(g, [[nx, cy - 23 + bob], [nx + 1, cy - 27 + bob], [nx + 3, cy - 23 + bob]], p.belly);
+    put(g, nx + 1, cy - 27 + bob, lighten(p.belly, 0.3));
+  }
+  deerEar(ctx, 37, cy - 20, 8, 0, false);
+  put(g, 39, cy - 12 + bob, p.accent);
+}
+
+function stagThistle(ctx: Ctx): void {
+  const { g, p, bob, frame, detail } = ctx;
+  const cy = 41;
+  const sway = Math.round(Math.sin((frame / 8) * Math.PI * 2) * 2);
+  deerLeg(ctx, 15, cy + 3 + bob, 5, 9, true);
+  deerLeg(ctx, 31, cy + 3 + bob, 5, 9, true);
+  deerTail(ctx, 14, cy - 3, 8, sway);
+  ellipse(g, 29, cy + bob, 15, 9, p.body);
+  poly(g, [[19, cy + 5 + bob], [29, cy + 7 + bob], [38, cy + 5 + bob], [36, cy + 9 + bob], [22, cy + 9 + bob]], mix(p.belly, p.body, 0.4));
+  // Shoulder: a shadow under the blade, not a pale patch on the flank.
+  poly(g, [[34, cy - 5 + bob], [39, cy - 6 + bob], [40, cy + 1 + bob], [35, cy + 1 + bob]], p.dark);
+  put(g, 36, cy - 4 + bob, p.body);
+  put(g, 35, cy - 2 + bob, p.body);
+  deerLeg(ctx, 22, cy + 4 + bob, 6, 10, false);
+  deerLeg(ctx, 39, cy + 4 + bob, 6, 10, false);
+  poly(g, [[33, cy - 4 + bob], [39, cy - 15 + bob], [47, cy - 12 + bob], [43, cy + 1 + bob]], p.body);
+  // The first mane: three tufts down the back of the neck.
+  for (let i = 0; i < 3; i++) {
+    const mx = 32 + i * 2;
+    const my = cy - 5 - i * 3 + bob;
+    poly(g, [[mx, my], [mx - 3, my - 4], [mx + 3, my - 1]], p.accent2);
+    put(g, mx - 2, my - 4, p.accent);
+  }
+  deerEar(ctx, 40, cy - 24, 11, sway, true);
+  deerHead(ctx, 45, cy - 19, [8.5, 7], 8, true);
+  antler(ctx, 42, cy - 27 + bob, -1, 2, sway);
+  antler(ctx, 47, cy - 27 + bob, 1, 2, -sway);
+  deerEar(ctx, 39, cy - 23, 10, sway, false);
+  if (detail > 0) {
+    for (let i = 0; i < 3; i++) put(g, 24 + i * 6, cy - 2 + bob + (i % 2) * 3, p.accent);
+  }
+}
+
+function stagBriar(ctx: Ctx): void {
+  const { g, p, bob, frame, detail } = ctx;
+  const cy = 38;
+  const sway = Math.round(Math.sin((frame / 8) * Math.PI * 2) * 2);
+  deerLeg(ctx, 13, cy + 3 + bob, 6, 10, true);
+  deerLeg(ctx, 30, cy + 3 + bob, 6, 10, true);
+  deerTail(ctx, 12, cy - 4, 10, sway);
+  ellipse(g, 28, cy + bob, 18, 10, p.body);
+  poly(g, [[17, cy + 5 + bob], [28, cy + 8 + bob], [40, cy + 6 + bob], [38, cy + 11 + bob], [20, cy + 10 + bob]], mix(p.belly, p.body, 0.4));
+  // Stone shoulder plates: the Verdant/Stone half of the family.
+  poly(g, [[31, cy - 8 + bob], [40, cy - 9 + bob], [42, cy - 1 + bob], [33, cy + 1 + bob]], p.accent2);
+  poly(g, [[33, cy - 7 + bob], [38, cy - 8 + bob], [39, cy - 4 + bob], [34, cy - 3 + bob]], p.dark);
+  for (let i = 0; i < 3; i++) put(g, 33 + i * 2, cy - 6 + bob, p.belly);
+  deerLeg(ctx, 21, cy + 4 + bob, 7, 12, false);
+  deerLeg(ctx, 40, cy + 4 + bob, 7, 12, false);
+  poly(g, [[33, cy - 4 + bob], [39, cy - 16 + bob], [48, cy - 13 + bob], [44, cy + 1 + bob]], p.body);
+  // A heavier mane, moss on the crest of the neck.
+  for (let i = 0; i < 5; i++) {
+    const mx = 33 + i * 2;
+    const my = cy - 5 - i * 2.4 + bob;
+    poly(g, [[mx, my], [mx - 4, my - 5], [mx + 3, my - 1]], p.accent2);
+    put(g, mx - 3, my - 5, p.accent);
+    if (i % 2 === 0) put(g, mx - 2, my - 3, p.belly);
+  }
+  deerEar(ctx, 41, cy - 24, 12, sway, true);
+  deerHead(ctx, 46, cy - 18, [9, 7.5], 9, true);
+  antler(ctx, 42, cy - 26 + bob, -1, 4, sway);
+  antler(ctx, 48, cy - 26 + bob, 1, 4, -sway);
+  deerEar(ctx, 40, cy - 23, 11, sway, false);
+  // Moss and stone chips down the flank.
+  if (detail > 0) {
+    for (let i = 0; i < 4; i++) put(g, 22 + i * 5, cy - 3 + bob + (i % 2) * 4, p.accent);
+    put(g, 25, cy + 1 + bob, p.belly);
+  }
+}
+
+function stagFamily(ctx: Ctx): void {
+  if (ctx.evoStage === 0) stagSpriglet(ctx);
+  else if (ctx.evoStage === 1) stagThistle(ctx);
+  else stagBriar(ctx);
+}
+
+/** The three names drawn as a deer instead of the shared quadruped plan. */
+const STAG_LINE = new Set(['Spriglet', 'Thistlevine', 'Briarwold']);
+
+/* --------------------------------------------------------- the Finlet line */
+
+/**
+ * A bespoke fish family. The shared serpent plan drew a coil under a snout,
+ * which for these three read as a spiky ball with a face: no pectoral, no
+ * caudal, nothing that said "this swims". These are drawn as fish — a tapering
+ * body, a forked tail that drives it, a dorsal sail and paired pectorals, an
+ * eye and mouth on the front of the head, and a belly that is lighter than the
+ * back so the light comes from above.
+ */
+
+/** A fin membrane with ribs fanned from its base. */
+function fin(ctx: Ctx, pts: [number, number][], membrane: string, rib: string): void {
+  const { g } = ctx;
+  poly(g, pts, membrane);
+  const [bx, by] = pts[0];
+  for (let i = 2; i < pts.length - 1; i++) {
+    const [tx, ty] = pts[i];
+    const steps = Math.max(Math.abs(tx - bx), Math.abs(ty - by), 1);
+    for (let k = 1; k < steps; k++) {
+      const t = (k / steps) * 0.9;
+      put(g, Math.round(bx + (tx - bx) * t), Math.round(by + (ty - by) * t), rib);
+    }
+  }
+}
+
+/** Body, back light, belly and flank shading for one fish silhouette. */
+function fishBody(ctx: Ctx, pts: [number, number][], bellyPts: [number, number][], backPts: [number, number][]): void {
+  const { g, p } = ctx;
+  poly(g, pts, p.body);
+  poly(g, bellyPts, p.belly);
+  poly(g, backPts, p.light);
+}
+
+/** Eye high on the head, a jaw line, a gill arc and a mouth. */
+function fishFace(ctx: Ctx, hx: number, hy: number, w: number, h: number, mouth: number): void {
+  const { g, p, bob } = ctx;
+  const y = hy + bob;
+  eye(g, hx, y, w, h, eyeIris(p));
+  rect(g, hx - 1, y - 1, w + 2, 1, p.dark);
+  // Gill arc: three pixels stepping back from the cheek.
+  put(g, hx - 4, y + 2, p.dark);
+  put(g, hx - 5, y + 3, p.dark);
+  put(g, hx - 5, y + 4, p.dark);
+  put(g, hx - 4, y + 5, p.dark);
+  // Mouth: a short dark line set inside the snout, with a pale lip under it.
+  rect(g, hx + w - 1, y + mouth, 3, 1, INK);
+  put(g, hx + w - 2, y + mouth + 1, p.belly);
+}
+
+/**
+ * The fish family, second pass. The first pass drew each stage as one wide
+ * polygon, so there was no caudal peduncle to break the tail off the body and
+ * the tail fin came out as a stub. Every stage now has a waist: a tapering
+ * body, a narrow peduncle, then a large forked tail. The dorsal, anal and
+ * paired pectoral fins are rooted on the body, not floating beside it, and the
+ * light comes from above — lit back, mid flank, dark waterline, pale belly.
+ */
+function fishFinlet(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const cy = 40;
+  const sway = Math.round(Math.sin((frame / 8) * Math.PI * 2) * 2);
+  // Caudal: two lobes and a notch, hung off the peduncle.
+  fin(
+    ctx,
+    [
+      [17, cy - 2 + bob],
+      [5, cy - 11 + sway + bob],
+      [9, cy + bob],
+      [5, cy + 11 + sway + bob],
+      [17, cy + 3 + bob],
+    ],
+    p.accent2,
+    lighten(p.accent, 0.3),
+  );
+  fin(ctx, [[29, cy - 9 + bob], [32, cy - 17 + bob], [35, cy - 13 + bob], [38, cy - 8 + bob]], p.accent2, lighten(p.accent2, 0.3));
+  fin(ctx, [[27, cy + 7 + bob], [29, cy + 13 + bob], [34, cy + 7 + bob]], p.accent2, lighten(p.accent2, 0.3));
+  fishBody(
+    ctx,
+    [
+      [52, cy + bob],
+      [48, cy - 7 + bob],
+      [41, cy - 9 + bob],
+      [33, cy - 9 + bob],
+      [26, cy - 7 + bob],
+      [20, cy - 4 + bob],
+      [17, cy - 2 + bob],
+      [17, cy + 3 + bob],
+      [21, cy + 6 + bob],
+      [28, cy + 8 + bob],
+      [37, cy + 8 + bob],
+      [45, cy + 6 + bob],
+      [52, cy + 2 + bob],
+    ],
+    [
+      [19, cy + 3 + bob],
+      [27, cy + 7 + bob],
+      [36, cy + 7 + bob],
+      [44, cy + 5 + bob],
+      [39, cy + 6 + bob],
+      [29, cy + 6 + bob],
+      [21, cy + 2 + bob],
+    ],
+    [
+      [21, cy - 4 + bob],
+      [27, cy - 7 + bob],
+      [35, cy - 8 + bob],
+      [43, cy - 8 + bob],
+      [39, cy - 6 + bob],
+      [30, cy - 6 + bob],
+      [23, cy - 2 + bob],
+    ],
+  );
+  fin(ctx, [[43, cy + 1 + bob], [34, cy + 9 + bob], [44, cy + 4 + bob]], p.accent2, lighten(p.accent, 0.3));
+  // A dark waterline keeps the belly from floating.
+  for (let i = 0; i < 8; i++) put(g, 21 + i * 3, cy + 5 + bob + (i > 4 ? 1 : 0), p.dark);
+  fishFace(ctx, 45, cy - 3, 4, 4, 3);
+  for (let i = 0; i < 3; i++) put(g, 26 + i * 6, cy - 2 + bob + (i % 2), lighten(p.belly, 0.3));
+  const drift = frame % 2;
+  put(g, 23, cy + 12 + bob, p.accent);
+  put(g, 18 + drift, cy + 15, lighten(p.accent, 0.35));
+}
+
+function fishShoal(ctx: Ctx): void {
+  const { g, p, bob, frame, detail } = ctx;
+  const cy = 38;
+  const sway = Math.round(Math.sin((frame / 8) * Math.PI * 2) * 3);
+  fin(
+    ctx,
+    [
+      [15, cy - 3 + bob],
+      [2, cy - 13 + sway + bob],
+      [7, cy + bob],
+      [2, cy + 13 + sway + bob],
+      [15, cy + 3 + bob],
+    ],
+    p.accent2,
+    lighten(p.accent, 0.3),
+  );
+  // A sail with a scalloped trailing edge.
+  fin(
+    ctx,
+    [
+      [24, cy - 10 + bob],
+      [27, cy - 20 + bob],
+      [30, cy - 17 + bob],
+      [34, cy - 23 + bob],
+      [38, cy - 17 + bob],
+      [41, cy - 20 + bob],
+      [43, cy - 9 + bob],
+    ],
+    p.accent2,
+    lighten(p.accent2, 0.32),
+  );
+  fin(ctx, [[22, cy + 8 + bob], [24, cy + 17 + bob], [31, cy + 8 + bob]], p.accent2, lighten(p.accent2, 0.32));
+  fishBody(
+    ctx,
+    [
+      [55, cy + bob],
+      [51, cy - 8 + bob],
+      [43, cy - 12 + bob],
+      [33, cy - 12 + bob],
+      [24, cy - 9 + bob],
+      [18, cy - 5 + bob],
+      [15, cy - 3 + bob],
+      [15, cy + 3 + bob],
+      [20, cy + 7 + bob],
+      [29, cy + 10 + bob],
+      [40, cy + 10 + bob],
+      [49, cy + 7 + bob],
+      [55, cy + 2 + bob],
+    ],
+    [
+      [17, cy + 4 + bob],
+      [28, cy + 8 + bob],
+      [40, cy + 8 + bob],
+      [50, cy + 5 + bob],
+      [43, cy + 7 + bob],
+      [30, cy + 7 + bob],
+      [19, cy + 3 + bob],
+    ],
+    [
+      [18, cy - 5 + bob],
+      [27, cy - 10 + bob],
+      [39, cy - 10 + bob],
+      [50, cy - 9 + bob],
+      [44, cy - 8 + bob],
+      [31, cy - 9 + bob],
+      [20, cy - 3 + bob],
+    ],
+  );
+  fin(ctx, [[41, cy + 5 + bob], [32, cy + 14 + bob], [42, cy + 8 + bob]], p.dark, lighten(p.dark, 0.3));
+  fin(ctx, [[44, cy + 4 + bob], [35, cy + 12 + bob], [45, cy + 7 + bob]], p.accent2, lighten(p.accent, 0.32));
+  for (let i = 0; i < 10; i++) put(g, 20 + i * 3, cy + 5 + bob + (i % 3 === 0 ? 1 : 0), p.dark);
+  fishFace(ctx, 48, cy - 4, 4, 5, 3);
+  for (let i = 0; i < 5; i++) put(g, 21 + i * 5, cy + bob, p.accent2);
+  // Frost shards rooted on the brow, leaning back off the crown.
+  for (let i = 0; i < 2; i++) {
+    poly(
+      g,
+      [
+        [45 + i * 4, cy - 10 + bob],
+        [47 + i * 4, cy - 15 + bob],
+        [49 + i * 4, cy - 10 + bob],
+      ],
+      p.belly,
+    );
+  }
+  if (detail > 0) {
+    for (let i = 0; i < 3; i++) put(g, 27 + i * 7, cy - 4 + bob, lighten(p.belly, 0.2));
+  }
+  const drift = frame % 2;
+  put(g, 26, cy + 15 + bob, p.accent);
+  put(g, 20 + drift, cy + 18, lighten(p.accent, 0.35));
+}
+
+function fishTidal(ctx: Ctx): void {
+  const { g, p, bob, frame, detail } = ctx;
+  const cy = 36;
+  const sway = Math.round(Math.sin((frame / 8) * Math.PI * 2) * 3);
+  fin(
+    ctx,
+    [
+      [11, cy - 4 + bob],
+      [1, cy - 16 + sway + bob],
+      [5, cy + bob],
+      [1, cy + 16 + sway + bob],
+      [11, cy + 4 + bob],
+    ],
+    p.accent2,
+    lighten(p.accent, 0.3),
+  );
+  // The tallest sail in the family, notched like a ridge.
+  fin(
+    ctx,
+    [
+      [18, cy - 12 + bob],
+      [22, cy - 13 + bob],
+      [25, cy - 23 + bob],
+      [28, cy - 19 + bob],
+      [33, cy - 27 + bob - (frame % 2 === 0 ? 1 : 0)],
+      [36, cy - 20 + bob],
+      [40, cy - 24 + bob],
+      [43, cy - 12 + bob],
+    ],
+    p.accent2,
+    lighten(p.accent2, 0.3),
+  );
+  fishBody(
+    ctx,
+    [
+      [54, cy + bob],
+      [51, cy - 8 + bob],
+      [45, cy - 13 + bob],
+      [36, cy - 15 + bob],
+      [26, cy - 14 + bob],
+      [18, cy - 10 + bob],
+      [13, cy - 4 + bob],
+      [11, cy - 4 + bob],
+      [11, cy + 4 + bob],
+      [15, cy + 9 + bob],
+      [24, cy + 13 + bob],
+      [35, cy + 15 + bob],
+      [46, cy + 12 + bob],
+      [54, cy + 3 + bob],
+    ],
+    [
+      [14, cy + 5 + bob],
+      [24, cy + 11 + bob],
+      [35, cy + 13 + bob],
+      [45, cy + 10 + bob],
+      [39, cy + 12 + bob],
+      [28, cy + 11 + bob],
+      [17, cy + 6 + bob],
+    ],
+    [
+      [15, cy - 6 + bob],
+      [24, cy - 12 + bob],
+      [35, cy - 13 + bob],
+      [46, cy - 11 + bob],
+      [40, cy - 10 + bob],
+      [29, cy - 11 + bob],
+      [17, cy - 4 + bob],
+    ],
+  );
+  fin(ctx, [[42, cy + 6 + bob], [29, cy + 17 + bob], [42, cy + 10 + bob]], p.dark, lighten(p.dark, 0.25));
+  fin(ctx, [[45, cy + 5 + bob], [33, cy + 15 + bob], [46, cy + 9 + bob]], p.accent2, lighten(p.accent, 0.32));
+  for (let i = 0; i < 12; i++) put(g, 16 + i * 3, cy + 7 + bob + (i % 4 === 0 ? 1 : 0), p.dark);
+  fin(ctx, [[22, cy + 12 + bob], [26, cy + 20 + bob], [33, cy + 13 + bob]], p.accent2, lighten(p.accent2, 0.3));
+  // A heavy jaw and a forward-set eye: heft reads from the head.
+  poly(g, [[46, cy + 6 + bob], [53, cy + 4 + bob], [51, cy + 11 + bob], [46, cy + 10 + bob]], p.dark);
+  rect(g, 47, cy + 5 + bob, 5, 1, p.body);
+  fishFace(ctx, 47, cy - 3, 4, 5, 4);
+  for (let i = 0; i < 4; i++) {
+    const px = 22 + i * 6;
+    const py = cy + 1 + bob + (i % 2) * 3;
+    rect(g, px, py, 3, 1, p.light);
+    put(g, px + 2, py, p.belly);
+  }
+  for (let i = 0; i < 3; i++) put(g, 25 + i * 8, cy - 7 + bob, lighten(p.belly, 0.3));
+  if (detail > 0) {
+    for (let i = 0; i < 3; i++) put(g, 21 + i * 10, cy + 8 + bob, p.accent2);
+  }
+  const drift = frame % 2;
+  put(g, 24, cy + 22 + bob, p.accent);
+  put(g, 17 + drift, cy + 25, lighten(p.accent, 0.35));
+  put(g, 31 + drift, cy + 23, p.accent);
+}
+
+function fishFamily(ctx: Ctx): void {
+  if (ctx.evoStage === 0) fishFinlet(ctx);
+  else if (ctx.evoStage === 1) fishShoal(ctx);
+  else fishTidal(ctx);
+}
+
+/** The three names drawn as fish instead of the shared serpent plan. */
+const FISH_LINE = new Set(['Finlet', 'Shoalfin', 'Tidalisk']);
+
 function scaleAbout(g: Grid, s: number): Grid {
   if (Math.abs(s - 1) < 0.01) return g;
   const h = g.length;
@@ -2690,6 +3239,10 @@ export function creatureGrid(species: Species, frame = 0): Grid {
   };
   if (WOLF_LINE.has(species.name)) {
     emberWolf(ctx);
+  } else if (STAG_LINE.has(species.name)) {
+    stagFamily(ctx);
+  } else if (FISH_LINE.has(species.name)) {
+    fishFamily(ctx);
   } else {
     evolveBack(ctx);
     DRAW[species.arch](ctx);

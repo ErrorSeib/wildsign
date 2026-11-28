@@ -1,5 +1,57 @@
 # DECISIONS
 
+## D48 — Deer and fish, not body plans with antlers or spikes
+
+After D47 the trio was lopsided: Emberling was a bespoke wolf while Finlet and
+Spriglet still came off the shared `serpent` and `quad` plans. Both now have
+their own draw functions (`stagFamily`, `fishFamily`) that still build from the
+shared vocabulary — `leg`-style limbs, `ellipse`, `poly`, and the same `finish()`
+cel pass — so the guide keeps one shading language while the animals stop being
+one shape with different stickers on it. `arch` was deliberately **not**
+changed this time: the ACT set belongs to the plan, and the brief was a
+redesign, not a rebalance.
+
+**What was wrong with the old renders.** The stag plan put a horse's head on a
+neck as wide as itself; ears, antlers and mane all came out of the same cluster,
+so the crown read as a hat and the head as a ball. The fish plan drew a coil
+under a snout, which at 96 px is a spiky ball with a face: no pectoral, no
+caudal, nothing that says "this swims".
+
+**Rejected passes (both families).**
+1. *Antlers as 2 px rects* (the inherited style): the `finish()` outline marks any
+   pixel with an empty neighbour as ink, so a 2 px beam turns entirely black and
+   the crown reads as wire. Fixed by drawing beams 4 px wide in the bone tone
+   (the belly colour), which leaves a lit core and an ink contour.
+2. *Antlers rooted above the skull* — they visibly floated. The beam now starts
+   inside the cranium. They also hit the frame's top edge on stages 2 and 3
+   (clipped sprite = bug), so beam length is `5 + tines` rather than `6 + 2·tines`
+   and the roots moved in.
+3. *A pale shoulder plane* on the stag read as a stain on the flank. Replaced
+   with a dark shadow under the blade plus two body-coloured pixels to break it up.
+4. *The white belly patch* on all three deer read as a bib; the belly is now
+   `mix(belly, body, 0.35–0.4)`, which is a pale underbody instead of paper.
+5. *Fish fins in `p.accent` (the type's light accent)* looked like separate
+   sheets of pale plastic, and the Frost accent made Tidalisk's fins mint green on
+   a blue body. Every membrane is now `p.accent2` — the body's own key — with a
+   light rib line, so the fins belong to the animal.
+6. *One wide polygon per fish* left no waist, so the caudal fin was a stub glued
+   to a slab. Each stage now narrows to a caudal peduncle at about a third of the
+   body height, and the forked tail hangs off that.
+7. *Floating frost shards* above Shoalfin's brow read as debris. They are now
+   rooted on the crown.
+8. *A light jaw wedge* on Tidalisk read as a white bib; it is a dark jaw with a
+   1 px body-coloured lip.
+
+**Stage dispatch.** Both families key on `Ctx.evoStage` (0/1/2), never `detail`,
+which clamps at 2 (see D47). The smoke suite's 300 px silhouette guard is the
+regression test: every consecutive pair is well above it, so no stage is drawing
+another stage's art.
+
+**Known flaw, recorded rather than hidden.** Fish have no legs, so they hover.
+In battle the bubbles under them sell it; in the title card's starter row it
+reads as a floating sprite (KNOWN_ISSUES 18). The fix is a shared hover shadow
+for water creatures, not a per-line hack.
+
 ## D47 — One bespoke skeleton for the Emberling line
 
 `Emberling`, `Cinderpup` and `Pyrewolf` were drawn by the shared `biped` plan,

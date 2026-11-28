@@ -1,5 +1,69 @@
 # CHANGELOG
 
+## [0.51.0] — the other two starters get their own bodies
+
+v0.50.0 rebuilt the Emberling line on its own wolf skeleton, which left the
+trio lopsided: a player who picked Finlet got the shared serpent plan (a coil
+under a snout, which at sprite size is a spiky ball with a face) and a player
+who picked Spriglet got the shared quadruped with a horse's head on a stretched
+neck under a cluster of antlers. Both lines are now drawn from bespoke
+skeletons, so all three starters are hand-built animals and one in three runs no
+longer starts on the generic doll.
+
+### Added
+- **A stag family** in `creatureArt.ts` (`stagFamily`): small cranium carried
+  forward on a narrow neck, a wedge muzzle with a nose pad and jaw, a long ear
+  swept back off the skull, a slim leg with a knee and a hoof, the short upright
+deer tail, and antlers as *beams* (4 px wide so the cel finish leaves a lit core)
+  with a brow tine and up to three upper tines — rooted in the cranium, with sky
+  between them. Growth is a deer's: Spriglet is a spotted fawn with budding tines
+  and short legs, Thistlevine is a lean young stag with a first mane, Briarwold
+  is broad with stone shoulder plates, a moss-crested mane and a five-tine crown.
+- **A fish family** (`fishFamily`): a tapering body with a real caudal peduncle,
+  a forked tail hung off that waist, a dorsal sail, an anal fin and paired
+  pectorals (the far one darker), a gill arc, an eye and a mouth on the front of
+  the head, and a pale belly under a dark waterline. Finlet is a round-headed
+  juvenile, Shoalfin is longer with a scalloped sail and frost shards on the
+  brow, Tidalisk is a deep-bodied adult with a tall notched crest and the mass to
+  fill the frame.
+- **Idle motion from `Ctx.frame`**: the caudal fins flex two or three pixels on
+  the eight-frame cycle, the deer's tail sways, the antler tips twitch on the
+  far tine, and both families keep the shared breathing bob.
+
+### Changed
+- `FORM_BY_NAME` no longer pins Spriglet or Finlet to a body-plan form; neither
+  line uses one. Types, stats, evolution levels (16, 32), learnsets, catch rates
+  and ACT sets are unchanged — a redesign, not a rebalance.
+
+### Fixed
+- **Stage dispatch.** Both families key on `Ctx.evoStage` (0, 1, 2), not
+  `Ctx.detail`, which clamps at 2 and cannot tell stage two from stage three —
+  the bug that drew Pyrewolf with Cinderpup's sprite last pass. Verified per
+  stage: the silhouette distance between every consecutive pair is above the
+  300 px guard (see Verified), so no stage is drawing another stage's art.
+- **Antlers floated above the head** in the first pass; the beams now start
+  inside the cranium. Antlers also ran to the frame's top edge (a clipped sprite
+  reads as a glitch in the guide), so the beam length and the roots were pulled
+  in until every stage keeps a margin.
+- **The fish had no waist**, so the caudal fin read as a stub glued to a slab;
+  the peduncle now narrows to a third of the body height before the tail starts.
+
+### Verified
+- **Contact sheets at 144 px, three stages × eight frames, for both lines**,
+  inspected across five revisions; the rejected passes are in `DECISIONS.md`
+  (D48). Before/after: [docs/screenshots/starters-before.png](docs/screenshots/starters-before.png)
+  and [docs/screenshots/starters-after.png](docs/screenshots/starters-after.png).
+- **In game at 1440×900**: the title card's starter row (deer, wolf, fish — three
+  distinct animals instead of a horse, a doll and a spike ball) and one battle
+  per new line: [starters-battle-fish.png](docs/screenshots/starters-battle-fish.png),
+  [starters-battle-stag.png](docs/screenshots/starters-battle-stag.png).
+- Silhouette distance: Spriglet → Thistlevine **1,761 px**, Thistlevine →
+  Briarwold **1,226 px**, Finlet → Shoalfin **1,651 px**, Shoalfin → Tidalisk
+  **1,025 px** (guard: 300).
+- `npx tsc --noEmit` clean; `npm test` **562 checks**; `npm run play` complete
+  (8/8 sigils); `npm run build` **490.15 kB** js (156.19 kB gzip), CSS 55.18 kB
+  (11.91 kB gzip); `npm run test:text` **108 screens, 0 failing**.
+
 ## [0.50.0] — the Emberling line is a wolf
 
 One in three players meets this game by choosing Emberling in Rook's workshop,

@@ -39,11 +39,18 @@ bottom as a record.
       three-stage wolf with a brush tail, mane and stage-specific fire, drawn with a frame counter
       for tail sway, ear flick and flame flicker; the line is `quad` in the data so its ACT reads
       Pet/Fetch. Reviewed at 144 px and in a real battle.
-- [ ] **Redraw the Finlet line** (Finlet → Tidefin → Tidalisk): it is under-scaled on the contact
-      sheet and reads as a spike ball rather than a fish. Give it volume, a proper caudal fin and a
-      pose that fills the 96 px frame.
-- [ ] **Redraw the Spriglet line** (Spriglet → Thistlevine → Briarwold): long necks and crowded
-      antlers; simplify the head furniture and give the final stage a heavier, rooted stance.
+- [x] **Redraw the Finlet line** (v0.51.0): Finlet → Shoalfin → Tidalisk are now drawn as fish —
+      tapering body, caudal peduncle, forked tail, dorsal sail, paired pectorals, eye and mouth on
+      the head, pale belly under a dark waterline — instead of the shared serpent coil. The third
+      stage is `Shoalfin` in the data, not `Tidefin`.
+- [x] **Redraw the Spriglet line** (v0.51.0): Spriglet → Thistlevine → Briarwold are drawn as deer —
+      small cranium on a narrow neck, slim legs with hooves, short deer tail, bone antlers rooted in
+      the skull with sky between the tines — and each stage has its own mass, mane and crown.
+- [ ] **Redraw the next-worst lines**: the bobcat/boar family (`quadBoar`), the bat family
+      (`avianBat`) and the spider family (`insectSpider`) still come off the shared plans and are
+      the most generic silhouettes left in the guide.
+- [ ] Give the fish families a hover shadow or wake on the title card and in battle; a floating
+      sprite with no ground contact reads as a bug at a glance.
 - [ ] Review every species' eight idle frames at display scale, not just frame 0.
 
 - [x] Outdoor projection pass: 0.72 ground depth, 0.49 shear, counter-scaled trees/roofs/characters,
