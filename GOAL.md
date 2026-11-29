@@ -1,4 +1,4 @@
-# Poketales: Undermon — Project Goal (source of truth)
+# Wildsign — Project Goal (source of truth)
 
 This is the authoritative statement of what the game is meant to be. If context is lost, read this
 first, then `PROGRESS.md`, then `TODO.md`. `CHANGELOG.md` records how it got here.
@@ -10,7 +10,7 @@ was whole, and the road north has been shut by the people who hold the foundry. 
 apprentice. You pick one of three creatures, beat your rival, and then go and find out what the
 sigils were for.
 
-In-world the creatures are called **Undermon**, and the product is **Poketales: Undermon**
+In-world the creatures are called **Undermon**, and the product is **Wildsign**
 (previously worked as *WILDSIGN*; the Wildsign itself remains the legendary fusion, not the title).
 Internal identifiers, storage keys and file names keep the old spelling on purpose.
 
