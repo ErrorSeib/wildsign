@@ -53,11 +53,11 @@ evolution, nor verified the final-battle credits delay in the browser.
 7. **The bot is a decent player, not a good one.** It does not switch on type as well as a person and
    grinds rather than planning. A clean bot run proves the game can be finished, not that it is tuned
    for a speedrunner.
-8. **`main` is a separate docs-only history.** The full source lives on
-   `freebuff/b41d45a065e6e4fc70ab34ee`; merging needs `--allow-unrelated-histories` (see
-   `NEEDS_USER.md`).
-9. **Name check pending.** “Poketales” is close to a well-known trademark. Nothing is published; get a
-   name check before any public release.
+8. **One branch.** `main` holds the full source and is the only branch; the old
+   scaffold branches are preserved as `checkpoint/*` tags (see `NEEDS_USER.md`).
+9. **Renamed to Wildsign.** The old working title sat close to two well-known trademarks;
+   the project and the build now say `Wildsign`. No formal trademark search has been run,
+   which is still worth doing before anything commercial.
 10. **The post-game journal has not been played through live.** Its chapter, counts and new long-road
     goals were checked against a valid injected late-game save, and the full bot reaches Lv. 100 and
     records post-credits wild wins, but no one has completed a genuine post-game rematch/guide run in

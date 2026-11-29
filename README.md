@@ -1,4 +1,4 @@
-# Poketales: Undermon
+# Wildsign
 
 A creature-collecting RPG set in Vespera: 151 creatures, 4 legendaries, eight
 types, 36 trainers, eight sigil holds and a five-chapter story with a

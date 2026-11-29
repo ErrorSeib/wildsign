@@ -2,10 +2,10 @@
   "name": "wildsign",
   "private": true,
   "version": "0.76.3",
-  "description": "Poketales: Undermon — a creature-capture RPG in Vespera.",
+  "description": "Wildsign — a creature-collecting RPG in Vespera.",
   "author": "kidseib",
-  "productName": "Poketales Undermon",
-  "desktopName": "Poketales Undermon",
+  "productName": "Wildsign",
+  "desktopName": "Wildsign",
   "main": "electron/main.cjs",
   "type": "module",
   "scripts": {

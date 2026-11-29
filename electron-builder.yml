@@ -1,5 +1,8 @@
+# appId keeps its pre-rename value on purpose: it is the installed app identity.
+# It is not the displayed name, and changing it would install this build alongside
+# the old copy instead of upgrading over it.
 appId: com.kidseib.poketalesundermon
-productName: Poketales Undermon
+productName: Wildsign
 copyright: Copyright © 2026 kidseib
 
 directories:
@@ -19,7 +22,7 @@ asar: true
 npmRebuild: false
 
 win:
-  executableName: Poketales Undermon
+  executableName: Wildsign
   icon: build/icon.png
   target:
     - target: nsis
@@ -35,14 +38,14 @@ nsis:
   allowToChangeInstallationDirectory: true
   createDesktopShortcut: true
   createStartMenuShortcut: true
-  artifactName: Poketales-Undermon-${version}-Windows-Setup.${ext}
+  artifactName: Wildsign-${version}-Windows-Setup.${ext}
 
 portable:
-  artifactName: Poketales-Undermon-${version}-Windows-Portable.${ext}
+  artifactName: Wildsign-${version}-Windows-Portable.${ext}
 
 linux:
   category: Game
-  executableName: poketales-undermon
+  executableName: wildsign
   icon: build/icon.png
   syncDesktopName: true
   target:
@@ -50,4 +53,4 @@ linux:
       arch: [x64]
     - target: tar.gz
       arch: [x64]
-  artifactName: Poketales-Undermon-${version}-Linux-${arch}.${ext}
+  artifactName: Wildsign-${version}-Linux-${arch}.${ext}

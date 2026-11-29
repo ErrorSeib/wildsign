@@ -1,5 +1,5 @@
 /**
- * Desktop shell for Poketales: Undermon.
+ * Desktop shell for Wildsign.
  *
  * The game itself is the same Vite build that runs in a browser. It is served
  * from a private `app://` origin rather than `file://` so localStorage has a
@@ -10,6 +10,8 @@
 const { app, BrowserWindow, Menu, protocol, shell } = require('electron');
 const fs = require('node:fs/promises');
 const path = require('node:path');
+
+const { adoptLegacyProfile } = require('./profile.cjs');
 
 const DIST = path.join(__dirname, '..', 'dist');
 const ICON = path.join(__dirname, '..', 'build', 'icon.png');
@@ -50,7 +52,7 @@ function createWindow() {
     useContentSize: true,
     show: false,
     backgroundColor: '#06090d',
-    title: 'Poketales: Undermon',
+    title: 'Wildsign',
     icon: ICON,
     autoHideMenuBar: true,
     webPreferences: {
@@ -99,6 +101,12 @@ function createWindow() {
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
+  // Saves live in the Chromium profile inside userData, which Electron names
+  // after the product; adopt the pre-rename profile once so they still open.
+  const userData = app.getPath('userData');
+  const adopted = adoptLegacyProfile({ appData: app.getPath('appData'), userData });
+  if (adopted !== userData) app.setPath('userData', adopted);
+
   app.on('second-instance', () => {
     if (!mainWindow) return;
     if (mainWindow.isMinimized()) mainWindow.restore();

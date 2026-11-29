@@ -1,4 +1,4 @@
-# AGENTS.md — Poketales: Undermon (`kidseib/wildsign`)
+# AGENTS.md — Wildsign (`kidseib/wildsign`)
 
 Permanent instructions for every agent session. Read this first, then
 `HANDOFF.md`, then `ROADMAP.md`.
@@ -7,7 +7,7 @@ Permanent instructions for every agent session. Read this first, then
 
 ## 1. Orientation in one paragraph
 
-Poketales: Undermon is a complete creature-collecting RPG set in Vespera: 151
+Wildsign is a complete creature-collecting RPG set in Vespera: 151
 creatures plus 4 legendaries, 8 types, 36 trainers, 8 sigils, a five-chapter
 story and a Lv. 100 campaign. It ships as a React + TypeScript + Vite renderer
 wrapped in Electron for Windows and Linux. The game is *complete and playable*

@@ -7,9 +7,9 @@ changes per release; everything else does not.
 
 | File | What it is |
 | --- | --- |
-| `Poketales-Undermon-<version>-Windows-Setup.exe` | Installer. Pick a directory, get Start menu and desktop shortcuts. |
-| `Poketales-Undermon-<version>-Windows-Portable.exe` | One file, no install. Good for a USB stick. |
-| `Poketales-Undermon-<version>-win.zip` | Unpack anywhere and run the executable inside. |
+| `Wildsign-<version>-Windows-Setup.exe` | Installer. Pick a directory, get Start menu and desktop shortcuts. |
+| `Wildsign-<version>-Windows-Portable.exe` | One file, no install. Good for a USB stick. |
+| `Wildsign-<version>-win.zip` | Unpack anywhere and run the executable inside. |
 
 x64 Windows 10 or 11. If you previously installed an older build, installing
 over it keeps your saves: they live in the app's user-data folder, not the
@@ -24,8 +24,8 @@ info* → *Run anyway*. Signing is tracked as BL-083 and needs an owner decision
 
 | File | What it is |
 | --- | --- |
-| `Poketales-Undermon-<version>-Linux-x86_64.AppImage` | `chmod +x` it and run. |
-| `Poketales-Undermon-<version>-Linux-x86_64.tar.gz` | Unpack and run `poketales-undermon`. |
+| `Wildsign-<version>-Linux-x86_64.AppImage` | `chmod +x` it and run. |
+| `Wildsign-<version>-Linux-x86_64.tar.gz` | Unpack and run `wildsign`. |
 
 x86_64. The AppImage needs FUSE; if FUSE is unavailable use the `tar.gz`. No
 system packages are required beyond a normal desktop stack, because the build
@@ -43,8 +43,13 @@ sha256sum -c SHA256SUMS.txt
 
 The desktop app stores saves in Electron's user-data folder:
 
-- Windows: `%APPDATA%\Poketales Undermon`
-- Linux: `~/.config/Poketales Undermon`
+- Windows: `%APPDATA%\Wildsign`
+- Linux: `~/.config/Wildsign`
+
+Builds released under the old name stored their saves in a matching folder
+(`Poketales Undermon`). The first launch of a renamed build copies that profile
+across once, so existing saves open normally; the old folder is then unused and
+can be deleted.
 
 Saves are separate from the browser build, which uses `localStorage`. The in-game
 export writes a `.wsave` JSON file you can move between machines. Storage keys
@@ -53,7 +58,7 @@ are `wildsign-save-v2:*` (one autosave, three manual slots) and prefs are
 
 ## Uninstall
 
-Windows: *Settings → Apps → Poketales Undermon*. Linux: delete the AppImage or
+Windows: *Settings → Apps → Wildsign*. Linux: delete the AppImage or
 the unpacked directory. Saves are not removed by an uninstall; delete the folder
 above if you want a clean slate.
 
