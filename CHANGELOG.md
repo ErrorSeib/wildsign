@@ -1,3 +1,42 @@
+## [0.75.0] — a bell below the market, and forty-six staged families
+
+**BL-006, batch six.** Eight more families now give every evolutionary stage its
+own field note: Sootling / Sootclaw, Kindlet / Kindlemaw, Charco / Charhide,
+Gneissel / Sandwrithe, Coilit / Coilfang, Battic / Batticlaw, Pylonlet /
+Pyloncrest and Joulet / Joulefang — sixteen species. Each stage is written
+against the body the renderer draws and carries an anatomy, a behaviour and a
+tell: the soot pup's embarrassed grey star, the kindling kit's green throat
+flame, the charcoal cub shaking cinders onto boots, the stone snake that will
+not move for a shadow, the live-wire coil that flickers lamps, the bat-winged
+chick clicking at relay towers, the slate post waiting for the sky, and the
+spark that apologises into a puddle. **46 of 84 families are fully staged**, up
+from 38. `STAGED_FAMILY_FLOOR` is pinned at 46; byte-identical stages and
+stage-word swaps still fail the content audit.
+
+**The Bell Vault (BL-020, second optional area).** The east house in Bellwether
+opens onto a cold stone room under the market. Ossa, the last ringer, explains
+that the bell is veined with the same stone as the sigils and has been ringing
+flat since you came down the stairs. A ledger records every birth, death and
+road opening, ending with Aurel Vane's hand and a child's note that Cassiel is
+not a bell. A hidden satchel holds a grand elixir; a Batticlaw roosts in the
+frame and can be caught. The room is optional, has no sigil gate, and is 23
+steps from the town's south gate. The collision sweep now walks 20 zones,
+6,013 steps and 137 objects with zero sealed approaches and zero unreachable
+doors; both playthrough scripts still finish.
+
+**The guide shows the note.** Caught Guide cards now render the species'
+`flavor` line under its homes and evolution line, so the newly staged notes are
+readable where the player looks them up, not only on a party card.
+
+**Verification.** `npx tsc --noEmit` clean; `npm test` green (608 smoke checks,
+46 families staged, 137 authored acts, 1,342/1,342 act checks, 6,013-step
+collision sweep, changelog); `npm run battle:pass` 3,992/3,992; `npm run play`
+and `npm run play:trainers` complete; production build clean at 621.79 kB
+renderer (199.22 kB gzip). Guide proof prints all sixteen new card texts.
+Human playtest, audio mix and frame budget remain unverified; local browser
+automation could not launch without Chromium system libraries, so the release
+workflow's text QA is the layout gate.
+
 ## [0.74.0] — a cellar under the workshop, and thirty-eight staged families
 
 **BL-006, batch five.** Seventeen more species have their own field note. The

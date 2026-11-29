@@ -24,6 +24,7 @@ const PROGRESSION = [
   'highfen',
   'thornhollow',
   'vesper_keep',
+  'bell_vault',
   'workshop',
   'brann_house',
   'tamsin_house',

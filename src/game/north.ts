@@ -109,6 +109,17 @@ const keepPalette: ZonePalette = {
   sky: '#1b1d24',
 };
 
+const vaultPalette: ZonePalette = {
+  ground: '#3c3530',
+  groundAlt: '#443c35',
+  path: '#6b5a49',
+  grass: '#3a332c',
+  water: '#3b4a52',
+  tree: '#2a2622',
+  wall: '#5a4a3e',
+  sky: '#100e0c',
+};
+
 const bellwetherTiles = townTiles([
   ...houses([
     { x: 2, y: 3 },
@@ -242,6 +253,7 @@ export const NORTH_ZONES: Record<string, Zone> = {
         },
       },
       { x: 14, y: 19, to: 'foundry_yard', tx: 14, ty: 1 },
+      { x: 25, y: 6, to: 'bell_vault', tx: 6, ty: 8, label: 'the bell vault' },
     ],
     objects: [
       {
@@ -288,6 +300,7 @@ export const NORTH_ZONES: Record<string, Zone> = {
         lines: [
           'The bell is older than the town. It was cut from the same stone as the sigils, or so the story goes.',
           'When it rings flat, rain is coming. When it rings twice, someone has died. When it does not ring at all, run.',
+          'Ossa kept the vault under the east house. She says the bell has a second note, and the guild never learned it.',
         ],
       },
       {
@@ -358,6 +371,102 @@ export const NORTH_ZONES: Record<string, Zone> = {
         count: 2,
         hidden: true,
         lines: ['A bundle left at the bell-foot for whoever needs it.'],
+      },
+      {
+        id: 'bell_vault_plate',
+        x: 24,
+        y: 7,
+        kind: 'sign',
+        lines: [
+          'A brass plate, green with weather: BELL VAULT — below. Rope broken, bell sound.',
+          'Someone has scratched under it: "Ask Ossa. She still rings it on the quiet."',
+        ],
+      },
+    ],
+  },
+
+  bell_vault: {
+    id: 'bell_vault',
+    name: 'The Bell Vault',
+    kind: 'interior',
+    palette: vaultPalette,
+    mood: { tint: '#d9a06a', alpha: 0.1 },
+    tiles: [
+      'HHHHHHHHHHHHHHH',
+      'H,,,,,,,,,,,,,H',
+      'H,,,,,RRR,,,,,H',
+      'H,,,,,RRR,,,,,H',
+      'H,,,,,,,,,,,,,H',
+      'H,,,,,,,,,,,,,H',
+      'H,,,,,,,,,,,,,H',
+      'H,,,,,,,,,,,,,H',
+      'H,,,,,,D,,,,,,H',
+      'HHHHHHHHHHHHHHH',
+    ],
+    warps: [{ x: 6, y: 8, to: 'bellwether', tx: 25, ty: 7, label: 'Up to the market' }],
+    objects: [
+      {
+        id: 'vault_bell',
+        x: 6,
+        y: 2,
+        kind: 'sign',
+        lines: [
+          'The bell hangs low enough to touch. Its bronze is veined with grey stone, and the clapper is wrapped in rag.',
+          'An inscription around the lip: EIGHT CUT THE STONE. ONE STONE REMAINS.',
+          'When you put a hand on it, the hum in your chest answers. The bell does not ring. It waits.',
+        ],
+      },
+      {
+        id: 'vault_ossa',
+        x: 3,
+        y: 4,
+        kind: 'npc',
+        name: 'Ossa',
+        dir: 'right',
+        color: '#8a6a4a',
+        hair: '#d0c8b8',
+        lines: [
+          'I have been sitting under this bell so long the dust has learned my shape.',
+          'You are the one with the thing in your chest. It is loud down here. The bell has been ringing flat since you came down the stairs.',
+          'I rang it for forty years. Weather, weddings, wardens. It is cut from the same stone as the sigils, and it knows when one of them is close.',
+          'The guild wanted the rope. I told them the bell decides who rings it. They left me the stairs and took the door.',
+        ],
+      },
+      {
+        id: 'vault_ledger',
+        x: 11,
+        y: 4,
+        kind: 'sign',
+        lines: [
+          'A ringer ledger, water-stained. Every name is a bell that was rung for a birth, a death, or a road opening.',
+          'The last entry is in a different hand: "A. Vane — first bell of the eighth. Paid in full."',
+          'Under it, a child has written: "Cassiel is not a bell."',
+        ],
+      },
+      {
+        id: 'vault_cache',
+        x: 12,
+        y: 2,
+        kind: 'item',
+        itemId: 'grand_elixir',
+        count: 1,
+        hidden: true,
+        lines: ['A ringer’s satchel, stiff with age, wedged behind the bell frame.'],
+      },
+      {
+        id: 'vault_batticlaw',
+        x: 10,
+        y: 2,
+        kind: 'script',
+        script: 'keeper',
+        name: 'Batticlaw',
+        species: 'Batticlaw',
+        level: 26,
+        lines: [
+          'Something leathery unfolds from the bell frame and hangs there, wings like a torn black sail.',
+          'Its jaw is already clicking. The sound comes back off the bronze a half-beat late.',
+          'It has been living on the bell’s note. It does not look willing to share.',
+        ],
       },
     ],
   },

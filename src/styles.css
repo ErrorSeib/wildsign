@@ -1988,6 +1988,17 @@ img.pixel,
 .dex-name {
   font-size: var(--l-xs);
 }
+.dex-flavor {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  margin: 2px 0 0;
+  font-size: calc(10px * var(--text-scale));
+  line-height: 1.35;
+  color: #7f8f9f;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
 .dex-no {
   font-size: var(--l-xs);
   color: #74849a;

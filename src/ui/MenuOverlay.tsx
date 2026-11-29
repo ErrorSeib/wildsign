@@ -772,6 +772,7 @@ export function MenuOverlay() {
                                     → {into.name} at {sp.evolvesAt}
                                   </span>
                                 ) : null}
+                                {sp.flavor ? <p className="dex-flavor">{sp.flavor}</p> : null}
                               </>
                             ) : (
                               <span className="dex-note">
