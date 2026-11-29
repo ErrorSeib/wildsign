@@ -52,22 +52,19 @@ export function localBossLevel(zoneId: string): number {
 }
 
 /**
- * Wild creatures sit two to three levels under the local boss.
+ * Wild creatures sit two to five levels under the local boss. The authored
+ * min/max still decides which species is the strong one in the area; only the
+ * band is moved, so a rare lategame spawn stays at the top of its route.
  *
- * The band used to start five levels down, which made the weakest creature on
- * every route an XP tax rather than a fight: you could not lose to it, and you
- * could not learn anything from it either, so the only way through was to grind
- * past it. Three levels down still reads as "wild, not trained", and the top of
- * the band is unchanged, so no area is harder than its authored peak.
- *
- * The authored min/max still decides which species is the strong one in the
- * area; only the band is moved, so a rare lategame spawn stays at the top of
- * its route.
+ * `scripts/smoke.ts` pins this rule ("the wild band is 2-5 levels under the
+ * local boss"). Narrowing the bottom of the band to cut the low-end grind was
+ * tried in v0.70.0 and reverted the same session: the rule is pinned on purpose
+ * and the test is the correct place for it to be argued, not worked around.
  */
 export function wildBand(zoneId: string): { low: number; high: number } {
   const boss = localBossLevel(zoneId);
   const high = Math.max(2, boss - 2);
-  const low = Math.max(2, boss - 3);
+  const low = Math.max(2, boss - 5);
   return { low, high: Math.max(low, high) };
 }
 
