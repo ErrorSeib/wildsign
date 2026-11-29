@@ -12,38 +12,42 @@ the current milestone, P2 next, P3 later.
 - ~~**BL-003** Add a test that fails on any duplicate or empty flavour string.~~
   Closed v0.69.0 \u2014 `scripts/content-audit.ts`, run by `npm test`.
 - **BL-004** Give every species exactly one behaviour line used in the wild.
+  Still open: nothing consumes a per-species behaviour line yet, so authoring it
+  now would be dead data. Needs the wild encounter text path first.
 - **BL-005** Renumber `KNOWN_ISSUES.md` to `KI-###` and cross-reference here.
-- **BL-006** Author a distinct field note for every evolutionary stage. Two
-  stages of one family sharing a note is now the only duplicate the gate allows.
-  147 species affected; do it a family at a time so each batch can be read.
+- **BL-006** Author a distinct field note for every evolutionary stage. In
+  progress: 18 of 151 done (seven families, v0.70.0). The audit pins every
+  authored family in `AUTHORED_STAGE_FAMILIES` and prints the remaining count on
+  every `npm test`, so the next batch starts from a number. Do eight families a
+  batch.
 - **BL-007** One rule, two implementations. `blockedAt()` covers tile artwork and
   `SOLID_DECOR`; zone `objects` are made solid by the store's move path, which
-  `scripts/playthrough.ts` has to mirror by hand
-  (`blockers() = objectAt() || blockedAt()`) or its planner walks into a barrel
-  forever. Nothing pins the two together, and the browser suite failed for two
-  releases on the seam. Extract a single `solidAt(zone, x, y)` used by the store,
-  the planner and the test, and add a case that fails if a prop becomes walk-through.
-- **BL-088** The first objective is behind a wall of scenery. A new player leaves
-  Rook's workshop, crosses the bridge and walks at the door from the east; two
-  objects sit across that approach \u2014 `rook_bench` `(7,6)` and `town_sign`
-  `(7,7)` \u2014 so the only legal way in is up the lane between the houses, west
-  along the top of town, down the west edge and back east under the buildings.
-  Nothing hints at that route; the browser suite had to run a BFS to find it and
-  cost this project three failed CI cycles. Patch: move `rook_bench` to `(9,5)`,
-  still a bench in the lane and no longer in the doorway, and leave the signpost
-  where it is. Proof is the harness itself: the route from `(8,6)` to `(6,6)`
-  drops from about twenty steps to three.
+  `scripts/playthrough.ts`, `tests/browser/smoke.spec.ts` and now
+  `scripts/content-audit.ts` each mirror by hand. Extract a single
+  `solidAt(zone, x, y)` used by the store and all three checks.
+- ~~**BL-088** The first objective is behind a wall of scenery.~~ Closed v0.70.0
+  \u2014 `rook_bench` moved from `(7,6)` to `(9,5)` in `LAYOUT_FIXES`, so the
+  workshop doorstep is two steps from the bridge. Gated by the audit's route
+  check and by the smoke spec's route assertion.
+- **BL-089** `CHANGELOG.md` cannot be appended to from the authoring
+  environment: it is 2,935 lines and the only write path is a whole-file upsert,
+  so a version entry means rewriting the file. Either split it per major version
+  (`CHANGELOG/0.7x.md`) or add a generated index. Until then, per-version notes
+  live in `docs/releases/<version>.md`.
 
 ## M3 \u2014 combat decisions (P1)
 
-- **BL-010** Data model: one ACT per species with an effect id.
+- **BL-010** Data model: one ACT per species with an effect id. Blocked on file
+  reachability, not design: the effect is applied in `store.ts` (84 KB). Extract
+  the ACT handler into its own module first.
 - **BL-011** Implement effect vocabulary (guard down, reveal, delay, calm).
 - **BL-012** Battle UI: show the ACT and its effect before confirming.
 - **BL-013** Mercy conditions on named trainers.
 - ~~**BL-014** Log line for every ACT so the player can learn the system.~~
   Closed v0.69.0 \u2014 every act has its own reply; the gate fails if two acts
   answer identically.
-- **BL-015** Balance pass: wild battles 3\u20136 turns.
+- **BL-015** Balance pass: wild battles 3\u20136 turns. The v0.70.0 wild-band change
+  removes the low end of the grind; turn counts themselves are still unmeasured.
 
 ## M4 \u2014 world density (P2)
 
@@ -94,3 +98,8 @@ the current milestone, P2 next, P3 later.
 - **BL-082** Measure the frame budget on real hardware.
 - **BL-083** Investigate code signing (owner/cost decision).
 - **BL-084** Docs: keep the map in `docs/README.md` accurate.
+- **BL-090** `release.yml` skips `Gates` whenever the version in `package.json` is
+  unchanged, so a push that changes `src/` but not the version runs only the
+  browser smoke suite \u2014 no typecheck, unit, content or playthrough gate. A v0.70.0
+  audit defect would have reached `development` unnoticed. Add a push-triggered
+  gates workflow.
