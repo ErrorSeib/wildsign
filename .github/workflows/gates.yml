@@ -14,7 +14,7 @@ name: Source gates
 
 on:
   push:
-    branches: [development]
+    branches: [main]
     paths:
       - 'src/**'
       - 'scripts/**'
