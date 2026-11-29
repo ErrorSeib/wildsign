@@ -1,0 +1,79 @@
+name: Apply 0.72.0 edits
+
+# The edit list is too large for the commit API, so it lives in five appliers
+# that are checked into the tree for exactly as long as this workflow runs.
+# Nothing is pushed unless every gate passes, and the push removes the tools
+# and this workflow in the same commit.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apply-072
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    name: Apply and gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Apply anchored edits
+        run: |
+          set -euo pipefail
+          node tools/apply-072a.mjs
+          node tools/apply-072b.mjs
+          node tools/apply-072c.mjs
+          node tools/apply-072d.mjs
+          node tools/apply-072e.mjs
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Unit, content, act and collision gates
+        run: npm test
+
+      - name: Battle data pass
+        run: npm run battle:pass
+
+      - name: Story playthrough
+        run: npm run play
+
+      - name: Trainer playthrough
+        run: npm run play:trainers
+
+      - name: Production build
+        run: npm run build
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "Error.Seib"
+          git config user.email "kidseib@gmail.com"
+          git rm -q tools/apply-072a.mjs tools/apply-072b.mjs tools/apply-072c.mjs tools/apply-072d.mjs tools/apply-072e.mjs
+          git rm -q .github/workflows/codemod.yml
+          git add -A
+          git commit -m "collision: objects and the walk grid share one rule (BL-007)
+
+blockedAt() now knows about zone objects, and the store hands it the set of
+items already picked up instead of keeping a second opinion. The playthrough
+gains --collision: it walks the real step function to the tile in front of
+every door and every object in the world, and fails by name if the map model
+and the step function disagree. npm test runs it. release.yml now calls the
+shared gate workflow instead of keeping its own copy of the list."
+          git push
