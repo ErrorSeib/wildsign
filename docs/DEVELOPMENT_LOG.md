@@ -5,6 +5,44 @@ was verified, what was not.
 
 ---
 
+## 2026-11-29 (10) — every facade opens (v0.76.2)
+
+**The last excuse is gone.** Six northern hubs still had visible door tiles that
+only printed a reason for being shut. The six zones held thirteen such doors:
+Bellwether `(5,6)` and `(5,14)`, Saltmarch `(4,5)` and `(25,5)`, Coppervale
+`(24,5)`, `(5,6)` and `(24,14)`, Highfen `(5,5)` and `(24,6)`, Thornhollow
+`(4,5)`, `(25,5)` and `(5,16)`, and the Bell Vault inner door `(7,8)`. All
+thirteen are now warps into authored rooms.
+
+**One kit, thirteen places.** `src/game/interiors.ts` is a shared builder: 11×8
+shell, built-in furniture (`bunk`, `shelf` or `counter`), a lit landmark, an
+ambient tint, a walkable doormat tile `M`, and a return warp to the exact
+doorstep. Each room adds a person with a concrete want, a notice and dialogue
+that change after the local sigil, and a hidden reward. The persons are Orin
+(Lamp Room), Sena (Wool Loft), Gale (Net Loft), Briny (Brine House), Lode (Assay
+Office), Pigment (Dye Works), Cinder (Mold Loft), Mallow (Fen Apothecary), Weir
+(Reed Loft), Pip (Cider Cellar), Briar (Grafting Shed), Stem (Press Room) and
+Toll (Bell Ossuary).
+
+**No sealed-door fallback remains.** `SEALED_DOOR_LINES` and the branch in
+`store.interact()` that printed it are removed. `content-audit` now fails every
+visible `D` without a warp at that exact tile, every door to a missing zone, a
+barrier landing, a destination with no exit, and every kit room missing its
+want, changed notice or hidden reward. Smoke drives all thirteen doors through
+the real store, checks the return doorstep, and toggles each flag to prove the
+person's line changes. The new `M` doormat is authored in `tileArt.ts` and is in
+`WALKABLE`.
+
+**Observed evidence.** `npx tsc --noEmit` clean. `npm test`: 781 smoke checks;
+content audit 155 species, 53 staged families, 190 objects, every visible door a
+warp into an enterable and exitable room; act pass 1,342/1,342; collision
+**7,303 real steps over 36 zones, 190 objects, 0 sealed approaches, 0
+unreachable doors**; gate parity; changelog. `battle:pass` 3,992/3,992. `play`
+and `play:trainers` both complete, all 36 trainers beaten. Build 650.82 kB
+(209.00 kB gzip), CSS 55.70 kB. Local `test:text` still cannot launch Chromium
+(`libglib-2.0.so.0` missing); the release Gates job must run it. Human playtest,
+audio mix and frame budget remain unverified.
+
 ## 2026-11-29 (9) — the bridge holds, and the small doors answer (v0.76.1)
 
 **The partnerless crash, reproduced and closed.** A new run can walk to the

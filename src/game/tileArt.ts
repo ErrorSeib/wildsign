@@ -491,6 +491,20 @@ export function tileGrid(
       break;
     }
 
+    case 'M': {
+      // The doormat inside a hub room: a woven rectangle with a worn centre.
+      // It is walkable, so it can sit exactly under the return path.
+      fill(pal.ground);
+      rect(g, 2, 4, 12, 9, '#6b4a2a');
+      rect(g, 2, 4, 12, 1, '#b8964c');
+      rect(g, 2, 12, 12, 1, '#3a2a1c');
+      for (let x = 3; x < 14; x += 3) rect(g, x, 5, 1, 7, '#8a6238');
+      for (let x = 3; x < 14; x += 3) put(g, x, 4, '#d3a162');
+      rect(g, 1, 13, 2, 1, '#6b4a2a');
+      rect(g, 13, 13, 2, 1, '#6b4a2a');
+      break;
+    }
+
     case '~': {
       const wood = '#9a7448';
       rect(g, 0, 0, TILE, TILE, wood);

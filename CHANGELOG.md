@@ -1,3 +1,35 @@
+## [0.76.2] — every facade opens
+
+**Thirteen sealed doors are now thirteen rooms.** The Bellwether, Saltmarch,
+Coppervale, Highfen, Thornhollow and Bell Vault facades that printed a
+sealed-door line now warp into authored interiors. `SEALED_DOOR_LINES` and the
+sealed-door branch in `store.interact()` are deleted; no visible `D` tile is a
+wall in disguise.
+
+**One shared interior kit.** `src/game/interiors.ts` builds every room from the
+same 11×8 shell, built-in furniture variants, lit landmark prop, ambient tint,
+walkable doormat (`M`), and return warp. Each room adds a person with a concrete
+want, a notice and NPC line that change after the local sigil is earned, and one
+hidden reward. Bellwether gains The Lamp Room and The Wool Loft; Saltmarch The
+Net Loft and The Brine House; Coppervale The Assay Office, The Dye Works and The
+Mold Loft; Highfen The Fen Apothecary and The Reed Loft; Thornhollow The Cider
+Cellar, The Grafting Shed and The Press Room; the Bell Vault gains The Bell
+Ossuary behind its inner door.
+
+**The audit enforces the promise.** Content audit fails any visible `D` without
+a warp at its exact tile, a warp to a missing zone, a landing in a barrier, a
+destination with no exit, or a kit room missing its want, changed notice or
+hidden reward. Smoke walks all thirteen doors with the real store and verifies
+both the room and the return doorstep, then checks every person's changed line.
+
+**Verification.** `npx tsc --noEmit` clean; `npm test` 781 smoke checks, 190
+objects, **36 zones, 7,303 collision steps, 0 sealed approaches, 0 unreachable
+doors**, every visible door a warp into an enterable and exitable room, act
+1,342/1,342; `battle:pass` 3,992/3,992; both playthroughs complete with all 36
+trainers; build 650.82 kB (209.00 kB gzip), CSS 55.70 kB. Local Chromium could
+not launch text QA (`libglib-2.0.so.0` missing); the release workflow's Gates
+job runs it. Human playtest, audio mix and frame budget remain unverified.
+
 ## [0.76.1] — the bridge holds, and the small doors answer
 
 **The partnerless crash is closed.** Walking out of Alder Hollow before Rook

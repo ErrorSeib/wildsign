@@ -1,4 +1,5 @@
 import { NORTH_ZONES } from './north';
+import { HUB_DOORS, HUB_INTERIORS } from './interiors';
 import { scaleCampaignTrainers } from './campaign';
 import type { Weather } from './weather';
 
@@ -82,6 +83,12 @@ export interface Interactable {
   level?: number;
   /** Objects that are scenery rather than people. */
   sprite?: 'stone';
+  /**
+   * Lines that replace `lines` once a story flag is set somewhere else. The
+   * shared hub interiors use this for a person who stops asking for something
+   * and a notice that is rewritten after the local sigil is earned.
+   */
+  stateLines?: { flag: string; lines: string[] }[];
 }
 
 export type DecorKind =
@@ -148,7 +155,7 @@ export interface Zone {
   roamers?: RoamerDef[];
 }
 
-export const WALKABLE = new Set(['.', ',', 'g', 'F', 'f', 's', '~', 'P', 'v']);
+export const WALKABLE = new Set(['.', ',', 'g', 'F', 'f', 's', '~', 'P', 'v', 'M']);
 
 export function tileAt(zone: Zone, x: number, y: number): string {
   if (y < 0 || y >= zone.tiles.length) return ' ';
@@ -2332,22 +2339,25 @@ const BASE_ZONES: Record<string, Zone> = {
   },
 };
 
-export const ZONES: Record<string, Zone> = scaleCampaignTrainers({ ...BASE_ZONES, ...NORTH_ZONES });
+const assembled = scaleCampaignTrainers({ ...BASE_ZONES, ...NORTH_ZONES, ...HUB_INTERIORS });
 
-/**
- * Doors that are deliberately closed, one line per town. Every door tile in
- * the game is either a warp or one of these, so a player who walks up to a
- * facade and presses confirm gets an answer instead of silence. The content
- * audit keeps this table honest: no orphan entries, no unexplained doors.
- */
-export const SEALED_DOOR_LINES: Record<string, string> = {
-  bellwether: 'Barred from the inside. A chalk note reads: RINGERS SLEEP. DO NOT WAKE THE BELL.',
-  saltmarch: 'Swollen shut with salt. Someone has scratched a tide line at eye height.',
-  coppervale: 'Chained. A card says: SMELT CLOSED UNTIL THE ROAD OPENS.',
-  highfen: 'Lashed with reed rope. The whole frame breathes when the fen does.',
-  thornhollow: 'Nailed shut under a drift of blossom. No one has used it this season.',
-  bell_vault: 'A sealed inner door. The ledger room is as far as visitors go.',
-};
+// The shared interiors are built with their return warps; this is the other
+// half of each promise. Every remaining facade door gets a real warp into the
+// room its kit built, so the tile the player can see is the tile that opens.
+for (const link of HUB_DOORS) {
+  const town = assembled[link.town];
+  if (!town) throw new Error(`hub door ${link.room}: missing town ${link.town}`);
+  town.warps.push({
+    x: link.door.x,
+    y: link.door.y,
+    to: link.room,
+    tx: 5,
+    ty: 5,
+    label: link.label,
+  });
+}
+
+export const ZONES: Record<string, Zone> = assembled;
 
 /**
  * Street dressing lives separately from interactables: props are visual only, so

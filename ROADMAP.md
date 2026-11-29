@@ -51,8 +51,13 @@ Exit: E3 and E8 hold; wild battles median 3\u20136 turns.
 ## M4 \u2014 World density \u2014 queued
 
 - BL-020 — **done** (v0.74.0–v0.76.0): the Hum Cellar, the Bell Vault and the
-  Drowned Shift. BL-021 six journal-backed side quests, BL-022 interactive
-  objects, BL-023 two approaches into three holds, BL-024 earned fast travel.
+  Drowned Shift.
+- BL-025 — **done** (v0.76.2): all thirteen remaining facade doors in Bellwether,
+  Saltmarch, Coppervale, Highfen, Thornhollow and the Bell Vault open into the
+  shared interior kit; every visible door in the game now warps into an
+  enterable, exitable room, and the content audit enforces it.
+- BL-021 six journal-backed side quests, BL-022 interactive objects, BL-023 two
+  approaches into three holds, BL-024 earned fast travel.
 
 Exit: E4 holds for a first-time player.
 

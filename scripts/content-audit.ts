@@ -1,4 +1,5 @@
-import { ZONES, START_ZONE, START_POS, SEALED_DOOR_LINES, WALKABLE, blockedAt } from '../src/game/zones';
+import { ZONES, START_ZONE, START_POS, WALKABLE, blockedAt } from '../src/game/zones';
+import { HUB_DOORS, HUB_INTERIOR_IDS } from '../src/game/interiors';
 import type { Zone } from '../src/game/zones';
 import { SPECIES, SPECIES_BY_NAME, DEX_COUNT } from '../src/game/creatures';
 import { MOVES } from '../src/game/moves';
@@ -391,32 +392,93 @@ for (const [zoneId, zone] of Object.entries(ZONES)) {
   }
 }
 
-// A visible door is a promise. It must either open onto a warp or say why it
-// is shut; otherwise a facade is a dead pixel the player keeps pressing.
+// A visible door is a promise. Every door tile must own a warp, the warp must
+// land in an existing room on ground the player can stand on, and that room must
+// have a way back out. Lines of copy are not doors.
 for (const [zoneId, zone] of Object.entries(ZONES)) {
   zone.tiles.forEach((row, y) => {
     [...row].forEach((tile, x) => {
       if (tile !== 'D') return;
-      const hasWarp = zone.warps.some((warp) => warp.x === x && warp.y === y);
-      if (!hasWarp && !SEALED_DOOR_LINES[zoneId]) {
-        fail(`layout: ${zoneId} door at ${x},${y} has no warp and no sealed-door line`);
+      const warp = zone.warps.find((candidate) => candidate.x === x && candidate.y === y);
+      if (!warp) {
+        fail(`layout: ${zoneId} visible door at ${x},${y} has no working warp`);
+        return;
+      }
+      const target = ZONES[warp.to];
+      if (!target) {
+        fail(`layout: ${zoneId} door at ${x},${y} warps to missing zone ${warp.to}`);
+        return;
+      }
+      if (!target.warps.length) {
+        fail(`layout: ${zoneId} door at ${x},${y} enters ${warp.to}, which has no exit`);
+      }
+      // Some older interior exits land on the far side's own door tile and
+      // step off it; that is a threshold, not a wall. The shared hub rooms land
+      // on their doormat and are checked strictly below.
+      const ontoDoor = target.warps.some(
+        (candidate) => candidate.x === warp.tx && candidate.y === warp.ty,
+      );
+      if (!ontoDoor && blockedAt(target, warp.tx, warp.ty)) {
+        fail(
+          `layout: ${zoneId} door at ${x},${y} lands in a barrier at ${warp.to}:${warp.tx},${warp.ty}`,
+        );
       }
     });
   });
 }
-for (const zoneId of Object.keys(SEALED_DOOR_LINES)) {
-  const zone = ZONES[zoneId];
-  if (!zone) {
-    fail(`layout: sealed-door line for missing zone ${zoneId}`);
+
+// The shared kit is only a kit if every room built from it carries the three
+// things that make it a place: a person with a want, a notice or line that
+// changes after a flag set elsewhere, and a reward worth finding.
+const anchorFlags = new Set<string>();
+for (const zone of Object.values(ZONES)) {
+  for (const warp of zone.warps) if (warp.requires) anchorFlags.add(warp.requires.flag);
+  for (const object of zone.objects) {
+    if (object.trainer?.sigil) anchorFlags.add(object.trainer.sigil.flag);
+  }
+}
+for (const roomId of HUB_INTERIOR_IDS) {
+  const room = ZONES[roomId];
+  if (!room) {
+    fail(`hub room: ${roomId} is not in the assembled map`);
     continue;
   }
-  const hasSealed = zone.tiles.some((row, y) =>
-    [...row].some(
-      (tile, x) =>
-        tile === 'D' && !zone.warps.some((warp) => warp.x === x && warp.y === y),
-    ),
+  if (room.kind !== 'interior') fail(`hub room: ${roomId} is not an interior`);
+  const person = room.objects.find(
+    (object) => object.kind === 'npc' && (object.stateLines?.length ?? 0) > 0,
   );
-  if (!hasSealed) fail(`layout: sealed-door line for ${zoneId} is never reachable`);
+  const notice = room.objects.find(
+    (object) => object.kind === 'sign' && (object.stateLines?.length ?? 0) > 0,
+  );
+  const secret = room.objects.find(
+    (object) => object.kind === 'item' && object.hidden === true,
+  );
+  if (!person) fail(`hub room: ${roomId} has no person with a changed line`);
+  if (!notice) fail(`hub room: ${roomId} has no notice that changes after a flag`);
+  if (!secret) fail(`hub room: ${roomId} has no hidden reward`);
+  if (person && !person.lines?.length) fail(`hub room: ${roomId} person has no concrete want`);
+  const flag = person?.stateLines?.[0]?.flag;
+  if (!flag) fail(`hub room: ${roomId} has no flag gating its changed line`);
+  else if (!anchorFlags.has(flag)) {
+    fail(`hub room: ${roomId} waits for ${flag}, which nothing else sets`);
+  }
+}
+for (const link of HUB_DOORS) {
+  const town = ZONES[link.town];
+  const room = ZONES[link.room];
+  if (!town || !room) {
+    fail(`hub door: ${link.room} is missing its town or room`);
+    continue;
+  }
+  const warp = town.warps.find((candidate) => candidate.x === link.door.x && candidate.y === link.door.y);
+  if (!warp) fail(`hub door: ${link.town} has no warp at ${link.door.x},${link.door.y}`);
+  else if (warp.to !== link.room) fail(`hub door: ${link.town}@${link.door.x},${link.door.y} goes to ${warp.to}, not ${link.room}`);
+  if (!room.warps.some((candidate) => candidate.to === link.town)) {
+    fail(`hub door: ${link.room} has no way back to ${link.town}`);
+  }
+  if (blockedAt(room, 5, 5)) {
+    fail(`hub door: ${link.room} entrance at 5,5 is not standable`);
+  }
 }
 
 // Every authored object must agree with the walk grid (BL-007). Since
@@ -466,5 +528,5 @@ console.log(
     `${objectCount} objects (${wallObjects} drawn on wall art) each blocking its own tile ` +
     `and approachable, ` +
     `the first objective a direct walk, every door approachable, ` +
-    `and every visible door either a warp or an authored sealed-door line.`,
+    `and every visible door a warp into an enterable, exitable room.`,
 );

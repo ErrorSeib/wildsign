@@ -39,7 +39,6 @@ import type { Interactable, TrainerDef, Zone } from './zones';
 import { partyAnchorLevel, postgameWildLevel, wildLevel } from './levels';
 import { RIVAL_LEVEL } from './campaign';
 import {
-  SEALED_DOOR_LINES,
   START_POS,
   START_ZONE,
   TRAINER_CLASS_FRAME,
@@ -775,15 +774,6 @@ export class Game {
     const warp = zone.warps.find((w) => w.x === tx && w.y === ty);
     if (warp) {
       this.doWarp(warp.to, warp.tx, warp.ty);
-      return;
-    }
-    // A visible door with no warp is not a dead tile. It is closed, and it says
-    // why. The content audit makes every door either a warp or one of these.
-    if (tileAt(zone, tx, ty) === 'D') {
-      sfx.talk();
-      this.say([
-        SEALED_DOOR_LINES[zone.id] ?? 'The door is barred from the inside.',
-      ]);
     }
   }
 
@@ -937,16 +927,23 @@ export class Game {
   }
 
   // ------------------------------------------------------------ interaction
+  /** The line that is true now, not the line that was true on arrival. */
+  private currentLines(obj: Interactable): string[] {
+    const matching = obj.stateLines?.filter((entry) => this.s.flags[entry.flag]) ?? [];
+    const changed = matching[matching.length - 1];
+    return changed?.lines ?? obj.lines ?? ['...'];
+  }
+
   talkTo(obj: Interactable): void {
     // Every person, trainer, shop and script gets a small voice blip. Signs and
     // pickups stay quiet; they are paper and tin, not someone answering you.
     if (obj.kind !== 'sign' && obj.kind !== 'item') sfx.talk();
     switch (obj.kind) {
       case 'sign':
-        this.say(obj.lines ?? ['...']);
+        this.say(this.currentLines(obj));
         break;
       case 'npc':
-        this.say(obj.lines ?? ['...'], { name: obj.name });
+        this.say(this.currentLines(obj), { name: obj.name });
         break;
       case 'mender':
         this.healParty();

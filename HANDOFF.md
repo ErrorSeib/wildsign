@@ -1,8 +1,38 @@
 # Handoff
 
-Updated 2026-11-29 (v0.76.1). Read `AGENTS.md` first.
+Updated 2026-11-29 (v0.76.2). Read `AGENTS.md` first.
 
-## This release (v0.76.1) — read this before the State section below
+## This release (v0.76.2) — read this before the State section below
+
+- **Every visible facade door now opens.** Thirteen `D` tiles in Bellwether,
+  Saltmarch, Coppervale, Highfen, Thornhollow and the Bell Vault used to print a
+  sealed-door line. They are all working warps into the shared interior kit now,
+  and each room returns to its own doorstep. No `SEALED_DOOR_LINES` fallback
+  remains.
+- **The kit.** `src/game/interiors.ts` gives every room the same 11×8 shell,
+  built-in furniture, lit landmark, ambient tint, walkable `M` doormat and exit.
+  Each has a person with a concrete want, a notice and NPC line that change
+  after the local sigil, and a hidden reward. The rooms: Lamp Room, Wool Loft,
+  Net Loft, Brine House, Assay Office, Dye Works, Mold Loft, Fen Apothecary,
+  Reed Loft, Cider Cellar, Grafting Shed, Press Room and Bell Ossuary.
+- **Enforced, not described.** Content audit fails any visible `D` without a
+  warp at its exact tile, a warp to a missing zone, a barrier landing, a
+  destination with no exit, or a kit room missing its want, changed notice or
+  hidden reward. Smoke walks all thirteen doors with the real store and toggles
+  each flag to prove the person's line changes.
+- **Evidence.** `npx tsc --noEmit` clean; `npm test`: 781 smoke checks, 190
+  objects, **36 zones, 7,303 collision steps, 0 sealed approaches, 0 unreachable
+  doors**, every visible door a warp into an enterable and exitable room, act
+  1,342/1,342, gate parity, changelog. `battle:pass` 3,992/3,992; both
+  playthroughs complete with all 36 trainers; build 650.82 kB (209.00 kB gzip),
+  CSS 55.70 kB. Local `test:text` cannot launch Chromium (`libglib` missing); the
+  release Gates job runs it. Human playtest, audio mix and frame budget remain
+  unverified.
+- **Published.** v0.76.2 release evidence will be recorded in
+  `docs/releases/0.76.2-evidence.md` after the workflow finishes. Do not move or
+  overwrite the v0.76.1 tag/release; its evidence is unchanged.
+
+## Previous release (v0.76.1) — read this before the State section below
 
 - **The partnerless crash is closed.** A run that left Alder Hollow before
   choosing a partner could reach a wild battle with an empty party and crash on

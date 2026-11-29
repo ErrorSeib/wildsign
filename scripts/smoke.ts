@@ -5,6 +5,7 @@
  *
  *   npm test
  */
+import { HUB_DOORS, HUB_INTERIORS } from '../src/game/interiors';
 import {
   ZONES,
   START_POS,
@@ -493,7 +494,7 @@ check('outdoor zones actually have raised ground', elevatedTiles > 100, String(e
 // --- tile authoring ----------------------------------------------------------
 // The vocabulary is deliberately small; a character outside it would silently
 // draw as ground, so the maps are checked against it.
-const AUTHORED = new Set(' .,gwHDFvR=cfskb~T');
+const AUTHORED = new Set(' .,gwHDFvR=cfskb~TM');
 const usedChars = new Set<string>();
 for (const zone of Object.values(ZONES)) {
   for (const row of zone.tiles) for (const ch of row) usedChars.add(ch);
@@ -587,7 +588,7 @@ while (frontier.length) {
     frontier.push(next);
   }
 }
-let islands = 0;
+const islands: string[] = [];
 for (const zone of Object.values(ZONES)) {
   for (let y = 0; y < zone.tiles.length; y++) {
     for (let x = 0; x < zone.tiles[y].length; x++) {
@@ -596,11 +597,11 @@ for (const zone of Object.values(ZONES)) {
       if (blockedAt(zone, x, y)) continue;
       // A warp tile is a passage: the BFS leaves the zone instead of standing on it.
       if (zone.warps.some((w) => w.x === x && w.y === y)) continue;
-      if (!reached.has(`${zone.id}:${x}:${y}`)) islands++;
+      if (!reached.has(`${zone.id}:${x}:${y}`)) islands.push(`${zone.id}@${x},${y}`);
     }
   }
 }
-check('no unreachable floor', islands === 0, `${islands} tiles`);
+check('no unreachable floor', islands.length === 0, islands.slice(0, 8).join(' '));
 
 // The promise the art makes. A fence post, rail run, hedge, boulder, wall or
 // water tile is drawn as something you cannot walk through, so the movement rule
@@ -1008,16 +1009,56 @@ check(
   `${game.zone().id}@${game.player.x},${game.player.y}`,
 );
 
-// A visible door that is not a warp still answers when examined.
-game.doWarp('bellwether', 5, 7);
-game.player = { x: 5, y: 7, dir: 'up' };
-game.interact();
+// Every remaining facade door opens into the shared kit's room and returns to
+// the doorstep it belongs to. This is the visible-door promise, walked rather
+// than read off the map.
+for (const link of HUB_DOORS) {
+  game.newGame({ name: `Door ${link.room}` });
+  while (game.dialog) game.advanceDialog();
+  game.doWarp(link.town, link.approach.x, link.approach.y);
+  game.player = { x: link.approach.x, y: link.approach.y, dir: link.face };
+  game.move(link.face);
+  check(
+    `${link.room}: facade door opens`,
+    game.zone().id === link.room,
+    `${game.zone().id}@${game.player.x},${game.player.y}`,
+  );
+  game.player = { x: 5, y: 5, dir: 'down' };
+  game.move('down');
+  check(
+    `${link.room}: exits back to ${link.town}@${link.approach.x},${link.approach.y}`,
+    game.zone().id === link.town &&
+      game.player.x === link.approach.x &&
+      game.player.y === link.approach.y,
+    `${game.zone().id}@${game.player.x},${game.player.y}`,
+  );
+}
+
+// The changed-line half of the kit: every person has a want before the flag and
+// a different, concrete acknowledgement after it, and every notice is rewritten.
+const changedPeople: string[] = [];
+for (const link of HUB_DOORS) {
+  const room = HUB_INTERIORS[link.room];
+  const person = room.objects.find((object) => object.kind === 'npc');
+  const flag = person?.stateLines?.[0]?.flag;
+  if (!person || !flag) continue;
+  game.s.flags[flag] = false;
+  game.dialog = null;
+  game.talkTo(person);
+  const before = game.dialog?.lines.join(' ') ?? '';
+  while (game.dialog) game.advanceDialog();
+  game.s.flags[flag] = true;
+  game.dialog = null;
+  game.talkTo(person);
+  const after = game.dialog?.lines.join(' ') ?? '';
+  while (game.dialog) game.advanceDialog();
+  if (!before || !after || before === after) changedPeople.push(link.room);
+}
 check(
-  'a sealed door explains why it is shut',
-  !!game.dialog && /Barred|sealed|chained|nailed|swollen/i.test(game.dialog.lines[0]),
-  game.dialog?.lines[0] ?? 'no dialog',
+  'every hub person changes after its story flag',
+  changedPeople.length === 0,
+  changedPeople.join(','),
 );
-while (game.dialog) game.advanceDialog();
 
 // Choosing a partner opens the bridge again.
 game.newGame({ name: 'Bridge Pass' });

@@ -57,6 +57,12 @@ the current milestone, P2 next, P3 later.
   three-wheel flood puzzle, once-only Grand Elixir, static Frostjaw L26). All
   three are optional, signposted only by their doors, and in the collision
   sweep.
+- ~~**BL-025** Every visible facade door must be a real place.~~ Closed
+  v0.76.2 — `src/game/interiors.ts` builds all thirteen remaining doors from
+  one shared shell, each with a want, a flag-dependent line/notice and a hidden
+  reward. `SEALED_DOOR_LINES` is removed; content audit fails any `D` without a
+  warp into an enterable, exitable room. Collision sweep now walks **36 zones,
+  7,303 steps, 190 objects, 0 sealed approaches, 0 unreachable doors**.
 - **BL-021** Journal-backed side quest system (6 quests).
 - **BL-022** Interactive objects with persisted state.
 - **BL-023** Two approaches into each of the first three holds.
