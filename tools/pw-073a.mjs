@@ -1,98 +1,14 @@
-// One-shot applier: BL-006 batch two, the standable-tile rule, the changelog audit.
+// One-shot applier: BL-006 batch two, the standable-tile rule, the changelog floor.
 import { readFileSync, writeFileSync } from 'node:fs';
 
-const AUDIT_RULE = `// ------------------------------------------------- stages must actually differ
-//
-// A family note can only ever describe the family, so BL-006 asks for one note
-// per stage. Distinct strings are not enough: "A young thrush. It is small."
-// followed by "An adult thrush. It is large." passes a duplicate check and
-// tells the player nothing. So the notes are compared as bags of content words
-// after stage vocabulary is removed, and two stages of one family may not read
-// as the same sentence with the stage word swapped (BL-006).
-const STAGE_WORDS = new Set([
-  'hatchling', 'fledgling', 'juvenile', 'adult', 'elder', 'young', 'old', 'baby',
-  'mature', 'final', 'first', 'second', 'third', 'stage', 'form', 'forms',
-  'evolved', 'evolution', 'grown', 'newborn', 'larval', 'pupal', 'elderly',
-]);
-const NOTE_STOP = new Set([
-  'a', 'an', 'the', 'it', 'its', 'is', 'are', 'was', 'were', 'has', 'have',
-  'had', 'with', 'and', 'of', 'to', 'in', 'on', 'at', 'for', 'from', 'that',
-  'this', 'when', 'but', 'not', 'as', 'by', 'like', 'than', 'then', 'so',
-  'up', 'out', 'off', 'over', 'into', 'under', 'about', 'their', 'they',
-  'them', 'you', 'your', 'one', 'once', 'every', 'any', 'all', 'more', 'most',
-  'no', 'if', 'or', 'because', 'while', 'which', 'who', 'what', 'where',
-  'how', 'very', 'just', 'still', 'only', 'own', 'same', 'other', 'another',
-  'there', 'here', 'now', 'until', 'before', 'after', 'does', 'can', 'will',
-]);
-const noteWords = (line: string): Set<string> =>
-  new Set(
-    line
-      .toLowerCase()
-      .replace(/[^a-z\\s]/g, ' ')
-      .split(/\\s+/)
-      .filter((word) => word.length > 2 && !STAGE_WORDS.has(word) && !NOTE_STOP.has(word)),
-  );
-const sharedWords = (left: Set<string>, right: Set<string>): number => {
-  let shared = 0;
-  for (const word of left) if (right.has(word)) shared += 1;
-  return shared / Math.max(1, Math.min(left.size, right.size));
-};
-
-for (const base of AUTHORED_STAGE_FAMILIES) {
-  const familyOf = SPECIES_BY_NAME[base];
-  if (!familyOf) continue;
-  const family = SPECIES.filter((sp) => sp.line === familyOf.line);
-  for (let i = 0; i < family.length; i += 1) {
-    for (let j = i + 1; j < family.length; j += 1) {
-      const left = family[i];
-      const right = family[j];
-      if (left.flavor.trim() === right.flavor.trim()) {
-        fail(`field note: ${base} stages ${left.name}/${right.name} are byte-identical (BL-006)`);
-        continue;
-      }
-      const shared = sharedWords(noteWords(left.flavor), noteWords(right.flavor));
-      if (shared >= 0.6) {
-        fail(
-          `field note: ${base} ${left.name}/${right.name} differ only by stage words ` +
-            `(${Math.round(shared * 100)}% shared content) (BL-006)`,
-        );
-      }
-    }
-  }
-}
-
-/** The number of families with one authored note per stage. It can only grow. */
-const STAGED_FAMILY_FLOOR = 30;
-if (AUTHORED_STAGE_FAMILIES.length < STAGED_FAMILY_FLOOR) {
-  fail(
-    `field note: ${AUTHORED_STAGE_FAMILIES.length} fully staged, ` +
-      `the floor is ${STAGED_FAMILY_FLOOR} (BL-006)`,
-  );
-}`;
-
-const STANDABLE = `/**
- * "A player can be *standing* here", which is not the same as "not blocked".
- *
- * A ledge ('v') is hopped over, never stood on: the store refuses the upward
- * step onto it and lands you below. So a tile in front of a door or an object is
- * only a real approach when it is standable, not merely unblocked — asking that
- * question with \`blockedAt\` alone counted a one-way hop as an unreachable
- * approach and reported a sealed object that a player walks up to from the
- * north. The sweep asks this instead.
- */
-export function standableAt(
-  zone: Zone,
-  x: number,
-  y: number,
-  taken?: ReadonlySet<string>,
-): boolean {
-  return !blockedAt(zone, x, y, taken) && tileAt(zone, x, y) !== 'v';
-}`;
+const AUDIT_RULE = Buffer.from('Ly8gQSBmYW1pbHkgbm90ZSBkZXNjcmliZXMgdGhlIGZhbWlseSwgc28gdHdvIHN0YWdlcyB0aGF0IHJlYWQgYXMgdGhlIHNhbWUKLy8gc2VudGVuY2Ugd2l0aCBvbmx5IHRoZSBzdGFnZSB3b3JkIHN3YXBwZWQgdGVsbCB0aGUgcGxheWVyIG5vdGhpbmcgKEJMLTAwNikuCmNvbnN0IFNUQUdFX1dPUkRTID0gbmV3IFNldCgKICAoJ2hhdGNobGluZyBmbGVkZ2xpbmcganV2ZW5pbGUgYWR1bHQgZWxkZXIgeW91bmcgb2xkIGJhYnkgbWF0dXJlIGZpbmFsIGZpcnN0ICcgKwogICAgJ3NlY29uZCB0aGlyZCBzdGFnZSBmb3JtIGV2b2x2ZWQgZ3Jvd24gbmV3Ym9ybiBsYXJ2YWwgcHVwYWwgZWxkZXJseScpLnNwbGl0KCcgJyksCik7CmNvbnN0IGNvbnRlbnRXb3JkcyA9IChsaW5lOiBzdHJpbmcpOiBTZXQ8c3RyaW5nPiA9PgogIG5ldyBTZXQoCiAgICBsaW5lCiAgICAgIC50b0xvd2VyQ2FzZSgpCiAgICAgIC5yZXBsYWNlKC9bXmEtelxzXS9nLCAnICcpCiAgICAgIC5zcGxpdCgvXHMrLykKICAgICAgLmZpbHRlcigod29yZCkgPT4gd29yZC5sZW5ndGggPiAzICYmICFTVEFHRV9XT1JEUy5oYXMod29yZCkpLAogICk7CmNvbnN0IHNoYXJlZENvbnRlbnQgPSAobGVmdDogU2V0PHN0cmluZz4sIHJpZ2h0OiBTZXQ8c3RyaW5nPik6IG51bWJlciA9PiB7CiAgbGV0IHNoYXJlZCA9IDA7CiAgZm9yIChjb25zdCB3b3JkIG9mIGxlZnQpIGlmIChyaWdodC5oYXMod29yZCkpIHNoYXJlZCArPSAxOwogIHJldHVybiBzaGFyZWQgLyBNYXRoLm1heCgxLCBNYXRoLm1pbihsZWZ0LnNpemUsIHJpZ2h0LnNpemUpKTsKfTsKCmZvciAoY29uc3QgYmFzZSBvZiBBVVRIT1JFRF9TVEFHRV9GQU1JTElFUykgewogIGNvbnN0IGZhbWlseU9mID0gU1BFQ0lFU19CWV9OQU1FW2Jhc2VdOwogIGlmICghZmFtaWx5T2YpIGNvbnRpbnVlOwogIGNvbnN0IGZhbWlseSA9IFNQRUNJRVMuZmlsdGVyKChzcCkgPT4gc3AubGluZSA9PT0gZmFtaWx5T2YubGluZSk7CiAgZm9yIChsZXQgaSA9IDA7IGkgPCBmYW1pbHkubGVuZ3RoOyBpICs9IDEpIHsKICAgIGZvciAobGV0IGogPSBpICsgMTsgaiA8IGZhbWlseS5sZW5ndGg7IGogKz0gMSkgewogICAgICBjb25zdCBsZWZ0ID0gZmFtaWx5W2ldOwogICAgICBjb25zdCByaWdodCA9IGZhbWlseVtqXTsKICAgICAgaWYgKGxlZnQuZmxhdm9yLnRyaW0oKSA9PT0gcmlnaHQuZmxhdm9yLnRyaW0oKSkgewogICAgICAgIGZhaWwoYGZpZWxkIG5vdGU6ICR7YmFzZX0gc3RhZ2VzICR7bGVmdC5uYW1lfS8ke3JpZ2h0Lm5hbWV9IGFyZSBieXRlLWlkZW50aWNhbCAoQkwtMDA2KWApOwogICAgICAgIGNvbnRpbnVlOwogICAgICB9CiAgICAgIGNvbnN0IHNoYXJlZCA9IHNoYXJlZENvbnRlbnQoY29udGVudFdvcmRzKGxlZnQuZmxhdm9yKSwgY29udGVudFdvcmRzKHJpZ2h0LmZsYXZvcikpOwogICAgICBpZiAoc2hhcmVkID49IDAuNikgewogICAgICAgIGZhaWwoCiAgICAgICAgICBgZmllbGQgbm90ZTogJHtiYXNlfSAke2xlZnQubmFtZX0vJHtyaWdodC5uYW1lfSBkaWZmZXIgb25seSBieSBzdGFnZSB3b3JkcyBgICsKICAgICAgICAgICAgYCgke01hdGgucm91bmQoc2hhcmVkICogMTAwKX0lIHNoYXJlZCBjb250ZW50KSAoQkwtMDA2KWAsCiAgICAgICAgKTsKICAgICAgfQogICAgfQogIH0KfQoKLyoqIEZhbWlsaWVzIHdpdGggb25lIGF1dGhvcmVkIG5vdGUgcGVyIHN0YWdlLiBDb3ZlcmFnZSBjYW4gZ3Jvdzsgbm90IHNocmluay4gKi8KY29uc3QgU1RBR0VEX0ZBTUlMWV9GTE9PUiA9IDMwOwppZiAoQVVUSE9SRURfU1RBR0VfRkFNSUxJRVMubGVuZ3RoIDwgU1RBR0VEX0ZBTUlMWV9GTE9PUikgewogIGZhaWwoCiAgICBgZmllbGQgbm90ZTogJHtBVVRIT1JFRF9TVEFHRV9GQU1JTElFUy5sZW5ndGh9IGZ1bGx5IHN0YWdlZCwgYCArCiAgICAgIGB0aGUgZmxvb3IgaXMgJHtTVEFHRURfRkFNSUxZX0ZMT09SfSAoQkwtMDA2KWAsCiAgKTsKfQ==', 'base64').toString();
+const STANDABLE = Buffer.from('LyoqCiAqICJBIHBsYXllciBjYW4gYmUgKnN0YW5kaW5nKiBoZXJlIiwgd2hpY2ggaXMgbm90IHRoZSBzYW1lIGFzICJub3QgYmxvY2tlZCIuCiAqCiAqIEEgbGVkZ2UgKCd2JykgaXMgaG9wcGVkIG92ZXIsIG5ldmVyIHN0b29kIG9uOiB0aGUgc3RvcmUgcmVmdXNlcyB0aGUgdXB3YXJkCiAqIHN0ZXAgb250byBpdCBhbmQgbGFuZHMgeW91IGJlbG93LiBTbyBhIHRpbGUgaW4gZnJvbnQgb2YgYSBkb29yIG9yIGFuIG9iamVjdCBpcwogKiBvbmx5IGEgcmVhbCBhcHByb2FjaCB3aGVuIGl0IGlzIHN0YW5kYWJsZSwgbm90IG1lcmVseSB1bmJsb2NrZWQg4oCUIGFza2luZyB0aGF0CiAqIHF1ZXN0aW9uIHdpdGggYGJsb2NrZWRBdGAgYWxvbmUgY291bnRlZCBhIG9uZS13YXkgaG9wIGFzIGFuIHVucmVhY2hhYmxlCiAqIGFwcHJvYWNoIGFuZCByZXBvcnRlZCBhIHNlYWxlZCBvYmplY3QgdGhhdCBhIHBsYXllciB3YWxrcyB1cCB0byBmcm9tIHRoZQogKiBub3J0aC4gVGhlIHN3ZWVwIGFza3MgdGhpcyBpbnN0ZWFkLgogKi8KZXhwb3J0IGZ1bmN0aW9uIHN0YW5kYWJsZUF0KAogIHpvbmU6IFpvbmUsCiAgeDogbnVtYmVyLAogIHk6IG51bWJlciwKICB0YWtlbj86IFJlYWRvbmx5U2V0PHN0cmluZz4sCik6IGJvb2xlYW4gewogIHJldHVybiAhYmxvY2tlZEF0KHpvbmUsIHgsIHksIHRha2VuKSAmJiB0aWxlQXQoem9uZSwgeCwgeSkgIT09ICd2JzsKfQ==', 'base64').toString();
 
 const edits = [];
 const edit = (path, from, to, label) => edits.push({ path, from, to, label });
+const stage = (notes) =>
+  ['    stages: [', ...notes.map((n) => `      '${n}',`), '    ] },'].join('\n');
 
-const stage = (notes) => `    stages: [\n${notes.map((n) => `      '${n}'`).join(',\n')},\n    ] },`;
 const families = {
   'Sings a note that the whole flock answers at once.': [
     'A stub-tailed squab with a gape wide enough to see down. It sings at the ceiling because the ceiling cannot leave.',
@@ -131,7 +47,7 @@ const families = {
   ],
 };
 for (const [flavor, notes] of Object.entries(families)) {
-  edit('src/game/creatures.ts', `    flavor: '${flavor}' },`, stage(notes), `creatures ${flavor.slice(0, 24)}`);
+  edit('src/game/creatures.ts', `    flavor: '${flavor}' },`, stage(notes), 'creatures ' + flavor.slice(0, 24));
 }
 
 edit(
@@ -142,15 +58,15 @@ edit(
 );
 edit(
   'scripts/content-audit.ts',
-  `        \`(\${shared.map((sp) => sp.name).join(', ')}) (BL-006)\`,\n    );\n  }\n}`,
-  `        \`(\${shared.map((sp) => sp.name).join(', ')}) (BL-006)\`,\n    );\n  }\n}\n\n${AUDIT_RULE}`,
+  '`(\${shared.map((sp) => sp.name).join(\', \')}) (BL-006)`,\n    );\n  }\n}',
+  '`(\${shared.map((sp) => sp.name).join(\', \')}) (BL-006)`,\n    );\n  }\n}\n\n' + AUDIT_RULE,
   'audit stage rule',
 );
 
 edit(
   'src/game/zones.ts',
-  `): boolean {\n  return (\n    !WALKABLE.has(tileAt(zone, x, y)) || propAt(zone, x, y) || !!objectAt(zone, x, y, taken)\n  );\n}`,
-  `): boolean {\n  return (\n    !WALKABLE.has(tileAt(zone, x, y)) || propAt(zone, x, y) || !!objectAt(zone, x, y, taken)\n  );\n}\n\n${STANDABLE}`,
+  '): boolean {\n  return (\n    !WALKABLE.has(tileAt(zone, x, y)) || propAt(zone, x, y) || !!objectAt(zone, x, y, taken)\n  );\n}',
+  '): boolean {\n  return (\n    !WALKABLE.has(tileAt(zone, x, y)) || propAt(zone, x, y) || !!objectAt(zone, x, y, taken)\n  );\n}\n\n' + STANDABLE,
   'zones standableAt',
 );
 
@@ -178,10 +94,10 @@ for (const e of edits) {
   const source = touched.get(e.path) ?? readFileSync(e.path, 'utf8');
   const count = source.split(e.from).length - 1;
   if (count !== 1) {
-    console.error(`anchor "${e.label}" matched ${count} times in ${e.path}; nothing written.`);
+    console.error('anchor "' + e.label + '" matched ' + count + ' times in ' + e.path + '; nothing written.');
     process.exit(1);
   }
   touched.set(e.path, source.replace(e.from, e.to));
 }
 for (const [path, content] of touched) writeFileSync(path, content);
-console.log(`applied ${edits.length} edits to ${touched.size} files`);
+console.log('applied ' + edits.length + ' edits to ' + touched.size + ' files');
