@@ -47,6 +47,20 @@ export type MusicTheme =
   | 'gate'
   | 'foundry'
   | 'interior'
+  // the thirteen hub interiors
+  | 'room_lamp'
+  | 'room_wool'
+  | 'room_net'
+  | 'room_brine'
+  | 'room_assay'
+  | 'room_dye'
+  | 'room_mold'
+  | 'room_apothecary'
+  | 'room_reed'
+  | 'room_cider'
+  | 'room_graft'
+  | 'room_press'
+  | 'room_ossuary'
   // fights
   | 'battle'
   | 'battle_trainer'
@@ -127,6 +141,22 @@ export const MUSIC_THEMES: Record<MusicTheme, Theme> = {
     wave: 'sawtooth',
   },
   interior: { root: 262, steps: [0, 4, 7, 11, 7, 4], beat: 520, bass: [0, 3], vol: 0.011 },
+  // Each room gets its own short figure. These are deliberately close to the
+  // town palette in key but distinct in movement and tempo, so walking between
+  // rooms feels like changing place rather than restarting one loop.
+  room_lamp: { root: 294, steps: [0, 7, 4, 11, 7, 4], beat: 610, bass: [0, 7], vol: 0.008, wave: 'sine', harmony: 5 },
+  room_wool: { root: 262, steps: [0, 2, 7, 9, 5, 2], beat: 680, bass: [0, 5], vol: 0.008, wave: 'triangle' },
+  room_net: { root: 233, steps: [0, 5, 7, 12, 7, 2], beat: 720, bass: [0, 7], vol: 0.0075, wave: 'sine' },
+  room_brine: { root: 220, steps: [0, 3, 7, 5, 10, 7], beat: 760, bass: [0, 3], vol: 0.008, wave: 'sine', pad: true },
+  room_assay: { root: 330, steps: [0, 4, 7, 11, 9, 4], beat: 560, bass: [0, 4], vol: 0.0075, harmony: 4 },
+  room_dye: { root: 294, steps: [0, 5, 9, 5, 4, 7], beat: 640, bass: [0, 5], vol: 0.008, wave: 'triangle' },
+  room_mold: { root: 196, steps: [0, 3, 7, 10, 7, 3], beat: 700, bass: [0, -5], vol: 0.008, wave: 'sine', pad: true },
+  room_apothecary: { root: 349, steps: [0, 2, 5, 9, 5, 2], beat: 650, bass: [0, 5], vol: 0.007, wave: 'sine' },
+  room_reed: { root: 247, steps: [0, 7, 5, 2, 7, 9], beat: 740, bass: [0, 2], vol: 0.0075, wave: 'triangle' },
+  room_cider: { root: 220, steps: [0, 4, 7, 11, 7, 0], beat: 600, bass: [0, 4], vol: 0.008, harmony: 7 },
+  room_graft: { root: 277, steps: [0, 3, 7, 5, 10, 7], beat: 690, bass: [0, 3], vol: 0.0075, wave: 'sine' },
+  room_press: { root: 147, steps: [0, 5, 3, 7, 10, 5], beat: 580, bass: [0, -5], vol: 0.008, wave: 'triangle', pad: true },
+  room_ossuary: { root: 165, steps: [0, 7, 3, 10, 7, 3], beat: 800, bass: [0, 7], vol: 0.0065, wave: 'sine', pad: true },
   battle: { root: 247, steps: [0, 3, 7, 10, 12, 10, 7, 3], beat: 165, bass: [0, 5], vol: 0.018 },
   battle_trainer: {
     root: 262,
@@ -241,6 +271,32 @@ export function themeForZone(zone: { id: string; kind: string }): MusicTheme {
       return 'gate';
     case 'slagmoor_road':
       return 'moor';
+    case 'bell_lamp_room':
+      return 'room_lamp';
+    case 'bell_wool_loft':
+      return 'room_wool';
+    case 'salt_net_loft':
+      return 'room_net';
+    case 'salt_brine_house':
+      return 'room_brine';
+    case 'copper_assay_office':
+      return 'room_assay';
+    case 'copper_dye_works':
+      return 'room_dye';
+    case 'copper_mold_loft':
+      return 'room_mold';
+    case 'fen_apothecary':
+      return 'room_apothecary';
+    case 'fen_reed_loft':
+      return 'room_reed';
+    case 'thorn_cider_cellar':
+      return 'room_cider';
+    case 'thorn_grafting_shed':
+      return 'room_graft';
+    case 'thorn_press_room':
+      return 'room_press';
+    case 'bell_vault_ossuary':
+      return 'room_ossuary';
     default:
       break;
   }

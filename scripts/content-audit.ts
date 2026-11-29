@@ -1,5 +1,9 @@
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
 import { ZONES, START_ZONE, START_POS, WALKABLE, blockedAt } from '../src/game/zones';
-import { HUB_DOORS, HUB_INTERIOR_IDS } from '../src/game/interiors';
+import { HUB_DOORS, HUB_INTERIOR_IDS, HUB_ROOM_SPECS } from '../src/game/interiors';
+import { ITEMS } from '../src/game/items';
 import type { Zone } from '../src/game/zones';
 import { SPECIES, SPECIES_BY_NAME, DEX_COUNT } from '../src/game/creatures';
 import { MOVES } from '../src/game/moves';
@@ -463,6 +467,216 @@ for (const roomId of HUB_INTERIOR_IDS) {
     fail(`hub room: ${roomId} waits for ${flag}, which nothing else sets`);
   }
 }
+// The point of the room pass is that these are places, not one room wearing
+// thirteen signs. These checks reject the exact ways that premise could rot:
+// the same prop set, the same palette wash, the same want shape, the same
+// reward, or a changed-after-flag line shared between rooms.
+if (HUB_ROOM_SPECS.length !== 13) {
+  fail(`hub rooms: expected 13 authored rooms, found ${HUB_ROOM_SPECS.length}`);
+}
+
+const normalLine = (line: string) => line.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+const propOwner = new Map<string, string>();
+const paletteOwner = new Map<string, string>();
+const moodOwner = new Map<string, string>();
+const wantOwner = new Map<string, string>();
+const rewardOwner = new Map<string, string>();
+const afterLineOwner = new Map<string, string>();
+const noticeAfterLineOwner = new Map<string, string>();
+const layoutOwner = new Map<string, string>();
+const ambientOwner = new Map<string, string>();
+const dialogueOwner = new Map<string, string>();
+const roomNameOwner = new Map<string, string>();
+const tradeKinds = new Set([
+  'wick_rack', 'loom', 'net_rack', 'brine_kettle', 'assay_scale', 'dye_vat',
+  'mold_shelf', 'herb_drier', 'reed_bundle', 'cider_casks', 'graft_table',
+  'press_screw', 'ossuary_niche',
+]);
+const roomIds = new Set<string>();
+const roomAudio = new Map<string, string>();
+
+const audioDir = join(process.cwd(), 'public', 'audio', 'rooms');
+let audioFiles: string[] = [];
+try {
+  audioFiles = readdirSync(audioDir).filter((file) => file.endsWith('.wav'));
+} catch {
+  fail(`hub audio: ${audioDir} is missing`);
+}
+const audioHashes = new Map<string, string>();
+for (const file of audioFiles) {
+  const buffer = readFileSync(join(audioDir, file));
+  const hash = createHash('sha256').update(buffer).digest('hex');
+  const prior = audioHashes.get(hash);
+  if (prior) fail(`hub audio: ${file} is byte-identical to ${prior}`);
+  else audioHashes.set(hash, file);
+}
+
+for (const spec of HUB_ROOM_SPECS) {
+  const room = ZONES[spec.id];
+  if (!room) {
+    fail(`hub room: ${spec.id} is missing from the assembled map`);
+    continue;
+  }
+  if (room.name !== spec.name) fail(`hub room: ${spec.id} name drifted from its spec`);
+  if (roomIds.has(spec.id)) fail(`hub room: duplicate id ${spec.id}`);
+  roomIds.add(spec.id);
+  const namePrior = roomNameOwner.get(spec.name);
+  if (namePrior) fail(`hub room: ${spec.id} reuses ${namePrior}'s name`);
+  else roomNameOwner.set(spec.name, spec.id);
+  if (spec.person.want.length < 2) fail(`hub room: ${spec.id} person needs at least two want lines`);
+  if (spec.person.after.length < 2) fail(`hub room: ${spec.id} person needs at least two changed lines`);
+  if (spec.notice.lines.length < 2) fail(`hub room: ${spec.id} notice needs at least two original lines`);
+  if (spec.notice.after.length < 2) fail(`hub room: ${spec.id} notice needs at least two changed lines`);
+
+  // Editorial pass. The room copy is short, so a placeholder or a line that
+  // belongs to another room is an obvious clone tell. Every authored line is
+  // checked once, here, before it can ship.
+  const allDialogue = [
+    ...spec.person.want,
+    ...spec.person.after,
+    ...spec.notice.lines,
+    ...spec.notice.after,
+    spec.secret.line,
+  ];
+  for (const line of allDialogue) {
+    const text = line.trim();
+    if (text.length < 16) fail(`hub room: ${spec.id} has a stub line: “${text}”`);
+    if (!/[.!?”"]$/.test(text)) fail(`hub room: ${spec.id} line does not close: “${text}”`);
+    if (/\b(TODO|TBD|lorem ipsum|placeholder|dummy|copy goes here)\b/i.test(text)) {
+      fail(`hub room: ${spec.id} contains placeholder copy: “${text}”`);
+    }
+    if (/\?\?\?|\.\.\.$/.test(text)) fail(`hub room: ${spec.id} contains unfinished punctuation: “${text}”`);
+    const key = normalLine(text);
+    const prior = dialogueOwner.get(key);
+    if (prior) fail(`hub room: ${spec.id} reuses a dialogue line from ${prior}: “${text}”`);
+    else dialogueOwner.set(key, spec.id);
+  }
+  const wantLines = new Set(spec.person.want.map(normalLine));
+  if (spec.person.after.some((line) => wantLines.has(normalLine(line)))) {
+    fail(`hub room: ${spec.id} changed line repeats an unchanged line`);
+  }
+
+  // Layout: a unique plan with a usable mat and door, and the same dimensions
+  // are allowed only when the internal walls actually differ.
+  const widths = new Set(room.tiles.map((row) => row.length));
+  if (widths.size !== 1) fail(`hub room: ${spec.id} has ragged rows`);
+  if (room.tiles[5]?.[5] !== 'M') fail(`hub room: ${spec.id} has no mat at 5,5`);
+  if (room.tiles[6]?.[5] !== 'D') fail(`hub room: ${spec.id} has no door at 5,6`);
+  const layoutKey = room.tiles.join('|');
+  const layoutPrior = layoutOwner.get(layoutKey);
+  if (layoutPrior) fail(`hub room: ${spec.id} reuses ${layoutPrior}'s floor plan`);
+  else layoutOwner.set(layoutKey, spec.id);
+
+  // Palette treatment: the whole palette matters, not one shared tint.
+  const paletteKey = JSON.stringify(spec.palette);
+  const palettePrior = paletteOwner.get(paletteKey);
+  if (palettePrior) fail(`hub room: ${spec.id} reuses ${palettePrior}'s palette`);
+  else paletteOwner.set(paletteKey, spec.id);
+  const moodKey = JSON.stringify({ tint: spec.mood.tint, alpha: spec.mood.alpha, lights: spec.mood.lights });
+  const moodPrior = moodOwner.get(moodKey);
+  if (moodPrior) fail(`hub room: ${spec.id} reuses ${moodPrior}'s light and tint treatment`);
+  else moodOwner.set(moodKey, spec.id);
+  if (!spec.mood.lights?.length) fail(`hub room: ${spec.id} has no authored light pool`);
+  if (!spec.mood.alpha) fail(`hub room: ${spec.id} has no atmospheric tint`);
+
+  // Props: the complete set must differ, and the trade prop must be present.
+  const propKinds = spec.props.map((prop) => prop.kind).sort();
+  const propKey = propKinds.join(',');
+  const propPrior = propOwner.get(propKey);
+  if (propPrior) fail(`hub room: ${spec.id} reuses ${propPrior}'s prop set`);
+  else propOwner.set(propKey, spec.id);
+  if (!propKinds.some((kind) => tradeKinds.has(kind))) {
+    fail(`hub room: ${spec.id} has no trade-specific prop`);
+  }
+  const solidProp = spec.props.find(
+    (prop) => prop.solid && room.decor?.some((decor) => decor.x === prop.x && decor.y === prop.y),
+  );
+  if (!solidProp) fail(`hub room: ${spec.id} has no solid furniture to give its plan texture`);
+
+  // Want shape and changed line. A different noun with the same ask is still a
+  // duplicate, so the shape is an explicit axis and the prose must differ too.
+  const wantPrior = wantOwner.get(spec.wantKind);
+  if (wantPrior) fail(`hub room: ${spec.id} repeats the ${spec.wantKind} want shape from ${wantPrior}`);
+  else wantOwner.set(spec.wantKind, spec.id);
+  const firstWant = normalLine(spec.person.want[0] ?? '');
+  if (!firstWant) fail(`hub room: ${spec.id} person has no concrete first want line`);
+  for (const line of spec.person.after) {
+    const key = normalLine(line);
+    if (!key) continue;
+    const prior = afterLineOwner.get(key);
+    if (prior) fail(`hub room: ${spec.id} shares a changed-after-flag line with ${prior}`);
+    else afterLineOwner.set(key, spec.id);
+  }
+  for (const line of spec.notice.after) {
+    const key = normalLine(line);
+    if (!key) continue;
+    const prior = noticeAfterLineOwner.get(key);
+    if (prior) fail(`hub room: ${spec.id} shares a changed notice line with ${prior}`);
+    else noticeAfterLineOwner.set(key, spec.id);
+  }
+
+  // Reward identity. A different count of the same salve is not a room secret.
+  const item = ITEMS[spec.secret.itemId];
+  if (!item) fail(`hub room: ${spec.id} rewards missing item ${spec.secret.itemId}`);
+  else {
+    if (item.kind !== 'key') fail(`hub room: ${spec.id} reward ${item.id} is not a keepsake`);
+    if (item.name.trim() === '' || item.desc.trim().length < 20) {
+      fail(`hub room: ${spec.id} reward ${item.id} has no authored identity`);
+    }
+    if (!/[.!?”"]$/.test(item.desc.trim())) {
+      fail(`hub room: ${spec.id} reward ${item.id} description does not close`);
+    }
+    if (/\b(TODO|TBD|lorem ipsum|placeholder|dummy)\b/i.test(item.desc)) {
+      fail(`hub room: ${spec.id} reward ${item.id} contains placeholder copy`);
+    }
+    const rewardPrior = rewardOwner.get(item.id);
+    if (rewardPrior) fail(`hub room: ${spec.id} reuses ${rewardPrior}'s reward ${item.id}`);
+    else rewardOwner.set(item.id, spec.id);
+  }
+  if (!spec.secret.line.trim()) fail(`hub room: ${spec.id} hidden reward has no discovery line`);
+
+  // Ambient: a signature file, unique per room and distinct by bytes.
+  const audioPrior = ambientOwner.get(spec.ambientTrack);
+  if (audioPrior) fail(`hub room: ${spec.id} reuses ${audioPrior}'s ambient track name`);
+  else ambientOwner.set(spec.ambientTrack, spec.id);
+  const expectedAudio = `${spec.ambientTrack}.wav`;
+  if (!audioFiles.includes(expectedAudio)) {
+    fail(`hub room: ${spec.id} is missing public/audio/rooms/${expectedAudio}`);
+  } else {
+    const buffer = readFileSync(join(audioDir, expectedAudio));
+    const hash = createHash('sha256').update(buffer).digest('hex');
+    const prior = roomAudio.get(hash);
+    if (prior) fail(`hub room: ${spec.id} ambient file is byte-identical to ${prior}`);
+    else roomAudio.set(hash, expectedAudio);
+    if (buffer.length < 44 + 8000) fail(`hub room: ${spec.id} ambient file is too short to hear`);
+  }
+
+  // Reachability inside the room: the mat must reach the door and every
+  // authored person/notice/secret must be approachable from the mat.
+  const seen = new Set<string>();
+  const queue: Array<[number, number]> = [[5, 5]];
+  if (blockedAt(room, 5, 5)) fail(`hub room: ${spec.id} mat 5,5 is blocked`);
+  while (queue.length) {
+    const [x, y] = queue.pop()!;
+    const key = `${x},${y}`;
+    if (seen.has(key) || blockedAt(room, x, y)) continue;
+    seen.add(key);
+    for (const [dx, dy] of DELTAS) queue.push([x + dx, y + dy]);
+  }
+  const approachable = (x: number, y: number) =>
+    DELTAS.some(([dx, dy]) => seen.has(`${x + dx},${y + dy}`));
+  if (!approachable(5, 6)) fail(`hub room: ${spec.id} cannot stand in front of its door`);
+  for (const [label, obj] of [
+    ['person', spec.person],
+    ['notice', spec.notice],
+    ['secret', spec.secret],
+  ] as const) {
+    if (!approachable(obj.x, obj.y)) {
+      fail(`hub room: ${spec.id} ${label} at ${obj.x},${obj.y} has no reachable approach`);
+    }
+  }
+}
+
 for (const link of HUB_DOORS) {
   const town = ZONES[link.town];
   const room = ZONES[link.room];
@@ -527,6 +741,9 @@ console.log(
     `${authoredActSpecies().length} species with authored acts, ` +
     `${objectCount} objects (${wallObjects} drawn on wall art) each blocking its own tile ` +
     `and approachable, ` +
+    `${HUB_ROOM_SPECS.length} authored hub rooms with unique layouts, palettes, light ` +
+    `pools, prop sets, want shapes and reward identities, ` +
+    `${roomAudio.size} distinct room ambient beds, ` +
     `the first objective a direct walk, every door approachable, ` +
     `and every visible door a warp into an enterable, exitable room.`,
 );

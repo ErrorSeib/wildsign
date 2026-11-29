@@ -1,3 +1,45 @@
+## [0.76.3] — thirteen rooms, not one room thirteen times
+
+**The shared kit grew axes.** `src/game/interiors.ts` still has one builder, but
+each of the thirteen rooms now supplies its own floor plan, palette, wall and
+floor treatment, light pools, trade furniture, ambient signature, want shape,
+changed-after-flag consequence and keepsake. The room grammar is still a kit;
+the identity is no longer shared.
+
+**New authored content.** Seven new floor/wall glyphs (`1` flagstone, `2`
+planks, `3` earth, `4` glazed tile, `5` iron catwalk, `7` plank stair, `8` stone
+stair) and a blocked niche wall (`N`); thirteen trade props from a wick rack and
+loom to a brine kettle, assay scale, dye vat, mold shelf, herb drier, reed
+bundle, cider casks, grafting table, press screw and ossuary niche; thirteen
+keepsake rewards, each with its own item id, name and description; thirteen room
+music figures plus thirteen distinct 2.4-second WAV beds under
+`public/audio/rooms/`. `ambience.ts` plays only the current room's bed and stops
+on leaving; the Electron protocol now serves `.wav` with `audio/wav`.
+
+**The audit rejects interchangeability.** Content audit now fails duplicate
+floor plans, palettes, light/tint signatures, prop sets, want kinds, reward
+identities, room names, repeated dialogue lines across rooms, placeholder or
+unclosed copy, missing audio files and byte-identical audio. Every room's mat,
+door approach, person, notice and hidden reward is reachability-checked from the
+mat. **The audit passes because no two rooms are interchangeable, not because
+the checks are absent.**
+
+**Observed evidence.** `npx tsc --noEmit` clean. `npm test`: 781 smoke checks;
+content audit 155 species, 190 objects, 13 authored rooms, 13 distinct ambient
+beds, every visible door a warp into an enterable/exitable room; act pass
+1,342/1,342; collision sweep **7,656 real steps over 36 zones, 190 objects, 0
+sealed approaches, 0 unreachable doors**. `battle:pass` 3,992/3,992. Both
+playthroughs complete with all **36 trainers**. `npm run build` clean; renderer
+667.06 kB (213.96 kB gzip), CSS 55.78 kB. The six-room screenshot set and the
+Chromium text QA are produced by the evidence workflow and recorded in
+`docs/releases/0.76.3-evidence.md`; local Chromium cannot launch because the
+container lacks `libglib-2.0.so.0`, the same limitation as v0.76.2. No human
+playtest, audio mix, frame budget or packaged-binary execution was possible.
+
+**Compatibility.** No creature, id, save key, zone id, trainer or Alder room was
+removed or renamed. The v0.76.1 starter gate, the empty-party battle guard, the
+151 guide creatures and 4 keepers are untouched. Existing saves load unchanged.
+
 ## [0.76.2] — every facade opens
 
 **Thirteen sealed doors are now thirteen rooms.** The Bellwether, Saltmarch,

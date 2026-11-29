@@ -5,6 +5,44 @@ was verified, what was not.
 
 ---
 
+## 2026-11-29 (11) — thirteen rooms, not one room thirteen times (v0.76.3)
+
+**The clone kit was the problem, not the number of rooms.** v0.76.2 opened all
+thirteen facades, but every room was the same 11×8 shell, three generic
+furniture variants, the same tint and the same pickup list. The player saw one
+room thirteen times with new text. This pass kept the shared builder and added
+authored variation axes: floor plan, palette, floor/wall glyphs, light pools,
+trade props, ambient bed, want shape and keepsake identity.
+
+**Code.** `interiors.ts` now carries thirteen specs with distinct layouts
+(alcove, loft stair, work bays, inner boiling room, partitioned office, vat
+hall, catwalk, herb alcove, staggered reed bays, stone cellar stair, graft bench,
+press floor and niche-walled ossuary). New tile art: flagstone, planks, earth,
+glazed tile, iron catwalk, plank and stone stairs and `N` niche wall. Thirteen
+trade props in `propArt.ts`; thirteen keepsakes in `items.ts`; thirteen room
+motifs in `music.ts`; `ambience.ts` plays one of thirteen generated WAVs;
+`WorldView` draws authored light pools; Electron serves `.wav`.
+
+**Audit.** `content-audit` rejects duplicate floor plans, palettes, light/tint
+signatures, prop sets, want kinds, room names, reward identities and dialogue
+lines across rooms. It also rejects missing or byte-identical ambient files,
+placeholder/stub/unclosed copy, missing trade props, and objects or doors that
+cannot be approached from the room mat. **Passes with 13 rooms, 13 ambient
+beds, and no duplicates.**
+
+**Observed evidence.** `npx tsc --noEmit` clean; `npm test`: 781 smoke checks;
+content audit 155 species, 190 objects, 13 unique rooms, 13 audio files; act pass
+1,342/1,342; collision **7,656 steps over 36 zones, 190 objects, 0 sealed
+approaches, 0 unreachable doors**; gate parity; changelog. `battle:pass`
+3,992/3,992. Both playthroughs complete, 36/36 trainers. Build 667.06 kB
+(213.96 kB gzip), CSS 55.78 kB. Local `test:text` cannot launch Chromium
+(`libglib-2.0.so.0` missing); the evidence workflow runs text QA and captures six
+room screenshots in CI. Six-shot evidence, text QA log and audio hashes are
+recorded under `docs/releases/0.76.3-*` and `docs/screenshots/0.76.3/`.
+
+**Not verified.** Human playtest, audio mix, frame budget, controller and
+packaged binaries. No creature or save was removed or renamed.
+
 ## 2026-11-29 (10) — every facade opens (v0.76.2)
 
 **The last excuse is gone.** Six northern hubs still had visible door tiles that

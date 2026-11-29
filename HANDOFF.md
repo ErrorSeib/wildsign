@@ -1,8 +1,36 @@
 # Handoff
 
-Updated 2026-11-29 (v0.76.2). Read `AGENTS.md` first.
+Updated 2026-11-29 (v0.76.3). Read `AGENTS.md` first.
 
-## This release (v0.76.2) — read this before the State section below
+## This release (v0.76.3) — read this before the State section below
+
+- **Thirteen rooms, not one room thirteen times.** The shared `RoomSpec`/
+  builder in `src/game/interiors.ts` remains one kit, but each room has its own
+  floor plan, palette, floor/wall treatment, light pools, trade props, ambient
+  bed, want shape, changed-after-flag consequence and keepsake. Full table in
+  `docs/releases/0.76.3.md`.
+- **New axes, not thirteen engines.** Tile glyphs `1 2 3 4 5 7 8 N`, thirteen
+  trade props, thirteen key items, thirteen room motifs and thirteen distinct
+  2.4 s WAV beds in `public/audio/rooms/`. `ambience.ts` plays one bed at a time;
+  Electron's app protocol serves `.wav` as `audio/wav`.
+- **The audit rejects interchangeability.** Duplicate floor plan, palette,
+  light/tint signature, prop set, want kind, room name, reward identity or
+  dialogue line all fail. Missing/identical audio, placeholders, stubs,
+  unclosed lines, missing trade props, and unreachable mats/doors/objects also
+  fail. No two rooms are interchangeable.
+- **Local evidence.** `npx tsc --noEmit` clean; `npm test`: 781 smoke checks,
+  190 objects, **36 zones, 7,656 collision steps, 0 sealed approaches, 0
+  unreachable doors**, 13 unique rooms, 13 ambient beds, act 1,342/1,342, gate
+  parity, changelog. `battle:pass` 3,992/3,992; both playthroughs complete with
+  all 36 trainers; build 667.06 kB (213.96 kB gzip), CSS 55.78 kB. Chromium is
+  missing `libglib-2.0.so.0` locally, so the evidence workflow runs text QA and
+  captures six rooms; evidence lives in `docs/releases/0.76.3-evidence.md`,
+  `docs/releases/0.76.3-audio-proof.txt` and `docs/screenshots/0.76.3/`.
+- **Not verified.** Human playtest, audio mix, frame budget, controller and
+  packaged-binary execution. No creature, save key or existing zone was removed
+  or renamed.
+
+## Previous release (v0.76.2)
 
 - **Every visible facade door now opens.** Thirteen `D` tiles in Bellwether,
   Saltmarch, Coppervale, Highfen, Thornhollow and the Bell Vault used to print a
@@ -37,7 +65,7 @@ Updated 2026-11-29 (v0.76.2). Read `AGENTS.md` first.
   asset digests line for line. Evidence: `docs/releases/0.76.2-evidence.md`.
   v0.76.1's tag and release are untouched.
 
-## Previous release (v0.76.1) — read this before the State section below
+## Older release (v0.76.1) — read this before the State section below
 
 - **The partnerless crash is closed.** A run that left Alder Hollow before
   choosing a partner could reach a wild battle with an empty party and crash on

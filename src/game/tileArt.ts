@@ -491,6 +491,130 @@ export function tileGrid(
       break;
     }
 
+    case '1': {
+      // Cold flagstone: big slabs, dark mortar, chipped corners. Used by the
+      // cellar, the brine house and the ossuary rather than one global floor.
+      const slab = mix(pal.ground, '#8f8b80', 0.38);
+      rect(g, 0, 0, TILE, TILE, darken(slab, 0.32));
+      for (let y = 0; y < TILE; y += 8) {
+        for (let x = 0; x < TILE; x += 8) {
+          const off = (y / 8) % 2 ? 4 : 0;
+          const bx = (x + off) % TILE;
+          rect(g, bx + 1, y + 1, 6, 6, slab);
+          rect(g, bx + 1, y + 1, 6, 1, lighten(slab, 0.15));
+          rect(g, bx + 1, y + 6, 6, 1, darken(slab, 0.2));
+        }
+      }
+      put(g, 3, 10, darken(slab, 0.32));
+      put(g, 12, 3, lighten(slab, 0.2));
+      break;
+    }
+
+    case '2': {
+      // Warm plank floor: long boards, nails at the joists, a little grain.
+      const wood = mix(pal.ground, '#a06a3c', 0.4);
+      rect(g, 0, 0, TILE, TILE, wood);
+      for (let y = 0; y < TILE; y += 4) {
+        rect(g, 0, y, TILE, 1, darken(wood, 0.28));
+        rect(g, 0, y + 1, TILE, 1, lighten(wood, 0.12));
+        put(g, (y * 3) % 15, y + 2, darken(wood, 0.34));
+        put(g, (y * 7 + 5) % 15, y + 2, lighten(wood, 0.22));
+      }
+      rect(g, 0, 15, TILE, 1, darken(wood, 0.42));
+      break;
+    }
+
+    case '3': {
+      // Packed earth and moss: the fen rooms are older than their floorboards.
+      const earth = mix(pal.ground, '#63543b', 0.32);
+      rect(g, 0, 0, TILE, TILE, earth);
+      speckle(earth, 10, 0.09);
+      for (const [x, y] of [[2, 4], [7, 2], [11, 9], [5, 13], [13, 12]] as const) {
+        rect(g, x, y, 2, 1, darken(pal.grass, 0.1));
+        put(g, x + 1, y - 1, lighten(pal.grass, 0.16));
+      }
+      put(g, 8, 14, darken(earth, 0.3));
+      break;
+    }
+
+    case '4': {
+      // Glazed checker tile. The assay office and dye works get a floor that
+      // looks scrubbed, not a recoloured patch of dirt.
+      const light = mix(pal.path, '#d8cfb6', 0.34);
+      const dark = mix(pal.wall, '#7a4a3a', 0.28);
+      for (let y = 0; y < TILE; y += 8) {
+        for (let x = 0; x < TILE; x += 8) {
+          const tile = (x / 8 + y / 8) % 2 ? dark : light;
+          rect(g, x, y, 8, 8, tile);
+          rect(g, x, y, 8, 1, lighten(tile, 0.16));
+          rect(g, x, y + 7, 8, 1, darken(tile, 0.22));
+        }
+      }
+      rect(g, 0, 0, 1, TILE, darken(light, 0.35));
+      rect(g, 0, 0, TILE, 1, darken(light, 0.35));
+      break;
+    }
+
+    case '5': {
+      // Iron catwalk: open grating with rivets and a worn centre lane.
+      const iron = mix(pal.ground, '#59636a', 0.45);
+      rect(g, 0, 0, TILE, TILE, darken(iron, 0.4));
+      for (let y = 2; y < TILE; y += 4) {
+        rect(g, 0, y, TILE, 2, iron);
+        rect(g, 0, y, TILE, 1, lighten(iron, 0.2));
+        rect(g, 0, y + 2, TILE, 1, darken(pal.ground, 0.5));
+      }
+      for (let x = 2; x < TILE; x += 5) {
+        rect(g, x, 0, 1, TILE, darken(iron, 0.26));
+        put(g, x, 4, lighten(iron, 0.35));
+        put(g, x, 12, lighten(iron, 0.35));
+      }
+      break;
+    }
+
+    case '7': {
+      // Plank stair treads, lit at the nose and shadowed under it.
+      const step = mix(pal.ground, '#a06a3c', 0.36);
+      rect(g, 0, 0, TILE, TILE, darken(step, 0.3));
+      for (let y = 1; y < TILE; y += 5) {
+        rect(g, 1, y, 14, 3, step);
+        rect(g, 1, y, 14, 1, lighten(step, 0.22));
+        rect(g, 1, y + 3, 14, 1, darken(step, 0.32));
+        put(g, 13, y + 1, darken(step, 0.42));
+      }
+      break;
+    }
+
+    case '8': {
+      // Stone stair treads for the cellar and the split-level office.
+      const step = mix(pal.path, '#9a968c', 0.45);
+      rect(g, 0, 0, TILE, TILE, darken(step, 0.34));
+      for (let y = 1; y < TILE; y += 5) {
+        rect(g, 1, y, 14, 3, step);
+        rect(g, 1, y, 14, 1, lighten(step, 0.2));
+        rect(g, 1, y + 3, 14, 1, darken(step, 0.3));
+        put(g, 5, y + 1, darken(step, 0.26));
+        put(g, 11, y + 2, lighten(step, 0.2));
+      }
+      break;
+    }
+
+    case 'N': {
+      // A niche wall: a row of arched recesses with a shelf and a small bell.
+      // Used by the ossuary; blocked, like every other wall.
+      rect(g, 0, 0, TILE, TILE, pal.wall);
+      rect(g, 0, 0, TILE, 1, lighten(pal.wall, 0.25));
+      for (let x = 2; x < TILE; x += 7) {
+        rect(g, x, 3, 5, 9, darken(pal.wall, 0.48));
+        rect(g, x, 2, 5, 2, darken(pal.wall, 0.3));
+        rect(g, x + 1, 4, 3, 5, '#171412');
+        rect(g, x, 11, 5, 1, lighten(pal.wall, 0.16));
+        put(g, x + 2, 8, '#b8964c');
+        put(g, x + 2, 9, '#e0c070');
+      }
+      break;
+    }
+
     case 'M': {
       // The doormat inside a hub room: a woven rectangle with a worn centre.
       // It is walkable, so it can sit exactly under the return path.

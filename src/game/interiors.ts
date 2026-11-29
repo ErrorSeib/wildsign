@@ -1,21 +1,40 @@
-import type { DecorDef, Interactable, WarpDef, Zone, ZonePalette } from './zones';
+import type { DecorDef, Interactable, WarpDef, Zone, ZoneMood, ZonePalette } from './zones';
 
 /**
  * The shared interior kit.
  *
- * Every facade door in the northern hubs used to end at a line of copy. This
- * file gives those doors the same room grammar instead: a walled shell, built-in
- * furniture, a lit landmark, a doormat, a working exit, and three authored
- * pieces of business (a person with a want, a notice that changes after a story
- * flag, and one hidden reward).
+ * Every facade door in the northern hubs opens through this builder. The kit is
+ * deliberately still one system: one shell grammar, one warp rule, one
+ * person/notice/reward script. What changes from room to room are the authored
+ * axes that make a place legible: the floor plan, the floor and wall treatment,
+ * the furniture, the light pools, the ambient signature, the shape of the want,
+ * and the reward identity.
  *
- * The furniture is deliberately a tile in the shell rather than a prop: it is
- * solid, it never overlaps a door or a person, and the collision sweep can see
- * exactly what a player sees. Decor is still used for the warm, non-blocking
- * things — lamps, a plant, a net rack — so a room reads as lived in without
- * turning its floor into a maze.
+ * That distinction matters. A shared shell is a production tool. A shared
+ * identity is a cloned room. The content audit rejects the second.
  */
-export type RoomFurniture = 'bunk' | 'shelf' | 'counter';
+export type RoomWantKind =
+  | 'labour'
+  | 'rhythm'
+  | 'repair'
+  | 'water'
+  | 'proof'
+  | 'pigment'
+  | 'permission'
+  | 'specimen'
+  | 'knot'
+  | 'memory'
+  | 'succession'
+  | 'relief'
+  | 'name';
+
+export interface RoomProp {
+  kind: DecorDef['kind'];
+  x: number;
+  y: number;
+  /** Wall-mounted dressing stays walkable; freestanding furniture does not. */
+  solid?: boolean;
+}
 
 export interface RoomSpec {
   id: string;
@@ -27,14 +46,20 @@ export interface RoomSpec {
   /** The walkable tile in front of that door. */
   approach: { x: number; y: number };
   doorLabel: string;
+  /** A floor plan authored for this trade, not the common 11x8 box. */
+  layout: string[];
   palette: ZonePalette;
-  mood: { tint: string; alpha: number };
-  furniture: RoomFurniture;
-  landmark: DecorDef['kind'];
+  mood: ZoneMood;
+  ambientTrack: string;
+  props: RoomProp[];
+  /** The kind of thing the person needs, not just the words they use. */
+  wantKind: RoomWantKind;
   /** The story flag that changes this room's people and notices. */
   flag: string;
   person: {
     name: string;
+    x: number;
+    y: number;
     color: string;
     hair: string;
     dir: 'up' | 'down' | 'left' | 'right';
@@ -42,10 +67,14 @@ export interface RoomSpec {
     after: string[];
   };
   notice: {
+    x: number;
+    y: number;
     lines: string[];
     after: string[];
   };
   secret: {
+    x: number;
+    y: number;
     itemId: string;
     count: number;
     line: string;
@@ -118,25 +147,6 @@ const vaultPalette: ZonePalette = {
   sky: '#0c0a09',
 };
 
-/**
- * One shell for all thirteen rooms. The built-in furniture changes with the
- * trade, but the walks, the mat and the exit are the same, which is what makes
- * the rooms read as places in one world rather than thirteen puzzles.
- */
-function roomTiles(furniture: RoomFurniture): string[] {
-  const builtIn = furniture === 'bunk' ? 'H,bb,,,bb,H' : 'H,kk,,,kk,H';
-  return [
-    'HHHHHHHHHHH',
-    'H,,,,,,,,,H',
-    builtIn,
-    'H,,,,,,,,,H',
-    'H,,,,,,,,,H',
-    'H,,,,M,,,,H',
-    'H,,,,D,,,,H',
-    'HHHHHHHHHHH',
-  ];
-}
-
 function doorWarp(spec: RoomSpec): WarpDef {
   return {
     x: 5,
@@ -149,19 +159,11 @@ function doorWarp(spec: RoomSpec): WarpDef {
 }
 
 function buildRoom(spec: RoomSpec): Zone {
-  const rest = (): DecorDef[] => [
-    { id: `${spec.id}_lamp`, x: 1, y: 1, kind: 'lamp' },
-    { id: `${spec.id}_landmark`, x: 5, y: 1, kind: spec.landmark },
-    { id: `${spec.id}_barrel`, x: 1, y: 4, kind: 'barrel' },
-    { id: `${spec.id}_bench`, x: 6, y: 4, kind: 'bench' },
-    { id: `${spec.id}_pot`, x: 8, y: 1, kind: 'planter' },
-  ];
-
   const objects: Interactable[] = [
     {
       id: `${spec.id}_person`,
-      x: 2,
-      y: 3,
+      x: spec.person.x,
+      y: spec.person.y,
       kind: 'npc',
       name: spec.person.name,
       dir: spec.person.dir,
@@ -172,16 +174,16 @@ function buildRoom(spec: RoomSpec): Zone {
     },
     {
       id: `${spec.id}_notice`,
-      x: 7,
-      y: 3,
+      x: spec.notice.x,
+      y: spec.notice.y,
       kind: 'sign',
       lines: spec.notice.lines,
       stateLines: [{ flag: spec.flag, lines: spec.notice.after }],
     },
     {
       id: `${spec.id}_secret`,
-      x: 9,
-      y: 5,
+      x: spec.secret.x,
+      y: spec.secret.y,
       kind: 'item',
       itemId: spec.secret.itemId,
       count: spec.secret.count,
@@ -196,10 +198,17 @@ function buildRoom(spec: RoomSpec): Zone {
     kind: 'interior',
     palette: spec.palette,
     mood: spec.mood,
-    tiles: roomTiles(spec.furniture),
+    ambientTrack: spec.ambientTrack,
+    tiles: spec.layout,
     warps: [doorWarp(spec)],
     objects,
-    decor: rest(),
+    decor: spec.props.map((prop, index) => ({
+      id: `${spec.id}_prop_${index}`,
+      x: prop.x,
+      y: prop.y,
+      kind: prop.kind,
+      solid: prop.solid,
+    })),
   };
 }
 
@@ -212,20 +221,49 @@ const ROOM_SPECS: RoomSpec[] = [
     door: { x: 5, y: 6 },
     approach: { x: 5, y: 7 },
     doorLabel: 'the lamp room',
-    palette: bellPalette,
-    mood: { tint: '#e0bd76', alpha: 0.14 },
-    furniture: 'shelf',
-    landmark: 'stall',
+    layout: [
+      'HHHHHHHHHHHHH',
+      'H2222222H222H',
+      'H2222222H222H',
+      'H2222222H222H',
+      'H22222222222H',
+      'H2222M222222H',
+      'H2222D222222H',
+      'H22222222222H',
+      'HHHHHHHHHHHHH',
+    ],
+    palette: {
+      ...bellPalette,
+      ground: '#6e4c33',
+      groundAlt: '#7a563b',
+      path: '#a67b4b',
+      grass: '#5b4030',
+      wall: '#4b3324',
+    },
+    mood: {
+      tint: '#e0bd76',
+      alpha: 0.1,
+      lights: [{ x: 2, y: 1, color: '#ffd98a', radius: 3.2, strength: 0.3 }],
+    },
+    ambientTrack: 'lamp',
+    props: [
+      { kind: 'wick_rack', x: 1, y: 1, solid: true },
+      { kind: 'lamp', x: 10, y: 2 },
+      { kind: 'crate', x: 1, y: 7, solid: true },
+    ],
+    wantKind: 'labour',
     flag: 'sigilBell',
     person: {
       name: 'Orin',
+      x: 2,
+      y: 3,
       color: '#8a6a3f',
       hair: '#3d2c1f',
       dir: 'right',
       want: [
-        'Orin is halfway up a ladder, holding a lamp he cannot reach the wick of.',
-        'I need a dry wick and a second pair of hands. The rain has got into every lamp on the west row.',
-        'Iris rings the bell for the whole town. Nobody rings anything for the people who keep the lamps lit.',
+        'Orin has both arms up a ladder and nobody to steady it.',
+        'Hold this ladder and pass me the dry wicks. I do not need an audience; I need a second pair of hands.',
+        'The rain takes the west row every year. The bell gets a song. The lamps get a shrug.',
       ],
       after: [
         'The bell rang clear tonight. I lit the whole west row without a match going out.',
@@ -233,6 +271,8 @@ const ROOM_SPECS: RoomSpec[] = [
       ],
     },
     notice: {
+      x: 9,
+      y: 2,
       lines: [
         'LAMP ORDER: west row, seven lamps. Wick issue unresolved. Bell-lighting at dusk.',
         'Someone has drawn a little bell beside the word DUSK and given it a frowning face.',
@@ -243,9 +283,11 @@ const ROOM_SPECS: RoomSpec[] = [
       ],
     },
     secret: {
-      itemId: 'poultice',
-      count: 2,
-      line: 'A tin of dry wicks and a poultice are wedged behind the oil drum.',
+      x: 11,
+      y: 7,
+      itemId: 'lamp_chit',
+      count: 1,
+      line: 'A brass lamp chit is wedged behind the oil drum, still warm from the west row.',
     },
   },
   {
@@ -255,19 +297,51 @@ const ROOM_SPECS: RoomSpec[] = [
     door: { x: 5, y: 14 },
     approach: { x: 5, y: 15 },
     doorLabel: 'the wool loft',
-    palette: bellPalette,
-    mood: { tint: '#e7cda0', alpha: 0.15 },
-    furniture: 'bunk',
-    landmark: 'laundry',
+    layout: [
+      'HHHHHHHHHHHHH',
+      'H22222222222H',
+      'H2222222kk22H',
+      'H2222222kk22H',
+      'H27722222222H',
+      'H2222M222222H',
+      'H2222D222222H',
+      'H22222222222H',
+      'HHHHHHHHHHHHH',
+    ],
+    palette: {
+      ...bellPalette,
+      ground: '#78533a',
+      groundAlt: '#845d42',
+      path: '#b08a5a',
+      grass: '#654837',
+      wall: '#503629',
+    },
+    mood: {
+      tint: '#e7cda0',
+      alpha: 0.16,
+      lights: [
+        { x: 2, y: 2, color: '#ffe0aa', radius: 2.8, strength: 0.26 },
+        { x: 10, y: 1, color: '#d9c1e6', radius: 2.2, strength: 0.16 },
+      ],
+    },
+    ambientTrack: 'wool',
+    props: [
+      { kind: 'loom', x: 1, y: 2, solid: true },
+      { kind: 'laundry', x: 10, y: 1 },
+      { kind: 'barrel', x: 1, y: 8, solid: true },
+    ],
+    wantKind: 'rhythm',
     flag: 'sigilBell',
     person: {
       name: 'Sena',
+      x: 3,
+      y: 4,
       color: '#8f6a5a',
       hair: '#5a3a24',
       dir: 'left',
       want: [
-        'Sena is carding a fleece that has gone stiff with damp. The wheel complains every turn.',
-        'I need a dry bobbin and someone to turn the wheel without talking. The rain has got into the wool.',
+        'Sena is carding a fleece in time with a wheel that keeps losing the beat.',
+        'Turn the wheel at this pace and do not talk. The wool sets to the rhythm, not the hand.',
         'The bell-keepers take the good fleece. The rest of us make do with what the weather leaves.',
       ],
       after: [
@@ -276,19 +350,23 @@ const ROOM_SPECS: RoomSpec[] = [
       ],
     },
     notice: {
+      x: 10,
+      y: 3,
       lines: [
         'A tally of fleeces: seven for the bell-keepers, two for the loft, one for the Warden.',
         'The last line is written smaller: “Enough for a coat if nobody grows.”',
       ],
       after: [
-        'A tally of fleeces: seven for the bell-keepers, two for the loft, one for the Warden.',
+        'A tally of fleeces: seven for the bell-keepers, two for the loft, one for the Warden. The Warden’s share is crossed out.',
         'A new line has been added in Sena’s blunt hand: “Enough for a coat and a half. Nobody grew.”',
       ],
     },
     secret: {
-      itemId: 'salve',
-      count: 2,
-      line: 'A jar of salve is tucked beneath the loose board by the wool basket.',
+      x: 11,
+      y: 7,
+      itemId: 'warp_thread',
+      count: 1,
+      line: 'A warp thread is tucked beneath the loose board by the wool basket.',
     },
   },
 
@@ -300,19 +378,49 @@ const ROOM_SPECS: RoomSpec[] = [
     door: { x: 4, y: 5 },
     approach: { x: 4, y: 6 },
     doorLabel: 'the net loft',
-    palette: saltPalette,
-    mood: { tint: '#9fc6d2', alpha: 0.14 },
-    furniture: 'shelf',
-    landmark: 'laundry',
+    layout: [
+      'HHHHHHHHHHHHHHH',
+      'H2222222222222H',
+      'H2222H2222H222H',
+      'H2222H2222H222H',
+      'H2222222222222H',
+      'H2222M22222222H',
+      'H2222D22222222H',
+      'H2222222222222H',
+      'HHHHHHHHHHHHHHH',
+    ],
+    palette: {
+      ...saltPalette,
+      ground: '#4f605e',
+      groundAlt: '#5b6c68',
+      path: '#89958a',
+      grass: '#45564f',
+      water: '#35555c',
+      wall: '#3d4d4b',
+    },
+    mood: {
+      tint: '#9fc6d2',
+      alpha: 0.11,
+      lights: [{ x: 13, y: 2, color: '#b8dce6', radius: 3.6, strength: 0.22 }],
+    },
+    ambientTrack: 'net',
+    props: [
+      { kind: 'net_rack', x: 1, y: 2, solid: true },
+      { kind: 'laundry', x: 13, y: 1 },
+      { kind: 'crate', x: 1, y: 7, solid: true },
+    ],
+    wantKind: 'repair',
     flag: 'sigilSalt',
     person: {
       name: 'Gale',
+      x: 3,
+      y: 3,
       color: '#4f7f8a',
       hair: '#b9b3a2',
       dir: 'right',
       want: [
-        'Gale mends nets with the door open so the rain can heckle.',
-        'I need a coil of dry twine and a hand with these knots. The tide took the last coil and most of my patience.',
+        'Gale has three nets open on the floor and one knot that will not hold.',
+        'Sit. Put your fingers here and here. The tide took the dry twine; it does not get to take the knot as well.',
         'Odo can hold a gate. He cannot hold a net. That is the difference between wardens and fishers.',
       ],
       after: [
@@ -321,6 +429,8 @@ const ROOM_SPECS: RoomSpec[] = [
       ],
     },
     notice: {
+      x: 11,
+      y: 3,
       lines: [
         'NETS: three sound, two patched, one for the wall if the weather turns.',
         'Below it, in a child’s hand: “The sea is not a wall. It only looks like one from here.”',
@@ -331,9 +441,11 @@ const ROOM_SPECS: RoomSpec[] = [
       ],
     },
     secret: {
-      itemId: 'poultice',
-      count: 2,
-      line: 'A waterproof packet is knotted under the net bench, still dry.',
+      x: 13,
+      y: 7,
+      itemId: 'net_float',
+      count: 1,
+      line: 'A glass net float is knotted under the net bench, one side chipped by the gate.',
     },
   },
   {
@@ -343,20 +455,54 @@ const ROOM_SPECS: RoomSpec[] = [
     door: { x: 25, y: 5 },
     approach: { x: 25, y: 6 },
     doorLabel: 'the brine house',
-    palette: saltPalette,
-    mood: { tint: '#a8c0bc', alpha: 0.16 },
-    furniture: 'counter',
-    landmark: 'well',
+    layout: [
+      'HHHHHHHHHHHHHHH',
+      'H2222222222222H',
+      'H2222HHHHHH222H',
+      'H2222H2222H222H',
+      'H2222H2222H222H',
+      'H2222M2222H222H',
+      'H2222D2222H222H',
+      'H2222222222222H',
+      'H2222222222222H',
+      'HHHHHHHHHHHHHHH',
+    ],
+    palette: {
+      ...saltPalette,
+      ground: '#5b6660',
+      groundAlt: '#67736b',
+      path: '#a8a88f',
+      grass: '#4f5c52',
+      water: '#3d666c',
+      wall: '#46524e',
+    },
+    mood: {
+      tint: '#a8c0bc',
+      alpha: 0.18,
+      lights: [
+        { x: 7, y: 4, color: '#d8c08a', radius: 2.6, strength: 0.24 },
+        { x: 13, y: 7, color: '#8ab0a6', radius: 3, strength: 0.18 },
+      ],
+    },
+    ambientTrack: 'brine',
+    props: [
+      { kind: 'brine_kettle', x: 6, y: 3, solid: true },
+      { kind: 'well', x: 13, y: 6, solid: true },
+      { kind: 'barrel', x: 1, y: 7, solid: true },
+    ],
+    wantKind: 'water',
     flag: 'sigilSalt',
     person: {
       name: 'Briny',
+      x: 7,
+      y: 4,
       color: '#6f7f74',
       hair: '#d0c8b8',
       dir: 'left',
       want: [
-        'Briny keeps the salt-boiling kettle at a rolling whisper. The lid is furred white.',
-        'I need a cup of fresh water. The second tide has salted the kettle, and the kettle is all I have.',
-        'The first tide makes salt. The second one makes no sense. Nobody in this town will say that out loud.',
+        'Briny is boiling the same cup of water for the fourth time. The kettle has gone white at the seam.',
+        'Bring me clean water. Not a blessing, not a story. Water that has never been in the sea.',
+        'The first tide makes salt. The second makes no sense. Nobody in this town will say that out loud.',
       ],
       after: [
         'The second tide did not come in today. The kettle tastes like rain.',
@@ -364,6 +510,8 @@ const ROOM_SPECS: RoomSpec[] = [
       ],
     },
     notice: {
+      x: 12,
+      y: 3,
       lines: [
         'TIDE TABLE: first tide 4:12, second tide —, third tide —. The last two columns are smudged out.',
         'A note in the margin: “Do not trust the second line. It is not the moon.”',
@@ -374,9 +522,11 @@ const ROOM_SPECS: RoomSpec[] = [
       ],
     },
     secret: {
-      itemId: 'grand_elixir',
+      x: 8,
+      y: 5,
+      itemId: 'brine_cup',
       count: 1,
-      line: 'A bottle of clean spring water, labelled in a hand that is not Briny’s.',
+      line: 'A clean cup is hidden under the kettle stand, labelled in a hand that is not Briny’s.',
     },
   },
 
@@ -388,20 +538,52 @@ const ROOM_SPECS: RoomSpec[] = [
     door: { x: 24, y: 5 },
     approach: { x: 24, y: 6 },
     doorLabel: 'the assay office',
-    palette: copperPalette,
-    mood: { tint: '#d6a06e', alpha: 0.16 },
-    furniture: 'shelf',
-    landmark: 'stall',
+    layout: [
+      'HHHHHHHHHHHHH',
+      'H44444444444H',
+      'H4444HHHH444H',
+      'H4444H444444H',
+      'H4444H444444H',
+      'H4444M444444H',
+      'H4444D444444H',
+      'H44444444444H',
+      'HHHHHHHHHHHHH',
+    ],
+    palette: {
+      ...copperPalette,
+      ground: '#5a4032',
+      groundAlt: '#654a39',
+      path: '#9b6d49',
+      grass: '#50402d',
+      wall: '#432d23',
+    },
+    mood: {
+      tint: '#d6a06e',
+      alpha: 0.12,
+      lights: [
+        { x: 8, y: 2, color: '#ffd59a', radius: 3, strength: 0.28 },
+        { x: 2, y: 6, color: '#d97d52', radius: 2, strength: 0.12 },
+      ],
+    },
+    ambientTrack: 'assay',
+    props: [
+      { kind: 'assay_scale', x: 1, y: 3, solid: true },
+      { kind: 'stall', x: 11, y: 2, solid: true },
+      { kind: 'crate', x: 1, y: 7, solid: true },
+    ],
+    wantKind: 'proof',
     flag: 'sigilCopper',
     person: {
       name: 'Lode',
+      x: 8,
+      y: 3,
       color: '#8a6a4a',
       hair: '#2b2118',
       dir: 'right',
       want: [
-        'Lode has eight dishes on the bench and one empty one.',
-        'I need a clean sample of the eighth metal. Something that is not copper, not slag, and not another sigil.',
-        'The guild brings me the same seven shapes every season. They think an assayer cannot count.',
+        'Lode has eight dishes on the bench and one clean empty one.',
+        'Bring me a sample that is not one of the seven. I will sign the eighth line myself and take the guild’s noise.',
+        'The guild brings the same seven shapes every season. They think an assayer cannot count.',
       ],
       after: [
         'Tace opened the pass. The smoke is thinning. Bring me that sample and I will believe the rest.',
@@ -409,6 +591,8 @@ const ROOM_SPECS: RoomSpec[] = [
       ],
     },
     notice: {
+      x: 10,
+      y: 2,
       lines: [
         'ASSAY LEDGER: seven metals entered, seven shapes entered, one dish left clean.',
         'The clean dish is labelled in a careful hand: “EIGHTH — not in the ground.”',
@@ -419,9 +603,11 @@ const ROOM_SPECS: RoomSpec[] = [
       ],
     },
     secret: {
-      itemId: 'revive',
+      x: 11,
+      y: 6,
+      itemId: 'eighth_slip',
       count: 1,
-      line: 'A cold box under the bench holds a revive and a folded assay slip.',
+      line: 'A folded assay slip is hidden in the cold box, signed for a metal that is not in the ground.',
     },
   },
   {
@@ -431,19 +617,52 @@ const ROOM_SPECS: RoomSpec[] = [
     door: { x: 5, y: 6 },
     approach: { x: 5, y: 7 },
     doorLabel: 'the dye works',
-    palette: copperPalette,
-    mood: { tint: '#c88f6a', alpha: 0.14 },
-    furniture: 'counter',
-    landmark: 'stall',
+    layout: [
+      'HHHHHHHHHHHHHHH',
+      'H4444444444444H',
+      'H4kk4444kk4444H',
+      'H4kk4444kk4444H',
+      'H4444444444444H',
+      'H4444M44444444H',
+      'H4444D44444444H',
+      'H4444444444444H',
+      'H4444444444444H',
+      'HHHHHHHHHHHHHHH',
+    ],
+    palette: {
+      ...copperPalette,
+      ground: '#67473a',
+      groundAlt: '#734f40',
+      path: '#a06e4e',
+      grass: '#5a4532',
+      wall: '#4b3126',
+    },
+    mood: {
+      tint: '#c88f6a',
+      alpha: 0.17,
+      lights: [
+        { x: 7, y: 2, color: '#e3a0c8', radius: 3.2, strength: 0.26 },
+        { x: 2, y: 8, color: '#8fd0c8', radius: 2.4, strength: 0.15 },
+      ],
+    },
+    ambientTrack: 'dye',
+    props: [
+      { kind: 'dye_vat', x: 6, y: 3, solid: true },
+      { kind: 'laundry', x: 13, y: 1 },
+      { kind: 'barrel', x: 1, y: 8, solid: true },
+    ],
+    wantKind: 'pigment',
     flag: 'sigilCopper',
     person: {
       name: 'Pigment',
+      x: 2,
+      y: 4,
       color: '#8f5f7a',
       hair: '#2c2018',
       dir: 'left',
       want: [
         'Pigment is stirring a vat the colour of a bruise. The room smells of iron and wet wool.',
-        'I need a jar of rain, not ash. Every vat I open has a grey skin on it by morning.',
+        'Catch me rain before it touches the roof. A jar, held high, no ash in it. That is the whole recipe.',
         'The smelter says the ash is good for the cloth. The smelter does not have to wear the cloth.',
       ],
       after: [
@@ -452,6 +671,8 @@ const ROOM_SPECS: RoomSpec[] = [
       ],
     },
     notice: {
+      x: 12,
+      y: 2,
       lines: [
         'DYE ORDERS: bell-blue, fen-green, salt-white. All back-ordered pending clean water.',
         'Someone has pinned a scrap of grey cloth under the word PENDING. It looks like a small, tired flag.',
@@ -462,9 +683,11 @@ const ROOM_SPECS: RoomSpec[] = [
       ],
     },
     secret: {
-      itemId: 'poultice',
-      count: 2,
-      line: 'A dry packet of poultice is tucked between the dye jars.',
+      x: 13,
+      y: 7,
+      itemId: 'rain_swatch',
+      count: 1,
+      line: 'A square of bell-blue cloth is folded between the dye jars, still smelling of rain.',
     },
   },
   {
@@ -474,19 +697,48 @@ const ROOM_SPECS: RoomSpec[] = [
     door: { x: 24, y: 14 },
     approach: { x: 24, y: 15 },
     doorLabel: 'the mold loft',
-    palette: copperPalette,
-    mood: { tint: '#c1855c', alpha: 0.15 },
-    furniture: 'shelf',
-    landmark: 'crate',
+    layout: [
+      'HHHHHHHHHHHHH',
+      'H5555555H555H',
+      'H5555555H555H',
+      'H55775555555H',
+      'H55555555555H',
+      'H5555M555555H',
+      'H5555D555555H',
+      'H55555555555H',
+      'HHHHHHHHHHHHH',
+    ],
+    palette: {
+      ...copperPalette,
+      ground: '#4f3c33',
+      groundAlt: '#5a463b',
+      path: '#8b664e',
+      grass: '#493b2c',
+      wall: '#3e2b24',
+    },
+    mood: {
+      tint: '#c1855c',
+      alpha: 0.09,
+      lights: [{ x: 2, y: 2, color: '#ffbb72', radius: 2.8, strength: 0.24 }],
+    },
+    ambientTrack: 'mold',
+    props: [
+      { kind: 'mold_shelf', x: 1, y: 2, solid: true },
+      { kind: 'crate', x: 6, y: 7, solid: true },
+      { kind: 'stall', x: 11, y: 1, solid: true },
+    ],
+    wantKind: 'permission',
     flag: 'sigilCopper',
     person: {
       name: 'Cinder',
+      x: 2,
+      y: 4,
       color: '#7a5a4a',
       hair: '#1f1b16',
       dir: 'right',
       want: [
-        'Cinder has a wall of molds: seven sigil shapes, seven empty pegs.',
-        'I need a blank mold that has not been used for a sigil. The guild took the last one and poured a road sign in it.',
+        'Cinder has a wall of molds: seven sigil shapes and seven empty pegs.',
+        'Tell the guild I am allowed to pour something that is not a sigil. I will do the rest with my hands.',
         'Every shape on this wall is a thing the valley is supposed to remember. I would like to make something nobody has to remember.',
       ],
       after: [
@@ -495,6 +747,8 @@ const ROOM_SPECS: RoomSpec[] = [
       ],
     },
     notice: {
+      x: 10,
+      y: 3,
       lines: [
         'MOLD REGISTER: eight shapes. Seven are drawn; the eighth is a smudged circle.',
         'A note beneath: “Do not ask what the eighth is for. Ask who it is for.”',
@@ -505,9 +759,11 @@ const ROOM_SPECS: RoomSpec[] = [
       ],
     },
     secret: {
-      itemId: 'grand_elixir',
+      x: 11,
+      y: 6,
+      itemId: 'cup_mold',
       count: 1,
-      line: 'A cooled mold holds a stoppered bottle, hidden from the guild’s count.',
+      line: 'A cooled two-part mold hides a cup shape, not a sigil.',
     },
   },
 
@@ -519,19 +775,48 @@ const ROOM_SPECS: RoomSpec[] = [
     door: { x: 5, y: 5 },
     approach: { x: 5, y: 6 },
     doorLabel: 'the fen apothecary',
-    palette: fenPalette,
-    mood: { tint: '#a9c0a2', alpha: 0.16 },
-    furniture: 'shelf',
-    landmark: 'planter',
+    layout: [
+      'HHHHHHHHHHHHH',
+      'H33333333333H',
+      'H33HH3333333H',
+      'H33H33333333H',
+      'H33H33333333H',
+      'H3333M333333H',
+      'H3333D333333H',
+      'H33333333333H',
+      'HHHHHHHHHHHHH',
+    ],
+    palette: {
+      ...fenPalette,
+      ground: '#4b5a41',
+      groundAlt: '#56654a',
+      path: '#80785a',
+      grass: '#3f5039',
+      wall: '#384132',
+    },
+    mood: {
+      tint: '#a9c0a2',
+      alpha: 0.14,
+      lights: [{ x: 6, y: 2, color: '#c8e6a0', radius: 3.4, strength: 0.25 }],
+    },
+    ambientTrack: 'apothecary',
+    props: [
+      { kind: 'herb_drier', x: 6, y: 2, solid: true },
+      { kind: 'planter', x: 11, y: 7, solid: true },
+      { kind: 'barrel', x: 1, y: 7, solid: true },
+    ],
+    wantKind: 'specimen',
     flag: 'sigilFen',
     person: {
       name: 'Mallow',
+      x: 7,
+      y: 3,
       color: '#6f8a5a',
       hair: '#c9c1b0',
       dir: 'right',
       want: [
         'Mallow is sorting leaves into three piles and arguing with all of them.',
-        'I need a frostbite leaf that has not been spoken to. The fen keeps answering the ones I bring back.',
+        'Find a frostbite leaf that has not been spoken to. Do not ask it anything. Bring it back quiet.',
         'Everything here remembers being part of something else. The leaves. The water. The Warden. Me, some mornings.',
       ],
       after: [
@@ -540,6 +825,8 @@ const ROOM_SPECS: RoomSpec[] = [
       ],
     },
     notice: {
+      x: 10,
+      y: 2,
       lines: [
         'REMEDIES: frostbite, reed-fever, second-tide gut. All marked “WAIT FOR CLEAN WATER.”',
         'A pressed leaf is stuck to the bottom of the board. It has been labelled “DO NOT SPEAK TO.”',
@@ -550,9 +837,11 @@ const ROOM_SPECS: RoomSpec[] = [
       ],
     },
     secret: {
-      itemId: 'poultice',
-      count: 3,
-      line: 'A jar of poultice is buried in the dry leaf bin.',
+      x: 1,
+      y: 3,
+      itemId: 'quiet_leaf',
+      count: 1,
+      line: 'A frostbite leaf is pressed under the loose flagstone, silent and dry.',
     },
   },
   {
@@ -562,19 +851,48 @@ const ROOM_SPECS: RoomSpec[] = [
     door: { x: 24, y: 6 },
     approach: { x: 24, y: 7 },
     doorLabel: 'the reed loft',
-    palette: fenPalette,
-    mood: { tint: '#9caf98', alpha: 0.15 },
-    furniture: 'bunk',
-    landmark: 'laundry',
+    layout: [
+      'HHHHHHHHHHHHHHH',
+      'H2222222222222H',
+      'H22H222222H222H',
+      'H2222H2222H222H',
+      'H222222H222222H',
+      'H2222M22222222H',
+      'H2222D22222222H',
+      'H2222222222222H',
+      'HHHHHHHHHHHHHHH',
+    ],
+    palette: {
+      ...fenPalette,
+      ground: '#55624a',
+      groundAlt: '#606e53',
+      path: '#908762',
+      grass: '#48603f',
+      wall: '#3f4a38',
+    },
+    mood: {
+      tint: '#9caf98',
+      alpha: 0.2,
+      lights: [{ x: 12, y: 2, color: '#d0d99a', radius: 3.8, strength: 0.2 }],
+    },
+    ambientTrack: 'reed',
+    props: [
+      { kind: 'reed_bundle', x: 7, y: 2, solid: true },
+      { kind: 'laundry', x: 13, y: 1 },
+      { kind: 'crate', x: 1, y: 7, solid: true },
+    ],
+    wantKind: 'knot',
     flag: 'sigilFen',
     person: {
       name: 'Weir',
+      x: 2,
+      y: 4,
       color: '#5f7f6a',
       hair: '#3a3226',
       dir: 'left',
       want: [
         'Weir is tying reeds into bundles that will not stay tied.',
-        'I need a dry knot a child could untie. The fen rope swells and locks by noon.',
+        'Show me a knot that holds dry and lets go wet. Then I will believe the fen can be taught.',
         'Maud opens the reeds for wardens. The rest of us wait for the water to decide.',
       ],
       after: [
@@ -583,6 +901,8 @@ const ROOM_SPECS: RoomSpec[] = [
       ],
     },
     notice: {
+      x: 12,
+      y: 3,
       lines: [
         'REED CUT: north bank — waiting on the reeds-gate. South bank — waiting on the weather.',
         'A child has drawn a bear in the margin. It is wearing a very serious hat.',
@@ -593,9 +913,11 @@ const ROOM_SPECS: RoomSpec[] = [
       ],
     },
     secret: {
-      itemId: 'salve',
-      count: 2,
-      line: 'A dry salve tin is wedged between the reed bundles.',
+      x: 13,
+      y: 6,
+      itemId: 'child_knot',
+      count: 1,
+      line: 'A dry knot is looped around the reed binder, tied so loosely a child could undo it.',
     },
   },
 
@@ -607,19 +929,52 @@ const ROOM_SPECS: RoomSpec[] = [
     door: { x: 4, y: 5 },
     approach: { x: 4, y: 6 },
     doorLabel: 'the cider cellar',
-    palette: thornPalette,
-    mood: { tint: '#d6b47e', alpha: 0.14 },
-    furniture: 'shelf',
-    landmark: 'barrel',
+    layout: [
+      'HHHHHHHHHHHHHHH',
+      'H1111111111111H',
+      'H1111111111111H',
+      'H1881111111111H',
+      'H1111111111111H',
+      'H1111M11111111H',
+      'H1111D11111111H',
+      'H1111111111111H',
+      'H1111111111111H',
+      'HHHHHHHHHHHHHHH',
+    ],
+    palette: {
+      ...thornPalette,
+      ground: '#5a422d',
+      groundAlt: '#654b34',
+      path: '#95764f',
+      grass: '#4a4b2e',
+      wall: '#432e22',
+    },
+    mood: {
+      tint: '#d6b47e',
+      alpha: 0.08,
+      lights: [
+        { x: 12, y: 2, color: '#ffd18a', radius: 2.6, strength: 0.2 },
+        { x: 2, y: 7, color: '#9a5a3a', radius: 3, strength: 0.14 },
+      ],
+    },
+    ambientTrack: 'cider',
+    props: [
+      { kind: 'cider_casks', x: 12, y: 2, solid: true },
+      { kind: 'barrel', x: 1, y: 8, solid: true },
+      { kind: 'bench', x: 13, y: 8, solid: true },
+    ],
+    wantKind: 'memory',
     flag: 'sigilThorn',
     person: {
       name: 'Pip',
+      x: 2,
+      y: 5,
       color: '#8a6a3f',
       hair: '#3a2a1e',
       dir: 'right',
       want: [
         'Pip is tapping a barrel and listening like it owes him money.',
-        'I need a barrel that does not remember last year. Every cask in this cellar tastes of the same bad harvest.',
+        'Drink this and tell me what year it is. If you can name a year, I will know the barrels are clean.',
         'Bram says the orchard is a lesson. I would like one year that is not a lesson.',
       ],
       after: [
@@ -628,6 +983,8 @@ const ROOM_SPECS: RoomSpec[] = [
       ],
     },
     notice: {
+      x: 11,
+      y: 3,
       lines: [
         'CASK LOG: 47 good, 12 doubtful, 1 “for the Warden, if he asks.”',
         'The doubtful column is longer than the good column. Someone has drawn an arrow between them.',
@@ -638,9 +995,11 @@ const ROOM_SPECS: RoomSpec[] = [
       ],
     },
     secret: {
-      itemId: 'grand_elixir',
+      x: 13,
+      y: 7,
+      itemId: 'good_year',
       count: 1,
-      line: 'A cider jar with a wax seal hides something stronger than cider.',
+      line: 'A cork from the first sweet cask is hidden under the tasting bench.',
     },
   },
   {
@@ -650,19 +1009,48 @@ const ROOM_SPECS: RoomSpec[] = [
     door: { x: 25, y: 5 },
     approach: { x: 25, y: 6 },
     doorLabel: 'the grafting shed',
-    palette: thornPalette,
-    mood: { tint: '#c9a878', alpha: 0.15 },
-    furniture: 'shelf',
-    landmark: 'planter',
+    layout: [
+      'HHHHHHHHHHHHH',
+      'H33333333333H',
+      'H33kkkkk3333H',
+      'H33kkkkk3333H',
+      'H33333333333H',
+      'H3333M333333H',
+      'H3333D333333H',
+      'H33333333333H',
+      'HHHHHHHHHHHHH',
+    ],
+    palette: {
+      ...thornPalette,
+      ground: '#5f4831',
+      groundAlt: '#6b5238',
+      path: '#9b7c52',
+      grass: '#4f5331',
+      wall: '#473124',
+    },
+    mood: {
+      tint: '#c9a878',
+      alpha: 0.13,
+      lights: [{ x: 2, y: 3, color: '#ffd59a', radius: 3, strength: 0.24 }],
+    },
+    ambientTrack: 'graft',
+    props: [
+      { kind: 'graft_table', x: 1, y: 4, solid: true },
+      { kind: 'planter', x: 11, y: 7, solid: true },
+      { kind: 'crate', x: 1, y: 8, solid: true },
+    ],
+    wantKind: 'succession',
     flag: 'sigilThorn',
     person: {
       name: 'Briar',
+      x: 2,
+      y: 5,
       color: '#6f5a3a',
       hair: '#6b3a24',
       dir: 'left',
       want: [
         'Briar is binding a cutting to an old root with hands that have done it ten thousand times.',
-        'I need a cutting from the oldest tree. The one Bram will not name. He says it is not ready.',
+        'Take this knife. Cut the oldest tree and bring me a bud that does not apologize.',
         'It has been not ready for forty years. I would like to see it be ready once.',
       ],
       after: [
@@ -671,6 +1059,8 @@ const ROOM_SPECS: RoomSpec[] = [
       ],
     },
     notice: {
+      x: 10,
+      y: 2,
       lines: [
         'GRAFT RECORD: 31 takes, 9 failures, 1 “pending the oldest tree.”',
         'The pending line is older than the rest of the board. The ink has gone brown.',
@@ -681,9 +1071,11 @@ const ROOM_SPECS: RoomSpec[] = [
       ],
     },
     secret: {
-      itemId: 'revive',
+      x: 11,
+      y: 6,
+      itemId: 'oldest_cutting',
       count: 1,
-      line: 'A revive is tucked into the root stock, wrapped in oilcloth.',
+      line: 'A cutting from the oldest tree is wrapped in oilcloth behind the root stock.',
     },
   },
   {
@@ -693,19 +1085,51 @@ const ROOM_SPECS: RoomSpec[] = [
     door: { x: 5, y: 16 },
     approach: { x: 5, y: 17 },
     doorLabel: 'the press room',
-    palette: thornPalette,
-    mood: { tint: '#bf9a68', alpha: 0.14 },
-    furniture: 'counter',
-    landmark: 'crate',
+    layout: [
+      'HHHHHHHHHHHHHHH',
+      'H2222222222222H',
+      'H22222kkk22222H',
+      'H22222kkk22222H',
+      'H2222222222222H',
+      'H2222M22222222H',
+      'H2222D22222222H',
+      'H2222222222222H',
+      'HHHHHHHHHHHHHHH',
+    ],
+    palette: {
+      ...thornPalette,
+      ground: '#533e2b',
+      groundAlt: '#5e4832',
+      path: '#8f704a',
+      grass: '#45472c',
+      wall: '#3f2c20',
+    },
+    mood: {
+      tint: '#bf9a68',
+      alpha: 0.19,
+      lights: [
+        { x: 7, y: 4, color: '#f0b46a', radius: 3.4, strength: 0.26 },
+        { x: 13, y: 7, color: '#8a6a4a', radius: 2, strength: 0.12 },
+      ],
+    },
+    ambientTrack: 'press',
+    props: [
+      { kind: 'press_screw', x: 7, y: 4, solid: true },
+      { kind: 'stall', x: 12, y: 1, solid: true },
+      { kind: 'crate', x: 1, y: 8, solid: true },
+    ],
+    wantKind: 'relief',
     flag: 'sigilThorn',
     person: {
       name: 'Stem',
+      x: 2,
+      y: 4,
       color: '#7f6a3f',
       hair: '#2c2018',
       dir: 'right',
       want: [
         'Stem is leaning on a press-board that has swollen into a shallow bowl.',
-        'I need a press-board that has not swollen. The whole room smells of last year’s apples and this year’s rain.',
+        'Lever this board free. If it comes up without splintering, I will know the season has turned.',
         'The Keep road is north. I have never been. I have pressed every apple between here and there, though.',
       ],
       after: [
@@ -714,6 +1138,8 @@ const ROOM_SPECS: RoomSpec[] = [
       ],
     },
     notice: {
+      x: 12,
+      y: 3,
       lines: [
         'PRESS SCHEDULE: south rows, north rows, the Warden’s barrels. The last line is smeared.',
         'A note: “If the hedge opens, do not follow it with a full barrow.”',
@@ -724,9 +1150,11 @@ const ROOM_SPECS: RoomSpec[] = [
       ],
     },
     secret: {
-      itemId: 'poultice',
-      count: 3,
-      line: 'A dry packet is pressed flat under the spare boards.',
+      x: 13,
+      y: 6,
+      itemId: 'dry_board',
+      count: 1,
+      line: 'A dry press-board is hidden under the spare slats, light as a promise.',
     },
   },
 
@@ -738,19 +1166,51 @@ const ROOM_SPECS: RoomSpec[] = [
     door: { x: 7, y: 8 },
     approach: { x: 7, y: 7 },
     doorLabel: 'the ossuary',
-    palette: vaultPalette,
-    mood: { tint: '#d9a06a', alpha: 0.12 },
-    furniture: 'shelf',
-    landmark: 'well',
+    layout: [
+      'HHHHHHHHHHHHH',
+      'HNN111111NNNH',
+      'HNN111111NNNH',
+      'H11111111111H',
+      'H11111111111H',
+      'H1111M111111H',
+      'H1111D111111H',
+      'H11111111111H',
+      'HHHHHHHHHHHHH',
+    ],
+    palette: {
+      ...vaultPalette,
+      ground: '#3b3530',
+      groundAlt: '#443d36',
+      path: '#6e5c49',
+      wall: '#54463a',
+      sky: '#0b0908',
+    },
+    mood: {
+      tint: '#d9a06a',
+      alpha: 0.07,
+      lights: [
+        { x: 4, y: 3, color: '#e6b46a', radius: 2.4, strength: 0.18 },
+        { x: 11, y: 7, color: '#c99a6a', radius: 2.8, strength: 0.14 },
+      ],
+    },
+    ambientTrack: 'ossuary',
+    props: [
+      { kind: 'ossuary_niche', x: 2, y: 1 },
+      { kind: 'well', x: 8, y: 2, solid: true },
+      { kind: 'lamp', x: 3, y: 3 },
+    ],
+    wantKind: 'name',
     flag: 'sigilBell',
     person: {
       name: 'Toll',
+      x: 4,
+      y: 4,
       color: '#8a7a5a',
       hair: '#d0c8b8',
       dir: 'left',
       want: [
         'Toll is oiling a row of small bells, none of which have clappers.',
-        'I need a name for the eighth bell. Every other bell has one. The eighth has only a shape.',
+        'Give the eighth bell a name that is not mine. I have been calling it Toll for forty years.',
         'Ossa rings the big bell. I keep the ones that never got hung. Somebody has to remember what they were for.',
       ],
       after: [
@@ -759,8 +1219,10 @@ const ROOM_SPECS: RoomSpec[] = [
       ],
     },
     notice: {
+      x: 7,
+      y: 5,
       lines: [
-        'OSSARY TAGS: weather, wedding, warden, birth, death, road, flood, —',
+        'OSSARY TAGS: weather, wedding, warden, birth, death, road, flood, and one blank tag.',
         'The last tag is blank. A loop of red thread waits beside it, tied and untied many times.',
       ],
       after: [
@@ -769,14 +1231,18 @@ const ROOM_SPECS: RoomSpec[] = [
       ],
     },
     secret: {
-      itemId: 'grand_elixir',
+      x: 11,
+      y: 7,
+      itemId: 'eighth_tag',
       count: 1,
-      line: 'Behind the smallest bell, a bottle is wrapped in a ringer’s white cloth.',
+      line: 'A blank brass tag is wrapped in a ringer’s white cloth behind the smallest bell.',
     },
   },
 ];
 
 export const HUB_ROOMS: Zone[] = ROOM_SPECS.map(buildRoom);
+
+export const HUB_ROOM_SPECS: RoomSpec[] = ROOM_SPECS;
 
 export const HUB_INTERIORS: Record<string, Zone> = Object.fromEntries(
   HUB_ROOMS.map((room) => [room.id, room]),

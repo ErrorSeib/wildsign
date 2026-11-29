@@ -494,7 +494,7 @@ check('outdoor zones actually have raised ground', elevatedTiles > 100, String(e
 // --- tile authoring ----------------------------------------------------------
 // The vocabulary is deliberately small; a character outside it would silently
 // draw as ground, so the maps are checked against it.
-const AUTHORED = new Set(' .,gwHDFvR=cfskb~TM');
+const AUTHORED = new Set(' .,gwHDFvR=cfskb~TM1234578N');
 const usedChars = new Set<string>();
 for (const zone of Object.values(ZONES)) {
   for (const row of zone.tiles) for (const ch of row) usedChars.add(ch);

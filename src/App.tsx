@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { KeyAction, KeyBindings } from './game/keys';
 import { actionForCode, isKeyCapturing } from './game/keys';
+import { ambience } from './game/ambience';
 import { music, themeForBattle, themeForZone } from './game/music';
 import { RUN_STEP_MS, WALK_STEP_MS } from './game/motion';
 import { perf } from './game/perf';
@@ -281,6 +282,16 @@ export function App() {
     }
     music.update(themeForZone(game.zone()));
   }, [zoneId, game.screen, musicOn, battleCalm, game.creditsOpen]);
+
+  // A room's signature bed sits under the procedural theme. Leaving the room
+  // stops it; the thirteen files are deliberately short and trade-specific.
+  const ambienceOn = p.music;
+  const ambienceVol = p.musicVol;
+  useEffect(() => {
+    const zone = game.screen === 'world' ? game.zone() : null;
+    ambience.update(zone?.ambientTrack ?? null, ambienceOn, ambienceVol);
+  }, [zoneId, game.screen, ambienceOn, ambienceVol]);
+
   // Text size is one CSS variable that every font-size in the stylesheet runs
   // through, so it applies to the dialog, menus, guide, battle HUD and settings
   // without a per-screen rule. It sits on <html> so portalled overlays get it too.

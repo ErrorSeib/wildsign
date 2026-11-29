@@ -234,6 +234,26 @@ export function WorldView({ running = false }: { running?: boolean }) {
                   ))
                 : null}
 
+              {here && layer.mood?.lights
+                ? layer.mood.lights.map((light, i) => (
+                    <div
+                      key={`light-${i}`}
+                      className="room-light"
+                      aria-hidden="true"
+                      style={{
+                        left: light.x * TILE,
+                        top: light.y * TILE,
+                        width: light.radius * 2 * TILE,
+                        height: light.radius * 2 * TILE,
+                        marginLeft: -light.radius * TILE,
+                        marginTop: -light.radius * TILE,
+                        background: `radial-gradient(circle, ${light.color} 0%, transparent 68%)`,
+                        opacity: light.strength ?? 0.2,
+                      }}
+                    />
+                  ))
+                : null}
+
               {decorOf(layer)}
               {objectsOf(layer)}
 

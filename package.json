@@ -1,7 +1,7 @@
 {
   "name": "wildsign",
   "private": true,
-  "version": "0.76.2",
+  "version": "0.76.3",
   "description": "Poketales: Undermon — a creature-capture RPG in Vespera.",
   "author": "kidseib",
   "productName": "Poketales Undermon",
@@ -30,6 +30,8 @@
     "package:dir": "npm run build && electron-builder --dir",
     "package:win:zip": "npm run build && electron-builder --win zip --x64 --publish never",
     "test:text": "node scripts/text-size-qa.mjs",
+    "room:shots": "node scripts/room-shots.mjs",
+    "room:audio": "node scripts/room-audio.mjs",
     "art:sheet": "esbuild scripts/spritesheet.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/sheet.mjs --log-level=error && node node_modules/.cache/sheet.mjs all 2",
     "art:motion": "esbuild scripts/motion-audit.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/motion.mjs --log-level=error && node node_modules/.cache/motion.mjs 0.90 40 8",
     "art:pose": "esbuild scripts/pose-sheet.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/pose.mjs --log-level=error && node node_modules/.cache/pose.mjs quad 6",

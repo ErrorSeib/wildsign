@@ -1,0 +1,24 @@
+v0.76.3 room ambient signature proof
+Generated 2026-11-29 from public/audio/rooms/*.wav
+
+Each of the thirteen hub interiors names one track in its RoomSpec.
+The files are mono 16-bit PCM, 16 kHz, 2.4 s, and are byte-distinct.
+content-audit fails if a room's track is missing, is reused by name, or
+has the same SHA-256 as another room's track.
+
+TRACK             BYTES  SHA-256
+apothecary        76844  031e9aaf16da8d565288761df3b93b417f17937d750a7a5377bdd2566ffcc5d8
+assay             76844  bfd4e0cd9aad4e71c37a7f17c9a6d55f0381954dccad75c4a0f91738e5f7f23e
+brine             76844  d00b7c6ee224aac0a78390ccc4c90fd9ccb79975e2aabdc9edd9d1c2f0df3766
+cider             76844  93e0ad980a1b8bed320b49cca146b763a6452bd086829729878a4560924a8e44
+dye               76844  201796359df5c77069e915fcdccf49cca260a076f849adbcc169a0f686716424
+graft             76844  847ceaf699be621afd8ba9e6897ff9f331b57d1446a557f38f76a2b67214375f
+lamp              76844  c0133026a33d549fbb07423a989219a887f889d9f642da9c48eebb97c190b856
+mold              76844  1ba8541e7994b8dc451e50e3156c622cd1d533e36ff31922331859f20b90e76e
+net               76844  94a9a2bd39e5b707a0e7bd380568970f7e3a3363e7085dd9ad34b1719e74fd48
+ossuary           76844  2fe16fad484173398daabca885afe27413da904c8df6cd733bbe5abf7c7ad50b
+press             76844  6eb9494ec063b2bdee9ceca1278cdbdea0595218204564dbb654214ce05acfb7
+reed              76844  fc962021e441de779325439360faf8d4d131b0a6074dee8c6e18c104e7c6968b
+wool              76844  68953a6b9abc7e94049e48637d9b293f6ce6a06f090353fe3ac81e2f75880816
+
+Distinct SHA-256 values: 13 of 13

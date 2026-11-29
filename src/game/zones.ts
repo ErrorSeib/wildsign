@@ -99,13 +99,30 @@ export type DecorKind =
   | 'lamp'
   | 'laundry'
   | 'well'
-  | 'stall';
+  | 'stall'
+  // The thirteen room signatures. Each one is drawn for a trade, not a
+  // generic chair-with-a-crate arrangement.
+  | 'wick_rack'
+  | 'loom'
+  | 'net_rack'
+  | 'brine_kettle'
+  | 'assay_scale'
+  | 'dye_vat'
+  | 'mold_shelf'
+  | 'herb_drier'
+  | 'reed_bundle'
+  | 'cider_casks'
+  | 'graft_table'
+  | 'press_screw'
+  | 'ossuary_niche';
 
 export interface DecorDef {
   id: string;
   x: number;
   y: number;
   kind: DecorKind;
+  /** Authored furniture blocks its tile; hanging or wall-mounted dressing does not. */
+  solid?: boolean;
 }
 
 export interface EncounterDef {
@@ -126,12 +143,24 @@ export interface RoamerDef {
 
 
 
+export interface ZoneLight {
+  x: number;
+  y: number;
+  color: string;
+  /** Radius in tiles. */
+  radius: number;
+  /** 0–1; layered under the vignette. */
+  strength?: number;
+}
+
 export interface ZoneMood {
   /** Colour wash laid over the map. */
   tint: string;
   /** 0–1; keep it subtle, the tiles are already coloured. */
   alpha: number;
   weather?: Weather;
+  /** Per-room light pools. These are deliberate, not a second global tint. */
+  lights?: ZoneLight[];
 }
 
 export interface Zone {
@@ -145,6 +174,8 @@ export interface Zone {
   palette: ZonePalette;
   /** Atmosphere: a tint over the whole view and an optional particle layer. */
   mood?: ZoneMood;
+  /** A looping signature bed, loaded only for this room. */
+  ambientTrack?: string;
   tiles: string[];
   warps: WarpDef[];
   objects: Interactable[];
@@ -155,7 +186,12 @@ export interface Zone {
   roamers?: RoamerDef[];
 }
 
-export const WALKABLE = new Set(['.', ',', 'g', 'F', 'f', 's', '~', 'P', 'v', 'M']);
+export const WALKABLE = new Set([
+  '.', ',', 'g', 'F', 'f', 's', '~', 'P', 'v', 'M',
+  // Interior floor grammar: flagstone, plank, earth, glazed tile, catwalk,
+  // plank stair and stone stair. N is a niche wall and deliberately blocked.
+  '1', '2', '3', '4', '5', '7', '8',
+]);
 
 export function tileAt(zone: Zone, x: number, y: number): string {
   if (y < 0 || y >= zone.tiles.length) return ' ';
@@ -2444,6 +2480,18 @@ const SOLID_DECOR = new Set<string>([
   'well',
   'stall',
   'laundry',
+  'wick_rack',
+  'loom',
+  'net_rack',
+  'brine_kettle',
+  'assay_scale',
+  'dye_vat',
+  'mold_shelf',
+  'herb_drier',
+  'reed_bundle',
+  'cider_casks',
+  'graft_table',
+  'press_screw',
 ]);
 
 // Lamps are deliberately not in the list. Every town hangs its lamp on a
@@ -2453,7 +2501,9 @@ const SOLID_DECOR = new Set<string>([
 
 /** True when a standing prop occupies this tile. */
 export function propAt(zone: Zone, x: number, y: number): boolean {
-  return !!zone.decor?.some((d) => SOLID_DECOR.has(d.kind) && d.x === x && d.y === y);
+  return !!zone.decor?.some(
+    (d) => (d.solid ?? SOLID_DECOR.has(d.kind)) && d.x === x && d.y === y,
+  );
 }
 
 /**
@@ -2525,7 +2575,7 @@ export function standableAt(
  * This exists so a test can pin the promise the art makes: if a tile looks like
  * a barrier, `blockedAt` must agree.
  */
-export const BARRIER_ART = new Set(['=', 'T', 'c', 'w', 'H', 'D', 'b', 'k']);
+export const BARRIER_ART = new Set(['=', 'T', 'c', 'w', 'H', 'D', 'b', 'k', 'N']);
 
 for (const [id, decor] of Object.entries(TOWN_DECOR)) {
   const zone = ZONES[id];

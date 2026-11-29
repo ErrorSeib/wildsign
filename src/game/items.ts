@@ -109,6 +109,61 @@ export const ITEMS: Record<string, Item> = {
     id: 'warden_seal', name: 'Warden Seal', kind: 'device', price: 0, devicePower: 8,
     desc: "A Warden's last resort. Almost never fails.",
   },
+
+  // Room keepsakes. Each hub interior hides one object that could only belong
+  // there; the collection is the reward, not another stack of salve.
+  lamp_chit: {
+    id: 'lamp_chit', name: 'Lamp-Room Chit', kind: 'key', price: 0,
+    desc: 'A brass tag for the west-row lamps. The number is scratched out and re-stamped twice.',
+  },
+  warp_thread: {
+    id: 'warp_thread', name: 'Warp Thread', kind: 'key', price: 0,
+    desc: 'A length of wool with a knot only one person in the loft knows how to finish.',
+  },
+  net_float: {
+    id: 'net_float', name: 'Chipped Net Float', kind: 'key', price: 0,
+    desc: 'Green glass, worn opaque by the sea. The chip matches the gate hinge.',
+  },
+  brine_cup: {
+    id: 'brine_cup', name: 'Unsalted Cup', kind: 'key', price: 0,
+    desc: 'A cup that has never once tasted of the second tide.',
+  },
+  eighth_slip: {
+    id: 'eighth_slip', name: 'Eighth-Metal Slip', kind: 'key', price: 0,
+    desc: 'An assay slip for a metal that is not in the ground. The signature is Lode’s.',
+  },
+  rain_swatch: {
+    id: 'rain_swatch', name: 'Rain Swatch', kind: 'key', price: 0,
+    desc: 'Bell-blue cloth, still soft. A whole bolt of this would cost more than the dye works.',
+  },
+  cup_mold: {
+    id: 'cup_mold', name: 'Cup Mold', kind: 'key', price: 0,
+    desc: 'A two-part mold for a cup. Not a sigil. Cinder signed the inside of the handle.',
+  },
+  quiet_leaf: {
+    id: 'quiet_leaf', name: 'Quiet Leaf', kind: 'key', price: 0,
+    desc: 'Frostbite leaf, dry and silent. It has stopped answering the fen.',
+  },
+  child_knot: {
+    id: 'child_knot', name: 'Child’s Knot', kind: 'key', price: 0,
+    desc: 'A dry knot that holds and lets go. Weir tied it three times to be sure.',
+  },
+  good_year: {
+    id: 'good_year', name: 'Good-Year Cork', kind: 'key', price: 0,
+    desc: 'A cider cork from the first cask that tasted like apples instead of last year.',
+  },
+  oldest_cutting: {
+    id: 'oldest_cutting', name: 'Oldest Cutting', kind: 'key', price: 0,
+    desc: 'A bud from the tree Bram will not name. It has not taken yet. It is trying.',
+  },
+  dry_board: {
+    id: 'dry_board', name: 'Dry Press-Board', kind: 'key', price: 0,
+    desc: 'A small press-board that has not swollen. Stem keeps it under the spare slats.',
+  },
+  eighth_tag: {
+    id: 'eighth_tag', name: 'Eighth Bell Tag', kind: 'key', price: 0,
+    desc: 'A blank brass tag, warm from a ringer’s hand. The red thread is still tied.',
+  },
 };
 
 export const TYPE_DEVICE: Record<TypeName, string> = {
