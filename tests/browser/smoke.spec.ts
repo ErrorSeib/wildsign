@@ -23,19 +23,86 @@ async function clearDialogs(page: Page, stopAtChoices = false): Promise<void> {
   throw new Error('dialog did not finish');
 }
 
-async function walkTo(page: Page, x: number, y: number): Promise<void> {
+type Tile = { x: number; y: number };
+
+const DIRECTIONS = [
+  { key: 'ArrowUp', dx: 0, dy: -1 },
+  { key: 'ArrowRight', dx: 1, dy: 0 },
+  { key: 'ArrowDown', dx: 0, dy: 1 },
+  { key: 'ArrowLeft', dx: -1, dy: 0 },
+] as const;
+
+async function playerTile(page: Page): Promise<Tile> {
   const player = page.locator('.entity.player');
-  for (let i = 0; i < 50; i++) {
-    const px = Number(await player.getAttribute('data-player-x'));
-    const py = Number(await player.getAttribute('data-player-y'));
-    if (px === x && py === y) return;
-    const key =
-      px < x ? 'ArrowRight' : px > x ? 'ArrowLeft' : py < y ? 'ArrowDown' : 'ArrowUp';
-    await page.keyboard.press(key);
-    // Movement is intentionally cadence-limited (190 ms normally).
-    await page.waitForTimeout(260);
+  return {
+    x: Number(await player.getAttribute('data-player-x')),
+    y: Number(await player.getAttribute('data-player-y')),
+  };
+}
+
+/**
+ * Walk to a tile with real key presses.
+ *
+ * This used to pick one direction per axis and press it fifty times. That is
+ * fine on open ground and hopeless the moment a single tile is in the way: the
+ * run failed on `could not walk to 6,5` while standing next to an obstruction
+ * one step from the door it wanted. A walker that can step *around* something
+ * tests the screens and transitions the spec is about, rather than testing that
+ * the town layout has not moved a sign.
+ *
+ * It stays honest: the target tile is still required exactly, movement is still
+ * the game's own keyboard input at its own cadence, and the search is bounded.
+ */
+async function walkTo(page: Page, x: number, y: number): Promise<void> {
+  const travelled: string[] = [];
+  const refused = new Map<string, Set<string>>();
+  let here = await playerTile(page);
+
+  const blocked = (tile: Tile, key: string): boolean =>
+    refused.get(`${tile.x},${tile.y}`)?.has(key) ?? false;
+  const remember = (tile: Tile, key: string): void => {
+    const id = `${tile.x},${tile.y}`;
+    const set = refused.get(id) ?? new Set<string>();
+    set.add(key);
+    refused.set(id, set);
+  };
+
+  for (let step = 0; step < 140; step++) {
+    if (here.x === x && here.y === y) return;
+
+    // Nearest first, so a detour is only taken when the direct way is shut.
+    const options = DIRECTIONS.map((direction) => ({
+      ...direction,
+      distance: Math.abs(here.x + direction.dx - x) + Math.abs(here.y + direction.dy - y),
+    }))
+      .filter((option) => !blocked(here, option.key))
+      .sort((a, b) => a.distance - b.distance);
+
+    if (!options.length) break;
+
+    let moved = false;
+    for (const option of options) {
+      await page.keyboard.press(option.key);
+      // Movement is intentionally cadence-limited (190 ms normally).
+      await page.waitForTimeout(260);
+      const next = await playerTile(page);
+      if (next.x === here.x && next.y === here.y) {
+        remember(here, option.key);
+        continue;
+      }
+      travelled.push(`${option.key}->${next.x},${next.y}`);
+      here = next;
+      moved = true;
+      break;
+    }
+    if (!moved) break;
   }
-  throw new Error(`could not walk to ${x},${y}`);
+
+  if (here.x === x && here.y === y) return;
+  throw new Error(
+    `could not walk to ${x},${y}; stopped on ${here.x},${here.y} after ` +
+      `${travelled.length} steps (last: ${travelled.slice(-6).join(' ') || 'none'})`,
+  );
 }
 
 async function leaveWorkshop(page: Page): Promise<void> {
