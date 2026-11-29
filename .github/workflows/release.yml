@@ -187,15 +187,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p staged-packages
+          mkdir -p artifacts
           for file in release/desktop/*.exe release/desktop/*.zip release/desktop/*.AppImage release/desktop/*.tar.gz; do
-            [ -e "$file" ] && cp "$file" staged-packages/
+            [ -e "$file" ] && cp "$file" artifacts/
           done
-          ls -l staged-packages
+          ls -l artifacts
 
+      # The save path must match the restore path: the cache version hash
+      # includes it, so staging in one directory and restoring into another
+      # silently misses even when the key exists.
       - uses: actions/cache/save@v4
         with:
-          path: staged-packages
+          path: artifacts
           key: staged-packages-${{ matrix.artifact }}-${{ github.run_id }}-${{ github.run_attempt }}
 
   publish:
@@ -219,6 +222,8 @@ jobs:
         with:
           path: artifacts
           key: staged-packages-windows-packages-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            staged-packages-windows-packages-${{ github.run_id }}-
           fail-on-cache-miss: true
 
       - name: Restore Linux packages
@@ -226,6 +231,8 @@ jobs:
         with:
           path: artifacts
           key: staged-packages-linux-packages-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            staged-packages-linux-packages-${{ github.run_id }}-
           fail-on-cache-miss: true
 
       - name: Normalise artifact names
