@@ -43,40 +43,44 @@ async function playerTile(page: Page): Promise<Tile> {
 /**
  * Walk to a tile with real key presses.
  *
- * This used to pick one direction per axis and press it fifty times. That is
- * fine on open ground and hopeless the moment a single tile is in the way: the
- * run failed on `could not walk to 6,5` while standing next to an obstruction
- * one step from the door it wanted. A walker that can step *around* something
- * tests the screens and transitions the spec is about, rather than testing that
- * the town layout has not moved a sign.
+ * Two rules matter here and neither is obvious from the map:
  *
- * It stays honest: the target tile is still required exactly, movement is still
- * the game's own keyboard input at its own cadence, and the search is bounded.
+ * 1. A door is a wall you walk into. `WALKABLE` in `zones.ts` covers
+ *    `. , g F f s ~ P v` and deliberately not `D`: the warp fires on the step
+ *    toward the doorway, from the tile in front of it. Asking to stand *on* a
+ *    door is asking for a move the engine forbids, which is exactly how this
+ *    suite failed.
+ * 2. Greedy one-key-at-a-time walking grinds against the first obstruction.
+ *    This walker orders the neighbours by how much closer they get, remembers
+ *    which edges it has already bounced off at each tile, and prefers tiles it
+ *    has not stood on yet, so it steps around a prop instead of shoving it.
+ *
+ * The target tile is still required exactly, movement is still the game's own
+ * keyboard input at its own cadence, and the search is bounded.
  */
 async function walkTo(page: Page, x: number, y: number): Promise<void> {
   const travelled: string[] = [];
   const refused = new Map<string, Set<string>>();
+  const visits = new Map<string, number>();
   let here = await playerTile(page);
 
   const blocked = (tile: Tile, key: string): boolean =>
     refused.get(`${tile.x},${tile.y}`)?.has(key) ?? false;
-  const remember = (tile: Tile, key: string): void => {
-    const id = `${tile.x},${tile.y}`;
-    const set = refused.get(id) ?? new Set<string>();
-    set.add(key);
-    refused.set(id, set);
-  };
+  const visited = (tile: Tile): number => visits.get(`${tile.x},${tile.y}`) ?? 0;
 
   for (let step = 0; step < 140; step++) {
     if (here.x === x && here.y === y) return;
 
-    // Nearest first, so a detour is only taken when the direct way is shut.
-    const options = DIRECTIONS.map((direction) => ({
-      ...direction,
-      distance: Math.abs(here.x + direction.dx - x) + Math.abs(here.y + direction.dy - y),
-    }))
+    const options = DIRECTIONS.map((direction) => {
+      const tile = { x: here.x + direction.dx, y: here.y + direction.dy };
+      return {
+        ...direction,
+        distance: Math.abs(tile.x - x) + Math.abs(tile.y - y),
+        seen: visited(tile),
+      };
+    })
       .filter((option) => !blocked(here, option.key))
-      .sort((a, b) => a.distance - b.distance);
+      .sort((a, b) => a.distance - b.distance || a.seen - b.seen);
 
     if (!options.length) break;
 
@@ -87,9 +91,13 @@ async function walkTo(page: Page, x: number, y: number): Promise<void> {
       await page.waitForTimeout(260);
       const next = await playerTile(page);
       if (next.x === here.x && next.y === here.y) {
-        remember(here, option.key);
+        const id = `${here.x},${here.y}`;
+        const set = refused.get(id) ?? new Set<string>();
+        set.add(option.key);
+        refused.set(id, set);
         continue;
       }
+      visits.set(`${next.x},${next.y}`, visited(next) + 1);
       travelled.push(`${option.key}->${next.x},${next.y}`);
       here = next;
       moved = true;
@@ -105,13 +113,25 @@ async function walkTo(page: Page, x: number, y: number): Promise<void> {
   );
 }
 
+/** Stand in the doorway of Rook's workshop and step in. */
+async function enterWorkshop(page: Page): Promise<void> {
+  // Cross the river at the bridge, then approach from the east: (7, 6) is the
+  // sign tile beside the bench, (6, 6) is the tile in front of the door.
+  await walkTo(page, 8, 6);
+  await walkTo(page, 6, 6);
+  await page.keyboard.press('ArrowUp'); // step into the doorway
+  await expect(page.locator('.hud-zone')).toContainText("Rook's Workshop");
+}
+
 async function leaveWorkshop(page: Page): Promise<void> {
-  // The rug occupies the tile directly below Rook. Walk down its east side,
-  // then step left onto the door tile at (6, 7).
+  // The rug occupies the tile below Rook. Walk down its east side, then press
+  // into the door tile at (6, 7); it is a doorway, not a floor.
   await walkTo(page, 7, 7);
   await page.keyboard.press('ArrowLeft');
   await page.waitForTimeout(260);
   await expect(page.locator('.hud-zone')).toContainText('Alder Hollow');
+  // Arriving puts you back on the workshop's doorstep; step down into the town.
+  await walkTo(page, 6, 6);
 }
 
 async function chooseMove(page: Page): Promise<void> {
@@ -151,12 +171,7 @@ test('title -> starter -> first battle -> journal', async ({ page }) => {
   // The new-game narration, then the walk to Rook's door.
   await expect(page.locator('.hud-zone')).toContainText('Alder Hollow');
   await clearDialogs(page);
-  // Cross the river at the bridge, then approach Rook's door from the east so
-  // the town sign does not block the way.
-  await walkTo(page, 8, 6);
-  await walkTo(page, 6, 5);
-  await page.keyboard.press('ArrowUp'); // step onto the workshop door
-  await expect(page.locator('.hud-zone')).toContainText("Rook's Workshop");
+  await enterWorkshop(page);
 
   // The rug below Rook is not walkable; talk to him from the east aisle.
   await walkTo(page, 7, 3);
@@ -171,7 +186,6 @@ test('title -> starter -> first battle -> journal', async ({ page }) => {
   // Leave the workshop, step around Rook's bench sign, recross at the bridge,
   // and meet Juno by the millrace.
   await leaveWorkshop(page);
-  await walkTo(page, 6, 6);
   await walkTo(page, 8, 6);
   await walkTo(page, 8, 10);
   await walkTo(page, 9, 10);
