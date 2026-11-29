@@ -254,17 +254,17 @@ const LINES: LineDef[] = [
       'A knee-high stone that grew up. It counts the years in the rings the quarry left across its back.',
     ] },
   { type: 'Volt', arch: 'quad', names: ['Voltmane'],
-    flavor: 'A static puff that shocks anyone who pets it wrong.' },
+    flavor: 'Its mane holds a charge for three days after a storm and refuses to be brushed.' },
   { type: 'Volt', arch: 'serpent', names: ['Arcwyrm'],
-    flavor: 'Coils around power lines to sleep, humming to itself.' },
+    flavor: 'Its scales have fused into ceramic rings that hum in a storm. Old pylons grow warm where it sleeps.' },
   { type: 'Frost', arch: 'quad', names: ['Glacierine'],
-    flavor: 'Leaves a thin sheet of ice wherever it sleeps.' },
+    flavor: 'A glacier that learned to walk slowly enough to keep its shape. It is older than the road it blocks.' },
   { type: 'Frost', arch: 'biped', names: ['Rimecolossus'],
-    flavor: 'A hanging icicle that decided it had legs.' },
+    flavor: 'A wall of blue ice with arms. It builds cairns and then stands in them for a season.' },
   { type: 'Gloom', arch: 'blob', names: ['Umbrawraith'],
-    flavor: 'A shadow that stayed behind after its owner left.' },
+    flavor: 'It pools in the low corner of a room and waits to be mistaken for a coat.' },
   { type: 'Gloom', arch: 'biped', names: ['Nightwarden'],
-    flavor: 'Speaks in the voice of whoever you miss most.' },
+    flavor: 'A tall shape in a long coat that waits at the edge of lamplight and never comes closer.' },
 ];
 
 const TYPE_BASE: Record<TypeName, [number, number, number, number]> = {
