@@ -1,4 +1,4 @@
-name: Release 0.76.1 apply
+name: Release 0.76.2 apply
 
 on:
   workflow_dispatch:
@@ -8,14 +8,14 @@ permissions:
 
 jobs:
   apply:
-    name: Apply, gate and publish 0.76.1
+    name: Apply, gate and publish 0.76.2
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
-      - name: Check out the release branch
+      - name: Check out development
         uses: actions/checkout@v4
         with:
-          ref: release/0.76.1
+          ref: development
           fetch-depth: 0
 
       - name: Use Node 22
@@ -24,19 +24,18 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Rebuild and apply the reviewed patch
+      - name: Rebuild and verify the reviewed patch
         run: |
           set -euo pipefail
-          cat .release-payload/0.76.1/p0[0-5] > /tmp/v0761.patch.gz
-          gzip -dc /tmp/v0761.patch.gz > /tmp/v0761.patch
-          actual="$(sha256sum /tmp/v0761.patch | cut -d' ' -f1)"
-          expected="0b0f1a69b8670d554eabecda73dec11408d43ad94934113f236a434aa5bcbcbb"
+          base64 -d .release-payload/0.76.2.patch.b64 > /tmp/v0762.patch
+          actual="$(sha256sum /tmp/v0762.patch | cut -d' ' -f1)"
+          expected="4065d457792f9aa124ff5c978e715a2ca83be665d3d21c06abc87b719e42ca53"
           echo "patch sha256: ${actual}"
           test "${actual}" = "${expected}"
-          git apply --check /tmp/v0761.patch
-          git apply /tmp/v0761.patch
-          grep -q '"version": "0.76.1"' package.json
-          echo "applied 0.76.1"
+          git apply --check /tmp/v0762.patch
+          git apply /tmp/v0762.patch
+          grep -q '"version": "0.76.2"' package.json
+          echo "applied 0.76.2"
 
       - name: Install
         run: npm ci
@@ -44,7 +43,7 @@ jobs:
       - name: Typecheck
         run: npx tsc --noEmit
 
-      - name: Unit and smoke tests
+      - name: Unit, smoke and collision
         run: npm test
 
       - name: Battle pass
@@ -96,10 +95,13 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add package.json package-lock.json \
-            src/game/sfx.ts src/game/store.ts src/game/zones.ts \
-            scripts/smoke.ts scripts/content-audit.ts \
-            CHANGELOG.md HANDOFF.md docs/DEVELOPMENT_LOG.md \
-            docs/releases/0.76.1.md
-          git commit -m "release: 0.76.1"
+            src/game/interiors.ts src/game/store.ts src/game/tileArt.ts src/game/zones.ts \
+            scripts/content-audit.ts scripts/smoke.ts \
+            CHANGELOG.md HANDOFF.md ROADMAP.md docs/BACKLOG.md docs/DEVELOPMENT_LOG.md \
+            docs/releases/0.76.2.md
+          git rm -r .release-payload
+          git rm -f .github/workflows/codemod.yml .github/workflows/docs-evidence.yml
+          git diff --cached --check
+          git commit -m "release: 0.76.2"
           git log -1 --format='%H %s'
           git push origin HEAD:development
