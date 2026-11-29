@@ -44,30 +44,8 @@ const EDITS = [
   },
   {
     file: 'src/game/zones.ts',
-    old: j(
-      " * A tile is a barrier when it is not walkable by its own artwork — walls, water,",
-      " * hedges, and every fence post and rail run ('=') — or when a standing prop",
-      ' * shares it.',
-      ' *',
-      ' * The step, the world-seam step, roamer wandering, the smoke',
-      ' * reachability model and the playthrough route planner all call this one',
-      ' * function, so the runtime and the tests can never drift into disagreeing about',
-      ' * what a wall is (they did, for props, and the harness walked into a barrel).',
-      ' */',
-    ),
-    new: j(
-      " * A tile is a barrier when it is not walkable by its own artwork — walls, water,",
-      " * hedges, and every fence post and rail run ('=') — or when a standing prop",
-      ' * or an object shares it. The step, the world-seam step, roamer wandering, the',
-      ' * smoke reachability model, the content audit and the playthrough route planner',
-      ' * all call this one function, so the runtime and the tests can never drift into',
-      ' * disagreeing about what a wall is.',
-      ' *',
-      ' * Objects were the last thing missing here (BL-007): the store blocked them on',
-      ' * its own, so a person, a sign or a secret cache stopped the player while every',
-      ' * model of the map said the tile was open. One rule now, one function.',
-      ' */',
-    ),
+    old: ' * shares it. The step, the world-seam step, roamer wandering, the smoke',
+    new: ' * or an object shares it. The step, the world-seam step, roamer wandering,',
   },
   {
     file: 'src/game/zones.ts',
@@ -91,12 +69,8 @@ const EDITS = [
   },
   {
     file: 'package.json',
-    old: j(
-      '    "test": "npm run test:smoke && npm run test:content && npm run act:pass",',
-    ),
-    new: j(
-      '    "test": "npm run test:smoke && npm run test:content && npm run act:pass && npm run collision:pass",',
-    ),
+    old: '    "test": "npm run test:smoke && npm run test:content && npm run act:pass",',
+    new: '    "test": "npm run test:smoke && npm run test:content && npm run act:pass && npm run collision:pass",',
   },
   {
     file: 'package.json',
