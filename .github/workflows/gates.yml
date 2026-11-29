@@ -1,0 +1,60 @@
+name: Source gates
+
+# BL-090: `release.yml` only runs its `Gates` job when `package.json`'s version
+# changes, so a push that edits `src/` without a version bump used to reach
+# `development` with nothing but the browser smoke suite run against it. This
+# workflow closes that hole by running the full AGENTS.md gate list on every
+# push that can change behaviour, whatever the version says.
+#
+# It does not replace the release workflow's own gates: those still guard the
+# build that produces the binaries. This one guards the branch.
+
+on:
+  push:
+    branches: [development]
+    paths:
+      - 'src/**'
+      - 'scripts/**'
+      - 'electron/**'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig.json'
+      - 'vite.config.ts'
+      - '.github/workflows/gates.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: source-gates-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    name: Gates (push)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Install
+        run: npm ci
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Unit, content and act gates
+        run: npm test
+      - name: Battle data pass
+        run: npm run battle:pass
+      - name: Story playthrough
+        run: npm run play
+      - name: Trainer playthrough
+        run: npm run play:trainers
+      - name: Text size QA
+        run: npm run test:text
+      - name: Build
+        run: npm run build
