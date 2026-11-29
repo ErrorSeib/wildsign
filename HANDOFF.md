@@ -4,9 +4,13 @@ Updated 2026-11-29 (foundation session). Read `AGENTS.md` first.
 
 ## State
 
-- Authoritative branch: **`development`**.
-- Latest release: **v0.68.0**, development prerelease, built and verified by
-  `.github/workflows/release.yml`.
+- Authoritative branch: **`development`**, head `569df80`.
+- Latest release: **`v0.68.0`** — non-draft development prerelease, seven assets,
+  built from `569df80` and verified by `.github/workflows/release.yml` (run
+  `46233426984`): every asset was downloaded back and matched `SHA256SUMS.txt`.
+- The tag `v0.68.0` points at `569df80`, the same commit the shipped source
+  archive contains. It was moved there from `a529a13` after the rebuild; the
+  commit history is intact.
 - Checkpoints exist for both pre-consolidation tips.
 - Stack unchanged: React + TypeScript + Vite + Electron.
 - No gameplay code was changed in the foundation session. The game is exactly
@@ -30,9 +34,19 @@ Updated 2026-11-29 (foundation session). Read `AGENTS.md` first.
   the meantime.
 - **Hardware:** audio mix, frame budget and human playtest need a person with a
   machine. They gate stable promotion, not prereleases.
+- **Unsigned binaries:** Windows SmartScreen warns on first run (BL-083). Code
+  signing is an owner cost decision.
+- **`browser-smoke.yml`** failed on an earlier commit this session and has not
+  been diagnosed. It is not part of the release gate.
 
 ## How to release
 
 Bump `version` in `package.json`, write `docs/releases/<version>.md`, push to
 `development`. The workflow does the rest and refuses to publish twice for the
 same tag.
+
+To republish an existing version — for example after a pipeline fix — dispatch
+`release.yml` on `development` with `force: true`. It rebuilds, re-uploads with
+`--clobber`, prunes anything the build did not produce, and only goes green when
+the release contains exactly the built files, their checksums match on download,
+and the tag points at the commit it built.
