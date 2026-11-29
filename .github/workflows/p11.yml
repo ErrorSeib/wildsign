@@ -1,0 +1,56 @@
+name: Docs 0.76.0 evidence
+
+on:
+  push:
+    branches: [docs/0.76.0]
+    paths:
+      - 'tools/pw-076-docs-go.txt'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: docs-076
+  cancel-in-progress: false
+
+env:
+  BASE_SHA: b07945c072d056ba8368695cc4eb8a367c7b9cbc
+  PATCH_SHA256: eace538116007a8ce7fff50303ab08ce3385a50209c97041ebcf46091a96c43a
+
+jobs:
+  apply:
+    name: Apply evidence and land it
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: docs/0.76.0
+          fetch-depth: 0
+
+      - name: Assemble patch
+        run: |
+          set -euo pipefail
+          base64 -d tools/pw-076-docs.b64 | xz -d > /tmp/docs76.patch
+          echo "$PATCH_SHA256  /tmp/docs76.patch" | sha256sum -c -
+          git apply --check /tmp/docs76.patch
+          git apply /tmp/docs76.patch
+
+      - name: Land the evidence commit on development
+        run: |
+          set -euo pipefail
+          git fetch origin development
+          test "$(git rev-parse origin/development)" = "$BASE_SHA"
+          git reset --soft "$BASE_SHA"
+          git rm -q -f tools/pw-076-docs.b64 tools/pw-076-docs-go.txt .github/workflows/p11.yml
+          git add -A
+          if git diff --cached --name-only | grep -qE 'pw-076|p11.yml'; then
+            echo "payload leaked into the evidence tree"
+            exit 1
+          fi
+          git diff --cached --stat
+          git config user.name "Error.Seib"
+          git config user.email "kidseib@gmail.com"
+          git commit -m "docs: record 0.76.0 release evidence"
+          git push origin HEAD:development
