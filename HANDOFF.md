@@ -15,10 +15,17 @@ Updated 2026-11-29 (v0.74.0). Read `AGENTS.md` first.
   Workshop leads to a 14x9 cellar with an NPC (Ondine), a hidden salve tin and a
   wall of tallies ending in CASSIEL. It is walkable from the first hub, optional,
   and has no requirement. Collision sweep and both playthroughs still pass.
-- **v0.74.0 ships from this commit.** The release id, tag SHA, workflow run ids
-  and the checksum cross-check are added to `docs/releases/0.74.0-evidence.md`
-  and to this file from observed API data after publication, not from a
-  workflow checkmark.
+- **v0.74.0 is published.** Release id `462303693`, tag `v0.74.0` on
+  `6d34017e0d5ef96375271452d583d3d8f0932f06` (`package.json` at 0.74.0), seven
+  assets, `Publish and verify` green in run `46257293697`. Sizes, GitHub digests
+  and the `SHA256SUMS.txt` cross-check: `docs/releases/0.74.0-evidence.md`.
+- **Browser smoke on that commit:** run `46258334787`, **success** (run #139,
+  job "Title to journal", 50 s).
+- **Packages now travel by Actions cache.** Artifact storage was full, so
+  `release.yml` stages both packages in `artifacts/`, saves them with
+  `actions/cache/save` and `enableCrossOsArchive: true`, and the Linux publish
+  job restores them with `fail-on-cache-miss`. The v0.74.0 run restored both and
+  published without touching artifact storage.
 
 ## Previous release (v0.73.0) — kept for the record
 
@@ -76,10 +83,10 @@ Updated 2026-11-29 (v0.74.0). Read `AGENTS.md` first.
 
 The State block below describes v0.71.0 and is kept for history.
 
-## State
+## Historical state (v0.71.0)
 
 - Authoritative branch: **`development`**.
-- Latest release: **`v0.71.0`** — development prerelease, published
+- Latest release at that time: **`v0.71.0`** — development prerelease, published
   2026-11-29T08:50:45Z, release id `462210714`, tag on
   `a3a8e656a8019c003fa318050fa91b5befb4047e`, seven assets. `Resolve version`,
   `Gates`, `Package Linux`, `Package Windows` and `Publish and verify` all

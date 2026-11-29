@@ -29,8 +29,10 @@ gates it, nothing points at it, and both playthrough scripts still finish.
 families fully staged, 137 authored acts, 131 objects each blocking its own tile;
 act pass 1,342/1,342; collision sweep 19 zones, 0 sealed object approaches, 0
 unreachable doors; changelog check); `npm run play` and `npm run play:trainers`
-both complete. Release run and browser smoke ids are recorded in `HANDOFF.md`
-and `docs/releases/0.74.0-evidence.md` once observed.
+both complete. Release run `46257293697` green (`Gates`, `Package Linux`,
+`Package Windows`, `Publish and verify`); release id `462303693`, tag `v0.74.0`
+on `6d34017`, seven assets, published `SHA256SUMS.txt` matching GitHub's asset
+digests line for line. Browser smoke run `46258334787` success (run #139).
 
 **Not verified.** Human playtest, audio mix, frame budget.
 
