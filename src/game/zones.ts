@@ -2282,6 +2282,25 @@ export function blockedAt(
 }
 
 /**
+ * "A player can be *standing* here", which is not the same as "not blocked".
+ *
+ * A ledge ('v') is hopped over, never stood on: the store refuses the upward
+ * step onto it and lands you below. So a tile in front of a door or an object is
+ * only a real approach when it is standable, not merely unblocked — asking that
+ * question with `blockedAt` alone counted a one-way hop as an unreachable
+ * approach and reported a sealed object that a player walks up to from the
+ * north. The sweep asks this instead.
+ */
+export function standableAt(
+  zone: Zone,
+  x: number,
+  y: number,
+  taken?: ReadonlySet<string>,
+): boolean {
+  return !blockedAt(zone, x, y, taken) && tileAt(zone, x, y) !== 'v';
+}
+
+/**
  * Every tile that is *drawn* as something you cannot walk through: fence posts
  * and rail runs ('='), border trees and hedges ('T'), boulders ('c'), water
  * ('w'), buildings ('H', 'D'), interior bunks and benches ('b', 'k').

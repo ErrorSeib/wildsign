@@ -36,6 +36,14 @@ const AUTHORED_STAGE_FAMILIES = [
   'Rootling',
   'Eelip',
   'Gulpip',
+  'Chirpet',
+  'Pipwing',
+  'Mothlet',
+  'Driftling',
+  'Swifttail',
+  'Cloudpup',
+  'Gritling',
+  'Flintlet',
 ];
 
 const failures: string[] = [];
@@ -87,6 +95,58 @@ for (const base of AUTHORED_STAGE_FAMILIES) {
         `(${shared.map((sp) => sp.name).join(', ')}) (BL-006)`,
     );
   }
+}
+
+// A family note describes the family, so two stages that read as the same
+// sentence with only the stage word swapped tell the player nothing (BL-006).
+const STAGE_WORDS = new Set(
+  ('hatchling fledgling juvenile adult elder young old baby mature final first ' +
+    'second third stage form evolved grown newborn larval pupal elderly').split(' '),
+);
+const contentWords = (line: string): Set<string> =>
+  new Set(
+    line
+      .toLowerCase()
+      .replace(/[^a-z\s]/g, ' ')
+      .split(/\s+/)
+      .filter((word) => word.length > 3 && !STAGE_WORDS.has(word)),
+  );
+const sharedContent = (left: Set<string>, right: Set<string>): number => {
+  let shared = 0;
+  for (const word of left) if (right.has(word)) shared += 1;
+  return shared / Math.max(1, Math.min(left.size, right.size));
+};
+
+for (const base of AUTHORED_STAGE_FAMILIES) {
+  const familyOf = SPECIES_BY_NAME[base];
+  if (!familyOf) continue;
+  const family = SPECIES.filter((sp) => sp.line === familyOf.line);
+  for (let i = 0; i < family.length; i += 1) {
+    for (let j = i + 1; j < family.length; j += 1) {
+      const left = family[i];
+      const right = family[j];
+      if (left.flavor.trim() === right.flavor.trim()) {
+        fail(`field note: ${base} stages ${left.name}/${right.name} are byte-identical (BL-006)`);
+        continue;
+      }
+      const shared = sharedContent(contentWords(left.flavor), contentWords(right.flavor));
+      if (shared >= 0.6) {
+        fail(
+          `field note: ${base} ${left.name}/${right.name} differ only by stage words ` +
+            `(${Math.round(shared * 100)}% shared content) (BL-006)`,
+        );
+      }
+    }
+  }
+}
+
+/** Families with one authored note per stage. Coverage can grow; not shrink. */
+const STAGED_FAMILY_FLOOR = 30;
+if (AUTHORED_STAGE_FAMILIES.length < STAGED_FAMILY_FLOOR) {
+  fail(
+    `field note: ${AUTHORED_STAGE_FAMILIES.length} fully staged, ` +
+      `the floor is ${STAGED_FAMILY_FLOOR} (BL-006)`,
+  );
 }
 
 // Count how many species still lean on their family's note, so the next batch

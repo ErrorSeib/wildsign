@@ -9,7 +9,7 @@
  * The run is deterministic: Math.random is seeded, and the battle queue is
  * flushed on the microtask queue instead of at 620ms a line.
  */
-import { ZONES, START_POS, WALKABLE, blockedAt, tileAt } from '../src/game/zones';
+import { ZONES, START_POS, WALKABLE, blockedAt, standableAt, tileAt } from '../src/game/zones';
 import type { Dir } from '../src/game/zones';
 import { movesOf, speciesOf, statsOf } from '../src/game/creature';
 import type { Creature } from '../src/game/creature';
@@ -302,7 +302,7 @@ async function collisionSweep(): Promise<number> {
       for (const [dx, dy] of CARDINALS) {
         const x = warp.x + dx;
         const y = warp.y + dy;
-        if (blockedAt(zone, x, y)) continue;
+        if (!standableAt(zone, x, y)) continue;
         targets.push({
           label: `door to ${warp.to}`,
           door: true,
@@ -314,7 +314,7 @@ async function collisionSweep(): Promise<number> {
       for (const [dx, dy] of CARDINALS) {
         const x = object.x + dx;
         const y = object.y + dy;
-        if (blockedAt(zone, x, y)) continue;
+        if (!standableAt(zone, x, y)) continue;
         targets.push({
           label: `${object.kind} ${object.id}`,
           door: false,
