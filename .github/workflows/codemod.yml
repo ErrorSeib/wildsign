@@ -1,7 +1,8 @@
 name: Apply 0.72.0 edits
 
 # One-shot: run the paperwork applier, gate it, and push. The version bump in
-# package.json is what starts release.yml.
+# package.json is what starts release.yml. Workflow files are never touched by
+# the push: the Actions token is not allowed to change one.
 
 on:
   push:
@@ -52,7 +53,7 @@ jobs:
           set -euo pipefail
           git config user.name "Error.Seib"
           git config user.email "kidseib@gmail.com"
-          git rm -q tools/apply-072g.mjs .github/workflows/codemod.yml
+          git rm -q tools/apply-072g.mjs
           git add -A
           git commit -m "release: 0.72.0"
           git push

@@ -1,5 +1,5 @@
 /**
- * One-shot applier, part seven: the 0.72.0 paperwork.
+ * One-shot applier, part seven: the 0.72.0 paperwork. Second trigger.
  *
  * The changelog is 190 KB and can only be edited in place; these are insertions
  * anchored on the newest entry, never replacements of the file.
