@@ -4,7 +4,7 @@ A creature-collecting RPG set in Vespera: 151 creatures, 4 legendaries, eight
 types, 36 trainers, eight sigil holds and a five-chapter story with a
 Lv. 100 campaign. React + TypeScript + Vite in an Electron shell.
 
-> **Status: development prerelease.** Playable start to finish. Not feature
+> **Status: prerelease.** Playable start to finish. Not feature
 > complete in the sense that matters — the world and the creatures are still
 > being authored. See [`ROADMAP.md`](ROADMAP.md) for what is next and
 > [`docs/MASTER_PLAN.md`](docs/MASTER_PLAN.md) for the plan behind it.

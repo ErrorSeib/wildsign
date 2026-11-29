@@ -9,7 +9,7 @@ Superseded on 2026-11-29 by two files that do different jobs:
 
 Current state at a glance: the game is complete and playable at v0.68.0 (151
 creatures + 4 legendaries, 8 types, 36 trainers, 8 sigils, five chapters,
-Lv. 100 campaign). It is published as a development prerelease. The work ahead
+Lv. 100 campaign). It is published as a prerelease. The work ahead
 is authored texture, not more systems — see `ROADMAP.md`.
 
 This file's previous long-form narrative remains in git history.

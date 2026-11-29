@@ -1,3 +1,25 @@
+## [0.76.4] — one name: Wildsign
+
+**The working title is retired.** The page title, window title, `productName`,
+installer and download filenames, prerelease titles and the README headline all
+read *Wildsign*. The repository is `kidseib/wildsign`, and the workflow that
+publishes a build is called `Wildsign prerelease`.
+
+**Existing saves keep working.** Electron names its Chromium profile after the
+product, and that profile is where the renderer keeps its localStorage save
+slots, so a rename would otherwise open on an empty save list.
+`electron/profile.cjs` copies the pre-rename `Poketales Undermon` profile once on
+first launch: caches and lock files are skipped, it stands down when an old build
+is still running, and it keeps using the old folder if the copy fails. `appId`
+and the `wildsign-save-v2:*` keys are unchanged, so an upgrade installs over the
+old copy and finds the same saves.
+
+**Observed evidence.** `npx tsc --noEmit` clean; `npm test` (smoke checks,
+content audit, act pass, collision sweep, gate parity, changelog check) clean;
+`npm run battle:pass`, `npm run play` and `npm run play:trainers` green; the
+Chromium text QA clean; `npm run build` clean. The release workflow re-downloads
+every published asset and checks it against `SHA256SUMS.txt`.
+
 ## [0.76.3] — thirteen rooms, not one room thirteen times
 
 **The shared kit grew axes.** `src/game/interiors.ts` still has one builder, but
