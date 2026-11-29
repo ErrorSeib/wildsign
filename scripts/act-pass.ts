@@ -2,7 +2,7 @@
  * ACT pass: proves an ACT changes the fight, not just the sentence.
  *
  * `scripts/content-audit.ts` checks the tables. This runs the real store: it
- * starts a wild battle, presses an ACT, and asserts the state actually moved -
+ * starts a wild battle, presses an ACT, asserts the state actually moved -
  * calm, the foe's stages, your HP, or the foe's lost turn - and then walks the
  * pacify route to a resolved spare.
  *
@@ -80,7 +80,10 @@ function topUp(game: StoreGame): void {
 for (const sp of SPECIES) {
   for (const def of actsFor(sp)) {
     const spec = EFFECTS[def.effect];
-    const { game } = wildBattle(sp.name);
+    // A mend heals a fraction of the bar, so the foe's return hit must not be
+    // able to cancel it: at L5 it cannot, and the assertion stays about the
+    // heal instead of about the damage roll.
+    const { game } = wildBattle(sp.name, spec.mend ? 5 : 24);
     const active = game.s.party[0];
     const before = {
       calm: game.battle!.calm,
@@ -135,7 +138,7 @@ for (const sp of SPECIES) {
 for (const sp of SPECIES) {
   const delaying = actsFor(sp).find((def) => EFFECTS[def.effect].delay);
   if (!delaying) continue;
-  const { game } = wildBattle(sp.name);
+  const { game } = wildBattle(sp.name, 5);
   const hpBefore = game.s.party[0].hp;
   game.act(delaying.id);
   check(
@@ -231,7 +234,7 @@ for (const name of authoredActSpecies()) {
 
 // --- 6. a failed spare still costs the turn -------------------------------
 {
-  const { game } = wildBattle('Pebblit');
+  const { game } = wildBattle('Pebblit', 5);
   const hpBefore = game.s.party[0].hp;
   game.spare();
   check('an unready spare is refused', game.canSpare() === false);
