@@ -1,0 +1,284 @@
+name: Rename to Wildsign
+
+# One-shot: renames the product to Wildsign everywhere a player sees it, adds
+# the profile adoption that keeps existing saves, verifies the result, and only
+# then commits. Every replacement asserts its match count, so a drifting file
+# fails the run instead of half-applying.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/rename-to-wildsign.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rename-to-wildsign
+  cancel-in-progress: false
+
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Apply the rename
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib
+          import re
+
+
+          def patch(path, pairs):
+              p = pathlib.Path(path)
+              text = p.read_text()
+              for old, new, expected in pairs:
+                  found = text.count(old)
+                  if found != expected:
+                      raise SystemExit(f"{path}: {found} matches, expected {expected}: {old[:60]!r}")
+                  text = text.replace(old, new)
+              p.write_text(text)
+              print(f"patched {path}")
+
+
+          patch("package.json", [
+              ('"description": "Poketales: Undermon — a creature-capture RPG in Vespera.",', '"description": "Wildsign — a creature-collecting RPG in Vespera.",', 1),
+              ('"productName": "Poketales Undermon",', '"productName": "Wildsign",', 1),
+              ('"desktopName": "Poketales Undermon",', '"desktopName": "Wildsign",', 1),
+          ])
+
+          patch("index.html", [
+              ('<title>Poketales: Undermon</title>', '<title>Wildsign</title>', 1),
+          ])
+
+          patch("electron/main.cjs", [
+              (' * Desktop shell for Poketales: Undermon.', ' * Desktop shell for Wildsign.', 1),
+              ("    title: 'Poketales: Undermon',", "    title: 'Wildsign',", 1),
+              ("const path = require('node:path');\n",
+               "const path = require('node:path');\n\nconst { adoptLegacyProfile } = require('./profile.cjs');\n", 1),
+              ("} else {\n  app.on('second-instance', () => {",
+               "} else {\n  // Saves live in the Chromium profile inside userData, which Electron names\n  // after the product; adopt the pre-rename profile once so they still open.\n  const userData = app.getPath('userData');\n  const adopted = adoptLegacyProfile({ appData: app.getPath('appData'), userData });\n  if (adopted !== userData) app.setPath('userData', adopted);\n\n  app.on('second-instance', () => {", 1),
+          ])
+
+          patch("electron-builder.yml", [
+              ("appId: com.kidseib.poketalesundermon\nproductName: Poketales Undermon\n",
+               "# appId keeps its pre-rename value on purpose: it is the installed app's identity,\n# and changing it would install the rename alongside the old copy instead of over it.\nappId: com.kidseib.poketalesundermon\nproductName: Wildsign\n", 1),
+              ("  executableName: Poketales Undermon", "  executableName: Wildsign", 1),
+              ("  executableName: poketales-undermon", "  executableName: wildsign", 1),
+              ("artifactName: Poketales-Undermon-", "artifactName: Wildsign-", 3),
+          ])
+
+          patch("scripts/release-notes.mjs", [
+              ("Poketales-Undermon-", "Wildsign-", 5),
+              ("`poketales-undermon`", "`wildsign`", 1),
+          ])
+
+          patch("README.md", [
+              ("# Poketales: Undermon\n", "# Wildsign\n", 1),
+          ])
+
+          patch("INSTALL.md", [
+              ("Poketales-Undermon-", "Wildsign-", 5),
+              ("`poketales-undermon`", "`wildsign`", 1),
+              ("%APPDATA%\\Poketales Undermon", "%APPDATA%\\Wildsign", 1),
+              ("~/.config/Poketales Undermon", "~/.config/Wildsign", 1),
+              ("*Settings → Apps → Poketales Undermon*", "*Settings → Apps → Wildsign*", 1),
+              ("- Linux: `~/.config/Wildsign`\n\nSaves are separate",
+               "- Linux: `~/.config/Wildsign`\n\nBuilds released under the old name stored their saves in a matching folder\n(`Poketales Undermon`). The first launch of a renamed build copies that profile\nacross once, so existing saves open normally; the old folder is then unused and\ncan be deleted.\n\nSaves are separate", 1),
+          ])
+
+          patch("KNOWN_ISSUES.md", [
+              ("8. **`main` is a separate docs-only history.** The full source lives on\n   `freebuff/b41d45a065e6e4fc70ab34ee`; merging needs `--allow-unrelated-histories` (see\n   `NEEDS_USER.md`).",
+               "8. **One branch.** `main` holds the full source and is the only branch; the old\n   scaffold branches are preserved as `checkpoint/*` tags (see `NEEDS_USER.md`).", 1),
+              ("9. **Name check pending.** “Poketales” is close to a well-known trademark. Nothing is published; get a\n   name check before any public release.",
+               "9. **Renamed to Wildsign.** The old working title sat close to two well-known trademarks;\n   the project and the build now say `Wildsign`. No formal trademark search has been run,\n   which is still worth doing before anything commercial.", 1),
+          ])
+
+          patch("AGENTS.md", [
+              ("# AGENTS.md — Poketales: Undermon (`kidseib/wildsign`)", "# AGENTS.md — Wildsign (`kidseib/wildsign`)", 1),
+              ("Poketales: Undermon is a complete creature-collecting RPG set in Vespera: 151", "Wildsign is a complete creature-collecting RPG set in Vespera: 151", 1),
+          ])
+
+          notes = pathlib.Path("NEEDS_USER.md")
+          text = notes.read_text()
+          section = """## 1. The name (done)
+\nThe project says `Wildsign` everywhere a player can see it: the page title, the\nwindow title, `productName`, the installer and download filenames, the release\ntitle and the README headline. The old working title is retired.\n\nTwo identifiers keep the old name on purpose, because changing them costs\nplayers their install or their saves:\n\n- **`appId: com.kidseib.poketalesundermon`** — the installed app's identity; a new\n  id would install alongside the old copy instead of over it.\n- **the user-data folder** — Electron names it after the product, so\n  `electron/profile.cjs` copies the pre-rename profile across on first launch\n  rather than opening on an empty save list.\n\nThe save and preference keys (`wildsign-save-v2:*`, `wildsign-prefs-v1`) already\nmatched the new name and did not change.\n\nLeft for you: nothing on the name. No formal trademark search has been run, and\nthat is still worth doing before anything commercial.\n\n"""
+          text = re.sub(r"## 1\\. The in-game title \\(decision\\).*?(?=## 2\\. Branch layout \\(done\\))", section, text, count=1, flags=re.S)
+          if "in-game title" in text:
+              raise SystemExit("NEEDS_USER.md: section 1 was not replaced")
+          notes.write_text(text)
+          print("patched NEEDS_USER.md")
+
+          pathlib.Path("electron/profile.cjs").write_text("""/**
+ * One-time adoption of the player profile that existed before the rename.
+ *
+ * Electron derives the path returned by app.getPath('userData') from the app
+ * name, and the renderer's localStorage (where every save slot lives) sits in
+ * that directory. A renamed product would therefore open on an empty save list,
+ * so the first launch of a renamed build copies the old profile across.
+ */
+
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+/** The folder Electron used for this app before it was called Wildsign. */
+const LEGACY_DIR_NAME = 'Poketales Undermon';
+
+/** Written beside the adopted profile so the copy never happens twice. */
+const MARKER = '.saves-adopted';
+
+/** Caches are worth neither the space nor the risk of copying a locked file. */
+const SKIP = new Set([
+  'Cache',
+  'CachedData',
+  'Code Cache',
+  'Crashpad',
+  'DawnCache',
+  'GPUCache',
+  'GrShaderCache',
+  'ShaderCache',
+  'SingletonCookie',
+  'SingletonLock',
+  'SingletonSocket',
+  'logs',
+]);
+
+/** True when a build still running under the old name is holding the profile. */
+function legacyIsRunning(legacy) {
+  try {
+    const target = fs.readlinkSync(path.join(legacy, 'SingletonLock'));
+    const dash = target.lastIndexOf('-');
+    if (dash === -1) return false;
+    const pid = Number(target.slice(dash + 1));
+    if (target.slice(0, dash) !== os.hostname()) return false;
+    if (!Number.isInteger(pid) || pid <= 0) return false;
+    process.kill(pid, 0);
+    return true;
+  } catch {
+    // No lock, an unreadable lock, or a stale one: safe to copy.
+    return false;
+  }
+}
+
+/**
+ * Returns the directory the app should keep its profile in: the current one
+ * when there is nothing to adopt, the legacy one when adopting is unsafe or
+ * failed. Never returns a path that leaves the player with no saves.
+ */
+function adoptLegacyProfile({ appData, userData, warn = (message) => console.warn(message) }) {
+  const legacy = path.join(appData, LEGACY_DIR_NAME);
+  if (path.resolve(legacy) === path.resolve(userData)) return userData;
+  if (!fs.existsSync(path.join(legacy, 'Local Storage'))) return userData;
+  if (
+    fs.existsSync(path.join(userData, 'Local Storage')) ||
+    fs.existsSync(path.join(userData, MARKER))
+  ) {
+    return userData;
+  }
+  if (legacyIsRunning(legacy)) {
+    warn(`the previous build is still running from ${legacy}; using it in place`);
+    return legacy;
+  }
+
+  try {
+    fs.cpSync(legacy, userData, {
+      recursive: true,
+      force: false,
+      errorOnExist: false,
+      filter: (source) => !SKIP.has(path.basename(source)),
+    });
+    fs.writeFileSync(path.join(userData, MARKER), `${legacy}\\n`);
+    return userData;
+  } catch (error) {
+    // A failed copy must never cost the player their saves.
+    warn(`could not adopt ${legacy} (${error.message}); continuing to use it`);
+    return legacy;
+  }
+}
+
+module.exports = { adoptLegacyProfile, LEGACY_DIR_NAME, MARKER };
+""")
+          print("wrote electron/profile.cjs")
+          PY
+
+      - name: Check the desktop shell parses
+        run: |
+          set -euo pipefail
+          node --check electron/main.cjs
+          node --check electron/profile.cjs
+
+      - name: Check the old profile is adopted exactly once
+        run: |
+          set -euo pipefail
+          node - <<'JS'
+          const assert = require('node:assert');
+          const fs = require('node:fs');
+          const os = require('node:os');
+          const path = require('node:path');
+          const { adoptLegacyProfile, MARKER } = require('./electron/profile.cjs');
+
+          const root = fs.mkdtempSync(path.join(os.tmpdir(), 'profile-'));
+          const appData = path.join(root, 'appdata');
+          const legacy = path.join(appData, 'Poketales Undermon');
+          const userData = path.join(appData, 'Wildsign');
+
+          fs.mkdirSync(path.join(legacy, 'Local Storage'), { recursive: true });
+          fs.writeFileSync(path.join(legacy, 'Local Storage', 'saves.ldb'), 'slot-data');
+          fs.mkdirSync(path.join(legacy, 'Cache'), { recursive: true });
+          fs.writeFileSync(path.join(legacy, 'Cache', 'blob'), 'cache');
+
+          assert.strictEqual(adoptLegacyProfile({ appData, userData }), userData);
+          assert.strictEqual(
+            fs.readFileSync(path.join(userData, 'Local Storage', 'saves.ldb'), 'utf8'),
+            'slot-data',
+            'the save file must be adopted',
+          );
+          assert.ok(!fs.existsSync(path.join(userData, 'Cache')), 'caches must not be copied');
+          assert.ok(fs.existsSync(path.join(userData, MARKER)), 'the marker must be written');
+          assert.strictEqual(adoptLegacyProfile({ appData, userData }), userData, 'second launch is a no-op');
+
+          const fresh = path.join(root, 'fresh');
+          assert.strictEqual(
+            adoptLegacyProfile({ appData: fresh, userData: path.join(fresh, 'Wildsign') }),
+            path.join(fresh, 'Wildsign'),
+            'a fresh install keeps the default folder',
+          );
+
+          console.log('profile adoption: ok');
+          JS
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Tests
+        run: npm test
+
+      - name: Build and check the page title
+        run: |
+          set -euo pipefail
+          npm run build
+          grep -q '<title>Wildsign</title>' dist/index.html
+          echo "renderer title: Wildsign"
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --stat
+          if git diff --cached --quiet; then
+            echo "nothing to change"
+            exit 0
+          fi
+          git commit -m "feat: rename the product to Wildsign and carry old saves across"
+          git push
