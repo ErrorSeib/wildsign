@@ -29,9 +29,11 @@ Make the roster stop looking quota-fitted. No new species.
   are rewritten.
 - BL-003 \u2014 **done** (v0.69.0): `npm test` runs a content audit that fails on
   an empty note or a cross-family duplicate.
-- BL-004 one behaviour line per species, used in the wild.
+- BL-004 — **done** (v0.76.0): every wild battle intro reads the species'
+  authored field note through `wildFieldNote()`.
 - BL-005 `KI-###` ids for known issues.
-- BL-006 a field note per stage, so no two species share one at all.
+- BL-006 — **done** (v0.76.0): all 53 multi-stage families staged, 0 of 151
+  guide species share a note, 155 distinct field notes.
 - BL-007 reconcile `blockedAt()` with whatever actually blocks zone `objects`.
 
 Exit: E9 and E10 hold, and the gate enforces E9 forever.
@@ -48,9 +50,9 @@ Exit: E3 and E8 hold; wild battles median 3\u20136 turns.
 
 ## M4 \u2014 World density \u2014 queued
 
-- BL-020 three optional areas, BL-021 six journal-backed side quests,
-  BL-022 interactive objects, BL-023 two approaches into three holds,
-  BL-024 earned fast travel.
+- BL-020 — **done** (v0.74.0–v0.76.0): the Hum Cellar, the Bell Vault and the
+  Drowned Shift. BL-021 six journal-backed side quests, BL-022 interactive
+  objects, BL-023 two approaches into three holds, BL-024 earned fast travel.
 
 Exit: E4 holds for a first-time player.
 

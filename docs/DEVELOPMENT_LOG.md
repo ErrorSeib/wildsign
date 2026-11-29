@@ -5,6 +5,48 @@ was verified, what was not.
 
 ---
 
+## 2026-11-29 (8) — the last shared note, a wild voice, and the Drowned Shift (v0.76.0)
+
+**BL-006 batch seven finishes the roster.** The last eight families with a
+family-level note now carry one line per stage: Snowlet/Frostail, Icikle/
+Iciknight, Flurrit/Flurrend, Chillbug/Chillcarapace, Frostcub/Frostjaw,
+Hollowling/Hollowmaw, Veilpup/Veilhound and Dimmoth/Gloomwing — sixteen
+species. **All 53 multi-stage families are staged, 0 of 151 guide species share
+a family note, and there are 155 distinct field notes.** The audit now reports
+53, not 54: `Monolith` is a single-stage family and had been inflating the
+count, so it was removed from `AUTHORED_STAGE_FAMILIES` and the floor was set to
+the true 53. The byte-identical and 60%-content stage-swap checks are unchanged
+and were exercised against a temporary duplicate before being reverted.
+
+**BL-004 consumer.** `wildFieldNote(sp)` in `acts.ts` returns the species'
+authored `flavor`; `store.beginBattle` pushes it into the wild intro after the
+type banter. The Guide and CHECK read the same field, so there is no second
+table. `scripts/guide-proof.ts` prints the wild line for all sixteen new stages,
+and `scripts/smoke.ts` asserts every species can read one.
+
+**The Drowned Shift (BL-020, third optional area).** Slagmoor's north row gains
+a fourth house and door at `(27,5)`, opening onto a 15x10 flooded seam. Nell,
+three one-way sluice wheels, a black sump, a once-only Grand Elixir and a static
+Frostjaw L26. The valves set `shiftValveA/B/C`; the third sets `shiftDrained`;
+the sump sets `shiftReward` and pays exactly once. This is a pump-and-flood
+puzzle, deliberately not another bell or sigil-ledger room. The return warp
+lands at `slagmoor (27,6)`.
+
+**Observed evidence.** `npx tsc --noEmit` clean. `npm test`: 625 smoke checks;
+155 species, 84 families, 155 distinct notes, 53 fully staged, 0 shared; 137
+authored acts; 145 objects; act pass 1,342/1,342; collision sweep 6,338 steps
+over 21 zones with 0 sealed approaches and 0 unreachable doors; gate parity;
+changelog check. `npm run battle:pass` 3,992/3,992. `npm run play` and
+`npm run play:trainers` both complete (36 trainers). Build 629.17 kB
+(201.78 kB gzip), CSS 55.70 kB. `npm run shift:proof` printed Nell, all three
+wheels and the sump, ending with all five flags true and one Grand Elixir.
+`npm run guide:proof` printed the guide card and wild line for all sixteen new
+stages.
+
+**Not verified.** Human playtest, audio mix, frame budget. Local Chromium still
+cannot launch without system libraries; CI text QA and browser smoke are the
+browser checks. The packaged binaries are not executed here.
+
 ## 2026-11-29 (7) — a bell vault, and forty-six staged families (v0.75.0)
 
 **BL-006 batch six.** Eight more families now carry one line per stage:

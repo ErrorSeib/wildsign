@@ -4,26 +4,27 @@
  * is caught: guide number, name, types, homes and `sp.flavor`.
  */
 import { SPECIES_BY_NAME } from '../src/game/creatures';
+import { wildFieldNote } from '../src/game/acts';
 import { GUIDE_NO } from '../src/game/guide';
 import { ZONES } from '../src/game/zones';
 
 const STAGES = [
-  'Sootling',
-  'Sootclaw',
-  'Kindlet',
-  'Kindlemaw',
-  'Charco',
-  'Charhide',
-  'Gneissel',
-  'Sandwrithe',
-  'Coilit',
-  'Coilfang',
-  'Battic',
-  'Batticlaw',
-  'Pylonlet',
-  'Pyloncrest',
-  'Joulet',
-  'Joulefang',
+  'Snowlet',
+  'Frostail',
+  'Icikle',
+  'Iciknight',
+  'Flurrit',
+  'Flurrend',
+  'Chillbug',
+  'Chillcarapace',
+  'Frostcub',
+  'Frostjaw',
+  'Hollowling',
+  'Hollowmaw',
+  'Veilpup',
+  'Veilhound',
+  'Dimmoth',
+  'Gloomwing',
 ];
 
 const homes = new Map<number, string[]>();
@@ -46,5 +47,6 @@ for (const name of STAGES) {
   console.log(`#${number} ${sp.name} — ${sp.types.join(' / ')}`);
   console.log(`home: ${(homes.get(sp.id) ?? []).join(' · ') || 'not found in the wild'}`);
   console.log(sp.flavor);
+  console.log(`wild: A wild ${sp.name} appeared! ${wildFieldNote(sp)}`);
   console.log('');
 }

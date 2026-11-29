@@ -1,8 +1,41 @@
 # Handoff
 
-Updated 2026-11-29 (v0.75.0). Read `AGENTS.md` first.
+Updated 2026-11-29 (v0.76.0). Read `AGENTS.md` first.
 
-## This release (v0.75.0) — read this before the State section below
+## This release (v0.76.0) — read this before the State section below
+
+- **BL-006 is complete.** Batch seven staged the final eight families:
+  Snowlet / Frostail, Icikle / Iciknight, Flurrit / Flurrend, Chillbug /
+  Chillcarapace, Frostcub / Frostjaw, Hollowling / Hollowmaw, Veilpup /
+  Veilhound, Dimmoth / Gloomwing. **53 of 53 multi-stage families fully staged,
+  0 of 151 guide species sharing a family note, 155 distinct field notes.**
+  `Monolith` is single-stage and was removed from the count, so the floor moved
+  to the true **53** in `scripts/content-audit.ts`. The byte-identical and
+  60%-shared stage-swap checks still fail on violations; both were exercised
+  against a temporary duplicate and the source was reverted before the green
+  run.
+- **BL-004 consumer is live.** `wildFieldNote(sp)` in `src/game/acts.ts` returns
+  the authored `flavor`; `store.beginBattle` pushes it after the type banter for
+  every wild encounter. Guide and CHECK read the same field. `guide:proof`
+  prints the wild line for all sixteen new stages; `smoke` asserts every species
+  has one.
+- **BL-020, third optional area: the Drowned Shift.** A fourth house on
+  Slagmoor's north row at `(27,5)` opens onto a 15x10 flooded seam. Nell, three
+  one-way sluice wheels, a black sump, a once-only Grand Elixir and a static
+  Frostjaw L26. `shiftValveA/B/C` → `shiftDrained` → `shiftReward`; the sump
+  pays once. Not a bell/ledger beat. Return warp is `slagmoor (27,6)`.
+- **Evidence.** `npm test`: 625 smoke checks, 53 staged families, 0 shared,
+  155 distinct notes, 145 objects, act 1,342/1,342, collision **6,338 steps over
+  21 zones, 0 sealed approaches, 0 unreachable doors**, gate parity, changelog.
+  `battle:pass` 3,992/3,992; `play` and `play:trainers` complete; build 629.17 kB
+  (201.78 kB gzip), CSS 55.70 kB. `shift:proof` observed all five flags true and
+  exactly one Grand Elixir; `guide:proof` printed all sixteen new cards.
+- **Release.** v0.76.0 is being published from this commit. The tag must target
+  this release commit (`package.json` 0.76.0); publication id, asset digests and
+  the SHA256SUMS cross-check are recorded in a docs-only follow-up commit. Do
+  not move the tag or overwrite the release.
+
+## Previous release (v0.75.0) — kept for the record
 
 - **BL-006, batch six.** Eight more families now give every stage its own line:
   Sootling / Sootclaw, Kindlet / Kindlemaw, Charco / Charhide, Gneissel /

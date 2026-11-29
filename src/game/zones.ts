@@ -1124,9 +1124,9 @@ const BASE_ZONES: Record<string, Zone> = {
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
       'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
       'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
-      'T,HHHHH,,,,HHHHH,,,,HHHHH,,,,T',
-      'T,HHHHH,,,,HHHHH,,,,HHHHH,,,,T',
-      'T,HHDHH,,,,HHDHH,,,,HHDHH,,,,T',
+      'T,HHHHH,,,,HHHHH,,,,HHHHH,HHHT',
+      'T,HHHHH,,,,HHHHH,,,,HHHHH,HHHT',
+      'T,HHDHH,,,,HHDHH,,,,HHDHH,HDHT',
       'T,,ss,,,,,,,ss,,,,,,,ss,,,,,,T',
       '.............................T',
       'T,========,,,,,,,,,,,,,,,,,,,T',
@@ -1144,6 +1144,7 @@ const BASE_ZONES: Record<string, Zone> = {
       { x: 4, y: 5, to: 'brann_house', tx: 6, ty: 6, label: "Brann's House" },
       { x: 13, y: 5, to: 'quarry_office', tx: 6, ty: 6, label: 'Quarry Office' },
       { x: 22, y: 5, to: 'tamsin_house', tx: 6, ty: 6, label: "Tamsin's House" },
+      { x: 27, y: 5, to: 'drowned_shift', tx: 7, ty: 8, label: 'the drowned shift' },
     ],
     objects: [
       {
@@ -1212,6 +1213,16 @@ const BASE_ZONES: Record<string, Zone> = {
         y: 17,
         kind: 'sign',
         lines: ['SLAGMOOR — pop. 91', 'Yard closed. Cairn west. Ashgate east, if Serle lets you.'],
+      },
+      {
+        id: 'shift_plate',
+        x: 26,
+        y: 6,
+        kind: 'sign',
+        lines: [
+          'THE DROWNED SHIFT — lower seam',
+          'Pumps removed by order of the Ashguild. Three wheels feed the sump. Mind the step.',
+        ],
       },
       {
         id: 'moor_cache',

@@ -1,3 +1,49 @@
+## [0.76.0] — the drowned shift, every stage, and a wild voice
+
+**BL-006, batch seven, and the last shared note.** The final eight families
+with a family-level note now give every stage its own: Snowlet / Frostail, Icikle
+/ Iciknight, Flurrit / Flurrend, Chillbug / Chillcarapace, Frostcub / Frostjaw,
+Hollowling / Hollowmaw, Veilpup / Veilhound and Dimmoth / Gloomwing — sixteen
+species. Each line is written against the body the renderer draws and carries a
+visible anatomy, a behaviour and a tell: the snow-fox kit sleeping a rib-print
+into the ice, the icicle knight saluting gateposts, the snow-drift rebuilding a
+roofless front room, the ice beetle answering its own echo half a beat late, the
+bear breaking the lake with its face, the hollow coat practicing your name, the
+fog hound whose fog stops when it stops, and the moth carrying the shape of the
+last flame it ate. **All 53 multi-stage families are staged**, and **0 of 151
+guide species still share a family note**: 155 distinct field notes across the
+151 guide species and 4 keepers. A single-stage family had been counted in the
+tally; it is removed, so `STAGED_FAMILY_FLOOR` is now the true **53**. The audit
+still fails on byte-identical stage notes and on pairs that share 60% of their
+content words after stage vocabulary is stripped.
+
+**BL-004, the species line reaches the player.** `wildFieldNote(sp)` now feeds
+the wild battle intro in the store: a wild encounter prints its type banter and
+then the species' own field note, the same authored line the Guide and CHECK
+read. There is one table, not a second drifting one, so anatomy, behaviour and
+tell cannot disagree between the battle screen and the guide. The guide proof
+prints the wild line for all sixteen new stages; the smoke suite asserts every
+species has one.
+
+**The Drowned Shift (BL-020, third optional area).** A fourth house on
+Slagmoor's north row opens onto a flooded lower seam. Nell kept the shift books
+until the spring came through the roof and the Ashguild took the pumps; three
+sluice wheels still turn, and a black sump sits between them. Opening all three
+drains the sump, pays out a Grand Elixir from a brass strongbox once, and wakes
+a static Frostjaw (L26) in the silt. The room is optional, has no sigil gate,
+and is a pump-and-flood puzzle, not another bell or sigil-ledger room. The
+collision sweep now walks **21 zones, 6,338 real steps, 145 objects, 0 sealed
+object approaches, 0 unreachable doors**; both playthrough scripts still finish.
+
+**Verification.** `npx tsc --noEmit` clean; `npm test` green (625 smoke checks,
+155 distinct notes, **53 families staged, 0 of 151 shared**, 137 authored acts,
+1,342/1,342 act checks, 21-zone collision sweep, gate parity, changelog);
+`npm run battle:pass` 3,992/3,992; `npm run play` and `npm run play:trainers`
+complete; production build clean at 629.17 kB renderer (201.78 kB gzip), CSS
+55.70 kB. The Drowned Shift proof printed the real dialogue, set all three valve
+flags and the drained reward flag, and paid exactly one Grand Elixir. Human
+playtest, audio mix and frame budget remain unverified.
+
 ## [0.75.0] — a bell below the market, and forty-six staged families
 
 **BL-006, batch six.** Eight more families now give every evolutionary stage its

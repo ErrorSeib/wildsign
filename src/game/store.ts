@@ -32,7 +32,7 @@ import type { Move, StatusName } from './moves';
 import { MOVES, STATUS_INFO, STRUGGLE } from './moves';
 import type { ActOption } from './act';
 import { actOptionsFor, resolveAct, spareReady } from './act';
-import { battleBanter, checkText } from './acts';
+import { battleBanter, checkText, wildFieldNote } from './acts';
 import type { Item } from './items';
 import { ITEMS, TYPE_DEVICE, getItem } from './items';
 import type { Interactable, TrainerDef, Zone } from './zones';
@@ -999,6 +999,12 @@ export class Game {
       case 'hatch':
         this.hatchScript();
         break;
+      case 'shift_valve':
+        this.shiftValveScript(obj);
+        break;
+      case 'shift_sump':
+        this.shiftSumpScript();
+        break;
       case 'cairn':
         this.cairnScript();
         break;
@@ -1168,6 +1174,68 @@ export class Game {
       'You should tell Rook.',
     ]);
     this.saveGame();
+  }
+
+  /** The Drowned Shift's three sluice wheels. Each one is a one-way choice. */
+  private shiftValveScript(obj: Interactable): void {
+    if (this.s.flags.shiftDrained) {
+      this.say(['The wheel is open and the sump is dry. There is nothing left to turn.']);
+      return;
+    }
+    const flagById: Record<string, string> = {
+      shift_valve_a: 'shiftValveA',
+      shift_valve_b: 'shiftValveB',
+      shift_valve_c: 'shiftValveC',
+    };
+    const flag = flagById[obj.id] ?? 'shiftValveA';
+    if (this.s.flags[flag]) {
+      this.say(['This wheel is already open. Water ticks through the channel beside it.']);
+      return;
+    }
+    this.s.flags[flag] = true;
+    const opened = ['shiftValveA', 'shiftValveB', 'shiftValveC'].filter(
+      (key) => this.s.flags[key],
+    ).length;
+    const lines = [...(obj.lines ?? []), `The wheel turns. ${opened} of 3 sluices are open.`];
+    if (opened === 3) {
+      this.s.flags.shiftDrained = true;
+      lines.push(
+        'The last of the water lets go of the sump with a long, wet sigh. The floor is mud, and something brass is sitting in it.',
+      );
+    }
+    this.saveGame();
+    this.say(lines);
+  }
+
+  /** The reward behind the Drowned Shift's three-wheel puzzle. */
+  private shiftSumpScript(): void {
+    const opened = ['shiftValveA', 'shiftValveB', 'shiftValveC'].filter(
+      (key) => this.s.flags[key],
+    ).length;
+    if (this.s.flags.shiftReward) {
+      this.say(['The sump is dry. The strongbox is empty, and the mud is already remembering the water.']);
+      return;
+    }
+    if (!this.s.flags.shiftDrained) {
+      this.say([
+        opened === 0
+          ? 'The sump is under black water. Three sluice channels feed it, and all three wheels are shut.'
+          : `The sump is still under water. ${opened} of 3 sluice wheels are open.`,
+        opened === 0
+          ? 'You can hear the wheels ticking somewhere above the waterline.'
+          : 'The level is falling, but not far enough to reach the bottom.',
+      ]);
+      return;
+    }
+    this.s.flags.shiftReward = true;
+    this.giveItem('grand_elixir', 1);
+    this.saveGame();
+    this.say([
+      'A brass strongbox sits in the silt, green with lime and still locked. The lock gives at the second knock.',
+      'Inside, wrapped in oilcloth, is a bottle with a season written on the cork.',
+      'You found 1× Grand Elixir.',
+      'At the edge of the silt, the bear gets to its feet.',
+    ]);
   }
 
   /** A keeper standing in its hollow: one encounter, and it stays until caught. */
@@ -1457,7 +1525,10 @@ export class Game {
           'Early routes run a few levels easier.',
       );
     }
-    if (opts.kind === 'wild') intro.push(battleBanter(speciesOf(opts.foe)));
+    if (opts.kind === 'wild') {
+      intro.push(battleBanter(speciesOf(opts.foe)));
+      intro.push(wildFieldNote(speciesOf(opts.foe)));
+    }
     this.touch();
     this.pushLines([...intro, `Go on, ${displayName(active)}!`], () => {
       if (this.battle) {

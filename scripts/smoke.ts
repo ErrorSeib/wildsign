@@ -26,7 +26,7 @@ import {
   speciesByName,
 } from '../src/game/creatures';
 import { ITEMS } from '../src/game/items';
-import { actOptionsFor, battleBanter, checkText } from '../src/game/acts';
+import { actOptionsFor, battleBanter, checkText, wildFieldNote } from '../src/game/acts';
 import {
   CHAPTERS,
   TRAINER_COUNT,
@@ -1050,6 +1050,10 @@ check(
   SPECIES.every((sp) => battleBanter(sp).length > 20),
 );
 check(
+  'every wild encounter can read its species field note',
+  SPECIES.every((sp) => wildFieldNote(sp) === sp.flavor && sp.flavor.trim().length > 20),
+);
+check(
   'a CHECK readout includes level, HP and flavour',
   checkText(speciesByName('Mossip'), 4, 11, 20).join(' ').includes('Lv 4') &&
     checkText(speciesByName('Mossip'), 4, 11, 20).join(' ').includes('11/20'),
@@ -1669,6 +1673,36 @@ check('start position walkable', WALKABLE.has(ZONES[START_ZONE].tiles[START_POS.
     'Gneissel and Coilit are no longer one cobra in two palettes',
     JSON.stringify(creatureGrid(gneissel, 0)) !== JSON.stringify(creatureGrid(coilit, 0)),
     'compared at frame 0',
+  );
+}
+
+// --- the Drowned Shift's three-wheel puzzle ----------------------------------
+{
+  game.newGame({ name: 'Shift' });
+  game.doWarp('drowned_shift', 7, 8);
+  const shift = ZONES.drowned_shift;
+  const object = (id: string) => shift.objects.find((o) => o.id === id)!;
+  for (const id of ['shift_valve_a', 'shift_valve_b', 'shift_valve_c']) {
+    game.runScript(object(id));
+  }
+  check(
+    'the three sluice wheels drain the Drowned Shift',
+    game.s.flags.shiftValveA === true &&
+      game.s.flags.shiftValveB === true &&
+      game.s.flags.shiftValveC === true &&
+      game.s.flags.shiftDrained === true,
+  );
+  const before = game.countOf('grand_elixir');
+  game.runScript(object('shift_sump'));
+  check(
+    'the drained sump pays out its strongbox once',
+    game.countOf('grand_elixir') === before + 1 && game.s.flags.shiftReward === true,
+    `${before} -> ${game.countOf('grand_elixir')}`,
+  );
+  game.runScript(object('shift_sump'));
+  check(
+    'the drained sump does not pay twice',
+    game.countOf('grand_elixir') === before + 1,
   );
 }
 

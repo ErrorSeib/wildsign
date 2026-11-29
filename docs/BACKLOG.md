@@ -11,18 +11,17 @@ the current milestone, P2 next, P3 later.
   v0.69.0 \u2014 all eight lines rewritten.
 - ~~**BL-003** Add a test that fails on any duplicate or empty flavour string.~~
   Closed v0.69.0 \u2014 `scripts/content-audit.ts`, run by `npm test`.
-- **BL-004** Give every species exactly one behaviour line used in the wild.
-  Still open: nothing consumes a per-species behaviour line yet, so authoring it
-  now would be dead data. Needs the wild encounter text path first.
+- ~~**BL-004** Give every species exactly one behaviour line used in the wild.~~
+  Closed v0.76.0 — `wildFieldNote(sp)` feeds every wild battle intro from the
+  same `flavor` field the Guide and CHECK read. No second table.
 - **BL-005** Renumber `KNOWN_ISSUES.md` to `KI-###` and cross-reference here.
-- **BL-006** Author a distinct field note for every evolutionary stage. In
-  progress: **46 of 84 families fully staged (v0.75.0)**, 16 of 151 guide
-  species still sharing a family note. The audit pins every authored family in
-  `AUTHORED_STAGE_FAMILIES`, fails when two stages of a counted family are
-  byte-identical or share 60% of their content words after stage vocabulary is
-  stripped, and prints the remaining count on every `npm test`. Do eight
-  families a batch and raise `STAGED_FAMILY_FLOOR` to the number the audit
-  reports.
+- ~~**BL-006** Author a distinct field note for every evolutionary stage.~~
+  Closed v0.76.0 — **all 53 multi-stage families are fully staged**, 0 of 151
+  guide species share a family note, and there are 155 distinct field notes. A
+  single-stage family (`Monolith`) had been counted in the old tally; it is
+  excluded, and `STAGED_FAMILY_FLOOR` is the true 53. The audit still fails on
+  byte-identical stages and on pairs that share 60% of their content words
+  after stage vocabulary is stripped; keep those checks for any future family.
 - ~~**BL-007** One rule, two implementations.~~ Closed v0.72.0 — `objectAt()`
   folds objects into `blockedAt()`, the store, planner and audit share it, and
   `collision:pass` walks every door and object approach with the real `move()`.
@@ -52,11 +51,12 @@ the current milestone, P2 next, P3 later.
 
 ## M4 \u2014 world density (P2)
 
-- **BL-020** Three optional areas with a reason to visit. In progress: the Hum
-  Cellar under Rook's Workshop landed in v0.74.0 (NPC, hidden cache, story
-  beat), and the Bell Vault under Bellwether landed in v0.75.0 (Ossa, ledger,
-  hidden grand elixir, static Batticlaw). One more, off the northern route or a
-  hold not already used.
+- ~~**BL-020** Three optional areas with a reason to visit.~~ Closed v0.76.0 —
+  the Hum Cellar under Rook's Workshop (v0.74.0), the Bell Vault under
+  Bellwether (v0.75.0), and the Drowned Shift under Slagmoor (v0.76.0: Nell,
+  three-wheel flood puzzle, once-only Grand Elixir, static Frostjaw L26). All
+  three are optional, signposted only by their doors, and in the collision
+  sweep.
 - **BL-021** Journal-backed side quest system (6 quests).
 - **BL-022** Interactive objects with persisted state.
 - **BL-023** Two approaches into each of the first three holds.

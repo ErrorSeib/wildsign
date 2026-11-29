@@ -15,6 +15,7 @@ const PROGRESSION = [
   'millrace_path',
   'slagmoor_road',
   'slagmoor',
+  'drowned_shift',
   'cairn_hollow',
   'ashgate',
   'foundry_yard',

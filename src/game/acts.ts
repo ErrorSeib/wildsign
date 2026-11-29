@@ -68,6 +68,18 @@ export function battleBanter(sp: Species): string {
   return lines[Math.floor(Math.random() * lines.length)];
 }
 
+/**
+ * The species' one field note, read in the wild (BL-004).
+ *
+ * This is deliberately the same authored line the Guide and CHECK use: the
+ * anatomy, behaviour and tell live in one place, so a wild encounter, a guide
+ * page and a CHECK cannot drift apart. `store.beginBattle` pushes it after the
+ * type banter, which makes the creature on screen read as itself.
+ */
+export function wildFieldNote(sp: Species): string {
+  return sp.flavor;
+}
+
 export function checkText(sp: Species, level: number, hp: number, maxHp: number): string[] {
   return [
     `CHECK \u2014 ${sp.name}`,

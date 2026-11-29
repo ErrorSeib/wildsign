@@ -18,7 +18,6 @@ const AUTHORED_STAGE_FAMILIES = [
   'Emberling',
   'Finlet',
   'Kitewing',
-  'Monolith',
   'Zaplet',
   'Shadeling',
   'Mossip',
@@ -60,6 +59,14 @@ const AUTHORED_STAGE_FAMILIES = [
   'Battic',
   'Pylonlet',
   'Joulet',
+  'Snowlet',
+  'Icikle',
+  'Flurrit',
+  'Chillbug',
+  'Frostcub',
+  'Hollowling',
+  'Veilpup',
+  'Dimmoth',
 ];
 
 const failures: string[] = [];
@@ -157,7 +164,7 @@ for (const base of AUTHORED_STAGE_FAMILIES) {
 }
 
 /** Families with one authored note per stage. Coverage can grow; not shrink. */
-const STAGED_FAMILY_FLOOR = 46;
+const STAGED_FAMILY_FLOOR = 53;
 if (AUTHORED_STAGE_FAMILIES.length < STAGED_FAMILY_FLOOR) {
   fail(
     `field note: ${AUTHORED_STAGE_FAMILIES.length} fully staged, ` +
