@@ -26,10 +26,15 @@ Updated 2026-11-29 (v0.76.1). Read `AGENTS.md` first.
   door accounted for, act 1,342/1,342, gate parity, changelog. `battle:pass`
   3,992/3,992; both playthroughs complete; build 633.02 kB (203.07 kB gzip),
   CSS 55.70 kB. Local `test:text` could not launch Chromium (`libglib` missing);
-  the release Gates job carries it.
-- **Release pending.** v0.76.1 is being published from this commit; publication
-  id, assets and the checksum cross-check belong in the follow-up evidence
-  commit. Do not move the tag or overwrite the release.
+  the release Gates job ran it and passed.
+- **Published.** v0.76.1 is [release `462382204`](https://github.com/kidseib/wildsign/releases/tag/v0.76.1),
+  tag on `427be89fc40b17d9e45277cbebd754291f8f8290`, seven assets,
+  `draft:false`, `prerelease:true`. Release run `46268226407` passed Resolve
+  version, Gates (including the Chromium text QA), Package Linux, Package
+  Windows and Publish and verify. The published `SHA256SUMS.txt` digest
+  `b267fa1f...` exactly matches a file reconstructed from the six asset digests
+  line for line. Browser smoke run `46269436684` succeeded on `427be89`.
+  Evidence: `docs/releases/0.76.1-evidence.md`.
 
 ## Previous release (v0.76.0) — kept for the record
 

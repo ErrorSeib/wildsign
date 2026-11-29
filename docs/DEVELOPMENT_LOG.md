@@ -39,12 +39,20 @@ objects, 0 sealed approaches, 0 unreachable doors**; gate parity; changelog.
 `battle:pass` 3,992/3,992. `play` and `play:trainers` both complete (36
 trainers). Build 633.02 kB (203.07 kB gzip), CSS 55.70 kB. Local `test:text`
 could not launch Chromium (`libglib-2.0.so.0` missing); the release Gates job
-runs it. The new blip has not been heard by a human.
+ran it and passed. The new blip has not been heard by a human.
 
-**Release path.** No git credentials, so the reviewed diff goes through a
-one-shot applier on a temporary branch: it runs the gates, commits `release:
-0.76.1`, pushes `development`, then `release.yml` is dispatched. Release id and
-checksum evidence are recorded in a docs-only follow-up after the run.
+**Release.** With no git credentials, one-shot applier run `46267862209`
+reconstructed the reviewed patch by SHA-256, applied it to a clean branch from
+`857f81c`, and passed typecheck, `npm test`, battle pass, both playthroughs,
+Chromium text QA and the production build before committing `release: 0.76.1` as
+`427be89fc40b17d9e45277cbebd754291f8f8290` on `development`. `release.yml` run
+`46268226407` then passed `Resolve version`, `Gates` (again including text QA),
+`Package Linux`, `Package Windows` and `Publish and verify`. Release id
+`462382204`, tag `v0.76.1`, seven assets, `draft:false`, `prerelease:true`. The
+published six-line `SHA256SUMS.txt` hashes to `b267fa1f...` exactly as a file
+reconstructed from GitHub's six asset digests, so every line matches its asset
+digest; evidence in `docs/releases/0.76.1-evidence.md`. Browser smoke run
+`46269436684` succeeded on `development` at `427be89` (run #176, 79 s).
 
 **Not verified.** Human playtest, audio mix, frame budget. The packaged binaries
 are built and checksum-verified by CI, not executed here.
