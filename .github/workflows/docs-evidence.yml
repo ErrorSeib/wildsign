@@ -1,4 +1,4 @@
-name: Docs 0.76.1 evidence apply
+name: Record 0.76.2 docs evidence
 
 on:
   workflow_dispatch:
@@ -7,36 +7,41 @@ permissions:
   contents: write
 
 jobs:
-  apply:
-    name: Apply v0.76.1 evidence docs
+  docs:
+    name: Commit release evidence
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Check out the docs branch
+      - name: Check out development
         uses: actions/checkout@v4
         with:
-          ref: docs/0.76.1-evidence
+          ref: development
           fetch-depth: 0
 
-      - name: Rebuild and apply the docs patch
+      - name: Apply the evidence patch
         run: |
           set -euo pipefail
-          gzip -dc .release-payload/0.76.1-docs.patch.gz > /tmp/v0761-docs.patch
-          actual="$(sha256sum /tmp/v0761-docs.patch | cut -d' ' -f1)"
-          expected="67f1690c18abd892a7d89f1c6c12f0b50c5620b608990fe2df315c2595b53818"
+          base64 -d .docs-payload.patch.gz.b64 | gzip -dc > /tmp/docs.patch
+          actual="$(sha256sum /tmp/docs.patch | cut -d' ' -f1)"
+          expected="ae905cb95d3960da3189b1125260b386272b503c028ed900c7e00d6f7bf8f800"
           echo "docs patch sha256: ${actual}"
           test "${actual}" = "${expected}"
-          git apply --check /tmp/v0761-docs.patch
-          git apply /tmp/v0761-docs.patch
-          test -f docs/releases/0.76.1-evidence.md
-          echo "applied v0.76.1 evidence"
+          git apply --check /tmp/docs.patch
+          git apply /tmp/docs.patch
+          test -f docs/releases/0.76.2-evidence.md
+          grep -q '462423018' docs/releases/0.76.2-evidence.md
+          grep -q '0f935848' CHANGELOG.md
+          grep -q 'a7393cd0e6f6d10088554371ebdd0d60ddae76b4' HANDOFF.md
+          grep -q 'Published release verification' docs/releases/0.76.2.md
 
-      - name: Commit and push development
+      - name: Commit the docs
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add HANDOFF.md docs/DEVELOPMENT_LOG.md docs/releases/0.76.1-evidence.md
-          git commit -m "docs: record 0.76.1 release evidence"
+          git add CHANGELOG.md HANDOFF.md docs/DEVELOPMENT_LOG.md docs/releases/0.76.2.md docs/releases/0.76.2-evidence.md
+          git rm .docs-payload.patch.gz.b64
+          git diff --cached --check
+          git commit -m "docs: record v0.76.2 release evidence"
           git log -1 --format='%H %s'
           git push origin HEAD:development
