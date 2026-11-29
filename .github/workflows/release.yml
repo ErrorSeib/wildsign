@@ -1,4 +1,4 @@
-name: Development prerelease
+name: Wildsign prerelease
 
 # A release only counts when this workflow has run every gate, packaged both
 # platforms, created a non-draft prerelease, and downloaded its own assets back
