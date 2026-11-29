@@ -1,9 +1,9 @@
 name: Apply 0.72.0 edits
 
-# The edit list is too large for the commit API, so it lives in five appliers
+# The edit list is too large for the commit API, so it lives in six appliers
 # that are checked into the tree for exactly as long as this workflow runs.
-# Nothing is pushed unless every gate passes, and the push removes the tools
-# and this workflow in the same commit.
+# Nothing is pushed unless every gate passes. Workflow files are never touched
+# by the push: the Actions token is not allowed to change one.
 
 on:
   push:
@@ -45,6 +45,7 @@ jobs:
           node tools/apply-072c.mjs
           node tools/apply-072d.mjs
           node tools/apply-072e.mjs
+          node tools/apply-072f.mjs
 
       - name: Typecheck
         run: npx tsc --noEmit
@@ -69,8 +70,7 @@ jobs:
           set -euo pipefail
           git config user.name "Error.Seib"
           git config user.email "kidseib@gmail.com"
-          git rm -q tools/apply-072a.mjs tools/apply-072b.mjs tools/apply-072c.mjs tools/apply-072d.mjs tools/apply-072e.mjs tools/apply-072z.mjs
-          git rm -q .github/workflows/codemod.yml
+          git rm -q tools/apply-072a.mjs tools/apply-072b.mjs tools/apply-072c.mjs tools/apply-072d.mjs tools/apply-072e.mjs tools/apply-072f.mjs tools/apply-072z.mjs
           git add -A
           git commit -m "collision: objects and the walk grid share one rule (BL-007)"
           git push

@@ -1,86 +1,15 @@
 /**
- * One-shot applier, part three: release caller, content audit, act table.
+ * One-shot applier, part three: content audit and act table.
+ *
+ * The release.yml rewrite that used to live here is a workflow-file edit, and
+ * the Actions token is not allowed to push one. The parity check covers that
+ * file instead.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 
 const j = (...lines) => lines.join('\n');
 
 const EDITS = [
-  {
-    file: '.github/workflows/release.yml',
-    old: j(
-      '    runs-on: ubuntu-latest',
-      '    timeout-minutes: 30',
-      '    steps:',
-      '      - uses: actions/checkout@v4',
-      '',
-      '      - uses: actions/setup-node@v4',
-      '        with:',
-      '          node-version: 22',
-      '          cache: npm',
-      '',
-      '      - name: Install',
-      '        run: npm ci',
-      '',
-      '      - name: Typecheck',
-      '        run: npx tsc --noEmit',
-      '',
-      '      - name: Unit and smoke tests',
-      '        run: npm test',
-      '',
-      '      - name: Battle pass',
-      '        run: npm run battle:pass',
-      '',
-      '      - name: Campaign playthrough',
-      '        run: npm run play',
-      '',
-      '      - name: Trainer coverage',
-      '        run: npm run play:trainers',
-      '',
-      '      - name: Install Chromium for the text audit',
-      '        run: npx playwright install --with-deps chromium',
-      '',
-      '      - name: Start dev server for the text audit',
-      '        run: |',
-      '          set -euo pipefail',
-      '          nohup npm run dev -- --host 127.0.0.1 --port 3000 > /tmp/dev-server.log 2>&1 &',
-      '          for attempt in $(seq 1 60); do',
-      '            if curl -sf http://127.0.0.1:3000/ > /dev/null; then',
-      '              echo "dev server ready after ${attempt} attempts"',
-      '              exit 0',
-      '            fi',
-      '            sleep 2',
-      '          done',
-      '          echo "dev server did not become ready"',
-      '          cat /tmp/dev-server.log',
-      '          exit 1',
-      '',
-      '      - name: Text QA',
-      '        run: npm run test:text',
-      '',
-      '      - name: Production build',
-      '        run: |',
-      '          set -euo pipefail',
-      '          npm run build',
-      '          echo "--- renderer bundle ---"',
-      '          ls -l dist/assets/*.js || true',
-      '          du -sh dist',
-      '',
-      '      - name: Upload text audit evidence',
-      '        if: always()',
-      '        uses: actions/upload-artifact@v4',
-      '        with:',
-      '          name: text-qa',
-      '          path: /tmp/text-qa',
-      '          if-no-files-found: ignore',
-      '          retention-days: 7',
-    ),
-    new: j(
-      '    # BL-090 follow-up: the release build consumes the same gate list the',
-      '    # branch does. One file, so the two can never drift apart again.',
-      '    uses: ./.github/workflows/gates.yml',
-    ),
-  },
   {
     file: 'scripts/content-audit.ts',
     old: j(
@@ -99,9 +28,7 @@ const EDITS = [
   },
   {
     file: 'scripts/content-audit.ts',
-    old: j(
-      'for (const id of Object.keys(EFFECTS) as EffectId[]) {',
-    ),
+    old: 'for (const id of Object.keys(EFFECTS) as EffectId[]) {',
     new: j(
       '/** How many species carry authored acts. Coverage may grow; it may not shrink (BL-011). */',
       'const AUTHORED_ACT_FLOOR = 137;',
@@ -158,9 +85,7 @@ const EDITS = [
   },
   {
     file: 'src/game/act.ts',
-    old: j(
-      "import type { TypeName } from './types';",
-    ),
+    old: "import type { TypeName } from './types';",
     new: j(
       "import type { TypeName } from './types';",
       "import { VERDANT_ACTS } from './acts/verdant';",
@@ -175,9 +100,7 @@ const EDITS = [
   },
   {
     file: 'src/game/act.ts',
-    old: j(
-      'const SPECIES_ACTS: Record<string, [ActDef, ActDef]> = {',
-    ),
+    old: 'const SPECIES_ACTS: Record<string, [ActDef, ActDef]> = {',
     new: j(
       'const SPECIES_ACTS: Record<string, [ActDef, ActDef]> = {',
       '  // The roster, one type file at a time (BL-011). A species appears in exactly',
