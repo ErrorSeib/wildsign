@@ -1,4 +1,4 @@
-name: Apply 0.73.0 content
+name: Publish 0.73.0
 
 on:
   push:
@@ -11,12 +11,12 @@ permissions:
   contents: write
 
 concurrency:
-  group: apply-073
+  group: publish-073
   cancel-in-progress: false
 
 jobs:
-  apply:
-    name: Apply and gate
+  paperwork:
+    name: Paperwork and gate
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -27,7 +27,7 @@ jobs:
       - name: Install
         run: npm ci --no-audit --no-fund
       - name: Apply
-        run: node tools/pw-073a.mjs
+        run: node tools/pw-073b.mjs
       - name: Typecheck
         run: npx tsc --noEmit
       - name: Gates
@@ -37,7 +37,7 @@ jobs:
           set -euo pipefail
           git config user.name "Error.Seib"
           git config user.email "kidseib@gmail.com"
-          git rm -q tools/pw-073a.mjs
+          git rm -q tools/pw-073b.mjs
           git add -A
-          git commit -m "feat(content): eight families get a note per stage, and a ledge is not a standable tile"
+          git commit -m "release: 0.73.0"
           git push

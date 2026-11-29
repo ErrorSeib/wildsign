@@ -1,0 +1,4 @@
+// One-shot applier: repair CHANGELOG.md, add the checker, bump to 0.73.0.
+import { readFileSync, writeFileSync } from 'node:fs';
+
+const CHECKER = Buffer.from('LyoqCiAqIFRoZSBjaGFuZ2Vsb2cgaGFzIHRvIGJlIHJlYWRhYmxlIHRvcCB0byBib3R0b20sIGFuZCBpdCBoYWQgc3RvcHBlZCBiZWluZwogKiB0cnVzdHdvcnRoeTogYSByZWxlYXNlIHNlY3Rpb24gd2FzIG1pc3NpbmcgZW50aXJlbHkgKDAuNjkuMCksIG9uZSBoZWFkaW5nIGhhZAogKiBkcmlmdGVkIG91dCBvZiB0aGUgYnJhY2tldGVkIGZvcm0sIGFuZCBub3RoaW5nIGNoZWNrZWQgdGhlIG9yZGVyLiBUaGlzIHJ1bnMKICogaW5zaWRlIG5wbSB0ZXN0IChCTC0wODkpLgogKi8KaW1wb3J0IHsgcmVhZEZpbGVTeW5jIH0gZnJvbSAnbm9kZTpmcyc7Cgpjb25zdCBmaWxlID0gcmVhZEZpbGVTeW5jKCdDSEFOR0VMT0cubWQnLCAndXRmOCcpOwpjb25zdCBwa2cgPSBKU09OLnBhcnNlKHJlYWRGaWxlU3luYygnaGFja2FnZS5qc29uJywgJ3V0Zjg=') + '') as { version: string };
