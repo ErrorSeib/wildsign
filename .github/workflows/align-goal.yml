@@ -1,0 +1,54 @@
+name: Align goal doc
+
+# One-shot: GOAL.md is the repo's stated source of truth for the product, so it
+# should not keep naming a product title that no longer exists.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/align-goal.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  align:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Point the goal doc at the new name
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path('GOAL.md')
+          text = p.read_text()
+          pairs = [
+              ('# Poketales: Undermon — Project Goal (source of truth)', '# Wildsign — Project Goal (source of truth)', 1),
+              ('In-world the creatures are called **Undermon**, and the product is **Poketales: Undermon**', 'In-world the creatures are called **Undermon**, and the product is **Wildsign**', 1),
+          ]
+          for old, new, expected in pairs:
+              found = text.count(old)
+              if found != expected:
+                  raise SystemExit('GOAL.md: ' + str(found) + ' matches, expected ' + str(expected) + ': ' + repr(old[:60]))
+              text = text.replace(old, new)
+          p.write_text(text)
+          print('patched GOAL.md')
+          PY
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add GOAL.md
+          if git diff --cached --quiet; then
+            echo "nothing to change"
+            exit 0
+          fi
+          git commit -m "docs: point the goal doc at Wildsign"
+          git push
