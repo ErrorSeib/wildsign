@@ -40,6 +40,25 @@ const ARCH_ACTS: Record<Arch, ActOption[]> = {
   ],
 };
 
+/**
+ * A creature's answer to being spoken to. These are keyed on the act, not on
+ * the type: Pet and Fetch used to produce the same sentence, which taught the
+ * player that the second option did nothing. The act decides what happens;
+ * the type only colours the fallback for an act added later without a line.
+ */
+const ACT_LINES: Record<string, string> = {
+  pet: 'It leans into your hand, then remembers it is supposed to be wild and pretends it did not.',
+  fetch: 'It watches the pebble land, looks back at you, and does not move. Point made.',
+  bow: 'It returns the bow, slightly deeper, because it has decided it outranks you.',
+  joke: 'It laughs. Then it checks whether you laughed, and laughs again, harder.',
+  hiss: 'It hisses back: the polite version, the one that means noted.',
+  charm: 'It takes one slow step toward you. From something with that many teeth, that is a compliment.',
+  whistle: 'It answers your note, then adds one of its own that you cannot follow.',
+  compliment: 'It puffs up, forgets to be intimidating, and has to start over.',
+  poke: 'It jiggles. It would like it noted that it did not have to.',
+  admire: 'It turns so the shell catches the light, which is the entire point of having a shell.',
+};
+
 const TYPE_REACTIONS: Record<TypeName, string> = {
   Verdant: 'It rustles, embarrassed, and pretends it was a bush the whole time.',
   Ember: 'A few sparks pop off its shoulders. That is probably a laugh.',
@@ -91,8 +110,8 @@ export function actOptionsFor(sp: Species): ActOption[] {
 }
 
 export function actReaction(sp: Species, actionId: string): string {
-  if (actionId === 'check') return `CHECK — ${sp.name}`;
-  return `${TYPE_REACTIONS[sp.types[0]]}`;
+  if (actionId === 'check') return `CHECK \u2014 ${sp.name}`;
+  return ACT_LINES[actionId] ?? TYPE_REACTIONS[sp.types[0]];
 }
 
 export function battleBanter(sp: Species): string {
@@ -102,8 +121,8 @@ export function battleBanter(sp: Species): string {
 
 export function checkText(sp: Species, level: number, hp: number, maxHp: number): string[] {
   return [
-    `CHECK — ${sp.name}`,
-    `Lv ${level} · HP ${Math.max(0, hp)}/${maxHp} · ${sp.types.join(' / ')}`,
+    `CHECK \u2014 ${sp.name}`,
+    `Lv ${level} \u00b7 HP ${Math.max(0, hp)}/${maxHp} \u00b7 ${sp.types.join(' / ')}`,
     sp.flavor,
   ];
 }

@@ -28,6 +28,26 @@ jobs:
       - name: Run browser smoke
         run: npm run test:browser
 
+      # Playwright writes a page snapshot and a trace into test-results/ when a
+      # spec fails, then this workflow used to upload them and say nothing. A
+      # red run with no reason in the log is not a diagnosis, so the context is
+      # printed here as well as retained as an artefact.
+      - name: Show failure context
+        if: failure()
+        run: |
+          echo '::group::Playwright page snapshot'
+          found=0
+          while IFS= read -r f; do
+            found=1
+            echo "--- $f"
+            cat "$f"
+          done < <(find test-results -name 'error-context.md' 2>/dev/null)
+          [ "$found" -eq 1 ] || echo 'no error-context.md written'
+          echo '::endgroup::'
+          echo '::group::test-results contents'
+          find test-results -type f -printf '%10s  %p\n' 2>/dev/null | sort -rn | head -40 || echo 'no test-results directory'
+          echo '::endgroup::'
+
       - name: Upload failure artifacts
         if: failure()
         uses: actions/upload-artifact@v4
