@@ -206,9 +206,12 @@ jobs:
           node-version: 22
           cache: npm
 
+      # Only the packaged builds belong in a release. The text audit uploads
+      # screenshots as run evidence and must never end up as a download.
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
+          pattern: '*-packages'
           merge-multiple: true
 
       - name: Add source archive
@@ -253,6 +256,38 @@ jobs:
           TAG="${{ needs.prepare.outputs.tag }}"
           gh release upload "$TAG" artifacts/* --repo "$GITHUB_REPOSITORY" --clobber
 
+      - name: Enforce the published asset set
+        run: |
+          set -euo pipefail
+          TAG="${{ needs.prepare.outputs.tag }}"
+          RELEASE_ID="$(gh api "repos/${GITHUB_REPOSITORY}/releases/tags/${TAG}" --jq .id)"
+
+          ls -1 artifacts | sort > expected-assets.txt
+          : > release-assets.txt
+          for page in 1 2 3 4 5 6 7 8 9 10; do
+            page_json="$(gh api "repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}/assets?per_page=100&page=${page}")"
+            count="$(printf '%s' "$page_json" | jq 'length')"
+            [ "$count" -eq 0 ] && break
+            printf '%s' "$page_json" | jq -r '.[] | "\(.id) \(.name)"' >> release-assets.txt
+          done
+
+          awk 'NR==FNR { keep[$1] = 1; next } !($2 in keep)' \
+            expected-assets.txt release-assets.txt > stray-assets.txt || true
+
+          echo "release assets: $(wc -l < release-assets.txt)"
+          echo "expected:       $(wc -l < expected-assets.txt)"
+
+          if [ -s stray-assets.txt ]; then
+            echo "removing assets that are not part of this build:"
+            cat stray-assets.txt
+            while read -r asset_id asset_name; do
+              gh api -X DELETE "repos/${GITHUB_REPOSITORY}/releases/assets/${asset_id}"
+              echo "removed ${asset_name}"
+            done < stray-assets.txt
+          else
+            echo "asset set is exact"
+          fi
+
       - name: Verify the published release
         run: |
           set -euo pipefail
@@ -267,13 +302,16 @@ jobs:
           ls -l
 
           # Every byte must match the manifest that ships with the release.
-          sha256sum -c SHA256SUMS.txt
+          if ! sha256sum -c SHA256SUMS.txt; then
+            echo "::error::checksum verification failed for $TAG"
+            exit 1
+          fi
 
           # The payload people actually install must be present.
-          test "$(ls -1 *.exe | wc -l)" -ge 2 || { echo "missing Windows executables"; exit 1; }
-          test "$(ls -1 *.AppImage | wc -l)" -ge 1 || { echo "missing Linux AppImage"; exit 1; }
-          test "$(ls -1 *.tar.gz | wc -l)" -ge 1 || { echo "missing Linux tar.gz"; exit 1; }
-          test "$(ls -1 *.zip | wc -l)" -ge 2 || { echo "missing Windows zip or source archive"; exit 1; }
+          test "$(ls -1 *.exe | wc -l)" -ge 2 || { echo "::error::missing Windows executables"; exit 1; }
+          test "$(ls -1 *.AppImage | wc -l)" -ge 1 || { echo "::error::missing Linux AppImage"; exit 1; }
+          test "$(ls -1 *.tar.gz | wc -l)" -ge 1 || { echo "::error::missing Linux tar.gz"; exit 1; }
+          test "$(ls -1 *.zip | wc -l)" -ge 2 || { echo "::error::missing Windows zip or source archive"; exit 1; }
 
           # Published, not a draft, and pointing at the commit we built.
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,url,assets \
@@ -291,9 +329,9 @@ jobs:
           TAG_SHA="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG}" --jq .object.sha)"
           echo "tag commit: ${TAG_SHA}"
           echo "built commit: ${GITHUB_SHA}"
-          test "$TAG_SHA" = "$GITHUB_SHA" || {
-            echo "tag points at $TAG_SHA but this run built $GITHUB_SHA";
-            exit 1;
-          }
+          if [ "$TAG_SHA" != "$GITHUB_SHA" ]; then
+            echo "::error::tag points at $TAG_SHA but this run built $GITHUB_SHA"
+            exit 1
+          fi
 
           echo "::notice::Released $TAG — verified by downloading and checksumming every asset."
