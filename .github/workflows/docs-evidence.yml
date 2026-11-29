@@ -1,0 +1,42 @@
+name: Docs 0.76.1 evidence apply
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    name: Apply v0.76.1 evidence docs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out the docs branch
+        uses: actions/checkout@v4
+        with:
+          ref: docs/0.76.1-evidence
+          fetch-depth: 0
+
+      - name: Rebuild and apply the docs patch
+        run: |
+          set -euo pipefail
+          gzip -dc .release-payload/0.76.1-docs.patch.gz > /tmp/v0761-docs.patch
+          actual="$(sha256sum /tmp/v0761-docs.patch | cut -d' ' -f1)"
+          expected="67f1690c18abd892a7d89f1c6c12f0b50c5620b608990fe2df315c2595b53818"
+          echo "docs patch sha256: ${actual}"
+          test "${actual}" = "${expected}"
+          git apply --check /tmp/v0761-docs.patch
+          git apply /tmp/v0761-docs.patch
+          test -f docs/releases/0.76.1-evidence.md
+          echo "applied v0.76.1 evidence"
+
+      - name: Commit and push development
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add HANDOFF.md docs/DEVELOPMENT_LOG.md docs/releases/0.76.1-evidence.md
+          git commit -m "docs: record 0.76.1 release evidence"
+          git log -1 --format='%H %s'
+          git push origin HEAD:development
