@@ -20,6 +20,13 @@ Updated 2026-11-29 (v0.72.0). Read `AGENTS.md` first.
   0.68.0, one sealed object approach (reported, not a failure), and the
   standing gaps: human playtest, audio mix, frame budget.
 
+- **v0.72.0 is published.** Release id `462244610`, tag `v0.72.0` on
+  `e357180`, seven assets, `Publish and verify` green in run `46248934303`.
+  Sizes, digests and the SHA256SUMS cross-check:
+  `docs/releases/0.72.0-evidence.md`.
+- **Browser smoke on that commit:** run `46249968877`, **success** (61 s,
+  run #112).
+
 The State block below describes v0.71.0 and is kept for history.
 
 ## State
