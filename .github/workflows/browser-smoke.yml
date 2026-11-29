@@ -25,33 +25,67 @@ jobs:
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
 
+      # Playwright writes its verdict to stdout and its page snapshot to
+      # test-results/. A failed run used to say nothing but "exit code 1" in
+      # the log and hide the reason in an artifact, so the output is teed and
+      # the reason is republished as a check annotation.
       - name: Run browser smoke
-        run: npm run test:browser
+        run: |
+          set -o pipefail
+          npm run test:browser 2>&1 | tee playwright-output.log
 
-      # Playwright writes a page snapshot and a trace into test-results/ when a
-      # spec fails, then this workflow used to upload them and say nothing. A
-      # red run with no reason in the log is not a diagnosis, so the context is
-      # printed here as well as retained as an artefact.
-      - name: Show failure context
+      - name: Report failure reason
         if: failure()
         run: |
-          echo '::group::Playwright page snapshot'
-          found=0
-          while IFS= read -r f; do
-            found=1
-            echo "--- $f"
-            cat "$f"
-          done < <(find test-results -name 'error-context.md' 2>/dev/null)
-          [ "$found" -eq 1 ] || echo 'no error-context.md written'
-          echo '::endgroup::'
-          echo '::group::test-results contents'
-          find test-results -type f -printf '%10s  %p\n' 2>/dev/null | sort -rn | head -40 || echo 'no test-results directory'
-          echo '::endgroup::'
+          node - <<'EOF'
+          const fs = require('fs');
+          const path = require('path');
+
+          function announce(title, body) {
+            if (!body) return;
+            const flat = body.replace(/\r/g, '').replace(/\n/g, ' %0A ').slice(0, 8000);
+            console.log(`::error title=${title}::${flat}`);
+          }
+
+          let verdict = '';
+          try {
+            const raw = fs.readFileSync('playwright-output.log', 'utf8');
+            const lines = raw.split(/\r?\n/);
+            const interesting = lines.filter((line) =>
+              /Error:|expect\(|Timed out|waiting for|Call log|locator|Error Context/.test(line),
+            );
+            verdict = interesting.slice(0, 20).join('\n') || lines.slice(-25).join('\n');
+          } catch (error) {
+            verdict = `playwright-output.log unreadable: ${error.message}`;
+          }
+          announce('Browser smoke verdict', verdict);
+
+          const roots = [];
+          try {
+            const walk = (dir) => {
+              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, entry.name);
+                if (entry.isDirectory()) walk(full);
+                else if (entry.name === 'error-context.md') roots.push(full);
+              }
+            };
+            if (fs.existsSync('test-results')) walk('test-results');
+          } catch (error) {
+            roots.push(`unreadable: ${error.message}`);
+          }
+          for (const file of roots.slice(0, 2)) {
+            const text = typeof file === 'string' && fs.existsSync(file) ? fs.readFileSync(file, 'utf8') : '';
+            announce(`Page snapshot (${path.basename(path.dirname(file))})`, text.slice(0, 4000));
+          }
+          console.log(`error-context files: ${roots.length}`);
+          EOF
 
       - name: Upload failure artifacts
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: browser-smoke-artifacts
-          path: test-results/
+          path: |
+            test-results/
+            playwright-output.log
           if-no-files-found: ignore
