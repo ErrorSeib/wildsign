@@ -301,12 +301,10 @@ The State block below describes v0.71.0 and is kept for history.
 
 - **Owner decision:** the working title's trademark exposure and the final name
   (see `NEEDS_USER.md`). Identifiers are frozen until then.
-- **Owner decision:** whether `main` should become `development`'s target. The
-  safe one-command merge is documented in `NEEDS_USER.md`.
 - **Hardware:** audio mix, frame budget and human playtest need a person with a
   machine. They gate stable promotion, not prereleases.
 - **Unsigned binaries:** Windows SmartScreen warns on first run (BL-083).
-- **No git credentials in the agent environment.** The repository is private.
+- **No git credentials in the agent environment.** The repository is public.
   This session worked from a downloaded tar checkout and pushed the reviewed
   diff through a one-shot CI applier; every gate ran in CI. There is still no
   `git clone`/`git push` path from the sandbox. A full-file upsert is the only
@@ -321,7 +319,7 @@ The State block below describes v0.71.0 and is kept for history.
 ## How to release
 
 Bump `version` in `package.json`, write `docs/releases/<version>.md`, push to
-`development`. The workflow does the rest and refuses to publish twice for the
+`main`. The workflow does the rest and refuses to publish twice for the
 same tag.
 
 Two things the workflow does that the notes file must not:
@@ -335,7 +333,7 @@ Two things the workflow does that the notes file must not:
   published checksums against the API's per-asset `digest` field and record the
   result in `docs/releases/<version>-evidence.md`.
 
-To republish an existing version dispatch `release.yml` on `development` with
+To republish an existing version dispatch `release.yml` on `main` with
 `force: true`. It rebuilds, re-uploads with `--clobber`, prunes anything the
 build did not produce, and only goes green when the release contains exactly the
 built files, their checksums match on download, and the tag points at the commit

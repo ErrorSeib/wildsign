@@ -20,25 +20,23 @@ texture without breaking what already works.
 
 | Ref | Role |
 | --- | --- |
-| `development` | **Authoritative.** All work happens here. All releases are tagged here. |
-| `main` | Legacy docs-only stub (`b171abc`, unrelated history). Not the source of truth. |
-| `archive-main-docs-only` | Frozen copy of the old `main` tip, kept so the stub history is never lost. |
+| `main` | **Authoritative.** The only branch. All work happens here; all releases are tagged here. |
+| `checkpoint/main-stub-final-2026-11-29` | Tag on `06cf225`, the old `main` stub tip. |
 | `checkpoint/main-stub-2026-11-29` | Tag on `b171abc`. |
 | `checkpoint/dev-0.68.0` | Tag on `e05be01`, the last pre-consolidation game commit. |
 
-`main` and `development` have **unrelated histories**. Do not "fix" that by
-force-pushing or by rewriting refs. See `docs/DEVELOPMENT_LOG.md` for the
-consolidation record and `NEEDS_USER.md` for the single owner action that
-reconciles the default branch.
+The branches `development`, `archive-main-docs-only`, `docs/0.76.0`,
+`release/0.76.0` and `freebuff/*` no longer exist; their tips are preserved as
+`checkpoint/*` tags. See `docs/DEVELOPMENT_LOG.md` for the consolidation record.
 
 ## 3. Standing authorization (owner approved 2026-11-29)
 
 Without asking each time, an agent session **may**:
 
-- commit and push to `development` (never force-push);
+- commit and push to `main` (never force-push);
 - create annotated or lightweight tags of the form `v<semver>` and
   `checkpoint/<name>`;
-- publish **development prereleases** to this repository's existing Releases
+- publish **prereleases** to this repository's existing Releases
   page (prerelease flag on, never marked latest);
 - edit documentation, CI workflows and release tooling;
 - add a dependency when the task genuinely needs it, with a note in the commit.
@@ -64,12 +62,12 @@ Lv. 100 and all 8 sigils.
 4. **No new runtime dependency for the renderer** unless the plan justifies it.
 The renderer is one boot chunk by design (see `docs/ARCHITECTURE.md`).
 5. **Deployable build stays deployable.** `npm run build` plus the electron
-packaging scripts must keep working on `development`.
+packaging scripts must keep working on `main`.
 
 ## 5. Release contract
 
 The pipeline is `.github/workflows/release.yml`. It runs on a `v*` tag push, on
-a push to `development`, and on manual dispatch.
+a push to `main`, and on manual dispatch.
 
 A build counts as **published** only when all of the following are true:
 
@@ -167,7 +165,7 @@ Cloud sessions have no audio device, no GPU and no human playtester. Therefore:
 - visual polish is **unverified by eye** beyond DOM/layout assertions;
 - game feel is **unverified** — only scripted playthroughs run.
 
-These limits do not block development prereleases. They block stable release
+These limits do not block prereleases. They block stable release
 promotion, which needs a human pass. State the limitation in the release notes
 instead of implying the build was played.
 

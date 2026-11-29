@@ -20,9 +20,8 @@ the front-facing title and keep *Poketales: Undermon* as a retired subtitle.
 
 **Nothing in the build has been renamed.** Renaming would touch save keys and the
 bundle id (`com.kidseib.poketalesundermon`), which would break existing saves and
-installed copies, so it is a deliberate decision, not a cleanup. The repository
-name was changed to `poketales-undermon` on 2026-11-29; switching that to
-`wildsign` later is a single rename, not a migration.
+installed copies, so it is a deliberate decision, not a cleanup. The repository itself is now `wildsign` (renamed 2026-11-29); the in-build
+rename is the remaining step.
 
 What I need from you: **yes to the rename**, **no**, or **a different name**. Then
 I will do the build-side migration properly in one release, with a
