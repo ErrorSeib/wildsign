@@ -1,6 +1,8 @@
 name: Record 0.76.2 docs evidence
 
 on:
+  push:
+    branches: [development]
   workflow_dispatch:
 
 permissions:
