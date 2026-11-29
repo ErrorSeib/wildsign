@@ -17,6 +17,9 @@ interface Tone {
 let ctx: AudioContext | null = null;
 
 function audio(): AudioContext | null {
+  // The headless playthrough scripts import the store, and the store now calls
+  // the interaction blip. Keep the synth silent rather than throwing there.
+  if (typeof window === 'undefined') return null;
   if (!ctx) {
     const Ctor =
       window.AudioContext ??
@@ -80,6 +83,12 @@ function noise(ms = 120, vol = 0.07, at = 0): void {
 export const sfx = {
   cursor(): void {
     tone({ hz: 660, ms: 40, vol: 0.025 });
+  },
+
+  /** A soft two-note answer when someone turns to speak to you. */
+  talk(): void {
+    tone({ hz: 392, to: 440, ms: 58, type: 'triangle', vol: 0.026 });
+    tone({ hz: 587, ms: 46, type: 'triangle', vol: 0.015, at: 42 });
   },
 
   hit(): void {

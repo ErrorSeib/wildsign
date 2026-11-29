@@ -39,6 +39,7 @@ import type { Interactable, TrainerDef, Zone } from './zones';
 import { partyAnchorLevel, postgameWildLevel, wildLevel } from './levels';
 import { RIVAL_LEVEL } from './campaign';
 import {
+  SEALED_DOOR_LINES,
   START_POS,
   START_ZONE,
   TRAINER_CLASS_FRAME,
@@ -53,6 +54,7 @@ import type { Stages } from './engine';
 import { calcDamage, catchChance, chooseFoeMove, newStages, speedOf } from './engine';
 import { keyText } from './keys';
 import { prefs } from './prefs';
+import { sfx } from './sfx';
 import { effWord } from './types';
 import { WEATHER_LABEL, WEATHER_OPEN } from './weather';
 
@@ -773,6 +775,15 @@ export class Game {
     const warp = zone.warps.find((w) => w.x === tx && w.y === ty);
     if (warp) {
       this.doWarp(warp.to, warp.tx, warp.ty);
+      return;
+    }
+    // A visible door with no warp is not a dead tile. It is closed, and it says
+    // why. The content audit makes every door either a warp or one of these.
+    if (tileAt(zone, tx, ty) === 'D') {
+      sfx.talk();
+      this.say([
+        SEALED_DOOR_LINES[zone.id] ?? 'The door is barred from the inside.',
+      ]);
     }
   }
 
@@ -792,6 +803,17 @@ export class Game {
     if (!next?.world) return false;
     if (next.requires && !this.s.flags[next.requires.flag]) {
       this.say(next.requires.lines);
+      return true;
+    }
+    if (from.id === START_ZONE && !this.hasStarter()) {
+      this.say(
+        [
+          'Mara leans out of the bridge office before you reach the rail.',
+          '"Not without a partner, you don\u2019t. Rook is still holding yours \u2014 warm windows, north lane."',
+          'She waits until you turn back.',
+        ],
+        { name: 'Mara' },
+      );
       return true;
     }
     const lx = wx - next.world.x;
@@ -916,6 +938,9 @@ export class Game {
 
   // ------------------------------------------------------------ interaction
   talkTo(obj: Interactable): void {
+    // Every person, trainer, shop and script gets a small voice blip. Signs and
+    // pickups stay quiet; they are paper and tin, not someone answering you.
+    if (obj.kind !== 'sign' && obj.kind !== 'item') sfx.talk();
     switch (obj.kind) {
       case 'sign':
         this.say(obj.lines ?? ['...']);
@@ -1004,6 +1029,9 @@ export class Game {
         break;
       case 'shift_sump':
         this.shiftSumpScript();
+        break;
+      case 'bridge_mara':
+        this.bridgeMaraScript();
         break;
       case 'cairn':
         this.cairnScript();
@@ -1113,7 +1141,13 @@ export class Game {
 
   junoScript(): void {
     if (!this.hasStarter()) {
-      this.say(["Rook's been waiting on you all morning. Go on in."], { name: 'Juno' });
+      this.say(
+        [
+          "Rook's been waiting on you all morning. Go on in.",
+          'And do not try the bridge before you have a partner. Mara will only send you back.',
+        ],
+        { name: 'Juno' },
+      );
       return;
     }
     if (this.s.flags.junoBeaten) {
@@ -1151,6 +1185,37 @@ export class Game {
             after: ['I am not done. I am just resting.'],
           }),
       },
+    );
+  }
+
+  bridgeMaraScript(): void {
+    if (!this.hasStarter()) {
+      this.say(
+        [
+          'You are Rook\u2019s new one, then. He has been at that window since dawn.',
+          'The bridge stays shut until you have a partner. Not my rule \u2014 the moor\u2019s.',
+          'Warm windows, north lane. Go on. I will keep the rail warm.',
+        ],
+        { name: 'Mara' },
+      );
+      return;
+    }
+    if (!this.s.flags.junoBeaten) {
+      this.say(
+        [
+          'Rook\u2019s partner. Good. Juno has been pacing the square since breakfast.',
+          'She will not say it, but she has been waiting to see what you picked.',
+        ],
+        { name: 'Mara' },
+      );
+      return;
+    }
+    this.say(
+      [
+        'That is a Warden\u2019s coat if I ever saw one. Rook will be insufferable.',
+        'Bridge is yours. Mind the loose board past the second post.',
+      ],
+      { name: 'Mara' },
     );
   }
 
@@ -1467,6 +1532,22 @@ export class Game {
     trainer?: TrainerDef;
     rematchTier?: number;
   }): void {
+    // A run that never picked a partner used to reach `party[0]` here and
+    // crash. No interaction may start a fight with an empty side; send the
+    // player back to the one room that can fix it instead.
+    if (this.s.party.length === 0) {
+      this.say(
+        [
+          'You reach for a partner and find no one beside you.',
+          this.hasStarter()
+            ? 'The workshop can put your party back together. For now, the wild Undermon loses interest.'
+            : 'Rook is still holding your partner at the workshop on the north lane.',
+          'The grass closes over the trail, and you turn back toward Alder Hollow.',
+        ],
+        { onDone: () => this.doWarp('workshop', 6, 6) },
+      );
+      return;
+    }
     const party = this.s.party;
     let activeIndex = party.findIndex((c) => c.hp > 0);
     if (activeIndex < 0) {

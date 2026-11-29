@@ -953,6 +953,83 @@ check('wildsign level caps', !!fused && fused.wildsign.level <= 40, String(fused
 // --- live store: gate, movement, save ----------------------------------------
 game.newGame({ name: 'Smoke' });
 while (game.dialog) game.advanceDialog();
+
+// The first town's bridge is a story gate. A run that ignores Rook cannot
+// wander into the moor with no partner, and if an older save is already out
+// there, a wild encounter must refuse to open a battle rather than crash on
+// `party[0]`.
+game.player = { x: 29, y: 7, dir: 'right' };
+game.move('right');
+check(
+  'a partnerless run is held at the Alder bridge',
+  game.zone().id === START_ZONE && game.player.x === 29,
+  `${game.zone().id}@${game.player.x},${game.player.y}`,
+);
+check(
+  'the bridge gate names Rook and the missing partner',
+  !!game.dialog && /Rook|partner/i.test(game.dialog.lines.join(' ')),
+  game.dialog?.lines.join(' ') ?? 'no dialog',
+);
+while (game.dialog) game.advanceDialog();
+
+game.s.party = [];
+game.doWarp('millrace_path', 15, 1);
+game.startWildBattle();
+check('a wild encounter with no partner is refused', game.battle === null && !!game.dialog);
+while (game.dialog) game.advanceDialog();
+check(
+  'the refusal returns the run to Rook\u2019s workshop',
+  game.zone().id === 'workshop' && game.player.x === 6 && game.player.y === 6,
+  `${game.zone().id}@${game.player.x},${game.player.y}`,
+);
+
+// Both decorative doors in the starting town now open. Before this pass they
+// were the two visible 'D' tiles with no warp behind them.
+game.newGame({ name: 'Doors' });
+while (game.dialog) game.advanceDialog();
+game.player = { x: 15, y: 6, dir: 'up' };
+game.move('up');
+check('the bridge office door opens', game.zone().id === 'alder_bridge_office', game.zone().id);
+game.player = { x: 5, y: 5, dir: 'down' };
+game.move('down');
+check(
+  'the bridge office returns to its doorstep',
+  game.zone().id === START_ZONE && game.player.x === 15 && game.player.y === 6,
+  `${game.zone().id}@${game.player.x},${game.player.y}`,
+);
+game.player = { x: 25, y: 6, dir: 'up' };
+game.move('up');
+check('the cooperage door opens', game.zone().id === 'alder_cooperage', game.zone().id);
+game.player = { x: 5, y: 5, dir: 'down' };
+game.move('down');
+check(
+  'the cooperage returns to its doorstep',
+  game.zone().id === START_ZONE && game.player.x === 25 && game.player.y === 6,
+  `${game.zone().id}@${game.player.x},${game.player.y}`,
+);
+
+// A visible door that is not a warp still answers when examined.
+game.doWarp('bellwether', 5, 7);
+game.player = { x: 5, y: 7, dir: 'up' };
+game.interact();
+check(
+  'a sealed door explains why it is shut',
+  !!game.dialog && /Barred|sealed|chained|nailed|swollen/i.test(game.dialog.lines[0]),
+  game.dialog?.lines[0] ?? 'no dialog',
+);
+while (game.dialog) game.advanceDialog();
+
+// Choosing a partner opens the bridge again.
+game.newGame({ name: 'Bridge Pass' });
+while (game.dialog) game.advanceDialog();
+game.s.party.push(makeCreature(1, STARTER_LEVEL));
+game.s.flags.starter = 'Spriglet';
+game.player = { x: 29, y: 7, dir: 'right' };
+game.move('right');
+check('the bridge opens once a partner is chosen', game.zone().id === 'millrace_path', game.zone().id);
+
+game.newGame({ name: 'Smoke' });
+while (game.dialog) game.advanceDialog();
 game.doWarp('millrace_path', 15, 1);
 game.move('up');
 check('can stand on the moor seam', game.zone().id === 'millrace_path' && game.player.y === 0);

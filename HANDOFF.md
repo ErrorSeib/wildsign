@@ -1,8 +1,37 @@
 # Handoff
 
-Updated 2026-11-29 (v0.76.0). Read `AGENTS.md` first.
+Updated 2026-11-29 (v0.76.1). Read `AGENTS.md` first.
 
-## This release (v0.76.0) — read this before the State section below
+## This release (v0.76.1) — read this before the State section below
+
+- **The partnerless crash is closed.** A run that left Alder Hollow before
+  choosing a partner could reach a wild battle with an empty party and crash on
+  `party[0]`. Mara now stops it at the bridge with her line; Juno repeats the
+  warning; `beginBattle` refuses an empty party for every encounter source and
+  sends a legacy save back to Rook's workshop. Smoke drives both the bridge gate
+  and `startWildBattle()` with no party.
+- **Alder Hollow's two dead doors now open.** `(15,5)` is the **Bridge Office**
+  (Mara, bridge log, salve tin); `(25,5)` is **The Cooperage** (Tace, hoops,
+  poultice). Mender Ilse moved from `(15,6)` to `(16,6)` so the Bridge Office
+  doorstep is legal.
+- **Every other visible door answers.** The remaining non-warp `D` tiles in
+  Bellwether, Saltmarch, Coppervale, Highfen, Thornhollow and the Bell Vault are
+  authored sealed doors. `content-audit` now fails any `D` tile that is neither
+  a warp nor covered by `SEALED_DOOR_LINES`, and fails orphaned lines.
+- **NPC interaction sound.** `sfx.talk()` is called for NPCs, trainers, menders,
+  shops and scripts; signs and pickups remain silent. The AudioContext is
+  guarded for headless scripts.
+- **Evidence.** `npm test`: 651 smoke checks, 151 objects, **23 zones, 6,470
+  collision steps, 0 sealed approaches, 0 unreachable doors**, every visible
+  door accounted for, act 1,342/1,342, gate parity, changelog. `battle:pass`
+  3,992/3,992; both playthroughs complete; build 633.02 kB (203.07 kB gzip),
+  CSS 55.70 kB. Local `test:text` could not launch Chromium (`libglib` missing);
+  the release Gates job carries it.
+- **Release pending.** v0.76.1 is being published from this commit; publication
+  id, assets and the checksum cross-check belong in the follow-up evidence
+  commit. Do not move the tag or overwrite the release.
+
+## Previous release (v0.76.0) — kept for the record
 
 - **BL-006 is complete.** Batch seven staged the final eight families:
   Snowlet / Frostail, Icikle / Iciknight, Flurrit / Flurrend, Chillbug /

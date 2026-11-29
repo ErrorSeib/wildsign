@@ -1,3 +1,33 @@
+## [0.76.1] — the bridge holds, and the small doors answer
+
+**The partnerless crash is closed.** Walking out of Alder Hollow before Rook
+gave you a partner could start a wild battle with an empty party and crash on
+`party[0]`. Mara now stops an unpartnered run at the bridge and points back to
+the workshop; Juno says the same; and `beginBattle` refuses an empty party for
+wild roamers, grass encounters, statics and trainers alike, returning a legacy
+save to Rook's workshop instead of throwing. Smoke drives the real store through
+the bridge gate and through `startWildBattle()` with no party.
+
+**Alder Hollow's two dead doors now open.** The visible doors at `(15,5)` and
+`(25,5)` had no warp behind them. They are now the **Bridge Office** (Mara, the
+bridge log, a salve tin) and **The Cooperage** (Tace, drying hoops, a poultice).
+Mender Ilse has moved off the Bridge Office doorstep. Every other visible
+door in the valley is either a warp or prints an authored sealed-door line when
+examined; `content-audit` now fails any `D` tile that is neither.
+
+**NPCs have a voice.** A soft two-note `sfx.talk()` plays when a person, trainer,
+mender, shopkeeper or script turns toward you. Signs and pickups stay quiet. The
+synth is safe in headless test runs.
+
+**Verification.** `npx tsc --noEmit` clean; `npm test` 651 smoke checks, 151
+objects, 23-zone collision sweep **6,470 steps, 0 sealed approaches, 0
+unreachable doors**, every visible door accounted for; `battle:pass`
+3,992/3,992; both playthroughs complete; build 633.02 kB (203.07 kB gzip), CSS
+55.70 kB. Local Chromium could not launch text QA (`libglib-2.0.so.0` missing);
+the release workflow's Gates job runs it. The interaction blip has not been
+heard by a human, and human playtest, audio mix and frame budget remain
+unverified.
+
 ## [0.76.0] — the drowned shift, every stage, and a wild voice
 
 **BL-006, batch seven, and the last shared note.** The final eight families

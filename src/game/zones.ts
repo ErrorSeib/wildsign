@@ -244,6 +244,8 @@ const BASE_ZONES: Record<string, Zone> = {
     ],
     warps: [
       { x: 6, y: 5, to: 'workshop', tx: 6, ty: 6, label: "Rook's Workshop" },
+      { x: 15, y: 5, to: 'alder_bridge_office', tx: 5, ty: 5, label: 'Bridge office' },
+      { x: 25, y: 5, to: 'alder_cooperage', tx: 5, ty: 5, label: 'Cooperage' },
     ],
     objects: [
       {
@@ -258,7 +260,7 @@ const BASE_ZONES: Record<string, Zone> = {
       },
       {
         id: 'mender_ilse',
-        x: 15,
+        x: 16,
         y: 6,
         kind: 'mender',
         name: 'Mender Ilse',
@@ -399,6 +401,113 @@ const BASE_ZONES: Record<string, Zone> = {
         lines: [
           'A workbench covered in opened devices. Each one has been mended so many times it is mostly solder.',
         ],
+      },
+    ],
+  },
+
+  // ------------------------------------------------------- bridge office
+  alder_bridge_office: {
+    id: 'alder_bridge_office',
+    mood: { tint: '#d8b77a', alpha: 0.1 },
+    name: 'Bridge Office',
+    kind: 'interior',
+    palette: workshopPalette,
+    tiles: [
+      'HHHHHHHHHHH',
+      'H,,,,,,,,,H',
+      'H,RR,,,RR,H',
+      'H,,,,,,,,,H',
+      'H,,,,,,,,,H',
+      'H,,,,,,,,,H',
+      'H,,,,D,,,,H',
+      'HHHHHHHHHHH',
+    ],
+    warps: [{ x: 5, y: 6, to: 'alder_hollow', tx: 15, ty: 6, label: 'Outside' }],
+    objects: [
+      {
+        id: 'bridge_mara',
+        x: 3,
+        y: 3,
+        kind: 'script',
+        script: 'bridge_mara',
+        name: 'Mara',
+        dir: 'down',
+        color: '#6b7a5a',
+        hair: '#3a2e24',
+      },
+      {
+        id: 'bridge_log',
+        x: 7,
+        y: 2,
+        kind: 'sign',
+        lines: [
+          'BRIDGE LOG. Every crossing signed. No partner, no line.',
+          "The last entry is Rook's, from before the Wardens. It has not been crossed out.",
+        ],
+      },
+      {
+        id: 'bridge_tin',
+        x: 9,
+        y: 5,
+        kind: 'item',
+        itemId: 'salve',
+        count: 2,
+        hidden: true,
+        lines: ['A tin is wedged behind the desk leg.'],
+      },
+    ],
+  },
+
+  // ---------------------------------------------------------- cooperage
+  alder_cooperage: {
+    id: 'alder_cooperage',
+    mood: { tint: '#c99a6a', alpha: 0.1 },
+    name: 'The Cooperage',
+    kind: 'interior',
+    palette: workshopPalette,
+    tiles: [
+      'HHHHHHHHHHH',
+      'H,,,,,,,,,H',
+      'H,RR,,,RR,H',
+      'H,,,,,,,,,H',
+      'H,,,,,,,,,H',
+      'H,,,,,,,,,H',
+      'H,,,,D,,,,H',
+      'HHHHHHHHHHH',
+    ],
+    warps: [{ x: 5, y: 6, to: 'alder_hollow', tx: 25, ty: 6, label: 'Outside' }],
+    objects: [
+      {
+        id: 'cooper_tace',
+        x: 3,
+        y: 3,
+        kind: 'npc',
+        name: 'Tace',
+        dir: 'right',
+        color: '#8a5a3a',
+        hair: '#2f2320',
+        lines: [
+          'Mind the hoops. They are drying.',
+          'The cooper left for the coast before the road closed. I inherited the barrels and the quiet.',
+          'If you are going over the bridge, take a partner. Mara will not say it twice.',
+        ],
+      },
+      {
+        id: 'cooper_mark',
+        x: 7,
+        y: 2,
+        kind: 'sign',
+        lines: ['ALDER COOPERAGE — barrels, buckets, and one very old smell.'],
+      },
+      {
+        id: 'cooper_cache',
+        x: 9,
+        y: 5,
+        kind: 'item',
+        itemId: 'poultice',
+        count: 1,
+        hidden: true,
+        lines: ['A poultice tucked behind the hoops.'],
       },
     ],
   },
@@ -2224,6 +2333,21 @@ const BASE_ZONES: Record<string, Zone> = {
 };
 
 export const ZONES: Record<string, Zone> = scaleCampaignTrainers({ ...BASE_ZONES, ...NORTH_ZONES });
+
+/**
+ * Doors that are deliberately closed, one line per town. Every door tile in
+ * the game is either a warp or one of these, so a player who walks up to a
+ * facade and presses confirm gets an answer instead of silence. The content
+ * audit keeps this table honest: no orphan entries, no unexplained doors.
+ */
+export const SEALED_DOOR_LINES: Record<string, string> = {
+  bellwether: 'Barred from the inside. A chalk note reads: RINGERS SLEEP. DO NOT WAKE THE BELL.',
+  saltmarch: 'Swollen shut with salt. Someone has scratched a tide line at eye height.',
+  coppervale: 'Chained. A card says: SMELT CLOSED UNTIL THE ROAD OPENS.',
+  highfen: 'Lashed with reed rope. The whole frame breathes when the fen does.',
+  thornhollow: 'Nailed shut under a drift of blossom. No one has used it this season.',
+  bell_vault: 'A sealed inner door. The ledger room is as far as visitors go.',
+};
 
 /**
  * Street dressing lives separately from interactables: props are visual only, so

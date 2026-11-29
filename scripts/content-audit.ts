@@ -1,4 +1,4 @@
-import { ZONES, START_ZONE, START_POS, WALKABLE, blockedAt } from '../src/game/zones';
+import { ZONES, START_ZONE, START_POS, SEALED_DOOR_LINES, WALKABLE, blockedAt } from '../src/game/zones';
 import type { Zone } from '../src/game/zones';
 import { SPECIES, SPECIES_BY_NAME, DEX_COUNT } from '../src/game/creatures';
 import { MOVES } from '../src/game/moves';
@@ -391,6 +391,34 @@ for (const [zoneId, zone] of Object.entries(ZONES)) {
   }
 }
 
+// A visible door is a promise. It must either open onto a warp or say why it
+// is shut; otherwise a facade is a dead pixel the player keeps pressing.
+for (const [zoneId, zone] of Object.entries(ZONES)) {
+  zone.tiles.forEach((row, y) => {
+    [...row].forEach((tile, x) => {
+      if (tile !== 'D') return;
+      const hasWarp = zone.warps.some((warp) => warp.x === x && warp.y === y);
+      if (!hasWarp && !SEALED_DOOR_LINES[zoneId]) {
+        fail(`layout: ${zoneId} door at ${x},${y} has no warp and no sealed-door line`);
+      }
+    });
+  });
+}
+for (const zoneId of Object.keys(SEALED_DOOR_LINES)) {
+  const zone = ZONES[zoneId];
+  if (!zone) {
+    fail(`layout: sealed-door line for missing zone ${zoneId}`);
+    continue;
+  }
+  const hasSealed = zone.tiles.some((row, y) =>
+    [...row].some(
+      (tile, x) =>
+        tile === 'D' && !zone.warps.some((warp) => warp.x === x && warp.y === y),
+    ),
+  );
+  if (!hasSealed) fail(`layout: sealed-door line for ${zoneId} is never reachable`);
+}
+
 // Every authored object must agree with the walk grid (BL-007). Since
 // `blockedAt` is now the one rule, this is a regression guard as much as a
 // check: take objects back out of that function and every person, sign and
@@ -437,5 +465,6 @@ console.log(
     `${authoredActSpecies().length} species with authored acts, ` +
     `${objectCount} objects (${wallObjects} drawn on wall art) each blocking its own tile ` +
     `and approachable, ` +
-    `the first objective a direct walk and every door approachable.`,
+    `the first objective a direct walk, every door approachable, ` +
+    `and every visible door either a warp or an authored sealed-door line.`,
 );

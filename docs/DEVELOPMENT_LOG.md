@@ -5,6 +5,50 @@ was verified, what was not.
 
 ---
 
+## 2026-11-29 (9) — the bridge holds, and the small doors answer (v0.76.1)
+
+**The partnerless crash, reproduced and closed.** A new run can walk to the
+millrace bridge before visiting Rook. If it met a wild Undermon, `beginBattle`
+found `party.length === 0`, healed nothing, set `activeIndex = 0`, and crashed on
+`displayName(undefined)`. The fix is deliberately two-layered: `stepIntoWorld`
+now stops a starterless run leaving Alder Hollow with Mara's bridge line, and
+`beginBattle` refuses an empty party for every encounter source, showing a
+recovery line and returning the run to Rook's workshop. Smoke drives the real
+store through both the bridge gate and `startWildBattle()` with no party.
+
+**Alder Hollow's two dead doors.** The `D` tiles at `(15,5)` and `(25,5)` had no
+warps. They are now the Bridge Office (Mara, bridge log, salve tin) and The
+Cooperage (Tace, hoops, poultice), each an 11x8 authored room with a return door.
+Mender Ilse moved from `(15,6)` to `(16,6)`, clearing the Bridge Office doorstep.
+
+**Every other visible door answers.** `SEALED_DOOR_LINES` gives Bellwether,
+Saltmarch, Coppervale, Highfen, Thornhollow and the Bell Vault a reason for their
+closed doors. `content-audit` fails any `D` tile that is neither a warp nor
+covered, and fails a line for a zone with no sealed door. Interacting with a
+sealed door prints it instead of doing nothing.
+
+**People have a voice.** `sfx.talk()` is a two-note interaction blip called for
+NPCs, trainers, menders, shops and scripts. Signs and pickups stay quiet. The
+AudioContext is guarded for Node, so smoke, playthroughs and proof scripts do not
+throw.
+
+**Observed evidence.** `npx tsc --noEmit` clean. `npm test`: 651 smoke checks;
+content audit 155 species, 53 staged families, 151 objects, every visible door
+accounted for; act pass 1,342/1,342; collision **6,470 steps over 23 zones, 151
+objects, 0 sealed approaches, 0 unreachable doors**; gate parity; changelog.
+`battle:pass` 3,992/3,992. `play` and `play:trainers` both complete (36
+trainers). Build 633.02 kB (203.07 kB gzip), CSS 55.70 kB. Local `test:text`
+could not launch Chromium (`libglib-2.0.so.0` missing); the release Gates job
+runs it. The new blip has not been heard by a human.
+
+**Release path.** No git credentials, so the reviewed diff goes through a
+one-shot applier on a temporary branch: it runs the gates, commits `release:
+0.76.1`, pushes `development`, then `release.yml` is dispatched. Release id and
+checksum evidence are recorded in a docs-only follow-up after the run.
+
+**Not verified.** Human playtest, audio mix, frame budget. The packaged binaries
+are built and checksum-verified by CI, not executed here.
+
 ## 2026-11-29 (8) — the last shared note, a wild voice, and the Drowned Shift (v0.76.0)
 
 **BL-006 batch seven finishes the roster.** The last eight families with a
