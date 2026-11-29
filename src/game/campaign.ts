@@ -9,10 +9,15 @@ import type { Zone } from './zones';
  * the zone's teams scale with it, preserving the authored gaps between a route
  * trainer, a Warden and the local keepers; an optional keeper cannot outrank
  * the area boss. Wild levels are not listed here: `levels.ts` already places
- * them two to five levels below the trainer peak.
+ * them two to three levels below the trainer peak.
  *
  * Keep this table ordered by the walk. `levels.ts` also carries a peak forward,
  * so a later zone can never fall below a fight the player has already cleared.
+ *
+ * This is also the last pass over the assembled map - `BASE_ZONES`,
+ * `NORTH_ZONES` and `TOWN_DECOR` are merged before it runs - so the one place a
+ * placement authored under an older rule gets corrected belongs here too. See
+ * `LAYOUT_FIXES`.
  */
 const TARGET_PEAK: Record<string, number> = {
   millrace_path: 10,
@@ -32,6 +37,41 @@ const TARGET_PEAK: Record<string, number> = {
 export const RIVAL_LEVEL = 10;
 
 const LEVEL_CAP = 100;
+
+/**
+ * Placements that no longer work under a rule added after they were authored.
+ *
+ * Props became solid in v0.66. `rook_bench` was written onto the doorstep of
+ * Rook's workshop before that, and it does not sit there alone: the town
+ * signpost at (7,7) seals the other half of the approach. Between them they
+ * made the game's first objective reachable only by a twenty-step detour that
+ * nothing in the town hints at (BL-088). The bench moves one house over, into
+ * the lane at (9,5): still a bench by the workshops, no longer in the doorway.
+ *
+ * `scripts/content-audit.ts` walks the assembled town and fails if the doorstep
+ * stops being a direct walk, so a later map edit cannot quietly undo this.
+ */
+const LAYOUT_FIXES: { zone: string; id: string; x: number; y: number }[] = [
+  { zone: 'alder_hollow', id: 'rook_bench', x: 9, y: 5 },
+];
+
+function applyLayoutFixes(zones: Record<string, Zone>): Record<string, Zone> {
+  let fixed: Record<string, Zone> | undefined;
+  for (const fix of LAYOUT_FIXES) {
+    const zone = (fixed ?? zones)[fix.zone];
+    if (!zone) continue;
+    const target = zone.objects.find((object) => object.id === fix.id);
+    if (!target || (target.x === fix.x && target.y === fix.y)) continue;
+    if (!fixed) fixed = { ...zones };
+    fixed[fix.zone] = {
+      ...zone,
+      objects: zone.objects.map((object) =>
+        object.id === fix.id ? { ...object, x: fix.x, y: fix.y } : object,
+      ),
+    };
+  }
+  return fixed ?? zones;
+}
 
 function trainerPeakOf(zone: Zone): number {
   let peak = 0;
@@ -77,5 +117,5 @@ export function scaleCampaignTrainers(zones: Record<string, Zone>): Record<strin
       }),
     };
   }
-  return scaled;
+  return applyLayoutFixes(scaled);
 }
