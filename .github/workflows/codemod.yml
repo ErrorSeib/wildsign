@@ -24,7 +24,7 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Rebuild and verify the reviewed patch
+      - name: Rebuild, verify and apply the reviewed patch
         run: |
           set -euo pipefail
           # One staged part picked up a duplicated character during upload.
@@ -38,9 +38,35 @@ jobs:
           expected="4065d457792f9aa124ff5c978e715a2ca83be665d3d21c06abc87b719e42ca53"
           echo "patch sha256: ${actual}"
           test "${actual}" = "${expected}"
-          git apply --check /tmp/v0762.patch
-          git apply /tmp/v0762.patch
+          # The patch was reviewed against the pre-evidence v0.76.1 docs. The
+          # only stale hunks are the v0.76.1 and v0.76.0 publication paragraphs,
+          # which development already has. Keep each file's new v0.76.2 hunk.
+          python3 - <<'PY'
+          from pathlib import Path
+          src = Path('/tmp/v0762.patch').read_text()
+          parts = src.split('diff --git ')
+          out = [parts[0]]
+          for part in parts[1:]:
+              header = 'diff --git ' + part
+              path = part.split(' ', 1)[0]
+              if path in ('a/HANDOFF.md', 'a/docs/DEVELOPMENT_LOG.md'):
+                  idx = header.find('\n@@')
+                  if idx == -1:
+                      out.append(header)
+                      continue
+                  pre = header[:idx]
+                  rest = header[idx + 1:]
+                  first = rest.split('\n@@')[0]
+                  out.append(pre + '\n' + first + '\n')
+              else:
+                  out.append(header)
+          Path('/tmp/v0762.apply.patch').write_text(''.join(out))
+          PY
+          git apply --check /tmp/v0762.apply.patch
+          git apply /tmp/v0762.apply.patch
           grep -q '"version": "0.76.2"' package.json
+          grep -q 'every facade opens' CHANGELOG.md
+          grep -q 'Every visible facade door now opens' HANDOFF.md
           echo "applied 0.76.2"
 
       - name: Install
@@ -106,7 +132,6 @@ jobs:
             CHANGELOG.md HANDOFF.md ROADMAP.md docs/BACKLOG.md docs/DEVELOPMENT_LOG.md \
             docs/releases/0.76.2.md
           git rm -r .release-payload
-          git rm -f .github/workflows/codemod.yml .github/workflows/docs-evidence.yml
           git diff --cached --check
           git commit -m "release: 0.76.2"
           git log -1 --format='%H %s'
