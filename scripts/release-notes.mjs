@@ -47,10 +47,8 @@ if (existsSync(authored)) {
   notes = lines.slice(start, next === -1 ? undefined : next).join('\n').trim();
 }
 
-// Asset names are whatever electron-builder.yml produces, verbatim. The Windows
-// zip target has no artifactName override, so it keeps the product name (with
-// its space); the Linux tarball uses the default ${arch} substitution and is
-// therefore -x64. Do not "tidy" these: they are the real filenames.
+// Asset names are the normalised ones: the workflow rewrites spaces to hyphens
+// before checksumming, so every name below is exactly what a user downloads.
 const footer = [
   '',
   '---',
@@ -61,7 +59,7 @@ const footer = [
   '| --- | --- |',
   '| `Poketales-Undermon-' + version + '-Windows-Setup.exe` | Windows installer with Start menu and desktop shortcuts |',
   '| `Poketales-Undermon-' + version + '-Windows-Portable.exe` | Windows, single executable, no install |',
-  '| `Poketales Undermon-' + version + '-win.zip` | Windows, unpack and run |',
+  '| `Poketales-Undermon-' + version + '-win.zip` | Windows, unpack and run |',
   '| `Poketales-Undermon-' + version + '-Linux-x86_64.AppImage` | Linux, chmod +x and run |',
   '| `Poketales-Undermon-' + version + '-Linux-x64.tar.gz` | Linux, unpack and run `poketales-undermon` |',
   '| `wildsign-' + tag + '-source.zip` | The exact source tree of this tag |',

@@ -220,6 +220,23 @@ jobs:
           pattern: '*-packages'
           merge-multiple: true
 
+      # electron-builder's zip target keeps the product name, so this archive
+      # arrives as "Poketales Undermon-0.68.0-win.zip". Whatever the cause, a
+      # name with a space did not survive `gh release upload` in runs 37, 41 and
+      # 43 - the file was silently absent afterwards. Normalising here keeps one
+      # spelling from packaging through checksums, upload and download.
+      - name: Normalise artifact names
+        run: |
+          set -euo pipefail
+          cd artifacts
+          for file in *; do
+            [ -f "$file" ] || continue
+            case "$file" in
+              *' '*) mv -- "$file" "$(printf '%s' "$file" | tr ' ' '-')" ;;
+            esac
+          done
+          ls -l
+
       - name: Add source archive
         run: |
           set -euo pipefail
@@ -257,9 +274,9 @@ jobs:
               --prerelease
           fi
 
-      # One file at a time, with retries. `gh release upload artifacts/*` runs
-      # the uploads in parallel, and the 153 MB Windows zip was observed to be
-      # dropped from the release without failing the step.
+      # One file at a time, and an upload only counts when the asset is visible
+      # on the release afterwards. gh reported success for a file that was never
+      # published, so its exit code alone is not evidence.
       - name: Upload assets
         run: |
           set -euo pipefail
@@ -268,18 +285,19 @@ jobs:
           failed=0
           while IFS= read -r -d '' file; do
             name="$(basename "$file")"
-            uploaded=false
+            landed=false
             for attempt in 1 2 3; do
-              if gh release upload "$TAG" "$file" --repo "$REPO" --clobber < /dev/null; then
+              gh release upload "$TAG" "$file" --repo "$REPO" --clobber < /dev/null || true
+              if gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].name' | grep -Fxq "$name"; then
                 echo "uploaded: ${name} (attempt ${attempt})"
-                uploaded=true
+                landed=true
                 break
               fi
-              echo "retrying ${name}: attempt ${attempt} failed"
+              echo "not on the release yet: ${name} (attempt ${attempt})"
               sleep 10
             done
-            if [ "$uploaded" != "true" ]; then
-              echo "::error::could not upload ${name}"
+            if [ "$landed" != "true" ]; then
+              echo "::error::could not publish ${name}"
               failed=1
             fi
           done < <(find artifacts -maxdepth 1 -type f -print0 | sort -z)
@@ -288,8 +306,7 @@ jobs:
           fi
 
       # The release must contain exactly the files this build produced. Names are
-      # handled tab-delimited because one of them (the Windows zip) contains a
-      # space, which whitespace splitting would mangle.
+      # compared tab-delimited so that no name has to be split on whitespace.
       - name: Enforce the published asset set
         run: |
           set -euo pipefail
