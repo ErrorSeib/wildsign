@@ -1,0 +1,84 @@
+name: Land 0.76.3
+
+# One-shot transfer. The archive travels as .payload/part-* blobs because the
+# Git Data API is the only write path here; this run reassembles it, proves the
+# bytes, extracts over the working tree, rebuilds the two files that are cheaper
+# to construct than to carry, gates the result and pushes development.
+# Dispatch-only: a push made with GITHUB_TOKEN triggers nothing, so release.yml
+# is dispatched separately once this has landed.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: land-0763
+  cancel-in-progress: false
+
+jobs:
+  land:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: release/0.76.3
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Reassemble and verify the payload
+        run: |
+          set -euo pipefail
+          cat .payload/part-* > /tmp/payload.tar.xz
+          echo "794dd21cc683e75df56d59d45618b07b520c64e4a6a2a0d15c2b01f81988dbd7  /tmp/payload.tar.xz" | sha256sum -c -
+
+      - name: Extract over the working tree
+        run: |
+          set -euo pipefail
+          tar -xJf /tmp/payload.tar.xz -C .
+          test -f src/styles.css
+          test -f src/game/interiors.ts
+          test -f changelog-entry.md
+
+      - name: Rebuild the changelog and the lockfile byte for byte
+        run: |
+          set -euo pipefail
+          cat changelog-entry.md CHANGELOG.md > /tmp/CHANGELOG.md
+          mv /tmp/CHANGELOG.md CHANGELOG.md
+          rm changelog-entry.md
+          echo "12f885c279edd96d68a4b1becece46fbc03a228f41f451d22e9ea9bb3f0a2d04  CHANGELOG.md" | sha256sum -c -
+          node -e 'const fs=require("fs");const v=require("./package.json").version;const l=JSON.parse(fs.readFileSync("package-lock.json","utf8"));l.version=v;l.packages[""].version=v;fs.writeFileSync("package-lock.json",JSON.stringify(l,null,2)+"\n")'
+          echo "7470bd8c17e2c2bd20488f2c7173e78c257f4440310414bd1bb2477789d01daa  package-lock.json" | sha256sum -c -
+
+      - name: Install, regenerate and gate
+        run: |
+          set -euo pipefail
+          npm ci
+          node scripts/room-audio.mjs
+          test "$(ls public/audio/rooms/*.wav | wc -l)" -eq 13
+          test "$(sha256sum public/audio/rooms/*.wav | awk '{print $1}' | sort -u | wc -l)" -eq 13
+          npx tsc --noEmit
+          npm test
+          npm run build
+
+      - name: Push the tree to development
+        run: |
+          set -euo pipefail
+          rm -rf .payload
+          rm -f .github/workflows/land-0763.yml
+          git config user.name "release-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B development
+          git add -A
+          git status --short | head -40
+          git commit -m "feat: give the thirteen hub interiors distinct identities (v0.76.3)"
+          git fetch origin development
+          git merge-base --is-ancestor origin/development HEAD
+          git push origin development
+          echo "landed $(git rev-parse HEAD)"
