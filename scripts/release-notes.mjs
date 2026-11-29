@@ -47,6 +47,10 @@ if (existsSync(authored)) {
   notes = lines.slice(start, next === -1 ? undefined : next).join('\n').trim();
 }
 
+// Asset names are whatever electron-builder.yml produces, verbatim. The Windows
+// zip target keeps the product name (with its space) because it has no
+// artifactName override, and the Linux tarball is named -x64 by the default
+// ${arch} substitution. Do not "tidy" these: they are the real filenames.
 const footer = [
   '',
   '---',
@@ -55,11 +59,11 @@ const footer = [
   '',
   '| File | Platform |',
   '| --- | --- |',
-  '| `Poketales-Undermon-*-Windows-Setup.exe` | Windows installer with Start menu and desktop shortcuts |',
-  '| `Poketales-Undermon-*-Windows-Portable.exe` | Windows, single executable, no install |',
-  '| `Poketales-Undermon-*-win.zip` | Windows, unpack and run |',
-  '| `Poketales-Undermon-*-Linux-x86_64.AppImage` | Linux, chmod +x and run |',
-  '| `Poketales-Undermon-*-Linux-x86_64.tar.gz` | Linux, unpack and run `poketales-undermon` |',
+  '| `Poketales-Undermon-" + version + "-Windows-Setup.exe` | Windows installer with Start menu and desktop shortcuts |',
+  '| `Poketales-Undermon-" + version + "-Windows-Portable.exe` | Windows, single executable, no install |',
+  '| `Poketales Undermon-' + version + '-win.zip` | Windows, unpack and run |',
+  '| `Poketales-Undermon-' + version + '-Linux-x86_64.AppImage` | Linux, chmod +x and run |',
+  '| `Poketales-Undermon-' + version + '-Linux-x64.tar.gz` | Linux, unpack and run `poketales-undermon` |',
   '| `wildsign-' + tag + '-source.zip` | The exact source tree of this tag |',
   '| `SHA256SUMS.txt` | Checksums for every file above |',
   '',
