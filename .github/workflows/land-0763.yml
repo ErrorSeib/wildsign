@@ -74,6 +74,9 @@ jobs:
           set -euo pipefail
           rm -rf .payload
           rm -f .github/workflows/land-0763.yml
+          # GITHUB_TOKEN cannot push workflow files; the evidence workflow is
+          # added separately, by the operator token, once this tree is in.
+          rm -f .github/workflows/evidence-0763.yml
           git config user.name "release-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -B development
