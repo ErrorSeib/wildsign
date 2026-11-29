@@ -1,4 +1,5 @@
 ## [0.73.0] — thirty families, and a changelog you can trust
+
 **Eight more families have a note per stage (BL-006).** A family note describes
 none of its stages, and the field guide opens one creature at a time. Chirpet /
 Warblewing / Songstorm, Pipwing / Swoopclaw / Galecrest, Mothlet / Veilmoth,
@@ -142,7 +143,7 @@ Evidence, including per-asset sizes and digests for the published build:
 > Development prerelease. Not a stable release. Read "Limitations" before you
 > judge it as finished.
 
-## What this release is about
+### What this release is about
 
 Nothing in the game is new. What is new is that two creatures no longer have a
 blank field note, and seven no longer describe themselves with somebody else's
@@ -158,7 +159,7 @@ Cobbleknight were both "stands so still that moss mistakes it for a wall".
 All eight are rewritten in the game's voice, and a gate now fails the build if
 any field note is empty or if two unrelated families share one.
 
-## ACT is no longer a button that does nothing
+### ACT is no longer a button that does nothing
 
 Every creature can be checked, and each body plan offers two things to try \u2014
 Pet and Fetch for quadrupeds, Bow and Joke for bipeds, Hiss and Charm for
@@ -171,7 +172,7 @@ Each of the ten acts now has its own reply, so the second option is worth
 pressing. The type-flavoured reaction is still there as the fallback for any act
 added later without a line.
 
-## The browser suite tells the truth now
+### The browser suite tells the truth now
 
 `browser-smoke.yml` has been red since before v0.68.0 and was never
 investigated. It is diagnosed in this release:
@@ -188,14 +189,14 @@ door is a wall you step *into*. The harness was demanding a move the engine
   has not stood on, and retries a step before calling the tile solid, because a
   press can be swallowed by the movement cadence.
 
-## Gates
+### Gates
 
 `npm test` now runs two things: the existing simulation smoke suite, and a new
 `test:content` audit that checks the roster shape, every field note, every
 learnset, every evolution link and every ACT reply. It is the gate that would
 have caught all eight of the field-note defects on the day they were written.
 
-## Limitations
+### Limitations
 
 - **The binaries are unsigned.** Windows SmartScreen warns on first run (BL-083).
 - **No human playtest of this build.** The gates prove the game completes and
