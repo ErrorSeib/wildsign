@@ -1,1 +1,417 @@
-__REL_CONTENT_PLACEHOLDER__
+name: Development prerelease
+
+# Publishing contract (see AGENTS.md section 5):
+#
+#   A run only counts as a release when this workflow has (a) run every gate,
+#   (b) packaged both platforms, (c) created a non-draft prerelease, and
+#   (d) downloaded its own assets back and verified SHA256SUMS.txt.
+#
+# Triggers:
+#   - v* tag push            -> explicit release intent
+#   - push to development    -> automatic when package.json version is new
+#   - workflow_dispatch      -> manual; `force` republishes an existing version
+
+on:
+  push:
+    tags: ['v*']
+    branches: ['development']
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Republish even if a release already exists for this version'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prerelease-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+jobs:
+  prepare:
+    name: Resolve version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.resolve.outputs.tag }}
+      version: ${{ steps.resolve.outputs.version }}
+      should_release: ${{ steps.resolve.outputs.should_release }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve tag and decide whether to build
+        id: resolve
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./package.json').version")"
+          TAG="v${VERSION}"
+          FORCE="${{ github.event.inputs.force }}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+
+          if [ "$FORCE" != "true" ] && gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::notice::Release $TAG already exists; nothing to publish."
+            echo "should_release=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref_type }}" = "branch" ]; then
+            BEFORE="${{ github.event.before }}"
+            if [ -n "$BEFORE" ] && git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+              CHANGED="$(git diff --name-only "$BEFORE" "$GITHUB_SHA" | grep -vE '(\.md$|^docs/)' || true)"
+              if [ -z "$CHANGED" ]; then
+                echo "::notice::Documentation-only change; skipping the release build."
+                echo "should_release=false" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+            fi
+          fi
+
+          echo "should_release=true" >> "$GITHUB_OUTPUT"
+          echo "Will build $TAG from $GITHUB_SHA (force=${FORCE:-false})."
+
+  gate:
+    name: Gates
+    needs: prepare
+    if: needs.prepare.outputs.should_release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Unit and smoke tests
+        run: npm test
+
+      - name: Battle pass
+        run: npm run battle:pass
+
+      - name: Campaign playthrough
+        run: npm run play
+
+      - name: Trainer coverage
+        run: npm run play:trainers
+
+      - name: Install Chromium for the text audit
+        run: npx playwright install --with-deps chromium
+
+      - name: Start dev server for the text audit
+        run: |
+          set -euo pipefail
+          nohup npm run dev -- --host 127.0.0.1 --port 3000 > /tmp/dev-server.log 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:3000/ > /dev/null; then
+              echo "dev server ready after ${attempt} attempts"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "dev server did not become ready"
+          cat /tmp/dev-server.log
+          exit 1
+
+      - name: Text QA
+        run: npm run test:text
+
+      - name: Production build
+        run: |
+          set -euo pipefail
+          npm run build
+          echo "--- renderer bundle ---"
+          ls -l dist/assets/*.js || true
+          du -sh dist
+
+      - name: Upload text audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: text-qa
+          path: /tmp/text-qa
+          if-no-files-found: ignore
+          retention-days: 7
+
+  package:
+    name: Package ${{ matrix.name }}
+    needs: [prepare, gate]
+    if: needs.prepare.outputs.should_release == 'true'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: Windows
+            script: package:win
+            artifact: windows-packages
+          - os: ubuntu-latest
+            name: Linux
+            script: package:linux
+            artifact: linux-packages
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build renderer
+        run: npm run build
+
+      - name: Package desktop app
+        run: npm run ${{ matrix.script }}
+
+      - name: Inventory artifacts
+        run: ls -l release/desktop
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: |
+            release/desktop/*.exe
+            release/desktop/*.zip
+            release/desktop/*.AppImage
+            release/desktop/*.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish and verify
+    needs: [prepare, package]
+    if: needs.prepare.outputs.should_release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      # Only the packaged builds belong in a release. The text audit uploads
+      # screenshots as run evidence and must never end up as a download.
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          pattern: '*-packages'
+          merge-multiple: true
+
+      # electron-builder's zip target keeps the product name, so this archive
+      # arrives as "Poketales Undermon-0.68.0-win.zip". Whatever the cause, a
+      # name with a space did not survive `gh release upload` in runs 37, 41 and
+      # 43 - the file was silently absent afterwards. Normalising here keeps one
+      # spelling from packaging through checksums, upload and download.
+      - name: Normalise artifact names
+        run: |
+          set -euo pipefail
+          cd artifacts
+          for file in *; do
+            [ -f "$file" ] || continue
+            case "$file" in
+              *' '*) mv -- "$file" "$(printf '%s' "$file" | tr ' ' '-')" ;;
+            esac
+          done
+          ls -l
+
+      - name: Add source archive
+        run: |
+          set -euo pipefail
+          TAG="${{ needs.prepare.outputs.tag }}"
+          git archive --format=zip --prefix="wildsign-${TAG}/" \
+            -o "artifacts/wildsign-${TAG}-source.zip" "$GITHUB_SHA"
+
+      - name: Generate checksums
+        run: |
+          set -euo pipefail
+          cd artifacts
+          ls -l
+          sha256sum -- * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Generate release notes
+        run: |
+          set -euo pipefail
+          node scripts/release-notes.mjs "${{ needs.prepare.outputs.tag }}" > "$RUNNER_TEMP/notes.md"
+          head -40 "$RUNNER_TEMP/notes.md"
+
+      - name: Create or update the prerelease
+        run: |
+          set -euo pipefail
+          TAG="${{ needs.prepare.outputs.tag }}"
+          TITLE="Poketales: Undermon ${TAG} — development prerelease"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TITLE" --notes-file "$RUNNER_TEMP/notes.md"
+          else
+            gh release create "$TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "$TITLE" \
+              --notes-file "$RUNNER_TEMP/notes.md" \
+              --prerelease
+          fi
+
+      # One file at a time, and an upload only counts when the asset is visible
+      # on the release afterwards. gh reported success for a file that was never
+      # published, so its exit code alone is not evidence.
+      - name: Upload assets
+        run: |
+          set -euo pipefail
+          TAG="${{ needs.prepare.outputs.tag }}"
+          REPO="$GITHUB_REPOSITORY"
+          failed=0
+          while IFS= read -r -d '' file; do
+            name="$(basename "$file")"
+            landed=false
+            for attempt in 1 2 3; do
+              gh release upload "$TAG" "$file" --repo "$REPO" --clobber < /dev/null || true
+              if gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].name' | grep -Fxq "$name"; then
+                echo "uploaded: ${name} (attempt ${attempt})"
+                landed=true
+                break
+              fi
+              echo "not on the release yet: ${name} (attempt ${attempt})"
+              sleep 10
+            done
+            if [ "$landed" != "true" ]; then
+              echo "::error::could not publish ${name}"
+              failed=1
+            fi
+          done < <(find artifacts -maxdepth 1 -type f -print0 | sort -z)
+          if [ "$failed" -ne 0 ]; then
+            exit 1
+          fi
+
+      # The release must contain exactly the files this build produced. Names are
+      # compared tab-delimited so that no name has to be split on whitespace.
+      - name: Enforce the published asset set
+        run: |
+          set -euo pipefail
+          TAG="${{ needs.prepare.outputs.tag }}"
+          REPO="$GITHUB_REPOSITORY"
+          RELEASE_ID="$(gh api "repos/${REPO}/releases/tags/${TAG}" --jq .id)"
+
+          ls -1 artifacts | sort | tee "$RUNNER_TEMP/expected-assets.txt" > expected-assets.txt
+          gh api --paginate "repos/${REPO}/releases/${RELEASE_ID}/assets?per_page=100" \
+            --jq '.[] | [.id, .name] | @tsv' > release-assets.tsv
+
+          cut -f2 release-assets.tsv | sort > release-names.txt
+          comm -23 release-names.txt expected-assets.txt > stray-names.txt
+
+          awk -F'\t' 'NR==FNR { stray[$0] = 1; next } ($2 in stray) { print $1 }' \
+            stray-names.txt release-assets.tsv > stray-ids.txt
+
+          echo "release assets: $(wc -l < release-assets.tsv)"
+          echo "expected:       $(wc -l < expected-assets.txt)"
+          echo "stray:          $(wc -l < stray-ids.txt)"
+
+          removed=0
+          failed=0
+          while read -r asset_id; do
+            [ -z "$asset_id" ] && continue
+            if gh api -X DELETE "repos/${REPO}/releases/assets/${asset_id}" < /dev/null > /dev/null; then
+              removed=$((removed + 1))
+            else
+              failed=$((failed + 1))
+            fi
+          done < stray-ids.txt
+
+          echo "removed ${removed}, failed ${failed}"
+          if [ "$failed" -ne 0 ]; then
+            echo "::error::${failed} stray assets could not be removed"
+            exit 1
+          fi
+
+      - name: Verify the published release
+        run: |
+          set -euo pipefail
+          TAG="${{ needs.prepare.outputs.tag }}"
+          REPO="$GITHUB_REPOSITORY"
+          mkdir -p "$RUNNER_TEMP/verify"
+          cd "$RUNNER_TEMP/verify"
+
+          # Download everything back from the release, not from the build outputs.
+          gh release download "$TAG" --repo "$REPO"
+
+          echo "--- downloaded ---"
+          ls -l
+
+          # Every file this build produced must be here, by name.
+          missing=0
+          while IFS= read -r name; do
+            [ -z "$name" ] && continue
+            if [ ! -f "$name" ]; then
+              echo "::error::missing from the release: ${name}"
+              missing=$((missing + 1))
+            fi
+          done < "$RUNNER_TEMP/expected-assets.txt"
+          if [ "$missing" -ne 0 ]; then
+            echo "::error::${missing} built file(s) are not on the release"
+            exit 1
+          fi
+
+          # And nothing else: no build evidence, no stray uploads.
+          found="$(find . -maxdepth 1 -type f | wc -l)"
+          expected="$(wc -l < "$RUNNER_TEMP/expected-assets.txt")"
+          echo "published files: ${found} (expected ${expected})"
+          if [ "$found" -ne "$expected" ]; then
+            echo "::error::release has ${found} files but this build produced ${expected}"
+            exit 1
+          fi
+
+          # Every byte must match the manifest that ships with the release.
+          if ! sha256sum -c SHA256SUMS.txt; then
+            echo "::error::checksum verification failed for $TAG"
+            exit 1
+          fi
+
+          # The payload people actually install must be present.
+          test "$(ls -1 *.exe | wc -l)" -ge 2 || { echo "::error::missing Windows executables"; exit 1; }
+          test "$(ls -1 *.AppImage | wc -l)" -ge 1 || { echo "::error::missing Linux AppImage"; exit 1; }
+          test "$(ls -1 *.tar.gz | wc -l)" -ge 1 || { echo "::error::missing Linux tar.gz"; exit 1; }
+          test "$(ls -1 *.zip | wc -l)" -ge 2 || { echo "::error::missing Windows zip or source archive"; exit 1; }
+
+          # Published, not a draft, and pointing at the commit we built.
+          gh release view "$TAG" --repo "$REPO" --json isDraft,isPrerelease,url,assets > release.json
+          node -e '
+            const r = require("./release.json");
+            if (r.isDraft !== false) throw new Error("release is a draft");
+            if (r.isPrerelease !== true) throw new Error("release is not flagged as a prerelease");
+            const bad = r.assets.filter(a => a.state !== "uploaded" || !(a.size > 0));
+            if (bad.length) throw new Error("assets not fully uploaded: " + bad.map(a => a.name).join(", "));
+            console.log(r.url);
+            console.log(r.assets.length + " assets listed, all uploaded");
+          '
+
+          TAG_SHA="$(gh api "repos/${REPO}/git/ref/tags/${TAG}" --jq .object.sha)"
+          echo "tag commit: ${TAG_SHA}"
+          echo "built commit: $GITHUB_SHA"
+          if [ "$TAG_SHA" != "$GITHUB_SHA" ]; then
+            echo "::error::tag points at $TAG_SHA but this run built $GITHUB_SHA"
+            exit 1
+          fi
+
+          echo "::notice::Released $TAG — verified by downloading and checksumming every asset."
