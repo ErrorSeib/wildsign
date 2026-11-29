@@ -1,0 +1,43 @@
+name: Apply 0.73.0 content
+
+on:
+  push:
+    branches: [development]
+    paths:
+      - 'tools/pw-*.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apply-073
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    name: Apply and gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Apply
+        run: node tools/pw-073a.mjs
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Gates
+        run: npm test
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "Error.Seib"
+          git config user.email "kidseib@gmail.com"
+          git rm -q tools/pw-073a.mjs
+          git add -A
+          git commit -m "feat(content): eight families get a note per stage, and a ledge is not a standable tile"
+          git push
