@@ -1,32 +1,82 @@
-name: Desktop and source release
+name: Development prerelease
+
+# Publishing contract (see AGENTS.md section 5):
+#
+#   A run only counts as a release when this workflow has (a) run every gate,
+#   (b) packaged both platforms, (c) created a non-draft prerelease, and
+#   (d) downloaded its own assets back and verified SHA256SUMS.txt.
+#
+# Triggers:
+#   - v* tag push            -> explicit release intent
+#   - push to development    -> automatic when package.json version is new
+#   - workflow_dispatch      -> manual, same rules
 
 on:
   push:
-    tags:
-      - 'v*'
+    tags: ['v*']
+    branches: ['development']
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: prerelease-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
 jobs:
-  build:
-    name: Package ${{ matrix.platform }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: Windows
-            os: windows-latest
-            script: package:win
-          - platform: Linux
-            os: ubuntu-latest
-            script: package:linux
+  prepare:
+    name: Resolve version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.resolve.outputs.tag }}
+      version: ${{ steps.resolve.outputs.version }}
+      should_release: ${{ steps.resolve.outputs.should_release }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
-    env:
-      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Resolve tag and decide whether to build
+        id: resolve
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./package.json').version")"
+          TAG="v${VERSION}"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
 
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::notice::Release $TAG already exists; nothing to publish."
+            echo "should_release=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref_type }}" = "branch" ]; then
+            BEFORE="${{ github.event.before }}"
+            if [ -n "$BEFORE" ] && git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+              CHANGED="$(git diff --name-only "$BEFORE" "$GITHUB_SHA" | grep -vE '(\.md$|^docs/)' || true)"
+              if [ -z "$CHANGED" ]; then
+                echo "::notice::Documentation-only change; skipping the release build."
+                echo "should_release=false" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
+            fi
+          fi
+
+          echo "should_release=true" >> "$GITHUB_OUTPUT"
+          echo "Will build $TAG from $GITHUB_SHA."
+
+  gate:
+    name: Gates
+    needs: prepare
+    if: needs.prepare.outputs.should_release == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -38,59 +88,185 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Typecheck, smoke and battle pass
-        run: |
-          npx tsc --noEmit
-          npm test
-          npm run battle:pass
+      - name: Typecheck
+        run: npx tsc --noEmit
 
-      - name: Build desktop package
+      - name: Unit and smoke tests
+        run: npm test
+
+      - name: Battle pass
+        run: npm run battle:pass
+
+      - name: Campaign playthrough
+        run: npm run play
+
+      - name: Trainer coverage
+        run: npm run play:trainers
+
+      - name: Text QA
+        run: npm run test:text
+
+      - name: Production build
+        run: |
+          set -euo pipefail
+          npm run build
+          echo "--- renderer bundle ---"
+          ls -l dist/assets/*.js || true
+          du -sh dist
+
+  package:
+    name: Package ${{ matrix.name }}
+    needs: [prepare, gate]
+    if: needs.prepare.outputs.should_release == 'true'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: Windows
+            script: package:win
+            artifact: windows-packages
+          - os: ubuntu-latest
+            name: Linux
+            script: package:linux
+            artifact: linux-packages
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build renderer
+        run: npm run build
+
+      - name: Package desktop app
         run: npm run ${{ matrix.script }}
 
-      - name: Upload packages
-        uses: actions/upload-artifact@v4
+      - name: Inventory artifacts
+        run: ls -l release/desktop
+
+      - uses: actions/upload-artifact@v4
         with:
-          name: desktop-${{ matrix.platform }}
+          name: ${{ matrix.artifact }}
           path: |
             release/desktop/*.exe
             release/desktop/*.zip
             release/desktop/*.AppImage
             release/desktop/*.tar.gz
           if-no-files-found: error
+          retention-days: 7
 
-  release:
-    name: Publish GitHub release
-    needs: build
-    if: startsWith(github.ref, 'refs/tags/')
+  publish:
+    name: Publish and verify
+    needs: [prepare, package]
+    if: needs.prepare.outputs.should_release == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
-
-      - name: Collect desktop packages
-        uses: actions/download-artifact@v4
         with:
-          path: artifacts
-          merge-multiple: true
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
-      - name: Build release notes from CHANGELOG
-        run: node scripts/release-notes.mjs "$GITHUB_REF_NAME" > release-notes.md
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
 
       - name: Add source archive
         run: |
-          git archive --format=zip --prefix=wildsign-${GITHUB_REF_NAME}/ \
-            --output=artifacts/poketales-undermon-${GITHUB_REF_NAME}-source.zip HEAD
-          ls -lh artifacts
+          set -euo pipefail
+          TAG="${{ needs.prepare.outputs.tag }}"
+          git archive --format=zip --prefix="wildsign-${TAG}/" \
+            -o "artifacts/wildsign-${TAG}-source.zip" "$GITHUB_SHA"
 
-      - name: Attach builds to the release
-        uses: softprops/action-gh-release@v2
-        with:
-          name: Poketales Undermon ${{ github.ref_name }}
-          body_path: release-notes.md
-          files: artifacts/**/*
-          prerelease: true
-          make_latest: 'false'
-          fail_on_unmatched_files: true
+      - name: Generate checksums
+        run: |
+          set -euo pipefail
+          cd artifacts
+          ls -l
+          sha256sum -- * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Generate release notes
+        run: |
+          set -euo pipefail
+          node scripts/release-notes.mjs "${{ needs.prepare.outputs.tag }}" > "$RUNNER_TEMP/notes.md"
+          head -40 "$RUNNER_TEMP/notes.md"
+
+      - name: Create prerelease
+        run: |
+          set -euo pipefail
+          TAG="${{ needs.prepare.outputs.tag }}"
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG already exists; uploading assets to it."
+          else
+            gh release create "$TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "Poketales: Undermon ${TAG} — development prerelease" \
+              --notes-file "$RUNNER_TEMP/notes.md" \
+              --prerelease
+          fi
+
+      - name: Upload assets
+        run: |
+          set -euo pipefail
+          TAG="${{ needs.prepare.outputs.tag }}"
+          gh release upload "$TAG" artifacts/* --repo "$GITHUB_REPOSITORY" --clobber
+
+      - name: Verify the published release
+        run: |
+          set -euo pipefail
+          TAG="${{ needs.prepare.outputs.tag }}"
+          mkdir -p "$RUNNER_TEMP/verify"
+          cd "$RUNNER_TEMP/verify"
+
+          # Download everything back from the release, not from the build outputs.
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY"
+
+          echo "--- downloaded ---"
+          ls -l
+
+          # Every byte must match the manifest that ships with the release.
+          sha256sum -c SHA256SUMS.txt
+
+          # The payload people actually install must be present.
+          test "$(ls -1 *.exe | wc -l)" -ge 2 || { echo "missing Windows executables"; exit 1; }
+          test "$(ls -1 *.AppImage | wc -l)" -ge 1 || { echo "missing Linux AppImage"; exit 1; }
+          test "$(ls -1 *.tar.gz | wc -l)" -ge 1 || { echo "missing Linux tar.gz"; exit 1; }
+          test "$(ls -1 *.zip | wc -l)" -ge 2 || { echo "missing Windows zip or source archive"; exit 1; }
+
+          # Published, not a draft, and pointing at the commit we built.
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,isPrerelease,url,assets \
+            > release.json
+          node -e '
+            const r = require("./release.json");
+            if (r.isDraft !== false) throw new Error("release is a draft");
+            if (r.isPrerelease !== true) throw new Error("release is not flagged as a prerelease");
+            const bad = r.assets.filter(a => a.state !== "uploaded" || !(a.size > 0));
+            if (bad.length) throw new Error("assets not fully uploaded: " + bad.map(a => a.name).join(", "));
+            console.log(r.url);
+            console.log(r.assets.length + " assets, all uploaded");
+          '
+
+          TAG_SHA="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/tags/${TAG}" --jq .object.sha)"
+          echo "tag commit: ${TAG_SHA}"
+          echo "built commit: ${GITHUB_SHA}"
+          test "$TAG_SHA" = "$GITHUB_SHA" || {
+            echo "tag points at $TAG_SHA but this run built $GITHUB_SHA";
+            exit 1;
+          }
+
+          echo "::notice::Released $TAG — verified by downloading and checksumming every asset."
