@@ -1,0 +1,75 @@
+name: Changelog and audit pin
+
+# One-shot applier for the 0.71.0 changelog backfill (BL-089) and the batch-three
+# pin in the field-guide gate.
+#
+# `CHANGELOG.md` is 186 KB and the authoring environment can only replace whole
+# files, so the entries are prepended by an anchored script that asserts the rest
+# of the file did not move, and pushed only if every gate passes. This workflow
+# and the script delete themselves in the commit they produce.
+
+on:
+  push:
+    branches: [development]
+    paths:
+      - 'tools/apply-changelog-071.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: changelog
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    name: Apply changelog and gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Apply
+        run: node tools/apply-changelog-071.mjs
+      - name: Install
+        run: npm ci
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Unit, content and act gates
+        run: npm test
+      - name: Battle data pass
+        run: npm run battle:pass
+      - name: Story playthrough
+        run: npm run play
+      - name: Trainer playthrough
+        run: npm run play:trainers
+      - name: Build
+        run: npm run build
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -f tools/apply-changelog-071.mjs
+          rm -f .github/workflows/changelog.yml
+          git add -A
+          git commit -F - <<'MSG'
+          docs(changelog): append 0.71.0 and the missing 0.70.0 entry
+
+          `CHANGELOG.md` is 186 KB and the contents API can only replace whole
+          files, so both releases were absent (BL-089). An anchored script
+          prepends them and checks that the remaining 185,633 bytes are
+          byte-identical; it also pins the eight batch-three families in
+          `AUTHORED_STAGE_FAMILIES` so the guide gate keeps them staged.
+
+          Applied by tools/apply-changelog-071.mjs from
+          .github/workflows/changelog.yml, which ran typecheck, npm test,
+          battle:pass, play, play:trainers and build before pushing.
+          MSG
+          git push origin HEAD:development
