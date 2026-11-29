@@ -1,6 +1,10 @@
 name: Paperwork 0.73.0
 
 on:
+  push:
+    branches: [development]
+    paths:
+      - 'tools/pw-073-go.txt'
   workflow_dispatch:
 
 permissions:
@@ -39,6 +43,7 @@ jobs:
           set -euo pipefail
           git config user.name "Error.Seib"
           git config user.email "kidseib@gmail.com"
+          git rm -q -f tools/pw-073-go.txt
           git rm -q tools/pw-073-*.mjs
           git add -A
           git commit -m "docs: 0.73.0 dev log, handoff, backlog and release evidence"
