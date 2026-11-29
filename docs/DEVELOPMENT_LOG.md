@@ -5,13 +5,121 @@ was verified, what was not.
 
 ---
 
-## 2026-11-29 (2) \u2014 the first objective is a walk again (M2, v0.70.0)
+## 2026-11-29 (3) — acts that cost something (M2, v0.71.0)
+
+**The problem, measured.** `store.ts` built a sentence from
+`actReaction(type, actionId)` and then did `b.calm = Math.min(MERCY_CALM, b.calm + 1)`.
+The option's id was read only to pick flavour text, and the two options a species
+offered were the same button twice. Mercy was one counter with one door: press the
+nice button three times. A wild fight and a trainer fight therefore had exactly
+one interesting decision between them.
+
+**Extraction first.** `src/game/act.ts` (27.5 KB) owns ACT now: an `EffectId`
+vocabulary of eight ids (`calm`, `deep`, `guardDown`, `slow`, `reveal`, `mend`,
+`open`, `delay`), an `ARCH_ACTS` table keyed by body plan, a 33-species
+`SPECIES_ACTS` table with two authored options and one sentence per option,
+`MERCY_CALM`, `spareCalm()`, `spareReady()` and a single `resolveAct()` that
+returns the lines and the numbers together. `store.ts` keeps the turn order, the
+log and the serialisation and delegates the act; `acts.ts` became a re-export shim
+so no other module had to move. That order was deliberate — the handler left the
+84 KB file before anything about it changed.
+
+**Why the store was not hand-edited.** A cloud session cannot read and rewrite
+84 KB reliably, and a blind whole-file upsert is how `creatures.ts` was once
+replaced with `PLACEHOLDER`. `tools/apply-act-refactor.mjs` carried anchored
+replacements, asserted each anchor appeared exactly once, wrote the file, then ran
+typecheck, `npm test`, `battle:pass`, `play`, `play:trainers` and the build in
+`.github/workflows/codemod.yml` and pushed only if all six were green, deleting
+itself afterwards. Run `46243331101`. The loop caught three real defects before
+they reached `development`:
+
+1. `speciesByName` lives in `creatures.ts`, not `creature.ts` — a type error, and
+   proof that `scripts/` is only type-checked by the build, since `tsconfig`
+   includes `src` alone.
+2. `npm run test:text` was in the gate list but drives Chromium against a dev
+   server; it failed in one second. It now lives only in `browser-smoke.yml` and
+   the release job that installs Chromium and serves the app. Nothing was
+   weakened: the text audit still runs in both of those.
+3. Two act assertions healed 71 → 70: an L24 foe's return hit cancelled an 8 %
+   mend. The check now uses an L5 foe for mend and delay. Observed as
+   `1051/1053` before the repair; the corrected tree is green.
+
+**Effects that land.** Calm +1; deep +2; guard down +1 calm and the foe's Attack
+−1; slow +1 and Speed −1; reveal +1 and Defence −1; mend +1 and 8 % of your bar;
+open +1 and the spare threshold drops to two; delay +1 and the foe loses its turn.
+The stages stack to −3 and last the battle. Wild fights are the only place calm
+builds, but the debuffs land in trainer fights too, so the two buttons have a use
+in every battle. The hint on each option names the effect before you press it, and
+`resolveAct` produces the sentence and the number in one place, so a line cannot
+promise a drop that did not happen; the drop is also printed as its own log beat.
+
+**A second route to the spare.** `open` is a real second door: an opened creature
+can be spared at two calm instead of three. Deep calm and open are now a choice
+about how long you want the fight, not two spellings of the same button. Both
+routes end in the same resolved spare and the act pass counts both.
+
+**Gated.** `scripts/content-audit.ts` now asserts: every ACT option resolves to a
+defined effect; no effect id is orphaned; a species' two options do not do the
+same thing; every species can still build calm, and a spare costs no more than an
+act can reach; every authored table names a species that exists. Report line:
+*"every act answered uniquely and with an effect, 33 species with authored acts"*.
+`scripts/act-pass.ts` runs the **real store**: it presses every authored act on its
+species and asserts the state moved (calm, the right stage, HP, or the foe's lost
+turn), completes the pacify route for all 33, checks the two-calm spare on an
+opened creature, confirms an act still bites in a trainer fight, and confirms a
+refused spare costs the turn. It is `npm run act:pass` inside `npm test`, so a
+future reflavor-only regression fails the suite instead of shipping.
+
+**BL-090 closed.** `.github/workflows/gates.yml` runs the same gate list on every
+push that touches `src/`, `scripts/`, `electron/` or the configs, via a separate
+workflow rather than by editing `release.yml`'s skip logic. Verified on a
+source-only push: run `46243069968` green.
+
+**BL-006, batch three.** Eight more families with a note per evolutionary stage —
+Fernick, Acorny, Vinesque, Petalpuff, Stalklet, Rootling, Eelip, Gulpip; seventeen
+species, each note written as the thing the next stage grows out of. Run
+`46243448843`. `AUTHORED_STAGE_FAMILIES` is pinned at 22 and the audit prints how
+many of the 151 still share a family note.
+
+**BL-089, partly closed.** `CHANGELOG.md` is 186 KB, so the two entries were
+prepended by a codemod (run `46243575899`) that asserted the 185,633 bytes below
+them were byte-identical afterwards. `0.71.0` is at the top and the missing
+`0.70.0` entry is under it. The ordering below `0.68.0` is still wrong; that needs
+a session that can afford a 189 KB round trip.
+
+**Published.**
+[`v0.71.0`](https://github.com/kidseib/wildsign/releases/tag/v0.71.0) — prerelease,
+not draft, release id `462210714`, published 2026-11-29T08:50:45Z, tag on
+`a3a8e656a8019c003fa318050fa91b5befb4047e`. Run `46243709559`: Resolve version,
+Gates, Package Linux, Package Windows and Publish and verify all succeeded. Seven
+assets: Linux `tar.gz` 120,147,589 B, `AppImage` 125,875,917 B, `win.zip`
+153,748,689 B, `Windows-Portable.exe` 110,851,786 B, `Windows-Setup.exe`
+120,937,254 B, `source.zip` 43,956,891 B, `SHA256SUMS.txt` 640 B. The six
+checksum lines were compared against GitHub's own per-asset digests and are
+identical; sizes match too. Evidence: `docs/releases/0.71.0-evidence.md`.
+
+**Browser smoke.** Run `46244694157` on `development` at `a3a8e65`, job "Title to
+journal", conclusion **success** (57 s, run #82).
+
+**Found, not fixed.** The release workflow still skips Gates when `package.json`
+keeps its version; `gates.yml` covers that case now, but the two gate lists can
+drift apart. 118 species still use their body plan's pair rather than their own.
+`blockedAt()` still does not know about zone objects (BL-007), which is the same
+class of defect as BL-088.
+
+**Not verified.** No human playtest, audio mix, frame budget or visual review: no
+audio device, no GPU, no tester. The packaged binaries were downloaded back and
+hashed, not executed. Binaries unsigned (BL-083).
+
+---
+
+## 2026-11-29 (2) — the first objective is a walk again (M2, v0.70.0)
 
 **BL-088, in the game.** Leaving Rook's workshop, the millrace bridge lands the
 player at `(8,6)` and the doorstep is `(6,6)`. `rook_bench` at `(7,6)` and
 `town_sign` at `(7,7)` sat across that approach, so the only legal route ran up
 the lane between the houses, west along the top of town, down the west edge and
-back east under the buildings \u2014 about twenty steps, with nothing in the town
+back east under the buildings — about twenty steps, with nothing in the town
 mentioning them. The bench was authored there before props became solid in
 v0.66.
 
@@ -23,7 +131,7 @@ session, where one changed tile would be invisible in the diff. `LAYOUT_FIXES`
 carries the reason next to the coordinates.
 
 **Gated twice.** `test:content` imports `ZONES` and walks it with the game's own
-rule \u2014 `WALKABLE`, `blockedAt`, and standing objects, the same triple
+rule — `WALKABLE`, `blockedAt`, and standing objects, the same triple
 `scripts/playthrough.ts` had to learn. It fails when the bridgehead is more than
 three steps from the doorstep, when the spawn cannot reach it, or when any door
 in any zone has no walkable approach. The browser spec asserts the route length
@@ -31,7 +139,7 @@ before walking it, so a re-blocked doorway fails in seconds and names the reason
 
 **BL-006, batch one.** `LineDef` takes `stages`, one note per evolutionary stage.
 Seven families authored: Spriglet, Emberling, Finlet, Kitewing (which shipped
-empty), Monolith (which duplicated Cobbleknight), Zaplet and Shadeling \u2014
+empty), Monolith (which duplicated Cobbleknight), Zaplet and Shadeling —
 18 species. Nothing renamed; no stat, type, learnset, evolution or id moved. The
 audit pins those seven families and prints how many of the 151 still share a
 family note, so the next batch has a number to move.
@@ -42,7 +150,7 @@ the definition of an XP tax. The top is unchanged, so no area outranks its
 authored peak. Both full playthroughs and the trainer pass remain the check.
 
 **A self-inflicted wound, recorded.** The BL-006 commit landed `PLACEHOLDER` as
-the content of `creatures.ts` \u2014 a broken tree, live on `development` for two
+the content of `creatures.ts` — a broken tree, live on `development` for two
 minutes. It was caught by the next commit's own read and repaired in `39e11ca`.
 The lesson is concrete: a full-file upsert is the only write path here, so the
 payload has to be assembled before the call, not during it.
@@ -62,7 +170,7 @@ no audio device, no GPU, no tester. Binaries unsigned (BL-083).
 
 ---
 
-## 2026-11-29 \u2014 Content honesty and the browser suite (M2, v0.69.0)
+## 2026-11-29 — Content honesty and the browser suite (M2, v0.69.0)
 
 **Roster.** Two species (`Kitewing`, `Stormcrow`) had `flavor: ''` and seven
 single-stage species reused another family's line verbatim: `Monolith` /
@@ -72,7 +180,7 @@ single-stage species reused another family's line verbatim: `Monolith` /
 learnset, id or evolution changed.
 
 **ACT.** `actReaction()` returned a type-keyed sentence and ignored `actionId`,
-so every pair of body-plan acts answered identically \u2014 Pet and Fetch produced
+so every pair of body-plan acts answered identically — Pet and Fetch produced
 the same line. Ten per-action replies added; the type reaction stays as the
 fallback. This is flavour only: no battle number moved.
 
@@ -99,8 +207,8 @@ in the harness, none in the game:
 4. The route itself was wrong. A distance-ordered greedy walker was tried twice
    and failed twice, stopping at `8,4` and then at `8,6`. Both failures were
    correct behaviour: the town has no short route to Rook's doorstep.
-   `scripts/playthrough.ts` is explicit about why \u2014 its planner treats zone
-   objects as solid (`blockers() = objectAt() || blockedAt()`) \u2014 and two props
+   `scripts/playthrough.ts` is explicit about why — its planner treats zone
+   objects as solid (`blockers() = objectAt() || blockedAt()`) — and two props
    sat across the approach. That defect is fixed in v0.70.0 (BL-088).
 
 What fixed the harness: the spec now imports the same `ZONES`, `WALKABLE` and
@@ -110,7 +218,7 @@ keyboard at the real cadence, and every assertion is unchanged. Coordinates are
 no longer something a human has to keep true.
 
 **Published.**
-[`v0.69.0`](https://github.com/kidseib/wildsign/releases/tag/v0.69.0) \u2014
+[`v0.69.0`](https://github.com/kidseib/wildsign/releases/tag/v0.69.0) —
 prerelease, not draft, 7 assets, `target_commitish`
 `bf6f19685a05aca40bdae48e61e2e8d6c9ae97e3`. Run `46238139559`: Gates, Package
 Linux, Package Windows and Publish-and-verify all succeeded. Asset sizes: Linux
