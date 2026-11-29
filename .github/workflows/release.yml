@@ -1,10 +1,15 @@
 name: Development prerelease
 
-# A release only counts when this workflow has run every gate, packaged both
-# platforms, created a non-draft prerelease, and downloaded its own assets back
-# to verify SHA256SUMS.txt. Packages move between jobs through the Actions
-# cache: artifact storage can be full of old failure screenshots and must not
-# block a release.
+# Publishing contract (see AGENTS.md section 5):
+#
+#   A run only counts as a release when this workflow has (a) run every gate,
+#   (b) packaged both platforms, (c) created a non-draft prerelease, and
+#   (d) downloaded its own assets back and verified SHA256SUMS.txt.
+#
+# Triggers:
+#   - v* tag push            -> explicit release intent
+#   - push to development    -> automatic when package.json version is new
+#   - workflow_dispatch      -> manual; `force` republishes an existing version
 
 on:
   push:
@@ -133,17 +138,14 @@ jobs:
           ls -l dist/assets/*.js || true
           du -sh dist
 
-      # Evidence only. The audit above is the gate; a full artifact bucket
-      # must never fail an otherwise green release.
       - name: Upload text audit evidence
         if: always()
-        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: text-qa
           path: /tmp/text-qa
           if-no-files-found: ignore
-          retention-days: 3
+          retention-days: 7
 
   package:
     name: Package ${{ matrix.name }}
@@ -183,23 +185,16 @@ jobs:
       - name: Inventory artifacts
         run: ls -l release/desktop
 
-      - name: Stage packages for the publish job
-        shell: bash
-        run: |
-          set -euo pipefail
-          mkdir -p artifacts
-          for file in release/desktop/*.exe release/desktop/*.zip release/desktop/*.AppImage release/desktop/*.tar.gz; do
-            [ -e "$file" ] && cp "$file" artifacts/
-          done
-          ls -l artifacts
-
-      # The save path must match the restore path: the cache version hash
-      # includes it, so staging in one directory and restoring into another
-      # silently misses even when the key exists.
-      - uses: actions/cache/save@v4
+      - uses: actions/upload-artifact@v4
         with:
-          path: artifacts
-          key: staged-packages-${{ matrix.artifact }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: ${{ matrix.artifact }}
+          path: |
+            release/desktop/*.exe
+            release/desktop/*.zip
+            release/desktop/*.AppImage
+            release/desktop/*.tar.gz
+          if-no-files-found: error
+          retention-days: 7
 
   publish:
     name: Publish and verify
@@ -217,24 +212,19 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Restore Windows packages
-        uses: actions/cache/restore@v4
+      # Only the packaged builds belong in a release. The text audit uploads
+      # screenshots as run evidence and must never end up as a download.
+      - uses: actions/download-artifact@v4
         with:
           path: artifacts
-          key: staged-packages-windows-packages-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            staged-packages-windows-packages-${{ github.run_id }}-
-          fail-on-cache-miss: true
+          pattern: '*-packages'
+          merge-multiple: true
 
-      - name: Restore Linux packages
-        uses: actions/cache/restore@v4
-        with:
-          path: artifacts
-          key: staged-packages-linux-packages-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: |
-            staged-packages-linux-packages-${{ github.run_id }}-
-          fail-on-cache-miss: true
-
+      # electron-builder's zip target keeps the product name, so this archive
+      # arrives as "Poketales Undermon-0.68.0-win.zip". Whatever the cause, a
+      # name with a space did not survive `gh release upload` in runs 37, 41 and
+      # 43 - the file was silently absent afterwards. Normalising here keeps one
+      # spelling from packaging through checksums, upload and download.
       - name: Normalise artifact names
         run: |
           set -euo pipefail
@@ -284,6 +274,9 @@ jobs:
               --prerelease
           fi
 
+      # One file at a time, and an upload only counts when the asset is visible
+      # on the release afterwards. gh reported success for a file that was never
+      # published, so its exit code alone is not evidence.
       - name: Upload assets
         run: |
           set -euo pipefail
@@ -312,6 +305,8 @@ jobs:
             exit 1
           fi
 
+      # The release must contain exactly the files this build produced. Names are
+      # compared tab-delimited so that no name has to be split on whitespace.
       - name: Enforce the published asset set
         run: |
           set -euo pipefail
@@ -358,10 +353,13 @@ jobs:
           mkdir -p "$RUNNER_TEMP/verify"
           cd "$RUNNER_TEMP/verify"
 
+          # Download everything back from the release, not from the build outputs.
           gh release download "$TAG" --repo "$REPO"
+
           echo "--- downloaded ---"
           ls -l
 
+          # Every file this build produced must be here, by name.
           missing=0
           while IFS= read -r name; do
             [ -z "$name" ] && continue
@@ -375,6 +373,7 @@ jobs:
             exit 1
           fi
 
+          # And nothing else: no build evidence, no stray uploads.
           found="$(find . -maxdepth 1 -type f | wc -l)"
           expected="$(wc -l < "$RUNNER_TEMP/expected-assets.txt")"
           echo "published files: ${found} (expected ${expected})"
@@ -383,16 +382,19 @@ jobs:
             exit 1
           fi
 
+          # Every byte must match the manifest that ships with the release.
           if ! sha256sum -c SHA256SUMS.txt; then
             echo "::error::checksum verification failed for $TAG"
             exit 1
           fi
 
+          # The payload people actually install must be present.
           test "$(ls -1 *.exe | wc -l)" -ge 2 || { echo "::error::missing Windows executables"; exit 1; }
           test "$(ls -1 *.AppImage | wc -l)" -ge 1 || { echo "::error::missing Linux AppImage"; exit 1; }
           test "$(ls -1 *.tar.gz | wc -l)" -ge 1 || { echo "::error::missing Linux tar.gz"; exit 1; }
           test "$(ls -1 *.zip | wc -l)" -ge 2 || { echo "::error::missing Windows zip or source archive"; exit 1; }
 
+          # Published, not a draft, and pointing at the commit we built.
           gh release view "$TAG" --repo "$REPO" --json isDraft,isPrerelease,url,assets > release.json
           node -e '
             const r = require("./release.json");
