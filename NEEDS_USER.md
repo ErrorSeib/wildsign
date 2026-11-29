@@ -1,56 +1,86 @@
-# NEEDS_USER
+# Needs the owner
 
-Things that genuinely require the user (or their credentials / machine). Everything else is handled
-in the repository.
+Only you can do these. Each is either a decision only you can make or an action
+that needs your account, hardware or money. Nothing here blocks development
+prereleases.
 
-## 1. Merge the development branch into `main`
+---
 
-The full source history is on `freebuff/b41d45a065e6e4fc70ab34ee` and pushes work through a
-repo-scoped deploy key (`Codebuff release push (v0.12.0)`, id `171248346`). `main` is a separate,
-docs-only history, so it needs an unrelated-histories merge from a normal checkout:
+## 1. The name (decision)
+
+The working title, *Poketales: Undermon*, sits close to two well-known
+commercial marks in a genre those marks already police. That is a real risk for
+anything that gets distributed more widely than this repository.
+
+The repository is already called **`wildsign`**, which matches the game's own
+vocabulary (sigils, Wardens, Vespera) and is distinctive on its own. The
+lowest-risk option, if you want one, is to promote `Wildsign` to the front-facing
+title and keep *Poketales: Undermon* as a retired subtitle.
+
+**Nothing has been renamed.** Renaming would touch save keys
+(`wildsign-save-v2:*`) and the bundle id (`com.kidseib.poketalesundermon`), which
+would break existing saves and installed copies, so it is a deliberate decision,
+not a cleanup.
+
+What I need from you: **yes to the rename**, **no**, or **a different name**. Then
+I will do the migration properly in one release with a save-compatibility shim.
+
+I have not run a formal trademark search — that needs a professional search in
+the jurisdictions you care about, not a web result.
+
+## 2. Make `development` the default branch (one click, recommended)
+
+There were two branches with unrelated histories: `main` (a three-file stub) and
+the real game. Rather than force a ref, both tips were tagged
+(`checkpoint/main-stub-2026-11-29`, `checkpoint/dev-0.68.0`) and a branch
+`archive-main-docs-only` was created, then `development` was made authoritative.
+
+Simplest fix, and it rewrites nothing:
+
+> **Settings → General → Default branch → switch to `development`.**
+
+Everything then lands on the branch people see by default, and `main` keeps its
+history as an archive.
+
+If you specifically want `main` to *contain* the game, that is a real merge of
+unrelated histories and needs a local clone (it cannot be done safely through the
+API):
 
 ```bash
-git fetch origin
+git clone git@github.com:kidseib/wildsign.git
+cd wildsign
 git checkout main
-git merge --allow-unrelated-histories origin/freebuff/b41d45a065e6e4fc70ab34ee
+git merge -X theirs --allow-unrelated-histories development \
+  -m "merge: adopt development as the source of truth"
 git push origin main
 ```
 
-If you would rather not keep the key, revoke it under **Settings → Deploy keys**; future sandbox
-pushes will then need a fresh key.
+`-X theirs` takes `development`'s version of every conflicted file, which is what
+you want: the stub has nothing worth keeping.
 
-## 2. Native builds (Linux / Windows / Android / macOS)
+## 3. Repository description (copy/paste)
 
-Done for Windows and Linux with Electron 45 in v0.35.0. The remaining user-level items are:
+It still advertises v0.42.0. Suggested replacement:
 
-- A Windows code-signing certificate to stop SmartScreen warnings (the current installer is unsigned).
-- An Apple developer certificate and a macOS runner if a `.dmg` is wanted; there is no macOS build yet.
-- Android is not covered by Electron and would need a separate wrapper/toolchain.
+> Poketales: Undermon — a creature-collecting RPG in Vespera. 151 creatures, 8
+types, 36 trainers, 8 sigils, five chapters, Lv. 100 campaign. Windows and Linux
+development prereleases with checksums in Releases.
 
-No action is needed to download or test the Windows/Linux builds from the private release page.
+## 4. Code signing (decision, costs money)
 
-## 3. Deployment / hosting
+Windows SmartScreen and some Linux distributions distrust unsigned binaries. A
+certificate is a recurring cost, so it is your call. Tracked as BL-083. Until
+then, the release notes say plainly that the builds are unsigned.
 
-Not attempted: publishing is explicitly not authorised. If you want the game hosted (Sites or
-anywhere else), that needs your go-ahead. A Cloudflare/Sites deploy would need a server-compatible
-build; the current Vite client build is static and can be served anywhere.
+## 5. A human playtest (needs hardware)
 
-## 4. Name check before public release
+Every automated gate passes, but no person has played the current build in this
+environment — there is no audio device, no real GPU and no human here. The
+protocol is in `docs/TESTING_STANDARDS.md` and takes about an hour. Its results
+gate stable promotion; development prereleases continue without them.
 
-“Poketales” is close to a well-known trademark. Nothing is published and the whole brand lives in the
-title block and page title, so a rename is small, but do a name check before any public launch.
+## 6. Stable promotion (decision)
 
-## 5. Design sign-off items (non-blocking, defaults chosen)
-
-- Keeper levels are 16 / 22 / 32; the Provost's team is 89–100.
-- The moor gate requires the Hollow sigil; the Ashgate requires the Wildsign; the north road requires
-  the counting-room choice.
-- Interiors fade to black; outdoor seams are seamless.
-- The game ends on chapter two and a credits screen. Post-game rematches remain available, but there
-  is no battle facility or third chapter.
-
-## Session note (v0.16.0)
-
-Pushes are working. Latest source checkpoint is committed and pushed to the development branch; no
-new tag or public release has been created since v0.14.0. Remaining user-level items are the `main`
-merge, native builds, hosting authorization and the name check.
+Prereleases are automatic now. Marking a build as a stable release is not, by
+design: it needs your go-ahead after the human playtest, a name decision and a
+signing decision.

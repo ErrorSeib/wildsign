@@ -1,107 +1,67 @@
-# Poketales: Undermon — install and run
+# Install
 
-A creature-capture RPG for desktop and the browser. Everything is original: the engine, pixel art
-and synthesised audio. No backend, no accounts, no external assets.
+Applies to the newest `v*` prerelease. The version number in asset filenames
+changes per release; everything else does not.
 
-- **Version:** 0.42.0
-- **Desktop:** Windows 10/11 x64 and Linux x64.
-- **Save data:** stored by the desktop app in its own user-data folder (one autosave plus three
-  manual slots). Runs can also be exported to a `.wsave` file from **Settings → Save file**.
+## Windows
 
-## Download
-
-Private downloads live on the GitHub Releases page:
-
-<https://github.com/kidseib/wildsign/releases>
-
-Open the newest release and pick a file:
-
-| file | use |
+| File | What it is |
 | --- | --- |
-| `Poketales-Undermon-…-Windows-Setup.exe` | Windows installer; creates Start menu and desktop shortcuts. |
-| `Poketales-Undermon-…-Windows-Portable.exe` | One file, no install. |
-| `…-win.zip` | Unpack and run `Poketales Undermon.exe`. Use this zip when uploading a Windows build to itch.io. |
-| `Poketales-Undermon-…-Linux-x86_64.AppImage` | `chmod +x` it, then run. |
-| `Poketales-Undermon-…-Linux-x64.tar.gz` | Unpack and run `poketales-undermon`. |
-| `…-source.zip` | Source and build files for reference. |
+| `Poketales-Undermon-<version>-Windows-Setup.exe` | Installer. Pick a directory, get Start menu and desktop shortcuts. |
+| `Poketales-Undermon-<version>-Windows-Portable.exe` | One file, no install. Good for a USB stick. |
+| `Poketales-Undermon-<version>-win.zip` | Unpack anywhere and run the executable inside. |
 
-The Windows builds are unsigned. Windows SmartScreen may show “Windows protected your PC”; choose
-**More info → Run anyway** only if you trust the download. There is no macOS build in this release.
+x64 Windows 10 or 11. If you previously installed an older build, installing
+over it keeps your saves: they live in the app's user-data folder, not the
+install directory.
 
-## itch.io
+### "Windows protected your PC"
 
-Create a new project, set **Kind of project** to **Downloadable**, and upload the `…-win.zip` as a
-Windows build. Set the launch executable to `Poketales Undermon.exe` inside the zip. For Linux,
-upload the `.tar.gz` and set the executable to `poketales-undermon`. The installer and portable
-`.exe` are convenience downloads for GitHub, not required for itch.
+The builds are not code signed, so SmartScreen warns on first run. Choose *More
+info* → *Run anyway*. Signing is tracked as BL-083 and needs an owner decision.
 
-## Run from source
+## Linux
 
-Needs Node.js 22.12 or newer for the Electron packaging tools.
+| File | What it is |
+| --- | --- |
+| `Poketales-Undermon-<version>-Linux-x86_64.AppImage` | `chmod +x` it and run. |
+| `Poketales-Undermon-<version>-Linux-x86_64.tar.gz` | Unpack and run `poketales-undermon`. |
+
+x86_64. The AppImage needs FUSE; if FUSE is unavailable use the `tar.gz`. No
+system packages are required beyond a normal desktop stack, because the build
+carries its own Electron runtime.
+
+## Verify what you downloaded
+
+Every release ships `SHA256SUMS.txt`:
+
+```bash
+sha256sum -c SHA256SUMS.txt
+```
+
+## Where your save lives
+
+The desktop app stores saves in Electron's user-data folder:
+
+- Windows: `%APPDATA%\Poketales Undermon`
+- Linux: `~/.config/Poketales Undermon`
+
+Saves are separate from the browser build, which uses `localStorage`. The in-game
+export writes a `.wsave` JSON file you can move between machines. Storage keys
+are `wildsign-save-v2:*` (one autosave, three manual slots) and prefs are
+`wildsign-prefs-v1`.
+
+## Uninstall
+
+Windows: *Settings → Apps → Poketales Undermon*. Linux: delete the AppImage or
+the unpacked directory. Saves are not removed by an uninstall; delete the folder
+above if you want a clean slate.
+
+## Build it yourself
 
 ```bash
 npm ci
-npm run dev       # browser at http://localhost:3000
-npm run build     # static production build into dist/
-npm run preview   # serve the production build
+npm run package:win     # or: npm run package:linux
 ```
 
-Desktop packages:
-
-```bash
-npm run package:win    # Windows setup, portable exe, and zip (best on Windows)
-npm run package:linux  # Linux AppImage and tar.gz
-npm run package:dir    # unpacked app for the current platform
-```
-
-The desktop shell is Electron. It loads the same `dist/` build through a private `app://` origin, so
-save data is isolated from the browser build and node APIs are not exposed to the game.
-
-## Controls
-
-| action | keys |
-| --- | --- |
-| Move | arrows / WASD |
-| Run | hold Shift |
-| Talk, confirm, advance text | Space or Enter |
-| Back, cancel, close menu | X, Backspace, Escape |
-| Battle moves | 1–4 |
-| Journal / menu | M, I, or Escape |
-| Fullscreen (desktop) | F11 |
-
-Everything except the fixed battle digits can be remapped in **Settings → Controls**.
-
-## A first ten minutes
-
-1. **New game** → name and look → wake in Alder Hollow.
-2. Walk north into **Rook's Workshop** and pick a starter.
-3. Beat **Juno** outside, talk to Rook for the **Hollow sigil**, and the moor road opens.
-4. Catch a second creature on Millrace Path; the first catch pays a survey bounty.
-5. Each town has a shop, a mender, people to talk to and a Warden. Eight sigils open the road to the
-   Provost at Vesper Keep.
-
-## Saving and moving a run
-
-- The game autosaves on zone changes and battle results.
-- **Settings → Save file → Download run** writes a `.wsave`; **Load a run** reads it back.
-- Desktop saves live under the app's user-data folder: `%APPDATA%\Poketales Undermon` on Windows,
-  `~/.config/Poketales Undermon` on Linux. Browser saves live in the site's `localStorage`.
-- Clearing app data deletes the in-app save; export a run first if it matters.
-
-## Troubleshooting
-
-| symptom | cause and fix |
-| --- | --- |
-| SmartScreen warning | The Windows build is unsigned. Verify the source, then **More info → Run anyway**. |
-| No sound | Click once first; browsers and Electron block audio until a gesture. The ♪ HUD button toggles it. |
-| Slow picture | **Settings → Auto performance** is on by default; the FPS counter shows `LITE` when decoration is parked. |
-| Blank page from `dist/index.html` opened directly | Serve the folder over HTTP; use the desktop build or `npm run preview`. |
-| A `.wsave` will not load | It was not exported by this game or is truncated. |
-
-## What is in this build
-
-Eight towns, eight sigils, 151 Undermon across 83 evolution lines, four legendaries, 18 areas,
-36 trainers plus the final boss, a field guide, box management, shops, weather, a procedural
-soundtrack, timing strikes, ACT/CHECK, wild Mercy and a settings screen.
-
-`KNOWN_ISSUES.md` is the honest gap list; `TESTING.md` states what was actually verified.
+Artifacts land in `release/desktop/`.
