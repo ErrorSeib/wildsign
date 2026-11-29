@@ -1,0 +1,105 @@
+name: Release 0.76.1 apply
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    name: Apply, gate and publish 0.76.1
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out the release branch
+        uses: actions/checkout@v4
+        with:
+          ref: release/0.76.1
+          fetch-depth: 0
+
+      - name: Use Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Rebuild and apply the reviewed patch
+        run: |
+          set -euo pipefail
+          cat .release-payload/0.76.1/p0[0-5] > /tmp/v0761.patch.gz
+          gzip -dc /tmp/v0761.patch.gz > /tmp/v0761.patch
+          actual="$(sha256sum /tmp/v0761.patch | cut -d' ' -f1)"
+          expected="0b0f1a69b8670d554eabecda73dec11408d43ad94934113f236a434aa5bcbcbb"
+          echo "patch sha256: ${actual}"
+          test "${actual}" = "${expected}"
+          git apply --check /tmp/v0761.patch
+          git apply /tmp/v0761.patch
+          grep -q '"version": "0.76.1"' package.json
+          echo "applied 0.76.1"
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Unit and smoke tests
+        run: npm test
+
+      - name: Battle pass
+        run: npm run battle:pass
+
+      - name: Campaign playthrough
+        run: npm run play
+
+      - name: Trainer coverage
+        run: npm run play:trainers
+
+      - name: Install Chromium for the text audit
+        run: npx playwright install --with-deps chromium
+
+      - name: Start dev server for the text audit
+        run: |
+          set -euo pipefail
+          nohup npm run dev -- --host 127.0.0.1 --port 3000 > /tmp/dev-server.log 2>&1 &
+          echo $! > /tmp/dev-server.pid
+          for attempt in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:3000/ > /dev/null; then
+              echo "dev server ready after ${attempt} attempts"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "dev server did not become ready"
+          cat /tmp/dev-server.log
+          exit 1
+
+      - name: Text QA
+        run: npm run test:text
+
+      - name: Stop dev server
+        if: always()
+        run: kill "$(cat /tmp/dev-server.pid)" 2>/dev/null || true
+
+      - name: Production build
+        run: |
+          set -euo pipefail
+          npm run build
+          echo "--- renderer bundle ---"
+          ls -l dist/assets/*.js || true
+          du -sh dist
+
+      - name: Commit and push development
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json \
+            src/game/sfx.ts src/game/store.ts src/game/zones.ts \
+            scripts/smoke.ts scripts/content-audit.ts \
+            CHANGELOG.md HANDOFF.md docs/DEVELOPMENT_LOG.md \
+            docs/releases/0.76.1.md
+          git commit -m "release: 0.76.1"
+          git log -1 --format='%H %s'
+          git push origin HEAD:development
