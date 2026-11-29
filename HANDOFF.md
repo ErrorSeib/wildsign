@@ -11,6 +11,8 @@ Updated 2026-11-29 (v0.71.0). Read `AGENTS.md` first.
   `Gates`, `Package Linux`, `Package Windows` and `Publish and verify` all
   succeeded (run `46243709559`). Per-asset sizes, GitHub digests and the
   `SHA256SUMS.txt` cross-check: `docs/releases/0.71.0-evidence.md`.
+- Browser smoke on that commit: run `46244694157`, job "Title to journal",
+  **success** (57 s, run #82), `development` at `a3a8e65`.
 - Since v0.70.0: **ACT has effects** (`src/game/act.ts`, eight effect ids,
   thirty-three authored species, an `open` route to a spare at two calm, trainers
   still take the debuff), **the resolution path left the store**, **the effects
