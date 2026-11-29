@@ -26,9 +26,9 @@ One topic, one authoritative file. Everything else is either a historic ledger
 These grew append-only over ~70 versions and are kept because they record how
 decisions were reached. Git history preserves anything rewritten.
 
-- `../CHANGELOG.md` — per-version history from v0.2.1 to v0.68.0. Frozen at
-  v0.68.0; new releases get `docs/releases/<version>.md` instead of another
-  append to a 186 kB file.
+- `../CHANGELOG.md` — per-version history from v0.2.1 onward. Headings are
+  sorted newest-first and gated by `npm run changelog:check`; long-form notes for
+  each release live in `releases/`.
 - `../DECISIONS.md` — decision record D1–D5x.
 - `../TESTING.md` — the long-form test procedure the standards file summarises.
 - `../PROGRESS.md` — superseded by `DEVELOPMENT_LOG.md` + `CHANGELOG.md`.

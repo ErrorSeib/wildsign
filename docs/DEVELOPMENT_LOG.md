@@ -5,6 +5,35 @@ was verified, what was not.
 
 ---
 
+## 2026-11-29 (6) — a cellar, and seventeen more individuals (v0.74.0)
+
+**BL-006 batch five.** The next eight families that still leaned on a single
+family note now have one line per stage: Rayfin/Skatide, Coralit/Coralcrest,
+Puddlet/Marshwake, Wickling/Torchling/Pyrelord, Ashling/Ashwarden,
+Marlbug/Marlcarapace, Quarrycub/Quarryclaw, Staticub/Staticlaw - seventeen
+species. Each line is written against the shape the renderer actually draws
+(avian skate, walking coral blob, four-legged puddle, biped candle, insect clay
+grub), and every pair was checked against the audit rule before it landed: no
+shared content above 60%, no byte-identical pair. **38 of 84 families staged**,
+floor raised from 30 to 38 in `scripts/content-audit.ts`.
+
+**The Hum Cellar (BL-020, first of three).** Rook's Workshop gains a second door:
+a chalked hatch at (3,7) with a sign beside it, opening onto a 14x9 cellar. The
+room carries authored content rather than a reward chest: Ondine, who sleeps
+there and explains that the hum is the old millrace still running under the town;
+a hidden tin of salve; and a brick wall of tallies ending in the name CASSIEL,
+which connects Rook's Warden past to the thing the campaign is about. Nothing
+gates it, nothing points at it, and both playthrough scripts still finish.
+
+**Verification.** `npx tsc --noEmit` clean; `npm test` green (content audit: 38
+families fully staged, 137 authored acts, 131 objects each blocking its own tile;
+act pass 1,342/1,342; collision sweep 19 zones, 0 sealed object approaches, 0
+unreachable doors; changelog check); `npm run play` and `npm run play:trainers`
+both complete. Release run and browser smoke ids are recorded in `HANDOFF.md`
+and `docs/releases/0.74.0-evidence.md` once observed.
+
+**Not verified.** Human playtest, audio mix, frame budget.
+
 ## 2026-11-29 (5) — staged forms that read as different creatures (v0.73.0)
 
 **BL-006, batch four, done properly.** The previous attempt at this batch was

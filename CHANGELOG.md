@@ -1,3 +1,38 @@
+## [0.74.0] — a cellar under the workshop, and thirty-eight staged families
+
+**BL-006, batch five.** Seventeen more species have their own field note. The
+Rayfin / Skatide line starts as a palm-sized skate rowing with its fins and ends
+as a sail-backed animal that beaches itself to feel the wind; Coralit grows from
+a knuckle of walking coral into a thicket that wades so its fish keep moving;
+Puddlet carries a swallowed frog and Marshwake carries herons. Wickling is a
+candle stub relighting itself badly, Torchling aims three separate flames, and
+Pyrelord stands inside a ring of cold stones to remember rain. Ashling keeps
+names in soot; Ashwarden wears them as armour. Marlbug is soft clay plates;
+Marlcarapace is a segment of riverbank with a seam it opens to breathe. Quarrycub
+digs and sneezes at quartz; Quarryclaw digs upward for the noise. Staticub sparks
+when petted; Staticlaw walks the ridge before storms. **38 of 84 families are
+fully staged**, up from 30, and `STAGED_FAMILY_FLOOR` is pinned at 38.
+
+**The Hum Cellar (BL-020).** A new optional room under Rook's Workshop, reached
+by a chalked hatch in the floorboards: no quest marker, no requirement, one door.
+Ondine sleeps there and tells you what the hum is - the old millrace, still
+running under Alder Hollow after the town forgot it - and what Rook did before he
+mended kettles. A hidden tin of salve sits behind the racks, and a brick wall
+carries hundreds of tallies with one word under the last of them: CASSIEL. The
+room is walked by the collision sweep like every other zone, and both playthrough
+scripts still finish.
+
+**Verification**
+- `npx tsc --noEmit` clean.
+- `npm test` - smoke, content audit (38 families fully staged, 137 authored acts,
+  131 objects each blocking its own tile), act pass 1,342/1,342, collision sweep
+  over 19 zones with 0 sealed object approaches and 0 unreachable doors,
+  changelog check.
+- `npm run play` and `npm run play:trainers` complete.
+- 151 guide creatures plus the 4 keepers, every id, name and save key unchanged.
+
+Not verified here: human playtest, audio mix, frame budget.
+
 ## [0.73.0] — thirty families, and a changelog you can trust
 
 **Eight more families have a note per stage (BL-006).** A family note describes

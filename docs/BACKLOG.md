@@ -16,7 +16,7 @@ the current milestone, P2 next, P3 later.
   now would be dead data. Needs the wild encounter text path first.
 - **BL-005** Renumber `KNOWN_ISSUES.md` to `KI-###` and cross-reference here.
 - **BL-006** Author a distinct field note for every evolutionary stage. In
-  progress: **30 of 84 families fully staged (v0.73.0)**. The audit pins every
+  progress: **38 of 84 families fully staged (v0.74.0)**. The audit pins every
   authored family in `AUTHORED_STAGE_FAMILIES`, fails when two stages of a
   counted family are byte-identical or share 60% of their content words after
   stage vocabulary is stripped, and prints the remaining count on every
@@ -51,7 +51,9 @@ the current milestone, P2 next, P3 later.
 
 ## M4 \u2014 world density (P2)
 
-- **BL-020** Three optional areas with a reason to visit.
+- **BL-020** Three optional areas with a reason to visit. In progress: the Hum
+  Cellar under Rook's Workshop landed in v0.74.0 (NPC, hidden cache, story
+  beat). Two more, off the northern route and a hold.
 - **BL-021** Journal-backed side quest system (6 quests).
 - **BL-022** Interactive objects with persisted state.
 - **BL-023** Two approaches into each of the first three holds.

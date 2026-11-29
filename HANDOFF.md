@@ -1,8 +1,26 @@
 # Handoff
 
-Updated 2026-11-29 (v0.73.0). Read `AGENTS.md` first.
+Updated 2026-11-29 (v0.74.0). Read `AGENTS.md` first.
 
-## This release (v0.73.0) — read this before the State section below
+## This release (v0.74.0) — read this before the State section below
+
+- **BL-006, batch five.** Eight more families now give every stage its own line:
+  Rayfin / Skatide, Coralit / Coralcrest, Puddlet / Marshwake, Wickling /
+  Torchling / Pyrelord, Ashling / Ashwarden, Marlbug / Marlcarapace, Quarrycub /
+  Quarryclaw, Staticub / Staticlaw. **38 of 84 families are fully staged**, up
+  from 30, and `STAGED_FAMILY_FLOOR = 38` is pinned in
+  `scripts/content-audit.ts`. The 60%-shared-content and byte-identical rules
+  are unchanged.
+- **BL-020, first optional area: the Hum Cellar.** A second door in Rook's
+  Workshop leads to a 14x9 cellar with an NPC (Ondine), a hidden salve tin and a
+  wall of tallies ending in CASSIEL. It is walkable from the first hub, optional,
+  and has no requirement. Collision sweep and both playthroughs still pass.
+- **v0.74.0 ships from this commit.** The release id, tag SHA, workflow run ids
+  and the checksum cross-check are added to `docs/releases/0.74.0-evidence.md`
+  and to this file from observed API data after publication, not from a
+  workflow checkmark.
+
+## Previous release (v0.73.0) — kept for the record
 
 - **BL-006, batch four.** Eight backlog-named families now carry one line per
   stage: Chirpet / Warblewing / Songstorm, Pipwing / Swoopclaw / Galecrest,
@@ -86,16 +104,16 @@ The State block below describes v0.71.0 and is kept for history.
 
 ## Next three actions
 
-1. **BL-006, batch five.** 30 of 84 families are staged. Take the next eight
-   backlog-named families, give every stage its own body-plan-grounded line,
-   and raise `STAGED_FAMILY_FLOOR` to the number the audit actually reports.
-   Do not count a family whose stages only swap a stage word.
-2. **BL-004 — behaviour lines with a consumer.** Nothing reads a per-species
-   behaviour line yet, which is why authoring it would be dead data. Build the
-   wild-encounter description path first, then author the lines and gate them.
-3. **BL-020 / BL-023 — world density.** Three optional areas with a reason to
-   visit, and a second approach into each of the first three holds. That is the
-   highest-impact gap left in how the campaign reads to a player.
+1. **BL-006, batch six.** 38 of 84 families are staged. Take the next eight
+   families, write each stage against its own body plan, and raise
+   `STAGED_FAMILY_FLOOR` to the reported count. Never count a pair that only
+   swaps a stage word.
+2. **BL-020 — two optional areas still to land.** The Hum Cellar is the first.
+   The next two should sit off the northern route and a hold, not off the same
+   town, so exploration is not a single corner of the map.
+3. **BL-004 — behaviour lines with a consumer.** Nothing reads a per-species
+   behaviour line yet, so authoring it is still dead data. Build the
+   wild-encounter description path first, then author and gate the lines.
 
 ## Blockers
 

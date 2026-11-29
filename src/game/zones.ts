@@ -362,10 +362,13 @@ const BASE_ZONES: Record<string, Zone> = {
       'H,,,,RR,,,,H',
       'H,,,,,,,,,,H',
       'H,,,,,,,,,,H',
-      'H.....D....H',
+      'H..D..D....H',
       'HHHHHHHHHHHH',
     ],
-    warps: [{ x: 6, y: 7, to: 'alder_hollow', tx: 6, ty: 5, label: 'Outside' }],
+    warps: [
+      { x: 6, y: 7, to: 'alder_hollow', tx: 6, ty: 5, label: 'Outside' },
+      { x: 3, y: 7, to: 'rook_cellar', tx: 7, ty: 6, label: 'Cellar stairs' },
+    ],
     objects: [
       {
         id: 'rook',
@@ -379,12 +382,81 @@ const BASE_ZONES: Record<string, Zone> = {
         hair: '#cfc9bb',
       },
       {
+        id: 'cellar_hatch_note',
+        x: 2,
+        y: 6,
+        kind: 'sign',
+        lines: [
+          'A hatch in the floorboards, chalked over twice: MIND THE HUM.',
+          'The chalk is fresh. Rook has been down there again.',
+        ],
+      },
+      {
         id: 'bench',
         x: 5,
         y: 4,
         kind: 'sign',
         lines: [
           'A workbench covered in opened devices. Each one has been mended so many times it is mostly solder.',
+        ],
+      },
+    ],
+  },
+
+  // ------------------------------------------------------------- cellar
+  rook_cellar: {
+    id: 'rook_cellar',
+    mood: { tint: '#c99a6a', alpha: 0.12 },
+    name: 'The Hum Cellar',
+    kind: 'interior',
+    palette: workshopPalette,
+    tiles: [
+      'HHHHHHHHHHHHHH',
+      'H,,,,,,,,,,,,H',
+      'H,,RR,,,,RR,,H',
+      'H,,RR,,,,RR,,H',
+      'H,,,,,,,,,,,,H',
+      'H,,,,,,,,,,,,H',
+      'H,,,,,,,,,,,,H',
+      'H,,,,,,D,,,,,H',
+      'HHHHHHHHHHHHHH',
+    ],
+    warps: [{ x: 7, y: 7, to: 'workshop', tx: 3, ty: 6, label: 'Up to the workshop' }],
+    objects: [
+      {
+        id: 'cellar_ondine',
+        x: 4,
+        y: 4,
+        kind: 'npc',
+        name: 'Ondine',
+        dir: 'right',
+        color: '#8a6f4e',
+        hair: '#5a4a36',
+        lines: [
+          'Rook lets me sleep down here. The rent is one honest answer a week.',
+          'Put your hand on that wall. The hum is the old millrace, still running under the town after everyone forgot it.',
+          'He used to sit here after Warden business. Never said what business. Just listened until he could breathe again.',
+          'There is a tin behind the third rack. Take it. He would only pretend not to notice.',
+        ],
+      },
+      {
+        id: 'cellar_tin',
+        x: 9,
+        y: 2,
+        kind: 'item',
+        itemId: 'salve',
+        count: 3,
+        hidden: true,
+        lines: ['A biscuit tin of salve, stamped with a Warden seal somebody tried to scratch out.'],
+      },
+      {
+        id: 'cellar_marks',
+        x: 11,
+        y: 5,
+        kind: 'sign',
+        lines: [
+          'Scratched into the brick: tallies, hundreds of them, and under the last one a single word - CASSIEL.',
+          'The marks are old enough that the dust has filled them level.',
         ],
       },
     ],
