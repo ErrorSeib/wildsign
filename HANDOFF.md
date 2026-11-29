@@ -1,41 +1,46 @@
 # Handoff
 
-Updated 2026-11-29 (v0.70.0). Read `AGENTS.md` first.
+Updated 2026-11-29 (v0.71.0). Read `AGENTS.md` first.
 
 ## State
 
 - Authoritative branch: **`development`**.
-- Latest release: **`v0.70.0`** — development prerelease, published
-  2026-11-29T08:12:01Z, tag on `d4a43c10bf3f42478374e7ee808bb1aba151db00`,
-  seven assets. `Gates`, `Package Linux`, `Package Windows` and
-  `Publish and verify` all succeeded on that commit (run `46240707308`).
-  Per-asset sizes and digests: `docs/releases/0.70.0-evidence.md`.
-- Since v0.69.0: **BL-088 fixed in the map** (`LAYOUT_FIXES` in `campaign.ts`
-  moves `rook_bench` from (7,6) to (9,5); workshop door → doorstep is `L L U`),
-  **two gates** so it cannot regress (content-audit walkability + door approaches;
-  browser route-length assertion), and **BL-006 batch one and two** — fourteen
-  families, thirty-eight species with per-stage field notes.
-- **The wild level band was tried and reverted** (`a4ae3f1`). `scripts/smoke.ts`
-  pins "the wild band is 2-5 levels under the local boss". Changing the band
-  means changing that assertion in the same commit, deliberately.
+- Latest release: **`v0.71.0`** — development prerelease, published
+  2026-11-29T08:50:45Z, release id `462210714`, tag on
+  `a3a8e656a8019c003fa318050fa91b5befb4047e`, seven assets. `Resolve version`,
+  `Gates`, `Package Linux`, `Package Windows` and `Publish and verify` all
+  succeeded (run `46243709559`). Per-asset sizes, GitHub digests and the
+  `SHA256SUMS.txt` cross-check: `docs/releases/0.71.0-evidence.md`.
+- Since v0.70.0: **ACT has effects** (`src/game/act.ts`, eight effect ids,
+  thirty-three authored species, an `open` route to a spare at two calm, trainers
+  still take the debuff), **the resolution path left the store**, **the effects
+  are gated** (`content-audit` invariants plus `npm run act:pass` inside
+  `npm test`), **BL-090 is closed** (`.github/workflows/gates.yml` runs the gate
+  list on every source push), **BL-006 batch three** (eight families, seventeen
+  species), and **BL-089 is partly closed** (0.71.0 and the missing 0.70.0 entry
+  prepended to `CHANGELOG.md`; the 185,633 bytes below them were asserted
+  untouched).
+- The 84 KB `store.ts` was never hand-written: `tools/apply-act-refactor.mjs`
+  applied anchored replacements in a workflow that gated the result before
+  pushing, then deleted itself. That is the pattern for any future store change.
 - Stack unchanged. No save key, roster id, zone id, trainer, chapter or species
-  name was touched.
+  name was touched. `open` is battle-only state and is never serialised.
 
 ## Next three actions
 
-1. **BL-006, batch three** — take the count printed by `npm run test:content`
-   ("N of 151 still share a family note") and author the next eight families.
-   Add their base species to `AUTHORED_STAGE_FAMILIES` in
-   `scripts/content-audit.ts` so the batch is pinned. Do not attempt all 151 in
-   one pass; the gate exists to keep each batch honest.
-2. **BL-010/BL-011 — ACT effects.** Blocked by file size, not design: the effect
-   has to be applied in `store.ts` (84 KB), and this environment can only write
-   whole files. Give a session a real checkout, or extract the ACT handler into
-   its own module first (mechanical, small, unblocks the feature).
-3. **BL-090** — `release.yml` skips `Gates` when `package.json`'s version is
-   unchanged, so `src/` changes can reach `development` without typecheck, unit,
-   content or playthrough gates. Add a push-triggered gates workflow before the
-   next content batch.
+1. **BL-007 — what blocks a tile.** `blockedAt()` is documented as the single
+   source of truth for walkability but consults tile artwork and `SOLID_DECOR`
+   only; zone `objects` are invisible to it. The playthrough and the content audit
+   each re-implement the rule, which is how BL-088 survived. Pin it with a test
+   that compares all three.
+2. **ACT for the rest of the roster.** Thirty-three species are authored; the
+   other 118 use their body plan's pair. Batch them by route the way BL-006 was
+   batched (one route per commit), and extend the act pass to assert that no two
+   species in a zone share the same pair of lines. That is the honest next step
+   for BL-011 rather than a second pass over the same species.
+3. **BL-006, batch four.** The gate prints how many of the 151 still share a
+   family note; take the next eight families, and add their bases to
+   `AUTHORED_STAGE_FAMILIES` in the same commit.
 
 ## Blockers
 
@@ -50,12 +55,13 @@ Updated 2026-11-29 (v0.70.0). Read `AGENTS.md` first.
   the session has no credentials, so there is no `git clone`: every change is
   authored through the GitHub API against files read from the API, and every
   gate runs in CI. Never claim a gate passed unless a workflow run says so. A
-  full-file upsert is the only write path, which is why `CHANGELOG.md` (2,935
-  lines) cannot be appended to (BL-089).
-- **Known doc debt:** the dev-log entry for this version still contains a
-  paragraph describing the reverted wild-band change. The correction is recorded
-  in `docs/releases/0.70.0-evidence.md`; fold it in from a session with a
-  checkout.
+  full-file upsert is the only write path; anything larger than about 40 KB is
+  edited by a committed one-shot script that is gated before it pushes (see
+  `tools/apply-*.mjs` in the history).
+- **Known doc debt:** `CHANGELOG.md` below 0.68.0 is out of order (an `# CHANGELOG`
+  heading appears mid-file and the entries after it descend from 0.67.0). Two
+  entries were prepended without rewriting anything; fixing the ordering needs a
+  session that can afford a 189 KB round trip.
 
 ## How to release
 
@@ -70,7 +76,9 @@ Two things the workflow does that the notes file must not:
   published page shows them twice.
 - It **verifies** by downloading every asset back and checking it against
   `SHA256SUMS.txt`, and by confirming the tag points at the commit it built.
-  That job is the evidence; the checkmarks alone are not.
+  That job is the evidence; the checkmarks alone are not. Cross-check the
+  published checksums against the API's per-asset `digest` field and record the
+  result in `docs/releases/<version>-evidence.md`.
 
 To republish an existing version dispatch `release.yml` on `development` with
 `force: true`. It rebuilds, re-uploads with `--clobber`, prunes anything the
