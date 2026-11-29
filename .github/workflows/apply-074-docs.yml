@@ -1,0 +1,23 @@
+name: Apply 0.74.0 docs
+
+on:
+  push:
+    paths: ['tools/apply-074-docs.py']
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply the observed release evidence
+        run: |
+          if [ ! -f tools/apply-074-docs.py ]; then
+            echo "already applied"
+            exit 0
+          fi
+          python3 tools/apply-074-docs.py
