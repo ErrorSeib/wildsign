@@ -33,7 +33,7 @@ jobs:
       - name: Assemble patch
         run: |
           set -euo pipefail
-          cat tools/pw-076.b64.1 tools/pw-076.b64.2 tools/pw-076.b64.3 tools/pw-076.b64.4 > /tmp/pw-076.b64
+          cat tools/pw-076.b64.1 tools/pw-076.b64.2a tools/pw-076.b64.2b tools/pw-076.b64.3a tools/pw-076.b64.3b tools/pw-076.b64.4a tools/pw-076.b64.4b > /tmp/pw-076.b64
           base64 -d /tmp/pw-076.b64 | xz -d > /tmp/pw-076.patch
           echo "$PATCH_SHA256  /tmp/pw-076.patch" | sha256sum -c -
           git apply --check /tmp/pw-076.patch
@@ -72,7 +72,7 @@ jobs:
           git fetch origin development
           test "$(git rev-parse origin/development)" = "$BASE_SHA"
           git reset --soft "$BASE_SHA"
-          git rm -q -f tools/pw-076.b64.1 tools/pw-076.b64.2 tools/pw-076.b64.3 tools/pw-076.b64.4 .github/workflows/p10.yml
+          git rm -q -f tools/pw-076.b64.1 tools/pw-076.b64.2a tools/pw-076.b64.2b tools/pw-076.b64.3a tools/pw-076.b64.3b tools/pw-076.b64.4a tools/pw-076.b64.4b .github/workflows/p10.yml
           git add -A
           if git diff --cached --name-only | grep -qE 'pw-076|p10.yml'; then
             echo "payload leaked into the release tree"
