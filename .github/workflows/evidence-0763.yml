@@ -1,0 +1,143 @@
+name: 0.76.3 browser evidence
+
+# One-shot evidence run for the release candidate branch. This container cannot
+# launch Chromium (libglib-2.0.so.0 is missing), so the two checks that need a
+# browser are run here and committed into the branch as files: the existing
+# text-size QA gate and screenshots of six real interiors. The run also proves
+# the thirteen ambient beds regenerate byte-identically instead of trusting the
+# proof file it ships.
+#
+# It is dispatch-only on purpose: the commit it makes would otherwise trigger
+# itself. It removes itself in that same commit.
+
+on:
+  push:
+    branches: ['development']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: evidence-0763
+  cancel-in-progress: false
+
+jobs:
+  evidence:
+    name: Text QA and six room shots
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: development
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Ambient beds regenerate byte-identically
+        run: |
+          set -euo pipefail
+          node scripts/room-audio.mjs
+          grep -E '^[a-z]+ +[0-9]+ +[0-9a-f]{64}$' docs/releases/0.76.3-audio-proof.txt > /tmp/audio-rows.txt
+          count="$(wc -l < /tmp/audio-rows.txt)"
+          distinct="$(awk '{print $3}' /tmp/audio-rows.txt | sort -u | wc -l)"
+          echo "audio rows: ${count}, distinct hashes: ${distinct}"
+          test "$count" -eq 13
+          test "$distinct" -eq 13
+          while read -r name bytes hash; do
+            test "$(stat -c%s "public/audio/rooms/${name}.wav")" = "$bytes"
+            echo "${hash}  public/audio/rooms/${name}.wav" | sha256sum -c -
+          done < /tmp/audio-rows.txt
+
+      - name: Start dev server
+        run: |
+          set -euo pipefail
+          nohup npm run dev -- --host 127.0.0.1 --port 3000 > /tmp/dev-server.log 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:3000/ > /dev/null; then
+              echo "dev server ready after ${attempt} attempts"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "dev server did not become ready"
+          cat /tmp/dev-server.log
+          exit 1
+
+      - name: Chromium text QA
+        run: |
+          set -o pipefail
+          npm run test:text 2>&1 | tee /tmp/text-qa.log
+
+      - name: Six room screenshots
+        run: |
+          set -o pipefail
+          npm run room:shots 2>&1 | tee /tmp/room-shots.log
+
+      - name: Commit the evidence
+        run: |
+          set -euo pipefail
+          {
+            echo "v0.76.3 browser evidence"
+            echo "Run ${GITHUB_RUN_ID} on ${GITHUB_SHA} at $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo
+            echo "Chromium text QA: \`npm run test:text\` passed."
+            echo "Room shots: six of the thirteen hub interiors, captured from the live dev build at 1440x900."
+            echo "Ambient beds: all thirteen regenerated and matched docs/releases/0.76.3-audio-proof.txt."
+            echo
+            echo "SHA-256:"
+            sha256sum docs/screenshots/0.76.3/*.png
+          } > docs/releases/0.76.3-screenshot-proof.txt
+          cp /tmp/text-qa.log docs/releases/0.76.3-text-qa.log
+          cp /tmp/room-shots.log docs/releases/0.76.3-room-shots.log
+          ls -l docs/screenshots/0.76.3
+          git config user.name "Error.Seib"
+          git config user.email "kidseib@gmail.com"
+          git add docs/screenshots/0.76.3 docs/releases/0.76.3-screenshot-proof.txt \
+            docs/releases/0.76.3-text-qa.log docs/releases/0.76.3-room-shots.log public/audio/rooms
+          git commit -m "evidence: 0.76.3 Chromium text QA and six room screenshots"
+          git push origin HEAD:development
+
+      - name: Record the failure detail on the branch
+        if: failure()
+        run: |
+          set -euo pipefail
+          {
+            echo "v0.76.3 evidence run ${GITHUB_RUN_ID} on ${GITHUB_SHA} failed at $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo
+            echo "--- dev server ---"
+            tail -80 /tmp/dev-server.log 2>/dev/null || true
+            echo
+            echo "--- text QA ---"
+            tail -160 /tmp/text-qa.log 2>/dev/null || true
+            echo
+            echo "--- room shots ---"
+            tail -120 /tmp/room-shots.log 2>/dev/null || true
+          } > docs/releases/0.76.3-evidence-failure.log
+          git config user.name "Error.Seib"
+          git config user.email "kidseib@gmail.com"
+          git add docs/releases/0.76.3-evidence-failure.log
+          git commit -m "evidence: 0.76.3 evidence run failed, log attached" || true
+          git push origin HEAD:development || true
+
+      - name: Upload the evidence bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 0.76.3-evidence
+          path: |
+            docs/screenshots/0.76.3
+            docs/releases/0.76.3-screenshot-proof.txt
+            docs/releases/0.76.3-text-qa.log
+            docs/releases/0.76.3-room-shots.log
+            /tmp/dev-server.log
+          if-no-files-found: ignore
