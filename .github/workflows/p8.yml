@@ -1,48 +1,59 @@
-name: Paperwork 0.74.0
+name: One-shot 0.75.0
 
 on:
   push:
     branches: [development]
     paths:
-      - 'tools/pw-074-go.txt'
+      - 'tools/v75-go.txt'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: paperwork-074
+  group: apply-075
   cancel-in-progress: false
 
 jobs:
-  paperwork:
-    name: Apply and gate
+  apply:
+    name: Apply, gate, commit
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Install
         run: npm ci --no-audit --no-fund
-      - name: Apply
-        run: node tools/pw-074-a.mjs
+      - name: Apply payload
+        run: |
+          set -euo pipefail
+          base64 -d tools/v75.patch.gz.b64 | gunzip > /tmp/v75.patch
+          git apply --check /tmp/v75.patch
+          git apply /tmp/v75.patch
+          rm tools/v75.patch.gz.b64 tools/v75-go.txt
       - name: Typecheck
         run: npx tsc --noEmit
       - name: Tests
         run: npm test
+      - name: Battle pass
+        run: npm run battle:pass
       - name: Campaign
         run: npm run play
       - name: Trainers
         run: npm run play:trainers
+      - name: Production build
+        run: npm run build
+      - name: Guide proof
+        run: npm run guide:proof
       - name: Commit and push
         run: |
           set -euo pipefail
           git config user.name "Error.Seib"
           git config user.email "kidseib@gmail.com"
-          git rm -q -f tools/pw-074-go.txt
-          git rm -q tools/pw-074-a.mjs
           git add -A
-          git commit -m "release: 0.74.0"
+          git commit -m "release: 0.75.0"
           git push
