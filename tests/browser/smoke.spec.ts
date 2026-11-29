@@ -43,20 +43,24 @@ async function playerTile(page: Page): Promise<Tile> {
 /**
  * Walk to a tile with real key presses.
  *
- * Two rules matter here and neither is obvious from the map:
+ * Three things here are not obvious from the map, and each of them broke this
+ * suite at least once:
  *
  * 1. A door is a wall you walk into. `WALKABLE` in `zones.ts` covers
  *    `. , g F f s ~ P v` and deliberately not `D`: the warp fires on the step
  *    toward the doorway, from the tile in front of it. Asking to stand *on* a
- *    door is asking for a move the engine forbids, which is exactly how this
- *    suite failed.
- * 2. Greedy one-key-at-a-time walking grinds against the first obstruction.
- *    This walker orders the neighbours by how much closer they get, remembers
- *    which edges it has already bounced off at each tile, and prefers tiles it
- *    has not stood on yet, so it steps around a prop instead of shoving it.
+ *    door asks for a move the engine forbids.
+ * 2. Movement is cadence-limited (~190 ms). One press can be swallowed while
+ *    the previous step is settling, so a direction gets up to three attempts
+ *    before it is recorded as a wall - a single dropped keypress used to
+ *    permanently poison the route.
+ * 3. Greedy one-key-at-a-time walking grinds against the first obstruction.
+ *    The walker orders the neighbours by how much closer they get, remembers
+ *    the edges it has bounced off at each tile, and prefers tiles it has not
+ *    stood on yet, so it steps around a prop rather than shoving it.
  *
  * The target tile is still required exactly, movement is still the game's own
- * keyboard input at its own cadence, and the search is bounded.
+ * keyboard input, and the search is bounded.
  */
 async function walkTo(page: Page, x: number, y: number): Promise<void> {
   const travelled: string[] = [];
@@ -68,7 +72,7 @@ async function walkTo(page: Page, x: number, y: number): Promise<void> {
     refused.get(`${tile.x},${tile.y}`)?.has(key) ?? false;
   const visited = (tile: Tile): number => visits.get(`${tile.x},${tile.y}`) ?? 0;
 
-  for (let step = 0; step < 140; step++) {
+  for (let step = 0; step < 160; step++) {
     if (here.x === x && here.y === y) return;
 
     const options = DIRECTIONS.map((direction) => {
@@ -86,22 +90,22 @@ async function walkTo(page: Page, x: number, y: number): Promise<void> {
 
     let moved = false;
     for (const option of options) {
-      await page.keyboard.press(option.key);
-      // Movement is intentionally cadence-limited (190 ms normally).
-      await page.waitForTimeout(260);
-      const next = await playerTile(page);
-      if (next.x === here.x && next.y === here.y) {
-        const id = `${here.x},${here.y}`;
-        const set = refused.get(id) ?? new Set<string>();
-        set.add(option.key);
-        refused.set(id, set);
-        continue;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        await page.keyboard.press(option.key);
+        await page.waitForTimeout(260);
+        const next = await playerTile(page);
+        if (next.x === here.x && next.y === here.y) continue;
+        visits.set(`${next.x},${next.y}`, visited(next) + 1);
+        travelled.push(`${option.key}->${next.x},${next.y}`);
+        here = next;
+        moved = true;
+        break;
       }
-      visits.set(`${next.x},${next.y}`, visited(next) + 1);
-      travelled.push(`${option.key}->${next.x},${next.y}`);
-      here = next;
-      moved = true;
-      break;
+      if (moved) break;
+      const id = `${here.x},${here.y}`;
+      const set = refused.get(id) ?? new Set<string>();
+      set.add(option.key);
+      refused.set(id, set);
     }
     if (!moved) break;
   }
@@ -130,7 +134,7 @@ async function leaveWorkshop(page: Page): Promise<void> {
   await page.keyboard.press('ArrowLeft');
   await page.waitForTimeout(260);
   await expect(page.locator('.hud-zone')).toContainText('Alder Hollow');
-  // Arriving puts you back on the workshop's doorstep; step down into the town.
+  // Arriving puts you back on the workshop's doorstep; step clear of it.
   await walkTo(page, 6, 6);
 }
 
