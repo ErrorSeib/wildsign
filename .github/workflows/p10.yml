@@ -1,6 +1,10 @@
 name: Release 0.76.0 applier
 
 on:
+  push:
+    branches: [release/0.76.0]
+    paths:
+      - 'tools/pw-076-go.txt'
   workflow_dispatch:
 
 permissions:
@@ -72,7 +76,7 @@ jobs:
           git fetch origin development
           test "$(git rev-parse origin/development)" = "$BASE_SHA"
           git reset --soft "$BASE_SHA"
-          git rm -q -f tools/pw-076.b64.1 tools/pw-076.b64.2a tools/pw-076.b64.2b tools/pw-076.b64.3a tools/pw-076.b64.3b tools/pw-076.b64.4a tools/pw-076.b64.4b .github/workflows/p10.yml
+          git rm -q -f tools/pw-076-go.txt tools/pw-076.b64.1 tools/pw-076.b64.2a tools/pw-076.b64.2b tools/pw-076.b64.3a tools/pw-076.b64.3b tools/pw-076.b64.4a tools/pw-076.b64.4b .github/workflows/p10.yml
           git add -A
           if git diff --cached --name-only | grep -qE 'pw-076|p10.yml'; then
             echo "payload leaked into the release tree"
