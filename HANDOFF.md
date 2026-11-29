@@ -30,10 +30,17 @@ Updated 2026-11-29 (v0.76.0). Read `AGENTS.md` first.
   `battle:pass` 3,992/3,992; `play` and `play:trainers` complete; build 629.17 kB
   (201.78 kB gzip), CSS 55.70 kB. `shift:proof` observed all five flags true and
   exactly one Grand Elixir; `guide:proof` printed all sixteen new cards.
-- **Release.** v0.76.0 is being published from this commit. The tag must target
-  this release commit (`package.json` 0.76.0); publication id, asset digests and
-  the SHA256SUMS cross-check are recorded in a docs-only follow-up commit. Do
-  not move the tag or overwrite the release.
+- **v0.76.0 is published.** Release id `462354923`, tag `v0.76.0` on
+  `b07945c072d056ba8368695cc4eb8a367c7b9cbc` (`package.json` 0.76.0), seven
+  assets, `draft:false`, `prerelease:true`, all five jobs green in run
+  `46264606364`. Sizes, GitHub digests and the six-line `SHA256SUMS.txt`
+  cross-check: `docs/releases/0.76.0-evidence.md`.
+- **Browser smoke on that commit:** run `46265655861`, **success**
+  (workflow_dispatch on `development` at `b07945c`).
+- **Packages still travel by Actions cache.** `release.yml` staged both packages
+  with `actions/cache/save` and `enableCrossOsArchive: true`; the publish job
+  restored both with `fail-on-cache-miss`. The v0.76.0 run restored both and
+  published without touching artifact storage.
 
 ## Previous release (v0.75.0) — kept for the record
 

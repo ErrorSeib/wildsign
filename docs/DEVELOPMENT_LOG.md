@@ -43,6 +43,18 @@ wheels and the sump, ending with all five flags true and one Grand Elixir.
 `npm run guide:proof` printed the guide card and wild line for all sixteen new
 stages.
 
+**Release.** Because this session had no git credentials, a one-shot applier on
+a temporary branch applied the reviewed patch, ran typecheck, `npm test`, battle
+pass, both playthroughs, guide proof, shift proof and the production build, then
+landed `release: 0.76.0` as `b07945c` on `development`. The release workflow run
+`46264606364` passed `Resolve version`, `Gates`, `Package Windows`, `Package
+Linux` and `Publish and verify`. Release id `462354923`, tag `v0.76.0` on
+`b07945c`, seven assets, `draft:false`, `prerelease:true`. The published
+six-line `SHA256SUMS.txt` hashes to `8b73f8af...` exactly as a file reconstructed
+from GitHub's six asset digests, so every line matches its asset digest;
+evidence in `docs/releases/0.76.0-evidence.md`. Browser smoke run
+`46265655861` succeeded on `development` at `b07945c`.
+
 **Not verified.** Human playtest, audio mix, frame budget. Local Chromium still
 cannot launch without system libraries; CI text QA and browser smoke are the
 browser checks. The packaged binaries are not executed here.
