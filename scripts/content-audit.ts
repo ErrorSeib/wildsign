@@ -3,6 +3,8 @@ import type { Zone } from '../src/game/zones';
 import { SPECIES, SPECIES_BY_NAME, DEX_COUNT } from '../src/game/creatures';
 import { MOVES } from '../src/game/moves';
 import { actOptionsFor, actReaction } from '../src/game/acts';
+import type { ActDef, EffectId } from '../src/game/act';
+import { EFFECTS, MERCY_CALM, actsFor, authoredActSpecies, spareCalm } from '../src/game/act';
 
 /**
  * Families whose stages each have their own note (BL-006).
@@ -160,6 +162,54 @@ for (const sp of SPECIES) {
   }
 }
 
+// ------------------------------------------------------------------- act effects
+//
+// The 0.69.0 pass made acts *say* different things. This pass makes them *do*
+// different things, so the gate has to check the doing or the next refactor
+// quietly turns every act back into a sentence (BL-010 / BL-011).
+
+/** What an effect does to the fight, as a comparable signature. */
+function effectSignature(def: ActDef): string {
+  const spec = EFFECTS[def.effect];
+  const weaken = spec.weaken ? `${spec.weaken.stat}${spec.weaken.stages}` : '-';
+  return [spec.calm, weaken, spec.mend ?? 0, spec.opens ? 'open' : '-', spec.delay ? 'delay' : '-'].join('/');
+}
+
+const usedEffects = new Set<EffectId>();
+for (const sp of SPECIES) {
+  const options = actOptionsFor(sp);
+  for (const option of options.slice(1)) {
+    if (!option.effect) {
+      fail(`act effect: ${sp.name} ${option.label} names no effect (BL-010)`);
+      continue;
+    }
+    if (!EFFECTS[option.effect]) {
+      fail(`act effect: ${sp.name} ${option.label} points at unknown effect ${option.effect}`);
+      continue;
+    }
+    usedEffects.add(option.effect);
+  }
+
+  const [first, second] = actsFor(sp);
+  if (effectSignature(first) === effectSignature(second)) {
+    fail(`act effect: ${sp.name}'s ${first.label} and ${second.label} do the same thing (BL-011)`);
+  }
+  const calmGain = Math.max(EFFECTS[first.effect].calm, EFFECTS[second.effect].calm);
+  if (calmGain < 1) {
+    fail(`act effect: ${sp.name} cannot build calm, so the mercy route is impossible`);
+  }
+  if (spareCalm(false) > MERCY_CALM) {
+    fail(`act effect: sparing costs more calm than an act can ever reach`);
+  }
+}
+
+for (const id of Object.keys(EFFECTS) as EffectId[]) {
+  if (!usedEffects.has(id)) fail(`act effect: ${id} is defined but no act uses it (orphan id)`);
+}
+for (const name of authoredActSpecies()) {
+  if (!SPECIES_BY_NAME[name]) fail(`act: authored acts for ${name}, which is not in the roster`);
+}
+
 // ---------------------------------------------------------------- world layout
 
 /**
@@ -261,6 +311,7 @@ console.log(
     `${families.size} families, ${noteOwner.size} distinct field notes, ` +
     `${sharedStageNotes} of ${DEX_COUNT} still share a family note (BL-006), ` +
     `${AUTHORED_STAGE_FAMILIES.length} families fully staged, ` +
-    `every learnset ordered, every act answered uniquely, ` +
+    `every learnset ordered, every act answered uniquely and with an effect, ` +
+    `${authoredActSpecies().length} species with authored acts, ` +
     `the first objective a direct walk and every door approachable.`,
 );

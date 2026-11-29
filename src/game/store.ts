@@ -30,8 +30,9 @@ import {
 } from './creature';
 import type { Move, StatusName } from './moves';
 import { MOVES, STATUS_INFO, STRUGGLE } from './moves';
-import type { ActOption } from './acts';
-import { actOptionsFor, actReaction, battleBanter, checkText } from './acts';
+import type { ActOption } from './act';
+import { actOptionsFor, resolveAct, spareReady } from './act';
+import { battleBanter, checkText } from './acts';
 import type { Item } from './items';
 import { ITEMS, TYPE_DEVICE, getItem } from './items';
 import type { Interactable, TrainerDef, Zone } from './zones';
@@ -51,7 +52,7 @@ import type { Stages } from './engine';
 import { calcDamage, catchChance, chooseFoeMove, newStages, speedOf } from './engine';
 import { keyText } from './keys';
 import { prefs } from './prefs';
-import { effWord, type TypeName } from './types';
+import { effWord } from './types';
 import { WEATHER_LABEL, WEATHER_OPEN } from './weather';
 
 /** The pre-slot single autosave, copied into a slot the first time v0.17 runs. */
@@ -141,24 +142,7 @@ export interface DialogState {
 /** Sound cues the battle raises at the moment they happen, not by reading text. */
 export type BattleEvent = 'levelUp' | 'faint' | 'heal' | 'capture';
 
-/** Three calm turns are enough for a wild Undermon to accept being spared. */
-export const MERCY_CALM = 3;
-
-/** Each type gets a different way of being calmed; the words are the mechanic. */
-const SOOTHE_LINES: Record<TypeName, (name: string) => string> = {
-  Verdant: (name) =>
-    `You crouch low and hold out an open hand. ${name} sniffs the moss on your sleeve.`,
-  Tide: (name) => `You hum a slow tide-note. ${name}'s fins go still.`,
-  Ember: (name) =>
-    `You let your shoulders drop. ${name}'s embers dim to a low, steady orange.`,
-  Volt: (name) => `You tap one slow beat on the path. ${name}'s sparks gutter and settle.`,
-  Stone: (name) => `You sit down and wait. ${name} stops grinding its plates.`,
-  Gale: (name) => `You breathe out, long and even. ${name}'s circling slows.`,
-  Gloom: (name) =>
-    `You meet its eyes and do not look away. ${name}'s shadow loosens its grip.`,
-  Frost: (name) =>
-    `You hold your hands where it can see them. ${name}'s frost softens at the edges.`,
-};
+export { MERCY_CALM } from './act';
 
 export interface BattleState {
   kind: 'wild' | 'trainer';
@@ -172,6 +156,11 @@ export interface BattleState {
   activeIndex: number;
   /** How many calm turns a wild foe has accepted; trainers never build calm. */
   calm: number;
+  /**
+   * Set by an act that makes a creature ready to leave one calm step early
+   * (BL-011). Cleared with the battle; never saved.
+   */
+  open?: boolean;
   stages: { player: Stages; foe: Stages };
   log: string[];
   queue: string[];
@@ -1586,24 +1575,26 @@ export class Game {
       return;
     }
 
-    const lines = [`You try to ${option.label.toLowerCase()}.`, actReaction(foeSpecies, option.id)];
-    if (b.kind === 'wild') {
-      b.calm = Math.min(MERCY_CALM, b.calm + 1);
-      if (b.calm >= MERCY_CALM) {
-        lines.push(`${foeSpecies.name} lowers its guard. It is ready to be spared.`);
-      } else if (b.calm === MERCY_CALM - 1) {
-        lines.push(`${foeSpecies.name} is beginning to trust you.`);
-      } else {
-        lines.push(`${foeSpecies.name} is watching you more closely.`);
-      }
-    } else {
-      lines.push(
-        `${b.trainer?.name ?? 'The trainer'} does not look impressed, but the gesture lands.`,
-      );
-    }
+    // The act's worth is decided in act.ts: calm, the foe's stages, your own
+    // HP and whether the foe still gets a turn all come back together, so the
+    // log and the numbers cannot disagree.
+    const outcome = resolveAct(foeSpecies, option.id, {
+      kind: b.kind,
+      calm: b.calm,
+      open: b.open,
+      foeStages: b.stages.foe,
+      activeHp: active.hp,
+      activeMaxHp: statsOf(active).maxHp,
+      trainerName: b.trainer?.name,
+    });
+    b.calm = outcome.calm;
+    b.open = outcome.open || b.open;
+    b.stages.foe = outcome.foeStages;
+    active.hp = outcome.activeHp;
+    const lines = outcome.lines;
 
     if (b.foe.hp > 0 && active.hp > 0) {
-      const foeActs = b.kind === 'trainer' || b.calm < MERCY_CALM;
+      const foeActs = outcome.foeActs;
       if (foeActs) {
         this.performMove(
           b.foe,
@@ -2302,12 +2293,12 @@ export class Game {
   /** True when a wild foe has settled enough to leave without a fight. */
   canSpare(): boolean {
     const b = this.battle;
-    return !!b && b.phase === 'choose' && b.kind === 'wild' && b.calm >= MERCY_CALM;
+    return !!b && b.phase === 'choose' && b.kind === 'wild' && spareReady(b.calm, b.open);
   }
 
   canSoothe(): boolean {
     const b = this.battle;
-    return !!b && b.phase === 'choose' && b.kind === 'wild' && b.calm < MERCY_CALM;
+    return !!b && b.phase === 'choose' && b.kind === 'wild' && !spareReady(b.calm, b.open);
   }
 
   /**
@@ -2330,19 +2321,22 @@ export class Game {
     }
     b.phase = 'busy';
     b.queue = [];
-    b.calm = Math.min(MERCY_CALM, b.calm + 1);
     const foeSpecies = speciesOf(b.foe);
-    const foeName = foeSpecies.name;
-    const lines = [SOOTHE_LINES[foeSpecies.types[0]](foeName)];
-    if (b.calm >= MERCY_CALM) {
-      lines.push(`${foeName} lowers its guard. It is ready to be spared.`);
-    } else if (b.calm === MERCY_CALM - 1) {
-      lines.push(`${foeName} is beginning to trust you.`);
-    } else {
-      lines.push(`${foeName} is watching you more closely.`);
-    }
     const active = this.s.party[b.activeIndex];
-    if (b.calm < MERCY_CALM && b.foe.hp > 0 && active.hp > 0) {
+    const outcome = resolveAct(foeSpecies, 'soothe', {
+      kind: b.kind,
+      calm: b.calm,
+      open: b.open,
+      foeStages: b.stages.foe,
+      activeHp: active.hp,
+      activeMaxHp: statsOf(active).maxHp,
+    });
+    b.calm = outcome.calm;
+    b.open = outcome.open || b.open;
+    b.stages.foe = outcome.foeStages;
+    active.hp = outcome.activeHp;
+    const lines = outcome.lines;
+    if (outcome.foeActs && b.foe.hp > 0 && active.hp > 0) {
       this.performMove(
         b.foe,
         b.foeName,
@@ -2376,7 +2370,7 @@ export class Game {
     b.phase = 'busy';
     b.queue = [];
     const foeName = speciesOf(b.foe).name;
-    if (b.calm < MERCY_CALM) {
+    if (!spareReady(b.calm, b.open)) {
       const active = this.s.party[b.activeIndex];
       const lines = [`You lower your hands. ${foeName} is not ready to leave yet.`];
       if (b.foe.hp > 0 && active.hp > 0) {
