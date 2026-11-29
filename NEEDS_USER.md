@@ -1,31 +1,29 @@
 # Needs the owner
 
 Only you can do these. Each is either a decision only you can make or an action
-that needs your account, hardware or money. Nothing here blocks
-pre-releases.
+that needs your account, hardware or money. Nothing here blocks pre-releases.
 
 ---
 
-## 1. The name (decision)
+## 1. The in-game title (decision)
 
-The working title, *Poketales: Undermon*, sits close to two well-known
-commercial marks in a genre those marks already police. That is a real risk for
-anything that gets distributed more widely than this repository.
+The title the build still shows, *Poketales: Undermon*, sits close to two
+well-known commercial marks in a genre those marks already police. That is a real
+risk for anything distributed beyond this repository.
 
-The code still carries the older internal name **`wildsign`** (npm package name,
-save keys `wildsign-save-v2:*`, preferences key `wildsign-prefs-v1`), which
-matches the game's own vocabulary (sigils, Wardens, Vespera) and is distinctive
-on its own. The lowest-risk option, if you want one, is to promote `Wildsign` to
-the front-facing title and keep *Poketales: Undermon* as a retired subtitle.
+The repository itself is now **`wildsign`** (renamed 2026-11-29), matching the
+game's own vocabulary — sigils, Wardens, Vespera — and distinctive on its own.
+The remaining step is to make the build say so: window title, `productName`, the
+release title in `release.yml` and the README headline.
 
-**Nothing in the build has been renamed.** Renaming would touch save keys and the
-bundle id (`com.kidseib.poketalesundermon`), which would break existing saves and
-installed copies, so it is a deliberate decision, not a cleanup. The repository itself is now `wildsign` (renamed 2026-11-29); the in-build
-rename is the remaining step.
+**Nothing in the build has been renamed.** Renaming touches save keys
+(`wildsign-save-v2:*`) and the bundle id (`com.kidseib.poketalesundermon`), which
+would break existing saves and installed copies, so it is a deliberate decision,
+not a cleanup.
 
-What I need from you: **yes to the rename**, **no**, or **a different name**. Then
-I will do the build-side migration properly in one release, with a
-save-compatibility shim.
+What I need from you: **yes, finish the rename in the build**, **no, keep the
+title**, or **a different name**. Then I will do the migration in one release,
+with a save-compatibility shim so existing saves still load.
 
 I have not run a formal trademark search — that needs a professional search in
 the jurisdictions you care about, not a web result.
@@ -44,10 +42,10 @@ confirming every commit they held was already reachable from `main`.
 
 ## 3. Repository metadata (done)
 
-Public since 2026-11-29. Description names the current prerelease, topics are set,
-the code is under the MIT `LICENSE`, and secret scanning plus push protection are
-on. The history scan for leaked credentials is recorded in
-`docs/SECURITY.md`.
+Public since 2026-11-29. The description names the project and its prerelease
+builds, topics are set, the code is under the MIT `LICENSE`, and secret scanning
+plus push protection are on. The history scan for leaked credentials is recorded
+in `docs/SECURITY.md`.
 
 ## 4. Code signing (decision, costs money)
 
