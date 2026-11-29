@@ -1,28 +1,32 @@
-/**
- * Content audit: the roster's honesty gate.
- *
- * The 151+4 roster was filled to a count, and the seams showed: two species with
- * an empty field note, seven single-stage species reusing another family's note
- * word for word. Nothing in the build objected, because nothing was looking.
- * This gate looks, on every `npm test`, and fails loudly.
- *
- * What it enforces:
- *   - the roster is 151 field-guide species plus 4 keepers, ids dense and in order;
- *   - every species has a substantive field note, and no two unrelated families
- *     share one (stages of the same family deliberately share until BL-006);
- *   - the seven families whose stage notes are authored have one note per stage;
- *   - every learnset is ordered, inside the level cap, and names real moves;
- *   - every evolution target resolves to the next member of the same family;
- *   - every species can be spoken to, and its two body-plan acts answer
- *     differently, so Act is never a button that does nothing;
- *   - the game's first objective is a direct walk from where the bridge lands,
- *     and no door anywhere is walled in (BL-088).
- */
+import { ZONES, START_ZONE, START_POS, WALKABLE, blockedAt } from '../src/game/zones';
+import type { Zone } from '../src/game/zones';
 import { SPECIES, SPECIES_BY_NAME, DEX_COUNT } from '../src/game/creatures';
 import { MOVES } from '../src/game/moves';
 import { actOptionsFor, actReaction } from '../src/game/acts';
-import { ZONES, START_ZONE, START_POS, WALKABLE, blockedAt } from '../src/game/zones';
-import type { Zone } from '../src/game/zones';
+
+/**
+ * Families whose stages each have their own note (BL-006).
+ *
+ * Kept as an explicit list so a batch that gets reverted is caught, and
+extended as the work lands family by family. Listing the base species keeps
+this independent of ids and of the order families appear in `creatures.ts`.
+ */
+const AUTHORED_STAGE_FAMILIES = [
+  'Spriglet',
+  'Emberling',
+  'Finlet',
+  'Kitewing',
+  'Monolith',
+  'Zaplet',
+  'Shadeling',
+  'Mossip',
+  'Fluffin',
+  'Pebblit',
+  'Coalit',
+  'Crabble',
+  'Bubblit',
+  'Cobblet',
+];
 
 const failures: string[] = [];
 const fail = (message: string) => failures.push(message);
@@ -55,22 +59,6 @@ for (const sp of SPECIES) {
     fail(`field note: ${sp.name} reuses ${seen.name}'s line verbatim (BL-002)`);
   }
 }
-
-/**
- * Families whose stages each have their own note. Kept as an explicit list so a
- * batch that gets reverted is caught, and extended as BL-006 lands family by
- * family. Listing the base species keeps this independent of ids and of the
- * order families appear in `creatures.ts`.
- */
-const AUTHORED_STAGE_FAMILIES = [
-  'Spriglet',
-  'Emberling',
-  'Finlet',
-  'Kitewing',
-  'Monolith',
-  'Zaplet',
-  'Shadeling',
-];
 
 for (const base of AUTHORED_STAGE_FAMILIES) {
   const anchor = SPECIES_BY_NAME[base];
@@ -272,6 +260,7 @@ console.log(
     `(${DEX_COUNT} guide + ${keepers.length} keepers), ` +
     `${families.size} families, ${noteOwner.size} distinct field notes, ` +
     `${sharedStageNotes} of ${DEX_COUNT} still share a family note (BL-006), ` +
+    `${AUTHORED_STAGE_FAMILIES.length} families fully staged, ` +
     `every learnset ordered, every act answered uniquely, ` +
     `the first objective a direct walk and every door approachable.`,
 );
