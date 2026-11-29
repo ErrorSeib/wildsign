@@ -5,6 +5,54 @@ was verified, what was not.
 
 ---
 
+## 2026-11-29 (7) — a bell vault, and forty-six staged families (v0.75.0)
+
+**BL-006 batch six.** Eight more families now carry one line per stage:
+Sootling/Sootclaw, Kindlet/Kindlemaw, Charco/Charhide, Gneissel/Sandwrithe,
+Coilit/Coilfang, Battic/Batticlaw, Pylonlet/Pyloncrest and Joulet/Joulefang —
+sixteen species. Each line names an anatomy, a behaviour and a tell that belong
+to the body the renderer draws; the evolved form grows out of the stage before
+it rather than repeating the family note. **46 of 84 families are fully staged**,
+up from 38, and `STAGED_FAMILY_FLOOR` is 46 in `scripts/content-audit.ts`. The
+byte-identical-stage and stage-word-swap checks still fail on violations. 16 of
+151 guide species still share a family note, so the job is not finished.
+
+**The Bell Vault (BL-020, second of three).** Bellwether's east house opens onto
+a cold room under the market: a sigil-veined bell, Ossa the last ringer, a
+water-stained ledger ending in a child's CASSIEL IS NOT A BELL, a hidden grand
+elixir, and a static catchable Batticlaw roosting in the frame. It has no sigil
+gate and is 23 steps from the south gate. The collision sweep now walks 20
+zones, 137 objects and 6,013 real steps with **0 sealed object approaches and 0
+unreachable doors**; both playthroughs finish.
+
+**The guide shows the note.** Caught Guide cards now render the full `flavor`
+line under the homes and evolution row, with a width-constrained card and a
+scrolling menu body. `scripts/guide-proof.ts` prints the exact card fields; the
+proof run was inspected for all sixteen new stages, including Sootling, Kindlet,
+Batticlaw and Joulefang.
+
+**Release path.** With no git credentials, a one-shot applier (run
+`46260565062`) applied the reviewed diff in CI, ran typecheck, tests, battle
+pass, campaign, trainers, build and guide proof, then committed `release:
+0.75.0` and pushed. Its workflow and payload were removed in the post-release
+cleanup commit. The release workflow run `46260690710` then passed `Resolve
+version`, `Gates` (including Chromium text QA), both package jobs and `Publish
+and verify`. Release id `462327484`, tag `v0.75.0` on `4f84e88`, seven assets;
+the published six-line `SHA256SUMS.txt` matches GitHub's six asset digests line
+for line. Browser smoke run `46261816280` succeeded (run #146, 68 s).
+
+**Verified.** Local `npx tsc --noEmit` clean; `npm test` green (608 smoke
+checks, 46 families staged, 147 distinct notes, 16 of 151 still shared, 137
+authored acts, 1,342/1,342 act checks, 6,013-step collision sweep over 20 zones,
+0 sealed approaches, 0 unreachable doors, gate parity, changelog 95 versions);
+`npm run battle:pass` 3,992/3,992; `npm run play` and `npm run play:trainers`
+complete (all 36 trainers); production build 621.79 kB (199.22 kB gzip), CSS
+55.70 kB. The applier and release `Gates` job re-ran the same suite green.
+
+**Not verified.** Human playtest, audio mix, frame budget. Local Chromium could
+not launch without system libraries; CI text QA and browser smoke are the
+browser checks. The packaged binaries were not executed here.
+
 ## 2026-11-29 (6) — a cellar, and seventeen more individuals (v0.74.0)
 
 **BL-006 batch five.** The next eight families that still leaned on a single

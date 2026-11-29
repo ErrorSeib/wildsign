@@ -1,8 +1,44 @@
 # Handoff
 
-Updated 2026-11-29 (v0.74.0). Read `AGENTS.md` first.
+Updated 2026-11-29 (v0.75.0). Read `AGENTS.md` first.
 
-## This release (v0.74.0) — read this before the State section below
+## This release (v0.75.0) — read this before the State section below
+
+- **BL-006, batch six.** Eight more families now give every stage its own line:
+  Sootling / Sootclaw, Kindlet / Kindlemaw, Charco / Charhide, Gneissel /
+  Sandwrithe, Coilit / Coilfang, Battic / Batticlaw, Pylonlet / Pyloncrest and
+  Joulet / Joulefang — sixteen species. **46 of 84 families are fully staged**,
+  up from 38. `STAGED_FAMILY_FLOOR = 46` is pinned in
+  `scripts/content-audit.ts`; 16 of 151 guide species still share a family note.
+- **BL-020, second optional area: the Bell Vault.** The east house in Bellwether
+  opens onto a cold stone room under the market. Ossa the last ringer, a
+  water-stained ledger ending in CASSIEL IS NOT A BELL, a hidden grand elixir and
+  a static catchable Batticlaw. No sigil gate; 23 steps from the south gate.
+  Collision sweep: 20 zones, 6,013 steps, 137 objects, **0 sealed approaches,
+  0 unreachable doors**; both playthroughs finish.
+- **The guide draws the note.** Caught Guide cards render the full `flavor` line
+  under homes and evolution; `scripts/guide-proof.ts` prints the card fields for
+  all sixteen new stages. The menu body scrolls and the card constrains width.
+- **v0.75.0 is published.** Release id `462327484`, tag `v0.75.0` on
+  `4f84e8857691563ad46532af395079c6d93945b5` (`package.json` blob
+  `257c0108e48bf236195b769262b5269eeaa04503`, version 0.75.0), seven assets,
+  all five jobs including `Publish and verify` green in run `46260690710`.
+  Sizes, GitHub digests and the six-line `SHA256SUMS.txt` cross-check:
+  `docs/releases/0.75.0-evidence.md`.
+- **Browser smoke on that commit:** run `46261816280`, **success** (run #146,
+  68 s), dispatched on `development` at `4f84e88`.
+- **Release path.** This session had no git credentials. The reviewed diff was
+  applied by a one-shot CI applier (run `46260565062`), which ran typecheck,
+  tests, battle pass, both playthroughs, build and guide proof before committing
+  `release: 0.75.0` and pushing. The applier workflow and payload were removed in
+  the post-release cleanup commit.
+- **Packages still travel by Actions cache.** Artifact storage remains full;
+  `release.yml` staged both packages with `actions/cache/save` and
+  `enableCrossOsArchive: true`, and the publish job restored both with
+  `fail-on-cache-miss`. The v0.75.0 run restored both and published without
+  touching artifact storage.
+
+## Previous release (v0.74.0) — kept for the record
 
 - **BL-006, batch five.** Eight more families now give every stage its own line:
   Rayfin / Skatide, Coralit / Coralcrest, Puddlet / Marshwake, Wickling /
@@ -111,13 +147,15 @@ The State block below describes v0.71.0 and is kept for history.
 
 ## Next three actions
 
-1. **BL-006, batch six.** 38 of 84 families are staged. Take the next eight
-   families, write each stage against its own body plan, and raise
-   `STAGED_FAMILY_FLOOR` to the reported count. Never count a pair that only
-   swaps a stage word.
-2. **BL-020 — two optional areas still to land.** The Hum Cellar is the first.
-   The next two should sit off the northern route and a hold, not off the same
-   town, so exploration is not a single corner of the map.
+1. **BL-006, batch seven.** 46 of 84 families are staged; 38 remain, and 16 of
+   151 guide species still share a family note. Take the next eight
+   backlog-named families, write every stage against its own body plan, raise
+   `STAGED_FAMILY_FLOOR` to the reported count, and keep the byte-identical and
+   stage-word-swap checks red on violations.
+2. **BL-020 — one optional area still to land.** The Hum Cellar (starting town)
+   and the Bell Vault (Bellwether) are in. The third should sit off the northern
+   route or a hold not already used, with an authored encounter, item or story
+   beat rather than an empty room.
 3. **BL-004 — behaviour lines with a consumer.** Nothing reads a per-species
    behaviour line yet, so authoring it is still dead data. Build the
    wild-encounter description path first, then author and gate the lines.
@@ -131,13 +169,13 @@ The State block below describes v0.71.0 and is kept for history.
 - **Hardware:** audio mix, frame budget and human playtest need a person with a
   machine. They gate stable promotion, not prereleases.
 - **Unsigned binaries:** Windows SmartScreen warns on first run (BL-083).
-- **No local checkout in the agent environment.** The repository is private and
-  the session has no credentials, so there is no `git clone`: every change is
-  authored through the GitHub API against files read from the API, and every
-  gate runs in CI. Never claim a gate passed unless a workflow run says so. A
-  full-file upsert is the only write path; anything larger than about 40 KB is
-  edited by a committed one-shot script that is gated before it pushes (see
-  `tools/apply-*.mjs` in the history).
+- **No git credentials in the agent environment.** The repository is private.
+  This session worked from a downloaded tar checkout and pushed the reviewed
+  diff through a one-shot CI applier; every gate ran in CI. There is still no
+  `git clone`/`git push` path from the sandbox. A full-file upsert is the only
+  direct write path; anything larger than about 40 KB is edited by a committed
+  one-shot script that is gated before it pushes (see `tools/apply-*.mjs` in the
+  history).
 - **Doc debt:** none known. `CHANGELOG.md` is sorted and gated by
   `npm run changelog:check`, and `docs/releases/<version>.md` carries the long
   form of each release. The whole-file upsert is still the write path for the

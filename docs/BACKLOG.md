@@ -16,12 +16,13 @@ the current milestone, P2 next, P3 later.
   now would be dead data. Needs the wild encounter text path first.
 - **BL-005** Renumber `KNOWN_ISSUES.md` to `KI-###` and cross-reference here.
 - **BL-006** Author a distinct field note for every evolutionary stage. In
-  progress: **38 of 84 families fully staged (v0.74.0)**. The audit pins every
-  authored family in `AUTHORED_STAGE_FAMILIES`, fails when two stages of a
-  counted family are byte-identical or share 60% of their content words after
-  stage vocabulary is stripped, and prints the remaining count on every
-  `npm test`. Do eight families a batch and raise `STAGED_FAMILY_FLOOR` to the
-  number the audit reports.
+  progress: **46 of 84 families fully staged (v0.75.0)**, 16 of 151 guide
+  species still sharing a family note. The audit pins every authored family in
+  `AUTHORED_STAGE_FAMILIES`, fails when two stages of a counted family are
+  byte-identical or share 60% of their content words after stage vocabulary is
+  stripped, and prints the remaining count on every `npm test`. Do eight
+  families a batch and raise `STAGED_FAMILY_FLOOR` to the number the audit
+  reports.
 - ~~**BL-007** One rule, two implementations.~~ Closed v0.72.0 — `objectAt()`
   folds objects into `blockedAt()`, the store, planner and audit share it, and
   `collision:pass` walks every door and object approach with the real `move()`.
@@ -53,7 +54,9 @@ the current milestone, P2 next, P3 later.
 
 - **BL-020** Three optional areas with a reason to visit. In progress: the Hum
   Cellar under Rook's Workshop landed in v0.74.0 (NPC, hidden cache, story
-  beat). Two more, off the northern route and a hold.
+  beat), and the Bell Vault under Bellwether landed in v0.75.0 (Ossa, ledger,
+  hidden grand elixir, static Batticlaw). One more, off the northern route or a
+  hold not already used.
 - **BL-021** Journal-backed side quest system (6 quests).
 - **BL-022** Interactive objects with persisted state.
 - **BL-023** Two approaches into each of the first three holds.
