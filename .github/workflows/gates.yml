@@ -3,11 +3,17 @@ name: Source gates
 # BL-090: `release.yml` only runs its `Gates` job when `package.json`'s version
 # changes, so a push that edits `src/` without a version bump used to reach
 # `development` with nothing but the browser smoke suite run against it. This
-# workflow closes that hole by running the full AGENTS.md gate list on every
-# push that can change behaviour, whatever the version says.
+# workflow closes that hole: the AGENTS.md gate list runs on every push that can
+# change behaviour, whatever the version says.
 #
-# It does not replace the release workflow's own gates: those still guard the
+# It does not replace the release workflow's own gates - those still guard the
 # build that produces the binaries. This one guards the branch.
+#
+# `npm run test:text` is deliberately not here. It is in the AGENTS.md list, but
+# it drives Chromium against a dev server on :3000, so in a job with no server it
+# fails in one second without measuring anything. That audit and the browser
+# smoke suite stay in `browser-smoke.yml`, which installs Chromium and serves the
+# app; together the two workflows cover the whole list.
 
 on:
   push:
@@ -54,7 +60,5 @@ jobs:
         run: npm run play
       - name: Trainer playthrough
         run: npm run play:trainers
-      - name: Text size QA
-        run: npm run test:text
       - name: Build
         run: npm run build

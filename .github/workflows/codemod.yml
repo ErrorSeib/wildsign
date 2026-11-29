@@ -7,7 +7,7 @@ name: Codemod
 # mode that put `PLACEHOLDER` in `creatures.ts` in 0.70.0. Instead
 # `tools/apply-act-refactor.mjs` makes the edit by anchored replacement against
 # the file git checked out, and this workflow pushes the result **only** if every
-# AGENTS.md gate passes. If anything fails, nothing lands and the run says why.
+# gate below passes. If anything fails, nothing lands and the run says why.
 #
 # This workflow and the script delete themselves in the commit they produce.
 
@@ -52,8 +52,6 @@ jobs:
         run: npm run play
       - name: Trainer playthrough
         run: npm run play:trainers
-      - name: Text size QA
-        run: npm run test:text
       - name: Build
         run: npm run build
       - name: Commit and push
@@ -75,6 +73,6 @@ jobs:
 
           Applied by tools/apply-act-refactor.mjs from .github/workflows/codemod.yml,
           which ran typecheck, npm test (smoke, content audit, act pass), battle:pass,
-          play, play:trainers, test:text and build on this commit before pushing it.
+          play, play:trainers and build on this commit before pushing it.
           MSG
           git push origin HEAD:development
