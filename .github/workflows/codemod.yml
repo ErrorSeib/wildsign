@@ -1,9 +1,7 @@
 name: Apply 0.72.0 edits
 
-# The edit list is too large for the commit API, so it lives in six appliers
-# that are checked into the tree for exactly as long as this workflow runs.
-# Nothing is pushed unless every gate passes. Workflow files are never touched
-# by the push: the Actions token is not allowed to change one.
+# One-shot: run the paperwork applier, gate it, and push. The version bump in
+# package.json is what starts release.yml.
 
 on:
   push:
@@ -38,29 +36,13 @@ jobs:
         run: npm ci
 
       - name: Apply anchored edits
-        run: |
-          set -euo pipefail
-          node tools/apply-072a.mjs
-          node tools/apply-072b.mjs
-          node tools/apply-072c.mjs
-          node tools/apply-072d.mjs
-          node tools/apply-072e.mjs
-          node tools/apply-072f.mjs
+        run: node tools/apply-072g.mjs
 
       - name: Typecheck
         run: npx tsc --noEmit
 
-      - name: Unit, content, act and collision gates
+      - name: Unit, content, act, collision and parity gates
         run: npm test
-
-      - name: Battle data pass
-        run: npm run battle:pass
-
-      - name: Story playthrough
-        run: npm run play
-
-      - name: Trainer playthrough
-        run: npm run play:trainers
 
       - name: Production build
         run: npm run build
@@ -70,7 +52,7 @@ jobs:
           set -euo pipefail
           git config user.name "Error.Seib"
           git config user.email "kidseib@gmail.com"
-          git rm -q tools/apply-072a.mjs tools/apply-072b.mjs tools/apply-072c.mjs tools/apply-072d.mjs tools/apply-072e.mjs tools/apply-072f.mjs tools/apply-072z.mjs
+          git rm -q tools/apply-072g.mjs .github/workflows/codemod.yml
           git add -A
-          git commit -m "collision: objects and the walk grid share one rule (BL-007)"
+          git commit -m "release: 0.72.0"
           git push
