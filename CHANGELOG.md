@@ -1,3 +1,32 @@
+## [0.72.0] — the map and the rule agree
+
+**Movement and the walk grid share one rule (BL-007).** `blockedAt()` in
+`zones.ts` ignored zone objects, so people, signs, counters and buried
+caches were blocked by the store alone while every model of the map said the
+tile was open. It now takes an optional set of picked-up items and owns the
+whole rule; `objectAt()` moved beside it; the store, the playthrough planner
+and the content audit all stop keeping their own copy. Bumping a hidden
+cache says so, once.
+
+**`npm run collision:pass`** walks the world with the real `move()`: every
+zone, a route to the tile in front of every door and every object, 5,670
+real steps over 18 zones and 127 objects, 0 door approaches unreachable. It
+runs inside `npm test`, and the content audit checks every object blocks its
+own tile and has a walkable side.
+
+**ACT covers 137 of 155 species** (33 before), authored one type file at a
+time in `src/game/acts/`. Every option names a real effect; one always builds
+calm, the other always costs the fight something. `AUTHORED_ACT_FLOOR = 137`
+is pinned in the audit; `scripts/act-pass.ts` still passes 1,342/1,342
+checks over every authored species.
+
+**The two gate lists cannot drift.** `release.yml` cannot be rewritten into a
+`uses:` caller from CI (GitHub refuses workflow edits from the Actions
+token), so `npm run gate:parity` compares the commands in both workflows and
+fails `npm test` if they disagree. It runs on every source push.
+
+Not verified: human playtest, audio mix, frame budget.
+
 ## [0.71.0] — acts that cost something
 
 **ACT moved from flavour to effect.** Every option used to be worth exactly one

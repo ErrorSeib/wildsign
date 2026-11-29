@@ -1,6 +1,26 @@
 # Handoff
 
-Updated 2026-11-29 (v0.71.0). Read `AGENTS.md` first.
+Updated 2026-11-29 (v0.72.0). Read `AGENTS.md` first.
+
+## This release (v0.72.0) — read this before the State section below
+
+- **BL-007 is closed.** `blockedAt()` owns collisions: tiles, props and zone
+  objects, with an optional `taken` set so cleared caches stop blocking. The
+  store, planner and audit no longer keep their own copies.
+- **`npm test` now runs `collision:pass`** — 5,670 real steps over 18 zones,
+  every door and object approached with the real `move()`. It fails by name
+  when the map model and the step function disagree.
+- **137 of 155 species have authored ACT options**, floor pinned at 137 in
+  `scripts/content-audit.ts`. The roster lives in `src/game/acts/*.ts`.
+- **`gate:parity`** compares the commands in `gates.yml` and `release.yml`
+  and fails `npm test` if they differ. The `uses:` refactor is blocked by
+  GitHub: the Actions token may not edit workflow files.
+- Open: BL-006 staging (22 of 84 families staged; the eight families named
+  in the backlog still share a family note), BL-089 changelog ordering below
+  0.68.0, one sealed object approach (reported, not a failure), and the
+  standing gaps: human playtest, audio mix, frame budget.
+
+The State block below describes v0.71.0 and is kept for history.
 
 ## State
 

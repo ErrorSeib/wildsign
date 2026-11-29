@@ -5,6 +5,47 @@ was verified, what was not.
 
 ---
 
+## 2026-11-29 (4) — one collision rule, and a majority ACT roster (v0.72.0)
+
+**BL-007, root cause.** `blockedAt()` was the documented single source of
+truth for standing somewhere, and it never looked at `zone.objects`. The
+store blocked objects itself. Two rules, so the planner, the audit and the
+runtime could each believe a different map — the same defect class as
+BL-088, one layer down.
+
+**Fix.** `objectAt(zone, x, y, taken?)` lives in `zones.ts` now, and
+`blockedAt` folds it in. `taken` is the set of item objects whose flags are
+set, so a picked-up cache stops blocking; nothing else about an object is
+state-dependent. The store builds that set once per move and passes it
+through the ledge hop, the world seam and roamer wandering. Its duplicate
+checks are deleted. A hidden cache bumped for the first time now prints its
+own line, once, keyed on a flag.
+
+**Proof.** `--collision` in `scripts/playthrough.ts`: for every zone, find
+the door and seam entries, plan a route to the tile in front of every door
+and object with the same `stepsFrom` the campaign planner uses, then walk it
+with the real `move()` and compare. 5,670 steps, 18 zones, 127 objects, 1
+object approach sealed (legal), 0 door approaches unreachable. Wired into
+`npm test` as `collision:pass`. The audit also checks objects directly: in
+bounds, blocking their own tile, one walkable side.
+
+**ACT.** 104 new species authored across eight type files (verdant, tide,
+ember, volt, stone, gale, gloom, frost), 33 inline ones left in place. Type
+files import `ActDef` as a type only, so there is no runtime cycle with
+`act.ts`. Floor pinned at 137. `act:pass` 1,342/1,342.
+
+**Gates.** Tried the clean fix first: `release.yml` calling `gates.yml` with
+`uses:`. The applier run in CI applied it, passed every gate, and then could
+not push — `refusing to allow a GitHub App to create or update workflow
+release.yml without workflows permission`. That limit is real for the
+Actions token. Split the change: the workflow file stays, and
+`scripts/gate-parity.ts` compares the `run:` commands in both gate jobs and
+fails `npm test` on any difference. Green on the push that landed BL-007.
+
+**Not verified.** Human playtest, audio mix, frame budget. Binaries cannot be
+executed on this machine; the Windows and Linux builds are compiled and
+packaged by CI only.
+
 ## 2026-11-29 (3) — acts that cost something (M2, v0.71.0)
 
 **The problem, measured.** `store.ts` built a sentence from
