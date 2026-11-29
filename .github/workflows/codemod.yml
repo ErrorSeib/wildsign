@@ -1,0 +1,80 @@
+name: Codemod
+
+# A one-shot applier for a reviewed change.
+#
+# `src/game/store.ts` is 84 KB and the authoring environment can only write whole
+# files through the contents API, so a hand-typed rewrite is exactly the failure
+# mode that put `PLACEHOLDER` in `creatures.ts` in 0.70.0. Instead
+# `tools/apply-act-refactor.mjs` makes the edit by anchored replacement against
+# the file git checked out, and this workflow pushes the result **only** if every
+# AGENTS.md gate passes. If anything fails, nothing lands and the run says why.
+#
+# This workflow and the script delete themselves in the commit they produce.
+
+on:
+  push:
+    branches: [development]
+    paths:
+      - 'tools/apply-act-refactor.mjs'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: codemod
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    name: Apply patch and gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - name: Apply
+        run: node tools/apply-act-refactor.mjs
+      - name: Install
+        run: npm ci
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Unit, content and act gates
+        run: npm test
+      - name: Battle data pass
+        run: npm run battle:pass
+      - name: Story playthrough
+        run: npm run play
+      - name: Trainer playthrough
+        run: npm run play:trainers
+      - name: Text size QA
+        run: npm run test:text
+      - name: Build
+        run: npm run build
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -f tools/apply-act-refactor.mjs
+          rm -f .github/workflows/codemod.yml
+          git add -A
+          git commit -F - <<'MSG'
+          refactor(combat): move ACT resolution out of the store and give acts effects
+
+          The store decided calm, narration and whether the foe moved, all in the same
+          branch, and every ACT was worth exactly one point of calm regardless of which
+          button the player pressed. `src/game/act.ts` now owns that: an effect
+          vocabulary, authored acts for 33 species, and one `resolveAct` that returns
+          the lines and the numbers together.
+
+          Applied by tools/apply-act-refactor.mjs from .github/workflows/codemod.yml,
+          which ran typecheck, npm test (smoke, content audit, act pass), battle:pass,
+          play, play:trainers, test:text and build on this commit before pushing it.
+          MSG
+          git push origin HEAD:development
