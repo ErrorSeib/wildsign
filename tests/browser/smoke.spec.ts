@@ -97,12 +97,12 @@ function route(zoneId: string, from: Tile, to: Tile): Dir[] | null {
  * Walk to a tile using the game's map and the game's keyboard.
  *
  * Earlier versions guessed a short coordinate route and pressed one direction at
- * a time. The town's only way to Rook's doorstep runs the long way around the
- * bench and the town sign, so every step of the correct path is *further* from
- * the goal - a distance heuristic refuses to take it, and hard-coded waypoints
- * rot the moment a prop moves. The route is recomputed from where the player
- * actually is after every step, so a swallowed keypress self-corrects instead of
- * poisoning the rest of the walk.
+ * a time. The town's only way to Rook's doorstep used to run the long way around
+ * the bench and the town sign, so every step of the correct path was *further*
+ * from the goal - a distance heuristic refuses to take it, and hard-coded
+ * waypoints rot the moment a prop moves. The route is recomputed from where the
+ * player actually is after every step, so a swallowed keypress self-corrects
+ * instead of poisoning the rest of the walk.
  */
 async function walkTo(page: Page, zoneId: string, to: Tile): Promise<void> {
   for (let step = 0; step < 300; step++) {
@@ -142,6 +142,15 @@ async function leaveWorkshop(page: Page): Promise<void> {
   await walkTo(page, 'workshop', { x: 7, y: 7 });
   await page.keyboard.press('ArrowLeft');
   await expect(page.locator('.hud-zone')).toContainText('Alder Hollow');
+
+  // BL-088: the doorstep has to be a direct walk from the bridge, not a tour of
+  // the town. Two props once sealed it, and this suite spent three red runs
+  // looking for a twenty-step route nobody tells the player about. Assert the
+  // shape of the walk before walking it.
+  const doorstep = route('alder_hollow', { x: 8, y: 6 }, { x: 6, y: 6 });
+  expect(doorstep, 'bridgehead to the workshop doorstep must be walkable').not.toBeNull();
+  expect(doorstep!.length).toBeLessThanOrEqual(3);
+
   // Arriving puts you on the town-side doorstep; step down into the street.
   await walkTo(page, 'alder_hollow', { x: 6, y: 6 });
 }
