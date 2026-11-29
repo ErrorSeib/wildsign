@@ -8,6 +8,8 @@ name: Land 0.76.3
 # is dispatched separately once this has landed.
 
 on:
+  push:
+    branches: ['release/0.76.3']
   workflow_dispatch:
 
 permissions:
