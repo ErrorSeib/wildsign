@@ -15,11 +15,24 @@ the current milestone, P2 next, P3 later.
 - **BL-005** Renumber `KNOWN_ISSUES.md` to `KI-###` and cross-reference here.
 - **BL-006** Author a distinct field note for every evolutionary stage. Two
   stages of one family sharing a note is now the only duplicate the gate allows.
-- **BL-007** `blockedAt()` in `zones.ts` is documented as the single source of
-  truth for "the player cannot stand here", but it only consults tile artwork
-  and `SOLID_DECOR` \u2014 it does not look at zone `objects` (signs, NPCs,
-  scripts). Either the runtime blocks on objects and the model is wrong, or it
-  does not and the props are walk-through. Reconcile them and pin it with a test.
+  147 species affected; do it a family at a time so each batch can be read.
+- **BL-007** One rule, two implementations. `blockedAt()` covers tile artwork and
+  `SOLID_DECOR`; zone `objects` are made solid by the store's move path, which
+  `scripts/playthrough.ts` has to mirror by hand
+  (`blockers() = objectAt() || blockedAt()`) or its planner walks into a barrel
+  forever. Nothing pins the two together, and the browser suite failed for two
+  releases on the seam. Extract a single `solidAt(zone, x, y)` used by the store,
+  the planner and the test, and add a case that fails if a prop becomes walk-through.
+- **BL-088** The first objective is behind a wall of scenery. A new player leaves
+  Rook's workshop, crosses the bridge and walks at the door from the east; two
+  objects sit across that approach \u2014 `rook_bench` `(7,6)` and `town_sign`
+  `(7,7)` \u2014 so the only legal way in is up the lane between the houses, west
+  along the top of town, down the west edge and back east under the buildings.
+  Nothing hints at that route; the browser suite had to run a BFS to find it and
+  cost this project three failed CI cycles. Patch: move `rook_bench` to `(9,5)`,
+  still a bench in the lane and no longer in the doorway, and leave the signpost
+  where it is. Proof is the harness itself: the route from `(8,6)` to `(6,6)`
+  drops from about twenty steps to three.
 
 ## M3 \u2014 combat decisions (P1)
 
