@@ -5,28 +5,26 @@ that needs your account, hardware or money. Nothing here blocks pre-releases.
 
 ---
 
-## 1. The in-game title (decision)
+## 1. The name (done)
 
-The title the build still shows, *Poketales: Undermon*, sits close to two
-well-known commercial marks in a genre those marks already police. That is a real
-risk for anything distributed beyond this repository.
+The project says `Wildsign` everywhere a player can see it: the page title, the
+window title, `productName`, the installer and download filenames, the release
+title and the README headline. The old working title is retired.
 
-The repository itself is now **`wildsign`** (renamed 2026-11-29), matching the
-game's own vocabulary — sigils, Wardens, Vespera — and distinctive on its own.
-The remaining step is to make the build say so: window title, `productName`, the
-release title in `release.yml` and the README headline.
+Two identifiers keep the old name on purpose, because changing them costs
+players their install or their saves:
 
-**Nothing in the build has been renamed.** Renaming touches save keys
-(`wildsign-save-v2:*`) and the bundle id (`com.kidseib.poketalesundermon`), which
-would break existing saves and installed copies, so it is a deliberate decision,
-not a cleanup.
+- **`appId: com.kidseib.poketalesundermon`** — the installed app's identity; a new
+  id would install alongside the old copy instead of over it.
+- **the user-data folder** — Electron names it after the product, so
+  `electron/profile.cjs` copies the pre-rename profile across on first launch
+  rather than opening on an empty save list.
 
-What I need from you: **yes, finish the rename in the build**, **no, keep the
-title**, or **a different name**. Then I will do the migration in one release,
-with a save-compatibility shim so existing saves still load.
+The save and preference keys (`wildsign-save-v2:*`, `wildsign-prefs-v1`) already
+matched the new name and did not change.
 
-I have not run a formal trademark search — that needs a professional search in
-the jurisdictions you care about, not a web result.
+Left for you: nothing on the name. No formal trademark search has been run, and
+that is still worth doing before anything commercial.
 
 ## 2. Branch layout (done)
 
