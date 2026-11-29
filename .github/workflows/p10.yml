@@ -1,0 +1,85 @@
+name: Release 0.76.0 applier
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-076-applier
+  cancel-in-progress: false
+
+env:
+  BASE_SHA: 57a374e13613d2aa2fdc880057b88de9b117b891
+  PATCH_SHA256: 8376b7d499ae1f0b784774dc3181d13dafbda72d76ca46774a7683636b49716e
+
+jobs:
+  apply:
+    name: Apply, gate, and land 0.76.0
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: release/0.76.0
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Assemble patch
+        run: |
+          set -euo pipefail
+          cat tools/pw-076.b64.1 tools/pw-076.b64.2 tools/pw-076.b64.3 tools/pw-076.b64.4 > /tmp/pw-076.b64
+          base64 -d /tmp/pw-076.b64 | xz -d > /tmp/pw-076.patch
+          echo "$PATCH_SHA256  /tmp/pw-076.patch" | sha256sum -c -
+          git apply --check /tmp/pw-076.patch
+          git apply /tmp/pw-076.patch
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Unit and smoke tests
+        run: npm test
+
+      - name: Battle pass
+        run: npm run battle:pass
+
+      - name: Campaign
+        run: npm run play
+
+      - name: Trainers
+        run: npm run play:trainers
+
+      - name: Guide proof
+        run: npm run guide:proof
+
+      - name: Shift proof
+        run: npm run shift:proof
+
+      - name: Production build
+        run: npm run build
+
+      - name: Land the release commit on development
+        run: |
+          set -euo pipefail
+          git fetch origin development
+          test "$(git rev-parse origin/development)" = "$BASE_SHA"
+          git reset --soft "$BASE_SHA"
+          git rm -q -f tools/pw-076.b64.1 tools/pw-076.b64.2 tools/pw-076.b64.3 tools/pw-076.b64.4 .github/workflows/p10.yml
+          git add -A
+          if git diff --cached --name-only | grep -qE 'pw-076|p10.yml'; then
+            echo "payload leaked into the release tree"
+            exit 1
+          fi
+          git diff --cached --stat
+          git config user.name "Error.Seib"
+          git config user.email "kidseib@gmail.com"
+          git commit -m "release: 0.76.0"
+          git push origin HEAD:development
