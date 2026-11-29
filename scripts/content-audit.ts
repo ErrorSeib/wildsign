@@ -28,6 +28,14 @@ const AUTHORED_STAGE_FAMILIES = [
   'Crabble',
   'Bubblit',
   'Cobblet',
+  'Fernick',
+  'Acorny',
+  'Vinesque',
+  'Petalpuff',
+  'Stalklet',
+  'Rootling',
+  'Eelip',
+  'Gulpip',
 ];
 
 const failures: string[] = [];
