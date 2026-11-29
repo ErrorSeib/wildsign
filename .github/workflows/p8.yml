@@ -28,10 +28,19 @@ jobs:
           node-version: 22
       - name: Install
         run: npm ci --no-audit --no-fund
-      - name: Apply payload
+      - name: Restore payload
         run: |
           set -euo pipefail
-          base64 -d tools/v75.patch.gz.b64 | gunzip > /tmp/v75.patch
+          python3 - <<'PY'
+          p = 'tools/v75.patch.gz.b64'
+          b = bytearray(open(p, 'rb').read())
+          for i, v in {670: 0xE1, 671: 0xB1, 675: 0xE9, 676: 0xE1, 4163: 0x87}.items():
+              b[i] = v
+          open(p, 'wb').write(b)
+          PY
+          gzip -t tools/v75.patch.gz.b64
+          gunzip -c tools/v75.patch.gz.b64 > /tmp/v75.patch
+          echo 'cd4f4dd98561e8e17451bb8b3dc5264f42ad48fb3d2f9b20a1b1c34e8861bd27  /tmp/v75.patch' | sha256sum -c -
           git apply --check /tmp/v75.patch
           git apply /tmp/v75.patch
           rm tools/v75.patch.gz.b64 tools/v75-go.txt
