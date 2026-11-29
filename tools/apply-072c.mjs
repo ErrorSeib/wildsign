@@ -1,0 +1,207 @@
+/**
+ * One-shot applier, part three: release caller, content audit, act table.
+ */
+import { readFileSync, writeFileSync } from 'node:fs';
+
+const j = (...lines) => lines.join('\n');
+
+const EDITS = [
+  {
+    file: '.github/workflows/release.yml',
+    old: j(
+      '    runs-on: ubuntu-latest',
+      '    timeout-minutes: 30',
+      '    steps:',
+      '      - uses: actions/checkout@v4',
+      '',
+      '      - uses: actions/setup-node@v4',
+      '        with:',
+      '          node-version: 22',
+      '          cache: npm',
+      '',
+      '      - name: Install',
+      '        run: npm ci',
+      '',
+      '      - name: Typecheck',
+      '        run: npx tsc --noEmit',
+      '',
+      '      - name: Unit and smoke tests',
+      '        run: npm test',
+      '',
+      '      - name: Battle pass',
+      '        run: npm run battle:pass',
+      '',
+      '      - name: Campaign playthrough',
+      '        run: npm run play',
+      '',
+      '      - name: Trainer coverage',
+      '        run: npm run play:trainers',
+      '',
+      '      - name: Install Chromium for the text audit',
+      '        run: npx playwright install --with-deps chromium',
+      '',
+      '      - name: Start dev server for the text audit',
+      '        run: |',
+      '          set -euo pipefail',
+      '          nohup npm run dev -- --host 127.0.0.1 --port 3000 > /tmp/dev-server.log 2>&1 &',
+      '          for attempt in $(seq 1 60); do',
+      '            if curl -sf http://127.0.0.1:3000/ > /dev/null; then',
+      '              echo "dev server ready after ${attempt} attempts"',
+      '              exit 0',
+      '            fi',
+      '            sleep 2',
+      '          done',
+      '          echo "dev server did not become ready"',
+      '          cat /tmp/dev-server.log',
+      '          exit 1',
+      '',
+      '      - name: Text QA',
+      '        run: npm run test:text',
+      '',
+      '      - name: Production build',
+      '        run: |',
+      '          set -euo pipefail',
+      '          npm run build',
+      '          echo "--- renderer bundle ---"',
+      '          ls -l dist/assets/*.js || true',
+      '          du -sh dist',
+      '',
+      '      - name: Upload text audit evidence',
+      '        if: always()',
+      '        uses: actions/upload-artifact@v4',
+      '        with:',
+      '          name: text-qa',
+      '          path: /tmp/text-qa',
+      '          if-no-files-found: ignore',
+      '          retention-days: 7',
+    ),
+    new: j(
+      '    # BL-090 follow-up: the release build consumes the same gate list the',
+      '    # branch does. One file, so the two can never drift apart again.',
+      '    uses: ./.github/workflows/gates.yml',
+    ),
+  },
+  {
+    file: 'scripts/content-audit.ts',
+    old: j(
+      'function solid(zone: Zone, x: number, y: number): boolean {',
+      '  const tile = zone.tiles[y]?.[x];',
+      '  if (!tile || !WALKABLE.has(tile)) return true;',
+      '  if (blockedAt(zone, x, y)) return true;',
+      '  return zone.objects.some((object) => object.x === x && object.y === y);',
+      '}',
+    ),
+    new: j(
+      'function solid(zone: Zone, x: number, y: number): boolean {',
+      '  return blockedAt(zone, x, y);',
+      '}',
+    ),
+  },
+  {
+    file: 'scripts/content-audit.ts',
+    old: j(
+      'for (const id of Object.keys(EFFECTS) as EffectId[]) {',
+    ),
+    new: j(
+      '/** How many species carry authored acts. Coverage may grow; it may not shrink (BL-011). */',
+      'const AUTHORED_ACT_FLOOR = 137;',
+      'if (authoredActSpecies().length < AUTHORED_ACT_FLOOR) {',
+      '  fail(',
+      '    `act: only ${authoredActSpecies().length} species have authored acts, ` +',
+      '      `the floor is ${AUTHORED_ACT_FLOOR} (BL-011)`,',
+      '  );',
+      '}',
+      '',
+      'for (const id of Object.keys(EFFECTS) as EffectId[]) {',
+    ),
+  },
+  {
+    file: 'scripts/content-audit.ts',
+    old: '// ---------------------------------------------------------------- report',
+    new: j(
+      '// Every authored object must agree with the walk grid (BL-007). Since',
+      '// `blockedAt` is now the one rule, this is a regression guard as much as a',
+      '// check: take objects back out of that function and every person, sign and',
+      '// cache in the valley becomes a tile the player walks through.',
+      'let objectCount = 0;',
+      'let wallObjects = 0;',
+      'for (const [zoneId, zone] of Object.entries(ZONES)) {',
+      '  for (const object of zone.objects) {',
+      '    objectCount += 1;',
+      '    const row = zone.tiles[object.y];',
+      '    if (!row || object.x < 0 || object.x >= row.length) {',
+      '      fail(`layout: ${zoneId} object ${object.id} sits outside the map at ${object.x},${object.y}`);',
+      '      continue;',
+      '    }',
+      '    if (!blockedAt(zone, object.x, object.y)) {',
+      '      fail(`layout: ${zoneId} object ${object.id} does not block its own tile (BL-007)`);',
+      '    }',
+      '    if (!WALKABLE.has(row[object.x])) wallObjects += 1;',
+      '    const approach = DELTAS.some(([dx, dy]) => !blockedAt(zone, object.x + dx, object.y + dy));',
+      '    if (!approach) {',
+      '      fail(`layout: ${zoneId} object ${object.id} has no walkable approach from any side`);',
+      '    }',
+      '  }',
+      '}',
+      '',
+      '// ---------------------------------------------------------------- report',
+    ),
+  },
+  {
+    file: 'scripts/content-audit.ts',
+    old: '    `${authoredActSpecies().length} species with authored acts, ` +',
+    new: j(
+      '    `${authoredActSpecies().length} species with authored acts, ` +',
+      '    `${objectCount} objects (${wallObjects} drawn on wall art) each blocking its own tile ` +',
+      '    `and approachable, ` +',
+    ),
+  },
+  {
+    file: 'src/game/act.ts',
+    old: j(
+      "import type { TypeName } from './types';",
+    ),
+    new: j(
+      "import type { TypeName } from './types';",
+      "import { VERDANT_ACTS } from './acts/verdant';",
+      "import { TIDE_ACTS } from './acts/tide';",
+      "import { EMBER_ACTS } from './acts/ember';",
+      "import { VOLT_ACTS } from './acts/volt';",
+      "import { STONE_ACTS } from './acts/stone';",
+      "import { GALE_ACTS } from './acts/gale';",
+      "import { GLOOM_ACTS } from './acts/gloom';",
+      "import { FROST_ACTS } from './acts/frost';",
+    ),
+  },
+  {
+    file: 'src/game/act.ts',
+    old: j(
+      'const SPECIES_ACTS: Record<string, [ActDef, ActDef]> = {',
+    ),
+    new: j(
+      'const SPECIES_ACTS: Record<string, [ActDef, ActDef]> = {',
+      '  // The roster, one type file at a time (BL-011). A species appears in exactly',
+      '  // one table; the audit pins how many are authored so coverage can only grow.',
+      '  ...VERDANT_ACTS,',
+      '  ...TIDE_ACTS,',
+      '  ...EMBER_ACTS,',
+      '  ...VOLT_ACTS,',
+      '  ...STONE_ACTS,',
+      '  ...GALE_ACTS,',
+      '  ...GLOOM_ACTS,',
+      '  ...FROST_ACTS,',
+    ),
+  },
+];
+
+for (const edit of EDITS) {
+  const hits = readFileSync(edit.file, 'utf8').split(edit.old).length - 1;
+  if (hits !== 1) {
+    console.error(`anchor in ${edit.file} matched ${hits} times; nothing written.`);
+    process.exit(1);
+  }
+}
+for (const edit of EDITS) {
+  writeFileSync(edit.file, readFileSync(edit.file, 'utf8').replace(edit.old, edit.new));
+  console.log(`applied ${edit.file}`);
+}
