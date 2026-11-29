@@ -247,10 +247,7 @@ jobs:
           TAG="${{ needs.prepare.outputs.tag }}"
           TITLE="Poketales: Undermon ${TAG} — development prerelease"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release edit "$TAG" \
-              --repo "$GITHUB_REPOSITORY" \
-              --title "$TITLE" \
-              --notes-file "$RUNNER_TEMP/notes.md"
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "$TITLE" --notes-file "$RUNNER_TEMP/notes.md"
           else
             gh release create "$TAG" \
               --repo "$GITHUB_REPOSITORY" \
@@ -276,7 +273,7 @@ jobs:
           REPO="$GITHUB_REPOSITORY"
           RELEASE_ID="$(gh api "repos/${REPO}/releases/tags/${TAG}" --jq .id)"
 
-          ls -1 artifacts | sort > expected-assets.txt
+          ls -1 artifacts | sort | tee "$RUNNER_TEMP/expected-assets.txt" > expected-assets.txt
           gh api --paginate "repos/${REPO}/releases/${RELEASE_ID}/assets?per_page=100" \
             --jq '.[] | [.id, .name] | @tsv' > release-assets.tsv
 
@@ -322,11 +319,11 @@ jobs:
           ls -l
 
           # Exactly the built files, no more.
-          EXPECTED="$(wc -l < ../../work/wildsign/wildsign/expected-assets.txt 2>/dev/null || echo 0)"
+          EXPECTED="$(wc -l < "$RUNNER_TEMP/expected-assets.txt")"
           RELEASE_ID="$(gh api "repos/${REPO}/releases/tags/${TAG}" --jq .id)"
           PUBLISHED="$(gh api --paginate "repos/${REPO}/releases/${RELEASE_ID}/assets?per_page=100" --jq '.[] | .name' | wc -l)"
           echo "published assets: ${PUBLISHED} (expected ${EXPECTED})"
-          if [ "$EXPECTED" != "0" ] && [ "$PUBLISHED" -ne "$EXPECTED" ]; then
+          if [ "$PUBLISHED" -ne "$EXPECTED" ]; then
             echo "::error::release has ${PUBLISHED} assets but this build produced ${EXPECTED}"
             exit 1
           fi
@@ -357,7 +354,7 @@ jobs:
 
           TAG_SHA="$(gh api "repos/${REPO}/git/ref/tags/${TAG}" --jq .object.sha)"
           echo "tag commit: ${TAG_SHA}"
-          echo "built commit: ${GITHUB_SHA}"
+          echo "built commit: $GITHUB_SHA"
           if [ "$TAG_SHA" != "$GITHUB_SHA" ]; then
             echo "::error::tag points at $TAG_SHA but this run built $GITHUB_SHA"
             exit 1
