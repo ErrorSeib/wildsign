@@ -9,8 +9,8 @@
  *   npm run act:pass
  */
 import { EFFECTS, MERCY_CALM, actsFor, authoredActSpecies, spareCalm } from '../src/game/act';
-import { makeCreature, speciesByName, statsOf } from '../src/game/creature';
-import { SPECIES } from '../src/game/creatures';
+import { makeCreature, statsOf } from '../src/game/creature';
+import { SPECIES, speciesByName } from '../src/game/creatures';
 import type { Game as StoreGame } from '../src/game/store';
 
 // --- browser stubs, installed before the store module loads ------------------
@@ -48,7 +48,7 @@ interface Handle {
   game: StoreGame;
 }
 
-/** A wild battle against a named species, with the party topped up. */
+/** A wild battle against a named species. */
 function wildBattle(name: string, level = 24): Handle {
   const game = new Game();
   game.newGame({ name: 'Act Pass' });
@@ -110,10 +110,17 @@ for (const sp of SPECIES) {
         after[key] === Math.max(-3, before[key] - spec.weaken.stages),
         `${before[key]} to ${after[key]}`,
       );
-      check(`${sp.name} / ${def.id}: the log agrees the stat dropped`, game.battle!.log.join(' ').includes('drops.'));
+      check(
+        `${sp.name} / ${def.id}: the log agrees the stat dropped`,
+        game.battle!.log.join(' ').includes('drops.'),
+      );
     }
     if (spec.mend) {
-      check(`${sp.name} / ${def.id}: the party heals`, after.hp > before.hp, `${before.hp} to ${after.hp}`);
+      check(
+        `${sp.name} / ${def.id}: the party heals`,
+        after.hp > before.hp,
+        `${before.hp} to ${after.hp}`,
+      );
     }
     const log = game.battle?.log.join(' ') ?? '';
     check(
