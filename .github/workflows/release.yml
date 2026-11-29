@@ -257,11 +257,35 @@ jobs:
               --prerelease
           fi
 
+      # One file at a time, with retries. `gh release upload artifacts/*` runs
+      # the uploads in parallel, and the 153 MB Windows zip was observed to be
+      # dropped from the release without failing the step.
       - name: Upload assets
         run: |
           set -euo pipefail
           TAG="${{ needs.prepare.outputs.tag }}"
-          gh release upload "$TAG" artifacts/* --repo "$GITHUB_REPOSITORY" --clobber
+          REPO="$GITHUB_REPOSITORY"
+          failed=0
+          while IFS= read -r -d '' file; do
+            name="$(basename "$file")"
+            uploaded=false
+            for attempt in 1 2 3; do
+              if gh release upload "$TAG" "$file" --repo "$REPO" --clobber < /dev/null; then
+                echo "uploaded: ${name} (attempt ${attempt})"
+                uploaded=true
+                break
+              fi
+              echo "retrying ${name}: attempt ${attempt} failed"
+              sleep 10
+            done
+            if [ "$uploaded" != "true" ]; then
+              echo "::error::could not upload ${name}"
+              failed=1
+            fi
+          done < <(find artifacts -maxdepth 1 -type f -print0 | sort -z)
+          if [ "$failed" -ne 0 ]; then
+            exit 1
+          fi
 
       # The release must contain exactly the files this build produced. Names are
       # handled tab-delimited because one of them (the Windows zip) contains a
@@ -318,13 +342,26 @@ jobs:
           echo "--- downloaded ---"
           ls -l
 
-          # Exactly the built files, no more.
-          EXPECTED="$(wc -l < "$RUNNER_TEMP/expected-assets.txt")"
-          RELEASE_ID="$(gh api "repos/${REPO}/releases/tags/${TAG}" --jq .id)"
-          PUBLISHED="$(gh api --paginate "repos/${REPO}/releases/${RELEASE_ID}/assets?per_page=100" --jq '.[] | .name' | wc -l)"
-          echo "published assets: ${PUBLISHED} (expected ${EXPECTED})"
-          if [ "$PUBLISHED" -ne "$EXPECTED" ]; then
-            echo "::error::release has ${PUBLISHED} assets but this build produced ${EXPECTED}"
+          # Every file this build produced must be here, by name.
+          missing=0
+          while IFS= read -r name; do
+            [ -z "$name" ] && continue
+            if [ ! -f "$name" ]; then
+              echo "::error::missing from the release: ${name}"
+              missing=$((missing + 1))
+            fi
+          done < "$RUNNER_TEMP/expected-assets.txt"
+          if [ "$missing" -ne 0 ]; then
+            echo "::error::${missing} built file(s) are not on the release"
+            exit 1
+          fi
+
+          # And nothing else: no build evidence, no stray uploads.
+          found="$(find . -maxdepth 1 -type f | wc -l)"
+          expected="$(wc -l < "$RUNNER_TEMP/expected-assets.txt")"
+          echo "published files: ${found} (expected ${expected})"
+          if [ "$found" -ne "$expected" ]; then
+            echo "::error::release has ${found} files but this build produced ${expected}"
             exit 1
           fi
 
