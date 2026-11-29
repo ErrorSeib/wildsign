@@ -1,8 +1,37 @@
 # Handoff
 
-Updated 2026-11-29 (v0.72.0). Read `AGENTS.md` first.
+Updated 2026-11-29 (v0.73.0). Read `AGENTS.md` first.
 
-## This release (v0.72.0) — read this before the State section below
+## This release (v0.73.0) — read this before the State section below
+
+- **BL-006, batch four.** Eight backlog-named families now carry one line per
+  stage: Chirpet / Warblewing / Songstorm, Pipwing / Swoopclaw / Galecrest,
+  Mothlet / Veilmoth, Driftling / Driftwing, Swifttail / Talonstorm, Cloudpup /
+  Cloudhound, Gritling / Shalefist / Bedrockon, Flintlet / Flintlance. **30 of
+  84 families are fully staged**, up from 22. The audit now fails when two
+  stages of a counted family are byte-identical or share 60% of their content
+  words after stage vocabulary is stripped, so a substituted stage word is a
+  red build. `STAGED_FAMILY_FLOOR = 30` in `scripts/content-audit.ts`.
+- **BL-089 is closed.** `CHANGELOG.md` is monotonic: 93 version headings,
+  0.73.0 on top, 0.69.0 restored from `docs/releases/0.69.0.md`, the one
+  non-bracketed heading normalised, every older body preserved verbatim.
+  `npm run changelog:check` runs inside `npm test` and fails on disorder,
+  duplicates, empty entries, or a top entry that disagrees with
+  `package.json`.
+- **Zero sealed object approaches.** `standableAt()` answers "can a player
+  stand here" — walkable, unblocked and not a one-way ledge — and the sweep
+  asks that instead of `blockedAt`. **0 of 127 object approaches sealed, 0
+  door approaches unreachable, 5,670 real steps over 18 zones.** The workshop
+  doorstep and both playthroughs still walk.
+- **v0.73.0 is published.** Release id `462264971`, tag `v0.73.0` on
+  `e7f39bf3d7a2f3e19acd38c232b96a8ee155799a` (`release: 0.73.0`,
+  `package.json` at 0.73.0), seven assets, `Publish and verify` green in run
+  `46251788155`. Sizes, GitHub digests and the `SHA256SUMS.txt` cross-check:
+  `docs/releases/0.73.0-evidence.md`.
+- **Browser smoke on that commit:** run `46252846366`, **success** (run #121,
+  job "Title to journal", 62 s).
+
+## Previous release (v0.72.0) — kept for the record
 
 - **BL-007 is closed.** `blockedAt()` owns collisions: tiles, props and zone
   objects, with an optional `taken` set so cleared caches stop blocking. The
@@ -16,8 +45,8 @@ Updated 2026-11-29 (v0.72.0). Read `AGENTS.md` first.
   and fails `npm test` if they differ. The `uses:` refactor is blocked by
   GitHub: the Actions token may not edit workflow files.
 - Open: BL-006 staging (22 of 84 families staged; the eight families named
-  in the backlog still share a family note), BL-089 changelog ordering below
-  0.68.0, one sealed object approach (reported, not a failure), and the
+  in the backlog still shared a family note), BL-089 changelog ordering below
+  0.68.0, one sealed object approach — all three closed in v0.73.0 — and the
   standing gaps: human playtest, audio mix, frame budget.
 
 - **v0.72.0 is published.** Release id `462244610`, tag `v0.72.0` on
@@ -57,19 +86,16 @@ The State block below describes v0.71.0 and is kept for history.
 
 ## Next three actions
 
-1. **BL-007 — what blocks a tile.** `blockedAt()` is documented as the single
-   source of truth for walkability but consults tile artwork and `SOLID_DECOR`
-   only; zone `objects` are invisible to it. The playthrough and the content audit
-   each re-implement the rule, which is how BL-088 survived. Pin it with a test
-   that compares all three.
-2. **ACT for the rest of the roster.** Thirty-three species are authored; the
-   other 118 use their body plan's pair. Batch them by route the way BL-006 was
-   batched (one route per commit), and extend the act pass to assert that no two
-   species in a zone share the same pair of lines. That is the honest next step
-   for BL-011 rather than a second pass over the same species.
-3. **BL-006, batch four.** The gate prints how many of the 151 still share a
-   family note; take the next eight families, and add their bases to
-   `AUTHORED_STAGE_FAMILIES` in the same commit.
+1. **BL-006, batch five.** 30 of 84 families are staged. Take the next eight
+   backlog-named families, give every stage its own body-plan-grounded line,
+   and raise `STAGED_FAMILY_FLOOR` to the number the audit actually reports.
+   Do not count a family whose stages only swap a stage word.
+2. **BL-004 — behaviour lines with a consumer.** Nothing reads a per-species
+   behaviour line yet, which is why authoring it would be dead data. Build the
+   wild-encounter description path first, then author the lines and gate them.
+3. **BL-020 / BL-023 — world density.** Three optional areas with a reason to
+   visit, and a second approach into each of the first three holds. That is the
+   highest-impact gap left in how the campaign reads to a player.
 
 ## Blockers
 
@@ -87,10 +113,10 @@ The State block below describes v0.71.0 and is kept for history.
   full-file upsert is the only write path; anything larger than about 40 KB is
   edited by a committed one-shot script that is gated before it pushes (see
   `tools/apply-*.mjs` in the history).
-- **Known doc debt:** `CHANGELOG.md` below 0.68.0 is out of order (an `# CHANGELOG`
-  heading appears mid-file and the entries after it descend from 0.67.0). Two
-  entries were prepended without rewriting anything; fixing the ordering needs a
-  session that can afford a 189 KB round trip.
+- **Doc debt:** none known. `CHANGELOG.md` is sorted and gated by
+  `npm run changelog:check`, and `docs/releases/<version>.md` carries the long
+  form of each release. The whole-file upsert is still the write path for the
+  changelog, so keep the in-file entry short.
 
 ## How to release
 

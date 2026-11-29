@@ -5,6 +5,55 @@ was verified, what was not.
 
 ---
 
+## 2026-11-29 (5) — staged forms that read as different creatures (v0.73.0)
+
+**BL-006, batch four, done properly.** The previous attempt at this batch was
+dropped rather than half-checked, so it was picked up here with the rule made
+explicit: a stage line has to describe the body the player is looking at. Eight
+families named in the backlog now have one line per stage, grounded in anatomy
+and behaviour that changes across the line — the squab whose gape is wide enough
+to see down, the fledgling whose plumes lift before thunder does, the hunter that
+drops the weight of the moor on things it dislikes, the flint that strikes its
+own elbow when it is bored. **30 of 84 families are fully staged**, up from 22.
+
+**Distinct is not enough.** The audit used to require only that stage strings
+differ, which passes "A young thrush. It is small." and "An adult thrush. It is
+large." It now strips stage vocabulary, compares each pair as bags of content
+words, and fails at 60% shared content — so an adjective swap is a red build —
+with byte-identical stages failed by family name. `STAGED_FAMILY_FLOOR = 30` is
+pinned in `scripts/content-audit.ts`. All eight families express per-stage
+differences as data the existing renderer and guide already draw; nothing in the
+staging pipeline had to be faked or special-cased.
+
+**A ledge is a hop, not a place to stand.** The collision sweep counted one of
+127 object approaches as sealed: the tile in front of Hedge on Slagmoor Road is a
+one-way ledge, which `blockedAt` correctly calls unblocked and the store
+correctly refuses to stand on. `standableAt()` now answers "can a player be
+standing here" (walkable, unblocked, not a ledge) and the sweep asks that.
+**0 sealed approaches of 127, 0 door approaches unreachable, 5,670 real steps
+over 18 zones**; the workshop doorstep and both playthroughs still walk.
+
+**BL-089 closed.** The 0.69.0 release shipped without a changelog section; it is
+restored from `docs/releases/0.69.0.md`. The one heading that had fallen out of
+the bracketed form is normalised, every historical body is preserved, and the
+file is sorted to strictly decreasing versions — 93 headings, 0.73.0 on top.
+`scripts/changelog-check.ts` now runs inside `npm test`: newest entry must match
+`package.json`, headings must decrease, duplicates and empty bodies fail.
+
+**Release.** `package.json` 0.73.0, `docs/releases/0.73.0.md` as the body.
+Run `46251788155` green: `Resolve version`, `Gates`, `Package Linux`, `Package
+Windows`, `Publish and verify`. Release id `462264971`, tag `v0.73.0` on
+`e7f39bf3`, seven assets, published `SHA256SUMS.txt` matching the API's per-asset
+digests line for line. Browser smoke run `46252846366` success.
+
+**Verified.** `npx tsc --noEmit` clean; `npm test` (smoke, content audit 30
+families staged with 137 authored acts and 127 objects, act pass 1,342/1,342,
+collision pass 5,670 steps with 0 sealed, changelog check 93 versions);
+`npm run play` and `npm run play:trainers` both complete.
+
+**Not verified.** Human playtest, audio mix, frame budget — no hardware here, and
+the packaged binaries cannot be executed on this machine.
+
 ## 2026-11-29 (4) — one collision rule, and a majority ACT roster (v0.72.0)
 
 **BL-007, root cause.** `blockedAt()` was the documented single source of

@@ -16,24 +16,24 @@ the current milestone, P2 next, P3 later.
   now would be dead data. Needs the wild encounter text path first.
 - **BL-005** Renumber `KNOWN_ISSUES.md` to `KI-###` and cross-reference here.
 - **BL-006** Author a distinct field note for every evolutionary stage. In
-  progress: 18 of 151 done (seven families, v0.70.0). The audit pins every
-  authored family in `AUTHORED_STAGE_FAMILIES` and prints the remaining count on
-  every `npm test`, so the next batch starts from a number. Do eight families a
-  batch.
-- **BL-007** One rule, two implementations. `blockedAt()` covers tile artwork and
-  `SOLID_DECOR`; zone `objects` are made solid by the store's move path, which
-  `scripts/playthrough.ts`, `tests/browser/smoke.spec.ts` and now
-  `scripts/content-audit.ts` each mirror by hand. Extract a single
-  `solidAt(zone, x, y)` used by the store and all three checks.
+  progress: **30 of 84 families fully staged (v0.73.0)**. The audit pins every
+  authored family in `AUTHORED_STAGE_FAMILIES`, fails when two stages of a
+  counted family are byte-identical or share 60% of their content words after
+  stage vocabulary is stripped, and prints the remaining count on every
+  `npm test`. Do eight families a batch and raise `STAGED_FAMILY_FLOOR` to the
+  number the audit reports.
+- ~~**BL-007** One rule, two implementations.~~ Closed v0.72.0 — `objectAt()`
+  folds objects into `blockedAt()`, the store, planner and audit share it, and
+  `collision:pass` walks every door and object approach with the real `move()`.
 - ~~**BL-088** The first objective is behind a wall of scenery.~~ Closed v0.70.0
   \u2014 `rook_bench` moved from `(7,6)` to `(9,5)` in `LAYOUT_FIXES`, so the
   workshop doorstep is two steps from the bridge. Gated by the audit's route
   check and by the smoke spec's route assertion.
-- **BL-089** `CHANGELOG.md` cannot be appended to from the authoring
-  environment: it is 2,935 lines and the only write path is a whole-file upsert,
-  so a version entry means rewriting the file. Either split it per major version
-  (`CHANGELOG/0.7x.md`) or add a generated index. Until then, per-version notes
-  live in `docs/releases/<version>.md`.
+- ~~**BL-089** `CHANGELOG.md` ordering and history.~~ Closed v0.73.0 — 93
+  version headings sorted strictly descending, 0.69.0 restored from
+  `docs/releases/0.69.0.md`, every older body preserved, and
+  `npm run changelog:check` wired into `npm test` so it cannot drift back out of
+  order. Long-form notes stay in `docs/releases/<version>.md`.
 
 ## M3 \u2014 combat decisions (P1)
 
