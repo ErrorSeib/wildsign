@@ -28,7 +28,17 @@ doors**, every visible door a warp into an enterable and exitable room, act
 1,342/1,342; `battle:pass` 3,992/3,992; both playthroughs complete with all 36
 trainers; build 650.82 kB (209.00 kB gzip), CSS 55.70 kB. Local Chromium could
 not launch text QA (`libglib-2.0.so.0` missing); the release workflow's Gates
-job runs it. Human playtest, audio mix and frame budget remain unverified.
+job ran it and passed. Human playtest, audio mix and frame budget remain
+unverified.
+
+**Release.** v0.76.2 is [release `462423018`](https://github.com/kidseib/wildsign/releases/tag/v0.76.2),
+tag on `a7393cd0e6f6d10088554371ebdd0d60ddae76b4`, seven assets,
+`draft:false`, `prerelease:true`. Run `46273799854` passed all five jobs,
+including Chromium text QA and Publish-and-verify. The published
+`SHA256SUMS.txt` digest `0f935848...` matches a 640-byte file reconstructed
+from the six asset digests line for line; evidence in
+`docs/releases/0.76.2-evidence.md`. The v0.76.1 tag and release were not
+modified.
 
 ## [0.76.1] — the bridge holds, and the small doors answer
 

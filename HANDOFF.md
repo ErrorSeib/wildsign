@@ -26,11 +26,16 @@ Updated 2026-11-29 (v0.76.2). Read `AGENTS.md` first.
   1,342/1,342, gate parity, changelog. `battle:pass` 3,992/3,992; both
   playthroughs complete with all 36 trainers; build 650.82 kB (209.00 kB gzip),
   CSS 55.70 kB. Local `test:text` cannot launch Chromium (`libglib` missing); the
-  release Gates job runs it. Human playtest, audio mix and frame budget remain
-  unverified.
-- **Published.** v0.76.2 release evidence will be recorded in
-  `docs/releases/0.76.2-evidence.md` after the workflow finishes. Do not move or
-  overwrite the v0.76.1 tag/release; its evidence is unchanged.
+  release Gates job ran it and passed. Human playtest, audio mix and frame
+  budget remain unverified.
+- **Published.** v0.76.2 is [release `462423018`](https://github.com/kidseib/wildsign/releases/tag/v0.76.2),
+  tag on `a7393cd0e6f6d10088554371ebdd0d60ddae76b4`, seven assets,
+  `draft:false`, `prerelease:true`. Release run `46273799854` passed Resolve
+  version, Gates (including the Chromium text QA), Package Linux, Package
+  Windows and Publish and verify. The published `SHA256SUMS.txt` digest
+  `0f935848...` exactly matches a 640-byte file reconstructed from the six
+  asset digests line for line. Evidence: `docs/releases/0.76.2-evidence.md`.
+  v0.76.1's tag and release are untouched.
 
 ## Previous release (v0.76.1) — read this before the State section below
 

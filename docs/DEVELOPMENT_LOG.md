@@ -40,8 +40,22 @@ warp into an enterable and exitable room; act pass 1,342/1,342; collision
 unreachable doors**; gate parity; changelog. `battle:pass` 3,992/3,992. `play`
 and `play:trainers` both complete, all 36 trainers beaten. Build 650.82 kB
 (209.00 kB gzip), CSS 55.70 kB. Local `test:text` still cannot launch Chromium
-(`libglib-2.0.so.0` missing); the release Gates job must run it. Human playtest,
-audio mix and frame budget remain unverified.
+(`libglib-2.0.so.0` missing); the release Gates job ran it and passed. Human
+playtest, audio mix and frame budget remain unverified.
+
+**Release.** Applier run `46273341961` applied the reviewed patch, passed the
+same gate suite (including Chromium text QA and the production build) and
+committed `release: 0.76.2` as `a7393cd0e6f6d10088554371ebdd0d60ddae76b4` on
+`development`. Because a push made with `GITHUB_TOKEN` does not trigger `push`
+workflows, `release.yml` was dispatched explicitly on that commit as run
+`46273799854`; `Resolve version`, `Gates` (again including text QA), `Package
+Linux`, `Package Windows` and `Publish and verify` all succeeded. Release id
+`462423018`, tag `v0.76.2`, seven assets, `draft:false`, `prerelease:true`. The
+published six-line `SHA256SUMS.txt` hashes to `0f935848...` exactly as a
+640-byte file reconstructed from GitHub's six asset digests, so every line
+matches its asset digest. Tag ref and `package.json` both verify at
+`a7393cd`/0.76.2. v0.76.1's tag and release are untouched. Evidence:
+`docs/releases/0.76.2-evidence.md`.
 
 ## 2026-11-29 (9) — the bridge holds, and the small doors answer (v0.76.1)
 
