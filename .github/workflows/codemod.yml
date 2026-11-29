@@ -4,9 +4,6 @@ name: Apply 0.72.0 edits
 # that are checked into the tree for exactly as long as this workflow runs.
 # Nothing is pushed unless every gate passes, and the push removes the tools
 # and this workflow in the same commit.
-#
-# Triggered by a push that touches the appliers: a brand-new workflow file is
-# not dispatchable until GitHub has registered it, but a push always is.
 
 on:
   push:
@@ -75,12 +72,5 @@ jobs:
           git rm -q tools/apply-072a.mjs tools/apply-072b.mjs tools/apply-072c.mjs tools/apply-072d.mjs tools/apply-072e.mjs tools/apply-072z.mjs
           git rm -q .github/workflows/codemod.yml
           git add -A
-          git commit -m "collision: objects and the walk grid share one rule (BL-007)
-
-blockedAt() now knows about zone objects, and the store hands it the set of
-items already picked up instead of keeping a second opinion. The playthrough
-gains --collision: it walks the real step function to the tile in front of
-every door and every object in the world, and fails by name if the map model
-and the step function disagree. npm test runs it. release.yml now calls the
-shared gate workflow instead of keeping its own copy of the list."
+          git commit -m "collision: objects and the walk grid share one rule (BL-007)"
           git push
