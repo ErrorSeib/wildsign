@@ -1,3 +1,56 @@
+## [0.73.0] — thirty families, and a changelog you can trust
+**Eight more families have a note per stage (BL-006).** A family note describes
+none of its stages, and the field guide opens one creature at a time. Chirpet /
+Warblewing / Songstorm, Pipwing / Swoopclaw / Galecrest, Mothlet / Veilmoth,
+Driftling / Driftwing, Swifttail / Talonstorm, Cloudpup / Cloudhound, Gritling /
+Shalefist / Bedrockon and Flintlet / Flintlance now each have a line per stage,
+grounded in that line's body plan: the squab with a gape wide enough to see
+down, the fledgling whose plumes rise before thunder does, the hunter that drops
+the weight of the moor on things it dislikes, the flint that strikes its own
+elbow when it is bored. **30 of 84 families are fully staged**, up from 22.
+
+**Distinct is not enough.** The audit used to require only that the strings
+differ, which passes "A young thrush. It is small." followed by "An adult
+thrush. It is large." It now compares each pair as bags of content words after
+stage vocabulary is stripped, and fails at 60% shared content, so a stage-word
+swap is a red build. Byte-identical stages fail by name. `STAGED_FAMILY_FLOOR =
+30` is pinned in `scripts/content-audit.ts`, so coverage can grow and cannot
+quietly shrink.
+
+**A ledge is a hop, not a place to stand.** The collision sweep counted one of
+127 object approaches as sealed: the tile in front of Hedge on Slagmoor Road is
+a one-way ledge, which `blockedAt` correctly calls unblocked and the store
+correctly refuses to stand on. `standableAt()` now answers "can a player be
+standing here", the sweep asks that, and the count is **0 sealed approaches of
+127, 0 door approaches unreachable, 5,670 real steps over 18 zones**. The
+workshop doorstep and both playthroughs still walk.
+
+**CHANGELOG.md repaired, and checked (BL-089).** The v0.69.0 release shipped
+without a changelog section; it is restored from `docs/releases/0.69.0.md`. The
+one heading that had fallen out of the bracketed form is normalised, every
+historical entry is preserved verbatim, and the file is sorted to strictly
+decreasing versions. `npm run changelog:check` now runs inside `npm test`: the
+newest entry must match `package.json`, headings must decrease, and duplicates
+or empty entries fail the build.
+
+### Verification
+
+- `npx tsc --noEmit` — clean.
+- `npm test` — smoke, content audit, act pass, collision sweep, changelog check.
+  Content audit: 155 species, 84 families, 30 families fully staged, 137 species
+  with authored acts, 127 objects each blocking its own tile.
+- `npm run play` and `npm run play:trainers` — both complete.
+- 151 guide creatures plus the 4 keepers, every id, name and save key unchanged.
+
+Not verified here: human playtest, audio mix, frame budget. No hardware for the
+first, and the last two are not measurable from this machine.
+
+### Saves
+
+Installing a newer build over an older one keeps your progress: saves live in
+the desktop app's user-data folder, separate from the browser build. Storage
+keys are `wildsign-save-v2:*`. The in-game export writes a `.wsave` file you can
+move between machines.
 ## [0.72.0] — the map and the rule agree
 
 **Movement and the walk grid share one rule (BL-007).** `blockedAt()` in
@@ -85,7 +138,73 @@ species that had an empty `flavor` (`Kitewing`, `Stormcrow`) rewritten.
 Evidence, including per-asset sizes and digests for the published build:
 `docs/releases/0.70.0-evidence.md`.
 
-## 0.68.0 — The coil is one animal, and a hit lands
+## [0.69.0] — the roster stops repeating itself
+> Development prerelease. Not a stable release. Read "Limitations" before you
+> judge it as finished.
+
+## What this release is about
+
+Nothing in the game is new. What is new is that two creatures no longer have a
+blank field note, and seven no longer describe themselves with somebody else's
+sentence.
+
+That sounds small. It is the difference between a roster of 155 creatures and a
+list of 155 slots. `Kitewing` and `Stormcrow` shipped with `flavor: ''`: open
+one in the field guide and the page was empty. `Monolith`, `Voltmane`,
+`Arcwyrm`, `Glacierine`, `Rimecolossus`, `Umbrawraith` and `Nightwarden` each
+reused a line that already belonged to a smaller relative \u2014 Monolith and
+Cobbleknight were both "stands so still that moss mistakes it for a wall".
+
+All eight are rewritten in the game's voice, and a gate now fails the build if
+any field note is empty or if two unrelated families share one.
+
+## ACT is no longer a button that does nothing
+
+Every creature can be checked, and each body plan offers two things to try \u2014
+Pet and Fetch for quadrupeds, Bow and Joke for bipeds, Hiss and Charm for
+serpents, and so on. Both options were answering with the same sentence, because
+the reply was keyed on the creature's *type* and never on the action. A player
+who tried Pet, then Fetch, and got the same line twice, learned to stop pressing
+Act.
+
+Each of the ten acts now has its own reply, so the second option is worth
+pressing. The type-flavoured reaction is still there as the fallback for any act
+added later without a line.
+
+## The browser suite tells the truth now
+
+`browser-smoke.yml` has been red since before v0.68.0 and was never
+investigated. It is diagnosed in this release:
+
+- the failure reason went into a retained artifact and never into the log, so a
+  red run said "exit code 1" and nothing else. The reason and a slice of the
+  page snapshot are now published as check annotations;
+- the spec asked the walker to stand *on* the doorway of Rook's workshop.
+  `WALKABLE` in `zones.ts` is `. , g F f s ~ P v` and has never included `D` \u2014 a
+door is a wall you step *into*. The harness was demanding a move the engine
+  forbids;
+- the walker pressed one direction fifty times. It now orders the four
+  neighbours by distance, remembers edges it has bounced off, prefers tiles it
+  has not stood on, and retries a step before calling the tile solid, because a
+  press can be swallowed by the movement cadence.
+
+## Gates
+
+`npm test` now runs two things: the existing simulation smoke suite, and a new
+`test:content` audit that checks the roster shape, every field note, every
+learnset, every evolution link and every ACT reply. It is the gate that would
+have caught all eight of the field-note defects on the day they were written.
+
+## Limitations
+
+- **The binaries are unsigned.** Windows SmartScreen warns on first run (BL-083).
+- **No human playtest of this build.** The gates prove the game completes and
+  the rules hold; they do not prove it feels good.
+- **Audio and visuals are unverified by a person.** No audio device, no GPU here.
+- Two stages of the same evolution family still share one field note. That is
+  deliberate for now and tracked as BL-006; the gate only fails when two
+  *unrelated* families collide.
+## [0.68.0] — The coil is one animal, and a hit lands
 
 **The coiled serpent was rebuilt from the spine up.** `serpentBase` (Gneissel, Coilit, Coilfang) used to
 draw one horizontal trunk per evolution stage, so an adult was three stacked bars under a hood and read as a
