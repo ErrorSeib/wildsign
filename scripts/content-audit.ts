@@ -211,6 +211,15 @@ for (const sp of SPECIES) {
   }
 }
 
+/** How many species carry authored acts. Coverage may grow; it may not shrink (BL-011). */
+const AUTHORED_ACT_FLOOR = 137;
+if (authoredActSpecies().length < AUTHORED_ACT_FLOOR) {
+  fail(
+    `act: only ${authoredActSpecies().length} species have authored acts, ` +
+      `the floor is ${AUTHORED_ACT_FLOOR} (BL-011)`,
+  );
+}
+
 for (const id of Object.keys(EFFECTS) as EffectId[]) {
   if (!usedEffects.has(id)) fail(`act effect: ${id} is defined but no act uses it (orphan id)`);
 }
@@ -226,10 +235,7 @@ for (const name of authoredActSpecies()) {
  * `scripts/playthrough.ts`, which had to learn the same lesson the hard way.
  */
 function solid(zone: Zone, x: number, y: number): boolean {
-  const tile = zone.tiles[y]?.[x];
-  if (!tile || !WALKABLE.has(tile)) return true;
-  if (blockedAt(zone, x, y)) return true;
-  return zone.objects.some((object) => object.x === x && object.y === y);
+  return blockedAt(zone, x, y);
 }
 
 const DELTAS = [
@@ -302,6 +308,31 @@ for (const [zoneId, zone] of Object.entries(ZONES)) {
   }
 }
 
+// Every authored object must agree with the walk grid (BL-007). Since
+// `blockedAt` is now the one rule, this is a regression guard as much as a
+// check: take objects back out of that function and every person, sign and
+// cache in the valley becomes a tile the player walks through.
+let objectCount = 0;
+let wallObjects = 0;
+for (const [zoneId, zone] of Object.entries(ZONES)) {
+  for (const object of zone.objects) {
+    objectCount += 1;
+    const row = zone.tiles[object.y];
+    if (!row || object.x < 0 || object.x >= row.length) {
+      fail(`layout: ${zoneId} object ${object.id} sits outside the map at ${object.x},${object.y}`);
+      continue;
+    }
+    if (!blockedAt(zone, object.x, object.y)) {
+      fail(`layout: ${zoneId} object ${object.id} does not block its own tile (BL-007)`);
+    }
+    if (!WALKABLE.has(row[object.x])) wallObjects += 1;
+    const approach = DELTAS.some(([dx, dy]) => !blockedAt(zone, object.x + dx, object.y + dy));
+    if (!approach) {
+      fail(`layout: ${zoneId} object ${object.id} has no walkable approach from any side`);
+    }
+  }
+}
+
 // ---------------------------------------------------------------- report
 const families = new Map<number, number>();
 for (const sp of SPECIES) families.set(sp.line, (families.get(sp.line) ?? 0) + 1);
@@ -321,5 +352,7 @@ console.log(
     `${AUTHORED_STAGE_FAMILIES.length} families fully staged, ` +
     `every learnset ordered, every act answered uniquely and with an effect, ` +
     `${authoredActSpecies().length} species with authored acts, ` +
+    `${objectCount} objects (${wallObjects} drawn on wall art) each blocking its own tile ` +
+    `and approachable, ` +
     `the first objective a direct walk and every door approachable.`,
 );

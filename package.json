@@ -13,7 +13,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "npm run test:smoke && npm run test:content && npm run act:pass",
+    "test": "npm run test:smoke && npm run test:content && npm run act:pass && npm run collision:pass && npm run gate:parity",
     "test:smoke": "esbuild scripts/smoke.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/smoke.mjs --log-level=error && node node_modules/.cache/smoke.mjs",
     "test:content": "esbuild scripts/content-audit.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/content-audit.mjs --log-level=error && node node_modules/.cache/content-audit.mjs",
     "act:pass": "esbuild scripts/act-pass.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/act-pass.mjs --log-level=error && node node_modules/.cache/act-pass.mjs",
@@ -30,7 +30,9 @@
     "test:text": "node scripts/text-size-qa.mjs",
     "art:sheet": "esbuild scripts/spritesheet.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/sheet.mjs --log-level=error && node node_modules/.cache/sheet.mjs all 2",
     "art:motion": "esbuild scripts/motion-audit.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/motion.mjs --log-level=error && node node_modules/.cache/motion.mjs 0.90 40 8",
-    "art:pose": "esbuild scripts/pose-sheet.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/pose.mjs --log-level=error && node node_modules/.cache/pose.mjs quad 6"
+    "art:pose": "esbuild scripts/pose-sheet.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/pose.mjs --log-level=error && node node_modules/.cache/pose.mjs quad 6",
+    "collision:pass": "esbuild scripts/playthrough.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/collision.mjs --log-level=error && node node_modules/.cache/collision.mjs --collision",
+    "gate:parity": "esbuild scripts/gate-parity.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/gate-parity.mjs --log-level=error && node node_modules/.cache/gate-parity.mjs"
   },
   "dependencies": {
     "react": "18.3.1",

@@ -9,8 +9,8 @@
  * The run is deterministic: Math.random is seeded, and the battle queue is
  * flushed on the microtask queue instead of at 620ms a line.
  */
-import { ZONES, WALKABLE, blockedAt, tileAt } from '../src/game/zones';
-import type { Dir, Interactable } from '../src/game/zones';
+import { ZONES, START_POS, WALKABLE, blockedAt, tileAt } from '../src/game/zones';
+import type { Dir } from '../src/game/zones';
 import { movesOf, speciesOf, statsOf } from '../src/game/creature';
 import type { Creature } from '../src/game/creature';
 import type { TypeName } from '../src/game/types';
@@ -66,6 +66,13 @@ const DELTA: Record<Dir, [number, number]> = {
   right: [1, 0],
 };
 const OPPOSITE: Record<Dir, Dir> = { up: 'down', down: 'up', left: 'right', right: 'left' };
+const CARDINALS: [number, number][] = [
+  [0, -1],
+  [0, 1],
+  [-1, 0],
+  [1, 0],
+];
+
 const sleep = (ms: number) => new Promise((r) => realSetTimeout(r, ms));
 
 function log(...parts: unknown[]): void {
@@ -82,18 +89,20 @@ const fmt = (p: Pos) => `${p.zone} (${p.x},${p.y})`;
 const pos = (): Pos => ({ zone: game.zoneId, x: game.player.x, y: game.player.y });
 const samePos = (a: Pos, b: Pos) => a.zone === b.zone && a.x === b.x && a.y === b.y;
 
-function objectAt(zoneId: string, x: number, y: number): Interactable | undefined {
-  return ZONES[zoneId].objects.find((o) => {
-    if (o.x !== x || o.y !== y) return false;
-    if (o.kind === 'item' && game.s.flags[`item_${zoneId}_${o.id}`]) return false;
-    return true;
-  });
+// BL-007: `--collision` runs the world sweep instead of the campaign.
+if (process.argv.includes('--collision')) {
+  const failures = await collisionSweep();
+  Math.random = () => 0;
+  process.exit(failures ? 1 : 0);
 }
 
+/**
+ * One rule for what stops a step: `blockedAt` knows about tiles, props and
+ * everything standing on the map (BL-007). This used to add objects itself,
+ * which is how the planner and the store drifted apart the first time.
+ */
 function blockers(zoneId: string, x: number, y: number): boolean {
-  // Props are solid now, so the route planner has to know about them or it walks
-  // into a barrel forever (which is exactly how this harness failed first).
-  return !!objectAt(zoneId, x, y) || blockedAt(ZONES[zoneId], x, y);
+  return blockedAt(ZONES[zoneId], x, y);
 }
 
 interface Step {
@@ -190,6 +199,193 @@ function bfs(from: Pos, goal: (p: Pos) => boolean): Step[] | null {
   return null;
 }
 
+// --- BL-007: the world sweep -------------------------------------------------
+
+/**
+ * Every zone, walked with the real step function.
+ *
+ * `stepsFrom` is a model of the map; `move()` is the map. This stands the
+ * player at a zone entry, plans a route to the tile in front of every door and
+ * every object, then walks that route with the real `move()` and asserts the
+ * player ends up where the model said. A prop or object whose collision exists
+ * in only one of the two now fails here, by name (BL-007).
+ */
+async function collisionSweep(): Promise<number> {
+  const failures: string[] = [];
+  let checks = 0;
+  let sealedObjects = 0;
+  let sealedDoors = 0;
+  const realRandom = Math.random;
+  // No wild encounters while walking the map; this pass is about walls.
+  Math.random = () => 0.999;
+  game.newGame({ name: "Collision" });
+
+  const entriesFor = (zoneId: string): Pos[] => {
+    const out: Pos[] = [];
+    for (const other of Object.values(ZONES)) {
+      for (const warp of other.warps) {
+        if (warp.to === zoneId) out.push({ zone: zoneId, x: warp.tx, y: warp.ty });
+      }
+    }
+    if (zoneId === "alder_hollow") {
+      out.push({ zone: zoneId, x: START_POS.x, y: START_POS.y });
+    }
+    // Outdoor zones are stitched together by seams rather than doors, so a
+    // route can start from any walkable tile on the edge of that zone.
+    const zone = ZONES[zoneId];
+    if (zone.world && !out.length) {
+      for (let y = 0; y < zone.tiles.length; y += 1) {
+        for (let x = 0; x < zone.tiles[y].length; x += 1) {
+          if (blockedAt(zone, x, y)) continue;
+          const wx = zone.world.x + x;
+          const wy = zone.world.y + y;
+          const neighbour = CARDINALS.some(([dx, dy]) => {
+            const ox = wx + dx;
+            const oy = wy + dy;
+            return Object.values(ZONES).some(
+              (z) =>
+                z.id !== zoneId &&
+                z.world !== undefined &&
+                ox >= z.world.x &&
+                ox < z.world.x + z.tiles[0].length &&
+                oy >= z.world.y &&
+                oy < z.world.y + z.tiles.length &&
+                !blockedAt(z, ox - z.world.x, oy - z.world.y),
+            );
+          });
+          if (neighbour) out.push({ zone: zoneId, x, y });
+        }
+      }
+    }
+    // A door tile ("D") is a threshold you stand on for one step, not a wall.
+    return out.filter((p) => {
+      const z = ZONES[p.zone];
+      return tileAt(z, p.x, p.y) === "D" || !blockedAt(z, p.x, p.y);
+    });
+  };
+
+  for (const [zoneId, zone] of Object.entries(ZONES)) {
+    const entries = entriesFor(zoneId);
+    if (!entries.length) {
+      log(`sweep: ${zoneId} has no door leading in; skipped`);
+      continue;
+    }
+
+    // Which tiles each entry can reach, under the same rule the planner uses.
+    const reach = new Map<string, Set<string>>();
+    for (const entry of entries) {
+      const seen = new Set<string>([`${entry.x},${entry.y}`]);
+      let frontier: Pos[] = [entry];
+      while (frontier.length) {
+        const next: Pos[] = [];
+        for (const p of frontier) {
+          for (const step of stepsFrom(p)) {
+            if (step.next.zone !== zoneId) continue;
+            const k = `${step.next.x},${step.next.y}`;
+            if (seen.has(k)) continue;
+            seen.add(k);
+            next.push(step.next);
+          }
+        }
+        frontier = next;
+      }
+      reach.set(`${entry.x},${entry.y}`, seen);
+    }
+
+    interface Target {
+      label: string;
+      door: boolean;
+      approach: Pos;
+    }
+    const targets: Target[] = [];
+    for (const warp of zone.warps) {
+      for (const [dx, dy] of CARDINALS) {
+        const x = warp.x + dx;
+        const y = warp.y + dy;
+        if (blockedAt(zone, x, y)) continue;
+        targets.push({
+          label: `door to ${warp.to}`,
+          door: true,
+          approach: { zone: zoneId, x, y },
+        });
+      }
+    }
+    for (const object of zone.objects) {
+      for (const [dx, dy] of CARDINALS) {
+        const x = object.x + dx;
+        const y = object.y + dy;
+        if (blockedAt(zone, x, y)) continue;
+        targets.push({
+          label: `${object.kind} ${object.id}`,
+          door: false,
+          approach: { zone: zoneId, x, y },
+        });
+      }
+    }
+
+    let walked = 0;
+    for (const target of targets) {
+      const from = entries.find((e) =>
+        reach.get(`${e.x},${e.y}`)?.has(`${target.approach.x},${target.approach.y}`),
+      );
+      if (!from) {
+        if (target.door) {
+          sealedDoors += 1;
+          failures.push(`${zoneId}: ${target.label} has no reachable approach from any door`);
+        } else {
+          sealedObjects += 1;
+        }
+        continue;
+      }
+      const path = bfs(
+        from,
+        (p) => p.zone === zoneId && p.x === target.approach.x && p.y === target.approach.y,
+      );
+      if (!path) {
+        failures.push(`${zoneId}: no route to ${target.label} from ${from.x},${from.y}`);
+        continue;
+      }
+      game.zoneId = zoneId;
+      game.player = { x: from.x, y: from.y, dir: "down" };
+      game.roamers = [];
+      game.dialog = null;
+      let ok = true;
+      for (const step of path) {
+        game.move(step.dir);
+        checks += 1;
+        if (
+          game.zoneId !== zoneId ||
+          game.player.x !== step.next.x ||
+          game.player.y !== step.next.y
+        ) {
+          failures.push(
+            `${zoneId}: stepping ${step.dir} toward ${target.label} landed at ` +
+              `${game.zoneId} (${game.player.x},${game.player.y}), not (${step.next.x},${step.next.y})`,
+          );
+          ok = false;
+          break;
+        }
+      }
+      if (ok) walked += 1;
+    }
+    log(`sweep: ${zoneId} — ${walked} targets walked, ${targets.length} mapped`);
+  }
+
+  Math.random = realRandom;
+  const objects = Object.values(ZONES).reduce((n, z) => n + z.objects.length, 0);
+  console.log(
+    `collision sweep: ${checks} real steps over ${Object.keys(ZONES).length} zones, ` +
+      `${objects} objects, ${sealedObjects} object approaches sealed off, ` +
+      `${sealedDoors} door approaches unreachable`,
+  );
+  if (failures.length) {
+    console.error(`${failures.length} collision failure(s):`);
+    for (const failure of failures) console.error(`  x ${failure}`);
+    return failures.length;
+  }
+  console.log("collision sweep: every door and every object the step function can reach was walked to.");
+  return 0;
+}
 // --- battle ------------------------------------------------------------------
 function bestDevice(target: ReturnType<typeof speciesOf>): string | null {
   let best: { id: string; score: number } | null = null;

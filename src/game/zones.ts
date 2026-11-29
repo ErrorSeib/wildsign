@@ -2240,17 +2240,45 @@ export function propAt(zone: Zone, x: number, y: number): boolean {
 }
 
 /**
+ * A standing thing that owns a tile: a person, a trainer, a sign, a shop
+ * counter, a mender, a script trigger, a cache buried in the grass.
+ *
+ * `taken` lists the item objects already picked up, so the tile a cleared cache
+ * was buried in stops blocking. Nothing else is state-dependent, which is why
+ * this can live next to `blockedAt` instead of inside the store (BL-007).
+ */
+export function objectAt(
+  zone: Zone,
+  x: number,
+  y: number,
+  taken?: ReadonlySet<string>,
+): Interactable | undefined {
+  return zone.objects.find((o) => {
+    if (o.x !== x || o.y !== y) return false;
+    if (o.kind === 'item' && taken?.has(o.id)) return false;
+    return true;
+  });
+}
+
+/**
  * The single source of truth for "the player cannot stand here".
  *
  * A tile is a barrier when it is not walkable by its own artwork — walls, water,
  * hedges, and every fence post and rail run ('=') — or when a standing prop
- * shares it. The step, the world-seam step, roamer wandering, the smoke
+ * or an object shares it. The step, the world-seam step, roamer wandering,
  * reachability model and the playthrough route planner all call this one
  * function, so the runtime and the tests can never drift into disagreeing about
  * what a wall is (they did, for props, and the harness walked into a barrel).
  */
-export function blockedAt(zone: Zone, x: number, y: number): boolean {
-  return !WALKABLE.has(tileAt(zone, x, y)) || propAt(zone, x, y);
+export function blockedAt(
+  zone: Zone,
+  x: number,
+  y: number,
+  taken?: ReadonlySet<string>,
+): boolean {
+  return (
+    !WALKABLE.has(tileAt(zone, x, y)) || propAt(zone, x, y) || !!objectAt(zone, x, y, taken)
+  );
 }
 
 /**

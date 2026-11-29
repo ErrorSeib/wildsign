@@ -43,6 +43,7 @@ import {
   START_ZONE,
   TRAINER_CLASS_FRAME,
   blockedAt,
+  objectAt as objectAtIn,
   ZONES,
   tileAt,
   trainerClassOf,
@@ -703,8 +704,12 @@ export class Game {
       return;
     }
     const next = tileAt(zone, nx, ny);
-    // Fences, hedges, walls, water and standing props all come through here.
-    if (blockedAt(zone, nx, ny)) {
+    const taken = this.takenObjects(zone.id);
+    // Fences, hedges, walls, water, props and everything standing on the map
+    // come through this one rule now (BL-007).
+    if (blockedAt(zone, nx, ny, taken)) {
+      const blocking = objectAtIn(zone, nx, ny, taken);
+      if (blocking) this.hintHidden(blocking);
       this.touch();
       return;
     }
@@ -713,10 +718,7 @@ export class Game {
       this.touch();
       return;
     }
-    if (this.objectAt(nx, ny)) {
-      this.touch();
-      return;
-    }
+
     this.player.x = nx;
     this.player.y = ny;
     // A ledge is hopped over, never stood on. That is what makes it one-way:
@@ -724,7 +726,7 @@ export class Game {
     if (tileAt(zone, nx, ny) === 'v') {
       const bx = nx;
       const by = ny + 1;
-      if (!blockedAt(zone, bx, by) && !this.objectAt(bx, by)) {
+      if (!blockedAt(zone, bx, by, taken)) {
         this.player.x = bx;
         this.player.y = by;
       }
@@ -795,11 +797,7 @@ export class Game {
     const lx = wx - next.world.x;
     const ly = wy - next.world.y;
     const t = next.tiles[ly][lx];
-    if (blockedAt(next, lx, ly) || (t === 'v' && dir !== 'down')) {
-      this.touch();
-      return true;
-    }
-    if (next.objects.some((o) => o.x === lx && o.y === ly)) {
+    if (blockedAt(next, lx, ly, this.takenObjects(next.id)) || (t === 'v' && dir !== 'down')) {
       this.touch();
       return true;
     }
@@ -815,12 +813,32 @@ export class Game {
     return true;
   }
 
+  /**
+   * The item objects this zone has already given up. `blockedAt` needs it so a
+   * cleared cache stops blocking the tile it was buried in, and nothing else
+   * about an object is state-dependent (BL-007).
+   */
+  private takenObjects(zoneId = this.zoneId): Set<string> {
+    const taken = new Set<string>();
+    for (const object of ZONES[zoneId]?.objects ?? []) {
+      if (object.kind === 'item' && this.s.flags[`item_${zoneId}_${object.id}`]) {
+        taken.add(object.id);
+      }
+    }
+    return taken;
+  }
+
   objectAt(x: number, y: number): Interactable | undefined {
-    return this.zone().objects.find((o) => {
-      if (o.x !== x || o.y !== y) return false;
-      if (o.kind === 'item' && this.s.flags[`item_${this.zoneId}_${o.id}`]) return false;
-      return true;
-    });
+    return objectAtIn(this.zone(), x, y, this.takenObjects());
+  }
+
+  /** A secret cache is invisible until you walk into it; bumping it is the tell. */
+  private hintHidden(object: Interactable): void {
+    if (!object.hidden) return;
+    const flag = `hint_${this.zoneId}_${object.id}`;
+    if (this.s.flags[flag]) return;
+    this.s.flags[flag] = true;
+    this.say(object.lines?.length ? object.lines : ['Something here is not quite ground.']);
   }
 
   doWarp(to: string, tx: number, ty: number): void {
@@ -881,7 +899,7 @@ export class Game {
         const ny = r.y + dy;
         const inRange =
           Math.abs(nx - r.homeX) <= r.radius && Math.abs(ny - r.homeY) <= r.radius;
-        if (inRange && !blockedAt(zone, nx, ny) && !this.objectAt(nx, ny)) {
+        if (inRange && !blockedAt(zone, nx, ny, this.takenObjects(zone.id))) {
           r.x = nx;
           r.y = ny;
         }

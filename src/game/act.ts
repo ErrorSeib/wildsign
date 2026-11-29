@@ -1,6 +1,14 @@
 import type { Arch, Species } from './creatures';
 import type { Stages } from './engine';
 import type { TypeName } from './types';
+import { VERDANT_ACTS } from './acts/verdant';
+import { TIDE_ACTS } from './acts/tide';
+import { EMBER_ACTS } from './acts/ember';
+import { VOLT_ACTS } from './acts/volt';
+import { STONE_ACTS } from './acts/stone';
+import { GALE_ACTS } from './acts/gale';
+import { GLOOM_ACTS } from './acts/gloom';
+import { FROST_ACTS } from './acts/frost';
 
 /**
  * ACT, with teeth (BL-010 / BL-011).
@@ -229,6 +237,16 @@ const ARCH_ACTS: Record<Arch, [ActDef, ActDef]> = {
  * an owner decision, and this table must not survive one silently.
  */
 const SPECIES_ACTS: Record<string, [ActDef, ActDef]> = {
+  // The roster, one type file at a time (BL-011). A species appears in exactly
+  // one table; the audit pins how many are authored so coverage can only grow.
+  ...VERDANT_ACTS,
+  ...TIDE_ACTS,
+  ...EMBER_ACTS,
+  ...VOLT_ACTS,
+  ...STONE_ACTS,
+  ...GALE_ACTS,
+  ...GLOOM_ACTS,
+  ...FROST_ACTS,
   Spriglet: [
     {
       id: 'cup',
