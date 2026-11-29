@@ -10,7 +10,7 @@ Status key: **done**, **in progress**, **next**, **queued**, **later**.
 
 ## M1 \u2014 Foundation \u2014 done (2026-11-29)
 
-- One authoritative branch (`development`) with recoverable checkpoints for both
+- One authoritative branch (`main`) with recoverable checkpoints for both
   pre-consolidation tips.
 - The approved master plan, architecture decision, quality bar, testing
   standards and stable-ID backlog committed to the repository.

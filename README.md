@@ -56,8 +56,8 @@ journal) and needs `npx playwright install --with-deps chromium`.
 
 ## Working in this repository
 
-**`development` is the authoritative branch.** `main` is a legacy docs-only stub
-with unrelated history. Read [`AGENTS.md`](AGENTS.md) before making changes: it
+**`main` is the only branch and the authoritative one.** Every commit, tag and
+release comes from it. Read [`AGENTS.md`](AGENTS.md) before making changes: it
 holds the authorization, the invariants (saves, roster, progression) and the
 release contract.
 
@@ -74,13 +74,13 @@ release contract.
 
 ## Naming
 
-The working title is under review — it sits close to two well-known marks. No
-rename happens without the owner's decision, and the internal identifiers
-(`wildsign-save-v2:*` save keys, `com.kidseib.poketalesundermon`) stay as they
-are until then so that saves and installed apps keep working. Details and the
-shortlist: [`NEEDS_USER.md`](NEEDS_USER.md).
+The game is **Wildsign**. The old working title was retired because it sat close
+to two well-known marks. One identifier keeps the pre-rename name on purpose:
+`com.kidseib.poketalesundermon` is the app id that makes an upgrade replace the
+old install instead of sitting beside it. The save keys (`wildsign-save-v2:*`)
+already matched the new name and did not change. Details:
+[`NEEDS_USER.md`](NEEDS_USER.md).
 
-## Copyright
+## Licence
 
-© 2026 kidseib. All rights reserved. No licence is granted for redistribution of
-the assets or the game.
+© 2026 kidseib. The source is under the MIT licence in [`LICENSE`](LICENSE).
