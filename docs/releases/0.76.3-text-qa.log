@@ -1,0 +1,5 @@
+
+> wildsign@0.76.3 test:text
+> node scripts/text-size-qa.mjs
+
+text-size audit: 108 screens, 2x3 matrix, 0 failing

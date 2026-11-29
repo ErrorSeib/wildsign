@@ -1,0 +1,14 @@
+v0.76.3 browser evidence
+Run 46300176458 on 3e3b4cbfd396eff2c875e683b81231867b9ce497 at 2026-11-29T19:21:15Z
+
+Chromium text QA: `npm run test:text` passed.
+Room shots: six of the thirteen hub interiors, captured from the live dev build at 1440x900.
+Ambient beds: all thirteen regenerated and matched docs/releases/0.76.3-audio-proof.txt.
+
+SHA-256:
+485e00610423321d821b1282e1d6c570f84437d3449da55933b69d6858116ab2  docs/screenshots/0.76.3/bell-vault-ossuary.png
+88a71b1a65f34d4d4e30369250ebfb51b71f648a409011ddf6fca7723a6699eb  docs/screenshots/0.76.3/bellwether-lamp-room.png
+f5c97cca24db7e8d94d9c8189548bc0b231ace20c2b3df1087fc6e9d08615e80  docs/screenshots/0.76.3/coppervale-assay-office.png
+d0b95b6e61711fe2ee20db8a07580f9084e566935dbf0c5b57a079c0ef756eea  docs/screenshots/0.76.3/highfen-apothecary.png
+d56663e51ac5bc11c909edb17b342ef1b7c6264bd9697b94db07d8c0d4941bca  docs/screenshots/0.76.3/saltmarch-brine-house.png
+d5d44d073577b2e29638745ed6407d2877ea2362ab82f6c651b6029a02eba8ce  docs/screenshots/0.76.3/thornhollow-cider-cellar.png

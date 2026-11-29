@@ -1,0 +1,11 @@
+
+> wildsign@0.76.3 room:shots
+> node scripts/room-shots.mjs
+
+room shots: 6 captured
+  docs/screenshots/0.76.3/bellwether-lamp-room.png
+  docs/screenshots/0.76.3/saltmarch-brine-house.png
+  docs/screenshots/0.76.3/coppervale-assay-office.png
+  docs/screenshots/0.76.3/highfen-apothecary.png
+  docs/screenshots/0.76.3/thornhollow-cider-cellar.png
+  docs/screenshots/0.76.3/bell-vault-ossuary.png
