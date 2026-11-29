@@ -72,7 +72,7 @@ jobs:
           set -euo pipefail
           git config user.name "Error.Seib"
           git config user.email "kidseib@gmail.com"
-          git rm -q tools/apply-072a.mjs tools/apply-072b.mjs tools/apply-072c.mjs tools/apply-072d.mjs tools/apply-072e.mjs
+          git rm -q tools/apply-072a.mjs tools/apply-072b.mjs tools/apply-072c.mjs tools/apply-072d.mjs tools/apply-072e.mjs tools/apply-072z.mjs
           git rm -q .github/workflows/codemod.yml
           git add -A
           git commit -m "collision: objects and the walk grid share one rule (BL-007)
