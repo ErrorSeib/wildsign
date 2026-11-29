@@ -27,6 +27,10 @@ jobs:
       - name: Rebuild and verify the reviewed patch
         run: |
           set -euo pipefail
+          # One staged part picked up a duplicated character during upload.
+          # Repair it before assembly; the pinned patch hash below is the authority.
+          sed -i 's/8R4Ucvvrdp/8R4Ucvrdp/' .release-payload/0.76.2.patch.b64.00
+          test "$(wc -c < .release-payload/0.76.2.patch.b64.00)" -eq 7000
           cat .release-payload/0.76.2.patch.b64.* | base64 -d > /tmp/v0762.patch
           actual="$(sha256sum /tmp/v0762.patch | cut -d' ' -f1)"
           expected="4065d457792f9aa124ff5c978e715a2ca83be665d3d21c06abc87b719e42ca53"
