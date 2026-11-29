@@ -1,1 +1,104 @@
-@@GATES@@
+name: Source gates
+
+# The one gate list (BL-090, closed properly).
+#
+# `release.yml` calls this file with `uses:`, and this file also runs on every
+# push that can change behaviour. The branch and the release build therefore
+# cannot disagree about which gates exist: add a step here once and both get it.
+# Nothing is conditional on the version, so a source-only push is gated exactly
+# like a release commit.
+#
+# `npm run test:text` needs Chromium and a served app, so this job installs
+# Chromium and starts the dev server itself instead of leaving that audit to a
+# workflow that might forget to run it.
+
+on:
+  push:
+    branches: [development]
+    paths:
+      - 'src/**'
+      - 'scripts/**'
+      - 'electron/**'
+      - 'index.html'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'tsconfig.json'
+      - 'vite.config.ts'
+      - '.github/workflows/gates.yml'
+  workflow_dispatch:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: source-gates-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  gates:
+    name: Gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Unit, content, act and collision gates
+        run: npm test
+
+      - name: Battle data pass
+        run: npm run battle:pass
+
+      - name: Story playthrough
+        run: npm run play
+
+      - name: Trainer playthrough
+        run: npm run play:trainers
+
+      - name: Install Chromium for the text audit
+        run: npx playwright install --with-deps chromium
+
+      - name: Start dev server for the text audit
+        run: |
+          set -euo pipefail
+          nohup npm run dev -- --host 127.0.0.1 --port 3000 > /tmp/dev-server.log 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:3000/ > /dev/null; then
+              echo "dev server ready after ${attempt} attempts"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "dev server did not become ready"
+          cat /tmp/dev-server.log
+          exit 1
+
+      - name: Text QA
+        run: npm run test:text
+
+      - name: Production build
+        run: |
+          set -euo pipefail
+          npm run build
+          echo "--- renderer bundle ---"
+          ls -l dist/assets/*.js || true
+          du -sh dist
+
+      - name: Upload text audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: text-qa
+          path: artifacts/text-qa*
+          if-no-files-found: ignore
