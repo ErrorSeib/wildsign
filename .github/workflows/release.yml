@@ -76,7 +76,7 @@ jobs:
     needs: prepare
     if: needs.prepare.outputs.should_release == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
@@ -103,6 +103,24 @@ jobs:
       - name: Trainer coverage
         run: npm run play:trainers
 
+      - name: Install Chromium for the text audit
+        run: npx playwright install --with-deps chromium
+
+      - name: Start dev server for the text audit
+        run: |
+          set -euo pipefail
+          nohup npm run dev -- --host 127.0.0.1 --port 3000 > /tmp/dev-server.log 2>&1 &
+          for attempt in $(seq 1 60); do
+            if curl -sf http://127.0.0.1:3000/ > /dev/null; then
+              echo "dev server ready after ${attempt} attempts"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "dev server did not become ready"
+          cat /tmp/dev-server.log
+          exit 1
+
       - name: Text QA
         run: npm run test:text
 
@@ -113,6 +131,15 @@ jobs:
           echo "--- renderer bundle ---"
           ls -l dist/assets/*.js || true
           du -sh dist
+
+      - name: Upload text audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: text-qa
+          path: /tmp/text-qa
+          if-no-files-found: ignore
+          retention-days: 7
 
   package:
     name: Package ${{ matrix.name }}
