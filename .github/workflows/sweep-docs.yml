@@ -1,0 +1,98 @@
+name: Sweep docs
+
+# One-shot helper: rewrites the branch instructions that outlived the
+# `development` branch. Markdown only, so release.yml skips it as a docs change.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/sweep-docs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sweep-docs
+  cancel-in-progress: false
+
+jobs:
+  sweep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rewrite the stale branch instructions
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import pathlib
+
+
+          def patch(path, pairs):
+              p = pathlib.Path(path)
+              text = p.read_text()
+              for old, new in pairs:
+                  found = text.count(old)
+                  if found != 1:
+                      raise SystemExit(f"{path}: {found} matches for {old[:70]!r}")
+                  text = text.replace(old, new)
+              p.write_text(text)
+              print(f"patched {path}")
+
+
+          patch("AGENTS.md", [
+              ("| `development` | **Authoritative.** All work happens here. All releases are tagged here. |",
+               "| `main` | **Authoritative.** The only branch. All work happens here; all releases are tagged here. |"),
+              ("| `main` | Legacy docs-only stub (`b171abc`, unrelated history). Not the source of truth. |\n",
+               ""),
+              ("| `archive-main-docs-only` | Frozen copy of the old `main` tip, kept so the stub history is never lost. |",
+               "| `checkpoint/main-stub-final-2026-11-29` | Tag on `06cf225`, the old `main` stub tip. |"),
+              ("`main` and `development` have **unrelated histories**. Do not \"fix\" that by\nforce-pushing or by rewriting refs. See `docs/DEVELOPMENT_LOG.md` for the\nconsolidation record and `NEEDS_USER.md` for the single owner action that\nreconciles the default branch.",
+               "The branches `development`, `archive-main-docs-only`, `docs/0.76.0`,\n`release/0.76.0` and `freebuff/*` no longer exist; their tips are preserved as\n`checkpoint/*` tags. See `docs/DEVELOPMENT_LOG.md` for the consolidation record."),
+              ("- commit and push to `development` (never force-push);",
+               "- commit and push to `main` (never force-push);"),
+              ("- publish **development prereleases** to this repository's existing Releases",
+               "- publish **prereleases** to this repository's existing Releases"),
+              ("packaging scripts must keep working on `development`.",
+               "packaging scripts must keep working on `main`."),
+              ("a push to `development`, and on manual dispatch.",
+               "a push to `main`, and on manual dispatch."),
+              ("These limits do not block development prereleases.",
+               "These limits do not block prereleases."),
+          ])
+
+
+          patch("HANDOFF.md", [
+              ("- **Owner decision:** whether `main` should become `development`'s target. The\n  safe one-command merge is documented in `NEEDS_USER.md`.\n",
+               ""),
+              ("The repository is private.",
+               "The repository is public."),
+              ("`docs/releases/<version>.md`, push to\n`development`. The workflow does the rest",
+               "`docs/releases/<version>.md`, push to\n`main`. The workflow does the rest"),
+              ("To republish an existing version dispatch `release.yml` on `development` with",
+               "To republish an existing version dispatch `release.yml` on `main` with"),
+          ])
+
+
+          patch("NEEDS_USER.md", [
+              ("The repository\nname was changed to `poketales-undermon` on 2026-11-29; switching that to\n`wildsign` later is a single rename, not a migration.",
+               "The repository itself is now `wildsign` (renamed 2026-11-29); the in-build\nrename is the remaining step."),
+          ])
+          PY
+
+      - name: Commit and push
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add AGENTS.md HANDOFF.md NEEDS_USER.md
+          git diff --cached --stat
+          if git diff --cached --quiet; then
+            echo "nothing to change"
+            exit 0
+          fi
+          git commit -m "docs: point agent and handoff instructions at main"
+          git push
