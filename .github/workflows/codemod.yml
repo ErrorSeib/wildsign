@@ -131,7 +131,7 @@ jobs:
             scripts/content-audit.ts scripts/smoke.ts \
             CHANGELOG.md HANDOFF.md ROADMAP.md docs/BACKLOG.md docs/DEVELOPMENT_LOG.md \
             docs/releases/0.76.2.md
-          git rm -r .release-payload
+          git rm -r -f .release-payload
           git diff --cached --check
           git commit -m "release: 0.76.2"
           git log -1 --format='%H %s'
