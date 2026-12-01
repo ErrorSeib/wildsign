@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import type { CSSProperties, ReactNode } from 'react';
+import type {
+  CSSProperties,
+  MouseEvent as ReactMouseEvent,
+  PointerEvent as ReactPointerEvent,
+  ReactNode,
+} from 'react';
 import { displayName, speciesOf, statsOf } from '../game/creature';
 import { prefs } from '../game/prefs';
 import { stepMs } from '../game/motion';
@@ -23,6 +28,7 @@ import {
 } from './lowPolyMap';
 import { WORLD_VIEW_H, WORLD_VIEW_W, WORLD_ZOOM, WORLD_ZONES, cameraFor } from './camera';
 import { zoneMapImage } from './tiles';
+import { padPress, padRelease } from './touchPad';
 
 /** A 4x scale of a 320x180 widescreen screen: 20 x 11.25 tiles of 16px. */
 const TILE = 64;
@@ -33,6 +39,31 @@ const VIEW_H = 11;
 const rowZ = (y: number): number => 100 + y * 10;
 
 type Dir4 = 'up' | 'down' | 'left' | 'right';
+
+/**
+ * The on-screen pad is a held control, not four tap targets. Pointer capture
+ * keeps a finger that slides off the button wired to the same hold, and each
+ * pointer id is its own hold, so two thumbs can press two directions (or the
+ * same one twice) without cancelling each other. A click with `detail === 0`
+ * is a keyboard activation of a focused button; it has no pointer event to
+ * pair with, so it takes exactly one tile.
+ */
+function padHandlers(dir: Dir4) {
+  return {
+    onPointerDown: (e: ReactPointerEvent<HTMLButtonElement>) => {
+      e.preventDefault();
+      e.currentTarget.setPointerCapture(e.pointerId);
+      padPress(dir, e.pointerId);
+    },
+    onPointerUp: (e: ReactPointerEvent<HTMLButtonElement>) => padRelease(dir, e.pointerId),
+    onPointerCancel: (e: ReactPointerEvent<HTMLButtonElement>) => padRelease(dir, e.pointerId),
+    onLostPointerCapture: (e: ReactPointerEvent<HTMLButtonElement>) => padRelease(dir, e.pointerId),
+    onClick: (e: ReactMouseEvent<HTMLButtonElement>) => {
+      if (e.detail === 0) game.move(dir);
+    },
+    onContextMenu: (e: ReactMouseEvent<HTMLButtonElement>) => e.preventDefault(),
+  };
+}
 
 function useWalk(posKey: string, running: boolean): number {
   const [step, setStep] = useState(0);
@@ -404,16 +435,16 @@ export function WorldView({ running = false }: { running?: boolean }) {
             expects, and it keeps the pad away from the menu button. */}
         <div className="world-controls dpad-pad">
           <div className="dpad">
-            <button className="dpad-btn up" onClick={() => game.move('up')}>
+            <button className="dpad-btn up" aria-label="Walk up" {...padHandlers('up')}>
               ▲
             </button>
-            <button className="dpad-btn left" onClick={() => game.move('left')}>
+            <button className="dpad-btn left" aria-label="Walk left" {...padHandlers('left')}>
               ◀
             </button>
-            <button className="dpad-btn right" onClick={() => game.move('right')}>
+            <button className="dpad-btn right" aria-label="Walk right" {...padHandlers('right')}>
               ▶
             </button>
-            <button className="dpad-btn down" onClick={() => game.move('down')}>
+            <button className="dpad-btn down" aria-label="Walk down" {...padHandlers('down')}>
               ▼
             </button>
           </div>

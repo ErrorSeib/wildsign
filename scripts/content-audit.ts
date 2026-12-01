@@ -315,6 +315,20 @@ for (const name of authoredActSpecies()) {
   if (!SPECIES_BY_NAME[name]) fail(`act: authored acts for ${name}, which is not in the roster`);
 }
 
+// ---------------------------------------------------------------- one name
+//
+// v0.76.4 retired the working title everywhere a player can see, but the title
+// screen and the credits are React components, not metadata, so they kept
+// drawing the old logo for two releases. A rename is not done until the screen
+// the player looks at says the right word, so this stays enforced.
+const uiDir = join(process.cwd(), 'src', 'ui');
+for (const file of readdirSync(uiDir).filter((name) => name.endsWith('.tsx'))) {
+  const text = readFileSync(join(uiDir, file), 'utf8');
+  if (/POKETALES/i.test(text)) {
+    fail(`name: src/ui/${file} still prints the retired working title`);
+  }
+}
+
 // ---------------------------------------------------------------- world layout
 
 /**

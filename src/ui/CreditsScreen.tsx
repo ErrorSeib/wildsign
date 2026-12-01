@@ -23,8 +23,8 @@ export function CreditsScreen() {
       <div className="credits-sky" aria-hidden="true" />
       <div className="credits-inner">
         <p className="credits-kicker">END OF CHAPTER TWO</p>
-        <h1 className="credits-logo">POKETALES</h1>
-        <p className="credits-sub">UNDERMON · a Vespera chronicle</p>
+        <h1 className="credits-logo">WILDSIGN</h1>
+        <p className="credits-sub">a Vespera chronicle</p>
 
         <p className="credits-line">
           Eight sigils. Three keepers. One valley, still standing.

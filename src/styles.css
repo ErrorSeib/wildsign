@@ -728,6 +728,33 @@ img.pixel,
 .world-controls:has(:active) {
   opacity: 1;
 }
+/* Touch: the pad is held, not tapped. Without this a finger that rests on a
+   direction scrolls the page, selects the glyph or opens the context menu
+   mid-walk, and double taps zoom the whole stage. */
+.world-controls,
+.dpad-btn,
+.action-btn {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Coarse pointers get a physically bigger pad. The stage is scaled, so these
+   numbers are in stage pixels; 64px pads read as ~24px on a 390px-wide phone
+   at the current 0.25 fit floor, which is the smallest a thumb can hit. */
+@media (pointer: coarse) {
+  .dpad {
+    grid-template-columns: repeat(3, 64px);
+    grid-template-rows: repeat(3, 64px);
+    gap: 6px;
+  }
+  .dpad-btn {
+    font-size: calc(24px * var(--text-scale));
+  }
+  .party-strip {
+    bottom: 220px;
+  }
+}
 .dpad {
   display: grid;
   grid-template-columns: repeat(3, 52px);

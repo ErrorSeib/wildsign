@@ -38,6 +38,21 @@ export function checkInputStride(check: Check): void {
   repeat.release('ArrowUp');
   check('OS repeats do not leave a step queued', repeat.due(WALK_STEP_MS) === null);
 
+  // The on-screen pad is a held control. Two thumbs must not cancel each other:
+  // each pointer is its own hold, so lifting one keeps the other's direction.
+  const pad = new WalkInput();
+  pad.press('pad:up:1', 'up', 0);
+  check('a pad press walks at once', pad.due(0) === 'up');
+  pad.press('pad:up:2', 'up', 40);
+  pad.release('pad:up:1');
+  check('lifting one finger of two keeps walking', pad.due(WALK_STEP_MS) === 'up');
+  pad.press('pad:right:3', 'right', WALK_STEP_MS + 10);
+  pad.release('pad:right:3');
+  check('a second thumb is queued, not dropped', pad.due(WALK_STEP_MS * 2) === 'right');
+  check('the first thumb resumes after the tap', pad.due(WALK_STEP_MS * 3) === 'up');
+  pad.release('pad:up:2');
+  check('releasing the last finger stops the pad', pad.due(WALK_STEP_MS * 4) === null);
+
   // Running shortens the stride of the step already queued.
   const run = new WalkInput();
   run.press('ArrowUp', 'up', 0);

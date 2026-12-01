@@ -3,8 +3,8 @@ import type { KeyAction, KeyBindings } from '../game/keys';
 import { actionForCode, isKeyCapturing } from '../game/keys';
 import { sfx } from '../game/sfx';
 import { game } from '../game/store';
-import { WalkInput } from '../game/walkInput';
 import type { Dir } from '../game/zones';
+import { walkInput } from './touchPad';
 
 const ACTION_DIRS: Partial<Record<KeyAction, Dir>> = {
   up: 'up',
@@ -23,7 +23,8 @@ export function useWalkKeyboard(bindings: KeyBindings): boolean {
   const runRef = useRef(false);
 
   useEffect(() => {
-    const input = new WalkInput();
+    // Shared with the on-screen pad: one clock, one tile per stride.
+    const input = walkInput();
     let raf = 0;
     runRef.current = false;
     setRunning(false);
@@ -148,6 +149,7 @@ export function useWalkKeyboard(bindings: KeyBindings): boolean {
     window.addEventListener('click', onClick);
     window.addEventListener('blur', onBlur);
     return () => {
+      input.clear();
       cancelAnimationFrame(raf);
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('keyup', onUp);
