@@ -988,6 +988,45 @@ check(
 // The world-screen input stride (see scripts/input-tests.ts).
 checkInputStride(check);
 
+// A buried cache is under the ground, not standing on it. Blocking its tile
+// made empty grass refuse a step (the invisible-wall report); the step over it
+// must reveal it, and A must pick it up from where you stand.
+let buriedBlocking = 0;
+for (const zone of Object.values(ZONES)) {
+  for (const object of zone.objects) {
+    if (object.kind === 'item' && object.hidden && blockedAt(zone, object.x, object.y)) {
+      buriedBlocking += 1;
+    }
+  }
+}
+check('every buried cache sits on walkable ground', buriedBlocking === 0, `${buriedBlocking} blocked`);
+
+game.newGame({ name: 'Caches' });
+while (game.dialog) game.advanceDialog();
+const cache = ZONES[START_ZONE].objects.find((o) => o.id === 'town_cache')!;
+game.doWarp(START_ZONE, cache.x - 1, cache.y);
+game.player = { x: cache.x - 1, y: cache.y, dir: 'right' };
+game.move('right');
+check(
+  'a buried cache can be walked onto',
+  game.player.x === cache.x && game.player.y === cache.y,
+  `${game.player.x},${game.player.y}`,
+);
+check(
+  'the step that finds a cache reveals it',
+  game.s.flags[`hint_${START_ZONE}_${cache.id}`] === true,
+);
+while (game.dialog) game.advanceDialog();
+const cacheBagBefore = game.s.bag.poultice ?? 0;
+game.interact();
+while (game.dialog) game.advanceDialog();
+check(
+  'a revealed cache is picked up from where you stand',
+  (game.s.bag.poultice ?? 0) === cacheBagBefore + (cache.count ?? 1) &&
+    game.s.flags[`item_${START_ZONE}_${cache.id}`] === true,
+  `${cacheBagBefore} -> ${game.s.bag.poultice ?? 0}`,
+);
+
 // Both decorative doors in the starting town now open. Before this pass they
 // were the two visible 'D' tiles with no warp behind them.
 game.newGame({ name: 'Doors' });

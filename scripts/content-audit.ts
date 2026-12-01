@@ -709,7 +709,14 @@ for (const [zoneId, zone] of Object.entries(ZONES)) {
       fail(`layout: ${zoneId} object ${object.id} sits outside the map at ${object.x},${object.y}`);
       continue;
     }
-    if (!blockedAt(zone, object.x, object.y)) {
+    // A buried cache is under the grass: it must be standable instead. Anything
+    // standing on the tile still blocks it.
+    const buried = object.kind === 'item' && object.hidden === true;
+    if (buried) {
+      if (blockedAt(zone, object.x, object.y)) {
+        fail(`layout: ${zoneId} buried cache ${object.id} blocks its own tile`);
+      }
+    } else if (!blockedAt(zone, object.x, object.y)) {
       fail(`layout: ${zoneId} object ${object.id} does not block its own tile (BL-007)`);
     }
     if (!WALKABLE.has(row[object.x])) wallObjects += 1;
@@ -739,8 +746,8 @@ console.log(
     `${AUTHORED_STAGE_FAMILIES.length} families fully staged, ` +
     `every learnset ordered, every act answered uniquely and with an effect, ` +
     `${authoredActSpecies().length} species with authored acts, ` +
-    `${objectCount} objects (${wallObjects} drawn on wall art) each blocking its own tile ` +
-    `and approachable, ` +
+    `${objectCount} objects (${wallObjects} drawn on wall art), every standing one blocking its ` +
+    `own tile and every buried cache walkable, all approachable, ` +
     `${HUB_ROOM_SPECS.length} authored hub rooms with unique layouts, palettes, light ` +
     `pools, prop sets, want shapes and reward identities, ` +
     `${roomAudio.size} distinct room ambient beds, ` +

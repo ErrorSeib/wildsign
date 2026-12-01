@@ -1205,3 +1205,20 @@ numbers agree (hurt changes 878 px of silhouette on a biped against 363 for the 
 Cost: `blinking` is global per frame, so the shut-eye flinch also applies to creatures whose faces are mostly
 eye geometry; no plan needed a special case, but a future pose with a *partial* squint would need a second
 flag. Next: the remaining 0.897 pair (Staticub vs Frostcub) and the field's roamer density.
+
+## D72 — A buried cache is under the ground, not standing on it
+
+Thirty hidden caches blocked the tile they were buried in. The bump was meant to be the
+discovery, and a sparkle was meant to give the tile away, but at 64 px with a bobbing 8 px glyph
+the result read to a player as empty grass that refuses a step — the invisible object report.
+Standing objects have to own their tile (BL-007); a cache is *under* the tile, so it no longer
+does. The rule in `blockedAt` now exempts `kind === 'item'` with `hidden`, the step onto the tile
+sets the `hint_` flag and raises a toast (a dialog stopped the walk between tiles, which the
+collision sweep caught), the sparkle is drawn only once that flag is set, and `interact()` looks
+under the player before the tile in front so the cache can be picked up on the spot. The content audit keeps the old promise for everything else and asserts the new
+one for caches: standable, approachable, not a wall.
+
+The static `motes` weather had the same shape of problem on the eye rather than the grid: a
+single 88 px dot tile is a lattice at 1280 px wide, especially over bright grass. Three layers
+on coprime spacings (89, 53, 139) at lower alpha break the repeat without animating anything, so
+D23's frame-rate budget is intact.

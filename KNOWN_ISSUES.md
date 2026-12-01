@@ -48,8 +48,11 @@ evolution, nor verified the final-battle credits delay in the browser.
 6. **Alder/Millrace water seam.** The millrace is east-west in Alder Hollow and the stream is
    north-south in Millrace Path; the land seam is seamless, the water is not. A shared channel would
    cut the Millrace's west route, so it is a map redesign rather than a patch.
-6. **Hidden items are not hidden.** They render a sparkle by design; a completely invisible cache
-   would be unfindable without a detection mechanic.
+6. **Hidden caches are found by walking, not by bumping.** They spent several releases blocking
+their own tile, so thirty patches of empty grass refused a step and read as invisible objects.
+A buried cache now sits under walkable ground: the step that crosses it reveals it (the sparkle
+and the discovery line, saved with the run) and A picks it up from where you stand. Standing
+objects still block.
 7. **The bot is a decent player, not a good one.** It does not switch on type as well as a person and
    grinds rather than planning. A clean bot run proves the game can be finished, not that it is tuned
    for a speedrunner.

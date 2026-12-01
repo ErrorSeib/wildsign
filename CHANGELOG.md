@@ -1,3 +1,31 @@
+## [0.76.6] — ground you can walk on
+
+**Buried caches stop being invisible walls.** All thirty hidden caches — the
+secret items in towns, routes and hub rooms — used to block the grass tile they
+were buried in, so the map refused a step onto empty ground and only a small ✦
+gave the tile away. A cache now sits *under* the walkable tile: the step that
+crosses it reveals the sparkle and a toast (saved with the run), and A reads the
+line and picks it up from where you stand. People, signs, barrels and counters
+still block their tiles.
+
+**Motes are dust, not graph paper.** The `motes` weather was a single 88 px dot
+tile, which read as a printed white grid over bright grass. It is now three
+speckle layers at 89, 53 and 139 px with mismatched offsets and lower alpha, so
+no lattice is visible. It stays a static texture, keeping D23's frame-rate
+budget.
+
+**The movement pad sits on the left.** The d-pad shared the bottom-right corner
+with A and B; it now owns the bottom-left, with the party strip lifted above
+it, so a touch port gets the layout a thumb expects. Actions stay on the right.
+
+**The interface gets out of the way.** The zone name plate fades out 2.6 s
+after the step into a zone. The money/menu corner and the movement and action
+buttons idle at 25% opacity and come back on hover, keyboard focus or a press;
+the menu corner also stays lit while a menu is open.
+
+**Covered by tests.** Smoke checks that every buried cache sits on walkable
+ground, then walks one: step onto it, read the discovery line, pick it up.
+
 ## [0.76.5] — a steady stride
 
 **Movement stops fighting the input.** The walk loop used to step only when a

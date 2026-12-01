@@ -592,9 +592,11 @@ const BASE_ZONES: Record<string, Zone> = {
         ],
       },
       {
+        // Behind the third rack, on the floor rather than on the rack itself:
+        // a buried cache has to sit on ground the player can stand on.
         id: 'cellar_tin',
-        x: 9,
-        y: 2,
+        x: 8,
+        y: 1,
         kind: 'item',
         itemId: 'salve',
         count: 3,
@@ -2536,6 +2538,12 @@ export function objectAt(
  * reachability model and the playthrough route planner all call this one
  * function, so the runtime and the tests can never drift into disagreeing about
  * what a wall is (they did, for props, and the harness walked into a barrel).
+ *
+ * A buried cache is the one exception. It is under the grass, not standing on
+ * it, so it leaves the tile walkable: blocking it made thirty patches of empty
+ * ground refuse a step, which reads as an invisible object. The step onto it is
+ * what reveals it (see `hintHidden` in the store); it is still `objectAt`, so it
+ * can be picked up from where the player stands.
  */
 export function blockedAt(
   zone: Zone,
@@ -2543,8 +2551,10 @@ export function blockedAt(
   y: number,
   taken?: ReadonlySet<string>,
 ): boolean {
+  const object = objectAt(zone, x, y, taken);
+  const buried = object?.kind === 'item' && object.hidden === true;
   return (
-    !WALKABLE.has(tileAt(zone, x, y)) || propAt(zone, x, y) || !!objectAt(zone, x, y, taken)
+    !WALKABLE.has(tileAt(zone, x, y)) || propAt(zone, x, y) || (!!object && !buried)
   );
 }
 

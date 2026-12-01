@@ -62,6 +62,15 @@ export function WorldView({ running = false }: { running?: boolean }) {
   const { camX, camY } = cameraFor(zone, game.player.x, game.player.y, viewW, viewH);
   const sigils = game.sigilCount();
 
+  // The zone plate is a greeting, not furniture: it reads for a moment after
+  // the step in, then fades so the map is all that is left on screen.
+  const [zonePlate, setZonePlate] = useState(true);
+  useEffect(() => {
+    setZonePlate(true);
+    const t = window.setTimeout(() => setZonePlate(false), 2600);
+    return () => window.clearTimeout(t);
+  }, [zone.id]);
+
   const p = useSyncExternalStore(prefs.subscribe, prefs.get);
   const muted = !p.music && !p.effects;
   const facing = ((game.player as unknown as { dir?: Dir4 }).dir ?? 'down') as Dir4;
@@ -116,6 +125,10 @@ export function WorldView({ running = false }: { running?: boolean }) {
     layer.objects
       .filter((o) => {
         if (o.kind === 'item' && game.s.flags[`item_${layer.id}_${o.id}`]) return false;
+        // A buried cache has no marker until the step that finds it reveals it.
+        if (o.kind === 'item' && o.hidden && !game.s.flags[`hint_${layer.id}_${o.id}`]) {
+          return false;
+        }
         if (o.species && game.s.caught.includes(speciesByName(o.species).id)) return false;
         return true;
       })
@@ -343,13 +356,13 @@ export function WorldView({ running = false }: { running?: boolean }) {
         ) : null}
 
         <div className="world-hud">
-          <div className="hud-panel hud-left">
+          <div className={`hud-panel hud-left ${zonePlate ? '' : 'plate-out'}`}>
             <div className="hud-zone">{zone.name}</div>
             <div className="hud-sub">
               {sigils} / 8 sigils · {game.s.caught.length} caught
             </div>
           </div>
-          <div className="hud-panel hud-right">
+          <div className={`hud-panel hud-right ${game.menu !== 'none' ? 'hud-open' : ''}`}>
             <span className="money">₽{game.s.money}</span>
             <button
               className={`hud-btn hud-sound ${muted ? 'off' : ''}`}
@@ -387,7 +400,9 @@ export function WorldView({ running = false }: { running?: boolean }) {
           </div>
         ) : null}
 
-        <div className="world-controls">
+        {/* Movement on the left, actions on the right: the shape a touch port
+            expects, and it keeps the pad away from the menu button. */}
+        <div className="world-controls dpad-pad">
           <div className="dpad">
             <button className="dpad-btn up" onClick={() => game.move('up')}>
               ▲
@@ -402,6 +417,8 @@ export function WorldView({ running = false }: { running?: boolean }) {
               ▼
             </button>
           </div>
+        </div>
+        <div className="world-controls actions-pad">
           <button
             className="action-btn b-btn"
             title="Back"

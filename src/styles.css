@@ -617,9 +617,15 @@ img.pixel,
   background: rgba(12, 18, 25, 0.95);
   box-shadow: var(--drop-sm);
 }
+/* The name plate steps in with the zone and fades out on its own; the menu
+   corner idles at a quarter strength until a pointer or the menu wakes it. */
 .hud-left {
   display: grid;
   gap: 2px;
+  transition: opacity 620ms ease;
+}
+.hud-left.plate-out {
+  opacity: 0;
 }
 .hud-zone {
   font-size: var(--l-md);
@@ -637,16 +643,25 @@ img.pixel,
   align-items: center;
   gap: 16px;
   pointer-events: auto;
+  opacity: 0.25;
+  transition: opacity 180ms ease;
+}
+.hud-right:hover,
+.hud-right:focus-within,
+.hud-right.hud-open {
+  opacity: 1;
 }
 .money {
   font-size: var(--l-md);
   color: var(--gold);
 }
 
+/* Above the movement pad, which owns the bottom-left corner (164px tall plus
+   its 16px margin). */
 .party-strip {
   position: absolute;
   left: 16px;
-  bottom: 16px;
+  bottom: 188px;
   display: flex;
   gap: 8px;
   z-index: 20;
@@ -686,14 +701,32 @@ img.pixel,
   background: #4fbf6a;
 }
 
+/* Movement pad bottom-left, action buttons bottom-right. The pad is where a
+   touch port expects it, and the thumb never has to cross the menu button. */
 .world-controls {
   position: absolute;
-  right: 16px;
   bottom: 16px;
   display: flex;
   align-items: flex-end;
   gap: 20px;
   z-index: 21;
+}
+.world-controls.dpad-pad {
+  left: 16px;
+}
+.world-controls.actions-pad {
+  right: 16px;
+}
+/* Controls idle at a quarter strength; a touch, a click or Tab brings the
+   cluster back, and the pad dims again the moment the finger lifts. */
+.world-controls {
+  opacity: 0.25;
+  transition: opacity 180ms ease;
+}
+.world-controls:hover,
+.world-controls:focus-within,
+.world-controls:has(:active) {
+  opacity: 1;
 }
 .dpad {
   display: grid;
@@ -3585,9 +3618,23 @@ html.fx-lite .arena-rays {
     40px 60px;
 }
 
+/* Motes: dust, not graph paper. One 88px dot tile read as a printed white grid
+   over the bright town grass, so this is three speckle layers on coprime
+   spacings with mismatched offsets and lower alpha: the eye cannot find the
+   repeat, and the layer stays static for the frame-rate budget (D23). */
 .weather.motes::before {
-  background-image: radial-gradient(rgba(255, 246, 208, 0.55) 1px, rgba(255, 246, 208, 0) 1.8px);
-  background-size: 88px 88px;
+  background-image:
+    radial-gradient(rgba(255, 246, 208, 0.34) 1.1px, rgba(255, 246, 208, 0) 1.8px),
+    radial-gradient(rgba(255, 246, 208, 0.22) 1px, rgba(255, 246, 208, 0) 1.6px),
+    radial-gradient(rgba(255, 246, 208, 0.16) 1.2px, rgba(255, 246, 208, 0) 1.9px);
+  background-size:
+    89px 89px,
+    53px 53px,
+    139px 139px;
+  background-position:
+    0 0,
+    31px 17px,
+    67px 101px;
 }
 
 /* ----------------------------------------------------------- battle juice */

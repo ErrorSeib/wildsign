@@ -709,8 +709,6 @@ export class Game {
     // Fences, hedges, walls, water, props and everything standing on the map
     // come through this one rule now (BL-007).
     if (blockedAt(zone, nx, ny, taken)) {
-      const blocking = objectAtIn(zone, nx, ny, taken);
-      if (blocking) this.hintHidden(blocking);
       this.touch();
       return;
     }
@@ -732,6 +730,11 @@ export class Game {
         this.player.y = by;
       }
     }
+    // A buried cache is under the tile, so the step that crosses it is the
+    // discovery: reveal it (sparkle and line) instead of bumping a wall.
+    const under = this.objectAt(this.player.x, this.player.y);
+    if (under?.kind === 'item' && under.hidden) this.revealHidden(under);
+
     this.touch();
 
     const px = this.player.x;
@@ -766,6 +769,13 @@ export class Game {
     const tx = this.player.x + dx;
     const ty = this.player.y + dy;
     const zone = this.zone();
+    // A cache under your feet comes first: buried caches no longer block, so
+    // this is how one you have just walked over gets picked up.
+    const under = this.objectAt(this.player.x, this.player.y);
+    if (under) {
+      this.talkTo(under);
+      return;
+    }
     const obj = this.objectAt(tx, ty);
     if (obj) {
       this.talkTo(obj);
@@ -844,13 +854,20 @@ export class Game {
     return objectAtIn(this.zone(), x, y, this.takenObjects());
   }
 
-  /** A secret cache is invisible until you walk into it; bumping it is the tell. */
-  private hintHidden(object: Interactable): void {
+  /**
+   * A secret cache is invisible until you walk over it; the step is the tell.
+   *
+   * The reveal is a toast, not a dialog: opening one mid-route stopped the
+   * player between tiles, and the collision sweep caught the walk stalling.
+   * A is what reads the cache out.
+   */
+  private revealHidden(object: Interactable): void {
     if (!object.hidden) return;
     const flag = `hint_${this.zoneId}_${object.id}`;
     if (this.s.flags[flag]) return;
     this.s.flags[flag] = true;
-    this.say(object.lines?.length ? object.lines : ['Something here is not quite ground.']);
+    this.showToast('Something is buried here. Press A to dig it up.');
+    this.touch();
   }
 
   doWarp(to: string, tx: number, ty: number): void {
