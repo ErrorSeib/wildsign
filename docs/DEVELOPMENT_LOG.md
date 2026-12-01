@@ -5,6 +5,103 @@ was verified, what was not.
 
 ---
 
+## 2026-12-01 (15) — a name on the screen, and a pad you can hold (v0.76.7)
+
+**The title screen said the retired name.** v0.76.4 renamed the product, but the
+logo is a React component, not metadata, so `POKETALES / UNDERMON · a Vespera
+chronicle` was still the first thing a player saw for three releases. Title and
+credits now read **WILDSIGN / a Vespera chronicle**, and `content-audit` fails
+any `src/ui/*.tsx` that prints the old working title. That is the rule this
+project needed: a rename is not done until the screen says the right word.
+
+**The on-screen pad now feeds the stride clock.** It was four `onClick` buttons,
+so holding a direction stepped one tile and stopped. `src/ui/touchPad.ts` owns
+one shared `WalkInput` instance; `useWalkKeyboard` pumps it and the pad feeds it
+presses and releases. Each pointer id is its own hold, so two thumbs can hold
+two directions (or one direction twice) without cancelling each other, pointer
+capture keeps a finger that slides off the button, and a keyboard activation of
+a focused button (`detail === 0`) still takes exactly one tile. CSS adds
+`touch-action: none`, no tap highlight, no text selection, and a 64 px pad plus
+raised party strip for coarse pointers.
+
+**Docs reconciled.** HANDOFF, ROADMAP, BACKLOG, KNOWN_ISSUES (now `KI-###`,
+no duplicate numbers, fixed items under Resolved), MASTER_PLAN (retitled, scored
+at v0.76.7, M10 mobile added) and `docs/releases/README.md` now match the tree.
+`docs/DEVELOPMENT_LOG.md` gained the missing 0.76.4–0.76.6 entries. The obsolete
+`codemod.yml` (a pinned 0.76.2 applier pointing at the deleted `development`
+branch) is deleted; `apply-reviewed-patch.yml` replaces it as the documented,
+dispatch-only path for a session with no git credentials.
+
+**Observed evidence.** `npx tsc --noEmit` clean; `npm test`: 803 smoke checks
+(5 new pad checks: two holds on one direction, a second-thumb tap queued, the
+first hold resuming, the last release stopping), content audit 155 species /
+190 objects / 13 rooms / 0 shared stage notes / no retired title, act pass
+1,342/1,342, collision 7,639 steps over 36 zones, gate parity, changelog 103
+versions. `npm run build`: 669.49 kB (214.80 kB gzip), CSS 56.69 kB.
+
+**Not verified.** Touch feel, hold cadence and multitouch on a real device;
+phone-width appearance (the VM's Chromium cannot launch without
+`libglib-2.0.so.0` and there is no sudo, so the Chromium text audit runs in CI).
+The stage is still a fixed 1280×720 scaled to 0.25× on a 390 px phone — the pad
+works, the screen is not yet readable. BL-093 is that work.
+
+## 2026-12-01 (14) — ground you can walk on (v0.76.6)
+
+**Buried caches stopped being invisible walls.** All thirty hidden caches
+blocked the grass tile they were buried in, so the map refused a step onto empty
+ground. `blockedAt()` now exempts `kind === 'item' && hidden`; the step that
+crosses a cache reveals it (toast + sparkle, saved with the run) and A picks it
+up from underfoot. The sparkle is drawn only after the reveal. A first attempt
+used a dialog, which stalled the walk and produced fifteen collision-sweep
+failures; the toast is the fix. Rook's cellar tin moved from (9,2) to (8,1)
+because (9,2) is rack art and not standable. Content audit now requires a buried
+cache to be standable and a standing object to block.
+
+**Motes stopped reading as graph paper.** The `motes` weather was one 88 px dot
+tile. It is now three speckle layers at 89/53/139 px with mismatched offsets and
+lower alpha, still static per D23, so the frame budget is unchanged.
+
+**Pad on the left, HUD out of the way.** The d-pad moved to the bottom-left
+(party strip raised to `bottom: 188px`), and the zone plate fades after 2.6 s
+while the menu corner and both control clusters idle at 25% and return on
+hover/focus/press. Menu corner stays lit while a menu is open.
+
+**Evidence and publication.** 798 smoke checks, 7,639 collision steps, 1,342 act
+checks, tsc and build clean. Published as release `464329711`, tag `v0.76.6` on
+`0ae962db55239b395ecfdb5448fa4e0e1d78b3a2`, run `46583475480` green on all five
+jobs, seven assets, `SHA256SUMS.txt` 590 B, per-asset digests in
+`docs/releases/0.76.6-evidence.md`. The applier that landed the commits ran the
+quick gates and the release workflow ran the full list, including Chromium text
+QA, before publishing.
+
+## 2026-12-01 (13) — a steady stride (v0.76.5)
+
+**Movement stopped dropping input.** The walk loop stepped only when a 16 ms
+interval found the cooldown over, so a tap between steps vanished and releasing
+one direction stopped the others. `src/game/walkInput.ts` is now a pure
+`requestAnimationFrame` stride clock at 190 ms walking / 112 ms running: a fresh
+press steps at once, a tap is queued, releasing the newest key falls back to a
+held one, and a key that already moved earns no second tile. `.map` and
+`.entity` read the same `--step-ms`, so the camera no longer trails at run speed.
+
+**Evidence and publication.** 794 smoke checks including 13 new input checks;
+tsc and build clean. Published as release `464194976`, tag on `bf8e9fe`, run
+`46559594089` green, seven assets.
+
+## 2026-12-01 (12) — one name: Wildsign (v0.76.4)
+
+**The product was renamed.** Page title, window title, `productName`, installer
+and download filenames, release titles and the README headline now read
+Wildsign. `appId` and the `wildsign-save-v2:*` keys were deliberately left alone,
+and `electron/profile.cjs` copies the pre-rename user-data folder once so an
+upgrade finds its saves. Player-visible strings inside the game were supposed to
+be part of this and were not: the title and credits logos kept the old name until
+v0.76.7, which is recorded there rather than quietly fixed.
+
+**Evidence and publication.** tsc, `npm test`, `battle:pass`, both playthroughs,
+the Chromium text QA and the build were green; published as a prerelease with
+seven assets.
+
 ## 2026-11-29 (11) — thirteen rooms, not one room thirteen times (v0.76.3)
 
 **The clone kit was the problem, not the number of rooms.** v0.76.2 opened all
