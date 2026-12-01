@@ -1,0 +1,78 @@
+name: Apply reviewed patch
+
+# Credential-less sessions cannot `git push`. A reviewed diff is committed as a
+# gzip+base64 payload with its SHA-256; this workflow decodes it, refuses a
+# mismatched hash, applies it, runs the quick gates and pushes to main. It never
+# runs on its own: only workflow_dispatch, and only repository collaborators can
+# dispatch it. The payload directory is removed by the commit it lands.
+
+on:
+  workflow_dispatch:
+    inputs:
+      payload:
+        description: 'Repo path to a base64-encoded gzip patch'
+        required: true
+      sha256:
+        description: 'SHA-256 of the decoded patch file'
+        required: true
+      message:
+        description: 'Commit message'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Verify and apply the patch
+        env:
+          PAYLOAD: ${{ inputs.payload }}
+          EXPECTED: ${{ inputs.sha256 }}
+        run: |
+          set -euo pipefail
+          base64 -d "$PAYLOAD" | gunzip > /tmp/change.patch
+          ACTUAL="$(sha256sum /tmp/change.patch | cut -d' ' -f1)"
+          echo "patch sha256: $ACTUAL"
+          test "$ACTUAL" = "$EXPECTED"
+          git apply --check /tmp/change.patch
+          git apply /tmp/change.patch
+          git status --short
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Unit, content, act, collision, parity and changelog
+        run: npm test
+
+      - name: Production build
+        run: npm run build
+
+      - name: Commit and push
+        env:
+          MESSAGE: ${{ inputs.message }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -r -f .release-payload
+          git add -A
+          git diff --cached --check
+          git commit -m "$MESSAGE"
+          git log -1 --format='%H %s'
+          git push origin HEAD:main
