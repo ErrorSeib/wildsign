@@ -24,5 +24,8 @@ the release page — write it for a player, not for a git log.
   purpose rather than publishing a build with no notes.
 - Do not mark a release stable from here; `prerelease: true` is set by the
   workflow and stable promotion is an owner decision.
-- `CHANGELOG.md` is frozen at v0.68.0. New history goes here, one file per
-  version.
+- `CHANGELOG.md` and this directory both carry history. The changelog is the
+  one-line-per-version ledger gated by `npm run changelog:check` (newest heading
+  must equal `package.json`); this file is the player-facing release page, and
+  the workflow appends the download table, the verify block and the saves
+  section to it.

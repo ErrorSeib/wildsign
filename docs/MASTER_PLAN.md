@@ -1,4 +1,4 @@
-# Master plan — Poketales: Undermon
+# Master plan — Wildsign
 
 Status: approved 2026-11-29. This is the design authority; `ROADMAP.md` sequences
 it and `docs/BACKLOG.md` itemises it.
@@ -17,18 +17,23 @@ The systems are shipped. The *texture* is not.
 
 ## 2. Where it actually stands
 
-Verified from source at v0.68.0:
+Verified from source and gates at v0.76.7:
 
-- 151 creatures + 4 legendaries, 8 types, 36 trainers, 8 sigil holds.
-- 19 music themes, 10 sound cues, no per-species cry.
+- 151 creatures + 4 legendaries, 8 types, 36 trainers, 8 sigil holds, 36 zones,
+  190 objects, 13 authored interiors.
+- 19 music themes, 10 sound cues, 13 room beds; still no per-species cry.
 - Five journal chapters; objectives are automatic, not quested.
-- Zones gated linearly by story flags; maps ~30×20 tiles.
+- Zones still gated by story flags; routes and holds are authored around them.
 - Save: 1 autosave + 3 manual slots, JSON `.wsave` export, keys v2.
-- One renderer bundle at 546 kB (advisory limit 540).
+- One renderer bundle at 669.49 kB (214.80 kB gzip), CSS 56.69 kB.
+- 803 smoke checks, act 1,342/1,342, 7,639 collision steps, 3,992 battle
+  checks, two full playthroughs and a Chromium text audit.
 
-Scorecard: **5/10** as a shipped game, **7/10** as a foundation. It is complete,
-stable and finishable. It is not yet memorable, and the difference is not bugs —
-it is density of authored detail.
+Scorecard: **6/10** as a shipped game, **7.5/10** as a foundation. It is
+complete, stable and finishable. It is more textured than v0.68.0 — every
+species has its own note, ACT does something, all thirteen facades are rooms,
+three optional areas exist — but it is not yet memorable, and the difference is
+still authored detail plus a mobile layout that can actually be read.
 
 ## 3. Three structural causes
 
@@ -155,10 +160,14 @@ See `ARCHITECTURE.md`.
 | M7 | Story pass | Named wants/fears for all 36 trainers, choice memory |
 | M8 | Audio pass | Cries for 151, 8 hold themes, reactive battle music |
 | M9 | Replay | Route divergence, rematch tiers, post-game goals |
-| M10 | Release candidate | Human playtest, stable promotion |
+| M10 | Mobile | Responsive stage, touch-native play, Android packaging |
+| M11 | Release candidate | Human playtest, stable promotion |
 
-M1 is the current build. M2 and M3 are the next two and they are the ones that
-change how the game *feels*.
+M1–M2 are done, M3 is nearly done, and M4–M9 have their first passes in. **M10
+(mobile) is the current milestone**: the fixed 1280×720 stage is the one thing
+that stops the game being playable on a phone, and the product direction now
+includes one. M5 (art identity) and M6 (boss scenes) remain the changes that
+raise the game from competent to memorable.
 
 ## 12. Success metrics
 
@@ -174,8 +183,14 @@ change how the game *feels*.
 - Adding geometry, tiles and particles to existing rooms.
 - Counting creatures as progress.
 - Shipping versions without tags (this produced 26 unreleased versions).
-- Long append-only documents that disagree with each other.
+- Long append-only documents that disagree with each other. The 0.76.4–0.76.6
+  releases skipped their handoff edits and this file still described v0.68.0;
+  v0.76.7 reconciled all of it.
 - New systems before existing systems have content.
+- Declaring a rename finished without checking the screens the player actually
+  looks at (the title logo survived three releases, v0.76.7).
+- Quoting a technical check as a player-facing one: a green sweep proves the map
+  is walkable, not that the game feels right.
 
 ## 14. Risks
 
@@ -183,6 +198,6 @@ change how the game *feels*.
 | --- | --- |
 | Scope creep across 151 species | Species-by-species backlog with flagship-first ordering |
 | Save breakage during redesigns | Additive migrations only; fixture tests in the gate |
-| Trademark exposure from the working title | Owner decision pending, identifiers frozen until then |
+| Trademark exposure from the working title | Renamed to Wildsign in v0.76.4; no formal search yet (KI-010) |
 | Unsigned binaries trigger SmartScreen | Documented; code signing is an owner/cost decision |
 | No human playtesting in cloud sessions | Prerelease only; stable promotion gated on a human pass |

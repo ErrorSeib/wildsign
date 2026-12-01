@@ -10,11 +10,13 @@ Permanent instructions for every agent session. Read this first, then
 Wildsign is a complete creature-collecting RPG set in Vespera: 151
 creatures plus 4 legendaries, 8 types, 36 trainers, 8 sigils, a five-chapter
 story and a Lv. 100 campaign. It ships as a React + TypeScript + Vite renderer
-wrapped in Electron for Windows and Linux. The game is *complete and playable*
-but sits at roughly 5/10 against the bar set in `docs/MASTER_PLAN.md`: the
-systems work, the texture (creature identity, side content, encounter design)
-does not yet do the work that makes an RPG memorable. The job is to raise the
-texture without breaking what already works.
+wrapped in Electron for Windows and Linux, with a mobile layout in progress.
+The game is *complete and playable* and sits at roughly 6/10 against the bar in
+`docs/MASTER_PLAN.md`: the systems work, and the first texture pass (every
+species' note, ACT with real effects, thirteen authored rooms, three optional
+areas) has landed. Creature identity, side content, boss scenes and the phone
+layout still do not do the work that makes an RPG memorable. The job is to
+raise the texture and finish the mobile port without breaking what works.
 
 ## 2. Authoritative branch (read this before any command)
 
@@ -117,7 +119,8 @@ npm run build
 
 `npm run test:browser` needs Chromium (`npx playwright install --with-deps
 chromium`) and is also run by `.github/workflows/browser-smoke.yml` on every
-push. `npm run art:motion` is an art audit; run it when sprites or motion
+push. A cloud session without `libglib-2.0.so.0` cannot launch it: say so rather
+than implying the browser gate ran. `npm run art:motion` is an art audit; run it when sprites or motion
 change.
 
 If a gate fails, fix the cause. Never weaken an assertion, skip a test or add a
