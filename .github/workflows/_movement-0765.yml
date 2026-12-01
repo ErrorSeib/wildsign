@@ -1,0 +1,114 @@
+name: one-shot 0.76.5 patch
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Apply the patch
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          def one(text, old, new):
+              assert text.count(old) == 1, (old[:50], text.count(old))
+              return text.replace(old, new, 1)
+
+          def drop(text, old):
+              return one(text, old, '')
+
+          app = Path('src/App.tsx')
+          s = app.read_text()
+          s = drop(s, "import type { KeyAction, KeyBindings } from './game/keys';\n")
+          s = drop(s, "import { actionForCode, isKeyCapturing } from './game/keys';\n")
+          s = drop(s, "import { sfx } from './game/sfx';\n")
+          s = drop(s, "import type { Dir } from './game/zones';\n")
+          s = one(
+              s,
+              "import { WorldView } from './ui/WorldView';",
+              "import { WorldView } from './ui/WorldView';\nimport { useWalkKeyboard as useKeyboard } from './ui/useWalkKeyboard';",
+          )
+          start = s.index('const ACTION_DIRS')
+          end = s.index('/** A view of the shared sampler', start)
+          s = s[:start] + s[end:]
+          app.write_text(s)
+
+          smoke = Path('scripts/smoke.ts')
+          t = smoke.read_text()
+          t = one(
+              t,
+              "import { actOptionsFor",
+              "import { checkInputStride } from './input-tests';\nimport { actOptionsFor",
+          )
+          marker = '// Both decorative doors in the starting town now open.'
+          assert t.count(marker) == 1, ('door marker', t.count(marker))
+          t = t.replace(
+              marker,
+              '// The world-screen input stride (see scripts/input-tests.ts).\ncheckInputStride(check);\n\n' + marker,
+              1,
+          )
+          smoke.write_text(t)
+
+          pkg = Path('package.json')
+          s = pkg.read_text()
+          assert s.count('"version": "0.76.4"') == 1, 'package version count'
+          pkg.write_text(s.replace('"version": "0.76.4"', '"version": "0.76.5"'))
+
+          lock = Path('package-lock.json')
+          s = lock.read_text()
+          assert s.count('"version": "0.76.4"') == 2, 'lock version count'
+          lock.write_text(s.replace('"version": "0.76.4"', '"version": "0.76.5"'))
+
+          ch = Path('CHANGELOG.md')
+          s = ch.read_text()
+          head = '## [0.76.4] — one name: Wildsign'
+          assert s.count(head) == 1, 'changelog head count'
+          entry = '''## [0.76.5] — a steady stride
+
+**Movement stops fighting the input.** The walk loop used to step only when a
+16 ms interval found the cooldown over, so a tap that landed between steps was
+dropped and releasing one direction stopped the others. It now runs on a
+`requestAnimationFrame` stride clock: a fresh press steps at once, a tap is
+queued for the next tile instead of vanishing, releasing the newest key falls
+back to whatever is still held, and a key that already moved does not earn a
+second tile on the way up.
+
+**Camera and sprite share the clock.** `.map` and `.entity` had a fixed 180 ms
+transition while the stride was 190 ms walking and 112 ms running, so at run
+speed the sprite and camera trailed about two-thirds of a tile behind. Both now
+read `--step-ms`, set from the same `stepMs()` constant the input loop uses.
+
+**Covered by tests.** `src/game/walkInput.ts` holds the scheduler with no React
+or DOM dependency, and the smoke suite drives it through a queued tap, a
+held-key fallback, OS key-repeat and a release after a step.
+
+'''
+          ch.write_text(s.replace(head, entry + head, 1))
+          print('patch applied')
+          PY
+      - name: Verify
+        run: |
+          npm ci --no-audit --no-fund
+          npx tsc --noEmit
+          npm test
+          npm run build
+      - name: Commit
+        run: |
+          git config user.name "wildsign bot"
+          git config user.email "bot@users.noreply.github.com"
+          git rm .github/workflows/_movement-0765.yml
+          git add src/App.tsx scripts/smoke.ts package.json package-lock.json CHANGELOG.md
+          git commit -m "chore(release): 0.76.5 movement polish" -m "Wire App to the tested stride clock, add the smoke entry point, and bump the version with its changelog entry." -m "🤖 Generated with Codebuff" -m "Co-Authored-By: Codebuff <noreply@codebuff.com>"
+          git push origin HEAD:main
