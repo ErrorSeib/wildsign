@@ -42,6 +42,16 @@ GPU and no desktop session, and its Chromium cannot launch (missing
 from CI's text QA. Touch feel, hold cadence and multitouch are asserted in the
 headless scheduler and in the DOM wiring, not felt on a device.
 
+## Published: v0.76.8 (2026-12-01)
+
+Release [`464404313`](https://github.com/kidseib/wildsign/releases/tag/v0.76.8),
+tag `v0.76.8` on `e91a66929b948307923dca1228290a38aa7dedff`, seven assets,
+`SHA256SUMS.txt` digest
+`4190ef691a5c65d5f4d71f4420d4e788560021fc15b58d15d08239d7ed8be25c`, publishing
+run `46595933955` green. **`Browser smoke` run `46595932972` passed on the same
+commit** — the first green title-to-journal run since 0.76.5. Per-asset digests:
+`docs/releases/0.76.8-evidence.md`.
+
 ## Published: v0.76.7 (2026-12-01)
 
 Release [`464386742`](https://github.com/kidseib/wildsign/releases/tag/v0.76.7),
