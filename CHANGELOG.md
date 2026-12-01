@@ -1,3 +1,29 @@
+## [0.76.7] — the name on the screen, and a pad you can hold
+
+**The title screen finally says Wildsign.** v0.76.4 renamed the product, but the
+logo is a React component, not metadata: the title and credits kept drawing
+`POKETALES / UNDERMON · a Vespera chronicle` for three releases. Both now read
+**WILDSIGN / a Vespera chronicle**, and `content-audit` fails if any file under
+`src/ui/` prints the retired title again.
+
+**The on-screen pad walks when held.** It was four click handlers, so a thumb
+resting on a direction stepped one tile. The pad now feeds the same `WalkInput`
+stride clock as the keyboard (`src/ui/touchPad.ts`), so holding walks at the
+real 190 ms / 112 ms cadence. Each pointer is its own hold: two thumbs can hold
+two directions, or one direction twice, without cancelling each other. Pointer
+capture keeps a finger that slides off the button wired to the hold, a keyboard
+activation of a focused button still takes one tile, `touch-action: none` stops
+the page scrolling or selecting mid-walk, and coarse pointers get a 64 px pad.
+
+**Covered by tests.** Five new scheduler checks: two holds on one direction,
+lifting one, a second-thumb tap queued at the next boundary, the first hold
+resuming, and the last release stopping the walk. Content audit rejects the
+retired working title in any UI source file.
+
+**Docs reconciled.** KNOWN_ISSUES is `KI-###` with no duplicate numbers and a
+Resolved section, HANDOFF/ROADMAP/BACKLOG/MASTER_PLAN match the tree, and the
+missing 0.76.4–0.76.6 development-log entries are written.
+
 ## [0.76.6] — ground you can walk on
 
 **Buried caches stop being invisible walls.** All thirty hidden caches — the
