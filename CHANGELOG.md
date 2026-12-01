@@ -1,3 +1,22 @@
+## [0.76.5] — a steady stride
+
+**Movement stops fighting the input.** The walk loop used to step only when a
+16 ms interval found the cooldown over, so a tap that landed between steps was
+dropped and releasing one direction stopped the others. It now runs on a
+`requestAnimationFrame` stride clock: a fresh press steps at once, a tap is
+queued for the next tile instead of vanishing, releasing the newest key falls
+back to whatever is still held, and a key that already moved does not earn a
+second tile on the way up.
+
+**Camera and sprite share the clock.** `.map` and `.entity` had a fixed 180 ms
+transition while the stride was 190 ms walking and 112 ms running, so at run
+speed the sprite and camera trailed about two-thirds of a tile behind. Both now
+read `--step-ms`, set from the same `stepMs()` constant the input loop uses.
+
+**Covered by tests.** `src/game/walkInput.ts` holds the scheduler with no React
+or DOM dependency, and the smoke suite drives it through a queued tap, a
+held-key fallback, OS key-repeat and a release after a step.
+
 ## [0.76.4] — one name: Wildsign
 
 **The working title is retired.** The page title, window title, `productName`,

@@ -27,6 +27,7 @@ import {
   speciesByName,
 } from '../src/game/creatures';
 import { ITEMS } from '../src/game/items';
+import { checkInputStride } from './input-tests';
 import { actOptionsFor, battleBanter, checkText, wildFieldNote } from '../src/game/acts';
 import {
   CHAPTERS,
@@ -983,6 +984,9 @@ check(
   game.zone().id === 'workshop' && game.player.x === 6 && game.player.y === 6,
   `${game.zone().id}@${game.player.x},${game.player.y}`,
 );
+
+// The world-screen input stride (see scripts/input-tests.ts).
+checkInputStride(check);
 
 // Both decorative doors in the starting town now open. Before this pass they
 // were the two visible 'D' tiles with no warp behind them.
