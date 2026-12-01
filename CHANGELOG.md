@@ -1,3 +1,19 @@
+## [0.76.8] — turn before you talk
+
+**A quick direction tap followed by A looked the wrong way.** The stride clock
+from 0.76.5 applies a fresh press on the next animation frame, so a keypress
+~16 ms before the confirm had not turned the player yet, and the confirm looked
+past whoever they had just faced. Talking to Rook — ArrowLeft then Enter — missed
+him, which is exactly what the browser smoke has been failing on since 0.76.5.
+A fresh press now steps inside the same keydown; the clock still owns the cadence
+for a held key, and the pad is unchanged.
+
+**Covered by the gate that caught it.** `npm run test:browser` walks title → new
+trainer → starter → Juno → journal with real key events, and its "title to
+journal" test went red at 0.76.5 and stayed red through 0.76.6 and 0.76.7. This
+release is the fix, not a green-washed run: the browser job has to pass on this
+commit.
+
 ## [0.76.7] — the name on the screen, and a pad you can hold
 
 **The title screen finally says Wildsign.** v0.76.4 renamed the product, but the

@@ -108,6 +108,14 @@ export function useWalkKeyboard(bindings: KeyBindings): boolean {
       if (dir) {
         e.preventDefault();
         input.press(e.code, dir, performance.now(), e.repeat);
+        // A fresh press must turn and step inside this event. The next key can
+        // arrive before the next animation frame (tap a direction, then A to
+        // talk), and waiting for the frame faced the player the old way: the
+        // confirm looked past whoever they had just turned toward.
+        if (!e.repeat) {
+          const step = input.due(performance.now());
+          if (step) game.move(step);
+        }
         return;
       }
       if (confirm) {

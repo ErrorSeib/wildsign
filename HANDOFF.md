@@ -1,8 +1,15 @@
 # Handoff
 
-Updated 2026-12-01 (v0.76.7). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-01 (v0.76.8). Read `AGENTS.md` first, then `ROADMAP.md`.
 
-## Current build (v0.76.7)
+## Current build (v0.76.8)
+
+**Turn before you talk.** 0.76.5's stride clock applied a fresh direction press
+on the next animation frame, so ArrowLeft immediately followed by Enter
+interacted before the player had turned. The browser smoke caught it on every
+push since `827ffc3` and stayed red through the 0.76.6 and 0.76.7 releases. A
+fresh press now steps inside its own keydown (`useWalkKeyboard`); held keys and
+the pad still run on the clock. 0.76.8 exists to take that job green.
 
 **The title screen says the game's name.** v0.76.4 renamed the product, and the
 page title, window title, installer and release filenames all changed — but the
@@ -35,26 +42,29 @@ GPU and no desktop session, and its Chromium cannot launch (missing
 from CI's text QA. Touch feel, hold cadence and multitouch are asserted in the
 headless scheduler and in the DOM wiring, not felt on a device.
 
+## Published: v0.76.7 (2026-12-01)
+
+Release [`464386742`](https://github.com/kidseib/wildsign/releases/tag/v0.76.7),
+tag `v0.76.7` on `26ddb481af3c24611e134e237fb1759a41a5c442`, `draft:false`,
+`prerelease:true`, **seven assets**, all `state:uploaded`, `SHA256SUMS.txt`
+590 B with digest `07f0700893e344001874d16f4950f834d5c9ef79af325876f1ef652b71cebd6b`.
+Publishing run `46593141961` passed all five jobs. Per-asset digests and the tag
+caveat (the tag sits on the payload commit that first carried `0.76.7`, four
+docs commits before the end of the session) are in
+`docs/releases/0.76.7-evidence.md`, together with the red `Browser smoke` run
+`46593142045` that 0.76.8 fixes.
+
 ## Published: v0.76.6 (2026-12-01)
 
-Release [`464329711`](https://github.com/kidseib/wildsign/releases/tag/v0.76.6),
-tag `v0.76.6` on `0ae962db55239b395ecfdb5448fa4e0e1d78b3a2`, `draft:false`,
-`prerelease:true`, **seven assets**, all `state:uploaded`:
-`Wildsign-0.76.6-Windows-Setup.exe` (122,624,963 B),
-`Wildsign-0.76.6-Windows-Portable.exe` (111,641,617 B),
-`Wildsign-0.76.6-win.zip` (154,650,674 B),
-`Wildsign-0.76.6-Linux-x86_64.AppImage` (126,798,335 B),
-`Wildsign-0.76.6-Linux-x64.tar.gz` (121,047,600 B),
-`wildsign-v0.76.6-source.zip` (46,906,082 B) and `SHA256SUMS.txt` (590 B,
-digest `706a44b4108bd5b47b404d32aaa9344912f1274cba17a8c427e99354405ba872`).
-Release run `46583475480` passed Resolve version, Gates (including Chromium text
-QA), Package Linux, Package Windows and Publish and verify. The publish job
-downloaded all seven files back and ran `sha256sum -c` before going green, and
-confirmed the tag points at the commit it built. Per-asset digests:
-`docs/releases/0.76.6-evidence.md`.
+Release `464329711`, tag on `0ae962db55239b395ecfdb5448fa4e0e1d78b3a2`, seven
+assets, `SHA256SUMS.txt` digest
+`706a44b4108bd5b47b404d32aaa9344912f1274cba17a8c427e99354405ba872`, run
+`46583475480` green. Full detail: `docs/releases/0.76.6-evidence.md`.
 
 ## Previous published builds
 
+- **v0.76.7** — the title screen says Wildsign, the pad is a held control.
+- **v0.76.6** — walkable buried caches, speckled motes, left pad, quieter HUD.
 - **v0.76.5** — movement stride. Release `464194976`, tag on `bf8e9fe`, run
   `46559594089` green, seven assets, `prerelease:true`.
 - **v0.76.4** — the product renamed to Wildsign with the Electron profile copy.

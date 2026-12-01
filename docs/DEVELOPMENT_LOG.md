@@ -5,6 +5,35 @@ was verified, what was not.
 
 ---
 
+## 2026-12-01 (16) — turn before you talk (v0.76.8)
+
+**The browser smoke had been red for three releases.** Its first test presses
+ArrowLeft and then Enter to talk to Rook. Since the 0.76.5 stride-clock
+extraction (`827ffc3`, 02:06) a fresh direction press was applied on the next
+animation frame, so the confirm arrived before the player had turned and looked
+past Rook; `.dialog-choices .choice` stayed empty. Runs at 02:07, 05:28, 06:32,
+06:41, 06:47 got the same failure, and 0.76.6 and 0.76.7 published while it was
+red — the release workflow does not gate on `browser-smoke.yml`. I read the
+failing job's log and Playwright error context (world screen at Rook's Workshop,
+no dialog) before touching anything, and confirmed the frame race from
+`useWalkKeyboard` plus a re-read of `store.move`, which sets `player.dir`
+first.
+
+**Fix.** A fresh (non-repeat) direction press now calls `input.due()` and
+`game.move()` inside the same keydown. The stride clock still owns held keys and
+the pad still feeds it; a fresh press no longer sits out a frame before turning.
+
+**Also published, honestly.** 0.76.7 (release `464386742`, run `46593141961`, all
+five jobs green, seven assets, sums digest `07f07008…`) shipped the title rename
+and the held pad. Its tag points at the payload commit that first carried
+`0.76.7`, because the workflow releases on the version change rather than on the
+last docs commit; `docs/releases/0.76.7-evidence.md` records that and the red
+smoke run instead of presenting the release as clean.
+
+**Gate.** `npx tsc --noEmit`, `npm test` (803 smoke checks), `npm run build`
+locally; the CI browser job is the confirmation for this fix and must be green
+on the 0.76.8 commit.
+
 ## 2026-12-01 (15) — a name on the screen, and a pad you can hold (v0.76.7)
 
 **The title screen said the retired name.** v0.76.4 renamed the product, but the
