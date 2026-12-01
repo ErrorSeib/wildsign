@@ -1,0 +1,1455 @@
+{
+  "schema": 1,
+  "source": {
+    "release": "v0.76.8",
+    "commit": "e91a66929b948307923dca1228290a38aa7dedff",
+    "contentCommit": "0ae962db55239b395ecfdb5448fa4e0e1d78b3a2"
+  },
+  "start": {
+    "x": 8,
+    "y": 12
+  },
+  "zones": [
+    {
+      "id": "alder_hollow",
+      "mood": {
+        "tint": "#ffd9a0",
+        "alpha": 0.1,
+        "weather": "motes"
+      },
+      "world": {
+        "x": 0,
+        "y": 0
+      },
+      "name": "Alder Hollow",
+      "kind": "town",
+      "palette": {
+        "ground": "#5f8a4a",
+        "groundAlt": "#6b9852",
+        "path": "#c9a878",
+        "grass": "#3f7036",
+        "water": "#3d80aa",
+        "tree": "#2b5531",
+        "wall": "#8d6b4a",
+        "sky": "#1b2a22"
+      },
+      "tiles": [
+        "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+        "T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T",
+        "T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T",
+        "T,HHHHHH,,,HHHHHH,,,,HHHHHH,,T",
+        "T,HHHHHH,,,HHHHHH,,,,HHHHHH,,T",
+        "T,HHHHDH,,,HHHHDH,,,,HHHHDH,,T",
+        "T,,,,,ss,,,,,,ss,,,,,,,ss,,,,T",
+        "T.......~~....................",
+        "Twwwwwww~~wwwwwwwwwwwwwwwwwwwT",
+        "Twwwwwww~~wwwwwwwwwwwwwwwwwwwT",
+        "T,,,,,,,,,,,,ff,,,,,,,,ff,,,,T",
+        "T,RR,,,,,,,,,,,,RR,,,,RR,,,,,T",
+        "T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T",
+        "T,========,c,,,,,,,,c,,,,TTT,T",
+        "T,=ffffff,,,vvvvvvvsc,,,,TTT,T",
+        "T,=ffffff=,,,,,,,,,,,,,,,,,,,T",
+        "T,========,,,,,,,,,,,,,,,TTT,T",
+        "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+      ],
+      "warps": [
+        {
+          "x": 6,
+          "y": 5,
+          "to": "workshop",
+          "tx": 6,
+          "ty": 6,
+          "label": "Rook's Workshop"
+        },
+        {
+          "x": 15,
+          "y": 5,
+          "to": "alder_bridge_office",
+          "tx": 5,
+          "ty": 5,
+          "label": "Bridge office"
+        },
+        {
+          "x": 25,
+          "y": 5,
+          "to": "alder_cooperage",
+          "tx": 5,
+          "ty": 5,
+          "label": "Cooperage"
+        }
+      ],
+      "objects": [
+        {
+          "id": "rook_bench",
+          "x": 9,
+          "y": 5,
+          "kind": "sign",
+          "lines": [
+            "ROOK — Mill-Workshop & Device Repair",
+            "The window is warm. Someone is hammering something inside."
+          ]
+        },
+        {
+          "id": "mender_ilse",
+          "x": 16,
+          "y": 6,
+          "kind": "mender",
+          "name": "Mender Ilse",
+          "dir": "down",
+          "color": "#e8e2d2",
+          "hair": "#b9b3a2",
+          "lines": [
+            "Come in, come in. Let me look at them."
+          ]
+        },
+        {
+          "id": "harlow",
+          "x": 4,
+          "y": 11,
+          "kind": "shop",
+          "name": "Harlow",
+          "dir": "down",
+          "color": "#c98b3f",
+          "hair": "#4a3524",
+          "lines": [
+            "Devices, salves, poultices. Everything a Warden pretends not to need."
+          ]
+        },
+        {
+          "id": "juno",
+          "x": 10,
+          "y": 10,
+          "kind": "script",
+          "script": "juno",
+          "name": "Juno",
+          "dir": "left",
+          "color": "#d9692f",
+          "hair": "#2f2033"
+        },
+        {
+          "id": "merrit",
+          "x": 4,
+          "y": 6,
+          "kind": "npc",
+          "name": "Old Merrit",
+          "dir": "right",
+          "color": "#6f7f8c",
+          "hair": "#d8d2c4",
+          "lines": [
+            "Rook was a Warden before the Wardens got ideas, you know.",
+            "Him and that Cassiel. Thick as two planks, once.",
+            "Now one of them mends kettles and the other one wants to put the whole valley in a box."
+          ]
+        },
+        {
+          "id": "pip",
+          "x": 16,
+          "y": 10,
+          "kind": "npc",
+          "name": "Pip",
+          "dir": "left",
+          "color": "#4f7fbf",
+          "hair": "#8a5a2b",
+          "lines": [
+            "If you stand by the millrace at the west end you can hear something buzzing.",
+            "Da says it's the wheel. Da says a lot of things."
+          ]
+        },
+        {
+          "id": "town_sign",
+          "x": 7,
+          "y": 7,
+          "kind": "sign",
+          "lines": [
+            "ALDER HOLLOW — pop. 214",
+            "Mind the millrace. It is deeper than it looks."
+          ]
+        },
+        {
+          "id": "hatch",
+          "x": 2,
+          "y": 7,
+          "kind": "script",
+          "script": "hatch",
+          "name": "Humming hatch",
+          "lines": []
+        },
+        {
+          "id": "town_cache",
+          "x": 17,
+          "y": 12,
+          "kind": "item",
+          "itemId": "poultice",
+          "count": 1,
+          "hidden": true,
+          "lines": [
+            "Something is half-buried in the grass."
+          ]
+        }
+      ],
+      "decor": [
+        {
+          "id": "barrel_harlow",
+          "x": 2,
+          "y": 12,
+          "kind": "barrel"
+        },
+        {
+          "id": "crate_workshop",
+          "x": 2,
+          "y": 5,
+          "kind": "crate"
+        },
+        {
+          "id": "bench_green",
+          "x": 12,
+          "y": 12,
+          "kind": "bench"
+        },
+        {
+          "id": "planter_ilse",
+          "x": 14,
+          "y": 6,
+          "kind": "planter"
+        },
+        {
+          "id": "lamp_crossing",
+          "x": 12,
+          "y": 7,
+          "kind": "lamp"
+        },
+        {
+          "id": "laundry_east",
+          "x": 27,
+          "y": 6,
+          "kind": "laundry"
+        },
+        {
+          "id": "well_west",
+          "x": 25,
+          "y": 12,
+          "kind": "well"
+        }
+      ],
+      "walkable": [
+        "000000000000000000000000000000",
+        "011111111111111111111111111110",
+        "011111111111111111111111111110",
+        "010000001110000001111000000110",
+        "010000001110000001111000000110",
+        "010000001010000001111000000110",
+        "011101111111110101111111111010",
+        "010111101111111111111111111111",
+        "000000001100000000000000000000",
+        "000000001100000000000000000000",
+        "011111111101111101111111111110",
+        "010001111111111100111100111110",
+        "010111111111011111111111101110",
+        "010000000010111111110111100010",
+        "010111111111111111110111100010",
+        "010111111011111111111111111110",
+        "010000000011111111111111100010",
+        "000000000000000000000000000000"
+      ]
+    },
+    {
+      "id": "millrace_path",
+      "mood": {
+        "tint": "#a8d4e0",
+        "alpha": 0.08,
+        "weather": "motes"
+      },
+      "world": {
+        "x": 30,
+        "y": 0
+      },
+      "name": "Millrace Path",
+      "kind": "route",
+      "palette": {
+        "ground": "#4f7c42",
+        "groundAlt": "#587f47",
+        "path": "#b59a72",
+        "grass": "#37622f",
+        "water": "#2f6f96",
+        "tree": "#234a29",
+        "wall": "#6d5a44",
+        "sky": "#141d16"
+      },
+      "encounterRate": 0.16,
+      "tiles": [
+        "TTTTTTTTTTTTTTT.TTTTTTTTTTTTTT",
+        "T,,,,,,,,,,,,,,,,ww,,,,,,,,,,T",
+        "T,,,,,,,,,,,,,sssww,,,,,,,,,,T",
+        "T,..........................,T",
+        "T,ff,,,,,,,,=====ww,,,,,,,,,,T",
+        "T,,ggg.ggggggggggww,ggggggg,,T",
+        "T,,ggg.ggggggggggww,gTTTTgg,,T",
+        ".................ww,gTTTTgg,,T",
+        "T,,ggg.ggggggggggww,gTTTTgg,,T",
+        "T,,ggg.ggggggggggww,gg,gggg,,T",
+        "T,,,,,,c,vvvvvv,cww,,,,,,,,,,T",
+        "T,,,,,,,,......,,ww,ggggggg,,T",
+        "T,,,,,,,,......,,,w,,,TTTT,,,T",
+        "T,..............,ww,,,T,,T,,,T",
+        "T,,,,,,,,,,,,,,,,ww,,,T,TT,,,T",
+        "T,,,,,,,,,,,,,,,,ww,,,T,TT,,,T",
+        "T,,,,,,,,,,,,,f,s~~s,f,,,,,,,T",
+        "T,,,,,,,,,,,,,,,,ww,,,,,,,,,,T",
+        "T,,,,,,,,,,,,,,,,ww,,,,,,,,,,T",
+        "TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+      ],
+      "warps": [],
+      "roamers": [
+        {
+          "species": "Petalpuff",
+          "min": 6,
+          "max": 7,
+          "x": 8,
+          "y": 5,
+          "radius": 3
+        },
+        {
+          "species": "Boughbeast",
+          "min": 7,
+          "max": 7,
+          "x": 8,
+          "y": 12,
+          "radius": 4
+        },
+        {
+          "species": "Coilit",
+          "min": 6,
+          "max": 7,
+          "x": 14,
+          "y": 8,
+          "radius": 3
+        }
+      ],
+      "encounters": [
+        {
+          "species": "Spriglet",
+          "min": 3,
+          "max": 6,
+          "weight": 20
+        },
+        {
+          "species": "Mossip",
+          "min": 3,
+          "max": 5,
+          "weight": 12
+        },
+        {
+          "species": "Creepcap",
+          "min": 3,
+          "max": 5,
+          "weight": 10
+        },
+        {
+          "species": "Fluffin",
+          "min": 3,
+          "max": 6,
+          "weight": 14
+        },
+        {
+          "species": "Chirpet",
+          "min": 3,
+          "max": 5,
+          "weight": 10
+        },
+        {
+          "species": "Pebblit",
+          "min": 4,
+          "max": 6,
+          "weight": 10
+        },
+        {
+          "species": "Zaplet",
+          "min": 4,
+          "max": 6,
+          "weight": 8
+        },
+        {
+          "species": "Finlet",
+          "min": 4,
+          "max": 6,
+          "weight": 6
+        },
+        {
+          "species": "Bubblit",
+          "min": 5,
+          "max": 6,
+          "weight": 5
+        },
+        {
+          "species": "Thistlewick",
+          "min": 5,
+          "max": 6,
+          "weight": 3
+        },
+        {
+          "species": "Petalpuff",
+          "min": 5,
+          "max": 6,
+          "weight": 2
+        },
+        {
+          "species": "Fernick",
+          "min": 3,
+          "max": 5,
+          "weight": 5
+        },
+        {
+          "species": "Acorny",
+          "min": 3,
+          "max": 5,
+          "weight": 5
+        },
+        {
+          "species": "Rootling",
+          "min": 3,
+          "max": 5,
+          "weight": 4
+        },
+        {
+          "species": "Stalklet",
+          "min": 4,
+          "max": 6,
+          "weight": 4
+        },
+        {
+          "species": "Vinesque",
+          "min": 4,
+          "max": 6,
+          "weight": 3
+        },
+        {
+          "species": "Sunbloom",
+          "min": 5,
+          "max": 6,
+          "weight": 2
+        },
+        {
+          "species": "Crabble",
+          "min": 4,
+          "max": 6,
+          "weight": 5
+        },
+        {
+          "species": "Eelip",
+          "min": 4,
+          "max": 6,
+          "weight": 4
+        },
+        {
+          "species": "Gulpip",
+          "min": 4,
+          "max": 6,
+          "weight": 4
+        },
+        {
+          "species": "Rayfin",
+          "min": 4,
+          "max": 6,
+          "weight": 4
+        },
+        {
+          "species": "Coralit",
+          "min": 5,
+          "max": 6,
+          "weight": 3
+        },
+        {
+          "species": "Puddlet",
+          "min": 3,
+          "max": 5,
+          "weight": 4
+        },
+        {
+          "species": "Depthlamp",
+          "min": 5,
+          "max": 6,
+          "weight": 2
+        },
+        {
+          "species": "Krakenet",
+          "min": 5,
+          "max": 6,
+          "weight": 2
+        },
+        {
+          "species": "Foamwright",
+          "min": 5,
+          "max": 6,
+          "weight": 2
+        },
+        {
+          "species": "Pipwing",
+          "min": 4,
+          "max": 6,
+          "weight": 4
+        },
+        {
+          "species": "Driftling",
+          "min": 4,
+          "max": 6,
+          "weight": 3
+        },
+        {
+          "species": "Breezlet",
+          "min": 5,
+          "max": 6,
+          "weight": 2
+        }
+      ],
+      "objects": [
+        {
+          "id": "route_sign",
+          "x": 2,
+          "y": 6,
+          "kind": "sign",
+          "lines": [
+            "MILLRACE PATH",
+            "North: Slagmoor. Mind the grass after dark."
+          ]
+        },
+        {
+          "id": "mira",
+          "x": 5,
+          "y": 4,
+          "kind": "trainer",
+          "name": "Mira",
+          "dir": "down",
+          "color": "#b4533f",
+          "hair": "#3a2a1e",
+          "trainer": {
+            "id": "mira",
+            "name": "Mira",
+            "title": "Mill-hand",
+            "team": [
+              {
+                "species": "Chirpet",
+                "level": 7
+              },
+              {
+                "species": "Mossip",
+                "level": 7
+              }
+            ],
+            "intro": [
+              "You are Rook's, aren't you? He said you would come past.",
+              "Let me see what he gave you. Two of mine against whatever you have."
+            ],
+            "defeat": [
+              "Ha! All right. He picked a good one.",
+              "Take this and do not tell him I went easy."
+            ],
+            "win": [
+              "Rook always did overfeed his kettles."
+            ],
+            "reward": 300,
+            "after": [
+              "The grass up north is thicker. Bigger things live in it."
+            ]
+          }
+        },
+        {
+          "id": "wat",
+          "x": 12,
+          "y": 3,
+          "kind": "trainer",
+          "name": "Wat",
+          "dir": "down",
+          "color": "#4f7a8a",
+          "hair": "#2b2a26",
+          "trainer": {
+            "id": "wat",
+            "name": "Wat",
+            "title": "Line-fisher",
+            "team": [
+              {
+                "species": "Gulpip",
+                "level": 7
+              },
+              {
+                "species": "Puddlet",
+                "level": 9
+              }
+            ],
+            "intro": [
+              "Rook's apprentice. He said you would be along before the water dropped.",
+              "Two on the line and nothing else to do. Sit with me a minute."
+            ],
+            "defeat": [
+              "Mm. He taught you the feet, at least.",
+              "North path is shorter than it looks and wetter than it should be. Go on."
+            ],
+            "win": [
+              "Water always wins. Do not take it personally."
+            ],
+            "reward": 280,
+            "after": [
+              "The stream is low enough to walk the old stones. Something silver went under the bridge."
+            ]
+          }
+        },
+        {
+          "id": "tam",
+          "x": 16,
+          "y": 9,
+          "kind": "trainer",
+          "name": "Tam",
+          "dir": "left",
+          "color": "#7a6b8f",
+          "hair": "#c9c1b0",
+          "trainer": {
+            "id": "tam",
+            "name": "Tam",
+            "title": "Bank-watcher",
+            "team": [
+              {
+                "species": "Pebblit",
+                "level": 9
+              }
+            ],
+            "intro": [
+              "Sit. No — stand. Stand and fight, that is the custom."
+            ],
+            "defeat": [
+              "Stone loses to patience. Every time."
+            ],
+            "win": [
+              "Told you. Stone loses to nothing."
+            ],
+            "reward": 250,
+            "after": [
+              "That hatch down by the mill? Been humming since before you were born."
+            ]
+          }
+        },
+        {
+          "id": "pell",
+          "x": 10,
+          "y": 13,
+          "kind": "trainer",
+          "name": "Pell",
+          "dir": "right",
+          "color": "#b07a3f",
+          "hair": "#6b3a24",
+          "trainer": {
+            "id": "pell",
+            "name": "Pell",
+            "title": "Mill-runner",
+            "team": [
+              {
+                "species": "Chirpet",
+                "level": 9
+              },
+              {
+                "species": "Breezlet",
+                "level": 9
+              }
+            ],
+            "intro": [
+              "You are the one who went up the hatch. Everyone has heard by now.",
+              "I run messages between the mills. I can run a battle too. Try me."
+            ],
+            "defeat": [
+              "Fast enough. Rook is going to be unbearable about this.",
+              "If you see Tam up the road, tell him I am still ahead of him on deliveries."
+            ],
+            "win": [
+              "Messages, then. Come back when your feet are quicker."
+            ],
+            "reward": 320,
+            "after": [
+              "The farther north you go, the less the mills matter. People up there count things instead."
+            ]
+          }
+        },
+        {
+          "id": "sedge",
+          "x": 5,
+          "y": 14,
+          "kind": "trainer",
+          "name": "Sedge",
+          "dir": "up",
+          "color": "#4a6b5a",
+          "hair": "#2a1f18",
+          "trainer": {
+            "id": "sedge",
+            "name": "Sedge",
+            "title": "Bank-runner",
+            "team": [
+              {
+                "species": "Gulpip",
+                "level": 6
+              },
+              {
+                "species": "Chirpet",
+                "level": 7
+              }
+            ],
+            "intro": [
+              "You are the one with Rook's kettle. I have minded this bank since before you could walk it.",
+              "Two of mine. No devices, no running. Just feet."
+            ],
+            "defeat": [
+              "Fast. Rook always did pick the quick ones.",
+              "Tell Pell I held the bank. He will pretend not to care."
+            ],
+            "win": [
+              "The bank holds. It always holds."
+            ],
+            "reward": 260,
+            "after": [
+              "The water is low. You can see the old stones under the bridge from here."
+            ]
+          }
+        },
+        {
+          "id": "orla",
+          "x": 7,
+          "y": 15,
+          "kind": "trainer",
+          "name": "Orla",
+          "dir": "up",
+          "color": "#7a6b3f",
+          "hair": "#5a3a24",
+          "trainer": {
+            "id": "orla",
+            "name": "Orla",
+            "title": "Reed-cutter",
+            "team": [
+              {
+                "species": "Puddlet",
+                "level": 7
+              },
+              {
+                "species": "Mossip",
+                "level": 7
+              }
+            ],
+            "intro": [
+              "Careful where you step. The reeds are cut sharp this year.",
+              "You look like you can take a wet lesson."
+            ],
+            "defeat": [
+              "Wet lesson delivered. You are still standing, so it took.",
+              "Go on up. The moor is drier and meaner."
+            ],
+            "win": [
+              "Reeds always win. Ask the bank."
+            ],
+            "reward": 270,
+            "after": [
+              "Mira is up the path with her two. She has been waiting for someone worth waiting for."
+            ]
+          }
+        },
+        {
+          "id": "hollis",
+          "x": 3,
+          "y": 13,
+          "kind": "trainer",
+          "name": "Hollis",
+          "dir": "right",
+          "color": "#5a6b4a",
+          "hair": "#3a3028",
+          "trainer": {
+            "id": "hollis",
+            "name": "Hollis",
+            "title": "Lock-keeper",
+            "team": [
+              {
+                "species": "Chirpet",
+                "level": 9
+              },
+              {
+                "species": "Breezlet",
+                "level": 10
+              }
+            ],
+            "intro": [
+              "Lock is shut for the morning. You can wait, or earn the wait.",
+              "Two of mine. Quickly."
+            ],
+            "defeat": [
+              "Quickly enough. The lock opens at noon either way."
+            ],
+            "win": [
+              "The lock stays shut."
+            ],
+            "reward": 340,
+            "after": [
+              "Pell bets on the races. He is wrong about most of them."
+            ]
+          }
+        },
+        {
+          "id": "rill",
+          "x": 12,
+          "y": 14,
+          "kind": "trainer",
+          "name": "Rill",
+          "dir": "up",
+          "color": "#4a5a6b",
+          "hair": "#8a5a2a",
+          "trainer": {
+            "id": "rill",
+            "name": "Rill",
+            "title": "Boat-hand",
+            "team": [
+              {
+                "species": "Gulpip",
+                "level": 9
+              },
+              {
+                "species": "Puddlet",
+                "level": 10
+              }
+            ],
+            "intro": [
+              "I pull things out of this water for a living.",
+              "Let us see if you float."
+            ],
+            "defeat": [
+              "You float. Barely."
+            ],
+            "win": [
+              "Down you go."
+            ],
+            "reward": 330,
+            "after": [
+              "Bo has been talking about a silver shape under the bridge all week."
+            ]
+          }
+        },
+        {
+          "id": "bo",
+          "x": 3,
+          "y": 12,
+          "kind": "npc",
+          "name": "Ferryman Bo",
+          "dir": "right",
+          "color": "#8a6a3f",
+          "hair": "#4a3a2a",
+          "lines": [
+            "Water is low this year. You can see the old stones under the bridge.",
+            "Something big moved down there last week. Big and silver."
+          ]
+        },
+        {
+          "id": "warden_post",
+          "x": 26,
+          "y": 4,
+          "kind": "npc",
+          "name": "Road Warden",
+          "dir": "down",
+          "color": "#4a5b6b",
+          "hair": "#2f2a26",
+          "lines": [
+            "North road is shut. Ashguild has the foundry and the foundry has the road.",
+            "Come back when the story catches up with you."
+          ]
+        },
+        {
+          "id": "route_cache",
+          "x": 17,
+          "y": 12,
+          "kind": "item",
+          "itemId": "salve",
+          "count": 2,
+          "hidden": true,
+          "lines": [
+            "A bundle tied to a root, forgotten by someone in a hurry."
+          ]
+        }
+      ],
+      "walkable": [
+        "000000000000000100000000000000",
+        "011111111111111110011111111110",
+        "011111111111111110011111111110",
+        "011111111111011111111111111110",
+        "011110111111000000011111110110",
+        "011111111111111110011111111110",
+        "010111111111111110011000011110",
+        "111111111111111110011000011110",
+        "011111111111111110011000011110",
+        "011111111111111100011111111110",
+        "011111101111111100011111111110",
+        "011111111111111110011111111110",
+        "011011111111111111011100001110",
+        "011011111101111110011101101110",
+        "011110111111011110011101001110",
+        "011111101111111110011101001110",
+        "011111111111111111111111111110",
+        "011111111111111110011111111110",
+        "011111111111111110011111111110",
+        "000000000000000000000000000000"
+      ]
+    }
+  ],
+  "species": [
+    {
+      "id": 1,
+      "name": "Spriglet",
+      "types": [
+        "Verdant"
+      ],
+      "stage": 1,
+      "line": 0,
+      "base": {
+        "hp": 60,
+        "atk": 54,
+        "def": 66,
+        "spd": 45
+      },
+      "total": 225,
+      "catchRate": 180,
+      "flavor": "A seed-nibbling sprout with two blunt buds where antlers will be. Startles into thorns, then apologises.",
+      "arch": "quad",
+      "learnset": [
+        {
+          "level": 1,
+          "moveId": "sprout_tap"
+        },
+        {
+          "level": 4,
+          "moveId": "bramble_hook"
+        },
+        {
+          "level": 7,
+          "moveId": "spore_cloud"
+        },
+        {
+          "level": 12,
+          "moveId": "vine_snap"
+        },
+        {
+          "level": 18,
+          "moveId": "mend"
+        },
+        {
+          "level": 26,
+          "moveId": "bloom_burst"
+        },
+        {
+          "level": 38,
+          "moveId": "sap_siphon"
+        },
+        {
+          "level": 62,
+          "moveId": "heartwood_break"
+        },
+        {
+          "level": 72,
+          "moveId": "sig_0"
+        },
+        {
+          "level": 74,
+          "moveId": "bark_shelter"
+        },
+        {
+          "level": 76,
+          "moveId": "root_quake"
+        },
+        {
+          "level": 86,
+          "moveId": "worldroot"
+        }
+      ],
+      "evolvesAt": 16,
+      "evoInto": 2,
+      "level": 6,
+      "equipped": [
+        "sprout_tap",
+        "bramble_hook"
+      ],
+      "acts": [
+        {
+          "id": "cup",
+          "label": "Cup",
+          "hint": "Calm +1. Hold your hands like a seed.",
+          "effect": "calm",
+          "line": "You cup your hands like a seed. It leans in, thorns half-out, and decides you are not a bird."
+        },
+        {
+          "id": "prune",
+          "label": "Prune",
+          "hint": "Calm +1, its Speed drops.",
+          "effect": "slow",
+          "line": "You snap a dead bud off the fence post. It watches your fingers work and forgets to keep its feet moving."
+        }
+      ]
+    },
+    {
+      "id": 31,
+      "name": "Crabble",
+      "types": [
+        "Tide"
+      ],
+      "stage": 1,
+      "line": 14,
+      "base": {
+        "hp": 53,
+        "atk": 57,
+        "def": 64,
+        "spd": 52
+      },
+      "total": 226,
+      "catchRate": 180,
+      "flavor": "A thumb-sized crab that glues bottle glass to its back and defends it with enormous seriousness.",
+      "arch": "insect",
+      "learnset": [
+        {
+          "level": 1,
+          "moveId": "ripple_slap"
+        },
+        {
+          "level": 4,
+          "moveId": "brine_flick"
+        },
+        {
+          "level": 7,
+          "moveId": "chill_brine"
+        },
+        {
+          "level": 12,
+          "moveId": "brace"
+        },
+        {
+          "level": 18,
+          "moveId": "undertow"
+        },
+        {
+          "level": 26,
+          "moveId": "maelstrom"
+        },
+        {
+          "level": 52,
+          "moveId": "tide_leech"
+        },
+        {
+          "level": 62,
+          "moveId": "abyss_press"
+        },
+        {
+          "level": 72,
+          "moveId": "sig_14"
+        },
+        {
+          "level": 74,
+          "moveId": "deep_breath"
+        },
+        {
+          "level": 76,
+          "moveId": "tidal_crush"
+        },
+        {
+          "level": 86,
+          "moveId": "world_current"
+        }
+      ],
+      "evolvesAt": 16,
+      "evoInto": 32,
+      "level": 5,
+      "equipped": [
+        "ripple_slap",
+        "brine_flick"
+      ],
+      "acts": [
+        {
+          "id": "glass",
+          "label": "Glass",
+          "hint": "Calm +1. Hold bottle glass up to the light.",
+          "effect": "calm",
+          "line": "You hold a piece of bottle glass to the light. It comes all the way over to look through it."
+        },
+        {
+          "id": "shell",
+          "label": "Shell",
+          "hint": "Calm +1, its Attack drops.",
+          "effect": "guard_down",
+          "line": "You tap its shell twice, politely. It lifts to let you, and its claws come open on their own."
+        }
+      ]
+    }
+  ],
+  "moves": {
+    "abyss_press": {
+      "id": "abyss_press",
+      "name": "Abyss Press",
+      "type": "Tide",
+      "power": 125,
+      "acc": 75,
+      "pp": 8,
+      "kind": "damage",
+      "desc": "The weight of the deep arrives in one step."
+    },
+    "bark_shelter": {
+      "id": "bark_shelter",
+      "name": "Bark Shelter",
+      "type": "Verdant",
+      "power": 0,
+      "acc": 100,
+      "pp": 10,
+      "kind": "buff",
+      "stat": "def",
+      "stages": 2,
+      "desc": "Closes over itself like a knot in old wood. Sharply raises defence."
+    },
+    "bloom_burst": {
+      "id": "bloom_burst",
+      "name": "Bloom Burst",
+      "type": "Verdant",
+      "power": 110,
+      "acc": 75,
+      "pp": 8,
+      "kind": "damage",
+      "desc": "A violent unfurling of every bud at once."
+    },
+    "brace": {
+      "id": "brace",
+      "name": "Brace",
+      "type": "Tide",
+      "power": 0,
+      "acc": 100,
+      "pp": 15,
+      "kind": "buff",
+      "stat": "def",
+      "stages": 1,
+      "desc": "Settles low and firms up. Raises defence."
+    },
+    "bramble_hook": {
+      "id": "bramble_hook",
+      "name": "Bramble Hook",
+      "type": "Verdant",
+      "power": 55,
+      "acc": 100,
+      "pp": 20,
+      "kind": "damage",
+      "desc": "A hooked thorn drags the target off balance."
+    },
+    "brine_flick": {
+      "id": "brine_flick",
+      "name": "Brine Flick",
+      "type": "Tide",
+      "power": 55,
+      "acc": 100,
+      "pp": 20,
+      "kind": "damage",
+      "desc": "A stinging spray thrown from the wrist."
+    },
+    "chill_brine": {
+      "id": "chill_brine",
+      "name": "Chill Brine",
+      "type": "Tide",
+      "power": 0,
+      "acc": 90,
+      "pp": 15,
+      "kind": "status",
+      "status": "frostbite",
+      "desc": "Bitter cold brine that bites at the skin."
+    },
+    "deep_breath": {
+      "id": "deep_breath",
+      "name": "Deep Breath",
+      "type": "Tide",
+      "power": 0,
+      "acc": 100,
+      "pp": 8,
+      "kind": "heal",
+      "heal": 0.5,
+      "desc": "Fills its lungs with the cold undercurrent and closes its wounds."
+    },
+    "heartwood_break": {
+      "id": "heartwood_break",
+      "name": "Heartwood Break",
+      "type": "Verdant",
+      "power": 125,
+      "acc": 75,
+      "pp": 8,
+      "kind": "damage",
+      "desc": "Splits the oldest growth down the middle."
+    },
+    "maelstrom": {
+      "id": "maelstrom",
+      "name": "Maelstrom",
+      "type": "Tide",
+      "power": 110,
+      "acc": 75,
+      "pp": 8,
+      "kind": "damage",
+      "desc": "A spinning column of seawater."
+    },
+    "mend": {
+      "id": "mend",
+      "name": "Mend",
+      "type": "Verdant",
+      "power": 0,
+      "acc": 100,
+      "pp": 10,
+      "kind": "heal",
+      "heal": 0.33,
+      "desc": "Knits its own wounds with living fibre."
+    },
+    "ripple_slap": {
+      "id": "ripple_slap",
+      "name": "Ripple Slap",
+      "type": "Tide",
+      "power": 40,
+      "acc": 100,
+      "pp": 25,
+      "kind": "damage",
+      "desc": "A slap of hard water."
+    },
+    "root_quake": {
+      "id": "root_quake",
+      "name": "Root Quake",
+      "type": "Verdant",
+      "power": 90,
+      "acc": 90,
+      "pp": 12,
+      "kind": "damage",
+      "desc": "Roots tear up through the ground."
+    },
+    "sap_siphon": {
+      "id": "sap_siphon",
+      "name": "Sap Siphon",
+      "type": "Verdant",
+      "power": 70,
+      "acc": 95,
+      "pp": 10,
+      "kind": "damage",
+      "drain": 0.5,
+      "desc": "Drinks deep from a wound and keeps half of it."
+    },
+    "sig_0": {
+      "id": "sig_0",
+      "name": "Spriglet Charge",
+      "type": "Verdant",
+      "power": 120,
+      "acc": 80,
+      "pp": 6,
+      "kind": "damage",
+      "desc": "Spriglet's own Verdant technique, shaped by its body."
+    },
+    "sig_14": {
+      "id": "sig_14",
+      "name": "Crabble Sting",
+      "type": "Tide",
+      "power": 120,
+      "acc": 80,
+      "pp": 6,
+      "kind": "damage",
+      "desc": "Crabble's own Tide technique, shaped by its body."
+    },
+    "spore_cloud": {
+      "id": "spore_cloud",
+      "name": "Spore Cloud",
+      "type": "Verdant",
+      "power": 0,
+      "acc": 90,
+      "pp": 15,
+      "kind": "status",
+      "status": "poison",
+      "desc": "Choking spores that poison the target."
+    },
+    "sprout_tap": {
+      "id": "sprout_tap",
+      "name": "Sprout Tap",
+      "type": "Verdant",
+      "power": 40,
+      "acc": 100,
+      "pp": 25,
+      "kind": "damage",
+      "desc": "A quick flick of new growth."
+    },
+    "tidal_crush": {
+      "id": "tidal_crush",
+      "name": "Tidal Crush",
+      "type": "Tide",
+      "power": 90,
+      "acc": 90,
+      "pp": 12,
+      "kind": "damage",
+      "desc": "A wall of water folds over the target."
+    },
+    "tide_leech": {
+      "id": "tide_leech",
+      "name": "Tide Leech",
+      "type": "Tide",
+      "power": 70,
+      "acc": 95,
+      "pp": 10,
+      "kind": "damage",
+      "drain": 0.5,
+      "desc": "Clings and drinks, then lets the current take it."
+    },
+    "undertow": {
+      "id": "undertow",
+      "name": "Undertow",
+      "type": "Tide",
+      "power": 65,
+      "acc": 95,
+      "pp": 20,
+      "kind": "damage",
+      "desc": "Drags the target a little deeper."
+    },
+    "vine_snap": {
+      "id": "vine_snap",
+      "name": "Vine Snap",
+      "type": "Verdant",
+      "power": 65,
+      "acc": 95,
+      "pp": 20,
+      "kind": "damage",
+      "desc": "A whip of tough vine."
+    },
+    "world_current": {
+      "id": "world_current",
+      "name": "World Current",
+      "type": "Tide",
+      "power": 150,
+      "acc": 65,
+      "pp": 5,
+      "kind": "damage",
+      "desc": "The sea takes the field and moves it somewhere else."
+    },
+    "worldroot": {
+      "id": "worldroot",
+      "name": "Worldroot",
+      "type": "Verdant",
+      "power": 150,
+      "acc": 65,
+      "pp": 5,
+      "kind": "damage",
+      "desc": "Every root in the valley pulls at once."
+    }
+  },
+  "typeChart": {
+    "Verdant": {
+      "Verdant": 1,
+      "Ember": 0.5,
+      "Tide": 2,
+      "Volt": 1,
+      "Stone": 1,
+      "Gale": 0.5,
+      "Frost": 1,
+      "Gloom": 2
+    },
+    "Ember": {
+      "Verdant": 2,
+      "Ember": 1,
+      "Tide": 0.5,
+      "Volt": 1,
+      "Stone": 1,
+      "Gale": 2,
+      "Frost": 1,
+      "Gloom": 0.5
+    },
+    "Tide": {
+      "Verdant": 0.5,
+      "Ember": 2,
+      "Tide": 1,
+      "Volt": 1,
+      "Stone": 2,
+      "Gale": 1,
+      "Frost": 0.5,
+      "Gloom": 1
+    },
+    "Volt": {
+      "Verdant": 1,
+      "Ember": 1,
+      "Tide": 1,
+      "Volt": 1,
+      "Stone": 0.5,
+      "Gale": 2,
+      "Frost": 2,
+      "Gloom": 0.5
+    },
+    "Stone": {
+      "Verdant": 1,
+      "Ember": 1,
+      "Tide": 0.5,
+      "Volt": 2,
+      "Stone": 1,
+      "Gale": 0.5,
+      "Frost": 2,
+      "Gloom": 1
+    },
+    "Gale": {
+      "Verdant": 2,
+      "Ember": 0.5,
+      "Tide": 1,
+      "Volt": 0.5,
+      "Stone": 2,
+      "Gale": 1,
+      "Frost": 1,
+      "Gloom": 1
+    },
+    "Frost": {
+      "Verdant": 1,
+      "Ember": 1,
+      "Tide": 2,
+      "Volt": 0.5,
+      "Stone": 0.5,
+      "Gale": 1,
+      "Frost": 1,
+      "Gloom": 2
+    },
+    "Gloom": {
+      "Verdant": 0.5,
+      "Ember": 2,
+      "Tide": 1,
+      "Volt": 2,
+      "Stone": 1,
+      "Gale": 1,
+      "Frost": 0.5,
+      "Gloom": 1
+    }
+  },
+  "actEffects": {
+    "calm": {
+      "calm": 1
+    },
+    "calm_deep": {
+      "calm": 2
+    },
+    "guard_down": {
+      "calm": 1,
+      "weaken": {
+        "stat": "atk",
+        "stages": 1
+      }
+    },
+    "slow": {
+      "calm": 1,
+      "weaken": {
+        "stat": "spd",
+        "stages": 1
+      }
+    },
+    "reveal": {
+      "calm": 1,
+      "weaken": {
+        "stat": "def",
+        "stages": 1
+      }
+    },
+    "mend": {
+      "calm": 1,
+      "mend": 0.08
+    },
+    "open": {
+      "calm": 1,
+      "opens": true
+    },
+    "delay": {
+      "calm": 1,
+      "delay": true
+    }
+  },
+  "mercyCalm": 3
+}

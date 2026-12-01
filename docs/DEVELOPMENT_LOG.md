@@ -5,6 +5,16 @@ was verified, what was not.
 
 ---
 
+## 2026-12-01 — Godot remaster experiment
+
+On `godot-development`, built a native Alder Hollow millrace slice with
+imported dialogue, Spriglet and Crabble artwork, and a battle that can end
+through Fight or Mercy. Exercised both endings, bridge traversal, and the
+input foundations in Godot on Linux. Exported a Windows x64 test package.
+Windows execution and device testing remain pending. [Godot handoff](../GODOT_HANDOFF.md)
+
+---
+
 ## 2026-12-01 (16) — turn before you talk (v0.76.8)
 
 **The browser smoke had been red for three releases.** Its first test presses
