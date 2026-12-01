@@ -445,7 +445,8 @@ img.pixel,
   position: absolute;
   left: 0;
   top: 0;
-  transition: transform 0.18s linear;
+  /* Set from the input stride, so the camera never chases the player. */
+  transition: transform var(--step-ms, 190ms) linear;
   will-change: transform;
 }
 
@@ -498,7 +499,8 @@ img.pixel,
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  transition: transform 0.18s linear;
+  /* One tile per stride, walk or run, instead of a fixed 180 ms that lagged. */
+  transition: transform var(--step-ms, 190ms) linear;
   will-change: transform;
 }
 .lift::before {

@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import type { CSSProperties } from 'react';
 import type { KeyAction, KeyBindings } from './game/keys';
 import { actionForCode, isKeyCapturing } from './game/keys';
 import { ambience } from './game/ambience';
 import { music, themeForBattle, themeForZone } from './game/music';
-import { RUN_STEP_MS, WALK_STEP_MS } from './game/motion';
+import { stepMs } from './game/motion';
 import { perf } from './game/perf';
 import type { WindowScale } from './game/prefs';
 import { prefs } from './game/prefs';
@@ -31,14 +32,69 @@ function useKeyboard(bindings: KeyBindings): boolean {
   const runRef = useRef(false);
 
   useEffect(() => {
-    let lastMove = 0;
-    let held: Dir | null = null;
-    let heldKey: string | null = null;
+    /**
+     * Direction keys currently down, oldest press first. The newest press walks;
+     * releasing it falls back to a key that is still held instead of stopping.
+     */
+    const held: { code: string; dir: Dir; pressedAt: number }[] = [];
+    /** A tap that ended before it could take its step; it still walks once. */
+    let buffered: Dir | null = null;
+    /** performance.now() of the next legal step. 0 means "as soon as possible". */
+    let nextStepAt = 0;
+    let lastStepAt = 0;
+    let raf = 0;
     runRef.current = false;
     setRunning(false);
-    const release = () => {
-      held = null;
-      heldKey = null;
+
+    const activeDir = (): Dir | null => (held.length ? held[held.length - 1].dir : null);
+
+    const clearHeld = () => {
+      held.length = 0;
+      buffered = null;
+      nextStepAt = 0;
+    };
+
+    const worldReady = () =>
+      game.screen === 'world' &&
+      !game.dialog &&
+      !game.battle &&
+      game.menu === 'none' &&
+      !game.creditsOpen;
+
+    /**
+     * One fixed-cadence walk loop. The old loop stepped only when a 16 ms
+     * interval happened to find the cooldown over, and a tap that landed
+     * between steps was dropped. A rAF clock keeps an exact stride and steps a
+     * queued tap on the next boundary.
+     */
+    const frame = () => {
+      raf = requestAnimationFrame(frame);
+      if (!held.length && !buffered) {
+        nextStepAt = 0;
+        return;
+      }
+      if (!worldReady()) {
+        clearHeld();
+        return;
+      }
+      const gap = stepMs(runRef.current);
+      const now = performance.now();
+      if (nextStepAt === 0) nextStepAt = now;
+      if (now + 0.5 < nextStepAt) return;
+      const dir = activeDir() ?? buffered;
+      if (!dir) {
+        nextStepAt = 0;
+        return;
+      }
+      buffered = null;
+      lastStepAt = now;
+      game.move(dir);
+      // Accumulate instead of assigning now + gap: the stride is not a whole
+      // number of frames, so resetting the clock every step drifts against the
+      // CSS transition and reads as a tiny hitch on every tile.
+      nextStepAt += gap;
+      // A background tab or a long frame must not burst several steps at once.
+      if (nextStepAt < now) nextStepAt = now + gap;
     };
     const onKey = (e: KeyboardEvent) => {
       // Settings is listening for the next key. Do not also walk or open a menu.
@@ -54,6 +110,9 @@ function useKeyboard(bindings: KeyBindings): boolean {
         e.preventDefault();
         runRef.current = true;
         setRunning(true);
+        // The shorter stride should apply to the step already queued.
+        const soon = performance.now() + stepMs(true);
+        if (nextStepAt === 0 || nextStepAt > soon) nextStepAt = soon;
         return;
       }
       if (game.creditsOpen) {
@@ -89,28 +148,29 @@ function useKeyboard(bindings: KeyBindings): boolean {
           game.endBattle();
           return;
         }
-        // BattleView owns 1–4 now: a damaging pick has to pass through the
+        // BattleView owns 1-4 now: a damaging pick has to pass through the
         // timing bar before the engine resolves it.
         return;
       }
       if (game.screen !== 'world') {
-        release();
+        clearHeld();
         return;
       }
       const dir = action ? ACTION_DIRS[action] : undefined;
       if (dir) {
         e.preventDefault();
-        // The OS key-repeat rate varies wildly between machines. Keep the held
-        // direction here and let the fixed tick below drive every step instead.
-        held = dir;
-        heldKey = e.code;
-        if (e.repeat) return;
-        const now = performance.now();
-        const gap = runRef.current ? RUN_STEP_MS : WALK_STEP_MS;
-        if (now - lastMove >= gap) {
-          lastMove = now;
-          game.move(dir);
+        const existing = held.findIndex((h) => h.code === e.code);
+        // The OS repeat rate is not the cadence; only re-track a key whose
+        // keydown a window blur ate, and never refresh its press time.
+        if (e.repeat) {
+          if (existing < 0) held.push({ code: e.code, dir, pressedAt: performance.now() });
+          return;
         }
+        const wasIdle = held.length === 0;
+        if (existing >= 0) held.splice(existing, 1);
+        held.push({ code: e.code, dir, pressedAt: performance.now() });
+        // A fresh press never sits out the tail of the previous step.
+        if (wasIdle) nextStepAt = performance.now();
         return;
       }
       if (confirm) {
@@ -136,42 +196,28 @@ function useKeyboard(bindings: KeyBindings): boolean {
         runRef.current = false;
         setRunning(false);
       }
-      if (e.code === heldKey) release();
+      const at = held.findIndex((h) => h.code === e.code);
+      if (at < 0) return;
+      const [gone] = held.splice(at, 1);
+      if (held.length) return;
+      // Keep one step for a press that never got its own step: a quick tap
+      // should still move a tile instead of being swallowed by the cadence.
+      buffered = gone.pressedAt >= lastStepAt ? gone.dir : null;
+      if (!buffered) nextStepAt = 0;
     };
     const onBlur = () => {
-      release();
+      clearHeld();
       runRef.current = false;
       setRunning(false);
     };
 
-    // 16ms heartbeat: a held direction walks on a steady cadence instead of
-    // inheriting the operating system's key-repeat delay.
-    const tick = window.setInterval(() => {
-      if (!held) return;
-      if (
-        game.screen !== 'world' ||
-        game.dialog ||
-        game.battle ||
-        game.menu !== 'none' ||
-        game.creditsOpen
-      ) {
-        release();
-        return;
-      }
-      const gap = runRef.current ? RUN_STEP_MS : WALK_STEP_MS;
-      const now = performance.now();
-      if (now - lastMove >= gap) {
-        lastMove = now;
-        game.move(held);
-      }
-    }, 16);
-
+    raf = requestAnimationFrame(frame);
     window.addEventListener('keydown', onKey);
     window.addEventListener('keyup', onUp);
     window.addEventListener('click', onClick);
     window.addEventListener('blur', onBlur);
     return () => {
-      window.clearInterval(tick);
+      cancelAnimationFrame(raf);
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('keyup', onUp);
       window.removeEventListener('click', onClick);
@@ -321,7 +367,13 @@ export function App() {
           className={`frame${game.save?.settings.reducedMotion ? ' reduced' : ''}${
             p.smoothPixels ? ' smooth' : ''
           }`}
-          style={{ transform: `scale(${scale})` }}
+          style={
+            {
+              transform: `scale(${scale})`,
+              // The step transition and the input stride share one clock.
+              '--step-ms': `${stepMs(running)}ms`,
+            } as CSSProperties
+          }
         >
         {game.screen === 'title' ? <TitleScreen /> : null}
         {game.screen === 'world' ? <WorldView running={running} /> : null}
