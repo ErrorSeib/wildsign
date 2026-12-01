@@ -1,0 +1,278 @@
+name: one-shot movement fix
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Apply the movement patch
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          def one(text, old, new):
+              assert text.count(old) == 1, (old[:60], text.count(old))
+              return text.replace(old, new)
+
+          app = Path('src/App.tsx')
+          s = app.read_text()
+          s = one(
+              s,
+              "import { useEffect, useRef, useState, useSyncExternalStore } from 'react';",
+              "import { useEffect, useRef, useState, useSyncExternalStore } from 'react';\nimport type { CSSProperties } from 'react';",
+          )
+          s = one(s, "import { RUN_STEP_MS, WALK_STEP_MS } from './game/motion';", "import { stepMs } from './game/motion';")
+
+          start = s.index('function useKeyboard(')
+          end = s.index('/** A view of the shared sampler', start)
+          new_fn = '''function useKeyboard(bindings: KeyBindings): boolean {
+            const [running, setRunning] = useState(false);
+            const runRef = useRef(false);
+
+            useEffect(() => {
+              /**
+               * Direction keys currently down, oldest press first. The newest press walks;
+               * releasing it falls back to a key that is still held instead of stopping.
+               */
+              const held: { code: string; dir: Dir; pressedAt: number }[] = [];
+              /** A tap that ended before it could take its step; it still walks once. */
+              let buffered: Dir | null = null;
+              /** performance.now() of the next legal step. 0 means "as soon as possible". */
+              let nextStepAt = 0;
+              let lastStepAt = 0;
+              let raf = 0;
+              runRef.current = false;
+              setRunning(false);
+
+              const activeDir = (): Dir | null => (held.length ? held[held.length - 1].dir : null);
+
+              const clearHeld = () => {
+                held.length = 0;
+                buffered = null;
+                nextStepAt = 0;
+              };
+
+              const worldReady = () =>
+                game.screen === 'world' &&
+                !game.dialog &&
+                !game.battle &&
+                game.menu === 'none' &&
+                !game.creditsOpen;
+
+              /**
+               * One fixed-cadence walk loop. The old loop stepped only when a 16 ms
+               * interval happened to find the cooldown over, and a tap that landed
+               * between steps was dropped. A rAF clock keeps an exact stride and steps a
+               * queued tap on the next boundary.
+               */
+              const frame = () => {
+                raf = requestAnimationFrame(frame);
+                if (!held.length && !buffered) {
+                  nextStepAt = 0;
+                  return;
+                }
+                if (!worldReady()) {
+                  clearHeld();
+                  return;
+                }
+                const gap = stepMs(runRef.current);
+                const now = performance.now();
+                if (nextStepAt === 0) nextStepAt = now;
+                if (now + 0.5 < nextStepAt) return;
+                const dir = activeDir() ?? buffered;
+                if (!dir) {
+                  nextStepAt = 0;
+                  return;
+                }
+                buffered = null;
+                lastStepAt = now;
+                game.move(dir);
+                // Accumulate instead of assigning now + gap: the stride is not a whole
+                // number of frames, so resetting the clock every step drifts against the
+                // CSS transition and reads as a tiny hitch on every tile.
+                nextStepAt += gap;
+                // A background tab or a long frame must not burst several steps at once.
+                if (nextStepAt < now) nextStepAt = now + gap;
+              };
+              const onKey = (e: KeyboardEvent) => {
+                // Settings is listening for the next key. Do not also walk or open a menu.
+                if (isKeyCapturing()) return;
+                const target = e.target as HTMLElement | null;
+                if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+                const action = actionForCode(bindings, e.code);
+                const confirm = action === 'confirm';
+                const cancel = action === 'cancel';
+                const menu = action === 'menu';
+
+                if (action === 'run') {
+                  e.preventDefault();
+                  runRef.current = true;
+                  setRunning(true);
+                  // The shorter stride should apply to the step already queued.
+                  const soon = performance.now() + stepMs(true);
+                  if (nextStepAt === 0 || nextStepAt > soon) nextStepAt = soon;
+                  return;
+                }
+                if (game.creditsOpen) {
+                  if (cancel || confirm) {
+                    e.preventDefault();
+                    game.closeCredits();
+                  }
+                  return;
+                }
+                const dlg = game.dialog;
+                if (dlg) {
+                  if (cancel || confirm) {
+                    e.preventDefault();
+                    game.advanceDialog();
+                    return;
+                  }
+                  if (dlg.choices && /^[1-9]$/.test(e.key)) {
+                    const choice = dlg.choices[Number(e.key) - 1];
+                    if (choice) game.chooseDialog(choice.value);
+                  }
+                  return;
+                }
+                if (game.menu !== 'none') {
+                  if (cancel || menu) {
+                    e.preventDefault();
+                    game.closeMenu();
+                  }
+                  return;
+                }
+                if (game.screen === 'battle') {
+                  if (game.battle?.phase === 'over' && confirm) {
+                    e.preventDefault();
+                    game.endBattle();
+                    return;
+                  }
+                  // BattleView owns 1-4 now: a damaging pick has to pass through the
+                  // timing bar before the engine resolves it.
+                  return;
+                }
+                if (game.screen !== 'world') {
+                  clearHeld();
+                  return;
+                }
+                const dir = action ? ACTION_DIRS[action] : undefined;
+                if (dir) {
+                  e.preventDefault();
+                  const existing = held.findIndex((h) => h.code === e.code);
+                  // The OS repeat rate is not the cadence; only re-track a key whose
+                  // keydown a window blur ate, and never refresh its press time.
+                  if (e.repeat) {
+                    if (existing < 0) held.push({ code: e.code, dir, pressedAt: performance.now() });
+                    return;
+                  }
+                  const wasIdle = held.length === 0;
+                  if (existing >= 0) held.splice(existing, 1);
+                  held.push({ code: e.code, dir, pressedAt: performance.now() });
+                  // A fresh press never sits out the tail of the previous step.
+                  if (wasIdle) nextStepAt = performance.now();
+                  return;
+                }
+                if (confirm) {
+                  e.preventDefault();
+                  game.interact();
+                  return;
+                }
+                if (cancel || menu) {
+                  e.preventDefault();
+                  // Escape used to open the journal from the world. Cancel keeps that
+                  // shortcut even after the menu key is remapped elsewhere.
+                  game.openMenu('journal');
+                }
+              };
+              // One soft click for every button in the game keeps the whole interface tactile.
+              const onClick = (e: MouseEvent) => {
+                const target = e.target as HTMLElement | null;
+                const btn = target?.closest('button') as HTMLButtonElement | null;
+                if (btn && !btn.disabled) sfx.cursor();
+              };
+              const onUp = (e: KeyboardEvent) => {
+                if (actionForCode(bindings, e.code) === 'run') {
+                  runRef.current = false;
+                  setRunning(false);
+                }
+                const at = held.findIndex((h) => h.code === e.code);
+                if (at < 0) return;
+                const [gone] = held.splice(at, 1);
+                if (held.length) return;
+                // Keep one step for a press that never got its own step: a quick tap
+                // should still move a tile instead of being swallowed by the cadence.
+                buffered = gone.pressedAt >= lastStepAt ? gone.dir : null;
+                if (!buffered) nextStepAt = 0;
+              };
+              const onBlur = () => {
+                clearHeld();
+                runRef.current = false;
+                setRunning(false);
+              };
+
+              raf = requestAnimationFrame(frame);
+              window.addEventListener('keydown', onKey);
+              window.addEventListener('keyup', onUp);
+              window.addEventListener('click', onClick);
+              window.addEventListener('blur', onBlur);
+              return () => {
+                cancelAnimationFrame(raf);
+                window.removeEventListener('keydown', onKey);
+                window.removeEventListener('keyup', onUp);
+                window.removeEventListener('click', onClick);
+                window.removeEventListener('blur', onBlur);
+              };
+            }, [bindings]);
+
+            return running;
+          }'''
+          s = s[:start] + new_fn + '\n\n' + s[end:]
+
+          new_style = '''          style={
+                      {
+                        transform: `scale(${scale})`,
+                        // The step transition and the input stride share one clock.
+                        '--step-ms': `${stepMs(running)}ms`,
+                      } as CSSProperties
+                    }'''
+          s = one(s, "          style={{ transform: `scale(${scale})` }}", new_style)
+          app.write_text(s)
+
+          css = Path('src/styles.css')
+          c = css.read_text()
+          c = one(
+              c,
+              ".map {\n  position: absolute;\n  left: 0;\n  top: 0;\n  transition: transform 0.18s linear;",
+              ".map {\n  position: absolute;\n  left: 0;\n  top: 0;\n  /* Set from the input stride, so the camera never chases the player. */\n  transition: transform var(--step-ms, 190ms) linear;",
+          )
+          c = one(
+              c,
+              ".entity {\n  position: absolute;\n  left: 0;\n  top: 0;\n  width: 64px;\n  height: 128px;\n  display: flex;\n  align-items: flex-end;\n  justify-content: center;\n  transition: transform 0.18s linear;",
+              ".entity {\n  position: absolute;\n  left: 0;\n  top: 0;\n  width: 64px;\n  height: 128px;\n  display: flex;\n  align-items: flex-end;\n  justify-content: center;\n  /* One tile per stride, walk or run, instead of a fixed 180 ms that lagged. */\n  transition: transform var(--step-ms, 190ms) linear;",
+          )
+          css.write_text(c)
+          print('movement patch applied')
+          PY
+      - name: Verify
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          npm run test:smoke
+      - name: Commit
+        run: |
+          git config user.name "wildsign bot"
+          git config user.email "bot@users.noreply.github.com"
+          git rm .github/workflows/_movement-fix.yml
+          git add src/App.tsx src/styles.css
+          git commit -m "fix(movement): steady stride, buffered taps, matched animation" -m "The walk loop now runs on a rAF stride clock instead of a 16 ms interval, keeps every held direction so releasing one key no longer stops the others, and queues a tap that lands between steps. Walk and run transitions use the same step duration, so the sprite and camera no longer trail a full tile at run speed." -m "🤖 Generated with Codebuff" -m "Co-Authored-By: Codebuff <noreply@codebuff.com>"
+          git push origin HEAD:main
