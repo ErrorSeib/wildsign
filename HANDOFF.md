@@ -177,9 +177,10 @@ at every density; `npm run android:apk` does the whole build (`--sync` reuses
 
 ## Next three actions
 
-1. **Windows and Android builds of 0.76.24.** `npm run dist` for the installer and
-   portable exe — the release contract is that a version reaches the owner as
-   binaries, and 0.76.23/0.76.24 so far exist only as source.
+1. **Windows and Android builds of 0.76.25 — the Windows half is done.** Both
+   contracted artefacts were built this pass and are unsigned (KI-001/BL-083):
+   `release/desktop/Wildsign-0.76.25-Windows-Setup.exe` (117 MB) and
+   `Wildsign-0.76.25-Windows-Portable.exe` (107 MB). They have not been launched.
 2. **Install the APK on a real phone and play one session.** Everything mobile is
    measured and looked at in stills; nobody has walked the moor on a phone, the
    Android shell has never run at all, and its back button (0.76.25) has never been

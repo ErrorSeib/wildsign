@@ -1422,3 +1422,17 @@ keep correct forever for no measured gain. The item is closed with the numbers i
 Still open and unchanged: **the first battle of a session is 409 ms** (measured in
 the same run; `docs/PERFORMANCE.md` §4 bisected it and the pre-warm was reverted —
 do not re-try without reading that section), and **BL-096** at 679,008 bytes.
+
+### Entry 34 — 0.76.25: the Windows binaries exist again
+
+`npm run package:win` on 0.76.25 produced both contracted artefacts, unsigned (no
+certificate on this machine — KI-001/BL-083):
+
+- `release/desktop/Wildsign-0.76.25-Windows-Setup.exe` — **117 MB**
+- `release/desktop/Wildsign-0.76.25-Windows-Portable.exe` — **107 MB**
+
+Also produced, not contracted: `Wildsign-0.76.25-win.zip` (148 MB) and
+`win-unpacked/`. `release/` is ignored by git, so the tree stays clean. **Neither
+binary has been launched**: starting Electron would put a window on the owner's
+desktop, and the renderer is the same bundle the eight gates and the browser smoke
+test exercised.
