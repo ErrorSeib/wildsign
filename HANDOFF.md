@@ -1,5 +1,34 @@
 # Handoff
 
+Updated 2026-12-08 (v0.76.27). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Current build: v0.76.27 — the Emberling line is a coal on legs
+
+Clean tree on `main`, everything pushed. All eight gates green on `d271ec1`;
+dup audit 0 pairs >= 0.90 (worst 0.835, Staticlaw/Frostjaw); motion audit 0 ink
+separated across 6200 frames.
+
+**The creature pass now runs silhouette-first.** `scripts/_sil.ts` renders a
+species in flat Midnight ink at 1x and 8x (`node node_modules/.cache/sil.mjs
+"Emberling,Cinderpup" 1 out-name` after re-running esbuild). Nothing gets interior
+detail until the flat mass reads as the animal at 1x. Steps are kept in
+`C:\work\wildsign-review\art-0.76.27\`.
+
+**Shipped:** Emberling / Cinderpup / Pyrewolf — a cone of grit on four stub legs
+with a flame crown, growing into a ridge-backed heap, then a tall furnace with its
+chest cracked open. Coal is `mix(p.dark, INK, 0.55)`; amber is seam and flame only.
+Family eye is `coalEye` (two lit pixels under a dark lid).
+
+**Rejected:** the Spriglet line, third attempt — four flat-ink silhouettes, every
+one a llama. Reason in `docs/creature-art.md`: a horizontal 12x8 mass on four legs
+reads as a quadruped at 1x whatever is drawn on it, and the cotyledons disappear
+at 3 px in the body's own tone. The next attempt changes the *note's form* first (a
+seed standing on two split halves rather than a loaf on four legs), then codes it.
+
+**Next species:** the Finlet line (stage 3 is an ice-boned serpent with visible rib
+arcs, no legs, no fish tail fin), then Spriglet retried from a new form sentence,
+then Route 1 wild lines (Mossip, Creepcap, Thistlewick, Fluffin, Chirpet).
+
 Updated 2026-12-08 (v0.76.23). Read `AGENTS.md` first, then `ROADMAP.md`.
 
 ## Current build: v0.76.23 — five feel decisions taken, Coralcrest redrawn, the tablet is a phone, the bundle measured, Android packaged
