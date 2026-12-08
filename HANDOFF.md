@@ -1,120 +1,114 @@
 # Handoff
 
-Updated 2026-12-01 (v0.76.8). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-08. Read `AGENTS.md` first, then `ROADMAP.md`.
 
-## Current build (v0.76.8)
+## Where the repository lives now
 
-**Turn before you talk.** 0.76.5's stride clock applied a fresh direction press
-on the next animation frame, so ArrowLeft immediately followed by Enter
-interacted before the player had turned. The browser smoke caught it on every
-push since `827ffc3` and stayed red through the 0.76.6 and 0.76.7 releases. A
-fresh press now steps inside its own keydown (`useWalkKeyboard`); held keys and
-the pad still run on the clock. 0.76.8 exists to take that job green.
+The working repository is **`ErrorSeib/wildsign`** (the owner's fork). The
+original **`kidseib/wildsign`** is still the upstream history but the owner no
+longer has access to that account, so it is read-only to us.
 
-**The title screen says the game's name.** v0.76.4 renamed the product, and the
-page title, window title, installer and release filenames all changed — but the
-title screen and the credits are React components, not metadata, and they had
-kept drawing `POKETALES / UNDERMON · a Vespera chronicle` for three releases.
-Both now read **WILDSIGN / a Vespera chronicle**, and `content-audit` fails if
-any file under `src/ui/` prints the retired working title again.
+```
+origin    git@github.com:ErrorSeib/wildsign.git     (push here)
+upstream  https://github.com/kidseib/wildsign.git   (fetch patches from here)
+```
 
-**The on-screen pad is a held control, not four tap targets.** It now feeds the
-same `WalkInput` stride clock as the keyboard (`src/ui/touchPad.ts`), so holding
-a direction walks continuously at the real 190 ms / 112 ms cadence instead of
-one tile per click. Each pointer is its own hold, so two thumbs can hold two
-directions (or one direction twice) without cancelling each other; pointer
-capture keeps a finger that slides off the button wired to the same hold.
-`touch-action: none` stops the page scrolling, selecting the glyph or opening
-the context menu mid-walk, and coarse pointers get a 64 px pad and a raised
-party strip.
+Both trees share `ba8f542` and all 321 commits, and the fork inherited every
+`checkpoint/*` tag. SSH authentication to `origin` is confirmed working.
+`godot-development` exists on both and is deliberately untouched.
 
-**Local evidence.** `npx tsc --noEmit` clean; `npm test`: **803 smoke checks**
-(5 new pad checks), content audit **155 species, 190 objects, 13 rooms, 0 shared
-stage notes**, act pass 1,342/1,342, collision **7,639 real steps over 36 zones,
-0 sealed approaches, 0 unreachable doors**, gate parity, changelog 103 versions;
-`npm run build`: renderer **669.49 kB (214.80 kB gzip)**, CSS 56.69 kB. The
-release workflow re-runs every gate including Chromium text QA, packages both
-platforms, and re-downloads every asset against `SHA256SUMS.txt`.
+A consequence worth a decision from the owner: `AGENTS.md` §3 (standing
+authorization) and §5 (release contract) and `NEEDS_USER.md` §3 describe the
+`kidseib` repository. They are accurate about history but not about where work
+now lands. Nobody has edited them, because they are the authorization document
+and changing their terms is the owner's call, not an agent's.
 
-**Not verified.** No human has played this build: the cloud VM has no audio, no
-GPU and no desktop session, and its Chromium cannot launch (missing
-`libglib-2.0.so.0`, no sudo), so the phone-width/desktop screenshots must come
-from CI's text QA. Touch feel, hold cadence and multitouch are asserted in the
-headless scheduler and in the DOM wiring, not felt on a device.
+## Current build: v0.76.8, unchanged
 
-## Published: v0.76.8 (2026-12-01)
+**No source file changed this session.** `package.json` is still `0.76.8`, and
+per `changelog:check` the newest `CHANGELOG.md` heading must equal it. This
+session deliberately landed documentation only, following the same pattern as
+`facd3ad` and `ba8f542`, which are docs commits after the 0.76.8 release.
 
-Release [`464404313`](https://github.com/kidseib/wildsign/releases/tag/v0.76.8),
-tag `v0.76.8` on `e91a66929b948307923dca1228290a38aa7dedff`, seven assets,
-`SHA256SUMS.txt` digest
-`4190ef691a5c65d5f4d71f4420d4e788560021fc15b58d15d08239d7ed8be25c`, publishing
-run `46595933955` green. **`Browser smoke` run `46595932972` passed on the same
-commit** — the first green title-to-journal run since 0.76.5. Per-asset digests:
-`docs/releases/0.76.8-evidence.md`.
+## Local environment is green and measured
 
-## Published: v0.76.7 (2026-12-01)
+Windows, `C:\work\wildsign`. Node v26.14.0, npm 11.21.3, `npm ci` 38 s. Every
+gate passes, including `test:browser`, which the previous handoff recorded as
+impossible outside CI:
 
-Release [`464386742`](https://github.com/kidseib/wildsign/releases/tag/v0.76.7),
-tag `v0.76.7` on `26ddb481af3c24611e134e237fb1759a41a5c442`, `draft:false`,
-`prerelease:true`, **seven assets**, all `state:uploaded`, `SHA256SUMS.txt`
-590 B with digest `07f0700893e344001874d16f4950f834d5c9ef79af325876f1ef652b71cebd6b`.
-Publishing run `46593141961` passed all five jobs. Per-asset digests and the tag
-caveat (the tag sits on the payload commit that first carried `0.76.7`, four
-docs commits before the end of the session) are in
-`docs/releases/0.76.7-evidence.md`, together with the red `Browser smoke` run
-`46593142045` that 0.76.8 fixes.
+| Gate | Time |
+| --- | --- |
+| `typecheck` | 22 s |
+| `npm test` | 19 s |
+| `battle:pass` | 5 s |
+| `play` | 50 s |
+| `play:trainers` | 64 s |
+| `test:text` | 117 s |
+| `build` | 16 s |
+| `test:browser` | 34 s |
 
-## Published: v0.76.6 (2026-12-01)
+**The whole suite is about five minutes** — budget one gate cycle per change
+rather than batching a day of work behind one run.
 
-Release `464329711`, tag on `0ae962db55239b395ecfdb5448fa4e0e1d78b3a2`, seven
-assets, `SHA256SUMS.txt` digest
-`706a44b4108bd5b47b404d32aaa9344912f1274cba17a8c427e99354405ba872`, run
-`46583475480` green. Full detail: `docs/releases/0.76.6-evidence.md`.
+Two setup facts that will bite a fresh clone or a fresh machine:
 
-## Previous published builds
-
-- **v0.76.7** — the title screen says Wildsign, the pad is a held control.
-- **v0.76.6** — walkable buried caches, speckled motes, left pad, quieter HUD.
-- **v0.76.5** — movement stride. Release `464194976`, tag on `bf8e9fe`, run
-  `46559594089` green, seven assets, `prerelease:true`.
-- **v0.76.4** — the product renamed to Wildsign with the Electron profile copy.
-- **v0.76.3** — thirteen authored interiors, 667.06 kB bundle, 781 checks.
+1. **`core.autocrlf` must be `false` for this repository on Windows.** With it
+   on, `scripts/gate-parity.ts` parses zero `run:` steps out of the workflows
+   (it splits on `\n` and `$` will not match past `\r`) and `npm test` is red for
+   a reason unrelated to the game.
+2. **`npm rebuild electron` does not install Electron here.** npm 11 withholds
+   the postinstall script; run `node node_modules/electron/install.js` to fetch
+   the binary, and note that `npx electron-rebuild` rebuilds native modules, not
+   the download. Without it `package:win` fails.
 
 ## Next three actions
 
-1. **Responsive stage (mobile).** The game is still one fixed 1280×720 stage
-   scaled by CSS: a 390×844 phone fits it at **0.25× (320×180 px)** with ~4 px
-   text and ~13 px pad buttons. The pad now walks correctly when held, but a
-   phone cannot read it. The next milestone is a compact layout: a portrait
-   stage and camera that shows fewer tiles at a larger scale, stacked menus, and
-   a text/target QA pass at 390×844 and in landscape.
-2. **Window the field guide (KI-015).** All 151 cards mount at once and the
-   guide sampled 29 FPS with its clock stopped. Virtualise the shelves; this is
-   the last measured frame-budget miss.
-3. **Reconcile the bundle contract.** `docs/ARCHITECTURE.md` says keep the
-   renderer under 600 kB; it is 669.49 kB. Either do measured trimming or raise
-   the contract with a recorded reason — do not leave the two disagreeing.
+1. **BL-093, BL-093, BL-093 — the responsive stage.** Investigated this session
+   and deliberately not started; the measurement and the reason are in the
+   2026-12-08 entry of `docs/DEVELOPMENT_LOG.md`. Do it in this order, and stop
+   after step 3 if the clock runs out:
+   1. `src/ui/layout.ts`: a pure `layoutFor(viewportW, viewportH, mode)` returning
+      the frame size, the scale and the visible window. Desktop must reproduce
+      today's formula exactly — pin its current numbers in `scripts/smoke.ts`
+      before changing anything, so parity is a test and not a promise.
+   2. Make `WORLD_VIEW_W` / `WORLD_VIEW_H` in `src/ui/camera.ts` derive from the
+      frame size instead of the constants. The camera already centres the
+      player, so a narrower logical frame shows fewer tiles at a larger scale
+      with no camera rewrite.
+   3. Detach the overlays — dialog, menu, battle panels — from the scaled frame
+      into a sibling layer sized to the viewport. **This is the load-bearing
+      step**: `.menu-card` is `904px` and `.dialog` is `1264px` in a stylesheet
+      with 71 absolute positions, so until they are detached, raising the scale
+      just crops them.
+   4. Re-baseline `scripts/text-size-qa.mjs`: add 390×844 portrait and
+      844×390 landscape to `VIEWPORTS`, and let it assert the compact rules.
+   5. Only then desktop-parity check and the gate suite.
+2. **BL-095, window the field guide.** All 151 cards mount at once; the guide
+   sampled 29 FPS. Still the last measured frame-budget miss, and it is a
+   smaller, self-contained job than BL-093.
+3. **BL-096, reconcile the bundle contract.** `docs/ARCHITECTURE.md` says keep
+   the renderer under 600 kB; `npm run build` here measured **669.55 kB**
+   (214.82 kB gzip). Either trim with measurements or raise the contract with a
+   recorded reason. Do not leave the two disagreeing.
 
 ## Blockers
 
-- **No git credentials in the agent environment.** Pushes go through
-  `.github/workflows/apply-reviewed-patch.yml`: a reviewed diff is gzipped,
-  base64-encoded, committed with its SHA-256, then the dispatch-only workflow
-  verifies the hash, applies it, runs the quick gates and pushes to `main`. The
-  payload directory is deleted by the commit it lands. Keep this workflow while
-  it is the only write path; remove it when a token is available.
-- **Chromium cannot run locally.** `libglib-2.0.so.0` is missing and the VM has
-  no sudo, so `test:text`, `test:browser` and screenshots run in CI only.
-- **Human playtest, audio mix, frame budget and packaged binaries remain
-  unverified.** They gate stable promotion, not prereleases.
+- **The upstream account is gone.** Do not plan work that needs `kidseib`:
+  releases, repo settings, or the `apply-reviewed-patch.yml` workflow on that
+  repository. The fork's own workflows run from `ErrorSeib/wildsign`.
+- **`AGENTS.md` still describes the `kidseib` repository** (§3, §5). Owner
+  decision, not an agent edit.
+- **Human verification is still outstanding and now cheaper than before:** this
+  machine has audio, a GPU and a person. Audio mix, frame budget on real
+  hardware and the stable-release playtest (§6 of `NEEDS_USER.md`) can happen
+  here instead of being deferred. No human has played the current build.
 - **Unsigned binaries:** Windows SmartScreen warns on first run (KI-001).
-- **Android distribution is not set up** (no Capacitor/Tauri target yet); the
-  touch input and pad layout are the groundwork, not a distribution.
+- **Android distribution is not set up** (BL-094, after BL-093 lands).
 
 ## How to release
 
-Bump `version` in `package.json`, write `docs/releases/<version>.md`, and land
-the commit on `main`. `.github/workflows/release.yml` does the rest: full gates,
-both platform packages, a non-draft prerelease, `SHA256SUMS.txt`, a
-re-download-and-verify job, and a tag/commit equality check. It refuses to
-publish twice for one tag; dispatch with `force: true` only to republish.
+Unchanged: bump `version` in `package.json`, write `docs/releases/<version>.md`,
+land the commit on `main`, and `.github/workflows/release.yml` gates, packages
+both platforms and publishes a non-draft prerelease with `SHA256SUMS.txt`. A
+push to `main` on an already-released version is refused by design, which is why
+documentation commits can land on 0.76.8 without a bump.

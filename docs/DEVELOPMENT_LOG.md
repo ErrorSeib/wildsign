@@ -719,3 +719,73 @@ Linux, Package Windows and Publish-and-verify all succeeded. Asset sizes: Linux
 
 **Not verified.** No human playtest, audio mix, frame budget or visual review.
 Binaries unsigned (BL-083).
+
+## 2026-12-08 — the repo moves to ErrorSeib, and a Windows baseline
+
+**The working repository moved.** The owner no longer has access to the
+`kidseib` account that holds the upstream, so `kidseib/wildsign` is now read-only
+history and the working fork is `ErrorSeib/wildsign`. The local clone at
+`C:\work\wildsign` keeps both: `origin` → the fork over SSH, `upstream` → the
+original over HTTPS, so upstream patches stay pullable. No history was rewritten:
+the fork was created from upstream, so both trees share `ba8f542`, all 321
+commits and every `checkpoint/*` tag arrived with it. Nothing was force-pushed
+and `godot-development` was left alone.
+
+**A real Windows baseline, measured.** First time this repo has been built
+anywhere but the Linux CI image and a cloud VM. Node v26.14.0, npm 11.21.3,
+`npm ci` 38 s / 355 packages. Every gate is green here:
+
+| Gate | Result | Time |
+| --- | --- | --- |
+| `npm run typecheck` | pass | 22 s |
+| `npm test` | pass (803 smoke, 1342 act, 7639 collision steps) | 19 s |
+| `npm run battle:pass` | pass, 3992/3992 | 5 s |
+| `npm run play` | pass, campaign complete, 8/8 sigils | 50 s |
+| `npm run play:trainers` | pass | 64 s |
+| `npm run test:text` | pass, 108 screens, 0 findings | 117 s |
+| `npm run build` | pass, 669.55 kB / 214.82 kB gzip | 16 s |
+| `npm run test:browser` | **pass locally**, 24.4 s | 34 s |
+
+The last line matters: `HANDOFF.md` has carried "Chromium cannot run locally"
+since the cloud VM, and it is no longer true. This machine runs the browser
+smoke, so the gate that caught the 0.76.5 input regression can be run before a
+push instead of after it. The full suite costs about five minutes.
+
+**`gate:parity` fails on a CRLF checkout, and it is not a code bug.** The first
+`npm test` run went red with `x .github/workflows/gates.yml: no run steps found`.
+The cause is `core.autocrlf=true` in the machine's git config: the workflows
+checked out with CRLF, and `scripts/gate-parity.ts` splits on `\n` and anchors
+with `$`, which in JavaScript never matches past a trailing `\r`, so it parsed
+zero `run:` commands. Fixed by setting `core.autocrlf` to `false` **for this
+repository only** and re-materialising the tree. Anyone cloning on Windows must
+do the same or that gate is red for a reason that has nothing to do with the
+game. Left the script alone: making it CRLF-tolerant would hide the condition
+from every other `\n`-splitting script rather than fix it.
+
+**Electron had to be installed by hand.** npm 11 withheld the `electron`
+postinstall script, so `npm rebuild electron` did nothing and
+`node_modules/electron/dist/electron.exe` did not exist, which would have made
+`package:win` a dead end. Running the package's own `install.js` fetched the
+250 MB binary in 29 s. Note for the next machine: `npx electron-rebuild` is not
+the fix — that rebuilds native modules, not the Electron download.
+
+**BL-093 was investigated, not started, and the reason is measured.** The
+responsive stage is not a CSS breakpoint; it is a re-layout of a UI that is
+positioned in absolute pixels against one 1280×720 frame. `src/styles.css` has
+**71 `position: absolute` rules and 22 fixed pixel widths**, and the two biggest
+surfaces are sized in raw pixels: `.menu-card` is `width: 904px`, `.dialog` is
+`width: 1264px`. At 390×844 the current fit scale is 0.25, which is why text is
+~4 px. Any change that raises the scale crops the frame, which puts the HUD, the
+dialog and the right-hand menu off-screen unless those surfaces are detached
+from the frame and re-flowed. Detaching them is the actual work of BL-093, and
+it is a multi-hour change across `App.tsx`, `MenuOverlay.tsx` (955 lines),
+`BattleView.tsx`, `WorldView.tsx` and the camera, with the text audit's matrix
+re-baselined afterwards.
+
+Per the working rule for this repository, that is a stop-and-hand-off rather
+than a half-applied layout: a compact mode that ships with the menu hanging off
+the edge is worse than the small text it replaces. The camera half is understood
+and ready to start: `WORLD_VIEW_W`/`WORLD_VIEW_H` in `src/ui/camera.ts` are
+constants derived from the fixed frame, so they become parameters of the frame
+size, and a 480 px-wide logical frame shows ~7.5 tiles at 0.81× instead of 20
+tiles at 0.25×. `HANDOFF.md` carries the five-step plan.
