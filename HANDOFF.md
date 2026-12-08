@@ -1,8 +1,8 @@
 # Handoff
 
-Updated 2026-12-08 (v0.76.14). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-08 (v0.76.15). Read `AGENTS.md` first, then `ROADMAP.md`.
 
-## Current build: v0.76.14 — BL-093, the battle restacks on a phone
+## Current build: v0.76.15 — BL-093, the battle restacks on a phone
 
 **Dialog, menu and battle are now all siblings of `.frame`.** `.battle-stage`
 joined `.dialog-stage` and `.overlay-stage`: same mirrored content box on

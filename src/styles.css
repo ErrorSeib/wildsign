@@ -4231,7 +4231,11 @@ html.fx-lite .arena-rays {
     flex-wrap: wrap;
     gap: 6px;
   }
+  /* Two 170px columns could not hold name, meta and PP: the meta wrapped under
+     the PP and the two printed on each other. The sheet has the height for one
+     column, so each move gets the full 346px. */
   .moves-grid {
+    grid-template-columns: minmax(0, 1fr);
     gap: 6px;
     align-content: start;
     align-items: start;
@@ -4484,5 +4488,83 @@ html.fx-lite .arena-rays {
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
+  }
+}
+
+/*
+ * Two more faults only the captures showed, both in a trainer battle:
+ *
+ * 1. `.trainer-tag` ("Mill-hand Mira · 2 left") is absolute at `top: 392px`,
+ *    which lands it across the player card's foot and the log. It gets a grid
+ *    row of its own instead.
+ * 2. `.battle-weather` is absolute at `top: 22px` and printed over the trainer
+ *    intro banner. At phone width it is hidden: the log already says
+ *    "Motes are drifting. Verdant and Gloom moves hit 1.9x harder here."
+ *
+ * The FPS chip is hidden while a toast is showing rather than given a gutter:
+ * the gutter shortened the toast's lines and the chip still sat on them.
+ */
+@media (max-width: 480px) and (max-aspect-ratio: 2/3) {
+  .battle-screen {
+    grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+  }
+  /* Capped by max-height, the console no longer stretches its row, so it was
+     laid out at the top of it and the sheet covered its buttons. */
+  .battle-console {
+    align-self: end;
+  }
+  .trainer-tag {
+    position: relative;
+    inset: auto;
+    grid-row: 4;
+    grid-column: 1;
+    justify-self: end;
+    margin: 0;
+    z-index: 4;
+    /* Over the arena art it was dim grey on grass; give it a chip. */
+    padding: 3px 8px;
+    background: var(--deep);
+    border: 2px solid var(--edge);
+    color: var(--text);
+  }
+  .battle-weather {
+    display: none;
+  }
+  .panel-open .trainer-tag {
+    visibility: hidden;
+  }
+}
+
+@media (max-height: 460px) and (min-aspect-ratio: 1/1) {
+  .battle-screen {
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+  .trainer-tag {
+    position: relative;
+    inset: auto;
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-self: end;
+    margin: 0;
+    z-index: 4;
+  }
+  .battle-console {
+    grid-row: 3;
+  }
+  .battle-weather {
+    display: none;
+  }
+  .panel-open .trainer-tag {
+    visibility: hidden;
+  }
+}
+
+@media (max-width: 480px), (max-height: 460px) {
+  /* A debug chip, hidden only while the toast band is up. */
+  .battle-stage.in-battle:has(> .toast) > .fps-meter {
+    display: none;
+  }
+  .battle-stage.in-battle > .toast {
+    padding-right: 10px;
   }
 }

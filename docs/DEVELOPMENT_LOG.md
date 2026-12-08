@@ -5,6 +5,30 @@ was verified, what was not.
 
 ---
 
+## 2026-12-08 (21) — what the captures saw that the probe did not (v0.76.15)
+
+**Open every capture, not a sample.** 0.76.14 went out with the measurements
+green; opening all sixteen found five faults. Three were layout bugs the probe
+was not measuring, and two were the kind only an eye catches:
+
+- A capped box (`max-height: 34vh`) does not stretch its grid row, so the
+  console laid out at the *top* of the row and the sheet covered its buttons.
+- `.trainer-tag` and `.battle-weather` are absolute against the screen; on a
+  phone they landed across the player card and the trainer banner. Both now
+  take part in the layout (a grid row, and hidden respectively — the log already
+  states the weather).
+- Two 170px move columns could not hold name, meta and PP, so the meta wrapped
+  under the PP and the two printed on each other. One column of 346px fixes it;
+  the sheet has the height for it.
+- The FPS chip sat on the toast's first line. A gutter did not fix it (the chip
+  is 80px wide) and a row cost 24px of sheet height, so it is hidden only while
+  a toast is showing.
+
+Lesson worth keeping: a clipping probe catches *cut* elements, not *colliding*
+text inside a box that is big enough. Both were in the same release.
+
+Gates: 12 / 20 / 4 / 50 / 65 / 117 / 17 / 32 s = 317 s, all eight green.
+
 ## 2026-12-08 (20) — the sheet, and a probe that can see clipping (v0.76.14)
 
 **The battle reflow landed by changing the model, not the rules.** Option A from

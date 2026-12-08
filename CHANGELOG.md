@@ -1,3 +1,15 @@
+## [0.76.15] — the sheet, after looking at it
+
+Five faults that 0.76.14's measurements could not see, found by opening all
+sixteen captures: the console's buttons sat above the sheet's edge (a capped box
+no longer stretches its grid row); `.trainer-tag` is absolute at `top: 392px` and
+landed across the player card and the log; `.battle-weather` printed over the
+trainer banner; the move cards wrapped into each other in two 170px columns; and
+the FPS chip sat on the toast's first line.
+
+24 phases at both sizes: 0 outside the viewport, 0 controls clipped, 0 under
+anything else. Desktop: 0 differences. All eight gates green in 317 s.
+
 ## [0.76.14] — the battle restacks on a phone (the sheet)
 
 **The move/ACT panel is a sheet with an explicit budget** —
