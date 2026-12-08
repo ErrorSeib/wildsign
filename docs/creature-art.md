@@ -530,3 +530,28 @@ standing sprout, which is what the species is.
 **Rule for the next pass, bought with four rejections:** when a note's form sentence
 describes a quadruped and the species is not one, change the sentence before touching
 `creatureArt.ts`.
+
+## The `back` bug, Stalkthorn, Creepcap (0.76.29)
+
+**The bug.** `shapeBody`'s `ridge`/`spikes` branch drew one *grid cell* per spike on a
+grid sampled at `drawScale` = 2, i.e. half a sprite pixel, which vanished at 64×64.
+`back: 'spikes'` was therefore inert on every narrow plan while `back: 'shell'` worked
+on blobs, and the audit could not see the difference between "the flag works" and "the
+flag is being drawn at half size". Ornaments are now sized in drawn pixels (triangle,
+2.4 drawn px across, 8 tall, one every 10 px of contour). Lesson: when a knob appears
+to do nothing, measure the *pixels it claims to write*, not the flag.
+
+**Stalkthorn** left the shared biped plan and got `stalkThorn`: a tall narrow stack of
+three thorn pads with tufts breaking the outline and a knobbed head capping the stack,
+against Oakenby's wide low stump. No combination of `bulk`/`stance`/`neck` had moved
+that pair off 0.901; a different plan moved it out of the audit entirely. Worst pair
+now 0.896 (`Depthlamp / Dynamo`).
+
+**Creepcap** is `creepCap`: a 42 px plate, a 12 px stalk, two root-feet and a gill band
+of dark blades under the rim. First of the Route 1 wild lines, and the first sprite in
+this series where the *envelope* alone identifies the creature at 1x.
+
+**What the in-game frame showed** (`art-shots`, read by eye this time): on the Battle
+screen the player's Spriglet and the wild Mossip read as the same animal — two green
+mounds with two bud stems, close enough in value to merge. Envelope work for Mossip is
+the next pass's first job, and this is the evidence for it.

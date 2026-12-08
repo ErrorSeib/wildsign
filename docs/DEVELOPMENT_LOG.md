@@ -1505,3 +1505,20 @@ The field note now matches the sprite, which is the point of writing notes first
 
 `coldEye` (two lit pixels under a dark lid) is shared by both lines. Route 1's wild
 lines are the next pass.
+
+### Entry 38 — 0.76.29: the silhouette flags were drawing half-pixels
+
+The `back` ornament branch in `shapeBody` wrote one grid cell per spike on a grid at
+`drawScale` 2, so `spikes` and `ridge` did nothing visible at 64×64; `shell` and `hump`
+worked because they are wide ellipses. That is why Oakenby/Stalkthorn survived two
+passes as a 0.905 pair and why the 0.76.27 "0 pairs" claim was wrong. Ornaments are now
+sized in drawn pixels.
+
+Stalkthorn left the generic biped plan for `stalkThorn` — tall narrow thorn stack, head
+capping it — and the pair is gone from the audit; worst is 0.896 (Depthlamp/Dynamo).
+Creepcap got `creepCap`, a plate-wide mushroom cap with a gill band, and it reads as a
+mushroom at 1x before it reads as a creature.
+
+`art-shots` was read by eye: the Route 1 world frame shows the roamer envelope survives
+at 14 px, and the Mossip battle frame shows Spriglet and Mossip too close in value —
+the next pass starts with Mossip's own cushion envelope.

@@ -4390,6 +4390,148 @@ function fishFamily(ctx: Ctx): void {
 /** The three names drawn as fish instead of the shared serpent plan. */
 const FISH_LINE = new Set(['Finlet', 'Shoalfin', 'Tidalisk']);
 
+/**
+ * Creepcap, drawn on its own (0.76.29).
+ *
+ * Its note was already right: "a short stalk under a cap the width of a dinner
+ * plate, walking on two root-feet with its gills showing". The generic blob plan
+ * drew every mushroom-ish creature as a round lump, which is the one shape a
+ * mushroom is not. The envelope here is a wide flat plate on a short stalk: the cap
+ * is the widest thing in the sprite by half again, and nothing else competes with it.
+ */
+function creepCap(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const lift = bob;
+  const capY = 30 + lift;
+  /*
+   * Silhouette first: plate, stalk, feet. The cap overhangs the stalk by 14 px on
+   * each side, so at 1x the animal is unambiguously a mushroom, and the two root-feet
+   * under it are the only small thing in the drawing.
+   */
+  // Root-feet: two stubby roots with a gap between them.
+  poly(g, [[32, ground - 9], [37, ground - 9], [36, ground], [30, ground]], p.dark);
+  poly(g, [[41, ground - 9], [46, ground - 9], [48, ground], [42, ground]], p.dark);
+  // Short stalk.
+  rect(g, 34, capY + 3, 12, ground - 9 - (capY + 3), p.body);
+  // Cap: a wide plate, domed a little at the crown and flared at the rim.
+  ellipse(g, 40, capY, 21, 7, p.body);
+  ellipse(g, 40, capY - 2, 16, 6, p.body);
+  // A notch out of the rim, so the plate is not a perfect coin.
+  poly(g, [[59, capY + 1], [56, capY + 4], [60, capY + 4]], null);
+
+  // Cap: lit crown, dark rim, and two pale spots that stay inside the plate.
+  rect(g, 28, capY - 5, 9, 2, p.light);
+  rect(g, 41, capY - 7, 7, 1, p.light);
+  ellipse(g, 52, capY + 1, 7, 2, darken(p.body, 0.2));
+  put(g, 32, capY - 2, lighten(p.belly, 0.25));
+  put(g, 46, capY - 4, lighten(p.belly, 0.25));
+  // Gills: a pale band under the rim with dark blades in it. This is the one strip
+  // the note asks for by name, so it runs the full width of the plate.
+  rect(g, 26, capY + 5, 29, 2, mix(p.belly, p.light, 0.4));
+  for (let x = 27; x < 55; x += 3) {
+    put(g, x, capY + 5, p.dark);
+    put(g, x + 1, capY + 6, mix(p.dark, p.body, 0.4));
+  }
+  // Stalk: pale, with a shadow on the right where the cap overhangs.
+  rect(g, 34, capY + 7, 8, ground - 16 - capY, p.light);
+  rect(g, 41, capY + 7, 3, ground - 16 - capY, mix(p.light, p.body, 0.5));
+  // Eyes on the stalk, just under the gills: two lit pixels under a lid each.
+  coldEye(ctx, 36, capY + 9);
+  coldEye(ctx, 42, capY + 9);
+  if (frame % 2 === 1) put(g, 46, capY + 12, p.accent);
+  ctx.geo = {
+    cx: 40,
+    cy: capY,
+    rx: 21,
+    ry: 8,
+    hx: 40,
+    hy: capY - 2,
+    hr: 12,
+    legTop: ground - 9,
+    ground,
+  };
+}
+
+/**
+ * Stalkthorn, drawn on its own (0.76.29).
+ *
+ * It shared the generic biped plan with Oakenby, and no combination of the shape
+ * knobs separated them: bulk moves flanks, stance moves feet and neck slides the
+ * head sideways, so both stayed the same squat creature at 0.905. Its note asks for
+ * something else — "a waist-high bundle of grey thistle on two root-legs, every leaf
+ * ending in a spike" — so it gets its own plan: a tall, narrow stack of thorn pads,
+ * narrower than Oakenby's wide low stump at every height, with the head on top of
+ * the stack rather than in front of it.
+ */
+function stalkThorn(ctx: Ctx): void {
+  const { g, p, frame } = ctx;
+  const ground = 62;
+  const sway = Math.round(Math.sin((frame / 8) * Math.PI * 2) * 1);
+  /*
+   * Silhouette first: a column. Two root-feet, a stack that narrows as it rises,
+   * thorn tufts breaking the outline on both sides at three heights, and a small
+   * knobbed head capping the stack. Nothing horizontal anywhere except the feet.
+   */
+  // Root-legs: two, splayed, with a gap a player can see through.
+  poly(g, [[41, ground - 12], [44, ground - 12], [43, ground], [38, ground]], p.dark);
+  poly(g, [[48, ground - 12], [51, ground - 12], [53, ground], [48, ground]], p.dark);
+  // The stack: three pads, each narrower than the last, so the mass tapers upward.
+  ellipse(g, 46, ground - 16, 9, 7, p.body);
+  ellipse(g, 46, ground - 25, 7.5, 7, p.body);
+  ellipse(g, 46, ground - 33, 6, 6, p.body);
+  // Thorn tufts: diagonal spikes out of the pads, the widest thing above the feet.
+  for (const [x, y, dir] of [
+    [37, ground - 16, -1],
+    [55, ground - 17, 1],
+    [39, ground - 25, -1],
+    [53, ground - 24, 1],
+    [41, ground - 32, -1],
+    [51, ground - 31, 1],
+  ] as [number, number, number][]) {
+    poly(
+      g,
+      [
+        [x, y + 2],
+        [x + dir * 4, y - 2],
+        [x + dir * 2, y + 3],
+      ],
+      p.dark,
+    );
+  }
+  // Crown: a small head at the top of the stack, with two anther buds.
+  ellipse(g, 46 + sway, ground - 41, 5, 4, p.body);
+  poly(g, [[45 + sway, ground - 45], [44 + sway, ground - 49], [47 + sway, ground - 46]], p.accent);
+  poly(g, [[48 + sway, ground - 45], [50 + sway, ground - 49], [50 + sway, ground - 45]], p.accent);
+
+  // Colour: grey thistle, with the pads stacked as plates and a dark seam where each
+  // one overlaps the next. Thorns take the darkest tone and keep a pale tip, which is
+  // what makes a bundle of spikes read as sharp rather than as fur.
+  for (const [y, r] of [
+    [ground - 16, 9],
+    [ground - 25, 7.5],
+    [ground - 33, 6],
+  ] as [number, number][]) {
+    rect(g, 46 - Math.round(r - 3), y - 1, Math.round((r - 3) * 2), 1, p.dark);
+    rect(g, 46 - Math.round(r - 4), y - Math.round(r * 0.6), Math.round((r - 4) * 2), 1, p.light);
+  }
+  put(g, 42, ground - 21, lighten(p.belly, 0.2));
+  put(g, 50, ground - 30, lighten(p.belly, 0.2));
+  coldEye(ctx, 48 + sway, ground - 42);
+  put(g, 44 + sway, ground - 39, p.dark);
+  ctx.geo = {
+    cx: 46,
+    cy: ground - 24,
+    rx: 8,
+    ry: 16,
+    hx: 46 + sway,
+    hy: ground - 41,
+    hr: 5,
+    legTop: ground - 12,
+    ground,
+  };
+}
+
 /* --------------------------------------------------------- the boar line */
 
 /**
@@ -6861,16 +7003,29 @@ function shapeBody(ctx: Ctx): void {
       // Where the contour dips (i.e. the highest point) a hump sits; a ridge runs the
       // whole span; a fin and a shell build on the highest third.
       if (back === 'ridge' || back === 'spikes') {
-        const step = back === 'spikes' ? 7 : 4;
-        for (let i = 2; i < contour.length - 2; i += step) {
+        // Sized in *drawn* pixels, not cells (0.76.29). One cell per spike was
+        // half a sprite pixel at drawScale 2, so every row using `spikes` lost its
+        // ornament on the narrow plans: a biped torso is 24 drawn px across, which
+        // gave three one-cell spikes that downsampled to nothing. Snowveil read as
+        // fixed because `shell` is an ellipse twenty cells wide, not a pixel.
+        const step = Math.max(3, Math.round((back === 'spikes' ? 5 : 4) * drawScale));
+        const h = Math.max(2, Math.round((back === 'spikes' ? 4 : 2) * drawScale));
+        const w = Math.max(1, Math.round(1.2 * drawScale));
+        for (let i = step; i < contour.length - step; i += step) {
           if (contour[i] >= H - 2) continue;
-          const y = contour[i] - 1;
-          if (y <= 0) continue;
-          putPx(g, from + i, y, ctx.p.dark);
-          if (back === 'spikes') {
-            putPx(g, from + i, y - 1, ctx.p.accent2);
-            putPx(g, from + i, y - 2, ctx.p.accent);
-          }
+          const y = contour[i];
+          if (y - h <= 0) continue;
+          const x = from + i;
+          polyPx(
+            g,
+            [
+              [x - w, y + 1],
+              [x, y - h],
+              [x + w, y + 1],
+            ],
+            ctx.p.body,
+          );
+          if (back === 'spikes') putPx(g, x, y - h, ctx.p.accent);
         }
       } else if (back === 'hump' || back === 'shell') {
         const hw = back === 'hump' ? 9 : 12;
@@ -6982,7 +7137,11 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     geo: {},
   };
   let generic = false;
-  if (WOLF_LINE.has(species.name)) {
+  if (species.name === 'Creepcap') {
+    creepCap(ctx);
+  } else if (species.name === 'Stalkthorn') {
+    stalkThorn(ctx);
+  } else if (WOLF_LINE.has(species.name)) {
     emberWolf(ctx);
   } else if (STAG_LINE.has(species.name)) {
     stagFamily(ctx);

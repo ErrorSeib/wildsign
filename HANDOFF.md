@@ -1,5 +1,31 @@
 # Handoff
 
+Updated 2026-12-08 (v0.76.29). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Current build: v0.76.29 — the silhouette flags actually draw
+
+**Fixed a real bug in the art plumbing.** `shapeBody`'s `ridge`/`spikes` ornament drew
+one grid cell per spike on a grid at `drawScale` 2 — half a sprite pixel, which vanished
+at 64×64. Every `spikes`/`ridge` row in `SHAPE_BY_NAME` now draws a triangle sized in
+drawn pixels. `hump`, `shell` and `fin` were always fine (wide shapes).
+
+**Stalkthorn** is now its own plan, `stalkThorn`: tall narrow thorn stack with a knobbed
+head on top, against Oakenby's wide low stump. **Creepcap** is `creepCap`: 42 px cap, 12 px
+stalk, root-feet, gill band under the rim.
+
+**Dup audit: 0 pairs ≥ 0.90. Worst pair 0.896 `Depthlamp / Dynamo`**, then
+`Monolith / Rimecolossus` at 0.875. Motion audit 0 ink separated.
+
+**Next:** Mossip first (its battle frame shows it too close in value and envelope to
+Spriglet — it needs a low cushion silhouette and a darker value), then Thistlewick,
+Fluffin, Chirpet, then the rest of the 151. Method unchanged: flat ink at 1x before any
+detail (`scripts/_sil.ts`), one render per change, 30 minutes a species, revert with the
+reason written down.
+
+**Numbers worth keeping:** ornaments are sized in drawn pixels, not cells; a coil's
+radius must exceed its ribbon's thickness by 3 px; "bright stripe" means
+`lighten(p.belly, …)`; a fan standing up reads as ears.
+
 Updated 2026-12-08 (v0.76.28). Read `AGENTS.md` first, then `ROADMAP.md`.
 
 ## Current build: v0.76.28 — the Finlet line is a rope of ice, the Spriglet stands up
