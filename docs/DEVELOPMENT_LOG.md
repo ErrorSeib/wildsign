@@ -789,3 +789,48 @@ and ready to start: `WORLD_VIEW_W`/`WORLD_VIEW_H` in `src/ui/camera.ts` are
 constants derived from the fixed frame, so they become parameters of the frame
 size, and a 480 px-wide logical frame shows ~7.5 tiles at 0.81× instead of 20
 tiles at 0.25×. `HANDOFF.md` carries the five-step plan.
+
+## 2026-12-08 (second session) — BL-093 steps 1–2, and the repo becomes the fork
+
+**The owner settled two decisions.** `AGENTS.md` §3 and §5 now name
+`ErrorSeib/wildsign` where they used to say `kidseib/wildsign` (and the H1 with
+them). Nothing else in that document moved: no permission was added, narrowed or
+reordered, and the invariant list is untouched. The second decision confirms the
+pattern this repository already followed — a docs-only commit lands on the
+current released version, and only a commit that touches `src/` earns a bump and
+a release note. This commit touches `src/`, so it is 0.76.9.
+
+**BL-093 steps 1 and 2 landed; 3–5 did not.** The stage scale was arithmetic
+inside a `useEffect` in `App.tsx`: untestable without a browser at the exact
+window size, and invisible to everything else in the codebase. It is now
+`src/ui/layout.ts` — `fitScale`, `applyWindowScale`, `stageBox` — with the hook
+and its initial `1` state kept so the first paint is unchanged. The camera's
+tile window was the same problem in a worse place: `WORLD_VIEW_W` was
+`20 / WORLD_ZOOM` and `WORLD_VIEW_H` was `712 / 64 / (WORLD_ZOOM * GROUND_DEPTH)`,
+a tile count and a pixel height that meant nothing outside a 1280×720 frame.
+`worldViewFor(frameW, frameH)` derives both from the frame; at desktop size it
+returns the old constants to floating-point equality.
+
+**The desktop did not move, and that is now a test.** `scripts/smoke.ts` went
+from 803 to 817 checks. Pinned: 1440×900 → 1.0625, 1366×768 → 0.9375,
+1920×1080 → 1.3125, 560×882 → 0.375, `stageBox(0.9375)` → 1200×675, the whole/fit
+and fixed-size clamping rules, `worldViewFor()` equal to the old constants, and
+`worldViewFor(480, 1040)` giving 7.5 tiles across. The 390×844 case is pinned at
+the 0.25 floor — the defect BL-093 exists to fix, recorded as a check so nobody
+can quietly improve it into something else or regress it further.
+
+**What is deliberately absent.** No compact layout, no portrait camera, no
+stacked menus, no CSS change. Raising the scale at phone width without first
+detaching the overlays just crops them, so step 3 (detach the dialog, menu and
+battle panels from the scaled frame into a viewport-sized layer) is the gate on
+everything visual. A half-applied compact mode that ships with a 904 px menu card
+hanging off a 480 px frame is worse than the small text it replaces.
+
+**Two tools for the art and audio pipeline.** ffmpeg 9.1 (Gyan essentials build)
+and ImageMagick 7.1.2-25 Q16-HDRI, both via Chocolatey. ffmpeg's shim landed on
+PATH by itself; ImageMagick's did not, because Chocolatey found no `ImageMagick*`
+registry key to shim against, so its install directory was added to the user PATH
+directly. `magick -version` and `ffmpeg -version` both answer.
+
+**Not verified.** Nobody has played this build, no phone layout exists to review,
+and audio and frame budget are still unmeasured on real hardware.

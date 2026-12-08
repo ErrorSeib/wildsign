@@ -42,7 +42,8 @@ import {
 } from '../src/game/journal';
 import { fuseKeepers, canFuse } from '../src/game/legendaries';
 import { drawsSeamHedge, terrainHeight } from '../src/ui/lowPolyMap';
-import { WORLD_VIEW_H, WORLD_VIEW_W, cameraFor } from '../src/ui/camera';
+import { WORLD_VIEW_H, WORLD_VIEW_W, cameraFor, worldViewFor } from '../src/ui/camera';
+import { applyWindowScale, fitScale, stageBox } from '../src/ui/layout';
 import {
   MAX_LEVEL,
   STARTER_LEVEL,
@@ -1866,6 +1867,60 @@ check('start position walkable', WALKABLE.has(ZONES[START_ZONE].tiles[START_POS.
     game.countOf('grand_elixir') === before + 1,
   );
 }
+
+// --- the stage scale (BL-093) ------------------------------------------------
+// These numbers are the desktop game as it renders today. They are pinned
+// before the responsive work starts so "the monitor looks the same" is a test
+// and not a promise: a compact layout may change what a phone does, never these.
+check('stage scale: 1440x900 fits at 17/16', fitScale(1440, 900) === 1.0625, String(fitScale(1440, 900)));
+check('stage scale: 1366x768 fits at 15/16', fitScale(1366, 768) === 0.9375, String(fitScale(1366, 768)));
+check('stage scale: 1920x1080 fits at 21/16', fitScale(1920, 1080) === 1.3125, String(fitScale(1920, 1080)));
+check('stage scale: 560x882 fits at 6/16', fitScale(560, 882) === 0.375, String(fitScale(560, 882)));
+check(
+  'stage scale: a 390x844 phone falls to the 0.25 floor (the BL-093 defect)',
+  fitScale(390, 844) === 0.25,
+  String(fitScale(390, 844)),
+);
+check(
+  'stage box: 15/16 of 1280x720 is 1200x675',
+  stageBox(0.9375).width === 1200 && stageBox(0.9375).height === 675,
+);
+check('window scale whole: never below 1x', applyWindowScale('whole', 0.9375) === 1);
+check('window scale whole: keeps 1x when 1x fits', applyWindowScale('whole', 1.3125) === 1);
+check(
+  'window scale fixed: never spills past the window',
+  applyWindowScale(2, 0.9375) === 0.9375,
+  String(applyWindowScale(2, 0.9375)),
+);
+check('window scale fit: uses the fit', applyWindowScale('fit', 0.9375) === 0.9375);
+
+// The camera window is now derived from the frame rather than hard-coded, and
+// at the desktop size it must return exactly the old constants.
+const desktopWindow = worldViewFor();
+check(
+  'camera window: the default frame is identical to the old constants',
+  desktopWindow.viewW === WORLD_VIEW_W && desktopWindow.viewH === WORLD_VIEW_H,
+  `${desktopWindow.viewW}x${desktopWindow.viewH}`,
+);
+check(
+  'camera window: 1280 wide still shows twenty tiles at 0.98 zoom',
+  desktopWindow.viewW === 20 / 0.98,
+  String(desktopWindow.viewW),
+);
+// The whole point of BL-093: a narrow frame shows fewer tiles, so each tile is
+// drawn larger. 480 px is 3/8 of the frame, so seven and a half tiles, and the
+// height follows the frame's inner box.
+const narrowWindow = worldViewFor(480, 1040);
+check(
+  'camera window: a 480x1040 frame shows 7.5 tiles across',
+  Math.abs(narrowWindow.viewW - 7.5 / 0.98) < 1e-9,
+  String(narrowWindow.viewW),
+);
+check(
+  'camera window: a narrower frame shows fewer tiles than desktop',
+  narrowWindow.viewW < desktopWindow.viewW && narrowWindow.viewW > 7,
+  `${narrowWindow.viewW} vs ${desktopWindow.viewW}`,
+);
 
 // --- report ------------------------------------------------------------------
 if (failures.length) {

@@ -8,8 +8,42 @@ import { GROUND_DEPTH } from './lowPolyMap';
  * "tile" of view is shorter than a screen tile.
  */
 export const WORLD_ZOOM = 0.98;
-export const WORLD_VIEW_W = 20 / WORLD_ZOOM;
-export const WORLD_VIEW_H = 712 / 64 / (WORLD_ZOOM * GROUND_DEPTH);
+
+/** The frame the camera is being asked to fill. Desktop is the only size today. */
+export const FRAME_W = 1280;
+export const FRAME_H = 720;
+/** The frame draws a 4 px border on each side; the map fills the inner box. */
+export const FRAME_BORDER = 4;
+/** A 1280 px frame shows twenty tiles across. */
+export const FRAME_TILES_W = 20;
+
+export interface WorldWindow {
+  viewW: number;
+  viewH: number;
+}
+
+/**
+ * The camera's tile window for a frame of a given size.
+ *
+ * These were constants that silently encoded 1280x720: `20 / WORLD_ZOOM` wide
+ * and `712 / 64 / ...` tall, where 712 is the frame's inner height and 20 is a
+ * tile count nobody had named. BL-093 needs a narrower frame to show fewer
+ * tiles at a larger scale, so the window is derived from the frame it fills
+ * instead. At the desktop size it returns exactly the numbers it used to, and
+ * `scripts/smoke.ts` pins that.
+ */
+export function worldViewFor(frameW = FRAME_W, frameH = FRAME_H): WorldWindow {
+  const tilesWide = FRAME_TILES_W * (frameW / FRAME_W);
+  const innerH = frameH - FRAME_BORDER * 2;
+  return {
+    viewW: tilesWide / WORLD_ZOOM,
+    viewH: innerH / 64 / (WORLD_ZOOM * GROUND_DEPTH),
+  };
+}
+
+const desktopWindow = worldViewFor();
+export const WORLD_VIEW_W = desktopWindow.viewW;
+export const WORLD_VIEW_H = desktopWindow.viewH;
 
 /**
  * Camera in world tiles for the shared outdoor grid.

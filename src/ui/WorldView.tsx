@@ -26,7 +26,8 @@ import {
   WORLD_TALL_PAD,
   WORLD_TALL_TOP,
 } from './lowPolyMap';
-import { WORLD_VIEW_H, WORLD_VIEW_W, WORLD_ZOOM, WORLD_ZONES, cameraFor } from './camera';
+import { WORLD_ZOOM, WORLD_ZONES, cameraFor, worldViewFor } from './camera';
+import { STAGE_H, STAGE_W } from './layout';
 import { zoneMapImage } from './tiles';
 import { padPress, padRelease } from './touchPad';
 
@@ -88,8 +89,9 @@ function useWalk(posKey: string, running: boolean): number {
 export function WorldView({ running = false }: { running?: boolean }) {
   const zone = game.zone();
   const zoom = zone.world ? WORLD_ZOOM : 1;
-  const viewW = zone.world ? WORLD_VIEW_W : VIEW_W;
-  const viewH = zone.world ? WORLD_VIEW_H : VIEW_H;
+  const worldWindow = worldViewFor(STAGE_W, STAGE_H);
+  const viewW = zone.world ? worldWindow.viewW : VIEW_W;
+  const viewH = zone.world ? worldWindow.viewH : VIEW_H;
   const { camX, camY } = cameraFor(zone, game.player.x, game.player.y, viewW, viewH);
   const sigils = game.sigilCount();
 

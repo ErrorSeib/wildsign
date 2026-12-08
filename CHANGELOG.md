@@ -1,3 +1,25 @@
+## [0.76.9] — the stage scale becomes a function
+
+**No player-visible change on a monitor.** The scale the stage is drawn at was
+computed inside an effect in `App.tsx`, so the only way to learn what the game
+did at a given window size was to open a browser at that size, and the numbers
+the camera uses to decide how many tiles fit were literals that silently assumed
+1280x720. Both are now pure functions with the desktop results pinned in the
+smoke suite: 1440x900 fits at 17/16, 1366x768 at 15/16, 1920x1080 at 21/16, and
+a 390x844 phone still falls to the 0.25 floor, which is the BL-093 defect
+recorded as a check rather than a sentence.
+
+**The camera window knows what frame it is filling.** `WORLD_VIEW_W` and
+`WORLD_VIEW_H` were `20 / WORLD_ZOOM` and `712 / 64 / (WORLD_ZOOM * GROUND_DEPTH)`
+— a tile count and a pixel height that only meant anything at one frame size.
+`worldViewFor(frameW, frameH)` derives both, and at 1280x720 it returns exactly
+the old constants (asserted to floating-point equality). A 480 px-wide frame now
+reports 7.5 tiles across instead of 20, which is the arithmetic the phone layout
+will stand on: fewer tiles, each drawn larger.
+
+This is foundation only. Nothing renders differently yet; the compact layout
+itself is BL-093's remaining steps and is not claimed here.
+
 ## [0.76.8] — turn before you talk
 
 **A quick direction tap followed by A looked the wrong way.** The stride clock

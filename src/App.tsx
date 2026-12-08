@@ -15,6 +15,7 @@ import { DialogBox } from './ui/DialogBox';
 import { MenuOverlay, ShopOverlay } from './ui/MenuOverlay';
 import { TitleScreen } from './ui/TitleScreen';
 import { WorldView } from './ui/WorldView';
+import { applyWindowScale, fitScale, stageBox } from './ui/layout';
 import { useWalkKeyboard as useKeyboard } from './ui/useWalkKeyboard';
 
 /** A view of the shared sampler; the loop itself runs whether this is mounted. */
@@ -37,24 +38,15 @@ function FpsMeter() {
 function useStageScale(mode: WindowScale): number {
   const [fit, setFit] = useState(1);
   useEffect(() => {
-    const update = () => {
-      // Fit the window, snapped to sixteenths. Whole-number scaling kept the
-      // pixels even but dropped to half size on ordinary 1366x768 laptops; the
-      // art is nearest-neighbour, so a fractional scale stays crisp.
-      const raw = Math.min(window.innerWidth / 1320, (window.innerHeight - 24) / 770);
-      // Fit means fit: a narrow window crops the frame if the floor is 0.5.
-      // Small screens trade readable scale for a complete view rather than
-      // hiding the right-hand menu and HUD off-screen.
-      setFit(Math.max(0.25, Math.min(2.5, Math.floor(raw * 16) / 16)));
-    };
+    // The arithmetic lives in ui/layout.ts so smoke can pin it. The shape is
+    // unchanged: measure, snap to a sixteenth, then let the player's window
+    // size preference apply on top.
+    const update = () => setFit(fitScale(window.innerWidth, window.innerHeight));
     update();
     window.addEventListener('resize', update);
     return () => window.removeEventListener('resize', update);
   }, []);
-  if (mode === 'whole') return Math.max(1, Math.floor(fit));
-  // A fixed size never spills past the window: the game has no scrollbars, so
-  // asking for 2x on a small screen quietly gives the largest size that fits.
-  return mode === 'fit' ? fit : Math.max(0.25, Math.min(mode, fit));
+  return applyWindowScale(mode, fit);
 }
 
 function zonesWorld(id: string): boolean {
@@ -65,6 +57,7 @@ export function App() {
   useSyncExternalStore(game.subscribe, game.getSnapshot);
   const p = useSyncExternalStore(prefs.subscribe, prefs.get);
   const scale = useStageScale(p.windowScale);
+  const stage = stageBox(scale);
   const running = useKeyboard(p.keys);
 
   // One sampler for both the counter and the automatic quality brake.
@@ -151,7 +144,7 @@ export function App() {
 
   return (
     <div className="app">
-      <div className="stage" style={{ width: 1280 * scale, height: 720 * scale }}>
+      <div className="stage" style={stage}>
         <div
           className={`frame${game.save?.settings.reducedMotion ? ' reduced' : ''}${
             p.smoothPixels ? ' smooth' : ''

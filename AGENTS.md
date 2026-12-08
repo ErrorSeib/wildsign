@@ -1,4 +1,4 @@
-# AGENTS.md — Wildsign (`kidseib/wildsign`)
+# AGENTS.md — Wildsign (`ErrorSeib/wildsign`)
 
 Permanent instructions for every agent session. Read this first, then
 `HANDOFF.md`, then `ROADMAP.md`.
@@ -38,7 +38,7 @@ Without asking each time, an agent session **may**:
 - commit and push to `main` (never force-push);
 - create annotated or lightweight tags of the form `v<semver>` and
   `checkpoint/<name>`;
-- publish **prereleases** to this repository's existing Releases
+- publish **prereleases** to `ErrorSeib/wildsign`'s existing Releases
   page (prerelease flag on, never marked latest);
 - edit documentation, CI workflows and release tooling;
 - add a dependency when the task genuinely needs it, with a note in the commit.
@@ -68,8 +68,8 @@ packaging scripts must keep working on `main`.
 
 ## 5. Release contract
 
-The pipeline is `.github/workflows/release.yml`. It runs on a `v*` tag push, on
-a push to `main`, and on manual dispatch.
+The pipeline is `.github/workflows/release.yml` in `ErrorSeib/wildsign`. It runs
+on a `v*` tag push, on a push to `main`, and on manual dispatch.
 
 A build counts as **published** only when all of the following are true:
 
