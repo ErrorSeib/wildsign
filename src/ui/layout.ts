@@ -35,12 +35,54 @@ export const SCALE_STEPS = 16;
  * stays crisp, where rounding to whole numbers dropped a 1366x768 laptop to
  * half size.
  */
-export function fitScale(viewportW: number, viewportH: number): number {
+export function fitScaleFor(
+  frameW: number,
+  frameH: number,
+  viewportW: number,
+  viewportH: number,
+): number {
   const raw = Math.min(
-    viewportW / (STAGE_W + STAGE_GUTTER_X),
-    (viewportH - STAGE_TOP_OFFSET) / (STAGE_H + STAGE_GUTTER_Y),
+    viewportW / (frameW + STAGE_GUTTER_X),
+    (viewportH - STAGE_TOP_OFFSET) / (frameH + STAGE_GUTTER_Y),
   );
   return Math.max(MIN_SCALE, Math.min(MAX_SCALE, Math.floor(raw * SCALE_STEPS) / SCALE_STEPS));
+}
+
+export function fitScale(viewportW: number, viewportH: number): number {
+  return fitScaleFor(STAGE_W, STAGE_H, viewportW, viewportH);
+}
+
+/**
+ * The board a phone gets instead of a postage stamp.
+ *
+ * The tiles are drawn at a fixed 64 px, so a board's width is what decides how
+ * many of them a player sees. 1280 px shows twenty; on a 390x844 phone the same
+ * board fits at 0.25 and every tile lands at 16 px — a tiny board in a large
+ * empty page. 480 px is 3/8 of the desktop board, so it shows seven and a half
+ * tiles at 64 px, and at 0.75 that is 48 px per tile on the glass.
+ *
+ * Portrait and landscape phones get the same board, turned over: the board's
+ * long side follows the longer side of the screen.
+ */
+export const PHONE_FRAME_W = 480;
+export const PHONE_FRAME_H = 1040;
+
+/** Below this fitted scale the desktop board is too small to be a game. */
+export const PHONE_SCALE_FLOOR = 0.5;
+
+export interface Frame {
+  w: number;
+  h: number;
+}
+
+/** The board this viewport should be drawn on. */
+export function frameFor(viewportW: number, viewportH: number): Frame {
+  if (fitScale(viewportW, viewportH) >= PHONE_SCALE_FLOOR) {
+    return { w: STAGE_W, h: STAGE_H };
+  }
+  return viewportH >= viewportW
+    ? { w: PHONE_FRAME_W, h: PHONE_FRAME_H }
+    : { w: PHONE_FRAME_H, h: PHONE_FRAME_W };
 }
 
 /**
@@ -55,6 +97,14 @@ export function applyWindowScale(mode: WindowScale, fit: number): number {
 }
 
 /** The stage's outer box in CSS pixels at this scale. */
+export function stageBoxFor(
+  frameW: number,
+  frameH: number,
+  scale: number,
+): { width: number; height: number } {
+  return { width: frameW * scale, height: frameH * scale };
+}
+
 export function stageBox(scale: number): { width: number; height: number } {
-  return { width: STAGE_W * scale, height: STAGE_H * scale };
+  return stageBoxFor(STAGE_W, STAGE_H, scale);
 }

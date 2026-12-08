@@ -15,7 +15,15 @@ import { DialogBox } from './ui/DialogBox';
 import { MenuOverlay, ShopOverlay } from './ui/MenuOverlay';
 import { TitleScreen } from './ui/TitleScreen';
 import { WorldView } from './ui/WorldView';
-import { applyWindowScale, fitScale, stageBox } from './ui/layout';
+import {
+  STAGE_H,
+  STAGE_W,
+  applyWindowScale,
+  fitScale,
+  fitScaleFor,
+  frameFor,
+  stageBoxFor,
+} from './ui/layout';
 import { useWalkKeyboard as useKeyboard } from './ui/useWalkKeyboard';
 
 /** A view of the shared sampler; the loop itself runs whether this is mounted. */
@@ -35,18 +43,44 @@ function FpsMeter() {
   );
 }
 
-function useStageScale(mode: WindowScale): number {
-  const [fit, setFit] = useState(1);
+/**
+ * The board, its scale, and the scale the menus still want.
+ *
+ * A phone gets a portrait board (see `frameFor`), which is drawn at its own
+ * scale. The menus, the shop and the dialog are still laid out for 1280x720, so
+ * they keep the old fit and are centred on the bigger stage; changing their
+ * layout is a separate piece of work, not a side effect of the world's.
+ */
+function useStageLayout(mode: WindowScale): {
+  frame: { w: number; h: number };
+  scale: number;
+  overlayScale: number;
+} {
+  const [size, setSize] = useState({ w: STAGE_W, h: STAGE_H });
   useEffect(() => {
     // The arithmetic lives in ui/layout.ts so smoke can pin it. The shape is
     // unchanged: measure, snap to a sixteenth, then let the player's window
     // size preference apply on top.
-    const update = () => setFit(fitScale(window.innerWidth, window.innerHeight));
+    const update = () => setSize({ w: window.innerWidth, h: window.innerHeight });
     update();
     window.addEventListener('resize', update);
     return () => window.removeEventListener('resize', update);
   }, []);
-  return applyWindowScale(mode, fit);
+  const frame = frameFor(size.w, size.h);
+  const scale = applyWindowScale(mode, fitScaleFor(frame.w, frame.h, size.w, size.h));
+  // The menus are a 1280x720 board drawn on a phone board that is neither as
+  // wide nor as tall, so they are capped to fit it. On desktop the two are the
+  // same number and this is the old fit exactly.
+  const overlayFit = Math.min(
+    fitScale(size.w, size.h),
+    (frame.w * scale) / STAGE_W,
+    (frame.h * scale) / STAGE_H,
+  );
+  return {
+    frame,
+    scale,
+    overlayScale: applyWindowScale(mode, overlayFit),
+  };
 }
 
 function zonesWorld(id: string): boolean {
@@ -56,8 +90,8 @@ function zonesWorld(id: string): boolean {
 export function App() {
   useSyncExternalStore(game.subscribe, game.getSnapshot);
   const p = useSyncExternalStore(prefs.subscribe, prefs.get);
-  const scale = useStageScale(p.windowScale);
-  const stage = stageBox(scale);
+  const { frame, scale, overlayScale } = useStageLayout(p.windowScale);
+  const stage = stageBoxFor(frame.w, frame.h, scale);
   const running = useKeyboard(p.keys);
 
   // One sampler for both the counter and the automatic quality brake.
@@ -149,17 +183,34 @@ export function App() {
     '--step-ms': `${stepMs(running)}ms`,
   } as CSSProperties;
 
+  // The menus and the dialog are still 1280x720 boards, so they keep the old
+  // scale and sit centred on the stage. On desktop both scales are equal and
+  // both offsets are zero, which is what keeps that layout byte-identical.
+  // A custom property, not `left`: the phone rules pin these layers to the
+  // window with `left: 0`, and an inline offset would win over them.
+  const overlayStyle = {
+    transform: `scale(${overlayScale})`,
+    '--layer-left': `${(stage.width - STAGE_W * overlayScale) / 2}px`,
+    '--layer-top': `${(stage.height - STAGE_H * overlayScale) / 2}px`,
+    '--step-ms': `${stepMs(running)}ms`,
+  } as CSSProperties;
+
   return (
     <div className="app">
-      <div className="stage" style={stage}>
+      <div
+        className={`stage${frame.w === STAGE_W && frame.h === STAGE_H ? '' : ' phone-board'}`}
+        style={stage}
+      >
         <div
           className={`frame${game.save?.settings.reducedMotion ? ' reduced' : ''}${
             p.smoothPixels ? ' smooth' : ''
           }`}
-          style={boardStyle}
+          style={{ ...boardStyle, width: frame.w, height: frame.h }}
         >
           {game.screen === 'title' ? <TitleScreen /> : null}
-          {game.screen === 'world' ? <WorldView running={running} /> : null}
+          {game.screen === 'world' ? (
+            <WorldView running={running} frameW={frame.w} frameH={frame.h} />
+          ) : null}
           {game.creditsOpen ? <CreditsScreen /> : null}
           {fadeIn ? <div key={zoneId} className="zone-wipe" /> : null}
         </div>
@@ -173,7 +224,7 @@ export function App() {
         */}
         <div
           className={`battle-stage${game.screen === 'battle' ? ' in-battle' : ''}`}
-          style={boardStyle}
+          style={overlayStyle}
         >
           {game.screen === 'battle' ? <BattleView /> : null}
           {p.showFps ? <FpsMeter /> : null}
@@ -189,11 +240,11 @@ export function App() {
           by that board. Split in two so the dialog can leave the board without
           dragging the menu with it: the menu still needs its own reflow.
         */}
-        <div className="overlay-stage" style={boardStyle}>
+        <div className="overlay-stage" style={overlayStyle}>
           {menuOpen ? <MenuOverlay /> : null}
           {game.menu === 'shop' ? <ShopOverlay /> : null}
         </div>
-        <div className="dialog-stage" style={boardStyle}>
+        <div className="dialog-stage" style={overlayStyle}>
           {game.dialog ? <DialogBox /> : null}
         </div>
       </div>

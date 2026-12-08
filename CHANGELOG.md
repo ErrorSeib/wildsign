@@ -1,3 +1,20 @@
+## [0.76.16] — BL-093 steps 4–5: the phone gets its own board
+
+`frameFor()` gives a phone a 480x1040 board (1040x480 landscape) instead of
+shrinking the 1280x720 one: 47 px tiles and 7.65 across at 390x844, where the
+old board gave 15.7 px and 20 across on a 320x180 stamp. `WorldView` asks
+`worldViewFor` for that board's window; the camera math is untouched and
+`worldViewFor()` still returns the desktop constants exactly. Desktop: 0
+differences on the 27-point harness.
+
+The text audit gains 390x844 and 844x390 — 216 screens, 0 failing — and the
+three faults it found are fixed: the zone plate pushing the money row off the
+board at 1.3 text (keyed on the board, not the viewport), the credits scrolling
+sideways, and the dialog sitting 77 px off the window in landscape because an
+inline centring offset beat the phone rule.
+
+All eight gates green in 429 s.
+
 ## [0.76.15] — the sheet, after looking at it
 
 Five faults that 0.76.14's measurements could not see, found by opening all

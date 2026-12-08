@@ -44,6 +44,7 @@ import {
 import { fuseKeepers, canFuse } from '../src/game/legendaries';
 import { drawsSeamHedge, terrainHeight } from '../src/ui/lowPolyMap';
 import { WORLD_VIEW_H, WORLD_VIEW_W, cameraFor, worldViewFor } from '../src/ui/camera';
+import { fitScaleFor, frameFor, stageBoxFor } from '../src/ui/layout';
 import { applyWindowScale, fitScale, stageBox } from '../src/ui/layout';
 import {
   MAX_LEVEL,
@@ -1877,10 +1878,65 @@ check('stage scale: 1440x900 fits at 17/16', fitScale(1440, 900) === 1.0625, Str
 check('stage scale: 1366x768 fits at 15/16', fitScale(1366, 768) === 0.9375, String(fitScale(1366, 768)));
 check('stage scale: 1920x1080 fits at 21/16', fitScale(1920, 1080) === 1.3125, String(fitScale(1920, 1080)));
 check('stage scale: 560x882 fits at 6/16', fitScale(560, 882) === 0.375, String(fitScale(560, 882)));
+// The desktop board still cannot fit a phone -- that is why the phone gets a
+// different board rather than a smaller one. This pin stays: it is the reason
+// `frameFor` exists, and the number it holds is still the desktop answer.
 check(
-  'stage scale: a 390x844 phone falls to the 0.25 floor (the BL-093 defect)',
+  'stage scale: the 1280x720 board still only fits a 390x844 phone at 0.25',
   fitScale(390, 844) === 0.25,
   String(fitScale(390, 844)),
+);
+
+// What a phone actually gets instead. 480 px is 3/8 of the desktop board, so the
+// same 64 px tiles show seven and a half across, and at 0.75 that is 48 px on
+// the glass -- where the old board gave 16. These pins are the whole of BL-093
+// step 4: if one moves, the phone world moved with it.
+const phoneFrame = frameFor(390, 844);
+check(
+  'phone board: a 390x844 phone gets the 480x1040 portrait board',
+  phoneFrame.w === 480 && phoneFrame.h === 1040,
+  `${phoneFrame.w}x${phoneFrame.h}`,
+);
+check(
+  'phone board: that board fits at 12/16',
+  fitScaleFor(phoneFrame.w, phoneFrame.h, 390, 844) === 0.75,
+  String(fitScaleFor(phoneFrame.w, phoneFrame.h, 390, 844)),
+);
+check(
+  'phone board: the stage is 360x780 inside 390x844',
+  stageBoxFor(phoneFrame.w, phoneFrame.h, 0.75).width === 360 &&
+    stageBoxFor(phoneFrame.w, phoneFrame.h, 0.75).height === 780,
+);
+const phoneWindow = worldViewFor(phoneFrame.w, phoneFrame.h);
+check(
+  'phone board: seven and a half tiles across, 47 px each on the glass',
+  Math.abs(phoneWindow.viewW - 7.5 / 0.98) < 1e-9 &&
+    Math.abs((phoneFrame.w / phoneWindow.viewW) * 0.75 - 47.04) < 0.01,
+  `${phoneWindow.viewW} tiles, ${((phoneFrame.w / phoneWindow.viewW) * 0.75).toFixed(2)} px`,  
+);
+// Landscape is the same board turned over, so its long side follows the screen.
+const landFrame = frameFor(844, 390);
+check(
+  'phone board: an 844x390 phone gets the 1040x480 landscape board',
+  landFrame.w === 1040 && landFrame.h === 480,
+  `${landFrame.w}x${landFrame.h}`,
+);
+check(
+  'phone board: landscape fits at 11/16',
+  fitScaleFor(landFrame.w, landFrame.h, 844, 390) === 0.6875,
+  String(fitScaleFor(landFrame.w, landFrame.h, 844, 390)),
+);
+// A desktop keeps the board it had, and the camera keeps its constants exactly.
+check(
+  'phone board: a 1440x900 desktop keeps the 1280x720 board at 17/16',
+  frameFor(1440, 900).w === 1280 &&
+    frameFor(1440, 900).h === 720 &&
+    fitScaleFor(1280, 720, 1440, 900) === 1.0625,
+);
+check(
+  'phone board: a 560x882 tablet gets the portrait board at 12/16',
+  frameFor(560, 882).w === 480 && fitScaleFor(480, 1040, 560, 882) === 0.75,
+  String(fitScaleFor(480, 1040, 560, 882)),
 );
 check(
   'stage box: 15/16 of 1280x720 is 1200x675',

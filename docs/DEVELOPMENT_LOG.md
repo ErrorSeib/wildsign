@@ -5,6 +5,36 @@ was verified, what was not.
 
 ---
 
+## 2026-12-08 (22) — the phone gets its own board (v0.76.16, BL-093 steps 4–5)
+
+**The world was the last thing on the 1280x720 board.** On a 390x844 phone that
+board fits at 0.25 and the whole game was a 320x180 stamp with 15.7 px tiles. The
+tiles are a fixed 64 px, so the board's width is what decides how many a player
+sees: a narrower board is a closer camera, not a smaller one.
+
+`frameFor(vw, vh)` returns 1280x720 when that fits at 0.5 or better, and 480x1040
+(1040x480 in landscape) otherwise. At 390x844 that is 360x780 on the glass, 47 px
+tiles, 7.65 across — a path, the grass either side and the treeline, with 47 px
+characters. `WorldView` takes the board and asks `worldViewFor` for its window;
+`worldViewFor()` itself is unchanged and still returns 20/0.98 at the default.
+
+**Two layers now have two scales.** The menus, the shop and the dialog are still
+1280x720 boards, so they keep the old fit — capped to the phone board and centred
+on the bigger stage through `--layer-left`/`--layer-top`. That is a custom
+property rather than an inline `left` for a reason: the first attempt wrote
+`left` inline, which beat the phone rule pinning the dialog to the window and put
+it 77 px off-screen in landscape. Inline always wins; variables do not.
+
+**The audit found three things the world captures could not.** Adding 390x844 and
+844x390 (216 screens): the zone plate at the 1.3 text size pushed the money row
+31 px past the board (the HUD rule was keyed on `max-width: 480px`, and a 560x882
+window gets the same 480 px board without matching it — it is keyed on
+`.stage.phone-board` now), and the credits scrolled sideways 35 px because a 58px
+logo with 0.1em tracking does not fit 480 px.
+
+Gates: 13 / 19 / 5 / 50 / 65 / 226 / 19 / 32 s = 429 s, all eight green. Desktop
+27-point harness: 0 differences.
+
 ## 2026-12-08 (21) — what the captures saw that the probe did not (v0.76.15)
 
 **Open every capture, not a sample.** 0.76.14 went out with the measurements

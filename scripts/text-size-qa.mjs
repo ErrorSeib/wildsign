@@ -28,6 +28,11 @@ const STEPS = [0.9, 1, 1.3];
 const VIEWPORTS = [
   { name: 'wide', width: 1440, height: 900 },
   { name: 'narrow', width: 560, height: 882 },
+  // BL-093 step 5: the two sizes the phone work is for. 390x844 is the portrait
+  // board (480x1040 at 0.75); 844x390 is the same board turned over
+  // (1040x480 at 11/16). Neither is a smaller desktop board.
+  { name: 'phone', width: 390, height: 844 },
+  { name: 'phone-landscape', width: 844, height: 390 },
 ];
 
 mkdirSync(OUT, { recursive: true });

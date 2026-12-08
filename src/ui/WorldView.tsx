@@ -86,10 +86,19 @@ function useWalk(posKey: string, running: boolean): number {
  * effects stay as live DOM nodes. A camera step therefore moves a handful
  * of planes rather than reconciling every tile.
  */
-export function WorldView({ running = false }: { running?: boolean }) {
+export function WorldView({
+  running = false,
+  frameW = STAGE_W,
+  frameH = STAGE_H,
+}: {
+  running?: boolean;
+  /** The board this is drawn on. A phone gets a portrait one (see `frameFor`). */
+  frameW?: number;
+  frameH?: number;
+}) {
   const zone = game.zone();
   const zoom = zone.world ? WORLD_ZOOM : 1;
-  const worldWindow = worldViewFor(STAGE_W, STAGE_H);
+  const worldWindow = worldViewFor(frameW, frameH);
   const viewW = zone.world ? worldWindow.viewW : VIEW_W;
   const viewH = zone.world ? worldWindow.viewH : VIEW_H;
   const { camX, camY } = cameraFor(zone, game.player.x, game.player.y, viewW, viewH);

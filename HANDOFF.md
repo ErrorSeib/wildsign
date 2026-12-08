@@ -1,8 +1,8 @@
 # Handoff
 
-Updated 2026-12-08 (v0.76.15). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-08 (v0.76.16). Read `AGENTS.md` first, then `ROADMAP.md`.
 
-## Current build: v0.76.15 — BL-093, the battle restacks on a phone
+## Current build: v0.76.16 — BL-093, the phone has its own board
 
 **Dialog, menu and battle are now all siblings of `.frame`.** `.battle-stage`
 joined `.dialog-stage` and `.overlay-stage`: same mirrored content box on
@@ -37,12 +37,40 @@ Decisions taken here that a later pass should not silently reverse:
 the arena art and the sprite shows around the buttons. Readable and tappable,
   but a backing strip would be cleaner.
 
-## BL-093 steps 4–5: next
+## BL-093 steps 4–5: done (0.76.16)
 
-The world is still a 0.25× board on a phone. The remaining work is the portrait
-frame size into `worldViewFor` (`src/ui/camera.ts`), then adding 390×844 and
-844×390 to the text audit's matrix in `scripts/text-size-qa.mjs`, changing the
-two pinned phone checks in `scripts/smoke.ts` deliberately and explaining both.
+**The world has a phone board.** `frameFor()` (`src/ui/layout.ts`) returns
+1280×720 when that fits at 0.5 or better and 480×1040 (1040×480 landscape)
+otherwise; `WorldView` asks `worldViewFor` for that board's window and the camera
+math is untouched. At 390×844: board 480×1040 at 12/16 → 360×780 on the glass,
+**47.04 px tiles, 7.65 across** (was 15.7 px and 20 across on a 320×180 stamp).
+At 844×390: 1040×480 at 11/16 → 715×330, 43.12 px tiles, 16.58 across.
+`worldViewFor()` with no arguments still returns the desktop constants exactly,
+and `scripts/smoke.ts` pins the board, the scale, the stage and the tile size.
+
+**The audit covers both phones.** `VIEWPORTS` in `scripts/text-size-qa.mjs` is
+now 1440×900, 560×882, 390×844 and 844×390 — 4 × 3 = 216 screens, 0 failing. The
+three faults it found were fixed, not excused: the zone plate pushing the money
+row 31 px off the board at the 1.3 text size (HUD type keyed on
+`.stage.phone-board`, because a 560×882 window gets the same board without
+matching `max-width: 480px`), the credits scrolling sideways 35 px, and the
+dialog sitting 77 px off the window in landscape because the centring offset was
+an inline `left` that beat the phone rule — it is `--layer-left`/
+`--layer-top` now.
+
+### What this deliberately did not do
+
+The menus, the shop and the dialog are still **1280×720 boards**: they keep the
+desktop fit where it fits, are capped to the phone board otherwise, and are
+centred on the stage. At 0.281 they fill a 390 px phone at 6 px margins and every
+tab passes the audit at 0.9/1/1.3 — but they are a desktop card scaled down, not
+a phone layout. Restacking them (twelve fixed grid templates, an 820 px shop
+table, a 904 px card) is the next piece of work and should not be smuggled in as
+a side effect of the world's board.
+
+Known, accepted, not a bug: while a dialog is open the D-pad sits under the
+dialog box. `store.ts` returns early from movement when `dialog` is set, so the
+covered pad is inert and the dialog's own tap advances it.
 
 ## BL-093 battle reflow: how each fault was solved (kept for the record)
 
@@ -141,13 +169,16 @@ in that folder is committed.
 
 ## Next three actions
 
-1. **The compact stage and portrait camera (BL-093 steps 4–5).** `worldViewFor`
-   already takes a frame size, so this is choosing the portrait frame, feeding it
-   through, and letting `layout.ts` decide. The pins in `smoke.ts` at 390×844
-   (0.25) are the checks that must change deliberately when it lands.
-2. **Re-baseline the text audit.** Add 390×844 and 844×390 to `VIEWPORTS` in
-   `scripts/text-size-qa.mjs`. Until then the audit proves desktop and 560×882
-   only, and the 480 px breakpoint exists to keep it honest.
+1. **The menus on a phone.** They are still a 1280×720 card drawn at 0.281 inside
+   the phone board: readable, and every tab passes the audit at all three text
+   sizes, but it is a desktop card scaled down. Twelve fixed grid templates, an
+   820 px shop table and a 904 px card have to restack — the same treatment the
+   battle got, and the same lesson: give the panel an explicit box instead of
+   hoping a grid row resolves.
+2. **A phone session, played by a person.** Everything above is measured and
+   looked at in captures; nobody has walked the moor on a phone and said whether
+   47 px tiles and the D-pad under a thumb feel right. That is the input the
+   next round of layout work should start from.
 
 ## Open, not blocking
 
