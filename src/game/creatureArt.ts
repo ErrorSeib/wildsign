@@ -4391,6 +4391,100 @@ function fishFamily(ctx: Ctx): void {
 const FISH_LINE = new Set(['Finlet', 'Shoalfin', 'Tidalisk']);
 
 /**
+ * The Snowlet line (Frost / Gale, quad), 0.76.37. First family of the Frost pass.
+ *
+ * Silhouette statements from the notes, before drawing:
+ * 1. **Snowlet** — "a snow-fox kit with a tail too big for its body and a crust of ice along its
+ *    spine" -> **a low wedge with a flat block tail**: the body is a straight-edged wedge, the
+ *    head a hard trapezoid with two upright ear triangles, the tail a flat angular fan standing
+ *    taller than the body, and four small ice facets along the spine.
+ * 2. **Frostail** — "a long snow-fox with a broom of a tail and icicles braided into its ruff"
+ *    -> **the same wedge stretched long, with a broom of five blades and a ruff of three
+ *    icicles** reaching forward.
+ *
+ * Frost rules applied: every edge is a straight line; the ice is three values (pale face, mid
+ * face, dark meeting line); every shard starts 2-3 px inside the mass; growth is the count of
+ * facets and shards plus a taller silhouette, never a bigger copy.
+ */
+function snowKit(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 13 + bob;
+  const pale = p.belly;
+  const mid = p.body;
+  const edge = mix(p.dark, INK, 0.55);
+  // Body: a low wedge, six straight edges, wider at the shoulder.
+  poly(g, [[18, cy + 4], [20, cy - 3], [30, cy - 5], [38, cy - 2], [38, cy + 4], [22, cy + 6]], mid);
+  // Haunch and near shoulder: a mid face and a pale face, split by one dark meeting line.
+  poly(g, [[20, cy - 3], [30, cy - 5], [31, cy + 1], [21, cy + 2]], pale);
+  thickLine(g, 21, cy + 2, 31, cy + 1, 1, edge);
+  // Head: a hard trapezoid, no muzzle curve, plus two upright ear triangles.
+  poly(g, [[36, cy - 3], [44, cy - 4], [46, cy + 1], [38, cy + 2]], mid);
+  poly(g, [[38, cy - 4], [39, cy - 9], [42, cy - 4]], mid);
+  poly(g, [[42, cy - 4], [44, cy - 8], [45, cy - 3]], mid);
+  rect(g, 39, cy - 9, 2, 1, pale);
+  // The ice crust: four facets along the spine, 3 px each, rooted 2 px into the body.
+  for (const [x, h] of [[22, 3], [26, 4], [30, 3], [34, 2]] as [number, number][]) {
+    poly(g, [[x, cy - 3], [x + 1, cy - 3 - h], [x + 3, cy - 2]], pale);
+    put(g, x + 1, cy - 3 - h, edge);
+  }
+  // The tail: a flat angular fan, taller than the body, off the hip.
+  poly(g, [[16, cy + 2], [10, cy - 9], [15, cy - 11], [19, cy - 1]], mid);
+  poly(g, [[12, cy - 8], [15, cy - 10], [17, cy - 4]], pale);
+  thickLine(g, 16, cy + 1, 10, cy - 9, 1, edge);
+  // Legs: four straight 2 px shafts, rooted 3 px inside the body.
+  for (const x of [22, 26, 32, 35]) rect(g, x, cy + 3, 2, ground - cy - 3, p.dark);
+  // Eyes: two, one per side of the head, each under its own brow.
+  rect(g, 39, cy - 2, 2, 2, edge);
+  rect(g, 43, cy - 3, 2, 2, edge);
+  rect(g, 38, cy - 4, 4, 1, INK);
+  rect(g, 42, cy - 5, 4, 1, INK);
+  // Dark base rim: Frost is pale on pale, so it needs a floor line to sit on.
+  rect(g, 22, ground - 1, 17, 1, edge);
+  void frame;
+  ctx.geo = { cx: 28, cy, rx: 11, ry: 7, hx: 41, hy: cy - 3, hr: 6, legTop: cy + 3, ground };
+}
+
+function snowBroom(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 15 + bob;
+  const pale = p.belly;
+  const mid = p.body;
+  const edge = mix(p.dark, INK, 0.55);
+  // The long low body: 34 wide, five straight edges, held level.
+  poly(g, [[12, cy + 4], [16, cy - 4], [38, cy - 6], [48, cy - 2], [47, cy + 5], [18, cy + 7]], mid);
+  poly(g, [[16, cy - 4], [38, cy - 6], [38, cy + 1], [17, cy + 2]], pale);
+  thickLine(g, 17, cy + 2, 38, cy + 1, 1, edge);
+  // Head: a longer hard trapezoid, ears still upright triangles.
+  poly(g, [[45, cy - 4], [55, cy - 6], [57, cy], [47, cy + 2]], mid);
+  poly(g, [[48, cy - 6], [49, cy - 12], [52, cy - 6]], mid);
+  poly(g, [[53, cy - 6], [55, cy - 11], [56, cy - 5]], mid);
+  rect(g, 49, cy - 12, 2, 1, pale);
+  // The ruff: three icicles braided in, reaching forward over the chest.
+  for (const [x, h] of [[41, 5], [44, 7], [38, 4]] as [number, number][]) {
+    poly(g, [[x - 1, cy - 4], [x + 1, cy - 4 - h], [x + 3, cy - 3]], pale);
+    thickLine(g, x - 1, cy - 4, x + 1, cy - 4 - h, 1, edge);
+  }
+  // The broom tail: five angular blades off the hip, each rooted 2 px inside the body.
+  for (const [dy, dx, len] of [[-12, -8, 8], [-9, -11, 9], [-5, -12, 9], [-1, -11, 8], [3, -9, 7]] as [number, number, number][]) {
+    poly(g, [[15, cy + 1], [15 + dx, cy + 1 + dy], [15 + dx + 3, cy + 2 + dy + len / 3]], pale);
+    thickLine(g, 15, cy + 1, 15 + dx, cy + 1 + dy, 1, edge);
+  }
+  // Legs: four 3 px shafts.
+  for (const x of [20, 25, 36, 41]) rect(g, x, cy + 3, 3, ground - cy - 3, p.dark);
+  // Eyes: two, each with its own brow.
+  rect(g, 50, cy - 3, 2, 2, edge);
+  rect(g, 54, cy - 4, 2, 2, edge);
+  rect(g, 49, cy - 5, 4, 1, INK);
+  rect(g, 53, cy - 6, 4, 1, INK);
+  // Dark base rim under both body and legs.
+  rect(g, 17, ground - 1, 27, 1, edge);
+  void frame;
+  ctx.geo = { cx: 30, cy, rx: 18, ry: 8, hx: 52, hy: cy - 4, hr: 6, legTop: cy + 3, ground };
+}
+
+/**
  * The Puddlet line (Tide / Verdant, quad), 0.76.36.
  *
  * Silhouette statements from the notes:
@@ -7939,7 +8033,6 @@ const SHAPE_BY_NAME: Record<string, Silhouette> = {
   Frondrake: { bulk: 2, stance: -1, neck: -1, back: 'fin' },
   Sootclaw: { bulk: -2, stance: 2, neck: 2, back: 'spikes' },
   Quarryclaw: { bulk: 2, stance: 0, neck: 0, back: 'shell' },
-  Snowlet: { bulk: -4, stance: 4, neck: 2, back: 'ridge' },
   Permafrost: { bulk: 3, stance: -1, neck: -2, back: 'hump' },
   // ---- biped: imps, golems, knights, hooded ----
   Oakenby: { bulk: -1, stance: 0, neck: 1 },
@@ -8607,7 +8700,11 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     geo: {},
   };
   let generic = false;
-  if (species.name === 'Puddlet') {
+  if (species.name === 'Snowlet') {
+    snowKit(ctx);
+  } else if (species.name === 'Frostail') {
+    snowBroom(ctx);
+  } else if (species.name === 'Puddlet') {
     puddleCup(ctx);
   } else if (species.name === 'Marshwake') {
     marshMound(ctx);

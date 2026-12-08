@@ -1630,3 +1630,19 @@ that read as a platform under the mass.
 
 Tide is complete. Dup worst unchanged at 0.871 Dimmoth/Gloomwing; motion 0 separated over 6200
 frames.
+
+### Entry 46 — 0.76.37: the Frost line starts with the snow-fox family
+
+Wrote the Frost rules into `docs/creature-art.md` before drawing: straight edges first, three ice
+values with a dark meeting line, shards rooted 2-3 px inside, growth as a count of facets, one
+tone per family, and a dark base rim for pale-on-pale ground.
+
+`snowKit` (Snowlet) and `snowBroom` (Frostail) follow them: a wedge body, a trapezoid head with
+two ear triangles, a flat tail that becomes a five-blade broom, and spine facets that become
+braided icicles.
+
+`art-shots` gained a per-species overworld capture (`creature-world-<species>`), which sets the
+roamer's `speciesId` and stands it beside the player, cropped to the player. That is the proof
+for pale-on-pale readability; both read on the tan path.
+
+Dup worst unchanged at 0.871 Dimmoth/Gloomwing; motion 0 separated over 6200 frames.

@@ -794,3 +794,34 @@ thing it must not look like**, never on a sheet of one family.
 
 Marshwake's growth is the mound spreading and the waterline rising up its side, plus four stilts
 and five reed stems. No new animal: the frog it keeps is still in the water, at the same place.
+
+# Frost: hard, sharp, and three values of ice (0.76.37)
+
+**THE FIRST RULE: a Frost silhouette is straight edges and corners. If a Frost shape needs a
+curve to work, the shape is wrong.** Tide is soft and wet; Frost is hard and sharp. Every Frost
+plan draws with `poly` and `thickLine`, never a rounded body, and any curve in a first cut is a
+signal that the mass is wrong — not that the surface needs work.
+
+**Ice has three values, not one.** A pale face (`belly`), a mid face (`body`), and one dark thin
+line where the two faces meet (`mix(dark, INK, 0.55)`). Without the dark meeting line the facet
+reads as glass or as a flat panel. All three appear on every ice plane in the family.
+
+**Every shard, spike and facet roots 2-3 px inside the mass.** Ice pieces come free on the hurt
+warp more than anything else in the dex, because they are drawn as separate triangles. The
+motion audit is the check; it must read 0 separated.
+
+**Stage growth is a count.** Stage 3 is stage 1 with more edges, more shards, and a taller or
+longer silhouette — never stage 1 scaled up. Snowlet to Frostail: four small spine facets become
+three braided icicles, the single flat tail becomes a five-blade broom, and the body doubles in
+length while the head keeps its trapezoid and its two ear triangles.
+
+**Check tone across a family.** If two stages come out in different colours it is `accent2`
+following the second type again. Fix the mass to one tone before believing the silhouette.
+
+**Do not let it read as an ice crystal ball, a snowman, or a puddle.** If the first cut does,
+change the mass, not the surface.
+
+**Readability on pale ground.** Frost is the pale line on a pale background, so every Frost
+species is checked in an overworld frame as well as a battle frame. If a pale form disappears,
+add a dark base rim — a 1 px line under the feet and the body — not a colour change. Both
+snow-foxes carry one.

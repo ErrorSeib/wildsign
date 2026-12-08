@@ -1,3 +1,15 @@
+## [0.76.37] — Frost begins: the snow-fox family
+
+Snowlet is a low wedge with a flat block tail and four ice facets along the spine; Frostail is
+the same wedge stretched long with a five-blade broom tail and three icicles in its ruff. Both
+are straight edges only, three ice values, and every shard rooted inside the mass.
+
+The overworld frames were added to `art-shots` for this pass, because Frost is pale on pale; a
+dark base rim keeps both off the ground.
+
+Dup 0 pairs >= 0.90, worst 0.871 Dimmoth/Gloomwing. Motion 0 separated over 6200 frames.
+See `docs/releases/0.76.37.md`.
+
 ## [0.76.36] — The coral and the pond; the Tide line is finished
 
 Coralit and Coralcrest were built in three steps to a new method: one solid mass with a ragged

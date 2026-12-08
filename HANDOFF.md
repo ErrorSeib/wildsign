@@ -1,7 +1,38 @@
 # Handoff
 
-Updated 2026-12-08 (v0.76.36). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-08 (v0.76.37). Read `AGENTS.md` first, then `ROADMAP.md`.
 
+## Current build: v0.76.37 — Frost has started
+
+Done: every Route 1 line, the six stone figures, every Tide family, and now **Snowlet ->
+Frostail** (the first Frost family, dex order).
+
+Dup audit: **0 pairs >= 0.90, worst 0.871 `Dimmoth / Gloomwing`**, then `Charhide / Cragjaw`
+and `Hollowling / Grimlet` at 0.867. Motion audit: **0 ink separated**, 6200 frames.
+Renders: `C:\work\wildsign-reviewrt-0.76.37\`.
+
+**Frost rules (in `docs/creature-art.md` under "Frost"):** straight edges and corners only; ice
+is three values with one dark meeting line; every shard roots 2-3 px inside; growth is a count
+of facets and a taller silhouette; one tone per family; a dark base rim for pale ground.
+
+**Rules that keep paying:**
+- The bespoke plan and the removal of its `SHAPE` knob row go in the same commit.
+- Hooks, necks, legs and shards root 2-3 px inside the mass, checked on the hurt pose.
+- Ornaments are sized in drawn pixels: 3 px vanishes, 4 px base with 6-8 px length reads.
+- Per-eye brows; never one bar across both eyes.
+- A static form must not sway (the idle width test catches it).
+- An ornament that does not touch the body is a second mass.
+- A jaw is a wedge; a claw is two fingers with a dark V cut.
+- Branching creatures: mass first, notches down into it, growths last.
+- One family, one mass tone — `accent2` follows the second type.
+- A value claim is checked with the thing it must not look like in the same frame.
+- Use `scripts/_ascii.ts` when a sprite does something you did not draw.
+
+**Next, in Frost dex order:** Flurrit -> Flurrend, Chillbug -> Chillcarapace, Frostcub ->
+Frostjaw, then the singletons (Glaciern, Snowveil, Permafrost, Glacierine). Then the dup list.
+
+**Tooling:** `art-shots` now also writes `creature-world-<species>.png` for the names in
+`WORLD_SPECIES` at the top of the script.
 ## Current build: v0.76.36 — the Tide line is complete
 
 Every Tide family has a bespoke plan: Bubblit, Crabble, Eelip, Gulpip, Rayfin, Coralit,

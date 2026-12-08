@@ -48,6 +48,8 @@ const urls = await page.evaluate(() =>
 );
 
 // The families this review pass touched, plus one untouched control (Pyrewolf).
+const WORLD_SPECIES = ['Snowlet', 'Frostail'];
+
 const SPECIES = [
   // One 1x capture per body-plan family, so the torso work is checked at play scale and not
   // only on the contact sheets (a blob, an eel trunk and a songbird).
@@ -60,6 +62,9 @@ const SPECIES = [
   // The eel family, both stages (0.76.34).
   // Gulpip/Mawtide and Rayfin/Skatide (0.76.35).
   // Coralit and Puddlet families (0.76.36).
+  // Frost family 1, both stages (0.76.37).
+  'Snowlet',
+  'Frostail',
   'Coralit',
   'Coralcrest',
   'Puddlet',
@@ -201,6 +206,7 @@ await page.evaluate(async (urls) => {
   // zone that does, spawn its roamers and stand beside the first.
   if (!game.roamers?.length) {
     const { ZONES } = await import(urls['zones.ts']);
+    const { speciesByName } = await import(urls['creatures.ts']);
     const key = Object.keys(ZONES).find((k) => (ZONES[k].roamers ?? []).length > 0);
     if (key !== undefined) {
       game.zoneId = Number.isNaN(Number(key)) ? key : Number(key);
@@ -234,6 +240,37 @@ await page.evaluate(async (urls) => {
   game.touch();
 }, urls);
 await shot('creature-world-coil-1x', { wait: 1400 });
+
+for (const name of WORLD_SPECIES) {
+  await page.evaluate(async ([urls, name]) => {
+    const { game } = await import(urls['store.ts']);
+    game.battle = null;
+    game.screen = 'world';
+    game.dialog = null;
+    game.menu = 'none';
+    const { ZONES } = await import(urls['zones.ts']);
+    // Prefer a zone that places this species as a roamer; otherwise stand the first roamer
+    // beside the player and set its species, which is what the sprite reads.
+    const key = Object.keys(ZONES).find((k) => (ZONES[k].roamers ?? []).some((r) => r.species === name));
+    if (key !== undefined) {
+      game.zoneId = Number.isNaN(Number(key)) ? key : Number(key);
+    }
+    game.spawnRoamers();
+    const { speciesByName } = await import(urls['creatures.ts']);
+    const r = game.roamers?.[0];
+    if (r) {
+      // The world draws a roamer from `speciesId`, not from a name, and stands it at r.x/r.y.
+      r.speciesId = speciesByName(name).id;
+      r.x = game.player.x;
+      r.y = game.player.y + 1;
+    }
+    game.touch();
+  }, [urls, name]);
+  await page.waitForTimeout(1000);
+  // Crop to the player so the walk pose is readable at 1x rather than a speck on a map.
+  await page.screenshot({ path: `${OUT}/creature-world-${name.toLowerCase()}.png`, clip: { x: 560, y: 250, width: 420, height: 300 } });
+  console.log(`shot ${OUT}/creature-world-${name.toLowerCase()}.png`);
+}
 
 // 2. Party list and guide list, at play scale.
 await page.evaluate(async (urls) => {
