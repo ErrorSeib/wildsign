@@ -1,5 +1,37 @@
 # Handoff
 
+Updated 2026-12-08 (v0.76.28). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Current build: v0.76.28 — the Finlet line is a rope of ice, the Spriglet stands up
+
+**The creature pass still runs silhouette-first.** `scripts/_sil.ts` renders a
+species in flat Midnight ink at 1x and 8x (re-run esbuild first:
+`npx esbuild scripts/_sil.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/sil.mjs`,
+then `node node_modules/.cache/sil.mjs "Finlet,Shoalfin" 1 out-name`). Nothing gets
+interior detail until the flat mass reads at 1x. Steps are in
+`C:\work\wildsign-review\art-0.76.28\`.
+
+**Shipped this pass:** the Finlet line (Finlet / Shoalfin / Tidalisk) rebuilt on
+`ribbon()` as an ice-boned serpent — no legs, no caudal fin, ribs through pale skin,
+ice plates on the back, a blade at the tail — and Spriglet, after its note's form
+sentence was rewritten to a vertical seed on two split root-halves. `coldEye` is the
+shared eye for both.
+
+**Numbers worth keeping:** a coil's radius must exceed the ribbon's thickness by 3 px
+or the turns merge (8 px filled in, 5 px read); "bright stripe" means
+`lighten(p.belly, …)`, not body tone; a fan standing up reads as ears.
+
+**Dup audit:** one pair at 0.905 (Oakenby / Stalkthorn, Verdant bipeds) — pre-existing, not from this pass; Stalkthorn's `back: 'spikes'` did not move its mask, so the biped builder is not reading that field. That is the first fix next pass. Snowveil's `back: 'shell'` cleared the 0.900 Breezlet/Snowveil pair.
+
+**Next species:** Route 1's wild lines — Mossip, Creepcap, Thistlewick, Fluffin,
+Chirpet, every stage — then the rest of the 151. Creepcap's note is already right
+(short stalk, plate-wide cap, two root-feet, gills showing): draw the plate wide and
+the stalk short.
+
+**Rule bought with four rejections:** when a note's form sentence describes a
+quadruped and the species is not one, rewrite the sentence before touching
+`creatureArt.ts`.
+
 Updated 2026-12-08 (v0.76.27). Read `AGENTS.md` first, then `ROADMAP.md`.
 
 ## Current build: v0.76.27 — the Emberling line is a coal on legs

@@ -1485,3 +1485,23 @@ Spriglet was attempted a third time and reverted after four silhouettes all read
 llama. The record now says why: a horizontal 12x8 mass on four legs is a quadruped at
 1x no matter what is drawn on it, and the cotyledons vanish because they are 3 px of
 the body's own tone. The next attempt must change the note's form first.
+
+### Entry 37 — 0.76.28: the Finlet line becomes ice, and the Spriglet stops being a llama
+
+Silhouette-first again, and this time the method paid twice. The Finlet line was
+three fish with forked tails; it is now one `ribbon()` — a tapering stroke along a
+centreline — growing from a bead of water with a tail thread, through a short ribbon
+with its first four ribs, into an open-S ice serpent with ribs through pale skin, ice
+plates on the outer curve and a flat blade at the tail. The number that mattered:
+Tidalisk at 8 px filled its own coil and read as a boot twice; at 5 px it reads as a
+serpent.
+
+The Spriglet took a fourth attempt, and the fix was in `creatures.ts`, not the art:
+"a knee-high sprout on four stub legs, its body a loaf of bread" is a quadruped
+sentence, and three drawings of it read as llamas. Rewritten to a seed standing on
+two split root-halves, it drew cleanly first time — vertical body, two root-feet, pale
+coat seam down the back, cotyledons off the front shoulder, domed buds at the crown.
+The field note now matches the sprite, which is the point of writing notes first.
+
+`coldEye` (two lit pixels under a dark lid) is shared by both lines. Route 1's wild
+lines are the next pass.

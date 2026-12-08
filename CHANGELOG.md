@@ -1,3 +1,25 @@
+## [0.76.28] — the Finlet line is a rope of ice, and the Spriglet stands up
+
+Silhouette-first again: flat ink at 1x before any detail, one render per change.
+
+**Shipped:** Finlet, Shoalfin and Tidalisk are no longer three fish. They are one
+cold body growing: a bead of water with a thread of tail (Finlet), the bead pulled
+into a short ribbon with its first four ribs showing (Shoalfin), and an ice-boned
+serpent in an open S — no legs, no caudal fin, ribs through pale skin, ice plates
+along the back, a flat blade at the tail (Tidalisk). All three are built on one
+`ribbon()` helper. Tidalisk's ribbon is 5 px at its thickest because at 8 px the
+coil filled in and read as a boot, twice.
+
+**Shipped:** Spriglet, after the note's form sentence changed. A horizontal loaf on
+four legs is a quadruped at 1x whatever is drawn on it (three llamas as proof), so
+the note now describes a seed standing on two split root-halves with the coat split
+down its back and the cotyledons lifting off the front shoulder — and the sprite is
+that: vertical, two root-feet, pale inner seed seam, two domed buds.
+
+`coldEye` (two lit pixels under a dark lid) is shared by both lines.
+
+Route 1 wild lines are the next pass.
+
 ## [0.76.27] — the Emberling line is a coal on legs
 
 Method changed: silhouette first, in flat ink, judged at 1x before any interior

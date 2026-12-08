@@ -51,7 +51,7 @@ export interface Species {
 const LINES: LineDef[] = [
   { type: 'Verdant', type2: 'Stone', arch: 'quad', evo: [16, 32], names: ['Spriglet', 'Thistlevine', 'Briarwold'],
     stages: [
-      'A knee-high sprout on four stub legs, its body a loaf of bread, and two blunt buds where antlers will be. Startles into thorns, then apologises.',
+      'A knee-high seed standing on its two split root-halves, the coat split down its back with the pale inner seed showing through, two cotyledons lifting off its front shoulder and two blunt buds where antlers will be. Startles into thorns, then apologises.',
       'A small animal gone woody: chest-high, head carried low, its buds opened into a collar of hooked thorns grown through the shoulders. Harvests scratches off fence posts.',
       'A walking hedge the size of a cart, dense enough to hide a dog in, with a grey stone heart showing through one gap in the bramble. Birds nest in it, and it has decided to allow this.',
     ] },
@@ -103,9 +103,9 @@ const LINES: LineDef[] = [
     flavor: 'A waist-high bundle of grey thistle on two root-legs, every leaf ending in a spike. Rolls its thorns in the dust to keep them sharp.' },
   { type: 'Tide', type2: 'Frost', arch: 'serpent', evo: [16, 32], names: ['Finlet', 'Shoalfin', 'Tidalisk'],
     stages: [
-      'A finger-length river-runner, no longer than a thumb, all tail and one bright stripe. Circles anything that splashes, including its own reflection.',
-      'A hand and a half long, its fins grown into a fan it flashes to keep the shoal in time. Alone, it still flashes.',
-      'Longer than a lane and thin as a rope of ice, its spine countable through the skin. Herds whole shoals into the shallows out of habit, not hunger.',
+      'A thumb-length bead of cold river water with a single pale spine-bead inside it and a thread of tail trailing off the back. Circles anything that splashes, including its own reflection.',
+      'A hand and a half long, the bead pulled out into a short ribbon, four ribs showing through the skin for the first time and a fan on its shoulder that it flashes to keep the shoal in time. Alone, it still flashes.',
+      'Longer than a lane and thin as a rope of ice, its whole spine countable through the pale skin, ice plates standing along its back and its tail ending in a flat blade. Herds whole shoals into the shallows out of habit, not hunger.',
     ] },
   { type: 'Tide', type2: 'Frost', arch: 'quad', evo: [16, 32], names: ['Bubblit', 'Frothfin', 'Brinemaw'],
     stages: [

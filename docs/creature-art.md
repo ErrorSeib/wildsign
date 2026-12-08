@@ -493,3 +493,40 @@ leaf blade; (d) llama with the head one pixel off the shoulder. The precise reas
 from the note, not the code: the form sentence "a loaf of bread on four stub legs"
 is what needs changing — a seed standing on its own two split halves would break the
 four-leg read at the silhouette stage, before any drawing happens.
+
+## The Finlet line as an ice-boned serpent, and the Spriglet standing up (0.76.28)
+
+Same loop as 0.76.27: flat ink at 1x, judge the read, then values, then colour.
+Renders: `C:\work\wildsign-review\art-0.76.28\`.
+
+**The Finlet line.** `fishFinlet` / `fishShoal` / `fishTidal` were three fish — body
+polygon, forked caudal fin, dorsal sail. Their notes describe a bead of water that
+stretches into a ribbon and then a rope of ice, so the whole line is now one
+`ribbon()` (a tapering stroke along a centreline) and growth is length and skeleton:
+bead + tail thread → short ribbon with four ribs and a swept fan → open S with ribs
+crossing a paler spine band, ice plates along the outer curve and a flat blade where
+the tail ends. No legs, no caudal fin at any stage.
+
+Three findings worth keeping:
+
+- **Ribbon thickness decides the read.** Tidalisk at 8 px filled its own coil in and
+  read as a boot, twice, with the geometry otherwise identical. At 5 px the turns
+  show daylight and it reads as a serpent at 1x. Coil radius must exceed the ribbon's
+  thickness by at least 3 px or the shape merges into a mass.
+- **A bright stripe is bright.** The first colour pass drew Finlet's "one bright
+  stripe" in `p.body`; on pale skin it read as a mouth. Stripes go in
+  `lighten(p.belly, …)`, markings in body tone.
+- **A fan swept back is a fin; a fan standing up is ears.** Shoalfin's first fan read
+  as a rabbit. Leant back off the shoulder it reads as a fish.
+
+**The Spriglet, fourth attempt — and the first one that was not a llama.** The note
+was the problem, exactly as the previous pass recorded: "a loaf of bread on four stub
+legs" cannot be drawn as anything but a quadruped. So the note was rewritten first,
+to a seed standing on its two split root-halves, and then drawn to match: vertical
+body, two root-feet, a pale seam where the coat splits down the back, two cotyledons
+off the front shoulder, two domed buds on stems at the crown. At 1x it reads as a
+standing sprout, which is what the species is.
+
+**Rule for the next pass, bought with four rejections:** when a note's form sentence
+describes a quadruped and the species is not one, change the sentence before touching
+`creatureArt.ts`.
