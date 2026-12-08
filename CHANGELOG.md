@@ -1,3 +1,24 @@
+## [0.76.24] — the battle sheet finally shows a fight
+
+The phone and 560-wide tablet battle sheet drew both creatures **behind the HP
+cards**: `.battle-foe` and `.battle-player` are positioned from the top of the
+screen, which was right for the desktop columns and wrong for the restacked sheet.
+Measured at 390×844: creatures 238–401, player's card 220–396, console 549. The
+arena between the cards and the console was empty.
+
+They now anchor above the console (`bottom: calc(34vh + 10px)` — the console's own
+cap) at 128 px, which is what that strip holds. After: 408–547 at 390×844,
+433–572 at 560×882, both between the cards and the console.
+
+The previous handoff said it was *your* creature that was missing; it was the foe's
+sprite that showed and the player's that was buried. Both are drawn now.
+
+A wrapper div with a grid row of its own was tried first and reverted: the sheet
+declares its grid in two portrait blocks, the later one wins with six tracks, and
+the console's `auto` track sizes to its uncapped content (424 px for a 283 px
+console), which collapses the spare row to zero. Both facts are now comments in
+`styles.css`.
+
 ## [0.76.23] — the five calls, coral wings, and a phone-shaped tablet
 
 Five feel questions sat parked for weeks as "the owner's call". They are decided and

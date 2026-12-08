@@ -4828,3 +4828,31 @@ html.fx-lite .arena-rays {
   text-align: center;
   letter-spacing: 0.08em;
 }
+
+/*
+ * Phone sheet, creatures.
+ *
+ * They were positioned from the top of the screen as on desktop and landed
+ * straight behind the two HP cards — measured at 390x844: foe y114-349, under
+ * cards that end at 396 — so the arena looked empty between the cards and the
+ * console. The only free strip is that gap, and the console is capped at 34vh,
+ * so anchor both creatures just above the console instead of from the top.
+ * 128px is what the strip holds at 844 tall; 34vh tracks the console's cap.
+ */
+@media (max-width: 659px) and (max-aspect-ratio: 2/3) {
+  .battle-foe {
+    top: auto;
+    bottom: calc(34vh + 10px);
+    right: 6px;
+  }
+  .battle-player {
+    top: auto;
+    bottom: calc(34vh + 10px);
+    left: 6px;
+  }
+  .battle-foe .battle-sprite,
+  .battle-player .battle-sprite {
+    width: 128px;
+    height: 128px;
+  }
+}

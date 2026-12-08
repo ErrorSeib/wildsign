@@ -71,10 +71,25 @@ Seen by eye at 560×882: the bag is a full-width card with name/kind/description
 rows; the battle is the sheet (toast, two HP cards, arena, console + two-row
 button grid), identical in structure to 390×844.
 
-**Known, pre-existing, unchanged:** in the phone/tablet battle sheet the **player's
-own creature is not visible** — only the foe is. It has been that way since the
-sheet landed (0.76.15) and a 560×882 window now inherits it. Not a regression of
-this pass; a real candidate for the next one.
+## The battle sheet's creatures (closed, 0.76.24)
+
+Both creatures were drawn **behind the HP cards**: `.battle-foe` / `.battle-player`
+keep their desktop `top:` values, which point at the cards once the sheet restacks
+the screen into rows. Measured at 390×844 before the fix: creatures 238–401,
+player's card 220–396, console 549 — the arena between the cards and the console
+was empty. (The earlier note here said the *player's* creature was missing; it was
+the foe's sprite that poked out and the player's that was buried. Both were.)
+
+Both now anchor above the console — `bottom: calc(34vh + 10px)` in one portrait
+media query at the end of `styles.css`, `34vh` being the console's own cap — at
+128 px. After: 408–547 at 390×844, 433–572 at 560×882.
+
+**Do not retry the grid-row wrapper.** A `.battle-fighters` div with a row of its
+own was implemented and reverted: the sheet declares `grid-template-rows` in two
+portrait blocks and the later one (six tracks, spare `1fr` at 5) wins, and the
+console's `auto` track sizes to its *uncapped* content — measured
+`0px 124px 176px 0px 424px 0px` for a 283 px console — so the `1fr` collapses to
+zero and there is no row to place anything in.
 
 ## BL-096 — measured, still 76 kB over. This needs a decision, not a technique
 
@@ -125,12 +140,12 @@ battle starts), or splitting the file so the number passes while the same bytes
 still load. I have written all three up rather than pick one for you, because two of
 them cost the player something and the third is dishonest.
 
-**What is worse than yesterday.** Two things. Coralcrest's measured contrast is
+**What is worse than yesterday.** One thing. Coralcrest's measured contrast is
 unchanged, so if you look for an improvement in the number you will not find one.
-And the phone battle sheet never showed your own creature; a 560-wide tablet now has
-that flaw too. Nothing else got worse: desktop layout is outside both new
-breakpoints by construction, and the art audit's colour count is unchanged (58
-colours, median 9, max 15, 0 species over 16, hard edges 526 → 527).
+Nothing else got worse: desktop layout is outside both new breakpoints by
+construction, and the art audit's colour count is unchanged (58 colours, median 9,
+max 15, 0 species over 16, hard edges 526 → 527). The battle-sheet bug that this
+handoff used to list as "worse" is fixed in 0.76.24 (see above).
 
 ## Android shell (BL-094, this pass)
 
@@ -157,11 +172,12 @@ at every density; `npm run android:apk` does the whole build (`--sync` reuses
 
 ## Next three actions
 
-1. **Install the APK on a real phone and play one session.** Everything mobile is
+1. **Windows and Android builds of 0.76.24.** `npm run dist` for the installer and
+   portable exe — the release contract is that a version reaches the owner as
+   binaries, and 0.76.23/0.76.24 so far exist only as source.
+2. **Install the APK on a real phone and play one session.** Everything mobile is
    measured and looked at in stills; nobody has walked the moor on a phone, and the
    Android shell has never run at all. That judgement sets the next round.
-2. **The hardware back button on Android** (`@capacitor/app`, one import, opens the
-   pause menu) — the one thing about the shell that is certainly wrong.
 3. **A decision on BL-096.** Cut content, load a screen later, or accept the
    overage and raise the contract with the measurement already recorded.
 
@@ -171,7 +187,9 @@ at every density; `npm run android:apk` does the whole build (`--sync` reuses
 - **BL-095** window the field guide (151 cards, 29 FPS when it mounted all at once;
   the idle-clock gate helps but the shelves still mount).
 - **BL-096** the bundle, above.
-- **The player's sprite is not drawn in the phone battle sheet** (see above).
+- **Landscape (844×390) battle log is cramped** — three lines of log in a 40 px
+  band beside the button grid; readable, but the tightest text in the game. Found
+  while measuring the portrait fix; untouched.
 - **Human judgement**: nobody has confirmed the 17 px pixel font reads well, or
   played a phone session.
 - **Unsigned binaries** (KI-001/BL-083); Android packaging is BL-094.

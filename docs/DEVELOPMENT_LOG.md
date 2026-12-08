@@ -1357,3 +1357,26 @@ That is one agent's glance, not a playtest.
 phone. Only the overlays have left it, so a phone player now reads dialogue and
 menus comfortably against a small world view. The portrait camera and the compact
 stage are still steps 4-5, and the text audit still runs desktop and 560x882 only.
+
+### Entry 31 — 0.76.24: the battle sheet's creatures
+
+The 0.76.23 pass measured the phone battle sheet and reported the wrong sprite: it
+said the player's creature was missing, when both were drawn *under* the HP cards
+and it was the foe's that poked out past the card's edge.
+
+Cause: `.battle-foe` (`top: 36px`) and `.battle-player` (`top: 200px`) are absolutely
+positioned against `.battle-screen` with values written for the desktop two-column
+layout. The sheet restacks that screen into rows, so both tops point at the cards.
+Measured at 390×844: creatures 238–401, player's card 220–396, console 549.
+
+Fix: `bottom: calc(34vh + 10px)` for both in one portrait media query, 128 px sprites
+(`34vh` is the console's cap in this sheet). After: 408–547 at 390×844, 433–572 at
+560×882.
+
+Reverted along the way, and worth knowing: a `.battle-fighters` wrapper with a grid
+row of its own. It fails twice — the template is declared in two portrait blocks
+(the later, six-track one wins, so the spare `1fr` is row 5 not row 4), and the
+console's `auto` track sizes to its uncapped content (424 px measured for a 283 px
+element), which collapses that `1fr` to zero. Two attempts at explicit rows both
+produced a sheet with the console floating mid-screen; the bottom anchor needs
+neither a DOM change nor a grid change.
