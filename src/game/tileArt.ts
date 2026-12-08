@@ -1,4 +1,7 @@
-import { darken, ellipse, grid, lighten, mix, put, rect, type Grid } from './pixel';
+import { ellipse, grid, mix, put, rect, type Grid } from './pixel';
+// Tiles keep their authored colours but share the creature lighting rule: warm
+// highlights, cool shadows. See `hueLift`/`hueSink` in `palette.ts`.
+import { hueLift as lighten, hueSink as darken } from './palette';
 import type { ZonePalette } from './zones';
 
 export const TILE = 16;

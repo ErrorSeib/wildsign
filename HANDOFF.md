@@ -1,8 +1,8 @@
 # Handoff
 
-Updated 2026-12-08 (v0.76.21). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-08 (v0.76.22). Read `AGENTS.md` first, then `ROADMAP.md`.
 
-## Current build: v0.76.21 — mobile done, frame budget clean, feel audited, palette locked
+## Current build: v0.76.22 — mobile done, frame budget clean, feel audited, art audited by eye
 
 **Dialog, menu and battle are now all siblings of `.frame`.** `.battle-stage`
 joined `.dialog-stage` and `.overlay-stage`: same mirrored content box on
@@ -19,6 +19,49 @@ screen, and the cards/banner/weather hidden while the sheet is open. Measured
 over 24 phases at both sizes: 0 surfaces outside the viewport, 0 controls
 clipped, 0 controls under anything else, log 15px with at least three lines.
 Desktop: the same 27 measurements, **0 differences**.
+
+## For the owner — what changed overnight
+
+**What you will notice.** Every creature in the game is drawn from one palette now
+instead of a thousand ad-hoc colours. The cast looks like one artist made it: the
+shading runs warm at the top and cool at the bottom on every species, in every pose.
+The thing you will notice first is that creatures stand off the grass, because the
+five that used to sink into it now sit a step away from it and carry a heavier
+outline inside their silhouette.
+
+**What to look at first.** Open `wildsign-review/final-sprites-x1.png` beside
+`before-sprites-x1.png`. The difference is easiest to see on Cloudhound, Marshwake
+and Deepcarapace, which gained real separation between body and back. Then play one
+wild battle at phone size and watch the sprite in the panel: small sprites are where
+the old palette was weakest, and where the fix should show.
+
+**The five decisions still waiting on you.** None of these were touched. One line
+each, with my recommendation.
+
+Hitstop and camera shake on a hit: there is none today, and a 40–60 ms freeze would
+make a hit land heavier. I recommend trying it; it is taste.
+
+The 1× default battle speed: every line can now be skipped with a key, so 1× costs
+the player nothing. I recommend leaving it.
+
+The 2.8 s trainer intro: it is character rather than friction, and it can be skipped.
+I recommend leaving it.
+
+How forgiving the perfect timing window should be (±0.055, and the bar now draws
+what is scored): it is honest today. I recommend leaving it until you have played a
+few battles.
+
+A miss animation beyond the sound: a miss has a dull tone and no motion. I recommend
+a short recoil if you want misses to teach; otherwise leave it.
+
+**What is worse than it was yesterday.** Two things, both deliberate. Shadeling and
+Duskwisp are lighter than they used to be — they read better against the ground but
+no longer look like creatures made of shadow, and if that trade is wrong the fix is
+their two names in `LOW_CONTRAST`. Warm creatures (Staticub, Capacitoad, Obsidrake)
+sit about one step lighter than yesterday, which costs a little richness and buys
+contrast. Coralcrest is still the weakest sprite in the game and no palette change
+will fix it: its tan wings sit at the ground's own value, so it needs a wing redraw.
+The 24 near-identical silhouettes are still there, untouched.
 
 ### The art (0.76.21)
 
@@ -43,8 +86,18 @@ Decisions a later pass should not silently reverse:
   because they are a composite, not a colour.
 - **No silhouette was redrawn.** The 24 near-pairs at IoU >= 0.80 (closest Staticub ~
   Frostcub, 0.879) are reported in `docs/ART.md` for the owner to size that job.
-- **Tiles were not touched.** They come from six zone palettes and are a separate
-  audit.
+- **Tiles keep their own palette (624 colours) but share the lighting rule.**
+  `tileArt` shades through `hueLift`/`hueSink` from `palette.ts`: same warm highlight
+  and cool shadow as the creatures, no base colour repainted. Do not snap tiles into
+  `SHARED_PALETTE` — 624 colours is fine for a world, and it would turn grass blue.
+- **Shading is luminance-targeted and monotonic, on seven-step ramps.** `lift`/`sink`
+  pick the step nearest the brightness the call asked for and never return a darker
+  tall one in the wrong direction. Changing that back to "move N steps" re-breaks
+  every species with a dark back plate — that was the 0.76.21 bug.
+- **Warm hues shadow toward the cool side of their own hue, not a fixed −18°.** Gold
+  must shadow to olive, never orange; orange reads as an Ember creature.
+- **`LOW_CONTRAST` is five names, chosen by measurement.** Petalash, Batticlaw and
+  Gloomwing are above the roster median and must stay out of it.
 
 Still weak, and honest about it: the eight species that did not change a colour
 (Petalash, Deepcarapace, Mawtide, Coralcrest, Batticlaw, Shadeling, Duskwisp,

@@ -1,15 +1,13 @@
-# Art audit — palette and silhouettes
+# Art audit — palette, silhouettes, frames, tiles
 
-Measured from the code at **0.76.20**, changed at **0.76.21**. Every number below
-was produced by `scripts/art-audit.ts` (`npm run art:audit`), which builds the real
-grids through `creatureGrid()` and counts what they actually paint. Nothing here is
-quoted from an older doc.
+Measured from the code with `scripts/art-audit.ts` (`npm run art:audit`), which
+builds the real grids through `creatureGrid()` / `tileGrid()` and counts what they
+paint. Numbers below are from the final build (0.76.22); the before column is 0.76.20.
 
 ## 1. Where the art comes from
 
 Every creature is **procedural**. There is no creature PNG in the repo: the grid is
-computed by `creatureGrid()` in `src/game/creatureArt.ts` (7,360 lines) and encoded
-on demand. The only raster assets in the game are UI and icons.
+computed by `creatureGrid()` in `src/game/creatureArt.ts` and encoded on demand.
 
 | Layer | Source | Count |
 | --- | --- | --- |
@@ -18,122 +16,117 @@ on demand. The only raster assets in the game are UI and icons.
 | Body-plan slots (`arch#form`) | `FORM_COUNT` | **39** — quad/biped/serpent/avian/insect 6 each, blob 9 |
 | Bespoke plans | `FORM_BY_NAME`, `SIGNATURE_BY_NAME`, `SHAPE_BY_NAME` | per-name overrides |
 | Authored colour | `TYPE_STYLE` in `types.ts` | **8 types × 4 colours = 32** |
-| People | `looks.ts` (`SKIN_TONES`, `Look`) | 16×32 sheets, 3 dirs × 3 frames |
+| Tiles | `tileGrid()` + six `ZonePalette`s × 8 fields | 48 authored tile colours |
+| People | `looks.ts` | 16×32 sheets, 3 dirs × 3 frames |
 
-Colour is *derived*, not authored. `palette()` (`creatureArt.ts:223`) takes the
-type's `main`/`light`/`dark`/`ink`, blends the second type in with `mix()`, and
-produces `body / light / dark / belly / accent / accent2`. `finish()` (`:248`)
-then adds a rim light `lighten(c, 0.28)` and a shadow `darken(c, 0.3)`. Before
-0.76.21 all of that was straight RGB scaling: same hue, higher or lower value.
+Colour was *derived*: `palette()` blends the type colour, `finish()` adds a rim
+light and shadow, and every detail call shades again — all by scaling RGB in place.
 
-That is the root of the colour count. A sprite takes its six derived colours, then
-detail calls shade them again, each call landing on a fresh RGB triple.
+## 2. Palette
 
-## 2. Palette, before the change
-
-`npm run art:audit` at 0.76.20, idle frame, all 155 species:
-
-- **1,160 unique colours** across the roster.
-- Per sprite: min **5**, median **12**, max **35**.
-- **46 species over 16 colours.**
-- Worst: Cloudhound **35**, Marshwake **34**, Frondrake **33**, Staticub **33**,
-  Obsidrake **32**, Capacitoad **32**, Frostcub **30**, Fernick **29**.
-- Most-shared three: `#0a0c11` in 155 sprites (ink), `#f7f6f0` in 112,
-  `#ffffff` in 82.
-
-Against the GBA discipline the game is aiming at — one shared palette, **≤16
-colours per sprite**, **3–4 step hue-shifted ramps** — the roster was spending
-1,160 colours to draw 155 creatures authored from 32.
-
-## 3. Silhouettes
-
-Every species filled solid black, trimmed to its bounding box, compared pairwise on
-the trimmed mask (`scripts/art-audit.ts`, IoU over the union):
-
-- **155 unique masks.**
-- **0 exact duplicate groups.**
-- **0 pairs at IoU ≥ 0.95** — no species is indistinguishable from another.
-- 24 pairs at IoU ≥ 0.80, touching 36 species. Closest: Staticub ~ Frostcub
-  **0.879**, Oakenby ~ Stalkthorn 0.874, Cobbleknight ~ Flintlance 0.865.
-
-So the finding is *not* duplication. The silhouettes are distinct. The residual job
-is 24 **near**-pairs, and they are almost all inside an evolution line or between
-two species on the same body plan, which is the acceptable case. The count is
-reported here so the owner can judge whether redrawing them is worth a pass; this
-change did not touch any silhouette (the mask comparison is identical before and
-after).
-
-Sheets, for eyes rather than numbers: `wildsign-review/silhouettes-x1.png` and
-`silhouettes-x4.png` beside the sprite sheets.
-
-## 4. Readability at 1× and at phone size
-
-A sprite is a 96×96 grid, drawn at 96px on desktop. `wildsign-review/*-sprites-x1.png`
-is that native size; `wildsign-review/*-sprites-phone.png` is the same grid sampled
-every other pixel into 48px cells, which is roughly what a phone shows.
-
-The measurable part of "still reads" is detail retention, counted as hard colour
-edges per sprite (a pixel whose colour differs from the one above it). Quantising the
-palette could have flattened the shading into blocks; measured:
-
-- Edges per sprite, median **546 → 522** (−4.4%), min **228 → 220**.
-
-Structure survived, so the palette lock is a recolour rather than a simplification.
-
-**One shading pattern, by construction.** `finish()` applies the same rim-light and
-shadow rule to all 155 species, with no per-species lighting model. All 155 therefore
-share one shading pattern — that is unchanged by this pass and is the reason the
-palette lock helps: the ramp is now explicit instead of implicit and inconsistent.
-
-Not measured: which individual sprites lose their eyes or limb separation below 4×.
-That needs a human eye on the sheets; the numbers above only say the hard edges are
-still there.
-
-## 5. The change: `src/game/palette.ts`
-
-One module, one import boundary, no call site rewritten.
-
-- `rampOf(hex)` — five steps of one hue. Shadows move **−24° toward blue-violet**,
-  highlights **+20° toward yellow**, with saturation falling as the value rises.
-- `SHARED_PALETTE` — **45 colours**: the 8 type ramps (5 steps each), each type's
-  ink and light, plus ink, paper and white.
-- `snap(hex)` — nearest palette colour, so a sprite cannot invent one.
-- `lift` / `sink` — move one step along the colour's own ramp, named for what they
-  do.
-- `creatureArt.ts` imports `lift as lighten`, `sink as darken`, wraps `mix` in
-  `snap`, and snaps the finished grid. Its 237 shading calls are unchanged.
-
-After the change, same audit:
-
-| | before | after |
+| | 0.76.20 | final |
 | --- | --- | --- |
-| Unique colours | 1,160 | **45** |
-| Median per sprite | 12 | **8** |
-| Max per sprite | 35 | **14** |
+| Unique colours, idle roster | 1,160 | **58** |
+| Median per sprite | 12 | **9** |
+| Max per sprite | 35 | **15** |
 | Species over 16 | 46 | **0** |
-| Colours per sprite, min | 5 | 4 |
-| Hard edges, median | 546 | 522 |
+| Hard colour edges per sprite (median) | 546 | 526 |
 
-`scripts/smoke.ts` now fails if any sprite paints an off-palette colour or spends
-more than 16, so this cannot drift back one hex at a time.
+Worst offenders at 0.76.20: Cloudhound 35, Marshwake 34, Frondrake 33, Staticub 33,
+Obsidrake 32, Capacitoad 32.
 
-### Which species changed most
+`src/game/palette.ts` owns the colour now: seven-step hue-shifted ramps per type
+(shadows travel toward the cool side of their own hue, highlights toward yellow),
+a shared palette of **58** colours, and `snap`/`lift`/`sink`/`blend` that every
+derived colour passes through. `creatureArt.ts` imports `lift`/`sink` under its old
+`lighten`/`darken` names and snaps the finished grid, so its 237 shading calls were
+not rewritten.
 
-Frondrake 33 → 7, Cloudhound 35 → 9, Staticub 33 → 7, Capacitoad 32 → 7,
-Obsidrake 32 → 8, Frostcub 30 → 6, Fernick 29 → 6, Marshwake 34 → 13.
+## 3. The eye pass (0.76.22)
 
-### Which are still weak
+The first cut of the palette was measured only, and it damaged the art. Looking at
+before/after pairs at 4× showed five species whose **dark back saddle came back as a
+pale patch** (Frondrake, Fernick, Obsidrake, Capacitoad, Staticub) and one whose
+**dark wing turned bright orange** (Batticlaw). Three causes, all fixed in the
+module rather than species by species:
 
-Eight species did not change a single colour — they were already inside the budget,
-so their problem was never colour: Petalash 11, Deepcarapace 9, Mawtide 11,
-Coralcrest 7, Batticlaw 9, Shadeling 5, Duskwisp 5, Gloomwing 11. Whatever is
-weak in those is silhouette, pose or contrast, and belongs to a redraw pass.
+1. **Whole-step jumps.** `lift` moved a whole ramp step, so a soft highlight became
+   the ramp's top step. It now targets the luminance the call asked for and picks
+   the nearest step; the ramp gained two steps (5 → 7) so the nearest step is close.
+2. **Shading was not monotonic.** A shadow could return a lighter colour when the
+   nearest palette entry sat on a ramp whose steps did not line up. `lift` never
+   returns darker, `sink` never returns lighter.
+3. **Hue travelled the long way.** Subtracting a fixed 18° from a gold body lands on
+   orange — a warm creature read as a different type. Shadows now travel the short
+   way toward the cool side of the hue, so gold shadows go olive-brown, blue shadows
+   go violet, and warm shadows travel less and lose saturation.
 
-## 6. Deliberately not done
+`blend` also stays between its two parents' ramps, so mixing a body with its accent
+cannot jump to a third type's highlight.
 
-- **No silhouette was redrawn.** The 24 near-pairs at IoU ≥ 0.80 are untouched.
-- **Tiles were not changed.** They come from six `ZonePalette`s × 8 fields (48
-  authored colours) plus their own shading, which is a separate job from creature
-  sprites.
-- **Animation frames are not audited yet.** This measured the idle frame only; the
-  attack, hurt and faint poses reuse the same palette but were not counted.
+## 4. Silhouettes
+
+155 masks, filled black, trimmed and compared pairwise (IoU over the union):
+
+- **155 unique, 0 exact duplicates, 0 pairs at IoU ≥ 0.95.**
+- 24 pairs at IoU ≥ 0.80, 36 species. Closest: Staticub ~ Frostcub **0.879**,
+  Oakenby ~ Stalkthorn 0.874, Cobbleknight ~ Flintlance 0.865 — almost all inside an
+  evolution line or on the same body plan.
+
+Looking at the sheets: every silhouette is distinguishable at 1×. No redraw was
+done; the near-pairs are listed for the owner to size that job.
+
+## 5. Readability at 1× and on a phone
+
+Detail is measured as hard colour edges per sprite: **546 → 526** (−3.7%), so the
+recolour did not flatten the shading. `final-sprites-x1.png` is native size;
+`final-sprites-phone.png` samples every other pixel into 48px cells.
+
+**Low-contrast species, fixed on purpose.** Value separation from a mid-tone ground
+(0–255, roster median **50**) measured: Mawtide 33, Duskwisp 34, Shadeling 37,
+Deepcarapace 38, Coralcrest 38 — the five that disappear into the ground at 1×.
+They are in `LOW_CONTRAST` in `creatureArt.ts`, which pushes the body one ramp step
+away from the ground, widens the cel band and thickens the pupil. Result: Mawtide
+33 → 48, Duskwisp 34 → 45, Shadeling 37 → 50, Deepcarapace 38 → 60, Coralcrest
+38 → 39.
+
+Petalash, Batticlaw and Gloomwing were on the same list in the first audit but
+measure 55, 65 and 64 — above the median — so they were left alone rather than
+darkened for no measured reason.
+
+Coralcrest barely moved: its area is two large tan wings that come from the second
+type and sit at the ground's own value. Fixing it means redrawing the wing, which is
+not a palette job.
+
+## 6. Animation frames
+
+Attack, hurt and faint are generated by the same code as idle. Audited the same way:
+**58 unique colours across all four poses, 0 off-palette pixels, max 15 per sprite**
+(median 9). The pose set is one world with the idle sprite; nothing to reconcile.
+
+## 7. Tiles
+
+Tiles are a **separate palette and stay one**: 657 tile renders across the zones
+produce **624 unique colours**, of which 1 is in the creature palette. The world's
+colours are authored per zone (48 fields) and are not repainted.
+
+What they did not share was the **light**. The creatures are lit warm-over-cool by
+their ramps; the tiles were shaded by plain RGB scaling, so the world read flat next
+to them. `tileArt.ts` now shades through `hueLift`/`hueSink` — the same rule, applied
+to the tile's own colour without snapping it into the creature palette. Base fills,
+water, paths and trees are untouched; only speckles, edges and shadow steps moved,
+and the world screenshot is indistinguishable at a glance.
+
+Relationship, judged by eye on `final-world-1366x768.png`: one game. The creatures
+are more saturated than the ground, which is the point — a creature has to read at
+1× against grass — and the shared lighting is what stops that reading as pasted on.
+
+## 8. What is still weak
+
+- **Coralcrest** (39): tan wings at the ground's value. Needs a wing redraw.
+- **Shadeling / Duskwisp** are lighter than their names imply; they read better now
+  but a "shade" creature is no longer dark. Deliberate trade for readability.
+- **Warm types trend one step lighter** than at 0.76.20 (Staticub, Capacitoad,
+  Obsidrake). Their contrast is better; their mid-tone richness is slightly less.
+- **24 silhouette near-pairs** untouched.
+- **Tile palette** is still 624 colours, tied to the creatures by lighting only.

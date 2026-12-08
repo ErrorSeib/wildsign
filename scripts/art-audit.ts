@@ -16,6 +16,9 @@ import { SPECIES } from '../src/game/creatures';
 import { TYPE_STYLE } from '../src/game/types';
 import type { TypeName } from '../src/game/types';
 import { creatureGrid, formFor, CREATURE_W, CREATURE_H } from '../src/game/creatureArt';
+import { SHARED_PALETTE } from '../src/game/palette';
+import { ZONES } from '../src/game/zones';
+import { tileGrid } from '../src/game/tileArt';
 
 const OUT = process.env.ART_OUT ?? 'shots/art';
 mkdirSync(OUT, { recursive: true });
@@ -112,13 +115,54 @@ function blit(px: Uint8Array, width: number, g: (string | null)[][], ox: number,
 const grids = SPECIES.map((sp) => ({ sp, g: creatureGrid(sp, 0) }));
 
 /* --- colours --- */
-const perSpecies: { id: number; name: string; arch: string; types: string[]; colours: number }[] = [];
+/* Per-sprite luminance, so "does it read against the ground" is a number. */
+function lumOf(hex: string): number {
+  const h = hex.replace('#', '');
+  const n = parseInt(h.length === 3 ? h.replace(/./g, (d) => d + d) : h, 16);
+  return 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255);
+}
+const GROUND_LUM = 96; // mid-tone ground, close to the six zone grounds
+
+const perSpecies: {
+  id: number;
+  name: string;
+  arch: string;
+  types: string[];
+  colours: number;
+  lum: number;
+  contrast: number;
+  vsGround: number;
+}[] = [];
 const globalColours = new Map<string, number>();
 for (const { sp, g } of grids) {
   const set = new Set<string>();
-  for (const row of g) for (const c of row) if (c) set.add(c.toLowerCase());
+  let sum = 0;
+  let sumSq = 0;
+  let n = 0;
+  let edgeSum = 0;
+  for (const row of g) {
+    for (const c of row) {
+      if (!c || !c.startsWith('#')) continue;
+      set.add(c.toLowerCase());
+      const l = lumOf(c);
+      sum += l;
+      sumSq += l * l;
+      n++;
+      edgeSum += Math.abs(l - GROUND_LUM);
+    }
+  }
   for (const c of set) globalColours.set(c, (globalColours.get(c) ?? 0) + 1);
-  perSpecies.push({ id: sp.id, name: sp.name, arch: sp.arch, types: sp.types as string[], colours: set.size });
+  const mean = n ? sum / n : 0;
+  perSpecies.push({
+    id: sp.id,
+    name: sp.name,
+    arch: sp.arch,
+    types: sp.types as string[],
+    colours: set.size,
+    lum: Math.round(mean),
+    contrast: n ? Math.round(Math.sqrt(Math.max(0, sumSq / n - mean * mean))) : 0,
+    vsGround: n ? Math.round(edgeSum / n) : 0,
+  });
 }
 /* --- detail: how many hard colour edges a sprite keeps ------------------- */
 const edges: number[] = [];
@@ -250,6 +294,45 @@ function sheet(scale: number, silhouette: boolean, file: string, step = 1) {
   return { file: `${OUT}/${file}`, width, height };
 }
 
+/* --- animation frames: is the whole pose set on the same palette? ---------- */
+const MOODS = ['idle', 'attack', 'hurt', 'faint'] as const;
+const moodColours = new Map<string, Set<string>>(MOODS.map((m) => [m, new Set<string>()]));
+let moodOffPalette = 0;
+const moodPerSprite: number[] = [];
+for (const sp of SPECIES) {
+  const used = new Set<string>();
+  for (const mood of MOODS) {
+    const g = creatureGrid(sp, 0, mood);
+    for (const row of g) {
+      for (const c of row) {
+        if (!c || !c.startsWith('#')) continue;
+        const key = c.toLowerCase();
+        used.add(key);
+        moodColours.get(mood)!.add(key);
+        if (!SHARED_PALETTE.includes(key)) moodOffPalette++;
+      }
+    }
+  }
+  moodPerSprite.push(used.size);
+}
+moodPerSprite.sort((a, b) => a - b);
+
+/* --- tiles: a separate palette, counted the same way ---------------------- */
+const tileColours = new Set<string>();
+let tileRenders = 0;
+for (const zone of Object.values(ZONES)) {
+  const chars = new Set<string>();
+  for (const row of zone.tiles) for (const ch of row) chars.add(ch);
+  for (const ch of chars) {
+    for (const v of [0, 1, 2]) {
+      const g = tileGrid(ch, zone.palette, v, false, 0, 0);
+      tileRenders++;
+      for (const row of g) for (const c of row) if (c && c.startsWith('#')) tileColours.add(c.toLowerCase());
+    }
+  }
+}
+const tileShared = [...tileColours].filter((c) => SHARED_PALETTE.includes(c)).length;
+
 const sheets = [
   sheet(1, false, 'audit-sprites-x1.png'),
   sheet(4, false, 'audit-sprites-x4.png'),
@@ -273,6 +356,18 @@ const report = {
       s.ink,
     ]),
   ).size,
+  moods: {
+    frames: MOODS.length,
+    uniqueColours: new Set([...moodColours.values()].flatMap((s) => [...s])).size,
+    offPalette: moodOffPalette,
+    perSpriteMax: moodPerSprite[moodPerSprite.length - 1],
+    perSpriteMedian: moodPerSprite[Math.floor(moodPerSprite.length / 2)],
+  },
+  tiles: {
+    renders: tileRenders,
+    uniqueColours: tileColours.size,
+    inSharedPalette: tileShared,
+  },
   colours: {
     global: globalColours.size,
     perSpriteMin: colourCounts[0],

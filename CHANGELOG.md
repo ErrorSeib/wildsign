@@ -1,3 +1,24 @@
+## [0.76.22] — the art pass, finished by eye
+
+The palette lock of 0.76.21 was measured but never looked at, and it had damaged
+six species: five warm ones had their dark back saddle returned as a pale patch
+(Frondrake, Fernick, Obsidrake, Capacitoad, Staticub) and Batticlaw's dark wing
+came back bright orange. Three causes, all fixed in `palette.ts`: shading jumped
+whole ramp steps (now targets the luminance the call asked for, on seven-step ramps),
+shading was not monotonic (a shadow could come back lighter), and the hue shift took
+the long way round the wheel (gold → orange; now gold → olive).
+
+Also finished: the five genuinely low-contrast species (Mawtide, Duskwisp, Shadeling,
+Deepcarapace, Coralcrest) get one ramp step away from the ground, a heavier cel band
+and a wider pupil — 33/34/37/38/38 → 48/45/50/60/39. Animation frames audited: 58
+colours across idle/attack/hurt/faint, 0 off-palette. Tiles audited: 624 colours of
+their own, kept, but they now shade with the creatures' warm-over-cool rule so the
+world and the roster read as one game.
+
+Final: **1,160 → 58 colours, median 12 → 9, max 35 → 15, species over 16: 46 → 0**,
+hard edges 546 → 526. Sheets in `wildsign-review/final-*`. Gates: typecheck, test,
+battle:pass, play, play:trainers, test:text (216 screens), build, test:browser.
+
 ## [0.76.21] — one palette for 155 creatures
 
 An art audit first (`docs/ART.md`), then one change. Every creature is procedural

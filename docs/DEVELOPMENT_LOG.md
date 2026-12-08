@@ -1,3 +1,30 @@
+---
+
+## 2026-12-08 (28) — the art pass, finished by eye (v0.76.22)
+
+**The 0.76.21 palette was measured, not looked at, and it was wrong.** Rendering
+before/after pairs at 4x showed five species whose dark back saddle had become a pale
+patch and one whose dark wing turned orange. Causes: whole-step jumps in `lift`,
+non-monotonic shading, and a hue shift that took the long way round (gold -18 deg =
+orange). Fixed in `palette.ts`: luminance-targeted seven-step ramps, monotonic
+`lift`/`sink`, `blend` restricted to its parents' ramps, and shadows that travel the
+short way toward the cool side of their own hue.
+
+**Contrast, measured not guessed.** Value separation from a mid-tone ground, roster
+median 50: Mawtide 33, Duskwisp 34, Shadeling 37, Deepcarapace 38, Coralcrest 38.
+Those five (and only those — Petalash/Batticlaw/Gloomwing measure 55/65/64) get a
+`LOW_CONTRAST` rule: one ramp step away from the ground, heavier cel band, wider
+pupil. 33/34/37/38/38 -> 48/45/50/60/39.
+
+**Frames and tiles.** Attack/hurt/faint: 58 colours, 0 off-palette, max 15 — one
+world with idle. Tiles: 624 colours of their own, kept; `tileArt` now shades through
+`hueLift`/`hueSink` so the world shares the creature light without a repaint.
+
+Final: 1,160 -> 58 colours, median 12 -> 9, max 35 -> 15, over-16 46 -> 0, edges
+546 -> 526. Sheets in `wildsign-review/final-*`. Still weak: Coralcrest (tan wings at
+ground value), Shadeling/Duskwisp lighter than their names, warm types one step
+lighter, 24 silhouette near-pairs untouched.
+
 # Development log
 
 Newest first. One entry per working session. Keep it factual: what changed, what

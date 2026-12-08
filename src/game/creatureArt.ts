@@ -3,14 +3,13 @@ import { SKIN_TONES, type Look } from './looks';
 import {
   ellipse as ellipsePx,
   grid,
-  mix as mixRaw,
   poly as polyPx,
   put as putPx,
   rect as rectPx,
   thickLine as thickLinePx,
   type Grid,
 } from './pixel';
-import { lift, sink, snap } from './palette';
+import { blend, lift, luminance, sink, snap } from './palette';
 
 /*
  * Shading goes through the shared palette (see `palette.ts`).
@@ -22,7 +21,7 @@ import { lift, sink, snap } from './palette';
  */
 const lighten = lift;
 const darken = sink;
-const mix = (a: string, b: string, t: number): string => snap(mixRaw(a, b, t));
+const mix = (a: string, b: string, t: number): string => blend(a, b, t);
 import type { TypeName } from './types';
 import { TYPE_STYLE } from './types';
 
@@ -41,6 +40,8 @@ export const CREATURE_FRAMES = 8;
 const CREATURE_SCALE = 1.5;
 let drawScale = 1;
 let blinking = false;
+/** 1 for the species in `LOW_CONTRAST`: heavier cel band, wider pupil, shifted body. */
+let contrastBoost = 0;
 
 function s(n: number): number {
   return Math.round(n * drawScale);
@@ -231,19 +232,37 @@ function seeded(seed: number): () => number {
   };
 }
 
+/**
+ * Species whose sprite measured below the roster's median value separation from
+ * the ground (median 50 of 255; these five sat at 33–38). They are pushed one
+ * ramp step away from the mid-tone ground and get a heavier cel band and a wider
+ * pupil — all inside the locked palette, no new colours.
+ *
+ * Petalash, Batticlaw and Gloomwing were on the same list in the audit but measure
+ * 55, 65 and 64, above the median; they are left alone rather than darkened for no
+ * measured reason.
+ */
+const LOW_CONTRAST = new Set(['Deepcarapace', 'Mawtide', 'Coralcrest', 'Shadeling', 'Duskwisp']);
+const GROUND_LUM = 96;
+
 function palette(
   type: TypeName,
   alt: TypeName | undefined,
   rnd: () => number,
   form: number,
   signature: number,
+  boost = 0,
 ): Pal {
   const main = TYPE_STYLE[type].main;
   const base = mix(main, '#1a1d24', 0.1);
   const tint =
     ([0, 0.06, -0.05, 0.1, -0.08, 0.04, 0.09, -0.03, 0.07][form] ?? 0) +
     ([0, 0.025, -0.018][signature] ?? 0);
-  const body = tint > 0 ? lighten(base, tint) : darken(base, -tint);
+  let body = tint > 0 ? lighten(base, tint) : darken(base, -tint);
+  // Separation from the ground: a creature that sits at the ground's own value
+  // disappears into it at 1x, so move it one step away and keep the rest of the
+  // ramp derived from the moved body.
+  if (boost) body = luminance(body) < GROUND_LUM ? darken(body, 0.22) : lighten(body, 0.25);
   const second = alt ? TYPE_STYLE[alt].main : main;
   return {
     body,
@@ -269,8 +288,8 @@ function finish(g: Grid): void {
       if (!c) continue;
       const up = y > 0 ? src[y - 1][x] : '';
       const down = y < h - 1 ? src[y + 1][x] : '';
-      if (!up) g[y][x] = lighten(c, 0.28);
-      else if (!down) g[y][x] = darken(c, 0.3);
+      if (!up) g[y][x] = lighten(c, 0.28 + 0.12 * contrastBoost);
+      else if (!down) g[y][x] = darken(c, 0.3 + 0.2 * contrastBoost);
     }
   }
   const edge = g.map((r) => r.slice());
@@ -290,7 +309,7 @@ function eye(g: Grid, x: number, y: number, w = 4, h = 5, iris?: string): void {
     return;
   }
   rect(g, x, y, w, h, EYE_W);
-  rect(g, x + w - 2, y + 1, 2, h - 2, INK);
+  rect(g, x + w - 2 - contrastBoost, y + 1, 2 + contrastBoost, h - 2, INK);
   put(g, x + 1, y + 1, '#ffffff');
   if (iris) {
     put(g, x + 1, y + 2, iris);
@@ -6990,7 +7009,8 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
   const lineName = species.line >= 0 ? LINE_FIRST.get(species.line) : undefined;
   const pinned = SIGNATURE_BY_NAME[species.name] ?? (lineName ? SIGNATURE_BY_NAME[lineName] : undefined);
   const signature = pinned ?? Math.floor(firstId / 3) % 3;
-  const p = palette(type, type2, rnd, form, signature);
+  contrastBoost = LOW_CONTRAST.has(species.name) ? 1 : 0;
+  const p = palette(type, type2, rnd, form, signature, contrastBoost);
   const detail = Math.min(2, Math.max(0, species.stage));
   const scale = [0.86, 0.96, 1.05][detail] ?? 1;
   // Per-plan motion instead of one roster-wide bob. The profile decides amplitude, phase and how
