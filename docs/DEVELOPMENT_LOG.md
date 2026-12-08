@@ -1560,3 +1560,19 @@ cleared the 0.896 pair. Worst is now 0.875 Monolith/Rimecolossus.
 `art-shots` gained Chirpet, Songstorm, Fluffin and Tempestrel in battle so growth can be
 checked at 1x in the real frame: round Chirpet versus tall heron Songstorm in the same foe
 slot is the evidence.
+
+### Entry 41 — 0.76.32: six block-and-bulk plans, and the knob bug
+
+Monolith (`monolithBlock`), Rimecolossus (`rimeBulk`), Obsidrake (`obsidShard`), Capacitoad
+(`toadSacs`), Cobbleknight (`wallKnight`) and Iciknight (`iciknightThin`) each got a plan
+written from a one-line silhouette statement taken from the field note, before any drawing.
+The two 0.87 pairs and the 0.875 pair are cleared: dup worst is now 0.871 Dimmoth/Gloomwing.
+
+The useful find was in the pipeline, not the art. Bespoke species still carried rows in the
+generic `SHAPE` table, and `if (!generic) shapeBody(ctx)` runs the knobs for them too, so a
+`back: 'shell'` shelf was painted over Monolith and Iciknight. Removing the six rows fixed
+it. I also added `scripts/_ascii.ts`, which prints a sprite as text — that is what proved the
+shelf was not in the plan.
+
+The idle-width test caught Cobbleknight swaying 3 px; a wall stands still, so its idle now
+lifts only the moss on the cap by one pixel.

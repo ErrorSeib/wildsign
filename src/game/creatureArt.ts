@@ -4391,6 +4391,309 @@ function fishFamily(ctx: Ctx): void {
 const FISH_LINE = new Set(['Finlet', 'Shoalfin', 'Tidalisk']);
 
 /**
+ * Monolith (Stone, biped) — 0.76.32.
+ *
+ * Silhouette statement, from the note "a knee-high stone that grew up. It counts the years
+ * in the rings the quarry left across its back": **a squared standing slab** — one block,
+ * flat vertical faces, the corner visible as a change of tone down the front-right, no
+ * taper and no neck. The rings are cuttings across the back.
+ *
+ * The cousin it must not look like is Rimecolossus: this is narrow and vertical with all
+ * its width at the base, that one is wide at the shoulders and tapers down.
+ */
+function monolithBlock(ctx: Ctx): void {
+  const { g, p, frame } = ctx;
+  const ground = 62;
+  const top = ground - 42;
+  const lift = frame === 3 || frame === 6 ? 1 : 0;
+  // The block: 16 wide, 42 tall, dead vertical. The face is lit, the side is not.
+  rect(g, 26, top + lift, 12, 42 - lift, p.body);
+  rect(g, 38, top + lift, 5, 42 - lift, p.dark);
+  // The corner: one lit pixel column where the two faces meet, so the block reads as solid.
+  rect(g, 37, top + lift, 1, 42 - lift, lighten(p.body, 0.3));
+  // The capstone: a full-width course across the top, wider than the block by a pixel each
+  // side, so the top of the figure is a deliberate stone and not a bare cut.
+  rect(g, 25, top + lift, 18, 3, mix(p.body, p.light, 0.5));
+  rect(g, 27, top + 3 + lift, 15, 1, mix(p.body, p.light, 0.2));
+  // The quarry rings: four cuttings across the dark back face, 1 px each, not touching the
+  // face edge — they are the years, and they are the only break in a flat plane.
+  for (let i = 0; i < 4; i++) {
+    rect(g, 38, top + 8 + i * 7, 4, 1, mix(p.dark, INK, 0.45));
+    put(g, 37, top + 8 + i * 7, mix(p.dark, INK, 0.45));
+  }
+  // Eyes: two, low on the face, each under its own brow. Never one bar.
+  rect(g, 29, ground - 32 + lift, 2, 3, p.belly);
+  rect(g, 34, ground - 32 + lift, 2, 3, p.belly);
+  rect(g, 28, ground - 34 + lift, 4, 1, INK);
+  rect(g, 33, ground - 34 + lift, 4, 1, INK);
+  // A chipped corner, 2 px, cut into the lit corner only.
+  rect(g, 27, ground - 3, 2, 2, p.dark);
+  ctx.geo = { cx: 33, cy: ground - 22, rx: 9, ry: 20, hx: 33, hy: ground - 30, hr: 6, legTop: ground - 6, ground };
+}
+
+/**
+ * Rimecolossus (Frost, biped) — 0.76.32.
+ *
+ * Silhouette statement, from "a wall of blue ice with arms. It builds cairns and then
+ * stands in them for a season": **a bulk with shoulders** — 38 wide across the top, tapering
+ * to 26 at the base, the shoulders breaking the outline, ice grown on the shoulders and
+ * down the back, and short heavy arms.
+ *
+ * The axis of mass is the opposite of the Monolith's: this is a trapezoid standing on its
+ * wide edge, that is a column standing on its narrow one.
+ */
+function rimeBulk(ctx: Ctx): void {
+  const { g, p, frame } = ctx;
+  const ground = 62;
+  const sway = frame === 3 || frame === 6 ? 1 : 0;
+  const top = ground - 34;
+  // The bulk: a trapezoid, widest at the shoulder line, tapering down to the hips.
+  poly(g, [[17, top + 6], [21, top], [43, top], [47, top + 6], [43, ground - 8], [21, ground - 8]], p.body);
+  // The shoulders: two squared caps that break the outline above the arms.
+  rect(g, 15, top + 3, 7, 5, mix(p.body, p.light, 0.35));
+  rect(g, 42, top + 3, 7, 5, mix(p.body, p.light, 0.35));
+  // Arms: short and heavy, hanging clear of the body at the front edge.
+  poly(g, [[15, top + 8], [11, top + 11], [12, ground - 12], [17, ground - 13]], p.dark);
+  poly(g, [[47, top + 8], [51, top + 11], [50, ground - 12], [45, ground - 13]], p.dark);
+  // The head: a small block rising above the shoulder line, so the top is a stack and not a
+  // flat ridge. No neck; it sits straight on the shoulder course.
+  rect(g, 28, top - 6, 10, 8, mix(p.body, p.light, 0.55));
+  // Ice on the shoulders and back: four shards, 4 px bases, breaking the outline upward.
+  for (const [x, y, h, w] of [
+    [18, top + 3, 5, 5],
+    [24, top + 1, 7, 6],
+    [41, top + 1, 6, 5],
+    [46, top + 4, 4, 5],
+  ] as [number, number, number, number][]) {
+    poly(g, [[x, y], [x + w / 2, y - h], [x + w, y]], mix(p.body, p.belly, 0.5));
+    put(g, Math.round(x + w / 2), y - h + 1, lighten(p.belly, 0.3));
+  }
+  // Melt-lines down the front, two, so the bulk is ice and not a slab.
+  rect(g, 25, top + 10, 1, 14, mix(p.body, p.light, 0.4));
+  rect(g, 36, top + 16, 1, 10, mix(p.body, p.light, 0.4));
+  // Eyes: two, set wide on the head block, each with its own brow.
+  rect(g, 31, top - 2, 2, 2, p.belly);
+  rect(g, 35, top - 2, 2, 2, p.belly);
+  rect(g, 30, top - 4, 3, 1, INK);
+  rect(g, 35, top - 4, 3, 1, INK);
+  // Feet: 5 px blocks, rooted 3 px inside the hips.
+  rect(g, 21, ground - 10, 6, 10, p.dark);
+  rect(g, 37, ground - 10, 6, 10, p.dark);
+  void sway;
+  ctx.geo = { cx: 32, cy: top + 14, rx: 19, ry: 16, hx: 34, hy: top - 2, hr: 6, legTop: ground - 8, ground };
+}
+
+/**
+ * Obsidrake (Stone, quad) — 0.76.32.
+ *
+ * Silhouette statement, from "its scales cut glass. Its temper cuts faster": **a wedge of
+ * black shards** — low, narrow, every edge a straight line, a ridge of triangular plates
+ * along the back and a wedge head with no muzzle round-off.
+ *
+ * Against Capacitoad, its 0.873 partner: no curve survives anywhere in this one, and its
+ * mass sits in the middle of four thin legs rather than spread on the ground.
+ */
+function obsidShard(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 15 + bob;
+  // Body: a wedge, deep at the shoulder, thin at the hip.
+  poly(g, [[20, cy + 3], [26, cy - 4], [40, cy - 5], [47, cy], [45, cy + 6], [22, cy + 7]], p.body);
+  // Head: a narrow wedge, jaw line straight, no snout ball.
+  poly(g, [[45, cy - 4], [55, cy - 6], [58, cy - 2], [52, cy + 3], [45, cy + 2]], p.body);
+  poly(g, [[46, cy + 2], [54, cy + 1], [52, cy + 3], [46, cy + 4]], p.dark);
+  // Dorsal plates: five triangles, 4 px bases, 6-8 px tall, leaning back.
+  for (let i = 0; i < 5; i++) {
+    const x = 24 + i * 5;
+    const y = i < 2 ? cy - 3 : i < 4 ? cy - 5 : cy - 4;
+    const h = i === 2 ? 8 : i === 1 || i === 3 ? 7 : 6;
+    poly(g, [[x, y], [x + 2, y - h], [x + 4, y]], mix(p.body, p.dark, 0.35));
+  }
+  // Tail: a long shard, straight, off the hip.
+  poly(g, [[22, cy + 1], [10, cy + 6], [9, cy + 9], [21, cy + 6]], p.body);
+  // Legs: four, 2-3 px wide, angular, rooted three pixels inside the belly.
+  for (const [x, w] of [
+    [25, 2],
+    [30, 2],
+    [39, 2],
+    [43, 2],
+  ] as [number, number][]) {
+    poly(g, [[x, cy + 4], [x + w, cy + 4], [x + w + 1, ground], [x - 1, ground]], p.dark);
+  }
+  // Claws: three pixels of flint at the front feet.
+  put(g, 45, ground - 1, p.accent);
+  put(g, 41, ground - 1, p.accent);
+  // Eye: one slit, low and forward, with a brow over it.
+  rect(g, 50, cy - 3, 3, 1, p.accent2);
+  rect(g, 49, cy - 5, 5, 1, INK);
+  // Glass cut: one pale scratch, diagonal, so it is a cut and not a patch.
+  thickLine(g, 28, cy + 1, 34, cy - 1, 1, mix(p.body, p.belly, 0.3));
+  void frame;
+  ctx.geo = { cx: 34, cy: cy - 2, rx: 14, ry: 10, hx: 52, hy: cy - 3, hr: 5, legTop: cy + 6, ground };
+}
+
+/**
+ * Capacitoad (Volt, quad) — 0.76.32.
+ *
+ * Silhouette statement, from "stores a whole summer storm in its cheeks": **a squat wide
+ * toad whose two cheek sacs are the widest part of it** — the head is a pair of domes, the
+ * body sags between braced forelegs and folded hind legs, and the silhouette is a lens, not
+ * a wedge.
+ *
+ * This is the curve to the Obsidrake's straight line, and the low sprawl to its tall stance.
+ */
+function toadSacs(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const swell = bob === 0 ? 0 : bob > 0 ? 1 : 0;
+  const cy = ground - 11;
+  // Haunches: two folded hind legs, the widest thing at the back.
+  ellipse(g, 20, cy + 1, 10, 8, p.body);
+  ellipse(g, 23, cy + 4, 7, 5, p.dark);
+  // Body: a low lens between the haunches and the head.
+  ellipse(g, 32, cy + 1, 13, 8, p.body);
+  // Cheeks: the two sacs, both at the front and both above the mouth line, so the head is a
+  // pair of humps. The far one is 2 px higher to give the 3/4 view.
+  poly(g, [[26, cy - 2], [34, cy - 6], [44, cy - 3], [46, cy + 2], [30, cy + 3]], p.body);
+  ellipse(g, 34, cy - 5, 6, 6 + swell, p.body);
+  ellipse(g, 45, cy - 3, 7, 7 + swell, p.body);
+  // A flat crown across both sacs: two humps under one flat top.
+  rect(g, 27, cy - 11 - swell, 23, 2, mix(p.body, p.light, 0.35));
+  ellipse(g, 34, cy - 6, 3, 4, mix(p.body, p.belly, 0.4));
+  ellipse(g, 45, cy - 4, 4, 4, mix(p.body, p.belly, 0.4));
+  // Belly: pale, close to the ground.
+  ellipse(g, 34, cy + 6, 9, 3, mix(p.belly, p.body, 0.25));
+  // Mouth: one straight line between the sacs, and two nostril pixels above it.
+  rect(g, 38, cy + 2, 6, 1, INK);
+  put(g, 40, cy, INK);
+  put(g, 44, cy, INK);
+  // Eyes: one on top of each sac, each with its own brow.
+  rect(g, 32, cy - 9, 2, 2, p.belly);
+  rect(g, 44, cy - 7, 2, 2, p.belly);
+  rect(g, 31, cy - 11, 4, 1, INK);
+  rect(g, 43, cy - 9, 4, 1, INK);
+  // Forelegs: braced straight down, two, wide apart.
+  rect(g, 36, cy + 4, 3, ground - cy - 4, p.dark);
+  rect(g, 44, cy + 3, 3, ground - cy - 3, p.dark);
+  // Spark ticks: two, off the cheek, 2 px wide so they survive the down-sample.
+  if (frame % 2 === 0) {
+    // Two short bolts off the near sac, rooted in it and only 4 px long.
+    thickLine(g, 49, cy - 8, 52, cy - 10, 2, p.accent);
+    thickLine(g, 52, cy - 10, 55, cy - 9, 2, p.accent);
+    thickLine(g, 36, cy - 11, 33, cy - 13, 2, p.accent);
+    thickLine(g, 33, cy - 13, 31, cy - 12, 2, p.accent);
+  }
+  ctx.geo = { cx: 33, cy: cy - 1, rx: 15, ry: 9, hx: 37, hy: cy - 6, hr: 8, legTop: cy + 4, ground };
+}
+
+/**
+ * Cobbleknight (Stone + Gloom, biped) — 0.76.32.
+ *
+ * Silhouette statement, from "stands so still that moss mistakes it for a wall — which is
+ * the point": **a wall that walks** — three courses of squared blocks, the shoulder course
+ * the widest, a head block flush with it and no neck, moss on the cap, and block arms that
+ * hang without joints.
+ *
+ * Against Iciknight, its 0.873 partner: this one is wider than it is tall with every edge
+ * horizontal, that one is taller than it is wide with a diagonal in it.
+ */
+function wallKnight(ctx: Ctx): void {
+  const { g, p, frame } = ctx;
+  const ground = 61;
+  const shift = 0; // A wall does not sway sideways; the width test caught 3 px of travel.
+  // Course 1: the base, 26 wide, one brick proud on the left.
+  rect(g, 18, ground - 10, 26, 10, p.body);
+  rect(g, 16, ground - 9, 3, 9, p.dark);
+  // Course 2: 22 wide, set back one pixel each side, so each course shows its own edge.
+  rect(g, 20, ground - 21, 22, 11, p.body);
+  rect(g, 20, ground - 12, 22, 1, mix(p.dark, INK, 0.4));
+  // Course 3: the shoulders, the widest course, 30 wide.
+  rect(g, 17 + shift, ground - 28, 30, 7, p.body);
+  rect(g, 17 + shift, ground - 22, 30, 1, mix(p.dark, INK, 0.4));
+  // The head block: flush with the shoulders, no neck, 12 wide.
+  rect(g, 26 + shift, ground - 36, 12, 8, mix(p.body, p.light, 0.3));
+  // Arms: two blocks, squared, with a single seam at the elbow.
+  rect(g, 13 + shift, ground - 26, 5, 12, p.dark);
+  rect(g, 46 + shift, ground - 26, 5, 12, p.dark);
+  rect(g, 13 + shift, ground - 17, 6, 1, mix(p.dark, INK, 0.4));
+  rect(g, 45 + shift, ground - 17, 6, 1, mix(p.dark, INK, 0.4));
+  // Moss: four tufts on the cap and one on the shoulder, 4 px bases, breaking the outline.
+  for (const [x, y] of [
+    [22, ground - 28],
+    [35, ground - 28],
+    [43, ground - 27],
+    [28, ground - 36],
+    [34, ground - 36],
+  ] as [number, number][]) {
+    const lift = frame === 3 || frame === 6 ? 1 : 0;
+    poly(g, [[x, y], [x + 2, y - 4 - lift], [x + 4, y]], mix(p.body, p.accent2, 0.5));
+  }
+  // Eyes: two dark slots in the head block, each under its own brow of shadow.
+  rect(g, 29 + shift, ground - 33, 2, 2, p.belly);
+  rect(g, 34 + shift, ground - 33, 2, 2, p.belly);
+  rect(g, 28 + shift, ground - 35, 4, 1, INK);
+  rect(g, 33 + shift, ground - 35, 4, 1, INK);
+  // Brick seams: three vertical joints on the base course, so it is masonry.
+  rect(g, 25, ground - 9, 1, 8, mix(p.dark, INK, 0.3));
+  rect(g, 33, ground - 9, 1, 8, mix(p.dark, INK, 0.3));
+  rect(g, 40, ground - 9, 1, 8, mix(p.dark, INK, 0.3));
+  ctx.geo = { cx: 32, cy: ground - 18, rx: 16, ry: 18, hx: 32, hy: ground - 32, hr: 7, legTop: ground - 16, ground };
+}
+
+/**
+ * Iciknight (Frost + Stone, biped) — 0.76.32.
+ *
+ * Silhouette statement, from "a tall knight of blue ice with a meltwater sword and a helm
+ * that never quite fits": **a thin tall knight** — a narrow shaft of torso on two long thin
+ * legs, a helm cube too wide for the shoulders, and one straight blade held down at a
+ * diagonal. The diagonal is the point: it is the only line in the dex's block figures that
+ * is neither horizontal nor vertical.
+ *
+ * Against Cobbleknight: taller than wide, one diagonal, thin limbs against its wide slabs.
+ */
+function iciknightThin(ctx: Ctx): void {
+  const { g, p, frame } = ctx;
+  const ground = 62;
+  const shift = frame === 3 || frame === 6 ? 1 : 0;
+  // Legs: two thin 3 px shafts from the hips to the ground.
+  rect(g, 27, ground - 22, 3, 22, p.dark);
+  rect(g, 33, ground - 22, 3, 22, p.dark);
+  // Feet: 4 px blocks, rooted into the shaft.
+  rect(g, 25, ground - 4, 6, 4, p.dark);
+  rect(g, 32, ground - 3, 6, 3, p.dark);
+  // Torso: a narrow shaft, 8 wide, with a cuirass plate and a skirt of two panels.
+  rect(g, 27, ground - 36, 8, 15, p.body);
+  poly(g, [[25, ground - 22], [37, ground - 22], [36, ground - 17], [26, ground - 17]], p.body);
+  rect(g, 28, ground - 30, 1, 8, mix(p.body, p.light, 0.45));
+  // Shoulders: two small pauldrons, 4 px, just breaking the shaft.
+  rect(g, 23, ground - 36, 5, 4, mix(p.body, p.light, 0.3));
+  rect(g, 34, ground - 36, 5, 4, mix(p.body, p.light, 0.3));
+  // The helm: a cube clearly too wide for the shoulders, 14 wide against the torso's 8, with
+  // a full brim across the top. The brim is what makes the oversize read as a helm.
+  rect(g, 24, ground - 48, 14, 11, mix(p.body, p.light, 0.45));
+  rect(g, 21, ground - 49, 20, 3, mix(p.body, p.light, 0.25));
+  rect(g, 24, ground - 46, 14, 1, p.belly);
+  // The visor slit: one 6 px bar, and a mouth grille under it.
+  rect(g, 27, ground - 44, 8, 2, INK);
+  rect(g, 28, ground - 41, 6, 1, mix(p.dark, INK, 0.4));
+  // The blade: a straight diagonal from the hand down and forward, 2 px thick.
+  rect(g, 38, ground - 32, 3, 4, p.belly);
+  thickLine(g, 40, ground - 29, 50, ground - 14, 2, p.belly);
+  thickLine(g, 40, ground - 29, 46, ground - 20, 1, lighten(p.belly, 0.35));
+  rect(g, 37, ground - 33, 6, 1, p.dark);
+  // Free arm: one thin shaft, hanging.
+  rect(g, 24, ground - 32, 2, 11, p.dark);
+  // Frost flakes: three, off the joints, 3 px so they read.
+  if (frame % 2 === 0) {
+    put(g, 22, ground - 45, p.belly);
+    put(g, 40, ground - 44, p.belly);
+    put(g, 31, ground - 20, p.belly);
+  }
+  void shift;
+  ctx.geo = { cx: 30, cy: ground - 30, rx: 7, ry: 15, hx: 30, hy: ground - 43, hr: 7, legTop: ground - 20, ground };
+}
+
+/**
  * Depthlamp, drawn on its own (0.76.31).
  *
  * Note: "carries its own lantern, and its own small darkness." The envelope is a low
@@ -6947,10 +7250,8 @@ const SHAPE_DEFAULT: Silhouette = { bulk: 0, stance: 0, neck: 0, back: 'none' };
 const SHAPE_BY_NAME: Record<string, Silhouette> = {
   // ---- quad: the Frost / Obsidian / Volt cluster (stage 1 cats and drakes) ----
   Frostcub: { bulk: -1, stance: 2, back: 'none' },
-  Obsidrake: { bulk: 4, stance: -3, neck: -2, back: 'ridge' },
   Zaplet: { bulk: -3, stance: 1, neck: 2, back: 'none' },
   Staticub: { bulk: 2, stance: 2, neck: -1, back: 'spikes' },
-  Capacitoad: { bulk: 4, stance: 3, neck: -3, back: 'hump' },
   Fernick: { bulk: -2, stance: 2, neck: 1, back: 'fin' },
   // ---- quad: the Tide / Ember pups and hounds ----
   Frothfin: { bulk: 3, stance: 0, neck: 1, back: 'fin' },
@@ -6990,16 +7291,12 @@ const SHAPE_BY_NAME: Record<string, Silhouette> = {
   Stalkthorn: { bulk: 2, stance: -1, neck: 2, back: 'spikes' },
   Gritling: { bulk: -2, stance: 2, back: 'none' },
   Pylonlet: { bulk: 1, stance: -1, back: 'ridge' },
-  Monolith: { bulk: 3, stance: 1, back: 'shell' },
-  Rimecolossus: { bulk: 3, stance: 2, neck: 2, back: 'shell' },
   Ashwarden: { bulk: 2, stance: 2, back: 'hump' },
   Shalefist: { bulk: -2, stance: -1, back: 'ridge' },
   Pyloncrest: { bulk: 0, stance: 1, back: 'spikes' },
   Flintlet: { bulk: -3, stance: 3, back: 'ridge' },
   Icikle: { bulk: 3, stance: -2, back: 'shell' },
   Flintlance: { bulk: -2, stance: 1 },
-  Iciknight: { bulk: 3, stance: -3, back: 'shell' },
-  Cobbleknight: { bulk: 0, stance: 0 },
   Wickling: { bulk: 0, stance: 2, back: 'spikes' },
   Grimlet: { bulk: -3, stance: 3, back: 'spikes' },
   Hollowling: { bulk: -2, stance: 3, neck: 2, back: 'spikes' },
@@ -7656,7 +7953,19 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     geo: {},
   };
   let generic = false;
-  if (species.name === 'Depthlamp') {
+  if (species.name === 'Monolith') {
+    monolithBlock(ctx);
+  } else if (species.name === 'Rimecolossus') {
+    rimeBulk(ctx);
+  } else if (species.name === 'Obsidrake') {
+    obsidShard(ctx);
+  } else if (species.name === 'Capacitoad') {
+    toadSacs(ctx);
+  } else if (species.name === 'Cobbleknight') {
+    wallKnight(ctx);
+  } else if (species.name === 'Iciknight') {
+    iciknightThin(ctx);
+  } else if (species.name === 'Depthlamp') {
     depthLamp(ctx);
   } else if (species.name === 'Dynamo') {
     dynamoCore(ctx);

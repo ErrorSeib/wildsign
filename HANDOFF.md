@@ -1,7 +1,32 @@
 # Handoff
 
-Updated 2026-12-08 (v0.76.31). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-08 (v0.76.32). Read `AGENTS.md` first, then `ROADMAP.md`.
 
+## Current build: v0.76.32 — Route 1 and the stone block done
+
+Bespoke plans now cover every Route 1 line plus Monolith, Rimecolossus, Obsidrake,
+Capacitoad, Cobbleknight and Iciknight. Dup audit: **0 pairs ≥ 0.90, worst 0.871
+`Dimmoth / Gloomwing`**. Motion audit: **0 ink separated** over 6200 frames.
+
+**Method, unchanged:** one-line silhouette statement from the field note first, then flat ink
+at 1x, then values, then colour. Renders: `C:\work\wildsign-review\art-0.76.32\`.
+
+**Rules that keep paying:**
+- An ornament reads as its **base width**: 3 px vanishes, 4 px base with 6-8 px length reads
+  as a spine, 1 px bolts read as nothing.
+- **No single ink bar across both eyes.** Per-eye brows.
+- A **hole in a sprite is not a hollow**; fill the dip with a tone.
+- Every hook, neck and leg **roots 2-3 px inside its mass**, checked on the hurt pose.
+- **A bespoke plan needs its `SHAPE` knob row deleted**, or `shapeBody` draws a shelf over it.
+  This cost three rounds of drawing this pass.
+- An idle must not change the sprite's width (the width test is exact about this).
+
+**Tooling:** `scripts/_sil.ts` renders flat ink at 1x and 8x; `scripts/_ascii.ts` prints a
+sprite as text, which is the fastest way to tell a plan bug from a pipeline bug.
+
+**Next:** the Tide and Frost lines are still generic. Take one family from stage 1 to stage 3
+before starting the next. Then re-run the dup audit and work down the list: `Dimmoth /
+Gloomwing` 0.871, `Charhide / Cragjaw` 0.867, `Hollowling / Grimlet` 0.867.
 ## Current build: v0.76.31 — Route 1 is finished
 
 **Every Route 1 line is now bespoke:** Creepcap, Stalkthorn, Mossip and its evolutions

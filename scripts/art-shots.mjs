@@ -54,6 +54,11 @@ const SPECIES = [
   'Mossip',
   // Route 1's bird line, stage 1 against stage 3, added in 0.76.31 so the growth is
   // checked in a real battle frame and not only on the contact sheet.
+  // The Cobblet line at both ends, for the same like-for-like check (0.76.32).
+  'Cobblet',
+  'Cobbleknight',
+  'Monolith',
+  'Rimecolossus',
   'Chirpet',
   'Songstorm',
   'Fluffin',

@@ -645,3 +645,34 @@ legs from inside the belly down), and the audit reads **0 ink separated** across
 The lesson joins the two rules above: **a hook is only attached if it starts 2-3 px inside the
 mass**, and that budget has to be checked on the *deformed* pose, not the neutral one — the
 hurt frame is the one that separates things.
+
+## Blocks, bulks and the knob row that draws on top (0.76.32)
+
+Six species, six silhouette statements written from the field note before any drawing. This
+is the order that works: the note gives a shape, the shape gives a plan, the plan gives the
+pixels. If the note cannot give a shape that differs from its cousin's, the note is the
+thing to rewrite — not the drawing.
+
+- **Monolith** — "a knee-high stone that grew up; it counts the years in the rings the quarry
+  left across its back" → **a squared standing slab**, 16 × 42, two faces split by a tone
+  change at the corner, a full-width capstone, four cuttings on the back face.
+- **Rimecolossus** — "a wall of blue ice with arms" → **a bulk with shoulders**, widest at the
+  top, tapering to the hips, shoulder caps breaking the outline, ice grown on them.
+- **Obsidrake** — "its scales cut glass" → **a wedge of black shards**, no curve anywhere.
+- **Capacitoad** — "stores a whole summer storm in its cheeks" → **two cheek sacs under one
+  flat crown**, the widest part of a body spread on the ground.
+- **Cobbleknight** — "so still that moss mistakes it for a wall" → **a wall that walks**,
+  three courses, wider than tall.
+- **Iciknight** — "a helm that never quite fits" → **a thin tall knight**, an 8 px shaft, a
+  14 px helm with a brim, one diagonal blade.
+
+**The lesson of the pass, and it is a pipeline lesson, not a drawing lesson.** All six still
+had rows in the generic `SHAPE` knob table. `creatureGrid` ends with `if (!generic)
+shapeBody(ctx)`, so the knobs ran *after* the new plans and drew `back: 'shell'` shelves and
+spurs on top of them — a tap on Monolith's shoulder, a plume on Iciknight's helm. Three
+rounds of drawing changes did nothing; deleting six lines in the knob table fixed all of it.
+**A species that gets a bespoke plan must lose its knob row in the same commit.**
+
+**Rules held:** every hook and limb roots 2-3 px inside its mass before any pose warp touches
+it (the motion audit is the check, and it caught Cobbleknight's 3 px idle sway instead: a wall
+must not sway sideways, so its idle moves only the moss).

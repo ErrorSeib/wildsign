@@ -1,3 +1,18 @@
+## [0.76.32] — Six blocks-and-bulk plans, both 0.87 pairs cleared
+
+Monolith is now a squared standing slab and Rimecolossus a bulk with shoulders, so the
+0.875 pair is two different drawings on two different axes of mass. Obsidrake became a
+wedge of black shards and Capacitoad a toad whose cheek sacs are its widest point (0.873
+cleared). Cobbleknight is a wall that walks, wider than tall; Iciknight a thin knight taller
+than wide with one diagonal blade (0.873 cleared).
+
+The pass found a real bug: bespoke species still ran the generic SHAPE knobs, which drew a
+shelf over Monolith and a plume on Iciknight's helm. Every bespoke species must lose its
+knob row.
+
+Dup audit 0 pairs >= 0.90, worst 0.871 Dimmoth/Gloomwing. Motion 0 ink separated across
+6200 frames. See `docs/releases/0.76.32.md`.
+
 ## [0.76.31] — Route 1 evolutions finished, two duplicate pairs cleared
 
 Six evolutions, each a structural growth rather than a scale-up: Loamling's cushion rises
