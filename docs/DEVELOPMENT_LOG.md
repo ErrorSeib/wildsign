@@ -1,5 +1,36 @@
 ---
 
+## 2026-12-08 (30) — Android packaging starts, and builds (v0.76.23)
+
+**BL-094 is no longer queued.** Capacitor 7 wraps the bundle that already ran from
+`app://`; nothing in `src/` imports it, so the renderer is byte-identical and the
+desktop builds are untouched. `android/` is committed as source with the copied
+bundle and Gradle output ignored by the generated `.gitignore`; icons are
+generated from `build/icon.png` at every density (point-resampled, adaptive
+foreground inset to the 66/108 safe zone, background `#0b1016` so launch is a cut
+and not a white flash); `npm run android:apk` wraps the toolchain check, the web
+build, the sync and Gradle.
+
+**Measured: the debug APK builds, 5.44 MB**, in 5m33s cold and ~50s warm.
+
+Three things worth carrying forward:
+
+1. **The toolchain trap.** This machine's Android Studio ships JDK 25 and
+   Capacitor 7's Gradle 8.11.1 dies on it (`Unsupported class file major version
+   69`). A portable Temurin 21 in the temp folder fixed it with no system install.
+   `scripts/android-apk.mjs` now names `JAVA_HOME` and `ANDROID_HOME` when they are
+   missing or wrong instead of letting Gradle fail cryptically.
+2. **`cmd.exe` does not search the working directory** for a bare `gradlew.bat`,
+   so the wrapper is spawned by absolute path (and via `cmd.exe /c` rather than
+   `shell: true`, which Node deprecates for concatenated arguments).
+3. **It has never been launched.** `adb devices` is empty and there is no
+   emulator. Packaged is not working: that line stays in the handoff until someone
+   installs it.
+
+The hardware back button still exits the app; doing it properly needs
+`@capacitor/app` and one import in `src/main.tsx`, which is a renderer change and
+was left out of a packaging commit on purpose.
+
 ## 2026-12-08 (29) — the five calls, coral wings, a phone-shaped tablet, and an honest bundle number (v0.76.23)
 
 **The five feel decisions were parked on a human and the owner delegated them.**

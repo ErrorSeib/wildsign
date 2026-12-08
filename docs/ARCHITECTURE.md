@@ -68,6 +68,34 @@ belongs in `ui/` or the Electron bridge.
 - Artifacts are unsigned. There is no auto-updater; distribution is manual
   download from Releases.
 
+## Android shell (BL-094, 0.76.23)
+
+- **Capacitor 7** (`@capacitor/cli`, `@capacitor/android`, `@capacitor/core` as
+dev dependencies; nothing in `src/` imports Capacitor, so the renderer bundle is
+unchanged by it). `capacitor.config.ts` is the only config: appId
+`com.kidseib.poketalesundermon` (unchanged on purpose — AGENTS.md §9), appName
+`Wildsign`, `webDir: dist`, `backgroundColor: #0b1016` so launch is a cut and not
+a white flash.
+- **The same bundle.** `base: './'` in `vite.config.ts` is what lets one build
+serve from `app://` (Electron), a web root, and the WebView's asset scheme.
+`npx cap sync android` copies `dist/` into `android/app/src/main/assets/public`,
+which the generated `android/.gitignore` excludes — the native project is source,
+the copied bundle is not.
+- **Build**: `npm run android:apk` (`scripts/android-apk.mjs`). It checks
+`JAVA_HOME` and `ANDROID_HOME` with a message naming the fix, runs the web build,
+syncs, and calls Gradle. `--sync` reuses an existing `dist/`.
+- **Toolchain trap**: this machine's Android Studio ships **JDK 25**, and
+Capacitor 7's Gradle 8.11.1 cannot run on it (`Unsupported class file major
+version 69`). Use a JDK 17-21 — a portable Temurin 21 was enough, no system
+install needed.
+- **Measured**: debug APK builds, **5.44 MB**, `android/app/build/outputs/apk/debug/app-debug.apk`.
+**Not run**: no device attached and no emulator installed, so the APK has never
+been launched. Debug-signed; not distributable.
+- **Still to do**: the hardware back button closes the app (Capacitor default) and
+should open the pause menu instead; that needs `@capacitor/app` plus one import in
+`src/main.tsx`, which is a renderer change and was deliberately left out of a
+packaging commit. Release signing is the owner's decision (KI-001/BL-083).
+
 ## Bundle budget
 
 - **Current (v0.76.23): 677,383 bytes** against the 600 kB contract — over by

@@ -2,7 +2,7 @@
 
 Updated 2026-12-08 (v0.76.23). Read `AGENTS.md` first, then `ROADMAP.md`.
 
-## Current build: v0.76.23 — five feel decisions taken, Coralcrest redrawn, the tablet is a phone, the bundle measured
+## Current build: v0.76.23 — five feel decisions taken, Coralcrest redrawn, the tablet is a phone, the bundle measured, Android packaged
 
 Clean tree on `main`, everything pushed to `git@github.com:ErrorSeib/wildsign.git`.
 All eight gates green on this commit.
@@ -132,20 +132,42 @@ that flaw too. Nothing else got worse: desktop layout is outside both new
 breakpoints by construction, and the art audit's colour count is unchanged (58
 colours, median 9, max 15, 0 species over 16, hard edges 526 → 527).
 
+## Android shell (BL-094, this pass)
+
+Capacitor 7 wraps the same bundle; `android/` is committed as source (the copied
+bundle and Gradle output are ignored); icons are generated from `build/icon.png`
+at every density; `npm run android:apk` does the whole build (`--sync` reuses
+`dist/`).
+
+- **A 5.44 MB debug APK builds** at
+  `android/app/build/outputs/apk/debug/app-debug.apk`.
+- **It has never been launched.** No device attached (`adb devices` is empty) and
+  no emulator installed on this machine. Until someone installs it, treat the
+  Android build as *packaged*, not *working*.
+- **The hardware back button exits the app** (Capacitor's default). Opening the
+  pause menu instead needs `@capacitor/app` plus one import in `src/main.tsx` — a
+  renderer change, deliberately not mixed into a packaging commit.
+- **Toolchain trap:** this machine's Android Studio ships **JDK 25**, and
+  Capacitor 7's Gradle 8.11.1 fails on it (`Unsupported class file major version
+  69`). A portable Temurin 21 in a temp folder was enough; nothing system-wide was
+  installed. `JAVA_HOME` must be a JDK 17-21 and `ANDROID_HOME` the SDK
+  (`C:\Android\sdk` here).
+- Release signing is the owner's decision (KI-001/BL-083); the manifest's
+  permissions are unchanged from the template (INTERNET only).
+
 ## Next three actions
 
-1. **BL-094, Android packaging.** The layout is now proven at both phone sizes in a
-   browser, which was BL-093's exit condition for starting it. Capacitor or Tauri
-   target; keep the Windows NSIS/portable and Linux builds working. This is the
-   only roadmap item that is genuinely next.
-2. **A phone session, played by a person.** Everything mobile is measured and
-   looked at in stills; nobody has walked the moor on a phone. That judgement sets
-   the next round of mobile work and cannot be replaced by another capture.
+1. **Install the APK on a real phone and play one session.** Everything mobile is
+   measured and looked at in stills; nobody has walked the moor on a phone, and the
+   Android shell has never run at all. That judgement sets the next round.
+2. **The hardware back button on Android** (`@capacitor/app`, one import, opens the
+   pause menu) — the one thing about the shell that is certainly wrong.
 3. **A decision on BL-096.** Cut content, load a screen later, or accept the
    overage and raise the contract with the measurement already recorded.
 
 ## Open, not blocking
 
+- **BL-094** the APK is unlaunched and the back button is wrong (above).
 - **BL-095** window the field guide (151 cards, 29 FPS when it mounted all at once;
   the idle-clock gate helps but the shelves still mount).
 - **BL-096** the bundle, above.

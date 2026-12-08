@@ -22,6 +22,12 @@ switches at 660/409, so 560×882 drew the desktop menu at 0.281. The breakpoints
 match the board switch: the tablet gets the restacked menu, the full-window dialog
 and the battle sheet. `test:text` 216 screens, 0 failing.
 
+**Android packaging started (BL-094).** Capacitor 7 shell with the same bundle,
+`android/` committed as source, icons at every density, and `npm run android:apk`
+wrapping the toolchain check, the web build, the sync and Gradle. **A 5.44 MB debug
+APK builds.** It has not been launched — no device and no emulator on this machine —
+and the hardware back button still exits; both are recorded in `docs/ARCHITECTURE.md`.
+
 **BL-096 stays open, measured.** The renderer is 675,898 bytes against 600 kB;
 terser buys 3.0 kB, ESNext 0.9 kB, duplicated literals are 739 bytes. The weight is
 authored content (React 145 kB, art 113, zones 48, store 48, and so on). Removing it

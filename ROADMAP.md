@@ -99,8 +99,9 @@ readable.
 - **BL-093 done (v0.76.23):** phone board, stacked menus, battle sheet, 216-screen
   text QA, and the tablet fix that keys the phone CSS on the board switch. What
   is left is a human session on a phone, not code.
-- **BL-094 next:** Android packaging (Capacitor or Tauri) — the layout is proven
-  in a phone-width browser at both sizes.
+- **BL-094 in progress (v0.76.23):** Capacitor 7 shell, a 5.44 MB debug APK that
+  builds, icons, and `npm run android:apk`. Not launched on a device yet; the
+  back button and release signing are the next steps.
 
 Exit: a new player can read dialogue and walk with one thumb at 390×844 and in
 landscape, and desktop is unchanged.

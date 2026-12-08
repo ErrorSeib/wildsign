@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Wildsign</string>
+    <string name="title_activity_main">Wildsign</string>
+    <string name="package_name">com.kidseib.poketalesundermon</string>
+    <string name="custom_url_scheme">com.kidseib.poketalesundermon</string>
+</resources>
