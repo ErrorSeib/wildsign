@@ -1,8 +1,8 @@
 # Handoff
 
-Updated 2026-12-08 (v0.76.17). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-08 (v0.76.18). Read `AGENTS.md` first, then `ROADMAP.md`.
 
-## Current build: v0.76.17 — BL-093, mobile is done
+## Current build: v0.76.18 — mobile done, and measured on the floor machine
 
 **Dialog, menu and battle are now all siblings of `.frame`.** `.battle-stage`
 joined `.dialog-stage` and `.overlay-stage`: same mirrored content box on
@@ -162,6 +162,26 @@ element's own `scrollHeight`/`scrollWidth` overflow, and hit-tests the centre of
 the visible box. The previous version compared rects with the viewport only and
 green-lit a screen whose buttons were cut mid-word; do not trust a harness that
 cannot see clipping.
+## Performance (0.76.18)
+
+Measured on this laptop, which is the floor: i5-4200U, Intel HD 4400, 1366×768.
+`npm run perf:budget` (dev server running) prints the table and writes
+`perf-out/perf.json`. Steady state is inside the budget on every screen — p95
+18.1 ms, p99 18.2 ms, no frame over 20 ms. The opening frame is where the cost is:
+wild battle 353 ms (first of a session only), trainer battle 71 ms, field guide
+70 ms, bag 71 ms.
+
+The budget, the method, the before/after numbers and what is still wrong are all
+in `docs/PERFORMANCE.md`. Two things to know before touching it:
+
+- **`canvas.toDataURL` is the expensive call on this machine** (34 ms per 96×96
+  encode before 0.76.18, 0.5 ms after) because it reads the canvas back from the
+  GPU. Any new canvas that gets encoded wants `willReadFrequently: true` — except
+  a *large* one that is drawn into a lot, where it forces software rasterising
+  and costs far more than it saves (the map board, measured at 374 ms a seam).
+- **Re-measure after every single change.** The map-board regression above was
+  introduced and then caught by the same harness in the same pass.
+
 ## Where the repository lives
 
 `origin` → `git@github.com:ErrorSeib/wildsign.git` (push here, SSH verified).
@@ -194,10 +214,14 @@ in that folder is committed.
    looked at in stills; nobody has walked the moor on a phone. Whether 47 px
    tiles, a 123 px D-pad and a full-window menu feel right is not something a
    capture can answer, and it is what should set the next round.
-2. **The frame budget on the owner's machine.** The renderer is 669.9 kB against
-   a 600 kB contract (BL-096) and the field guide mounts 151 cards at once
-   (BL-095, 29 FPS). Neither has been measured on the hardware the owner actually
-   plays on. Measure before optimising.
+2. **The first wild battle of a session** is a 353 ms frame; battles two and
+   three in the same page are 18.2 ms. It is a first-paint path (337 ms of
+   `(program)`, no JS function above 7 ms), so the next step is to bisect it with
+   the battle screen mounted but hidden, in a throwaway branch — not to guess at
+   a warm-up. See `docs/PERFORMANCE.md`.
+3. **The renderer is 671 kB against the 600 kB contract** (BL-096). The trace
+   shows this is a load cost, not a frame cost, so it did not belong in the
+   performance pass; it is still open.
 
 ## Open, not blocking
 

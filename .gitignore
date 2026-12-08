@@ -14,3 +14,6 @@ release/
 
 # local text-size screenshots (scripts/text-size-qa.mjs)
 qa-text/
+
+# frame-budget output (npm run perf:budget)
+perf-out/

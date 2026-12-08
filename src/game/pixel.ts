@@ -177,22 +177,44 @@ export function blit(dst: Grid, src: Grid, ox: number, oy: number): void {
   }
 }
 
+/** `#rrggbb` or `#rgb` to packed RGBA. Anything else is transparent. */
+function rgbaOf(c: string): number {
+  if (!c || c[0] !== '#') return 0;
+  const hex = c.length === 4 ? `#${c[1]}${c[1]}${c[2]}${c[2]}${c[3]}${c[3]}` : c;
+  const n = Number.parseInt(hex.slice(1, 7), 16);
+  if (Number.isNaN(n)) return 0;
+  // Little-endian RGBA in a Uint32 view: 0xAABBGGRR.
+  return ((255 << 24) | ((n & 0xff) << 16) | (n & 0xff00) | ((n >> 16) & 0xff)) >>> 0;
+}
+
 export function toDataUrl(g: Grid): string {
   const h = g.length;
   const w = g[0].length;
   const canvas = document.createElement('canvas');
   canvas.width = w;
   canvas.height = h;
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) return '';
+  /*
+   * One `putImageData` rather than a `fillRect` per pixel.
+   *
+   * The old loop queued 9,216 draws for a 96x96 creature and left them for the
+   * canvas to rasterise lazily at `toDataURL`, so the PNG readback was billed
+   * 34 ms a sprite on the minimum-spec machine (13 sprites = 444 ms when a wild
+   * battle opened). Writing the pixels into one buffer removes the per-pixel
+   * draw calls entirely; the encode that remains is the same.
+   */
+  const data = new ImageData(w, h);
+  const px = new Uint32Array(data.data.buffer);
   for (let y = 0; y < h; y++) {
+    const row = g[y];
+    const off = y * w;
     for (let x = 0; x < w; x++) {
-      const c = g[y][x];
-      if (!c) continue;
-      ctx.fillStyle = c;
-      ctx.fillRect(x, y, 1, 1);
+      const c = row[x];
+      if (c) px[off + x] = rgbaOf(c);
     }
   }
+  ctx.putImageData(data, 0, 0);
   return canvas.toDataURL('image/png');
 }
 

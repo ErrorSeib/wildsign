@@ -21,6 +21,10 @@ import { CreatureSprite } from './sprites';
 
 type Tab = 'journal' | 'party' | 'bag' | 'dex' | 'map' | 'help' | 'options';
 
+/** The guide mounts this many shelves with the tab, then this many per idle. */
+const DEX_FIRST_SHELVES = 12;
+const DEX_BATCH = 24;
+
 const TABS: { id: Tab; label: string }[] = [
   { id: 'journal', label: 'Journal' },
   { id: 'party', label: 'Party' },
@@ -310,6 +314,17 @@ function ZoneMap() {
 export function MenuOverlay() {
   const s = game.s;
   const [dexFilter, setDexFilter] = useState<'all' | 'caught' | 'missing'>('all');
+  /*
+   * How many shelves of the guide are mounted.
+   *
+   * The guide is 151 cards in one list; mounting all of them cost a 106 ms
+   * frame when the tab opened on the minimum-spec machine, most of it layout.
+   * The first screenful goes in with the tab, the rest arrive one batch per idle
+   * callback, so the tab opens in about the time the other tabs do and the
+   * shelves fill in behind it. `content-visibility` on `.dex-card` still skips
+   * layout and paint for anything off screen.
+   */
+  const [dexShown, setDexShown] = useState(DEX_FIRST_SHELVES);
   const [boxSort, setBoxSort] = useState<BoxSort>(prefs.get().boxSort);
   const [releaseUid, setReleaseUid] = useState<string | null>(null);
   const boxed = [...s.box].sort((a, b) => {
@@ -336,6 +351,33 @@ export function MenuOverlay() {
     game.menu === 'options'
       ? game.menu
       : 'party';
+
+  // The guide fills in behind its first screenful (see `dexShown`).
+  useEffect(() => {
+    if (tab !== 'dex') {
+      setDexShown(DEX_FIRST_SHELVES);
+      return;
+    }
+    let cancelled = false;
+    let shown = DEX_FIRST_SHELVES;
+    const schedule = (fn: () => void) => {
+      if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(fn, { timeout: 1000 });
+      } else {
+        window.setTimeout(fn, 120);
+      }
+    };
+    const grow = () => {
+      if (cancelled || shown >= GUIDE_LINES.length) return;
+      shown = Math.min(GUIDE_LINES.length, shown + DEX_BATCH);
+      setDexShown(shown);
+      schedule(grow);
+    };
+    schedule(grow);
+    return () => {
+      cancelled = true;
+    };
+  }, [tab]);
 
   const flags = s.flags;
   const wardensBeaten = countWardensBeaten(flags);
@@ -731,7 +773,7 @@ export function MenuOverlay() {
                 ))}
               </div>
               <div className="dex-grid">
-                {GUIDE_LINES.map((line) => {
+                {GUIDE_LINES.slice(0, dexShown).map((line) => {
                   const shown = line.filter(
                     (sp) => dexFilter === 'all' || caught.has(sp.id) === (dexFilter === 'caught'),
                   );

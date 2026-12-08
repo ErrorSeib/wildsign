@@ -5,6 +5,45 @@ was verified, what was not.
 
 ---
 
+## 2026-12-08 (24) — the frame budget, measured on the floor machine (v0.76.18)
+
+**Measured before changing anything.** Seven screens, frame intervals from a rAF
+sampler, the split from a Chrome trace, the culprit from a V8 CPU profile. The
+machine is the owner's i5-4200U / HD 4400 / 1366×768, Chromium headed on the real
+GPU (the renderer string is in the report). The harness is
+`scripts/perf-budget.mjs`; the numbers and method are `docs/PERFORMANCE.md`.
+
+**Steady state already met the budget.** p95 18.1 ms, p99 18.2 ms, no frame over
+20 ms, 0.66–1.60 ms of script and under 0.2 ms of layout per frame. The frames
+are paced by the display, not by the game. Saying that plainly mattered: the
+suspicion was the 151-card guide, and the guide was not the problem.
+
+**The cost was the opening frame, and the trace named it.** `canvas.toDataURL`
+was 221 ms of the wild battle's 353 ms. `toDataUrl` drew each pixel with its own
+`fillRect` and then encoded a PNG; on this machine that encode read the canvas
+back from the GPU — 34.1 ms for a 96×96 sprite, 13 sprites, 444 ms to open a
+battle. One `ImageData`/`putImageData` plus `willReadFrequently` took the encode
+to 0.5 ms and the battle to 86 ms when its art is already cached.
+
+**A regression caught by re-measuring.** `willReadFrequently` was applied to the
+large map-board canvas as well, which forces software rasterising: crossing a
+zone seam became a 374 ms frame. It was reverted there and a pre-warm of the
+neighbouring board was written and then deleted — with the default context the
+seam is 18 ms and none of that code was needed. Change one thing, re-measure.
+
+**The guide.** 151 cards in one commit was 88.6 ms; twelve shelves plus
+twenty-four per idle callback is 69.7 ms, with the rest filling in behind the
+first screenful. That is a trade, and the release note says so.
+
+**Still open:** the first wild battle of a session is 353 ms (battles two and
+three in the same page are 18.2 ms; the profile is 337 ms of `(program)` — native
+work — with no JS function above 7 ms, so it is a first-paint path, not a
+function). And the bundle is 671 kB against the 600 kB contract, which the trace
+shows is a load cost, not a frame cost.
+
+Gates: 13 / 19 / 5 / 51 / 64 / 224 / 17 / 31 s = 424 s, all eight green. Desktop
+27-point harness: 0 differences.
+
 ## 2026-12-08 (23) — the phone menus, opened one by one (v0.76.17)
 
 **The menus were not a scaled desktop card.** 0.76.12 had already pinned the

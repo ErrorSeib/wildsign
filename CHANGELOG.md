@@ -1,3 +1,23 @@
+## [0.76.18] — measured on the minimum-spec laptop
+
+The frame budget measured for the first time on the 2014 Dell (i5-4200U, HD 4400,
+1366x768). Steady state was already inside it everywhere — p95 18.1 ms, p99
+18.2 ms, no frame over 20 ms, under 2 ms of main-thread work per frame. The cost
+was the frame a screen opens on: `canvas.toDataURL` was 221 ms of a wild battle's
+353 ms, because each 96x96 sprite encode read the canvas back from the GPU
+(34.1 ms each, 13 of them).
+
+One `ImageData`/`putImageData` and `willReadFrequently` on the sprite canvas:
+34.1 ms -> 0.5 ms per encode. The guide mounts twelve shelves and fills in per
+idle callback: 88.6 ms -> 69.7 ms to open. `willReadFrequently` was tried on the
+map board and reverted — it made the seam crossing a 374 ms frame.
+
+Still open: the first wild battle of a session is 353 ms (one-time; battles two
+and three are 18.2 ms), and the bundle is 671 kB against a 600 kB contract.
+
+Full numbers and method in `docs/PERFORMANCE.md`. Gates: 13 / 19 / 5 / 51 / 64 /
+224 / 17 / 31 s = 424 s, all eight green.
+
 ## [0.76.17] — the phone menus, looked at tab by tab
 
 The menus were already a phone layout at ≤480px (0.76.12 restacked them); what
