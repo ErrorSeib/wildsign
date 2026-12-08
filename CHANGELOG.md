@@ -9,7 +9,10 @@ and Songstorm is a heron. All six are their own plans.
 Also: Depthlamp now carries its lantern high on a stalk with tentacles under a dark bell,
 and Dynamo is a compact core with thick bolts breaking the outline — the 0.896 pair is gone.
 
-Dup audit 0 pairs >= 0.90; worst 0.875 Monolith/Rimecolossus. See `docs/releases/0.76.31.md`.
+Dup audit 0 pairs >= 0.90; worst 0.875 Monolith/Rimecolossus. The motion audit caught
+Warblewing splitting on the hurt frames after the first commit — its neck and legs had one
+pixel of overlap — so both now root three pixels inside the belly and the audit reads 0 ink
+separated. See `docs/releases/0.76.31.md`.
 
 ## [0.76.30] — Route 1 wild lines get their own envelopes
 

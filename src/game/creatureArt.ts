@@ -4613,19 +4613,19 @@ function warbleBird(ctx: Ctx): void {
   const hy = ground - 30 + bobY;
   // Silhouette: body longer than tall, one wing held out to the side, tail with mass.
   // The half-open wing is the read that separates it from Chirpet at a glance.
-  poly(g, [[32, cy - 4], [18, cy - 10], [16, cy - 3], [28, cy + 2]], p.body);
-  poly(g, [[26, cy + 2], [16, cy + 6], [20, cy + 10], [30, cy + 6]], p.accent2);
+  poly(g, [[34, cy - 4], [18, cy - 10], [16, cy - 3], [30, cy + 2], [36, cy + 1]], p.body);
+  poly(g, [[32, cy + 2], [16, cy + 6], [20, cy + 10], [34, cy + 7]], p.accent2);
   // Body: longer than Chirpet's teardrop.
   ellipse(g, 38, cy, 11, 8, p.body);
   // Tail: three feathers with mass, stepped.
-  poly(g, [[28, cy + 1], [16, cy + 1], [24, cy + 5]], p.accent2);
+  poly(g, [[34, cy + 1], [16, cy + 1], [24, cy + 5], [36, cy + 4]], p.accent2);
   // Neck and head.
-  rect(g, 44, hy + 4, 4, cy - hy, p.body);
-  ellipse(g, 46, hy, 6, 5, p.body);
+  rect(g, 43, hy + 2, 5, cy - hy + 3, p.body);
+  ellipse(g, 45, hy + 1, 6, 6, p.body);
   poly(g, [[51, hy - 1], [57, hy + 2], [51, hy + 4]], p.accent);
   // Legs.
-  rect(g, 36, ground - 8, 2, 8, p.dark);
-  rect(g, 41, ground - 8, 2, 8, p.dark);
+  rect(g, 35, cy + 5, 3, ground - cy - 5, p.dark);
+  rect(g, 40, cy + 5, 3, ground - cy - 5, p.dark);
   poly(g, [[33, ground], [38, ground], [36, ground - 3]], p.dark);
   poly(g, [[40, ground], [45, ground], [43, ground - 3]], p.dark);
   ctx.geo = { cx: 38, cy, rx: 11, ry: 8, hx: 46, hy, hr: 6, legTop: ground - 8, ground };

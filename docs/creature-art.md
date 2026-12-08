@@ -633,3 +633,15 @@ a compact core and six thick bolts. The 0.896 pair is gone. Worst pair now 0.875
 is checkable in one screen: Chirpet at 1x is a small round bird sitting low in the foe slot;
 Songstorm in the same slot is a tall heron on thin legs with a long neck and a yellow wedge
 beak. Dynamo in battle is a small yellow orb with bolts radiating past its silhouette.
+
+### Fixed after the first push: Warblewing split on the hurt frames
+
+The motion audit caught it after `7d7f975`: **Warblewing hurt f6/f7 drew as 2 masses** where the
+idle loop holds at most 1. The neck met the head with one pixel of overlap and the legs began
+exactly at the belly's edge, so the hurt warp pulled the head away and the feet with it. Both
+are rooted three pixels inside the body now (neck from the head's underside into the belly,
+legs from inside the belly down), and the audit reads **0 ink separated** across 6200 frames.
+
+The lesson joins the two rules above: **a hook is only attached if it starts 2-3 px inside the
+mass**, and that budget has to be checked on the *deformed* pose, not the neutral one — the
+hurt frame is the one that separates things.
