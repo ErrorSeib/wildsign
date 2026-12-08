@@ -1,3 +1,24 @@
+## [0.76.10] — the dialog leaves the board
+
+**The dialog and the menus are no longer drawn inside the scaled stage.** They
+render in sibling layers that mirror the frame's content box exactly, so the
+desktop renders identically — checked by comparing 27 element measurements at
+1440x900, 1366x768 and 1920x1080 before and after, with zero differences to
+0.01 px. The layers exist because an overlay inside the frame can only ever be
+cropped by it, and at phone width the frame is a 1280x720 board drawn at 0.25x.
+
+**On a phone the dialog now lays out against the window.** Below 480 px wide, or
+in any viewport shorter than 460 px for landscape, the dialog leaves the board
+entirely: full width, 17 px text, choices stacked, its own shadow, and nothing
+off-screen. Measured at 390x844 (382 px wide, 17 px, 0 elements outside the
+viewport) and 844x390 (836 px, 17 px, 0 outside).
+
+**The menu is not reflowed yet.** It keeps the mirrored desktop geometry. The
+card is 904 px with twelve fixed grid templates and an 820 px shop table;
+shrinking its box without restacking those clips content instead of adapting it,
+so that is the next step rather than a half-applied one. Battle panels likewise
+still render inside the frame.
+
 ## [0.76.9] — the stage scale becomes a function
 
 **No player-visible change on a monitor.** The scale the stage is drawn at was

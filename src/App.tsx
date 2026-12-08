@@ -142,6 +142,13 @@ export function App() {
     !!zoneId && (!outdoorNow || (lastZone.current !== '' && !zonesWorld(lastZone.current)));
   if (zoneId) lastZone.current = zoneId;
 
+  // The step transition and the input stride share one clock, and the overlay
+  // layers have to move and scale with the frame, so all three share one style.
+  const boardStyle = {
+    transform: `scale(${scale})`,
+    '--step-ms': `${stepMs(running)}ms`,
+  } as CSSProperties;
+
   return (
     <div className="app">
       <div className="stage" style={stage}>
@@ -149,26 +156,32 @@ export function App() {
           className={`frame${game.save?.settings.reducedMotion ? ' reduced' : ''}${
             p.smoothPixels ? ' smooth' : ''
           }`}
-          style={
-            {
-              transform: `scale(${scale})`,
-              // The step transition and the input stride share one clock.
-              '--step-ms': `${stepMs(running)}ms`,
-            } as CSSProperties
-          }
+          style={boardStyle}
         >
-        {game.screen === 'title' ? <TitleScreen /> : null}
-        {game.screen === 'world' ? <WorldView running={running} /> : null}
-        {game.screen === 'battle' ? <BattleView /> : null}
-        {game.creditsOpen ? <CreditsScreen /> : null}
-        {menuOpen ? <MenuOverlay /> : null}
-        {game.menu === 'shop' ? <ShopOverlay /> : null}
-        {game.dialog ? <DialogBox /> : null}
-        {fadeIn ? <div key={zoneId} className="zone-wipe" /> : null}
-        {p.showFps ? <FpsMeter /> : null}
-        {game.toast ? (
-          <div className={`toast${game.screen === 'battle' ? ' in-battle' : ''}`}>{game.toast}</div>
-        ) : null}
+          {game.screen === 'title' ? <TitleScreen /> : null}
+          {game.screen === 'world' ? <WorldView running={running} /> : null}
+          {game.screen === 'battle' ? <BattleView /> : null}
+          {game.creditsOpen ? <CreditsScreen /> : null}
+          {fadeIn ? <div key={zoneId} className="zone-wipe" /> : null}
+          {p.showFps ? <FpsMeter /> : null}
+          {game.toast ? (
+            <div className={`toast${game.screen === 'battle' ? ' in-battle' : ''}`}>{game.toast}</div>
+          ) : null}
+        </div>
+        {/*
+          The dialog and the menus sit in sibling layers that mirror the frame's
+          content box on desktop, so they render exactly where they used to. They
+          are not inside the frame because at phone width the frame is a 1280x720
+          board drawn at 0.25x, and an overlay inside it can only ever be cropped
+          by that board. Split in two so the dialog can leave the board without
+          dragging the menu with it: the menu still needs its own reflow.
+        */}
+        <div className="overlay-stage" style={boardStyle}>
+          {menuOpen ? <MenuOverlay /> : null}
+          {game.menu === 'shop' ? <ShopOverlay /> : null}
+        </div>
+        <div className="dialog-stage" style={boardStyle}>
+          {game.dialog ? <DialogBox /> : null}
         </div>
       </div>
     </div>

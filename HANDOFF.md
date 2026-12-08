@@ -1,83 +1,80 @@
 # Handoff
 
-Updated 2026-12-08 (v0.76.9). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-08 (v0.76.10). Read `AGENTS.md` first, then `ROADMAP.md`.
 
-## Current build: v0.76.9 — BL-093 steps 1–2
+## Current build: v0.76.10 — BL-093 step 3, the layer and the dialog
 
-**The stage scale and the camera window are now functions.** `src/ui/layout.ts`
-owns `fitScale` / `applyWindowScale` / `stageBox`; `src/ui/camera.ts` owns
-`worldViewFor(frameW, frameH)`. Desktop rendering is byte-for-byte unchanged and
-that is asserted: `scripts/smoke.ts` pins the scale at five window sizes, the
-stage box, the whole/fit and fixed-size clamping, and the camera window at both
-1280×720 and a 480×1040 frame (817 checks, up from 803).
+**Overlays no longer render inside the scaled frame.** `.dialog-stage` (dialog)
+and `.overlay-stage` (menu, shop) are siblings of `.frame` that copy its
+transform and mirror its 1272×712 content box, so desktop is identical. Proven
+by measurement, not by eye: 27 element rects at 1440×900, 1366×768 and
+1920×1080, before and after, **0 differences**.
 
-**BL-093 is not finished.** There is no compact layout in this build. The screen
-at 390×844 is still the 0.25-fit desktop frame with ~4 px text, and the smoke
-suite now pins that as a known defect so it cannot drift unnoticed.
+**The dialog is phone-ready.** At ≤480 px wide or ≤460 px tall it leaves the
+board: pinned to the window, full width, 17 px text, stacked choices.
+Measured 390×844 → 382 px wide, 0 elements outside the viewport; 844×390 →
+836 px, 0 outside.
+
+**Still on the board:** the menu (904 px card, twelve fixed grid templates, an
+820 px shop table, 260 px columns) and the battle panels. They are correct at
+desktop sizes and unusable at phone width. That is the remaining work.
 
 ## Where the repository lives
 
 `origin` → `git@github.com:ErrorSeib/wildsign.git` (push here, SSH verified).
-`upstream` → `https://github.com/kidseib/wildsign.git` (read-only history; the
-owner no longer controls that account). Both share `ba8f542` and earlier; the
-fork carries all 321 commits and every `checkpoint/*` tag. `AGENTS.md` §3 and §5
-now name the fork, by owner decision, with no other term of the authorization
-altered. Do not touch `godot-development`.
+`upstream` → `https://github.com/kidseib/wildsign.git` (read-only history).
+`AGENTS.md` §3 and §5 name the fork by owner decision. Do not touch
+`godot-development`.
 
 ## Environment (Windows, `C:\work\wildsign`)
 
-Node v26.14.0, npm 11.21.3, `npm ci` 38 s. The full gate suite is **about five
-minutes**, so budget one cycle per change. `test:browser` works locally here —
-the old "Chromium cannot run outside CI" note is obsolete.
+Node v26.14.0, npm 11.21.3. Full gate suite ≈ **5.5 minutes**. ffmpeg 9.1 and
+ImageMagick 7.1.2-25 are installed for art and audio work.
 
-Three things that will waste an hour if forgotten:
+Traps that cost an hour if forgotten:
 
-1. **`core.autocrlf=false` for this repo.** Otherwise `scripts/gate-parity.ts`
-   parses zero `run:` steps (it splits on `\n`; `$` will not match past `\r`) and
-   `npm test` is red for no code reason.
-2. **`npm rebuild electron` does not fetch Electron.** npm 11 withholds the
-   postinstall; run `node node_modules/electron/install.js`. `npx electron-rebuild`
-   is not the fix either — it rebuilds native modules.
-3. **ImageMagick has no Chocolatey shim.** Its directory is on the user PATH
-   directly; a shell with a stale environment block needs the full path
-   (`C:\Program Files\ImageMagick-7.1.2-Q16-HDRI\magick.exe`). ffmpeg is shimmed
-   and fine.
-
-Art and audio tooling is installed: ffmpeg 9.1, ImageMagick 7.1.2-25.
+1. **`core.autocrlf=false` for this repo**, or `gate:parity` parses zero `run:`
+   steps and `npm test` is red for no code reason.
+2. **`npm rebuild electron` does not fetch Electron** — run
+   `node node_modules/electron/install.js`.
+3. **ImageMagick has no Chocolatey shim** — its install directory is on the user
+   PATH directly; stale shells need the full path.
+4. **`test:text` needs a dev server on port 3000** (`npm run dev -- --host
+   127.0.0.1 --port 3000`), and the breakpoint at 480 px was chosen so its
+   560×882 viewport keeps the desktop layout. If that audit is re-baselined to
+   phone widths, this can move to 560.
 
 ## Next three actions
 
-1. **BL-093 step 3 — detach the overlays. This is the load-bearing step and
-   nothing visual can land before it.** Render the dialog, the menu and the
-   battle panels into a sibling layer sized to the viewport instead of inside the
-   scaled 1280×720 `.frame`, then give them narrow-width rules. The fixed sizes
-   to break: `.menu-card` 904 px, `.dialog` 1264 px, `.panel-card` insets at
-   32 px, across a stylesheet with 71 absolute positions. Keep `layout.ts` as the
-   only place that decides scale.
-2. **BL-093 steps 4–5 — the compact stage and its baseline.** Choose the portrait
-   frame size, feed it to `worldViewFor`, add 390×844 and 844×390 to
-   `VIEWPORTS` in `scripts/text-size-qa.mjs`, and re-baseline. The 0.25 pin and
-   the 390×844 pin in `smoke.ts` are the two checks that must change when this
-   lands; changing them deliberately is the whole point of pinning them.
-3. **BL-095, window the field guide.** 151 cards mount at once and the guide
-   sampled 29 FPS. Self-contained, and the last measured frame-budget miss.
+1. **Reflow the menu at phone width — the biggest remaining piece of BL-093.**
+   The layer already exists, so this is CSS inside `.overlay-stage`'s narrow
+   block plus whatever markup changes the grids need. What must give, in order:
+   `.menu-card` (904 px), the twelve `grid-template-columns` in the menu region
+   of `styles.css`, the 820 px shop table, and the 260 px / 160 px / 128 px
+   fixed columns. Acceptance: at 390×844 every tab — party, bag, guide, journal,
+   map, help, options — scrolls vertically with **0 elements outside the
+   viewport**, measured the way 0.76.10 measured the dialog.
+2. **Battle panels.** `.battle-screen` is a screen, not an overlay, so it was
+   left in the frame. Its console, HUD and `.panel-card` insets need a narrow
+   layout; decide then whether it moves into a third layer.
+3. **Re-baseline the text audit.** Add 390×844 and 844×390 to `VIEWPORTS` in
+   `scripts/text-size-qa.mjs`. Until this happens the audit only proves desktop
+   and 560×882, which is why the 480 px breakpoint exists.
 
-## Blockers
+## Open, not blocking
 
-- **No phone-height layout exists to review.** Steps 3–5 above are the work;
-  until they land, KI-013 stands.
-- **Human verification is outstanding and now cheap:** this machine has audio, a
-  GPU and a person. Audio mix, frame budget on real hardware and the
-  stable-release playtest can happen here.
-- **`AGENTS.md` §4 invariant 5** says the build must stay deployable; the
-  renderer is 669.55 kB against the 600 kB contract in `docs/ARCHITECTURE.md`
-  (BL-096). Unresolved, and it is a docs-or-trim decision, not a bug.
-- **Unsigned binaries** (KI-001, BL-083). **Android distribution** is BL-094,
-  after BL-093.
+- **BL-095** window the field guide (151 cards mount at once, 29 FPS).
+- **BL-096** the renderer is 669.8 kB against `docs/ARCHITECTURE.md`'s 600 kB
+  contract — trim or raise with a recorded reason.
+- **KI-013** mobile remains groundwork until 1–3 above land.
+- **Human verification**: no one has looked at the phone dialog, played a
+  phone-width session, heard the audio or measured the frame budget. This
+  machine can now do all four.
+- **Unsigned binaries** (KI-001/BL-083); Android packaging is BL-094.
 
 ## How to release
 
-Bump `version` in `package.json`, write `docs/releases/<version>.md`, land the
-commit on `main`; `.github/workflows/release.yml` gates, packages both platforms
-and publishes a non-draft prerelease with `SHA256SUMS.txt`. Docs-only commits
-stay on the current released version — that is the owner's standing decision.
+Bump `package.json`, write `docs/releases/<version>.md`, commit on `main`;
+`.github/workflows/release.yml` gates, packages and publishes a non-draft
+prerelease with `SHA256SUMS.txt`. Docs-only commits stay on the released
+version, per the owner's standing decision.

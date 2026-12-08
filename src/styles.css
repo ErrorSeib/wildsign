@@ -3867,3 +3867,102 @@ html.fx-lite .arena-rays {
   border: 1px dashed #4b4336;
   background: #211d17;
 }
+
+/* ------------------------------------------------------- overlay layers */
+
+/*
+ * The dialog and the menus used to render inside .frame, so their geometry was
+ * whatever the 1280x720 board happened to be scaled to. They now render in
+ * sibling layers that mirror the frame's *content box* on desktop — same
+ * offset, same size, same scale, same transform origin — which is why nothing
+ * moves on a monitor. The layer exists so that at phone width an overlay can
+ * lay out against the window instead of being cropped by the board.
+ */
+.overlay-stage,
+.dialog-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  /*
+   * The frame is 1280x720 border-box with a 4px border, and that border scales
+   * with the frame. Mirroring it as padding on a border-box layer reproduces
+   * the frame's content box at every scale: an inset of 4px on the stage would
+   * be unscaled and land 0.25px off at 15/16 and 1.25px off at 21/16, which is
+   * exactly what the geometry comparison caught.
+   */
+  width: 1280px;
+  height: 720px;
+  /* A transparent border, not padding: an absolutely positioned child resolves
+     `inset: 0` against the *padding box*, which would include the padding and
+     put the overlays 4px too far out and 8px too large. The border shrinks the
+     padding box to the frame's 1272x712 content box at 4,4 instead. */
+  border: 4px solid transparent;
+  box-sizing: border-box;
+  overflow: hidden;
+  transform-origin: top left;
+  /* An empty layer must not swallow clicks meant for the world beneath it. */
+  pointer-events: none;
+}
+
+.overlay-stage > *,
+.dialog-stage > * {
+  pointer-events: auto;
+}
+
+/*
+ * Phone width. The dialog leaves the board entirely: pinned to the window, full
+ * width, with its own type size, because a line of dialogue is the one thing a
+ * player cannot do without and 4px text is not a layout.
+ *
+ * The menu is deliberately NOT reflowed here. It is a 904px card with twelve
+ * fixed grid templates and an 820px shop table; shrinking its box without
+ * restacking those clips content instead of adapting it. See HANDOFF.md.
+ */
+@media (max-width: 480px), (max-height: 460px) {
+  .dialog-stage {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    transform: none !important;
+  }
+  .dialog-wrap {
+    padding: 0 0 max(6px, env(safe-area-inset-bottom));
+  }
+  .dialog {
+    width: 100%;
+    max-width: 100%;
+    min-height: 0;
+    padding: 12px 14px 10px;
+    box-shadow: 0 -3px 0 var(--line), 0 -10px 28px rgba(0, 0, 0, 0.6);
+  }
+  .dialog-name {
+    top: -18px;
+    left: 12px;
+    height: 32px;
+    padding: 0 12px;
+    font-size: 14px;
+  }
+  .dialog-text {
+    font-size: 17px;
+    line-height: 1.5;
+    min-height: 0;
+    max-height: 42vh;
+    overflow-y: auto;
+  }
+  .dialog-next {
+    right: 14px;
+    bottom: 8px;
+    font-size: 20px;
+  }
+  .dialog-choices {
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .choice {
+    padding: 10px 12px;
+    font-size: 16px;
+  }
+}

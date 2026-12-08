@@ -834,3 +834,48 @@ directly. `magick -version` and `ffmpeg -version` both answer.
 
 **Not verified.** Nobody has played this build, no phone layout exists to review,
 and audio and frame budget are still unmeasured on real hardware.
+
+## 2026-12-08 (third session) — BL-093 step 3, half of it, measured
+
+**The dialog and the menus left the scaled frame.** They render in sibling
+layers that carry the frame's transform, so desktop is unchanged, and the layers
+exist so an overlay can stop being cropped by a 1280x720 board drawn at 0.25x on
+a phone. Two layers rather than one because the dialog is ready to leave the
+board and the menu is not: `.overlay-stage` holds the menu and the shop,
+`.dialog-stage` holds the dialog.
+
+**Three attempts to make the layer line up, and only the third was right.** A
+`left: 4px` inset was 0.25 px off at 1440x900 because a stage inset is unscaled
+while the frame's 4 px border is not. `padding: 4px` was worse — 4 px out and
+8 px too large — because an absolutely positioned child resolves `inset: 0`
+against the *padding box*, and the padding box includes the padding. A
+`4px solid transparent` border shrinks the padding box to exactly the frame's
+1272x712 content box at 4,4, and measures exact at 17/16, 15/16 and 21/16. None
+of the three was visible by eye at a glance; the difference between them is a
+measurement.
+
+**Desktop parity is a number.** A throwaway Chromium harness (kept outside the
+repo) drove the real build at 1440x900, 1366x768 and 1920x1080, opened the
+narration dialog and the menu, and recorded `x/y/w/h/fontSize` for `.frame`,
+`.dialog-wrap`, `.dialog`, `.dialog-text`, `.overlay`, `.menu-card`, `.menu-head`
+and `.journal-chapter` before and after the change: **27 measurements, 0
+differences** beyond 0.01 px.
+
+**The phone dialog is real.** At 390x844 it is 382 px wide, 17 px text, choices
+stacked, and **0 elements** outside the viewport; at 844x390 it is 836 px, 17 px,
+0 outside. The breakpoint is `max-width: 480px` or `max-height: 460px`. 480 and
+not 560 on purpose: the text audit's narrow viewport is 560x882, and a 560 px
+breakpoint would have changed the audit's own baseline mid-flight. That viewport
+was checked to still take the desktop path (`position: absolute`, 32 px).
+
+**What is deliberately incomplete.** The menu keeps the mirrored desktop
+geometry: a 904 px card, twelve fixed grid templates, an 820 px shop table and
+260 px columns. Shrinking the box without restacking those clips content, which
+is the failure mode this pass was told to avoid. Battle panels are also still
+inside the frame — `.battle-screen` is a screen rather than an overlay, and its
+console and HUD need their own reflow. Both are written into `HANDOFF.md` as the
+next actions.
+
+**Not verified.** Nobody has looked at the phone dialog. It is measured, not
+reviewed: no human has seen whether 17 px reads well against the game's
+pixel font at that size, and no one has played a phone-width session.
