@@ -160,9 +160,19 @@ export function App() {
         >
           {game.screen === 'title' ? <TitleScreen /> : null}
           {game.screen === 'world' ? <WorldView running={running} /> : null}
-          {game.screen === 'battle' ? <BattleView /> : null}
           {game.creditsOpen ? <CreditsScreen /> : null}
           {fadeIn ? <div key={zoneId} className="zone-wipe" /> : null}
+        </div>
+        {/*
+          The battle is its own layer so it can restack at phone width. The toast
+          and the FPS meter move with it rather than staying in the frame: the
+          frame carries `transform: scale()`, which makes it a stacking context,
+          so anything inside it is painted *below* a later sibling no matter what
+          z-index it asks for. They keep the order they had (battle, meter, toast)
+          inside this layer, which is what put the toast above the arena before.
+        */}
+        <div className="battle-stage" style={boardStyle}>
+          {game.screen === 'battle' ? <BattleView /> : null}
           {p.showFps ? <FpsMeter /> : null}
           {game.toast ? (
             <div className={`toast${game.screen === 'battle' ? ' in-battle' : ''}`}>{game.toast}</div>

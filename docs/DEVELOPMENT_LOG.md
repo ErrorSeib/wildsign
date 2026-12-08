@@ -5,6 +5,39 @@ was verified, what was not.
 
 ---
 
+## 2026-12-08 (18) — the battle leaves the frame (v0.76.12)
+
+**A stacking context is not a z-index problem.** The battle had to become a
+sibling layer to be restacked on a phone, and the toast and FPS meter had to
+move with it. `.frame` carries `transform: scale()`, so it is a stacking
+context: a toast inside it paints below *any* later sibling of the frame, at
+any z-index. The obvious fix — raise the toast's z-index — cannot work, so the
+fix was to put the toast in the same context as the arena and keep the order it
+already had (`BattleView`, meter, toast). No z-index was added.
+
+Proved it rather than asserting it: in a live wild battle, with
+`pointer-events` switched to `auto` for the probe and restored after,
+`elementFromPoint` at the toast's centre returns the toast at 1440×900,
+390×844 and 844×390, and the same for the meter.
+
+**Desktop parity, two harnesses.** 27 overlay measurements at three sizes: 0
+differences. 48 battle measurements per phase (idle, moves open, ACT open) at
+the same three sizes, captured *before* the change and compared after: 0
+differences, font sizes included. Both drive a real battle through the dev
+`window.game` handle — `startWildBattle()` and `startTrainerBattle(obj.trainer)`
+— rather than walking to a trainer.
+
+**The reflow was attempted and reverted.** Three overlaps, each needing a
+structural change rather than another rule: the trainer intro banner floats over
+the player HP card, the move hint panel sits over the move grid, and absolute
+offsets for the cards and panel overlap as soon as a long species name wraps.
+The last one is why the portrait attempt moved to a flex column; that worked for
+the cards but not for the two overlays, which are positioned against the screen,
+not against the panel. Shipping it would have put the move buttons underneath
+the hint. Reverted; the tree at phone width is what 0.76.11 shipped.
+
+Gates: 12 / 19 / 5 / 51 / 64 / 117 / 17 / 32 s = 317 s, all eight green.
+
 ## 2026-12-01 (16) — turn before you talk (v0.76.8)
 
 **The browser smoke had been red for three releases.** Its first test presses

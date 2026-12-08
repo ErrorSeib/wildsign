@@ -1,19 +1,38 @@
 # Handoff
 
-Updated 2026-12-08 (v0.76.11). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-08 (v0.76.12). Read `AGENTS.md` first, then `ROADMAP.md`.
 
-## Current build: v0.76.11 — BL-093, overlays are phone-ready
+## Current build: v0.76.12 — BL-093, battle is a layer, reflow still to do
 
-**Dialog and menu both leave the board at phone width.** `.dialog-stage` and
-`.overlay-stage` are siblings of `.frame` that mirror its content box on desktop
-and pin to the window at ≤480 px wide or ≤460 px tall. The menu restacks to one
-column instead of shrinking: measured per tab at 390×844 and 844×390, **14
-combinations, 0 horizontal overflow, smallest tap target 40 px**. Desktop: the
-same 27 element rects at 1440×900, 1366×768, 1920×1080 report **0 differences**.
+**Dialog, menu and battle are now all siblings of `.frame`.** `.battle-stage`
+joined `.dialog-stage` and `.overlay-stage`: same mirrored content box on
+desktop, and the toast and FPS meter moved into it. That move was forced, not
+cosmetic — `.frame` has `transform: scale()`, so it is a stacking context and a
+toast inside it can never paint above a sibling layer at any z-index. Proven by
+hit-testing a live battle at three sizes. Desktop: 27 overlay measurements and
+48 battle measurements, **0 differences**.
 
-**Still inside the scaled frame:** the battle screen (console, HUD,
-`.panel-card`, timing bar) and the world itself. On a phone the world is still a
-0.25× board — only the overlays have escaped it.
+**The battle does not yet reflow at phone width.** It is a layer, but its narrow
+rules were attempted and reverted; at 390×844 and 844×390 it still renders on
+the 0.25× board exactly as in 0.76.11. The next attempt must fix these three,
+which are structural rather than a missing rule:
+
+1. **The trainer intro banner** (`.battle-*` banner showing "MILL-HAND MIRA / a
+   route ace steps onto the field") is positioned against the screen and floats
+   over the player HP card once the cards stack.
+2. **The move hint panel** ("PICK A MOVE, THEN TIME THE STRIKE…") sits over the
+   move grid at narrow width, so the buttons are underneath it. Fix the hint's
+   positioning against the panel before anything else — a reflow that hides the
+   move buttons is worse than the 0.25× board.
+3. **Absolute card/panel offsets are the wrong tool.** Card height changes with
+   a wrapping species name, so any fixed `top` for the panel overlaps it. The
+   attempt that worked used `display:flex; flex-direction:column` on
+   `.battle-screen` in portrait with `order: 1/2/3` on the cards, panel and
+   console — keep that, and make the two overlays in (1) and (2) respect it.
+
+**Still inside the scaled frame:** the world itself. On a phone the world is
+still a 0.25× board — BL-093 steps 4–5 (portrait frame size into
+`worldViewFor`, then 390×844 and 844×390 into the text audit) are untouched.
 
 ## Where the repository lives
 

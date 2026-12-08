@@ -3879,7 +3879,8 @@ html.fx-lite .arena-rays {
  * lay out against the window instead of being cropped by the board.
  */
 .overlay-stage,
-.dialog-stage {
+.dialog-stage,
+.battle-stage {
   position: absolute;
   left: 0;
   top: 0;
@@ -3905,8 +3906,16 @@ html.fx-lite .arena-rays {
 }
 
 .overlay-stage > *,
-.dialog-stage > * {
+.dialog-stage > *,
+.battle-stage > * {
   pointer-events: auto;
+}
+
+/* The meter and the toast are read, not clicked, so the layer lets clicks past
+   them exactly as it did when they lived in the frame. */
+.battle-stage > .fps-meter,
+.battle-stage > .toast {
+  pointer-events: none;
 }
 
 /*
@@ -4089,4 +4098,3 @@ html.fx-lite .arena-rays {
     flex: 1 1 30%;
     min-width: 0;
   }
-}

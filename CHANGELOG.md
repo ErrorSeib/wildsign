@@ -1,3 +1,22 @@
+## [0.76.12] — the battle leaves the frame
+
+**The battle screen is its own layer, and the toast and meter moved with it.**
+`.battle-stage` is now a sibling of `.frame` like the dialog and menu stages, so
+the battle can be restacked at phone width. The toast and FPS meter had to leave
+the frame in the same change: `.frame` carries `transform: scale()`, which makes
+it a stacking context, so anything inside it paints below any later sibling at
+*any* z-index. They keep the order they had inside the new layer, so no z-index
+was needed.
+
+Proven by hit-testing a live battle at 1440×900, 390×844 and 844×390:
+`elementFromPoint` at the centre of the toast returns the toast and at the centre
+of the meter returns the meter. Desktop is unchanged — 27 overlay measurements
+and 48 battle measurements at three sizes, **0 differences**. All eight gates
+green in 317 s.
+
+**The phone battle reflow itself is not in this release**; the layer is its
+groundwork. See `docs/releases/0.76.12.md`.
+
 ## [0.76.11] — the menu restacks on a phone
 
 **Every tab now fits a phone by restacking, not shrinking.** The menu card takes
