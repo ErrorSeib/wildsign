@@ -5,6 +5,47 @@ was verified, what was not.
 
 ---
 
+## 2026-12-08 (25) — the first battle, bisected instead of guessed (v0.76.19)
+
+**The trace named the thread, and it was not the main one.** 353 ms frame, longest
+main-thread event in it 45 ms: the frame was not computing, it was waiting on the
+GPU raster worker (`RasterDecoderImpl::DoEndRasterCHROMIUM` 385 ms of thread time,
+`Graphics.Pipeline` 92.7 ms) for the first raster of a layer.
+
+**Bisected by rendering less**, one fresh page per variant: full 339.2 ms, without
+the arena SVG 36.1, without the overlays 53.6, without the sprites 35.6. A 1280x720
+SVG with 69 shapes and no filters was 90% of it — gradients painted onto a new
+layer at 1366x768 on a 2014 Intel GPU.
+
+**Then per zone:** four battles in four zones gave 337.9, 18.2, 36.0, 18.3, and
+18.1 back in the first zone. Different art, no second stall, so it is once per
+session, not once per zone's art.
+
+**The warm was written, measured, and reverted.** Drawing the arena behind the
+title cut the first battle 338.4 -> 213.8 ms, but the worst boot frame went 249.3
+-> **644.5 ms** and 214 ms of the battle stall survived anyway: the warm does not
+transfer cleanly to the real arena's layer. A 645 ms freeze at boot to save 125 ms
+at one screen is not a fix, so nothing of it ships. The lesson for the next person
+is in `HANDOFF.md`: warming is only worth it when it removes the cost, not when it
+shaves it.
+
+**A measurement was wrong first, and the gates caught it.** The first version of
+the warm indexed `ZONES[0]` on a `Record<string, Zone>`, crashed the component, and
+blanked the app. A blank page still produces 18 ms frames, so the harness reported
+a beautiful, entirely fictional fix. `npm run test:text` timed out waiting for
+`.frame` and that is what exposed it. Every number in this entry was taken with the
+app confirmed rendering.
+
+**Consequence for the harness:** the caches are per browser process, so the same
+first battle cost 370.7 ms in one page and 69.9 ms in the next page of the same
+process. The three-battle scenario has to be run on its own to mean anything.
+
+The matrix is otherwise unchanged, as it should be: no code that runs inside a
+frame was touched. `npm run perf:budget` gained the three-battle scenario.
+
+Gates: 14 / 19 / 5 / 51 / 64 / 224 / 17 / 31 s. Desktop 27-point harness: 0
+differences.
+
 ## 2026-12-08 (24) — the frame budget, measured on the floor machine (v0.76.18)
 
 **Measured before changing anything.** Seven screens, frame intervals from a rAF

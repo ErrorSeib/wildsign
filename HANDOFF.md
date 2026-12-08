@@ -1,8 +1,8 @@
 # Handoff
 
-Updated 2026-12-08 (v0.76.18). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-08 (v0.76.19). Read `AGENTS.md` first, then `ROADMAP.md`.
 
-## Current build: v0.76.18 — mobile done, and measured on the floor machine
+## Current build: v0.76.19 — mobile done, frame budget measured and clean
 
 **Dialog, menu and battle are now all siblings of `.frame`.** `.battle-stage`
 joined `.dialog-stage` and `.overlay-stage`: same mirrored content box on
@@ -162,14 +162,49 @@ element's own `scrollHeight`/`scrollWidth` overflow, and hit-tests the centre of
 the visible box. The previous version compared rects with the viewport only and
 green-lit a screen whose buttons were cut mid-word; do not trust a harness that
 cannot see clipping.
-## Performance (0.76.18)
+## Waiting on a human
+
+Everything below needs a person at the machine. There is nothing else to build
+first; these are checks, not tasks.
+
+**On the laptop (1366×768, Windows 10), in this order:**
+
+1. `npm run dev -- --host 127.0.0.1 --port 3000`, open `http://127.0.0.1:3000`.
+2. **Turn the FPS counter on:** Settings (title screen) → *Show FPS*. It is saved
+   with the other settings and stays on. It reads `57 FPS` on a smooth frame and
+   `57 FPS · LITE` when auto-performance has parked the expensive scenery;
+   `LITE` on this laptop at rest would be a finding, not normal.
+3. **Title → new game → walk into the first tall grass.** Expect **one** pause of
+   about a third of a second here: that is the known, measured cost of the first
+   battle and it should never happen again in the session. The thing worth
+   reporting is a second pause, or one that feels longer than that.
+4. **Walk across a zone seam twice**, once each way. There should be no pause.
+5. **Open the Guide and scroll it hard** to the bottom. The first screenful is
+   there immediately, the rest arrive a fraction of a second later; what matters
+   is whether scrolling stutters.
+6. **Open the bag with a full inventory** and page through it.
+7. **A trainer battle** — does the intro land cleanly?
+
+**On the phone, after that** (untouched this pass, needs eyes): portrait board,
+whether the D-pad sits under the thumb, whether the menus at full window width
+are comfortable, and whether it holds frame rate walking the moor.
+
+If any of it is wrong, the number and the screen are what to bring back.
+
+## Performance (0.76.19)
+
+**The one number that is still bad: the first battle of a session, 340–370 ms.**
+Cause known and measured — the first raster of the arena SVG (`docs/PERFORMANCE.md`
+section 4). A warm-up behind the title was tried and reverted: it made boot 645 ms
+and still left 214 ms of the stall. Do not re-try a warm without reading that
+section; the next real idea is making the arena cost less to raster (fewer
+full-screen gradients), which is an art trade and needs a person's opinion.
 
 Measured on this laptop, which is the floor: i5-4200U, Intel HD 4400, 1366×768.
 `npm run perf:budget` (dev server running) prints the table and writes
-`perf-out/perf.json`. Steady state is inside the budget on every screen — p95
-18.1 ms, p99 18.2 ms, no frame over 20 ms. The opening frame is where the cost is:
-wild battle 353 ms (first of a session only), trainer battle 71 ms, field guide
-70 ms, bag 71 ms.
+`perf-out/perf.json`. Steady state is inside the budget on every screen — p95 18.0-18.1 ms, p99
+18.1-18.2 ms, no frame over 20 ms — except the opening frame of the first battle
+of a session, which is the finding above.
 
 The budget, the method, the before/after numbers and what is still wrong are all
 in `docs/PERFORMANCE.md`. Two things to know before touching it:
@@ -214,14 +249,13 @@ in that folder is committed.
    looked at in stills; nobody has walked the moor on a phone. Whether 47 px
    tiles, a 123 px D-pad and a full-window menu feel right is not something a
    capture can answer, and it is what should set the next round.
-2. **The first wild battle of a session** is a 353 ms frame; battles two and
-   three in the same page are 18.2 ms. It is a first-paint path (337 ms of
-   `(program)`, no JS function above 7 ms), so the next step is to bisect it with
-   the battle screen mounted but hidden, in a throwaway branch — not to guess at
-   a warm-up. See `docs/PERFORMANCE.md`.
-3. **The renderer is 671 kB against the 600 kB contract** (BL-096). The trace
-   shows this is a load cost, not a frame cost, so it did not belong in the
-   performance pass; it is still open.
+2. **The renderer is 671 kB against the 600 kB contract** (BL-096). The trace
+   shows this is a load cost, not a frame cost, so it does not belong in the
+   frame-budget work; it is still open.
+3. **The production build has never been measured.** Every number in
+   `docs/PERFORMANCE.md` is from the dev server, because the game can only be
+   driven through the dev-only `window.game`. If a way to drive the built bundle
+   appears, that is the next measurement — not a new fix.
 
 ## Open, not blocking
 

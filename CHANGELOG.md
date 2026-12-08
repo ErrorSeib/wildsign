@@ -1,3 +1,22 @@
+## [0.76.19] — the first battle, bisected
+
+The first wild battle of a session froze for ~340 ms. Bisected, not guessed: the
+trace showed an almost empty main thread (longest event 45 ms) against a 353 ms
+frame, with the work on the GPU raster worker, so the frame was waiting for the
+first raster of a layer. Hiding parts of the battle screen one at a time put 90%
+of it in the 1280x720 arena SVG: 339.2 ms full, 36.1 ms with that element hidden.
+Four battles in four zones (337.9, 18.2, 36.0, 18.3) showed it is once per
+session, not once per zone.
+
+A warm-up that drew the arena behind the title screen was tried and **reverted**:
+it cut the first battle 338.4 -> 213.8 ms but made the worst boot frame 249.3 ->
+644.5 ms and left 214 ms of the stall anyway. A third of a second once per
+session is the cheaper problem, so it stays a documented finding — nothing in the
+game changed in this release.
+
+`npm run perf:budget` gained a three-battle scenario so the finding stays
+reproducible. Full detail and method in `docs/PERFORMANCE.md`.
+
 ## [0.76.18] — measured on the minimum-spec laptop
 
 The frame budget measured for the first time on the 2014 Dell (i5-4200U, HD 4400,

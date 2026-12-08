@@ -1,7 +1,7 @@
 # Frame budget on the minimum-spec machine
 
 Measured 2026-12-08 on the owner's laptop, at commit `1d18edd` (0.76.17) before
-any change and again at the end of the pass (0.76.18). The harness is
+any change and again at the end of the pass (0.76.19). The harness is
 `scripts/perf-budget.mjs`; the raw output of the final run is `perf-out/perf.json`.
 
 ## The machine
@@ -103,41 +103,111 @@ This one trades something, and it is worth saying plainly: for a fraction of a
 second after opening the Guide, the shelves below the first screenful are not
 there yet. They arrive while you are still reading the top of the page.
 
+## 4. The first battle of a session — bisected, and then left alone
+
+This one was left open in 0.76.18 as "337 ms of native work, cause unknown". It
+was bisected rather than guessed, and the bisect named the cause. Warming it was
+then tried, measured, and **reverted**: it moved the stall to a worse place and
+only removed part of it. The reasoning and the numbers are below, because the
+honest outcome of this section is a documented finding, not a fix.
+
+**The trace first.** The main thread was nearly empty: its longest single event
+in the whole frame was 45 ms, against a 353 ms frame. The work was on the GPU
+raster worker — `RasterDecoderImpl::DoEndRasterCHROMIUM` 385 ms of thread time,
+`Graphics.Pipeline` 92.7 ms — so the frame was not *computing*, it was **waiting
+for the first raster of a layer**.
+
+**Then by rendering less.** Each variant is a fresh page (fresh session) with
+one part of the battle screen hidden before the first battle:
+
+| battle screen | first-battle frame |
+| --- | --- |
+| full | 339.2 ms |
+| without the arena SVG (`.arena-art`) | **36.1 ms** |
+| without the arena overlays (rays, mist, foreground) | 53.6 ms |
+| without the whole arena | 53.6 ms |
+| without the sprites | 35.6 ms |
+| without the SVG and the overlays | 71.0 ms |
+
+Hiding one element — the 1280×720 arena SVG — removes 90% of it. It has 69
+shapes and no filters: the cost is the first paint of its gradients onto a new
+layer at 1366×768, on a 2014 Intel GPU.
+
+**Then per zone, to see how far the cache reaches.** Four battles in one session,
+each in a different zone: `millrace_path` **337.9 ms**, `slagmoor` 18.2,
+`cairn_hollow` 36.0, `alder_hollow` 18.3, and `millrace_path` again 18.1. Different
+art, different palette, no second stall — so it is **once per session**, not once
+per zone, and one warm covers it.
+
+**The warm that was tried, and why it was thrown away.** The arena was drawn once
+behind the title screen, invisible and inert, and removed after three frames. It
+worked, and it was not good enough:
+
+| three battles in one page | first battle | second | third |
+| --- | --- | --- | --- |
+| without the warm | **338.4 ms** | 18.1 | 18.2 |
+| with the warm behind the title | **213.8 ms** | 18.4 | 18.1 |
+
+| the same session's boot | worst frame | frames over 20 ms |
+| --- | --- | --- |
+| without the warm | 249.3 ms | 6 (249.3, 229.9, 89.2, 53.6 …) |
+| with the warm | **644.5 ms** | 7 (644.5, 249.0, 89.1, 71.6 …) |
+
+That is a 645 ms freeze at boot to save 125 ms at the first battle, and 214 ms of
+the battle stall survives anyway — the warm does not transfer cleanly to the real
+arena's layer, so it cannot even finish the job. A fix that moves a third of a
+second from one screen to a worse one, and leaves most of it, is not a fix. It was
+reverted and no part of it ships.
+
+**A second reason not to warm it.** The pipeline and raster caches are per browser
+**process**, not per page: in one harness run the same first battle cost 370.7 ms in
+the first page and 69.9 ms in the second page of the same process. A real player
+has one page, so once-per-session is the true cost — but it also means a warm is
+only ever worth as much as that one page's first battle, which is exactly the
+trade measured above.
+
 ## After the changes
 
 | screen | open frame | p50 | p95 | p99 | worst | frames > 20 ms |
 | --- | --- | --- | --- | --- | --- | --- |
-| title | 18.1 ms | 17.5 | 18.0 | 18.1 | 18.2 | 0 |
-| overworld idle | 18.2 ms | 17.5 | 18.0 | 18.1 | 18.2 | 0 |
-| overworld walking, across a seam | 18.1 ms | 17.6 | 18.1 | 18.2 | 19.7 | 0 |
-| wild battle (first of a session) | **353 ms** | 17.5 | 18.0 | 18.1 | 18.1 | 0 |
-| trainer battle | 70.8 ms | 17.5 | 18.0 | 18.1 | 19.7 | 0 |
-| field guide (151 cards) | 69.7 ms | 17.5 | 18.0 | 18.1 | 19.2 | 0 |
-| bag, full inventory | 70.9 ms | 17.6 | 18.1 | 18.1 | 18.2 | 0 |
+| title | 18.3 ms | 17.5 | 18.1 | 18.2 | 18.5 | 0 |
+| overworld idle | 18.1 ms | 17.6 | 18.1 | 18.2 | 18.3 | 0 |
+| overworld walking, across a seam | 18.2 ms | 17.6 | 18.1 | 18.1 | 18.2 | 0 |
+| wild battle (first of a process) | **370.7 ms** | 17.5 | 18.0 | 18.1 | 19.0 | 0 |
+| trainer battle | 71.6 ms | 17.5 | 18.1 | 18.2 | 18.4 | 0 |
+| field guide (151 cards) | 88.7 ms | 17.6 | 18.1 | 18.1 | 18.1 | 0 |
+| bag, full inventory | 53.0 ms | 17.5 | 18.0 | 18.1 | 18.3 | 0 |
+
+Steady state is identical to 0.76.18, as it should be — this pass changed no code
+that runs during a frame. `wild battle` is the only screen still over the 20 ms
+budget on its opening frame, and it is the finding above. Run that scenario alone
+(`PERF_ONLY="wild battle x3 (first)"`) if you want an uncontaminated number: the
+harness measures all scenarios in one browser process, which shares the cache.
 
 Per-frame main-thread cost in the steady state, from the trace: **script
-0.66–1.60 ms, style 0–0.20 ms, layout 0.04–0.07 ms, paint 0.03–0.12 ms,
-composite 0.01–0.05 ms** — under 2 ms of work inside a 17.5 ms frame. The frames
-are paced by the display, not by the game.
+0.70–1.57 ms, style 0–0.19 ms, layout 0.05–0.10 ms, paint 0.01–0.13 ms, composite
+0.01–0.06 ms** — under 2 ms of work inside a 17.5 ms frame. The frames are paced
+by the display, not by the game.
 
 ## What is still wrong
 
-**The first wild battle of a session freezes for about a third of a second.**
-Battles two and three in the same session are 18.2 ms, measured three in a row in
-one page, so this is a one-time initialisation, not a per-battle cost. The CPU
-profile of that frame is 337 ms of `(program)` — native work outside any JS
-frame — with no single JS function above 7 ms. Creature art generation was ruled
-out by measuring it: 8–15 ms per species, 2.9 ms once cached. What is left is the
-first-paint path of the battle screen itself, and it was not chased further
-because a blind warm-up (mounting a hidden battle screen at boot) risks a worse
-bug than the hitch it hides.
+**The first battle of a session is 340–370 ms.** It is one frame, once per session,
+and its cause is known and measured: the first raster of the arena SVG onto a new
+layer, on the GPU raster worker (see section 4). It was not fixed because the only
+quiet place to pay it — the title screen — made boot 645 ms and still left 214 ms
+of the stall. Left as a documented finding rather than bought with a fragile hack.
 
-**The other screens open in 70 ms.** That is one dropped frame on entry, in a dev
-build with React in development mode. The trace attributes it to React's render
-and commit (`renderWithHooks`, `commitMutationEffectsOnFiber`, `diffProperties`)
-plus 30–70 ms of layout. In production this is smaller; it was not measured
-separately because the game can only be driven through `window.game`, which is
-dev-only.
+**The boot is 215–250 ms of load.** That is the largest frame the game has, and it is
+there with or without the warm: modules compiling and the title's first paint,
+from the start of navigation to a usable title. It is not a stutter inside the
+game — the screen has not been drawn yet — but it is what a player waits through,
+and it is the next honest thing to measure if boot time ever matters.
+
+**What is left is unmeasured, not proven absent:** the production build. Every
+number in this document comes from the Vite dev server, because the game can only
+be driven through `window.game`, which is dev-only. React in development mode does
+more work per frame than the bundled build, so the real game should be at or under
+these numbers — but that is an argument, not a measurement.
 
 **Nothing was traded for responsiveness.** No effects, particles or blur were
 removed, nothing was deferred behind input, and no frame is skipped to save work.

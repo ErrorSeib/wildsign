@@ -157,6 +157,47 @@ const SCENARIOS = [
     },
   },
   {
+    /*
+     * The first battle of a session used to stall for ~340ms and the two after
+     * it were free. Three in a row in one page is the measurement that proves a
+     * warm-up worked: the `open` column is battle one, `during` is two and
+     * three.
+     */
+    name: 'wild battle x3 (first)',
+    async warm(page) {
+      await world(page);
+    },
+    async open(page) {
+      await page.evaluate(async () => {
+        const m = await import('/src/game/store.ts');
+        m.game.startWildBattle();
+      });
+    },
+    async during(page) {
+      const later = [];
+      for (let i = 0; i < 2; i++) {
+        await page.evaluate(async () => {
+          const m = await import('/src/game/store.ts');
+          m.game.endBattle?.();
+          m.game.screen = 'world';
+          m.game.dialog = null;
+          m.game.touch();
+        });
+        await page.waitForTimeout(900);
+        await page.evaluate(() => {
+          window.__perf.frames.length = 0;
+        });
+        await page.evaluate(async () => {
+          const m = await import('/src/game/store.ts');
+          m.game.startWildBattle();
+        });
+        await page.waitForTimeout(1200);
+        later.push(round1(summarise(await page.evaluate(() => window.__perf.frames.slice())).max));
+      }
+      return () => later;
+    },
+  },
+  {
     name: 'trainer battle',
     async warm(page) {
       await world(page);
@@ -439,6 +480,7 @@ const round1 = (n) => +n.toFixed(1);
       traceFrames: trace.mainFrames,
       fpsReadout,
       zoneAfterWalk: during,
+      laterBattles: Array.isArray(during) ? during : null,
       errors,
     });
     await page.close();
@@ -463,7 +505,7 @@ const round1 = (n) => +n.toFixed(1);
   for (const r of results) {
     const p = r.perFrame;
     console.log(
-      `${r.scenario.padEnd(26)}${String(r.open.max).padStart(5)} ${String(r.median).padStart(5)} ${String(r.p95).padStart(5)} ${String(r.p99).padStart(5)} ${String(r.max).padStart(5)} ${String(r.over20).padStart(4)} ${String(p.script).padStart(6)} ${String(p.style).padStart(5)} ${String(p.layout).padStart(6)} ${String(p.paint).padStart(5)} ${String(p.composite).padStart(4)}  ${r.fpsReadout ?? '-'}`,
+      `${r.scenario.padEnd(26)}${String(r.open.max).padStart(5)} ${String(r.median).padStart(5)} ${String(r.p95).padStart(5)} ${String(r.p99).padStart(5)} ${String(r.max).padStart(5)} ${String(r.over20).padStart(4)} ${String(p.script).padStart(6)} ${String(p.style).padStart(5)} ${String(p.layout).padStart(6)} ${String(p.paint).padStart(5)} ${String(p.composite).padStart(4)}  ${r.fpsReadout ?? '-'}${r.laterBattles ? `  then ${r.laterBattles.join(' / ')}` : ''}`,
     );
   }
   console.log('\nwindow: what the trace says the screen spent while in use');
