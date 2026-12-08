@@ -456,3 +456,40 @@ would have been the same failure in a different palette.
 **Kept from the attempt:** the notes themselves (Part 1 of the pass), the finding
 that the deer vocabulary is only used by this line, and the rule above. Nothing was
 left in `creatureArt.ts`; the tree ships the 0.76.25 sprites.
+
+## The Emberling line, re-authored silhouette-first (0.76.27)
+
+The method that finally moved: **draw the flat ink silhouette, render it at 1x and
+8x, judge only the read, then add values, then colour.** `scripts/_sil.ts` is that
+tool (scratch, not shipped). Every step is in
+`C:\work\wildsign-review\art-0.76.27\`.
+
+**What shipped.** `wolfPup` / `wolfCinder` / `wolfPyre` were a wolf: horizontal
+barrel, brush tail, ears on a lifted head, candle on the tail. They are now the coal
+their notes describe — `wolfPup` is a cone of grit on four stub legs with a broken
+top, a blunt snout at coal height and a flame at the crown; `wolfCinder` grows the
+shoulder and puts a ridge of shed cinder steps along the top; `wolfPyre` is a tall
+furnace on long legs with the chest cracked open. The wolf helpers (`wolfEars`,
+`wolfFace`, `wolfMane`, `flame`, `leg`) went with the old plan because nothing else
+used them.
+
+Two rules came out of it, and they are the pass's whole value:
+
+- **Tones invert for a material.** The type ramp gives Ember an orange `p.body`.
+  Painted with it the heap came out bright orange — a fire creature, not a coal.
+  The mass is `mix(p.dark, INK, 0.55)` and amber is only the seam and the flame.
+  When the note names a *material* (coal, glass, iron), pick the tone that material
+  has, not the tone the type ramp hands you.
+- **The family eye is light under a lid.** `coalEye`: two lit pixels, one dark pixel
+  above as the lid, on a 6 px skull. Both earlier constructions failed this pass
+  again before landing here — pale sclera is a goggle, a dark block is a speck.
+
+**Rejected: the Spriglet line, third attempt.** Four flat-ink silhouettes:
+(a) llama, because the neck was ten pixels of thin column and the leaves merged into
+it; (b) brontosaurus, leaves and neck fused into one hump; (c) llama with a detached
+leaf blade; (d) llama with the head one pixel off the shoulder. The precise reason:
+**a 12x8 horizontal mass on four legs is a quadruped at 1x whatever the detail, and
+3 px cotyledons in the same tone as the body disappear.** The next attempt starts
+from the note, not the code: the form sentence "a loaf of bread on four stub legs"
+is what needs changing — a seed standing on its own two split halves would break the
+four-leg read at the silhouette stage, before any drawing happens.

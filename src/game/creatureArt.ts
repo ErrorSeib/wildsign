@@ -865,10 +865,6 @@ function serpentTrunk(
   );
 }
 
-/** The blunt paw the old code drew, kept for the plans whose animals do walk on paws. */
-function leg(g: Grid, p: Pal, x: number, y: number, w: number, h: number): void {
-  limb(g, p, x, y, w, h, 'paw', -1, false);
-}
 
 /**
  * Species markings sit on the body only, below the face. The palette still
@@ -6124,256 +6120,228 @@ function scaleAbout(g: Grid, s: number): Grid {
 
 /* ------------------------------------------------------- the Emberling line */
 
-/**
- * A bespoke family. The Emberling line is a wolf — Emberling, Cinderpup,
- * Pyrewolf — but the shared biped skeleton drew it as a doll with ears, which
- * also made its ACT options ("bow", "joke") wrong for the animal. All three
- * stages now sit on one wolf skeleton: head carried forward of the shoulders,
- * long wedge muzzle, upright ears, lean barrel over four clear legs, and a
- * crescent brush of a tail that ends in whatever fire the stage has earned.
- */
-function flame(ctx: Ctx, x: number, y: number, size: number): void {
-  const { g, frame } = ctx;
-  const lift = frame % 2 === 0 ? 1 : 0;
-  const h = size + lift;
-  poly(
-    g,
-    [
-      [x - size * 0.85, y + 1],
-      [x - size * 0.35, y - h * 0.55],
-      [x - size * 0.12, y - h * 0.9],
-      [x + size * 0.12, y - h * 0.5],
-      [x + size * 0.42, y - h * 0.72],
-      [x + size * 0.85, y + 1],
-    ],
-    '#ff9d2e',
-  );
-  poly(
-    g,
-    [
-      [x - size * 0.45, y],
-      [x - size * 0.05, y - h * 0.58],
-      [x + size * 0.45, y],
-    ],
-    '#ffd75e',
-  );
-  poly(
-    g,
-    [
-      [x - size * 0.22, y],
-      [x, y - h * 0.36],
-      [x + size * 0.22, y],
-    ],
-    '#fff6d2',
-  );
+
+
+
+
+function coalEye(ctx: Ctx, x: number, y: number): void {
+  const { g, p } = ctx;
+  rect(g, x, y, 2, 2, lighten(p.accent, 0.35));
+  put(g, x + 1, y + 1, '#ffffff');
+  rect(g, x - 1, y - 1, 4, 1, INK);
 }
 
-/** An upright ear with a flame-coloured lining; the near one flicks. */
-function wolfEars(ctx: Ctx, baseY: number, lx: number, rx: number, h: number, flick: boolean): void {
-  const { g, p, bob } = ctx;
-  const y = baseY + bob;
-  const leftH = h + (flick ? -2 : 0);
-  poly(g, [[lx, y + 1], [lx - 3, y - leftH], [lx + 7, y - 1]], p.body);
-  poly(g, [[lx + 1, y], [lx - 1, y - leftH + 4], [lx + 5, y - 1]], p.accent2);
-  poly(g, [[rx, y + 1], [rx + 5, y - h], [rx + 9, y - 1]], p.body);
-  poly(g, [[rx + 2, y], [rx + 5, y - h + 4], [rx + 7, y - 1]], p.accent2);
-}
-
-/**
- * Skull, wedge muzzle, nose, jaw and eyes. The head leans forward of the neck
- * and the muzzle finishes ahead of the skull, which is what makes the shape
- * read as a wolf rather than a cat.
- */
-function wolfFace(
-  ctx: Ctx,
-  hx: number,
-  hy: number,
-  skull: [number, number],
-  muzzle: number,
-  brow: boolean,
-): void {
-  const { g, p, bob } = ctx;
-  const y = hy + bob;
-  poly(g, [[hx - skull[0] + 2, y + 2], [hx - skull[0] - 2, y + 8], [hx + 6, y + 7]], p.body);
-  ellipse(g, hx, y, skull[0], skull[1], p.body);
-  // Muzzle: a wedge with a stop under the brow.
-  poly(
-    g,
-    [
-      [hx + 2, y - 2],
-      [hx + muzzle + 3, y - 1],
-      [hx + muzzle + 3, y + 3],
-      [hx + 2, y + 4],
-    ],
-    p.body,
-  );
-  poly(g, [[hx + 4, y + 4], [hx + muzzle + 1, y + 3], [hx + muzzle - 1, y + 6]], p.belly);
-  put(g, hx + muzzle + 3, y, INK);
-  rect(g, hx + 5, y + 3, 4, 1, INK);
-  const ey = y - 6;
-  const iris = eyeIris(p);
-  eyes(g, hx - 5, hx + 3, ey, 4, 5, iris);
-  if (brow) {
-    rect(g, hx - 6, ey - 1, 4, 1, p.dark);
-    rect(g, hx + 2, ey - 1, 4, 1, p.dark);
-  }
-  // Ember freckles on the near cheek.
-  put(g, hx + 4, y + 6, p.accent);
-  put(g, hx + 7, y + 6, lighten(p.accent, 0.35));
-  put(g, hx + 1, y + 7, p.accent2);
-}
-
-/** A ridge of fur from shoulder to nape: a mane, not a collar. */
-function wolfMane(ctx: Ctx, fromX: number, fromY: number, toX: number, toY: number, count: number): void {
-  const { g, p, bob } = ctx;
-  for (let i = 0; i < count; i++) {
-    const t = i / (count - 1);
-    const x = Math.round(fromX + (toX - fromX) * t);
-    const y = Math.round(fromY + (toY - fromY) * t) + bob;
-    const up = 4 + (i % 2) * 2;
-    poly(g, [[x - 2, y], [x + 1, y - up], [x + 4, y + 1]], p.accent2);
-    put(g, x + 1, y - up, p.accent);
+/** A connected crack: two-pixel zigzag segments, not a dotted line. */
+function coalSeam(ctx: Ctx, x: number, y: number, legs: [number, number][], col: string): void {
+  const { g } = ctx;
+  let cx = x;
+  let cy = y;
+  for (const [dx, dy] of legs) {
+    thickLine(g, cx, cy, cx + dx, cy + dy, 2, col);
+    cx += dx;
+    cy += dy;
   }
 }
 
 function wolfPup(ctx: Ctx): void {
   const { g, p, bob, frame, detail } = ctx;
-  const cy = 45;
+  const ground = 60;
+  const cy = 46 + bob;
   const sway = Math.round(Math.sin((frame / 8) * Math.PI * 2) * 2);
-  const flick = frame === 2 || frame === 3;
-  // Rear and front legs, far pair first.
-  leg(g, p, 19, cy + 3 + bob, 6, 8);
-  leg(g, p, 33, cy + 3 + bob, 6, 8);
-  // A short brush, already lit: rounded tip, fur notches on the outer edge.
+  const licking = frame === 2 || frame === 3 || frame === 6;
+  /*
+   * Silhouette first (0.76.27). The note: "A hearth-coal the size of a boot on
+   * four stub legs, split into glowing seams, with a snout of black cinder."
+   *
+   * The shipped plan is a wolf — horizontal barrel, brush tail, ears on a lifted
+   * head, candle flame on the tail. That is a cat holding a fire. This is the
+   * coal: a cone of grit on four stub legs, broken along the top, one shoulder, a
+   * blunt snout at coal height, a flame at the crown as the highest point.
+   *
+   * Tones are inverted from the type ramp on purpose: the mass is `p.dark` (coal)
+   * and the amber `p.accent` is only the seam and the flame. Drawn the other way
+   * round the heap came out bright orange, which is a fire creature, not a coal.
+   */
+  const coal = mix(p.dark, INK, 0.55);
+  const coalLit = mix(p.dark, p.body, 0.25);
+  // Stub legs, spaced with background between them.
+  rect(g, 16, ground - 6, 3, 6, darken(coal, 0.15));
+  rect(g, 21, ground - 6, 3, 6, darken(coal, 0.15));
+  rect(g, 27, ground - 7, 3, 7, coal);
+  rect(g, 33, ground - 7, 3, 7, coal);
+  // The heap: a cone with a broken shoulder, stepped so it reads as heaped grit.
   poly(
     g,
     [
-      [16, cy + 2 + bob],
-      [11, cy + 1 + bob],
-      [7, cy - 4 + bob],
-      [6, cy - 11 + bob],
-      [8, cy - 16 + bob],
-      [11, cy - 14 + bob],
-      [11, cy - 9 + bob],
-      [10, cy - 3 + bob],
-      [13, cy + 1 + bob],
+      [17, ground - 6],
+      [20, cy - 2],
+      [24, cy - 9],
+      [29, cy - 13],
+      [33, cy - 10],
+      [38, cy - 4],
+      [40, ground - 6],
     ],
-    p.body,
+    coal,
   );
-  poly(g, [[7, cy - 8 + bob], [4, cy - 10 + bob], [7, cy - 11 + bob]], p.body);
-  put(g, 9, cy - 8 + bob, p.light);
-  put(g, 10, cy - 5 + bob, p.light);
-  flame(ctx, 9 + sway * 0.4, cy - 13 + bob, 6);
-  // Round puppy barrel, then the paws.
-  ellipse(g, 29, cy + bob, 13, 10, p.body);
-  ellipse(g, 36, cy + 2 + bob, 7, 4, p.belly);
-  leg(g, p, 23, cy + 4 + bob, 7, 8);
-  leg(g, p, 37, cy + 4 + bob, 7, 8);
-  // Chest, neck and a head too big for the body.
-  ellipse(g, 40, cy - 2 + bob, 10, 9, p.body);
-  poly(g, [[37, cy + 1 + bob], [42, cy - 9 + bob], [50, cy - 6 + bob], [47, cy + 3 + bob]], p.body);
-  wolfFace(ctx, 46, cy - 13, [12, 10.5], 6, false);
-  wolfEars(ctx, cy - 22, 40, 48, 10, flick);
-  if (detail >= 0) {
-    put(g, 42, cy - 18 + bob, p.accent);
-    put(g, 53, cy - 19 + bob, lighten(p.accent, 0.35));
-  }
+  ellipse(g, 24, cy - 2, 8, 6, coal);
+  ellipse(g, 34, cy + 1, 7, 5, darken(coal, 0.15));
+  poly(g, [[29, cy - 13], [33, cy - 11], [35, cy - 6], [31, cy - 5]], coal);
+  // Lit crown on the upper left, dark where the heap meets the floor.
+  rect(g, 22, cy - 8, 4, 1, coalLit);
+  rect(g, 26, cy - 11, 3, 1, coalLit);
+  rect(g, 19, ground - 7, 6, 1, darken(coal, 0.35));
+  // The seam: one connected crack from the shoulder down the flank.
+  coalSeam(ctx, 30, cy - 9, [
+    [-1, 2],
+    [2, 2],
+    [-1, 2],
+    [2, 1],
+  ], p.accent);
+  put(g, 30, cy - 8, lighten(p.accent, 0.5));
+  // Snout: a blunt wedge off the front at coal height.
+  poly(g, [[37, cy + 1], [44, cy - 1], [45, cy + 2], [38, cy + 4]], coal);
+  put(g, 44, cy + 2, INK);
+  rect(g, 40, cy + 3, 3, 1, darken(coal, 0.3));
+  // The flame at the crown: three jagged tongues, the tallest point of the animal.
+  poly(g, [[29, cy - 14], [30, cy - 20], [32, cy - 16], [33, cy - 22], [34, cy - 15], [31, cy - 13]], p.accent);
+  put(g, 31, cy - 18, lighten(p.accent, 0.35));
+  put(g, 33, cy - 19, p.belly);
+  if (licking) put(g, 33, cy - 23, lighten(p.accent, 0.5));
+  coalEye(ctx, 39, cy);
+  ctx.geo = { cx: 29, cy: cy - 4, rx: 12, ry: 8, hx: 40, hy: cy - 2, hr: 6, legTop: ground - 7, ground };
+  if (sway !== 0) put(g, 16, cy + 2, darken(coal, 0.3));
+  if (detail > 0) put(g, 26, cy + 3, coalLit);
 }
 
 function wolfCinder(ctx: Ctx): void {
-  const { g, p, bob, frame, detail } = ctx;
-  const cy = 41;
-  const sway = Math.round(Math.sin((frame / 8) * Math.PI * 2) * 2);
-  const flick = frame === 2 || frame === 3;
-  leg(g, p, 18, cy + 4 + bob, 6, 10);
-  leg(g, p, 33, cy + 4 + bob, 6, 10);
-  // Crescent brush, carried high.
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = 42 + bob;
+  const coal = mix(p.dark, INK, 0.55);
+  const coalLit = mix(p.dark, p.body, 0.3);
+  /*
+   * Stage two grows the heap rather than decorating it: taller shoulder, a ridge
+   * of shed cinders along the top, a longer seam, and the flame spread into three
+   * tongues at the crown. Same four stub legs, so the line still reads as one
+   * animal getting bigger.
+   */
+  rect(g, 15, ground - 8, 3, 8, darken(coal, 0.15));
+  rect(g, 21, ground - 8, 3, 8, darken(coal, 0.15));
+  rect(g, 30, ground - 9, 4, 9, coal);
+  rect(g, 37, ground - 9, 4, 9, coal);
   poly(
     g,
     [
-      [17, cy + 3 + bob],
-      [11, cy + 2 + bob],
-      [5, cy - 4 + bob],
-      [3, cy - 13 + bob],
-      [5, cy - 20 + bob],
-      [8, cy - 21 + bob],
-      [10, cy - 14 + bob],
-      [9, cy - 5 + bob],
-      [13, cy + 1 + bob],
+      [14, ground - 8],
+      [18, cy - 4],
+      [24, cy - 13],
+      [31, cy - 17],
+      [37, cy - 12],
+      [42, cy - 4],
+      [43, ground - 8],
     ],
-    p.body,
+    coal,
   );
-  poly(g, [[4, cy - 8 + bob], [1, cy - 11 + bob], [4, cy - 12 + bob]], p.body);
-  poly(g, [[5, cy - 15 + bob], [2, cy - 18 + bob], [6, cy - 18 + bob]], p.body);
-  put(g, 8, cy - 7 + bob, p.light);
-  put(g, 7, cy - 11 + bob, p.light);
-  put(g, 6, cy - 15 + bob, p.light);
-  flame(ctx, 7 + sway * 0.5, cy - 18 + bob, 7);
-  // Lean barrel, chest deeper than the flank.
-  ellipse(g, 29, cy + bob, 15, 9.5, p.body);
-  ellipse(g, 39, cy - 3 + bob, 10, 9.5, p.body);
-  ellipse(g, 39, cy + 2 + bob, 7, 4, p.belly);
-  leg(g, p, 23, cy + 4 + bob, 7, 11);
-  leg(g, p, 37, cy + 4 + bob, 7, 11);
-  poly(g, [[38, cy + 1 + bob], [43, cy - 13 + bob], [50, cy - 10 + bob], [47, cy + 4 + bob]], p.body);
-  wolfMane(ctx, 38, cy - 8, 45, cy - 18, 4);
-  wolfFace(ctx, 48, cy - 15, [11.5, 10], 8, true);
-  wolfEars(ctx, cy - 24, 42, 50, 12, flick);
-  if (detail > 0) {
-    for (let i = 0; i < 3; i++) put(g, 23 + i * 6, cy - 1 + bob + (i % 2) * 3, p.accent);
+  ellipse(g, 22, cy - 3, 9, 7, coal);
+  ellipse(g, 36, cy + 1, 8, 6, darken(coal, 0.15));
+  // The cinder ridge: shed flakes stacked along the top edge, each a step.
+  for (const [x, y, w] of [
+    [24, cy - 13, 4],
+    [28, cy - 16, 4],
+    [33, cy - 14, 3],
+    [36, cy - 10, 3],
+  ]) {
+    rect(g, x, y, w, 2, coalLit);
+    rect(g, x + 1, y - 1, w - 1, 1, mix(coalLit, p.belly, 0.4));
   }
-  put(g, 42, cy + 6 + bob, p.accent2);
+  rect(g, 19, cy - 10, 5, 1, coalLit);
+  rect(g, 17, ground - 9, 7, 1, darken(coal, 0.35));
+  // A seam that now crosses the whole chest.
+  coalSeam(ctx, 31, cy - 12, [
+    [-2, 3],
+    [3, 2],
+    [-2, 3],
+    [3, 2],
+    [-1, 2],
+  ], p.accent);
+  put(g, 30, cy - 9, lighten(p.accent, 0.5));
+  put(g, 33, cy - 4, lighten(p.accent, 0.3));
+  // Snout, longer than stage one's, still at coal height.
+  poly(g, [[41, cy + 1], [49, cy - 2], [50, cy + 2], [42, cy + 4]], coal);
+  put(g, 49, cy + 2, INK);
+  rect(g, 44, cy + 3, 4, 1, darken(coal, 0.3));
+  // Three tongues of flame at the crown.
+  poly(g, [[31, cy - 17], [32, cy - 25], [34, cy - 19], [35, cy - 26], [37, cy - 17], [34, cy - 15]], p.accent);
+  poly(g, [[28, cy - 15], [29, cy - 21], [31, cy - 16]], p.accent);
+  put(g, 33, cy - 22, lighten(p.accent, 0.35));
+  put(g, 35, cy - 22, p.belly);
+  coalEye(ctx, 44, cy);
+  ctx.geo = { cx: 29, cy: cy - 6, rx: 14, ry: 9, hx: 45, hy: cy - 2, hr: 6, legTop: ground - 9, ground };
+  if (frame === 3 || frame === 4) put(g, 36, cy - 27, lighten(p.accent, 0.6));
 }
 
 function wolfPyre(ctx: Ctx): void {
-  const { g, p, bob, frame, detail } = ctx;
-  const cy = 39;
-  const sway = Math.round(Math.sin((frame / 8) * Math.PI * 2) * 3);
-  const flick = frame === 2 || frame === 4;
-  leg(g, p, 17, cy + 4 + bob, 7, 11);
-  leg(g, p, 32, cy + 4 + bob, 7, 11);
-  // The great brush, and a pyre on the end of it.
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const cy = 40 + bob;
+  const coal = mix(p.dark, INK, 0.55);
+  const coalLit = mix(p.dark, p.body, 0.3);
+  /*
+   * The note: "Tall as a pony and warm as an oven, a furnace under a hide of
+   * cooled lava cracked open at the chest seams." So: a standing furnace mass,
+   * taller than it is wide, on four strong legs, with the chest cracked open and
+   * the crown burning. The horse-sized read is in the *proportion*, not in a
+   * wolf's barrel — a furnace does not have a tail.
+   */
+  // Legs: two pairs, thicker and longer than the pup's, planted wide.
+  rect(g, 16, ground - 16, 4, 16, darken(coal, 0.15));
+  rect(g, 23, ground - 16, 4, 16, darken(coal, 0.15));
+  rect(g, 33, ground - 17, 5, 17, coal);
+  rect(g, 41, ground - 17, 5, 17, coal);
+  // The furnace body: a tall mass, shoulders above the hips, belly full.
   poly(
     g,
     [
-      [18, cy + 4 + bob],
-      [11, cy + 3 + bob],
-      [4, cy - 5 + bob],
-      [2, cy - 16 + bob],
-      [4, cy - 25 + bob],
-      [8, cy - 27 + bob],
-      [11, cy - 18 + bob],
-      [10, cy - 6 + bob],
-      [14, cy + 1 + bob],
+      [14, ground - 16],
+      [16, cy - 6],
+      [21, cy - 18],
+      [31, cy - 22],
+      [42, cy - 16],
+      [46, cy - 4],
+      [45, ground - 17],
     ],
-    p.body,
+    coal,
   );
-  poly(g, [[3, cy - 9 + bob], [0, cy - 13 + bob], [4, cy - 14 + bob]], p.body);
-  poly(g, [[3, cy - 18 + bob], [0, cy - 22 + bob], [5, cy - 22 + bob]], p.body);
-  put(g, 8, cy - 8 + bob, p.light);
-  put(g, 7, cy - 13 + bob, p.light);
-  put(g, 6, cy - 18 + bob, p.light);
-  put(g, 5, cy - 22 + bob, p.light);
-  flame(ctx, 6 + sway * 0.5, cy - 24 + bob, 9);
-  // Broad barrel, deep chest, four heavy legs.
-  ellipse(g, 28, cy + bob, 17, 10.5, p.body);
-  ellipse(g, 40, cy - 5 + bob, 11, 10, p.body);
-  ellipse(g, 40, cy + 2 + bob, 8, 4, p.belly);
-  leg(g, p, 22, cy + 4 + bob, 8, 12);
-  leg(g, p, 37, cy + 4 + bob, 8, 12);
-  poly(g, [[39, cy + bob], [44, cy - 17 + bob], [52, cy - 14 + bob], [48, cy + 4 + bob]], p.body);
-  wolfMane(ctx, 38, cy - 10, 47, cy - 21, 6);
-  wolfFace(ctx, 50, cy - 19, [12, 10.5], 9, true);
-  wolfEars(ctx, cy - 27, 44, 52, 12, flick);
-  // Ember cracks down the flank.
-  for (let i = 0; i < 4; i++) {
-    const x = 20 + (i % 2) * 2 + i * 4;
-    const y = cy - 1 + bob + (i % 2) * 4;
-    rect(g, x, y, 1, 3, p.accent);
-    put(g, x, y + 3, lighten(p.accent, 0.4));
-  }
-  if (detail > 1) put(g, 55, cy - 24 + bob, '#fff1c9');
-  put(g, 47, cy + 6 + bob, p.accent2);
+  ellipse(g, 30, cy - 2, 15, 12, coal);
+  // Lava hide: lit plates over the shoulders and haunches.
+  rect(g, 22, cy - 15, 6, 2, coalLit);
+  rect(g, 38, cy - 12, 6, 2, coalLit);
+  rect(g, 17, cy - 4, 4, 2, coalLit);
+  // The chest, cracked open: a broad seam with two branches, the brightest thing
+  // on the animal after the crown.
+  coalSeam(ctx, 32, cy - 14, [
+    [-2, 4],
+    [4, 2],
+    [-3, 4],
+    [4, 2],
+  ], p.accent);
+  coalSeam(ctx, 34, cy - 6, [
+    [3, 2],
+    [-2, 3],
+  ], lighten(p.accent, 0.2));
+  rect(g, 31, cy - 9, 2, 3, lighten(p.accent, 0.55));
+  rect(g, 36, cy - 4, 2, 2, lighten(p.accent, 0.4));
+  // Head: a blunt cinder muzzle off the shoulder, no wolf skull.
+  poly(g, [[44, cy - 10], [52, cy - 13], [54, cy - 7], [46, cy - 4]], coal);
+  put(g, 53, cy - 7, INK);
+  // Crown: a mane of flame along the top of the mass.
+  poly(g, [[22, cy - 19], [24, cy - 27], [27, cy - 21], [29, cy - 29], [32, cy - 22], [34, cy - 28], [37, cy - 18], [33, cy - 16]], p.accent);
+  put(g, 27, cy - 24, lighten(p.accent, 0.35));
+  put(g, 31, cy - 25, lighten(p.accent, 0.5));
+  put(g, 34, cy - 23, p.belly);
+  if (frame === 2 || frame === 5) put(g, 29, cy - 31, lighten(p.accent, 0.6));
+  coalEye(ctx, 47, cy - 8);
+  ctx.geo = { cx: 30, cy: cy - 4, rx: 15, ry: 12, hx: 48, hy: cy - 8, hr: 7, legTop: ground - 17, ground };
 }
 
 function emberWolf(ctx: Ctx): void {

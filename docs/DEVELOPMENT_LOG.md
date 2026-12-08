@@ -1466,3 +1466,22 @@ Two of those findings are worth carrying into any pass: at a 5-6 px skull there 
 eye construction that scales down from a big animal's (pale sclera reads as a goggle,
 a dark block as a speck), and any hook drawn outside the body contour floats once
 `finish()` inks the silhouette.
+
+### Entry 36 — 0.76.27: silhouette first, and the Emberling line lands
+
+The previous pass failed because it drew whole sprites and judged them at the end.
+This one inverts the loop: flat Midnight silhouette, render at 1x and 8x, judge the
+read, then values, then colour — `scripts/_sil.ts` exists for it and every step is
+saved under `C:\work\wildsign-review\art-0.76.27\`.
+
+Emberling, Cinderpup and Pyrewolf now come from their notes: a cone of grit on four
+stub legs with a flame at the crown, growing into a ridge-backed heap and then a tall
+furnace with its chest cracked open. Coal is `mix(p.dark, INK, 0.55)` and amber is
+only seam and flame; the first colour pass painted the heap orange and read as a fire
+elemental, which is why the material rule is in `docs/creature-art.md`. `coalEye`
+(light under a dark lid) is the family eye.
+
+Spriglet was attempted a third time and reverted after four silhouettes all read as a
+llama. The record now says why: a horizontal 12x8 mass on four legs is a quadruped at
+1x no matter what is drawn on it, and the cotyledons vanish because they are 3 px of
+the body's own tone. The next attempt must change the note's form first.

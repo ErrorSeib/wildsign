@@ -1,3 +1,22 @@
+## [0.76.27] — the Emberling line is a coal on legs
+
+Method changed: silhouette first, in flat ink, judged at 1x before any interior
+detail exists (`scripts/_sil.ts` renders the frame at 1x and 8x in Midnight).
+
+**Shipped:** Emberling, Cinderpup and Pyrewolf, re-authored from their notes. They
+were a wolf plan with a candle on the tail; they are now one heap growing — a cone
+of grit on four stub legs with a broken top and a flame at the crown (Emberling), a
+taller shoulder with a ridge of shed cinder and a seam across the chest
+(Cinderpup), and a tall furnace on long legs with the chest cracked open and a mane
+of flame (Pyrewolf). The mass is coal (`mix(p.dark, INK, 0.55)`), amber is only the
+seam and the flame, and `coalEye` is the family eye: two lit pixels under one dark
+lid pixel.
+
+**Rejected:** the Spriglet line, third attempt, after four flat-ink silhouettes all
+read as a llama. The reason is written down: a 12x8 mass on four legs with the
+skull near the shoulder line is a quadruped at 1x, and the cotyledons dissolve into
+the body. `creatureArt.ts` carries no Spriglet change.
+
 ## [0.76.26] — the field notes become the design document
 
 The creature complaint traced to something worse than weak art: `creatureArt.ts`
