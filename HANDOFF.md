@@ -175,6 +175,39 @@ at every density; `npm run android:apk` does the whole build (`--sync` reuses
 - Release signing is the owner's decision (KI-001/BL-083); the manifest's
   permissions are unchanged from the template (INTERNET only).
 
+## Creature art (0.76.26) — notes done, sprites not yet
+
+The owner's complaint is the creatures, and the root cause was structural:
+**`creatureArt.ts` never reads a field note.** A sprite is chosen by type family
+(`arch`) plus a hash of the species id, so a note could describe a walking hedge and
+the code drew a green deer — which is what it did for Spriglet's whole line.
+
+**Done:** 36 field notes rewritten (starters, first route, then id order) with the
+three things a sprite needs — form as a noun, scale against a person, the one
+feature — behaviour kept after the shape, and stage notes reading as growth. The rule
+is now the first section of `docs/creature-art.md`; do not draw from a note that
+fails it.
+
+**Attempted and rejected:** the Spriglet line re-authored from its notes, five 8x
+iterations, all reading as a green lump with legs. Reverted, `creatureArt.ts`
+unchanged from 0.76.25. The five findings are in `docs/creature-art.md` and the
+renders are in `C:\work\wildsign-review\art-0.76.26\`. **Read both before drawing
+this line again** — the eye construction and the floating-hook trap will otherwise
+cost the next pass the same hour.
+
+**What to do next, in order:**
+
+1. **The Spriglet line, third attempt.** Sharpened note first (what makes the loaf a
+   *sprout*: a cotyledon pair lifting the front, a seed coat splitting at the back),
+   a family eye of its own (2x2 dark socket, lit lower rim), every hook rooted inside
+   the contour. Render at 8x after every single change, not at the end.
+2. **Then Emberling and Finlet** — the other two starters, same discipline. Emberling
+   is a coal on legs, not a cat with a candle; Finlet's final stage is the ice-boned
+   serpent its note describes, not a bigger fish.
+3. **Then route 1's wild lines**, the ones a player meets in the first hour: Mossip,
+   Creepcap, Fluffin, Chirpet, Pebblit, Zaplet.
+4. **Notes for the rest of the guide**, same rule, ~40 a pass.
+
 ## Next three actions
 
 1. **Windows and Android builds of 0.76.25 — the Windows half is done.** Both

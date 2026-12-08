@@ -7,6 +7,41 @@ next pass re-deriving decisions that already cost a whole iteration.
 Colour discipline (shared palette, hue-shifted ramps, <=16 per sprite) is audited in
 `docs/ART.md`; `src/game/palette.ts` enforces it. Read that before changing shading.
 
+## The field note is the brief (0.76.26)
+
+`src/game/creatures.ts` is the design document, not the flavour text. Every note is
+the brief for that stage's sprite, and it was written *before* the art on purpose:
+the pass that fixed the notes found that `creatureArt.ts` never read a species'
+description at all. A sprite was a function of its type family and a hash of its id,
+so a note could say "a walking hedge with a stone heart" and the code drew a green
+deer — which is what it did for four releases.
+
+**Before a note may be drawn to, it must carry three things:**
+
+1. **Form** — what shape the animal is at 1x. A walking hedge, a rope of a thing, a
+   pod on stilt roots. Not "a plant creature": the silhouette statement has to be a
+   noun you could draw with four rectangles.
+2. **Scale** — relative to a person, in plain words (knee-high, the size of a cart
+   wheel, longer than a lane). This is what sets the 96×96 composition: how much of
+   the box the animal fills and where its ground line sits.
+3. **The one feature** — the single thing that makes it that animal and not its
+   cousin: two blunt buds where antlers will be, a shell of river glass, a jaw of
+   thorns it keeps shut.
+
+Behaviour comes after the shape, never instead of it. "A mushroom with opinions. Do
+not eat." is a line about a character with no animal in it: the note now says the
+stalk, the plate-wide cap, the root feet and the gills first, and keeps the opinion
+as the last turn. A note that is all behaviour is not a brief.
+
+**Stage notes read as growth**, in the body: stage 1 small and unformed, stage 3 the
+same animal with its structure finished. The visible change between stages must be
+anatomy — leg length, body mass, where the head sits, what the buds have opened
+into — not an accessory bolted on at level 32.
+
+Current state (0.76.26): **36 notes rewritten** across the starters, the first route
+and the next lines in id order. The rest of the guide still carries family-level or
+behaviour-only notes; they follow the same rule when their turn comes.
+
 ## The stack
 
 ```
@@ -373,3 +408,51 @@ about the ground) and the collapse; `attack` keeps the forward lean. Hairline: t
     exactly those pairs. Use a mixed hash and take direction and magnitude from different bits.
 15. **A plan that ignores `bob` does not animate**, whatever the profile says. Motion is only real where
     the drawing reads it.
+
+## The Spriglet line, drawn and rejected (0.76.26)
+
+The first art attempt under the new rule, and it was thrown away rather than
+shipped. Worth reading before anyone draws a plant animal again.
+
+**What was drawn.** `stagSpriglet` / `stagThistle` / `stagBriar` were replaced with
+`sproutSpriglet` / `sproutThistle` / `sproutBriar`: a loaf-bodied animal with four
+root-footed stub legs, two blunt buds (a domed cap on a two-pixel stem, so it could
+not read as a tine), a thorn collar through the shoulders at stage two, and a
+lumpy four-mass bramble with a grey stone heart, a bird's nest and hooks at stage
+three. The old deer vocabulary — `deerHead`, `deerLeg`, `deerEar`, `deerTail`,
+`hoof`, `antler`, `beam` — is used by nothing else, so it went with them. Renders at
+8×: five iterations, `C:\work\wildsign-review\art-0.76.26\`.
+
+**Why it was reverted.** At 8× all three read as a green lump with legs. The notes
+are right and the code now follows them, but a lump is not an animal, and the owner's
+standard is what the sprite *looks like*, not what it was derived from. Two of the
+three stages had lost their face entirely. Shipping that and calling it a facelift
+would have been the same failure in a different palette.
+
+**What the five renders taught, in the order it bit:**
+
+1. **A plant animal's form lives on the silhouette edge, not in its interior.** Seed
+   flecks, bark seams and leaf veins are invisible at 1×; what reads is the outline —
+   bracts, ragged hem, hooks, a stalk. All five drafts spent their detail budget
+   inside the mass and came out as a smooth lump with decoration on it.
+2. **A pale sclera at this head size is a goggle.** The deer plan's 4×4 eye on a 5–6 px
+   skull is a third of the face. A 2×3 `faceEye` reads as a white chip; a 2×2 dark
+   block with a catchlight reads as a speck and the animal looks blind. The family
+   needs its own eye construction sized to the skull — a 2×2 dark socket with a lit
+   lower rim is the shape to try next, not a scaled-down copy of a big animal's eye.
+3. **Thorns drawn above the contour float.** `finish()` inks the silhouette, so a hook
+   whose root is outside the body becomes a floating two-pixel twig (it happened at
+   stage two, and looked like scratches on the air). Roots must start two to three
+   pixels *inside* the mass.
+4. **A "loaf of bread" body plus four stub legs is a pig.** The note is accurate and
+   the drawing obeyed it; the read is still wrong, which means the note's form is the
+   part to sharpen first (what makes a loaf a *sprout* — a cotyledon pair lifting the
+   front, a seed coat splitting at the back) before any more code.
+5. **A head sunk into the shoulders has no neck to emote with.** Correct for this
+   animal, and it removes the easiest way to give a 96 px frame a front. The face has
+   to carry the whole front on its own, which is why (2) matters more here than
+   anywhere else in the cast.
+
+**Kept from the attempt:** the notes themselves (Part 1 of the pass), the finding
+that the deer vocabulary is only used by this line, and the rule above. Nothing was
+left in `creatureArt.ts`; the tree ships the 0.76.25 sprites.

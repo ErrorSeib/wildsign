@@ -1,3 +1,23 @@
+## [0.76.26] — the field notes become the design document
+
+The creature complaint traced to something worse than weak art: `creatureArt.ts`
+never read a species' description at all. Sprites came from the type family and a
+hash of the id, so notes described animals nobody had drawn — Spriglet's note says
+"a sprout with two blunt buds where antlers will be" and the code drew a green deer
+with branching antlers.
+
+**36 field notes rewritten** (starters, first route, then id order) so each carries
+form as a noun at 1x, scale against a person, and the one feature that makes it that
+animal — with the wry turn kept and the animal put in front of it. Creepcap gains a
+body; stage notes now read as growth in anatomy. The rule is the first section of
+`docs/creature-art.md`.
+
+**The Spriglet line was re-authored from its notes and then rejected.** Five 8x
+renders, all reading as a green lump with legs, two stages without a face. Reverted:
+`creatureArt.ts` is unchanged. The five findings (silhouette edge not interior, eye
+size, floating hooks, loaf-plus-stubs is a pig, no neck to emote with) are written
+up with the renders in `C:\work\wildsign-review\art-0.76.26\`.
+
 ## [0.76.25] — Android's back button goes back
 
 Back was Capacitor's default and quit the app at any point. `src/main.tsx` now

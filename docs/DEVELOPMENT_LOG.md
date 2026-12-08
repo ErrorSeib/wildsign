@@ -1436,3 +1436,33 @@ Also produced, not contracted: `Wildsign-0.76.25-win.zip` (148 MB) and
 binary has been launched**: starting Electron would put a window on the owner's
 desktop, and the renderer is the same bundle the eight gates and the browser smoke
 test exercised.
+
+### Entry 35 — 0.76.26: field notes first, and an art attempt that was thrown away
+
+The owner's complaint about the creatures was checked against the code before
+anything was drawn, and he was right in a way the docs had not noticed:
+`creatureArt.ts` never reads `flavor`. `formFor` picks a plan from `arch` and a hash
+of the id, `SHAPE_BY_NAME` adjusts a silhouette, and nothing anywhere consults the
+sentence that says what the animal is. Spriglet's note has said "two blunt buds where
+antlers will be" since BL-006, and `stagSpriglet` has drawn branching antlers the
+whole time.
+
+**Part 1, shipped.** 36 notes rewritten across the starters, the first route and the
+next lines in id order. Each now carries form as a noun at 1x, scale against a person
+and the single feature that makes it that animal, with behaviour after the shape and
+the wry turn kept. Notes that were pure behaviour got an animal put in front of them
+(Creepcap). Stage notes describe growth in anatomy. The rule went into
+`docs/creature-art.md` as its first section so the next pass is held to it.
+
+**Part 2, attempted and reverted.** The Spriglet line was re-authored to its notes
+(loaf body, root feet, domed blunt buds, thorn collar, bramble with stone heart and
+nest), five 8x renders deep. Every one read as a green lump with legs and two stages
+lost the face. A sprite that is worse than the deer it replaced is not a facelift, so
+`git checkout -- src/game/creatureArt.ts` and the spine is the shipped art. The
+findings are in `docs/creature-art.md`; the renders in
+`C:\work\wildsign-review\art-0.76.26\`.
+
+Two of those findings are worth carrying into any pass: at a 5-6 px skull there is no
+eye construction that scales down from a big animal's (pale sclera reads as a goggle,
+a dark block as a speck), and any hook drawn outside the body contour floats once
+`finish()` inks the silhouette.
