@@ -762,3 +762,35 @@ start to look alike, change the corners, not the scale.
 **Tone is a legibility tool, not decoration.** Eelip's jaw was invisible because the throat,
 the jaw and the body were all the same dark value. A pale throat inside the hinge and one dark
 line under the lower jaw fixed it. Three values where there were two.
+
+## Branches last: how the coral got built (0.76.36)
+
+The coral family stopped the previous pass, and the cause was the order of work, not the
+species. A branching creature drawn as separate branches first gives a bush: the branches have
+no shared mass, and the hurt warp pulls them apart. The order that works is the reverse:
+
+1. **One solid mass with a ragged top edge.** Flat ink at 1x, silhouette gate only.
+2. **Notches cut DOWN into that edge.** Each notch enters the mass; no notch starts outside it.
+   The trunks are what is left between notches, so every trunk is connected by construction.
+3. **Growths upward, one per trunk, each starting 2-3 px inside it.**
+
+Coralit: mass 22 wide, three notches, four trunks, growths 3-5 px. Coralcrest: mass 34 wide,
+six notches, seven trunks, growths 5-8 px. **Growth is height and notch count, never width.**
+
+**One family, one mass tone.** `accent2` is tinted by the species' second type, so the Tide-only
+stage 1 and the Tide/Stone stage 3 came out blue against tan. The mass is drawn from `p.body`
+in both now, with `belly` only on the growth tips. Check tone across a family the same way you
+check silhouette: put the stages side by side before believing it.
+
+**A dark foot is a second creature.** The spurs were `p.dark`, which built a dark platform under
+the mass and read as two objects. Spurs are the mass tone now, with one dark pixel at the toe.
+
+## A pale mass needs proof, not memory (0.76.36)
+
+Puddlet and Marshwake are drawn two steps above the moss line so they cannot be mistaken for
+Mossip. The proof is the battle frame itself: the player's Mossip stands in it, and the wild
+pond creature is cyan against its green. **A value claim is checked in the same frame as the
+thing it must not look like**, never on a sheet of one family.
+
+Marshwake's growth is the mound spreading and the waterline rising up its side, plus four stilts
+and five reed stems. No new animal: the frog it keeps is still in the water, at the same place.

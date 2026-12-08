@@ -59,6 +59,11 @@ const SPECIES = [
   // The crab family, all three stages (0.76.34).
   // The eel family, both stages (0.76.34).
   // Gulpip/Mawtide and Rayfin/Skatide (0.76.35).
+  // Coralit and Puddlet families (0.76.36).
+  'Coralit',
+  'Coralcrest',
+  'Puddlet',
+  'Marshwake',
   'Gulpip',
   'Mawtide',
   'Rayfin',

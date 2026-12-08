@@ -1615,3 +1615,18 @@ Eelip and Slitherfin got a pale throat and a dark line under the lower jaw, whic
 for the 0.76.34 review note: the jaw had no contrast against its own body.
 
 Dup worst unchanged at 0.871 Dimmoth/Gloomwing; motion 0 separated over 6200 frames.
+
+### Entry 45 — 0.76.36: coral by notches, pond by value
+
+Coralit (`coralKnuckle`) and Coralcrest (`coralThicket`) were built mass first: a solid plate
+with a ragged edge, notches cut down into it, then growths rooted inside each trunk. Three and
+six notches. This method came from the review after 0.76.35 stopped on the family.
+
+Puddlet (`puddleCup`) and Marshwake (`marshMound`) are pale bowls, two steps above the moss
+line, verified with Mossip in the same battle frame.
+
+Rejects: two stages in two colours because `accent2` follows the second type, and dark spurs
+that read as a platform under the mass.
+
+Tide is complete. Dup worst unchanged at 0.871 Dimmoth/Gloomwing; motion 0 separated over 6200
+frames.

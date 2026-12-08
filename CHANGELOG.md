@@ -1,3 +1,15 @@
+## [0.76.36] — The coral and the pond; the Tide line is finished
+
+Coralit and Coralcrest were built in three steps to a new method: one solid mass with a ragged
+edge, notches cut down into it to make trunks, then growths rooted inside each trunk. The mass
+is one tone across both stages now, because accent2 is tinted by the second type.
+
+Puddlet is a shallow pale cup on four legs and Marshwake the same bowl on wading stilts with a
+reed bed. Both are two steps lighter than the moss line, checked with Mossip in the same frame.
+
+Dup 0 pairs >= 0.90, worst 0.871 Dimmoth/Gloomwing. Motion 0 separated over 6200 frames.
+See `docs/releases/0.76.36.md`.
+
 ## [0.76.35] — The mouth family and the ray family
 
 Gulpip is a wedge jaw with a small sack behind it and Mawtide is the same sack with a slot jaw

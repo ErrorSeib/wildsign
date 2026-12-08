@@ -1,7 +1,33 @@
 # Handoff
 
-Updated 2026-12-08 (v0.76.35). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-08 (v0.76.36). Read `AGENTS.md` first, then `ROADMAP.md`.
 
+## Current build: v0.76.36 — the Tide line is complete
+
+Every Tide family has a bespoke plan: Bubblit, Crabble, Eelip, Gulpip, Rayfin, Coralit,
+Puddlet, plus Depthlamp. Dup audit: **0 pairs >= 0.90, worst 0.871 `Dimmoth / Gloomwing`**,
+then `Charhide / Cragjaw` and `Hollowling / Grimlet` at 0.867. Motion audit: **0 ink
+separated**, 6200 frames. Renders: `C:\work\wildsign-reviewrt-0.76.36\`.
+
+**Method, unchanged:** silhouette line from the field note first, then flat ink at 1x, then
+values, then colour. One family, all stages, before the next.
+
+**Rules that keep paying:**
+- The bespoke plan and the removal of its `SHAPE` knob row go in the same commit.
+- Hooks, necks and legs root 2-3 px inside the mass, checked on the hurt pose.
+- Ornaments are sized in drawn pixels: 3 px vanishes, 4 px base with 6-8 px length reads.
+- Per-eye brows; never one bar across both eyes.
+- A static form must not sway (the idle width test catches it).
+- An ornament that does not touch the body is a second mass.
+- A jaw is a wedge; a claw is two fingers with a dark V cut.
+- Two wide families are separated by rim and corner, never by size.
+- **Branching creatures: mass first, notches down into it, growths last.**
+- **One family, one mass tone** — `accent2` follows the second type and will split a family.
+- **A value claim is checked with the thing it must not look like in the same frame.**
+- Use `scripts/_ascii.ts` when a sprite does something you did not draw.
+
+**Next: the Frost line**, one family per cycle, same method. Frost families with three stages
+are the ones to do first. Then the dup list.
 ## Current build: v0.76.35 — four Tide families done
 
 Bespoke plans: every Route 1 line, the six stone/bulk figures, Bubblit, Crabble, Eelip, and now

@@ -4391,6 +4391,149 @@ function fishFamily(ctx: Ctx): void {
 const FISH_LINE = new Set(['Finlet', 'Shoalfin', 'Tidalisk']);
 
 /**
+ * The Puddlet line (Tide / Verdant, quad), 0.76.36.
+ *
+ * Silhouette statements from the notes:
+ * 1. **Puddlet** — "a cup of pondwater on four nervous legs, keeping a swallowed frog company"
+ *    -> **a shallow cup on thin legs**: a low bowl 20 wide and 8 tall, a pale water surface
+ *    inside the rim, and the frog's eyes just breaking it.
+ * 2. **Marshwake** — "its legs have grown into wading stilts and its back has silted into a
+ *    reed bed" -> **the same bowl on tall stilts with reeds on its back**, wider and higher, and
+ *    the water skin climbing higher up one side.
+ *
+ * Value rule: the mass is drawn two steps lighter than the moss line's, so it never reads as
+ * Mossip in a battle frame. Growth is the mound spreading and the waterline rising, not a new
+ * animal.
+ */
+function puddleCup(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 12 + bob;
+  const slop = frame === 3 || frame === 6 ? 1 : 0;
+  // The bowl: shallow, wide, and pale — the mass tone is well above the moss line.
+  poly(g, [[16, cy - 2], [34, cy - 2], [32, cy + 6], [18, cy + 6]], mix(p.light, p.belly, 0.55));
+  // The rim: a 2 px lip, so the cup reads as a vessel and not a rock.
+  rect(g, 15, cy - 3, 21, 2, p.belly);
+  // The water surface, just inside the lip, tilted by the slop.
+  rect(g, 18, cy - 2 + slop, 15, 1, lighten(p.body, 0.5));
+  // The frog it keeps: two eyes and a back, only 3 px above the waterline.
+  rect(g, 23, cy - 4, 2, 2, p.dark);
+  rect(g, 28, cy - 4, 2, 2, p.dark);
+  rect(g, 24, cy - 3, 5, 1, mix(p.dark, p.body, 0.4));
+  // Four nervous legs: 2 px, each with a bend, rooted 3 px inside the bowl.
+  for (const [x, lean] of [[19, -1], [23, -1], [28, 1], [32, 1]] as [number, number][]) {
+    poly(g, [[x, cy + 3], [x + 2, cy + 3], [x + 2 + lean, ground], [x + lean, ground]], p.dark);
+  }
+  // A single spill drop off the low side, touching the rim so it cannot come free.
+  if (frame % 2 === 0) put(g, 35, cy + 3, lighten(p.body, 0.6));
+  ctx.geo = { cx: 25, cy, rx: 10, ry: 5, hx: 25, hy: cy - 3, hr: 6, legTop: cy + 3, ground };
+}
+
+function marshMound(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 22 + bob;
+  const slop = frame === 3 || frame === 6 ? 1 : 0;
+  // The mound: wider and shallower in proportion than Puddlet's bowl, 30 across.
+  poly(g, [[11, cy - 3], [39, cy - 3], [37, cy + 5], [13, cy + 5]], mix(p.light, p.belly, 0.6));
+  rect(g, 10, cy - 4, 31, 2, p.belly);
+  rect(g, 13, cy - 3 + slop, 24, 1, lighten(p.body, 0.5));
+  // The water skin: a paler band climbing the left side, and a higher lip on that side.
+  poly(g, [[11, cy + 4], [14, cy + 4], [14, cy - 6], [11, cy - 4]], lighten(p.body, 0.55));
+  rect(g, 13, cy - 6 + slop, 3, 2, lighten(p.body, 0.65));
+  // The reed bed on the back: five stems, 2 px wide and 7-10 tall, each rooted 3 px inside.
+  for (const [x, h] of [[16, 8], [21, 10], [26, 7], [30, 9], [34, 6]] as [number, number][]) {
+    rect(g, x, cy - 4 - h, 2, h + 3, mix(p.body, p.belly, 0.35));
+    rect(g, x - 1, cy - 4 - h, 4, 2, mix(p.body, p.belly, 0.55));
+  }
+  // Four stilts: 3 px wide, 16 tall, rooted 4 px inside the mound.
+  for (const [x, lean] of [[16, -1], [21, -1], [29, 1], [34, 1]] as [number, number][]) {
+    poly(g, [[x, cy + 2], [x + 3, cy + 2], [x + 3 + lean, ground], [x + lean, ground]], p.dark);
+  }
+  // The frog, kept from the first stage: eyes just above the waterline.
+  rect(g, 27, cy - 5, 2, 2, p.dark);
+  rect(g, 32, cy - 5, 2, 2, p.dark);
+  rect(g, 28, cy - 4, 5, 1, mix(p.dark, p.body, 0.4));
+  ctx.geo = { cx: 25, cy, rx: 15, ry: 6, hx: 25, hy: cy - 4, hr: 7, legTop: cy + 2, ground };
+}
+
+/**
+ * The Coralit line (Tide / Stone, blob), 0.76.36.
+ *
+ * Built in three steps, in this order, because a coral drawn as separate branches first never
+ * holds together: (1) one solid mass with a ragged top edge, (2) notches cut DOWN into that edge
+ * to make trunks, (3) small growths upward, each rooted 2-3 px inside its trunk.
+ *
+ * Silhouette statement from the note: Coralit is a "knuckle of pink coral that walks on its own
+ * smallest spurs", Coralcrest a "shoulder-high thicket with a face worn into the oldest growth".
+ * Growth is height and the number of notches, never width.
+ */
+function coralKnuckle(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const cy = ground - 8 + bob;
+  // Step 1: one mass. 22 wide, 13 tall, top edge ragged with 2 px bumps.
+  poly(g, [
+    [21, cy + 4], [22, cy - 2], [24, cy - 4], [26, cy - 2], [28, cy - 5],
+    [30, cy - 3], [32, cy - 5], [34, cy - 2], [36, cy - 4], [37, cy + 1],
+    [38, cy + 5], [34, cy + 8], [26, cy + 8], [22, cy + 6],
+  ], p.body);
+  // Step 2: three notches cut down into the edge, 4 px deep, so the top is four trunks.
+  for (const x of [25, 31, 36]) rect(g, x, cy - 6, 2, 5, mix(p.dark, INK, 0.45));
+  // Step 3: small growths on the trunks, each starting 2-3 px inside its trunk.
+  for (const [x, h] of [[23, 4], [28, 5], [33, 4], [37, 3]] as [number, number][]) {
+    poly(g, [[x - 1, cy - 2], [x, cy - 2 - h], [x + 2, cy - 2]], p.body);
+    put(g, x, cy - 2 - h, p.belly);
+  }
+  // Spurs: five short feet under the mass, rooted 3 px inside it.
+  for (let i = 0; i < 5; i++) {
+    const x = 24 + i * 3;
+    poly(g, [[x, cy + 5], [x + 1, cy + 9], [x + 2, cy + 5]], p.body);
+    put(g, x + 1, cy + 8, p.dark);
+  }
+  // The face: two worn hollows, each with its own brow.
+  rect(g, 26, cy + 1, 2, 2, p.belly);
+  rect(g, 31, cy + 1, 2, 2, p.belly);
+  rect(g, 25, cy - 1, 4, 1, INK);
+  rect(g, 30, cy - 1, 4, 1, INK);
+  ctx.geo = { cx: 29, cy, rx: 9, ry: 7, hx: 29, hy: cy + 1, hr: 6, legTop: cy + 6, ground };
+}
+
+function coralThicket(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const sway = frame === 3 || frame === 6 ? 1 : 0;
+  const cy = ground - 10 + bob;
+  // Step 1: one mass, 34 wide and 17 tall, ragged edge of 2 px bumps.
+  poly(g, [
+    [14, cy + 6], [15, cy - 4], [17, cy - 6], [19, cy - 3], [21, cy - 7],
+    [23, cy - 4], [25, cy - 8], [27, cy - 4], [29, cy - 9], [31, cy - 5],
+    [33, cy - 8], [35, cy - 4], [37, cy - 6], [39, cy - 2], [41, cy + 2],
+    [42, cy + 7], [36, cy + 11], [20, cy + 11], [15, cy + 9],
+  ], p.body);
+  // Step 2: six notches, cut down 6 px into the edge, so the top is seven trunks.
+  for (const x of [18, 22, 26, 30, 34, 38]) rect(g, x, cy - 10, 2, 7, mix(p.dark, INK, 0.45));
+  // Step 3: growths on the trunks, taller than Coralit's and rooted 2-3 px inside each.
+  for (const [x, h] of [[16, 4], [20, 6], [24, 5], [28, 7], [32, 5], [36, 6], [40, 3]] as [number, number][]) {
+    poly(g, [[x - 1, cy - 4], [x, cy - 4 - h], [x + 2, cy - 4]], p.body);
+    put(g, x, cy - 4 - h, p.belly);
+  }
+  // Spurs: seven feet, rooted inside the mass.
+  for (let i = 0; i < 7; i++) {
+    const x = 18 + i * 3;
+    poly(g, [[x, cy + 7], [x + 1, cy + 12], [x + 3, cy + 7]], p.body);
+    put(g, x + 1, cy + 11, p.dark);
+  }
+  // The face worn into the oldest growth: two deep hollows with brow shadows over each.
+  rect(g, 25, cy + 2, 3, 3, mix(p.dark, INK, 0.5));
+  rect(g, 31, cy + 2, 3, 3, mix(p.dark, INK, 0.5));
+  rect(g, 24, cy - 1, 5, 1, INK);
+  rect(g, 30, cy - 1, 5, 1, INK);
+  void sway;
+  ctx.geo = { cx: 28, cy, rx: 14, ry: 10, hx: 28, hy: cy + 2, hr: 7, legTop: cy + 8, ground };
+}
+
+/**
  * The Gulpip line (Tide / Gloom, blob), 0.76.35.
  *
  * Silhouette statements, from the notes, before any drawing:
@@ -7792,7 +7935,6 @@ const SHAPE_BY_NAME: Record<string, Silhouette> = {
   Sootling: { bulk: -3, stance: 3, neck: -2, back: 'none' },
   Quarrycub: { bulk: 2, stance: 1, neck: 1, back: 'shell' },
   Boughbeast: { bulk: 3, stance: -2, neck: -2, back: 'fin' },
-  Marshwake: { bulk: -2, stance: 1, neck: 2, back: 'ridge' },
   Cloudhound: { bulk: 2, stance: 3, neck: 3, back: 'hump' },
   Frondrake: { bulk: 2, stance: -1, neck: -1, back: 'fin' },
   Sootclaw: { bulk: -2, stance: 2, neck: 2, back: 'spikes' },
@@ -8465,7 +8607,15 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     geo: {},
   };
   let generic = false;
-  if (species.name === 'Gulpip') {
+  if (species.name === 'Puddlet') {
+    puddleCup(ctx);
+  } else if (species.name === 'Marshwake') {
+    marshMound(ctx);
+  } else if (species.name === 'Coralit') {
+    coralKnuckle(ctx);
+  } else if (species.name === 'Coralcrest') {
+    coralThicket(ctx);
+  } else if (species.name === 'Gulpip') {
     gulpMouth(ctx);
   } else if (species.name === 'Mawtide') {
     mawSlot(ctx);
