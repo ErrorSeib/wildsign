@@ -592,3 +592,44 @@ The head/body gap is the whole silhouette.
 **In-game, read by eye:** battle at 1x shows Mossip as a wide flat knobbly dark-green
 cushion with the face at floor level; world at 1x shows a ~20 px roamer holding its
 jagged outline. Dup audit 0 pairs ≥ 0.90, worst 0.896 (Depthlamp/Dynamo).
+
+## Route 1's evolutions, and the two rules that keep paying (0.76.31)
+
+Six evolutions, each drawn as its own plan because a base plan stretched produces the
+failure mode this series keeps hitting — a stage 3 that is the stage 1 scaled up.
+
+- **Loamling** (`loamBasin`) — Mossip's cushion rises into a rim and the middle drops into
+  a hollow. That is the whole difference between a mat and a basin, and it is a
+  *rearrangement* of the mass, not an addition.
+- **Mossheart** (`mossHill`) — a hill: 44 × 34, a head lobe on a neck, and the moss tufts
+  grown into three fern plumes.
+- **Skyswoop** (`swoopHawk`) — Fluffin's circle breaks: a half-furled span wider than the
+  body, a blade ridge, a tail with mass.
+- **Tempestrel** (`stormRaptor`) — the span across the frame, primaries scalloped, a stepped
+  tail fan, a head between the shoulders.
+- **Warblewing** (`warbleBird`) — Chirpet's teardrop lengthens, one wing permanently
+  half-open, a three-feather tail with mass.
+- **Songstorm** (`songStorm`) — a heron: long legs, S-neck, five-plume ridge.
+
+**Growth rule that worked:** change the *proportions of the existing mass* first (rim,
+neck, span, leg length), and only then add the one structure the note names. Every stage 3
+here is the same material as its base, rearranged.
+
+**Two rejected shapes, kept for the record.** Loamling's hollow started as a cut-through,
+which the contour pass traced into a black bar across the basin — a hole in a sprite is not
+a hollow, because the ink pass outlines both sides of it. Dynamo's bolts started as
+one-pixel zigzags that vanished at 1x; they are now three thick segments with two kinks.
+
+**Rules restated, because they were used three times this pass:** an ornament reads as its
+base width (3 px vanishes, 4 px base with 6-8 px length reads as a spine), and a single ink
+bar across both eyes reads as a visor — per-eye brows always.
+
+**Dup work.** Depthlamp got a lantern carried high on a stalk and a tentacle hem; Dynamo got
+a compact core and six thick bolts. The 0.896 pair is gone. Worst pair now 0.875
+(`Monolith / Rimecolossus`), then `Obsidrake / Capacitoad` and `Cobbleknight / Iciknight` at
+0.873.
+
+**In game, read by eye.** `art-shots` now captures the bird line at both ends, so the growth
+is checkable in one screen: Chirpet at 1x is a small round bird sitting low in the foe slot;
+Songstorm in the same slot is a tall heron on thin legs with a long neck and a yellow wedge
+beak. Dynamo in battle is a small yellow orb with bolts radiating past its silhouette.

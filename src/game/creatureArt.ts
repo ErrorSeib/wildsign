@@ -4391,6 +4391,280 @@ function fishFamily(ctx: Ctx): void {
 const FISH_LINE = new Set(['Finlet', 'Shoalfin', 'Tidalisk']);
 
 /**
+ * Depthlamp, drawn on its own (0.76.31).
+ *
+ * Note: "carries its own lantern, and its own small darkness." The envelope is a low
+ * body with the weight *high and to one side* — a lantern held up on a stalk — and a
+ * ragged dark hem below. The 0.896 pair it was in came from both creatures being a
+ * generic blob; a blob with a lantern held overhead cannot be a dynamo.
+ */
+function depthLamp(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 14 + bob;
+  const swing = Math.round(Math.sin((frame / 8) * Math.PI * 2) * 1);
+  // Body: a low bell, wider than tall.
+  ellipse(g, 32, cy, 14, 9, p.dark);
+  ellipse(g, 30, cy - 3, 10, 6, mix(p.dark, p.body, 0.4));
+  // Tentacle hem: four short rags under the bell, so the base is not a smooth curve.
+  for (let i = 0; i < 4; i++) {
+    const x = 22 + i * 6;
+    poly(g, [[x, cy + 6], [x - 1, ground - 2], [x + 3, ground - 4], [x + 4, cy + 6]], p.dark);
+  }
+  // The lantern stalk: up and to the right, the highest and brightest thing here.
+  poly(g, [[40, cy - 4], [48 + swing, cy - 16], [50 + swing, cy - 15], [42, cy - 1]], p.body);
+  // The lantern: a pale globe with a dark cap and a hook.
+  ellipse(g, 50 + swing, cy - 20, 5, 5, p.belly);
+  ellipse(g, 50 + swing, cy - 21, 3, 3, lighten(p.belly, 0.45));
+  rect(g, 48 + swing, cy - 26, 5, 2, p.dark);
+  rect(g, 49 + swing, cy - 27, 3, 1, p.accent);
+  // Its own small darkness: a dark patch of water under the bell, kept off the ink.
+  rect(g, 20, ground - 3, 26, 2, mix(p.dark, INK, 0.5));
+  // Eye, on the bell under the stalk side.
+  rect(g, 36, cy - 4, 2, 2, lighten(p.belly, 0.4));
+  rect(g, 35, cy - 5, 4, 1, INK);
+  ctx.geo = { cx: 32, cy, rx: 14, ry: 9, hx: 36, hy: cy - 3, hr: 5, legTop: cy + 8, ground };
+}
+
+/**
+ * Dynamo, drawn on its own (0.76.31).
+ *
+ * Note: "spins for no reason and lights the entire street." The envelope is a compact
+ * core — small, dense, round — with energy breaking the outline in six directions. It is
+ * the opposite of the lamp: no carried weight, no top-sided mass, and its bulk is a
+ * quarter of the lamp's.
+ */
+function dynamoCore(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 16 + bob;
+  const spin = frame % 2 === 0 ? 1 : 0;
+  // The core: small and dense.
+  ellipse(g, 36, cy, 8, 8, p.body);
+  ellipse(g, 36, cy - 1, 5, 5, p.light);
+  put(g, 35, cy - 2, lighten(p.belly, 0.4));
+  // A base ring, so it reads as mounted and spinning rather than floating.
+  ellipse(g, 36, ground - 3, 8, 2, p.dark);
+  // Bolts: six zigzags out of the core, of two lengths, all breaking the outline.
+  // Bolts: two-pixel-thick zigzags with a 3 px base. The first attempt drew them one
+  // pixel wide and they vanished at 1x — the same lesson as the spikes: an ornament is
+  // as wide as its base. Each bolt is three segments with two kinks.
+  for (const [dx, dy, len] of [
+    [1, -1, 12],
+    [-1, -0.4, 10],
+    [1, 0.5, 9],
+    [-0.7, 1, 7],
+    [0.2, -1, 9],
+    [-0.3, 0.2, 6],
+  ] as [number, number, number][]) {
+    const mag = Math.hypot(dx, dy) || 1;
+    const ux = dx / mag;
+    const uy = dy / mag;
+    const px = -uy;
+    const py = ux;
+    let x = 36 + ux * 6;
+    let y = cy + uy * 6;
+    for (let seg = 0; seg < 3; seg++) {
+      const step = len / 3;
+      const nx = x + ux * step + px * (seg % 2 === 1 ? 2 : -2);
+      const ny = y + uy * step + py * (seg % 2 === 1 ? 2 : -2);
+      thickLine(g, x, y, nx, ny, 2, seg === 2 ? p.accent : mix(p.accent, p.body, 0.3));
+      x = nx;
+      y = ny;
+    }
+    put(g, Math.round(x), Math.round(y), lighten(p.belly, 0.3));
+  }
+  if (spin !== 0) put(g, 36, cy - 9, p.belly);
+  ctx.geo = { cx: 36, cy, rx: 8, ry: 8, hx: 36, hy: cy, hr: 5, legTop: ground - 4, ground };
+}
+
+/**
+ * The Mossip line, finished (0.76.31).
+ *
+ * Growth rule: stage 2 is the cushion grown into a *basin* — the mass rises into a rim
+ * and the middle drops into a hollow, which is what "its back grown into a shallow basin
+ * of soil" means and what a scaled cushion cannot be. Stage 3 is a hill: the mound
+ * becomes tall, a head separates at the front, and the tufts grow into plumes.
+ */
+function loamBasin(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 58;
+  const cy = ground - 13 + bob;
+  const ripple = frame === 2 || frame === 5 ? 1 : 0;
+  // Silhouette: a bowl, not a mat. The rim is the highest thing and the middle is low.
+  ellipse(g, 40, cy + 2, 20, 10, p.body);
+  ellipse(g, 40, cy - 3, 15, 7, p.body);
+  // The hollow, cut out of the top: this is the read that says "basin".
+  ellipse(g, 39, cy - 4 - ripple, 11, 4, mix(p.dark, INK, 0.35));
+  rect(g, 31, cy - 5 - ripple, 15, 1, p.dark);
+  // The rim, thicker at the back.
+  rect(g, 24, cy - 6, 12, 3, p.body);
+  rect(g, 36, cy - 8, 8, 2, p.body);
+  // Two root-feet under the bowl.
+  rect(g, 33, ground - 6, 4, 6, p.dark);
+  rect(g, 44, ground - 6, 4, 6, p.dark);
+  ctx.geo = { cx: 40, cy: cy - 2, rx: 20, ry: 11, hx: 55, hy: cy, hr: 6, legTop: ground - 6, ground };
+}
+
+function mossHill(ctx: Ctx): void {
+  const { g, p, frame } = ctx;
+  const ground = 60;
+  const sway = frame === 3 || frame === 6 ? 1 : 0;
+  /*
+   * Stage 3 is a hill with a head. The body is a tall mound — 44 wide, 34 tall, three
+   * times the Mossip's height — and the head is a separate lobe at the front, above the
+   * shoulder line, so this is not the cushion scaled up: it has a neck.
+   */
+  // The mound: a broad hill, steeper at the back.
+  poly(g, [[20, ground - 4], [24, ground - 22], [32, ground - 32], [42, ground - 33], [50, ground - 24], [54, ground - 8], [54, ground - 2]], p.body);
+  ellipse(g, 30, ground - 10, 14, 9, p.body);
+  // The head: a rounded lobe off the front shoulder, on a short neck.
+  ellipse(g, 51, ground - 26, 8, 7, p.body);
+  poly(g, [[45, ground - 21], [53, ground - 22], [54, ground - 16], [45, ground - 15]], p.body);
+  rect(g, 46, ground - 20, 3, 6, p.dark);
+  // Plumes: ferns rooted on the crown, three fronds breaking the outline.
+  for (const [x, y, dx] of [
+    [28, ground - 30, -4],
+    [34, ground - 34, 0],
+    [40, ground - 32, 4],
+  ] as [number, number, number][]) {
+    poly(g, [[x - 1, y + 2], [x + dx, y - 8], [x + 2, y + 2]], p.body);
+  }
+  // Feet: two, under the front of the hill.
+  rect(g, 44, ground - 6, 4, 6, p.dark);
+  rect(g, 50, ground - 5, 4, 5, p.dark);
+  void sway;
+  ctx.geo = { cx: 36, cy: ground - 16, rx: 17, ry: 17, hx: 50, hy: ground - 24, hr: 8, legTop: ground - 6, ground };
+}
+
+/**
+ * The Fluffin line, finished (0.76.31).
+ *
+ * Fluffin is a circle. Skyswoop is the same animal with its structure finished: the down
+ * crest becomes a folded blade ridge and the small wings become a half-furled span that
+ * is clearly wider than the body. Tempestrel spreads the span to the full frame.
+ */
+function swoopHawk(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 58;
+  const cy = ground - 20 + bob;
+  const fold = frame % 2 === 0 ? 0 : 1;
+  // Silhouette: a bird with a wide, half-furled span — wings are the widest thing.
+  // Far wing, folded above the body.
+  poly(g, [[30, cy - 2], [22, cy - 16], [30, cy - 20], [38, cy - 6]], p.body);
+  // Near wing, furled along the flank with a blade edge.
+  poly(g, [[34, cy], [24, cy + 8], [20, cy + 2], [30, cy - 4]], p.body);
+  // Body: a teardrop, chest forward, tail behind.
+  ellipse(g, 38, cy, 9, 8, p.body);
+  poly(g, [[31, cy + 2], [22, cy + 8], [26, cy + 11], [33, cy + 6]], p.accent2);
+  // Head above the body, beak forward.
+  ellipse(g, 46, cy - 9, 6, 5, p.body);
+  poly(g, [[50, cy - 10], [56, cy - 8], [50, cy - 6]], p.accent);
+  // Feet.
+  rect(g, 36, ground - 7, 3, 7, p.dark);
+  rect(g, 41, ground - 7, 3, 7, p.dark);
+  void fold;
+  ctx.geo = { cx: 38, cy, rx: 10, ry: 9, hx: 46, hy: cy - 9, hr: 6, legTop: ground - 7, ground };
+}
+
+function stormRaptor(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 56;
+  const cy = ground - 22 + bob;
+  const gust = frame === 2 || frame === 5 ? 2 : 0;
+  /*
+   * Stage 3: the span is the animal. Wings 30 px each side of a 14 px body, held out and
+   * slightly down, every feather tip broken by ice. Nothing else in the roster is this
+   * wide, which is what keeps it off Skyswoop and off Fluffin.
+   */
+  // Wings: two long tapered slabs, the trailing edge scalloped by primaries.
+  poly(g, [[34, cy - 2], [14, cy - 12 - gust], [2, cy - 8 - gust], [10, cy + 2], [30, cy + 4]], p.body);
+  poly(g, [[44, cy - 2], [60, cy - 14 - gust], [62, cy - 6 - gust], [54, cy + 6], [46, cy + 4]], p.body);
+  // Primaries: five notches per side, so the trailing edge is feathered.
+  for (let i = 0; i < 5; i++) {
+    put(g, 12 + i * 4, cy + 2 - Math.round(i * 0.6), p.body);
+    put(g, 58 - i * 3, cy + 3 - Math.round(i * 0.5), p.body);
+  }
+  // Body and tail.
+  ellipse(g, 39, cy + 1, 8, 7, p.body);
+  poly(g, [[33, cy + 4], [26, cy + 13], [31, cy + 15], [37, cy + 9]], p.accent2);
+  poly(g, [[36, cy + 5], [32, cy + 15], [38, cy + 15], [40, cy + 9]], p.accent2);
+  // Head, low between the shoulders, and a hooked beak.
+  ellipse(g, 43, cy - 8, 7, 6, p.body);
+  poly(g, [[49, cy - 9], [57, cy - 7], [49, cy - 5]], p.accent);
+  // Rimed tips at the wing ends.
+  put(g, 3, cy - 8 - gust, p.belly);
+  put(g, 61, cy - 7 - gust, p.belly);
+  ctx.geo = { cx: 39, cy, rx: 12, ry: 9, hx: 44, hy: cy - 6, hr: 6, legTop: ground - 4, ground };
+}
+
+/**
+ * The Chirpet line, finished (0.76.31).
+ *
+ * Chirpet is a teardrop with the head above it. Warblewing is that bird with its flight
+ * feathers grown: one wing permanently half-open, a longer body, a tail with mass.
+ * Songstorm is a heron — long neck, long legs, a plume ridge along the back.
+ */
+function warbleBird(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const bobY = bob + (frame === 2 || frame === 5 ? 1 : 0);
+  const cy = ground - 16 + bobY;
+  const hy = ground - 30 + bobY;
+  // Silhouette: body longer than tall, one wing held out to the side, tail with mass.
+  // The half-open wing is the read that separates it from Chirpet at a glance.
+  poly(g, [[32, cy - 4], [18, cy - 10], [16, cy - 3], [28, cy + 2]], p.body);
+  poly(g, [[26, cy + 2], [16, cy + 6], [20, cy + 10], [30, cy + 6]], p.accent2);
+  // Body: longer than Chirpet's teardrop.
+  ellipse(g, 38, cy, 11, 8, p.body);
+  // Tail: three feathers with mass, stepped.
+  poly(g, [[28, cy + 1], [16, cy + 1], [24, cy + 5]], p.accent2);
+  // Neck and head.
+  rect(g, 44, hy + 4, 4, cy - hy, p.body);
+  ellipse(g, 46, hy, 6, 5, p.body);
+  poly(g, [[51, hy - 1], [57, hy + 2], [51, hy + 4]], p.accent);
+  // Legs.
+  rect(g, 36, ground - 8, 2, 8, p.dark);
+  rect(g, 41, ground - 8, 2, 8, p.dark);
+  poly(g, [[33, ground], [38, ground], [36, ground - 3]], p.dark);
+  poly(g, [[40, ground], [45, ground], [43, ground - 3]], p.dark);
+  ctx.geo = { cx: 38, cy, rx: 11, ry: 8, hx: 46, hy, hr: 6, legTop: ground - 8, ground };
+}
+
+function songStorm(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const bobY = bob + (frame === 3 || frame === 4 ? 1 : 0);
+  const cy = ground - 22 + bobY;
+  const hy = ground - 42 + bobY;
+  /*
+   * Stage 3: a heron. 44 px tall, most of it neck and legs, a long wedge beak, and a
+   * plume ridge along the back standing up. Tall and thin against Tempestrel's wide —
+   * the two stage-3 birds are at right angles to each other.
+   */
+  // Legs: long, thin, with a knee break.
+  rect(g, 32, ground - 16, 2, 16, p.dark);
+  rect(g, 37, ground - 16, 2, 16, p.dark);
+  poly(g, [[30, ground], [35, ground], [33, ground - 4]], p.dark);
+  poly(g, [[35, ground], [40, ground], [38, ground - 4]], p.dark);
+  // Body: a slim oval, tail feathers behind.
+  ellipse(g, 34, cy, 10, 8, p.body);
+  poly(g, [[26, cy], [15, cy - 4], [17, cy + 4]], p.accent2);
+  // Neck: long and S-curved, the animal's whole character.
+  poly(g, [[36, cy - 4], [40, cy - 10], [44, cy - 16], [42, cy - 20], [38, cy - 14], [34, cy - 6]], p.body);
+  // Head and the long wedge beak.
+  ellipse(g, 42, hy + 2, 5, 4, p.body);
+  poly(g, [[46, hy + 1], [57, hy + 2], [46, hy + 4]], p.accent);
+  // The plume ridge: five plumes standing up along the back, taller at the shoulder.
+  for (let i = 0; i < 5; i++) {
+    const x = 26 + i * 4;
+    const h = 4 + (i === 2 || i === 3 ? 4 : 0);
+    poly(g, [[x - 1, cy - 6], [x, cy - 6 - h], [x + 2, cy - 6]], p.belly);
+  }
+  ctx.geo = { cx: 34, cy, rx: 10, ry: 8, hx: 42, hy: hy + 2, hr: 5, legTop: ground - 16, ground };
+}
+
+/**
  * Fluffin, drawn on its own (0.76.30).
  *
  * The note: "a ball of down the size of a cabbage, wings too small to argue with, one
@@ -7382,7 +7656,23 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     geo: {},
   };
   let generic = false;
-  if (species.name === 'Fluffin') {
+  if (species.name === 'Depthlamp') {
+    depthLamp(ctx);
+  } else if (species.name === 'Dynamo') {
+    dynamoCore(ctx);
+  } else if (species.name === 'Loamling') {
+    loamBasin(ctx);
+  } else if (species.name === 'Mossheart') {
+    mossHill(ctx);
+  } else if (species.name === 'Skyswoop') {
+    swoopHawk(ctx);
+  } else if (species.name === 'Tempestrel') {
+    stormRaptor(ctx);
+  } else if (species.name === 'Warblewing') {
+    warbleBird(ctx);
+  } else if (species.name === 'Songstorm') {
+    songStorm(ctx);
+  } else if (species.name === 'Fluffin') {
     puffBird(ctx);
   } else if (species.name === 'Chirpet') {
     chirpBird(ctx);

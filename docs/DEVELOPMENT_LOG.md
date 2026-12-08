@@ -1541,3 +1541,22 @@ every face now gets per-eye brows.
 side, and the world roamer frame holds its jagged envelope at 14 px. Dup audit 0 pairs
 ≥ 0.90, worst 0.896 Depthlamp/Dynamo. Next: the evolutions of these five (Loamling,
 Mossheart and the rest), then Depthlamp/Dynamo.
+
+### Entry 40 — 0.76.31: Route 1's evolutions, grown rather than scaled
+
+Six new plans for the evolutions of the five Route 1 bases: `loamBasin` (Mossip's cushion
+with a rim and a hollow), `mossHill` (a hill with a head on a neck and fern plumes),
+`swoopHawk` and `stormRaptor` (Fluffin's puff broken into a half-furled span, then that span
+across the frame), `warbleBird` and `songStorm` (Chirpet's teardrop lengthened with one wing
+held open, then a heron with long legs and an S-neck).
+
+Two shapes were rejected mid-pass and both were the same lesson as 0.76.29: Loamling's
+hollow was first a cut-through, which the contour pass inked into a black bar; Dynamo's bolts
+were one pixel wide and vanished at 1x. Ornament and aperture both read as their width.
+
+Depthlamp (lantern high on a stalk, tentacle hem) and Dynamo (compact core, six thick bolts)
+cleared the 0.896 pair. Worst is now 0.875 Monolith/Rimecolossus.
+
+`art-shots` gained Chirpet, Songstorm, Fluffin and Tempestrel in battle so growth can be
+checked at 1x in the real frame: round Chirpet versus tall heron Songstorm in the same foe
+slot is the evidence.

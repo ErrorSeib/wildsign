@@ -52,6 +52,12 @@ const SPECIES = [
   // One 1x capture per body-plan family, so the torso work is checked at play scale and not
   // only on the contact sheets (a blob, an eel trunk and a songbird).
   'Mossip',
+  // Route 1's bird line, stage 1 against stage 3, added in 0.76.31 so the growth is
+  // checked in a real battle frame and not only on the contact sheet.
+  'Chirpet',
+  'Songstorm',
+  'Fluffin',
+  'Tempestrel',
   'Eelip',
   'Stormcrow',
   // Quadruped and biped families with the new contour bodies.

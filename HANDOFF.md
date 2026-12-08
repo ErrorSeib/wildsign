@@ -1,5 +1,34 @@
 # Handoff
 
+Updated 2026-12-08 (v0.76.31). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Current build: v0.76.31 — Route 1 is finished
+
+**Every Route 1 line is now bespoke:** Creepcap, Stalkthorn, Mossip and its evolutions
+(Loamling, Mossheart), Thistlewick, Fluffin and its evolutions (Skyswoop, Tempestrel),
+Chirpet and its evolutions (Warblewing, Songstorm). Twelve plans, no base sprite scaled up
+into a stage 3.
+
+**Method, unchanged:** flat ink at 1x before any detail (`scripts/_sil.ts`), one render per
+change, 30 minutes a species, revert with the reason written down. Renders for this pass are
+in `C:\work\wildsign-review\art-0.76.31\`.
+
+**Rules that keep paying (use them):**
+- An ornament reads as its **base width**: 3 px vanishes in the down-sample, 4 px base with
+  6-8 px length reads as a spine, 1 px bolts read as nothing.
+- **No single ink bar across both eyes** — it reads as a visor. Per-eye brows.
+- A **hole in a sprite is not a hollow**: the contour pass inks both sides and it becomes a
+  black bar. Fill the dip with a tone instead.
+- A coil's radius must exceed its ribbon's thickness by 3 px.
+
+**Dup audit: 0 pairs ≥ 0.90. Worst 0.875 `Monolith / Rimecolossus`**, then
+`Obsidrake / Capacitoad` 0.873 and `Cobbleknight / Iciknight` 0.873. Motion audit 0 ink
+separated.
+
+**Next:** clear Monolith/Rimecolossus with separate envelopes (a monolith is a squared
+standing slab; a colossus is a bulk with shoulders), then work down the dex — the Tide and
+Frost lines are still on generic plans.
+
 Updated 2026-12-08 (v0.76.30). Read `AGENTS.md` first, then `ROADMAP.md`.
 
 ## Current build: v0.76.30 — Route 1's wild lines each have their own envelope

@@ -1,3 +1,16 @@
+## [0.76.31] — Route 1 evolutions finished, two duplicate pairs cleared
+
+Six evolutions, each a structural growth rather than a scale-up: Loamling's cushion rises
+into a rimmed basin, Mossheart is a hill with a head on a neck and fern plumes, Skyswoop
+replaces Fluffin's circle with a half-furled span, Tempestrel spreads that span across the
+frame, Warblewing lengthens Chirpet into a bird with one wing open and a tail with mass,
+and Songstorm is a heron. All six are their own plans.
+
+Also: Depthlamp now carries its lantern high on a stalk with tentacles under a dark bell,
+and Dynamo is a compact core with thick bolts breaking the outline — the 0.896 pair is gone.
+
+Dup audit 0 pairs >= 0.90; worst 0.875 Monolith/Rimecolossus. See `docs/releases/0.76.31.md`.
+
 ## [0.76.30] — Route 1 wild lines get their own envelopes
 
 
