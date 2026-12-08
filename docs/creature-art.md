@@ -555,3 +555,40 @@ this series where the *envelope* alone identifies the creature at 1x.
 screen the player's Spriglet and the wild Mossip read as the same animal — two green
 mounds with two bud stems, close enough in value to merge. Envelope work for Mossip is
 the next pass's first job, and this is the evidence for it.
+
+## Route 1's wild lines: envelope first (0.76.30)
+
+The battle frame from 0.76.29 was the brief: Spriglet and Mossip were the same animal on
+screen. The fix was form and value, and the same rule applied to the rest of the line.
+
+**Mossip** (`mossCushion`). Low and wide — 38 px across, 22 tall, dome flattened, no bud
+stems anywhere, six moss clumps standing proud so the rim is knotted, and a blunt snout
+low on the front with the eyes in it. Value: `mix(p.dark, INK, 0.3)` for the mass, mid
+only on the crown and tuft tops. Spriglet stays `p.body` with a pale cotyledon, so the
+sprout is the bright one.
+
+**Thistlewick** (`thistleBush`). A bush: five overlapping lumps in a ragged dome, ten
+thorns with 4 px bases breaking the outline in every direction, two root-legs, the face
+low in the tangle. Stalkthorn stays the column. Three thorn attempts were rejected: 3 px
+spikes vanish in the down-sample, 9 px *lines* read as spider spokes at 8x, and only a
+4 px-based triangle 6-8 px long reads as a spine at 1x.
+
+**Fluffin** (`puffBird`). A circle: 24 px puff, scalloped down on the crown so the rim is
+feathered, one tail tuft breaking the circle, two tiny feet, face and bib and beak inside
+the circle. The roundest sprite in the roster.
+
+**Chirpet** (`chirpBird`). The opposite read: teardrop body, head held above it on a
+visible neck, a five-pixel wedge beak, two tail feathers breaking the outline behind.
+The head/body gap is the whole silhouette.
+
+**Two rules from this pass**
+
+- **Envelope is the species.** At 1x and at 14 px in the world only the outer shape and
+  the value survive, so a species has to be separable *before* any detail exists. Five
+  different envelopes (mat, bush, puff, bird, plate) beat five different markings.
+- **Face details are per-eye.** A single ink bar across both eyes reads as a visor at
+  1x. Every face in this pass got two short brows instead.
+
+**In-game, read by eye:** battle at 1x shows Mossip as a wide flat knobbly dark-green
+cushion with the face at floor level; world at 1x shows a ~20 px roamer holding its
+jagged outline. Dup audit 0 pairs ≥ 0.90, worst 0.896 (Depthlamp/Dynamo).

@@ -4391,6 +4391,251 @@ function fishFamily(ctx: Ctx): void {
 const FISH_LINE = new Set(['Finlet', 'Shoalfin', 'Tidalisk']);
 
 /**
+ * Fluffin, drawn on its own (0.76.30).
+ *
+ * The note: "a ball of down the size of a cabbage, wings too small to argue with, one
+ * tuft of a tail." The envelope is a circle — the roundest thing in the game — with a
+ * small face and nothing breaking the outline except two tiny feet and one tail tuft.
+ * Every other bird in the roster has a wedge body or a wing; this one is a puff.
+ */
+function puffBird(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 16 + bob;
+  const puff = frame === 2 || frame === 5 ? 1 : 0;
+  const r = 12 + puff;
+  // Two tiny feet, the only thing under the circle.
+  rect(g, 35, ground - 4, 3, 4, p.dark);
+  rect(g, 42, ground - 4, 3, 4, p.dark);
+  // The puff itself.
+  ellipse(g, 40, cy, r, r, p.body);
+  ellipse(g, 40, cy - 2, r - 2, r - 3, p.body);
+  // One tail tuft behind, breaking the circle by three pixels.
+  poly(g, [[28, cy + 1], [21, cy - 3], [22, cy + 5]], p.accent2);
+  // Down: a scalloped edge on the crown, which is what makes it read as feathers
+  // rather than as a ball.
+  for (let i = 0; i < 6; i++) {
+    const a = Math.PI * (0.15 + i * 0.14);
+    ellipse(g, Math.round(40 - Math.cos(a) * (r - 1)), Math.round(cy - Math.sin(a) * (r - 1)), 2, 2, p.body);
+  }
+  // Colour: lit crown, shaded underside, a pale bib under the face.
+  ellipse(g, 38, cy - 4, 8, 6, mix(p.body, p.light, 0.35));
+  rect(g, 30, cy + 6, 20, 3, mix(p.body, p.dark, 0.45));
+  ellipse(g, 46, cy + 3, 5, 4, lighten(p.belly, 0.25));
+  // Face: two eyes and a tiny beak, all inside the circle.
+  rect(g, 44, cy - 2, 2, 2, lighten(p.belly, 0.4));
+  rect(g, 48, cy - 2, 2, 2, lighten(p.belly, 0.4));
+  rect(g, 43, cy - 3, 3, 1, p.dark);
+  rect(g, 47, cy - 3, 3, 1, p.dark);
+  poly(g, [[50, cy + 1], [55, cy + 3], [50, cy + 5]], p.accent);
+  put(g, 54, cy + 3, INK);
+  ctx.geo = { cx: 40, cy, rx: r, ry: r, hx: 47, hy: cy - 1, hr: 6, legTop: ground - 5, ground };
+}
+
+/**
+ * Chirpet, drawn on its own (0.76.30).
+ *
+ * The note: "a stub-tailed squab no bigger than a fist, all gape and no neck." So: a
+ * small body, a head held *above* it on a short neck (the one bird in the trio with a
+ * visible separation), a wedge beak pointing forward and a tail that breaks the
+ * outline behind. It is the only one of the three with an open gap between head and
+ * body, which is what keeps it away from Fluffin's puff.
+ */
+function chirpBird(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const bobY = bob + (frame === 3 || frame === 4 ? 1 : 0);
+  const cy = ground - 13 + bobY;
+  const hy = ground - 26 + bobY;
+  // Legs and feet.
+  rect(g, 36, ground - 6, 2, 6, p.dark);
+  rect(g, 41, ground - 6, 2, 6, p.dark);
+  poly(g, [[34, ground], [38, ground], [37, ground - 2]], p.dark);
+  poly(g, [[40, ground], [44, ground], [43, ground - 2]], p.dark);
+  // Tail: three feathers breaking the outline behind the body.
+  poly(g, [[31, cy - 1], [20, cy - 6], [23, cy + 1]], p.accent2);
+  poly(g, [[31, cy + 1], [19, cy + 2], [24, cy + 5]], p.accent2);
+  // Body: a small teardrop, chest forward.
+  ellipse(g, 38, cy, 9, 8, p.body);
+  ellipse(g, 42, cy - 1, 7, 7, p.body);
+  // Neck and head, held above the body — the gap a player can see.
+  rect(g, 42, hy + 3, 5, cy - hy - 1, p.body);
+  ellipse(g, 44, hy, 7, 6, p.body);
+  // Beak: a wedge, the sharpest shape on the sprite.
+  poly(g, [[50, hy], [57, hy + 2], [50, hy + 4]], p.accent);
+  // Colour.
+  ellipse(g, 38, cy + 4, 7, 4, mix(p.body, p.dark, 0.4));
+  ellipse(g, 43, cy - 2, 5, 4, mix(p.body, p.light, 0.4));
+  rect(g, 40, hy - 4, 8, 2, mix(p.body, p.light, 0.35));
+  rect(g, 45, hy - 1, 2, 2, lighten(p.belly, 0.4));
+  rect(g, 44, hy - 2, 3, 1, p.dark);
+  rect(g, 49, hy - 2, 3, 1, p.dark);
+  rect(g, 54, hy + 2, 2, 1, INK);
+  ctx.geo = { cx: 38, cy, rx: 9, ry: 8, hx: 44, hy, hr: 7, legTop: ground - 6, ground };
+}
+
+/**
+ * Thistlewick, drawn on its own (0.76.30).
+ *
+ * It shared the biped plan with everything else upright, and it has to stay away from
+ * Stalkthorn, which is a column: three neat pads stacked, a few big thorns, a knobbed
+ * head on top. This is the opposite envelope — a bush: as wide at the base as it is
+ * tall, ragged all the way round, a dozen small thorns breaking the outline in every
+ * direction, and the face set low in the tangle rather than carried above it.
+ */
+function thistleBush(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 15 + bob;
+  const shiver = frame === 3 || frame === 4 ? 1 : 0;
+  void shiver;
+  /*
+   * Silhouette first: a dome of tangle, 30 px wide at the base and 22 tall, made of
+   * five overlapping lumps so the edge is never a smooth curve, with small thorns all
+   * around it. Two root-legs under the middle. No head above the mass.
+   */
+  ellipse(g, 38, cy + 4, 14, 7, p.body);
+  ellipse(g, 31, cy, 9, 8, p.body);
+  ellipse(g, 45, cy - 1, 9, 9, p.body);
+  ellipse(g, 38, cy - 6, 10, 7, p.body);
+  ellipse(g, 34, cy + 1, 8, 7, p.body);
+  // Thorns: a ring of them, angled outward, of two lengths so the edge is ragged.
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2 + 0.2;
+    const x = Math.round(38 + Math.cos(a) * 14);
+    const y = Math.round(cy + Math.sin(a) * 11);
+    const len = i % 2 === 0 ? 8 : 5;
+    const tipX = Math.round(x + Math.cos(a) * len);
+    const tipY = Math.round(y + Math.sin(a) * len);
+    // A thistle spine: a broad base on the outline narrowing to a point, drawn wide
+    // enough (4-5 px) that it survives the down-sample to 64.
+    poly(
+      g,
+      [
+        [Math.round(x - Math.sin(a) * 3), Math.round(y + Math.cos(a) * 3)],
+        [tipX, tipY],
+        [Math.round(x + Math.sin(a) * 3), Math.round(y - Math.cos(a) * 3)],
+      ],
+      p.body,
+    );
+    put(g, tipX, tipY - (Math.sin(a) > 0 ? 0 : 1), p.body);
+  }
+  // Root-legs: two, splayed, short — the bush sits on them, not above them.
+  poly(g, [[31, ground - 10], [36, ground - 10], [33, ground], [27, ground]], p.dark);
+  poly(g, [[40, ground - 10], [45, ground - 10], [49, ground], [42, ground]], p.dark);
+
+  // Colour: grey thistle. Body in the mid tone, the lower half and the thorn bases in
+  // the dark, tips pale — a grey-green knot rather than a green bush, so it does not
+  // read as Mossip's cousin.
+  ellipse(g, 38, cy + 4, 14, 7, p.body);
+  ellipse(g, 31, cy, 9, 8, mix(p.body, p.dark, 0.25));
+  ellipse(g, 45, cy - 1, 9, 9, p.body);
+  ellipse(g, 38, cy - 6, 10, 7, mix(p.body, p.light, 0.22));
+  ellipse(g, 34, cy + 1, 8, 7, p.body);
+  rect(g, 26, cy + 8, 26, 3, mix(p.body, p.dark, 0.5));
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2 + 0.2;
+    const x = Math.round(38 + Math.cos(a) * 13);
+    const y = Math.round(cy + Math.sin(a) * 10);
+    put(g, x, y, mix(p.body, p.dark, 0.3));
+  }
+  // The face, low in the tangle: two lit pixels under a brow, and a dark mouth.
+  rect(g, 42, cy + 1, 2, 2, lighten(p.belly, 0.35));
+  rect(g, 46, cy + 1, 2, 2, lighten(p.belly, 0.35));
+  rect(g, 41, cy, 3, 1, INK);
+  rect(g, 45, cy, 3, 1, INK);
+  put(g, 45, cy + 5, INK);
+  ctx.geo = { cx: 38, cy, rx: 15, ry: 11, hx: 40, hy: cy + 1, hr: 6, legTop: ground - 10, ground };
+}
+
+/**
+ * Mossip, drawn on its own (0.76.30).
+ *
+ * In the battle frame it was Spriglet's twin: a green mound with the same two bud
+ * stems on top, at the same value. The note says "a palmful of wet moss with two
+ * pinprick eyes and no other shape it will commit to", so the envelope is a cushion:
+ * LOW and WIDE — wider than it is tall, the dome flattened across the top, no bud
+ * stems at all, a texture of clumped tufts breaking the outline in four places, and
+ * the face a small dark notch low on the front rather than two stems pointing up.
+ */
+function mossCushion(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 58;
+  const cy = ground - 12 + bob;
+  const breathe = frame === 2 || frame === 5 ? 1 : 0;
+  /*
+   * Silhouette first: a low flattened dome, 38 px wide and 22 tall, with clumps of
+   * moss breaking the edge at four points around it. No stems, no ears, nothing
+   * vertical — at 1x it is a mat with a face, which is what a moss cushion is.
+   */
+  ellipse(g, 40, cy + 3, 19, 9 + breathe, p.body);
+  ellipse(g, 40, cy - 1, 15, 6 + breathe, p.body);
+  // Flat top: the dome is worn down, not built up.
+  rect(g, 30, cy - 6 - breathe, 20, 2, p.body);
+  // Tufts: clumps that stand *proud of* the dome, so the edge is knotted rather than
+  // smooth. Each is a lobe whose centre sits on the outline, plus a small bud root.
+  for (const [x, y] of [
+    [22, cy + 1],
+    [29, cy - 7],
+    [40, cy - 9],
+    [50, cy - 8],
+    [59, cy + 1],
+    [55, cy + 6],
+  ] as [number, number][]) {
+    ellipse(g, x, y, 4, 3, p.body);
+    put(g, x, y - 4, p.body);
+    put(g, x + 1, y - 4, p.body);
+  }
+  // Snout: a low blunt wedge off the front, so the face is part of the silhouette.
+  poly(g, [[52, cy + 4], [61, cy + 2], [62, cy + 6], [53, cy + 8]], p.body);
+  // The mouth is a line inside the snout, not a cut through it: a cut this small is
+
+
+  // Value: this is the deep moss, not the bright sprout. The mass takes the type's
+  // dark tone and only the crown of the dome and the tuft tops take the mid, so at
+  // 14 px in the world, Spriglet is a pale green and Mossip is a near-black-green mat.
+  //
+  // (Everything above was drawn in p.body for the silhouette pass; this repaints it.)
+  const deep = mix(p.dark, INK, 0.3);
+  const mossLit = mix(p.dark, p.body, 0.62);
+  ellipse(g, 40, cy + 3, 19, 9 + breathe, deep);
+  rect(g, 22, cy + 6, 36, 4, mix(deep, INK, 0.35));
+  ellipse(g, 40, cy - 1, 15, 6 + breathe, mix(deep, mossLit, 0.22));
+  rect(g, 30, cy - 6 - breathe, 20, 2, mix(deep, mossLit, 0.5));
+  for (const [x, y] of [
+    [22, cy + 1],
+    [29, cy - 7],
+    [40, cy - 9],
+    [50, cy - 8],
+    [59, cy + 1],
+    [55, cy + 6],
+  ] as [number, number][]) {
+    ellipse(g, x, y, 4, 3, mix(deep, mossLit, 0.3));
+    put(g, x, y - 4, mossLit);
+    put(g, x + 1, y - 4, mossLit);
+  }
+  poly(g, [[52, cy + 4], [61, cy + 2], [62, cy + 6], [53, cy + 8]], mix(deep, mossLit, 0.45));
+
+  // Wet moss: a scatter of pale flecks across the dome, densest on the lit side.
+  for (const [x, y] of [
+    [27, cy - 3],
+    [33, cy - 1],
+    [38, cy - 4],
+    [45, cy - 2],
+    [50, cy - 5],
+    [30, cy + 3],
+    [44, cy + 4],
+  ] as [number, number][]) put(g, x, y, lighten(p.body, 0.25));
+  // Face: the eyes sit low, in the snout, under a dark brow.
+  rect(g, 54, cy + 2, 2, 2, lighten(p.belly, 0.35));
+  rect(g, 58, cy + 2, 2, 2, lighten(p.belly, 0.35));
+  rect(g, 53, cy + 1, 3, 1, INK);
+  rect(g, 58, cy + 1, 3, 1, INK);
+  rect(g, 55, cy + 5, 4, 1, INK);
+  ctx.geo = { cx: 40, cy, rx: 19, ry: 10, hx: 52, hy: cy + 3, hr: 6, legTop: cy + 10, ground };
+}
+
+/**
  * Creepcap, drawn on its own (0.76.29).
  *
  * Its note was already right: "a short stalk under a cap the width of a dinner
@@ -7137,7 +7382,15 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     geo: {},
   };
   let generic = false;
-  if (species.name === 'Creepcap') {
+  if (species.name === 'Fluffin') {
+    puffBird(ctx);
+  } else if (species.name === 'Chirpet') {
+    chirpBird(ctx);
+  } else if (species.name === 'Thistlewick') {
+    thistleBush(ctx);
+  } else if (species.name === 'Mossip') {
+    mossCushion(ctx);
+  } else if (species.name === 'Creepcap') {
     creepCap(ctx);
   } else if (species.name === 'Stalkthorn') {
     stalkThorn(ctx);

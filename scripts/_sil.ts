@@ -8,7 +8,7 @@
  *
  *   node node_modules/.cache/sil.mjs "Spriglet,Thistlevine" 1 sprout-attempt-1
  *
- * Writes C:/work/wildsign-review/art-0.76.29/<tag>-<step>.png
+ * Writes C:/work/wildsign-review/art-0.76.30/<tag>-<step>.png
  */
 import { deflateSync } from 'node:zlib';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -151,7 +151,7 @@ list.forEach((sp, i) => {
 });
 if (list[0]) blit(cell(list[0]), pad, pad + CREATURE_H + pad, 8);
 
-mkdirSync('C:/work/wildsign-review/art-0.76.29', { recursive: true });
-const file = `C:/work/wildsign-review/art-0.76.29/${tag}.png`;
+mkdirSync('C:/work/wildsign-review/art-0.76.30', { recursive: true });
+const file = `C:/work/wildsign-review/art-0.76.30/${tag}.png`;
 writeFileSync(file, png(width, height, px));
 console.log(`${file}  ${width}x${height}  step ${step}: ${list.map((s) => s.name).join(', ')}`);

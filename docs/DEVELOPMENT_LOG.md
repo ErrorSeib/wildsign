@@ -1522,3 +1522,22 @@ mushroom at 1x before it reads as a creature.
 `art-shots` was read by eye: the Route 1 world frame shows the roamer envelope survives
 at 14 px, and the Mossip battle frame shows Spriglet and Mossip too close in value —
 the next pass starts with Mossip's own cushion envelope.
+
+### Entry 39 — 0.76.30: Route 1 wild lines get five different envelopes
+
+The 0.76.29 battle frame showed Spriglet and Mossip as the same animal, so the pass
+started there: Mossip is now `mossCushion` — a low wide knobbly mat with no stems, a snout
+low on the front and `mix(p.dark, INK, 0.3)` for a mass — against Spriglet's bright
+vertical seed. Then Thistlewick (`thistleBush`, a ragged thorn dome), Fluffin (`puffBird`,
+a 24 px circle with one tail tuft) and Chirpet (`chirpBird`, head above body on a visible
+neck with a wedge beak).
+
+Three thorn attempts were rejected and the reason is in `docs/creature-art.md`: a spike
+reads as its *base* width, not its length — 3 px tips vanish in the down-sample and 9 px
+one-pixel lines read as spokes. A single ink bar across two eyes also reads as a visor;
+every face now gets per-eye brows.
+
+`art-shots` read by eye: the 1x attack frame shows the Mossip cushion on the player's
+side, and the world roamer frame holds its jagged envelope at 14 px. Dup audit 0 pairs
+≥ 0.90, worst 0.896 Depthlamp/Dynamo. Next: the evolutions of these five (Loamling,
+Mossheart and the rest), then Depthlamp/Dynamo.

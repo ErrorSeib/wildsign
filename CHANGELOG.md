@@ -1,40 +1,26 @@
-## [0.76.29] — the `back` field actually draws, and Creepcap becomes a mushroom
+## [0.76.30] — Route 1 wild lines get their own envelopes
 
 
-## The bug: `back` was drawing half-pixels
-
-`shapeBody` is the shared post-pass that applies a species' `Silhouette` after its
-plan has drawn. Its `ridge` / `spikes` branch drew **one grid cell per spike**, and
-the grid is sampled at `drawScale` (2 for a 96 px frame). One cell is half a sprite
-pixel, so at the final 64×64 the spikes downsampled away: `back: 'spikes'` on
-Stalkthorn changed its mask by nothing at all, while `back: 'shell'` on Snowveil
-worked because a shell is a 24-cell-wide ellipse. The branch now sizes the ornament
-in *drawn* pixels — a triangle 2.4 drawn px wide and 8 tall per spike, one every 10 —
-so every `ridge` and `spikes` row across the roster actually changes its silhouette.
-
-That is why the previous handoff's "0 pairs" was wrong, and why the pair below
-survived two passes: the flag was inert on narrow plans.
-
-## The pair: Stalkthorn drawn on its own
-
-`Oakenby / Stalkthorn` sat at 0.905 because both were the generic biped plan and the
-shape knobs cannot separate them — `bulk` moves flanks, `stance` moves feet, `neck`
-slides the head sideways. No combination moved the pair off 0.901.
-
-So Stalkthorn gets its own plan, from its note: "a waist-high bundle of grey thistle
-on two root-legs, every leaf ending in a spike". `stalkThorn` draws a tall narrow
-stack of three thorn pads, narrower than Oakenby at every height, with thorn tufts
-breaking the outline on both sides and a small knobbed head capping the stack. At 1x
-it is a vertical spiky column on two feet; Oakenby stays a wide low stump. The pair no
-longer appears in the audit at all.
-
-**Worst pair now: 0.896, `Depthlamp / Dynamo` (Gale blobs, stageΔ0).** Second is
-`Monolith / Rimecolossus` at 0.875. `Pyloncrest`, `Grimlet`, `Hollowling`, `Wickling`
-and `Scoria` all move slightly with the corrected spikes.
+Same method as the last three passes: flat ink at 1x before any detail, one render per
+change, 30 minutes a species. Renders: `C:\work\wildsign-review\art-0.76.30\`.
 
 
-See `docs/releases/0.76.29.md`.
+See `docs/releases/0.76.30.md`.
 
+## [0.76.29] — the back field actually draws, and Creepcap becomes a mushroom
+
+shapeBody's ridge/spikes ornament drew one grid cell per spike on a grid sampled at
+drawScale 2 — half a sprite pixel, which vanished at 64x64. Every spikes/ridge row was
+therefore inert on narrow plans, which is why Oakenby/Stalkthorn sat at 0.905 for two
+passes. Ornaments are now sized in drawn pixels.
+
+Stalkthorn left the generic biped plan for `stalkThorn` (a tall narrow thorn stack with
+its head capping it, against Oakenby's wide low stump) and Creepcap got `creepCap` (a
+42 px plate, a 12 px stalk, root-feet and a gill band under the rim). The in-game frames
+were read by eye for the first time: the Route 1 world roamer holds its envelope at 14 px,
+and the Mossip battle frame showed Spriglet and Mossip as the same animal.
+
+Dup audit 0 pairs >= 0.90; worst 0.896 Depthlamp/Dynamo. See `docs/releases/0.76.29.md`.
 ## [0.76.28] — the Finlet line is a rope of ice, and the Spriglet stands up
 
 Silhouette-first again: flat ink at 1x before any detail, one render per change.

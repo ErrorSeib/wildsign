@@ -1,5 +1,32 @@
 # Handoff
 
+Updated 2026-12-08 (v0.76.30). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Current build: v0.76.30 — Route 1's wild lines each have their own envelope
+
+**Shipped:** Mossip (`mossCushion`), Thistlewick (`thistleBush`), Fluffin (`puffBird`) and
+Chirpet (`chirpBird`), joining Creepcap (`creepCap`, 0.76.29) and Stalkthorn
+(`stalkThorn`). Each is a bespoke plan rather than generic `DRAW[arch]` with shape knobs.
+
+Mossip is a low wide dark-green cushion with no stems and a face at floor level — the fix
+for the 0.76.29 battle frame where it was Spriglet's twin. Spriglet stays the bright
+vertical seed.
+
+**Method, unchanged:** flat ink at 1x before any detail (`scripts/_sil.ts`), one render per
+change, 30 minutes a species, revert with the reason written down. Renders for this pass
+are in `C:\work\wildsign-review\art-0.76.30\`.
+
+**Numbers worth keeping:** an ornament reads as its base width, not its tip (4 px base,
+6-8 px point); coil radius must exceed ribbon thickness by 3 px; a fan standing up reads
+as ears; one ink brow across two eyes reads as a visor — use per-eye brows; the `back`
+field's ornaments must be sized in drawn pixels, not cells.
+
+**Dup audit: 0 pairs ≥ 0.90. Worst 0.896 `Depthlamp / Dynamo`**, then `Monolith /
+Rimecolossus` 0.875 and `Obsidrake / Capacitoad` 0.873. Motion audit 0 ink separated.
+
+**Next:** the evolutions of the Route 1 lines (Loamling, Mossheart, Skyswoop,
+Tempestrel, Warblewing, Songstorm), then Depthlamp/Dynamo, then the rest of the 151.
+
 Updated 2026-12-08 (v0.76.29). Read `AGENTS.md` first, then `ROADMAP.md`.
 
 ## Current build: v0.76.29 — the silhouette flags actually draw
