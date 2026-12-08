@@ -2,7 +2,7 @@
 
 Measured from the code with `scripts/art-audit.ts` (`npm run art:audit`), which
 builds the real grids through `creatureGrid()` / `tileGrid()` and counts what they
-paint. Numbers below are from the final build (0.76.22); the before column is 0.76.20.
+paint. Numbers below are from the final build (0.76.23); the before column is 0.76.20.
 
 ## 1. Where the art comes from
 
@@ -30,7 +30,7 @@ light and shadow, and every detail call shades again — all by scaling RGB in p
 | Median per sprite | 12 | **9** |
 | Max per sprite | 35 | **15** |
 | Species over 16 | 46 | **0** |
-| Hard colour edges per sprite (median) | 546 | 526 |
+| Hard colour edges per sprite (median) | 546 | 527 |
 
 Worst offenders at 0.76.20: Cloudhound 35, Marshwake 34, Frondrake 33, Staticub 33,
 Obsidrake 32, Capacitoad 32.
@@ -94,9 +94,29 @@ Petalash, Batticlaw and Gloomwing were on the same list in the first audit but
 measure 55, 65 and 64 — above the median — so they were left alone rather than
 darkened for no measured reason.
 
-Coralcrest barely moved: its area is two large tan wings that come from the second
-type and sit at the ground's own value. Fixing it means redrawing the wing, which is
-not a palette job.
+Coralcrest barely moved (38 → 39 at 0.76.22): its area is two large tan wings that
+come from the second type and sit at the ground's own value. That was never a
+palette job, and 0.76.23 redrew the wings — see §5b.
+
+### 5b. Coralcrest's wings, redrawn (0.76.23)
+
+The wings were one flat triangle per side, filled with the Stone accent2 and
+spanning almost the whole 64-unit grid. At 1× they read as paper planes, and the tan
+sat at the ground's own value, so the wing mass disappeared into the grass and the
+body was all that was left of the sprite.
+
+The replacement is a **scalloped crystal fan per side**: root at the shoulder, three
+points on the outer edge, two notches between them, a `dark` band along the underside
+and `light` on the points, plus a three-facet crest and (at detail ≥ 2) a fourth
+point between crest and first lobe. All of it is the existing palette — accent2 mid,
+dark under, light edges — and nothing else in the file changed.
+
+**Measured, honestly: contrast is unchanged at 48** (roster median 57, vsGround 40).
+The metric is an area average, so moving the value step from the wing's mass to its
+edges moves no average. What changed is the silhouette — a fan of crystal points
+instead of two slabs — and `final-sprites-x1.png` is where to judge it. Coralcrest
+stays in `LOW_CONTRAST`; if it still reads weak at 1× the next step is the body, not
+the wings.
 
 ## 6. Animation frames
 
@@ -123,7 +143,9 @@ are more saturated than the ground, which is the point — a creature has to rea
 
 ## 8. What is still weak
 
-- **Coralcrest** (39): tan wings at the ground's value. Needs a wing redraw.
+- **Coralcrest** (48): wings redrawn in 0.76.23 from two flat tan triangles to a
+  scalloped crystal fan with a dark underside. Contrast did not move; the silhouette
+  and the ground separation on the wing edge did.
 - **Shadeling / Duskwisp** are lighter than their names imply; they read better now
   but a "shade" creature is no longer dark. Deliberate trade for readability.
 - **Warm types trend one step lighter** than at 0.76.20 (Staticub, Capacitoad,

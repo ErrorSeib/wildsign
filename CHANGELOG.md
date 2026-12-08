@@ -1,3 +1,32 @@
+## [0.76.23] — the five calls, coral wings, and a phone-shaped tablet
+
+Five feel questions sat parked for weeks as "the owner's call". They are decided and
+shipped at the recommended value, each a single constant so it can be overridden in
+a minute: **hitstop 55 ms + a 4-frame camera jolt** on a damaging hit, **battle speed
+1× unchanged** (every line is skippable now), **trainer intro 2.8 s but any key or
+click dismisses it**, **perfect window ±0.055 unchanged** (the bar now draws what it
+scores), and **a miss now gets a 0.32 s dodge** — the third feedback channel it was
+missing. All three motions honour the save's "Reduced" setting.
+
+Found on the way: the player's sprite **turned round when hit**. Its flip is an
+inline `transform` and the shake keyframe replaces it; the flipped copies of the
+shake and the faint sink now carry `scaleX(-1)` through every frame.
+
+**Coralcrest's wings were redrawn.** Its weakness was never colour: two flat tan
+triangles at the ground's own value. Now a scalloped crystal fan per side with a dark
+underside and lit points — same palette. Measured contrast is unchanged (48); this is
+a shape and identity fix and `docs/ART.md` says so.
+
+**The tablet is a phone now.** The phone CSS was keyed on 480 px while the board
+switches at 660/409, so 560×882 drew the desktop menu at 0.281. The breakpoints now
+match the board switch: the tablet gets the restacked menu, the full-window dialog
+and the battle sheet. `test:text` 216 screens, 0 failing.
+
+**BL-096 stays open, measured.** The renderer is 675,898 bytes against 600 kB;
+terser buys 3.0 kB, ESNext 0.9 kB, duplicated literals are 739 bytes. The weight is
+authored content (React 145 kB, art 113, zones 48, store 48, and so on). Removing it
+is a content or contract decision, recorded in `docs/ARCHITECTURE.md`.
+
 ## [0.76.22] — the art pass, finished by eye
 
 The palette lock of 0.76.21 was measured but never looked at, and it had damaged

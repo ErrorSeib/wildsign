@@ -28,8 +28,18 @@ const CUE_SOUND: Record<BattleEvent, () => void> = {
   faint: sfx.faint,
   capture: sfx.caught,
   heal: sfx.heal,
-  miss: sfx.miss,
+  missFoe: sfx.miss,
+  missMe: sfx.miss,
 };
+
+/**
+ * How long the picture holds on the frame a hit lands. Long enough to feel like
+ * impact, short enough that the turn is not waiting on it: the log keeps
+ * running underneath and the player can still skip lines.
+ */
+const HITSTOP_MS = 55;
+/** One dodge, matching the 0.32 s keyframe in `styles.css`. */
+const DODGE_MS = 320;
 
 /** Keep long foe names inside the card without letting them crowd the level. */
 function infoNameClass(name: string): string {
@@ -75,7 +85,17 @@ export function BattleView() {
   useEffect(() => {
     if (!trainerIntro) return;
     const t = window.setTimeout(() => setTrainerIntro(false), 2800);
-    return () => window.clearTimeout(t);
+    // It is character, not a gate: any press or click clears it now, and the
+    // 2.8 s is only there for a player who wants to read it. Capture so the
+    // battle's own confirm key cannot be swallowed by a dead banner.
+    const dismiss = () => setTrainerIntro(false);
+    window.addEventListener('pointerdown', dismiss, { capture: true, once: true });
+    window.addEventListener('keydown', dismiss, { capture: true, once: true });
+    return () => {
+      window.clearTimeout(t);
+      window.removeEventListener('pointerdown', dismiss, true);
+      window.removeEventListener('keydown', dismiss, true);
+    };
   }, [trainerIntro]);
   const [bagTab, setBagTab] = useState<'items' | 'devices'>('items');
   const [strike, setStrike] = useState<{ index: number; name: string } | null>(null);
@@ -90,6 +110,38 @@ export function BattleView() {
   // both in the same render.
   const seen = useRef({ foe: b.foe.uid, me: active.uid, foeHp: b.foe.hp, meHp: active.hp });
   const popId = useRef(0);
+  // Impact: the frame holds, then the camera jolts. Both are skipped under the
+  // save's "Reduced" animation setting, which already parks the shake.
+  const [hitstop, setHitstop] = useState(false);
+  const [dodge, setDodge] = useState({ foe: false, me: false });
+  const impacts = useRef<number[]>([]);
+  const screen = useRef<HTMLDivElement>(null);
+  useEffect(
+    () => () => {
+      for (const t of impacts.current) window.clearTimeout(t);
+    },
+    [],
+  );
+  /**
+   * The camera jolt, four frames of a few pixels.
+   *
+   * It is driven here rather than by a class because `.battle-screen` already
+   * owns the battle-entry animation, and swapping `animation-name` to shake it
+   * would replay that flash on every hit. An inline transform touches no other
+   * rule.
+   */
+  const joltCamera = () => {
+    const el = screen.current;
+    if (!el) return;
+    const steps = ['translate(-4px, 2px)', 'translate(3px, -2px)', 'translate(-1px, 1px)', ''];
+    steps.forEach((tf, i) =>
+      impacts.current.push(
+        window.setTimeout(() => {
+          if (el.isConnected) el.style.transform = tf;
+        }, i * 40),
+      ),
+    );
+  };
   useEffect(() => {
     const prev = seen.current;
     seen.current = { foe: b.foe.uid, me: active.uid, foeHp: b.foe.hp, meHp: active.hp };
@@ -104,7 +156,21 @@ export function BattleView() {
     }
     if (!fresh.length) return;
     // The punch lands when the damage does, not when the button was pressed.
-    if (fresh.some((p) => !p.heal)) sfx.hit();
+    if (fresh.some((p) => !p.heal)) {
+      sfx.hit();
+      if (!game.s.settings.reducedMotion) {
+        // Hold the impact frame, then jolt. The hold is the hitstop: the sprite's
+        // own shake is paused by `.battle-screen.hitstop`, and the white-hot
+        // flash it would have started with is drawn statically instead.
+        setHitstop(true);
+        impacts.current.push(
+          window.setTimeout(() => {
+            setHitstop(false);
+            joltCamera();
+          }, HITSTOP_MS),
+        );
+      }
+    }
     setPops((p) => ({
       foe: fresh.find((x) => x.side === 'foe') ?? p.foe,
       me: fresh.find((x) => x.side === 'me') ?? p.me,
@@ -147,9 +213,23 @@ export function BattleView() {
   }, [b.phase]);
 
   // The engine raises explicit cues; this only plays the ones it has not played.
+  // A miss also moves the defender out of the way, which is the third channel a
+  // miss was missing: text, sound and now motion.
   const playedCues = useRef(0);
   useEffect(() => {
-    for (let i = playedCues.current; i < b.events.length; i++) CUE_SOUND[b.events[i]]();
+    const hop = (side: 'foe' | 'me') => {
+      if (game.s.settings.reducedMotion) return;
+      setDodge((d) => ({ ...d, [side]: true }));
+      impacts.current.push(
+        window.setTimeout(() => setDodge((d) => ({ ...d, [side]: false })), DODGE_MS),
+      );
+    };
+    for (let i = playedCues.current; i < b.events.length; i++) {
+      const cue = b.events[i];
+      CUE_SOUND[cue]();
+      if (cue === 'missFoe') hop('me');
+      if (cue === 'missMe') hop('foe');
+    }
     playedCues.current = b.events.length;
   }, [b.events.length]);
 
@@ -187,7 +267,10 @@ export function BattleView() {
   const boostedTypes = weather ? WEATHER_BOOST[weather] : [];
 
   return (
-    <div className={`battle-screen${panel === 'main' ? '' : ' panel-open'}`}>
+    <div
+      ref={screen}
+      className={`battle-screen${panel === 'main' ? '' : ' panel-open'}${hitstop ? ' hitstop' : ''}`}
+    >
       <BattleArena
         zone={game.zone()}
         accent={foeStyle.main}
@@ -242,7 +325,7 @@ export function BattleView() {
 
       <div
         key={b.foe.uid}
-        className={`battle-foe ${pops.foe && !pops.foe.heal ? 'struck' : ''} ${b.foe.hp <= 0 ? 'fainted' : ''}`}
+        className={`battle-foe ${pops.foe && !pops.foe.heal ? 'struck' : ''} ${dodge.foe ? 'dodged' : ''} ${b.foe.hp <= 0 ? 'fainted' : ''}`}
       >
         <CreatureSprite
           species={foeSpecies}
@@ -259,7 +342,7 @@ export function BattleView() {
 
       <div
         key={active.uid}
-        className={`battle-player ${pops.me && !pops.me.heal ? 'struck' : ''} ${active.hp <= 0 ? 'fainted' : ''}`}
+        className={`battle-player ${pops.me && !pops.me.heal ? 'struck' : ''} ${dodge.me ? 'dodged' : ''} ${active.hp <= 0 ? 'fainted' : ''}`}
       >
         <CreatureSprite
           species={activeSpecies}

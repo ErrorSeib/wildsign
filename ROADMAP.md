@@ -39,6 +39,9 @@ Exit: E9 and E10 hold; the gate enforces E9 forever. **Met.**
 - BL-014 **done** (v0.69.0): every act has its own reply.
 - **BL-013 open:** Mercy conditions on named trainers (currently wild only).
 - **BL-015 open:** measure wild battle length against the 3–6 turn budget.
+- **Feel decisions done (v0.76.23):** hitstop 55 ms + camera jolt, battle speed
+  1×, dismissible trainer intro, perfect window ±0.055, miss dodge. The numbers
+  and the reasoning are `docs/FEEL.md` §9.
 
 Exit: E3 and E8 hold. E8 holds; E3 is unmeasured.
 
@@ -93,11 +96,11 @@ readable.
 
 - BL-092 **done** (v0.76.7): held touch pad, multitouch, pointer capture,
   `touch-action`, coarse-pointer sizes.
-- **BL-093 next:** responsive stage and compact layout — portrait camera showing
-  fewer tiles at a larger scale, stacked menus, readable text at 390×844, and a
-  landscape pass; desktop and controller parity preserved.
-- **BL-094 queued:** Android packaging (Capacitor or Tauri) once the layout is
-  proven in a phone-width browser.
+- **BL-093 done (v0.76.23):** phone board, stacked menus, battle sheet, 216-screen
+  text QA, and the tablet fix that keys the phone CSS on the board switch. What
+  is left is a human session on a phone, not code.
+- **BL-094 next:** Android packaging (Capacitor or Tauri) — the layout is proven
+  in a phone-width browser at both sizes.
 
 Exit: a new player can read dialogue and walk with one thumb at 390×844 and in
 landscape, and desktop is unchanged.

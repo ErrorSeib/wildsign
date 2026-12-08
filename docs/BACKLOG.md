@@ -85,18 +85,26 @@ the current milestone, P2 next, P3 later.
 - ~~**BL-092** The on-screen pad only stepped once per click: no hold-to-walk,
   no multitouch, no touch-action.~~ Closed v0.76.7 — the pad feeds the shared
   `WalkInput` clock, one hold per pointer, pointer capture, coarse-pointer sizes.
-- **BL-093** Responsive stage and compact layout (next). The game is a fixed
-  1280×720 stage; a 390 px phone fits it at 0.25× with ~4 px text. Needs a
-  portrait camera that shows fewer tiles at a larger scale, stacked menus,
-  readable text, landscape support, and a text/target QA pass at phone sizes
-  while desktop and controller parity are preserved.
+- ~~**BL-093** Responsive stage and compact layout.~~ Closed v0.76.23 — the phone
+  board, the stacked menus, the battle sheet and 216-screen text QA landed in
+  0.76.12–0.76.17; 0.76.23 closed the last gap by keying the phone CSS on the
+  board switch (659/408 px) instead of 480 px, so a 560×882 tablet gets the
+  phone layouts rather than the desktop card at 0.281. What remains is a human
+  session on a phone (see `HANDOFF.md`), not code.
 - **BL-094** Android distribution (queued). Capacitor or Tauri target once
   BL-093 is proven in a phone-width browser; keep Windows and Linux packages.
 - **BL-095** Window the field guide (P1). All 151 cards mount at once; the guide
   sampled 29 FPS with its clock stopped. Virtualise the shelves.
-- **BL-096** Reconcile the renderer bundle contract (P1). 669.49 kB against the
-  600 kB contract in `docs/ARCHITECTURE.md`: trim with measurements or raise the
-  contract with a recorded reason.
+- **BL-096** Reconcile the renderer bundle contract (P1, **measured 0.76.23**).
+  **677,383 bytes** against the 600 kB contract. Measured, not guessed: terser +
+  ES2022 saves 3.0 kB, ESNext target 0.9 kB, duplicated literals are 739 bytes.
+  The weight is content — React 145 kB, `creatureArt` 113, `zones` 48, `store`
+  48, `creatures` 30, `north` 25, `interiors` 24, menus 22, `lowPolyMap` 20,
+  `act` 18, eight `acts/*` 48 together. The 76 kB therefore needs a **decision**,
+  not a technique: (a) cut content, (b) lazy-load a screen — a fetch at the
+  moment a battle starts, the stall class `docs/PERFORMANCE.md` fights, or
+  (c) split the boot into two files, which changes no shipped byte and is a
+  number trick. Table in `docs/ARCHITECTURE.md`.
 
 ## Engineering
 

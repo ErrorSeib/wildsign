@@ -3382,13 +3382,66 @@ function evolveBack(ctx: Ctx): void {
       }
     }
     if (form === 4) {
-      // Coralcrest: crystal wings and a taller crown spire.
+      // Coralcrest: a scalloped crystal fan on each side, not one flat slab.
+      //
+      // The old wings were a single tan triangle each, filled flat, spanning almost
+      // the whole grid. At 1x they read as two paper planes and — measured — the
+      // tan sat at the ground's own value, so the wing mass disappeared into the
+      // grass and only the body was left. The fan keeps a mass (a mass is what
+      // reads against grass) but notches its outer edge into three crystal points,
+      // and carries a `dark` band along the underside, which is the step that
+      // separates wing from ground. Same palette: accent2 mid, dark under, light
+      // on the tips.
       for (const side of [-1, 1]) {
-        poly(g, [[24, 42 + bob], [side < 0 ? 2 : 62, 18 + bob], [side < 0 ? 10 : 54, 42 + bob], [28, 50 + bob]], p.accent2);
-        poly(g, [[26, 42 + bob], [side < 0 ? 12 : 52, 28 + bob], [side < 0 ? 16 : 48, 46 + bob]], p.light);
+        const m = (x: number): number => (side < 0 ? x : 64 - x);
+        // Root at the shoulder, three points on the outer edge, two notches between.
+        poly(
+          g,
+          [
+            [m(29), 35 + bob],
+            [m(19), 21 + bob],
+            [m(11), 20 + bob],
+            [m(16), 29 + bob],
+            [m(5), 31 + bob],
+            [m(14), 39 + bob],
+            [m(3), 45 + bob],
+            [m(20), 53 + bob],
+          ],
+          p.accent2,
+        );
+        // The underside turns away from the light: one dark edge, not a gradient.
+        // Kept to the trailing edge — a wide band read as a second sail under the
+        // wing and pulled the fan's weight down away from the body.
+        poly(
+          g,
+          [
+            [m(13), 40 + bob],
+            [m(3), 45 + bob],
+            [m(17), 53 + bob],
+          ],
+          p.dark,
+        );
+        // The points catch the light, and the root edge stays lit so the fan reads as
+        // attached to the shoulder rather than floating beside it.
+        put(g, m(11), 20 + bob, p.light);
+        put(g, m(10), 21 + bob, p.light);
+        put(g, m(5), 31 + bob, p.light);
+        put(g, m(3), 45 + bob, p.light);
+        thickLine(g, m(24), 28 + bob, m(15), 21 + bob, 1, p.light);
       }
-      poly(g, [[28, 30 + bob], [32, 6 + bob], [36, 30 + bob]], p.accent);
-      if (detail >= 2) poly(g, [[18, 48 + bob], [10, 18 + bob], [24, 40 + bob]], p.accent2);
+      // The crest: one tall shard, lit down its face so it is not blue on blue.
+      poly(g, [[28, 32 + bob], [32, 6 + bob], [36, 32 + bob]], p.accent2);
+      thickLine(g, 31, 9 + bob, 31, 31 + bob, 1, p.light);
+      thickLine(g, 33, 10 + bob, 35, 31 + bob, 1, p.dark);
+      if (detail >= 2) {
+        // A fourth point on each fan, set between the crest and the first lobe: the
+        // evolutions grow more crystal without growing a second shape.
+        for (const side of [-1, 1]) {
+          const m = (x: number): number => (side < 0 ? x : 64 - x);
+          poly(g, [[m(27), 32 + bob], [m(22), 14 + bob], [m(24), 30 + bob]], p.accent2);
+          put(g, m(22), 14 + bob, p.light);
+        }
+      }
     }
     if (form === 5 && signature === 2 && detail >= 1) {
       // Flurrend's frost aura: a wide ring behind the body, so the creature

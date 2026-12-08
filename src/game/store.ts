@@ -142,7 +142,18 @@ export interface DialogState {
 }
 
 /** Sound cues the battle raises at the moment they happen, not by reading text. */
-export type BattleEvent = 'levelUp' | 'faint' | 'heal' | 'capture' | 'miss';
+/**
+ * Cues the UI plays once each. A miss is split by side because the answer to it
+ * is the defender sidestepping: text and sound alone left a miss answering in
+ * one channel, and a dodge needs to know whose creature it was.
+ */
+export type BattleEvent =
+  | 'levelUp'
+  | 'faint'
+  | 'heal'
+  | 'capture'
+  | 'missFoe'
+  | 'missMe';
 
 export { MERCY_CALM } from './act';
 
@@ -1907,9 +1918,10 @@ export class Game {
     }
     if (Math.random() * 100 > move.acc) {
       lines.push(`${userName}'s attack missed.`);
-      // A miss used to answer in text only. It gets a sound of its own so the
-      // player hears "that did nothing" on the same frame the line arrives.
-      this.battleCue('miss');
+      // A miss used to answer in text only. It gets a sound and a dodge on the
+      // defender, so the player hears and sees "that did nothing" on the same
+      // frame the line arrives. The side matters: the cue names who missed.
+      this.battleCue(this.battle?.foe.uid === user.uid ? 'missFoe' : 'missMe');
       return;
     }
 

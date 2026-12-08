@@ -2907,9 +2907,102 @@ img.pixel,
   }
 }
 
-.battle-foe.struck .battle-sprite,
-.battle-player.struck .battle-sprite {
+/* The player's sprite is drawn flipped (inline `transform: scaleX(-1)`), and an
+   animated `transform` replaces the inline one — so a hit used to turn the
+   player's creature round for a third of a second. The flipped copies carry the
+   mirror through every frame instead. */
+@keyframes struck-shake-flip {
+  0%,
+  100% {
+    transform: translate(0, 0) scaleX(-1);
+  }
+  20% {
+    transform: translate(-8px, 3px) scaleX(-1);
+  }
+  45% {
+    transform: translate(6px, -4px) scaleX(-1);
+  }
+  70% {
+    transform: translate(-4px, 2px) scaleX(-1);
+  }
+}
+
+.battle-foe.struck .battle-sprite {
   animation: struck-shake 0.32s steps(4), struck-flash 0.32s steps(4);
+}
+.battle-player.struck .battle-sprite {
+  animation: struck-shake-flip 0.32s steps(4), struck-flash 0.32s steps(4);
+}
+
+/*
+ * Hitstop: the picture holds on the frame the hit lands.
+ *
+ * 55 ms of `animation: none` plus a static white-hot flash — the shake's own
+ * first frame, drawn instead of played — and then the shake and the camera jolt
+ * begin. Without the pause the two run together and the hit reads as a wobble;
+ * with it there is a beat between contact and reaction, which is what makes the
+ * hit feel like it landed. `BattleView` removes the class, so the shake starts
+ * cleanly from its first keyframe.
+ */
+.battle-screen.hitstop .battle-sprite {
+  animation: none;
+}
+.battle-screen.hitstop .battle-foe.struck .battle-sprite,
+.battle-screen.hitstop .battle-player.struck .battle-sprite {
+  filter: drop-shadow(8px 10px 0 rgba(0, 0, 0, 0.25)) brightness(2.6) saturate(0.25);
+}
+
+/*
+ * A miss moves the defender, which is the third channel a miss did not have.
+ * The player's copy carries `scaleX(-1)` so the hop does not turn them round, and
+ * the sign of X is mirrored with it: both creatures step away from the middle.
+ */
+@keyframes miss-hop {
+  0%,
+  100% {
+    transform: translate(0, 0);
+  }
+  30% {
+    transform: translate(-12px, -7px);
+  }
+  65% {
+    transform: translate(-5px, 0);
+  }
+}
+@keyframes miss-hop-flip {
+  0%,
+  100% {
+    transform: translate(0, 0) scaleX(-1);
+  }
+  30% {
+    transform: translate(12px, -7px) scaleX(-1);
+  }
+  65% {
+    transform: translate(5px, 0) scaleX(-1);
+  }
+}
+.battle-foe.dodged .battle-sprite {
+  animation: miss-hop 0.32s steps(3);
+}
+.battle-player.dodged .battle-sprite {
+  animation: miss-hop-flip 0.32s steps(3);
+}
+
+/* A fainted player sprite kept the flip for the same reason: faint-sink animates
+   `transform`, so the mirror has to be part of the keyframes. */
+@keyframes faint-sink-flip {
+  0% {
+    transform: translate(0, 0) rotate(0deg) scaleX(-1);
+    opacity: 1;
+  }
+  55% {
+    transform: translate(0, 14px) rotate(-3deg) scaleX(-1);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate(0, 26px) rotate(-6deg) scaleX(-1);
+    opacity: 0.25;
+  }
 }
 
 /* A fainted creature used to stay standing while the log said it had fainted,
@@ -2933,6 +3026,9 @@ img.pixel,
 .battle-player.fainted .battle-sprite {
   animation: faint-sink 0.5s steps(5) forwards;
   filter: saturate(0.35) brightness(0.7);
+}
+.battle-player.fainted .battle-sprite {
+  animation: faint-sink-flip 0.5s steps(5) forwards;
 }
 
 @keyframes zone-in {
@@ -3928,11 +4024,19 @@ html.fx-lite .arena-rays {
  * width, with its own type size, because a line of dialogue is the one thing a
  * player cannot do without and 4px text is not a layout.
  *
- * The menu is deliberately NOT reflowed here. It is a 904px card with twelve
- * fixed grid templates and an 820px shop table; shrinking its box without
- * restacking those clips content instead of adapting it. See HANDOFF.md.
+ * The menu is deliberately NOT reflowed *here* — that is the next block. It is a
+ * 904px card with twelve fixed grid templates and an 820px shop table; shrinking
+ * its box without restacking those clips content instead of adapting it.
+ *
+ * THE NUMBERS FOLLOW THE BOARD, NOT A DEVICE. `frameFor()` gives the 1280x720
+ * board while it still fits at 0.5 or better, which is `w < 660 || h < 409`
+ * (1280 + 40 gutter, 720 + 50 gutter + 24 top). 659/408 are those two numbers
+ * minus one, so every phone rule below applies exactly when `.stage` becomes a
+ * phone board. They used to be 480/460, which left a 560x882 tablet — a phone
+ * board, at 0.375 — rendering the desktop menu card at 0.28. If the board
+ * thresholds in `layout.ts` ever move, these move with them.
  */
-@media (max-width: 480px), (max-height: 460px) {
+@media (max-width: 659px), (max-height: 408px) {
   .dialog-stage {
     position: fixed;
     left: 0;
@@ -3989,7 +4093,7 @@ html.fx-lite .arena-rays {
  * grids below become single columns, the body scrolls, and the controls keep a
  * 40px minimum so a thumb can hit them.
  */
-@media (max-width: 480px), (max-height: 460px) {
+@media (max-width: 659px), (max-height: 408px) {
   .overlay-stage {
     position: fixed;
     left: 0;
@@ -4151,7 +4255,7 @@ html.fx-lite .arena-rays {
 
 /* Three surfaces hold a fixed-width shape of their own. On a phone each gets a
    shape that fits the column it is in rather than overflowing it. */
-@media (max-width: 480px), (max-height: 460px) {
+@media (max-width: 659px), (max-height: 408px) {
   /* An evolution family is one shelf; on a phone the shelf itself wraps and the
      cards share the row instead of holding 160px each. */
   .dex-line {
@@ -4184,7 +4288,7 @@ html.fx-lite .arena-rays {
   }
 }
 
-@media (max-width: 480px), (max-height: 460px) {
+@media (max-width: 659px), (max-height: 408px) {
   /* flex:1 with the default min-width:auto pins each keeper card to its
      content, and three of them do not fit a 390px column. */
   .keepers-row {
@@ -4208,7 +4312,7 @@ html.fx-lite .arena-rays {
  * sheet's head carries the active creature's HP, so covering the cards while it
  * is open loses nothing you need to choose a move.
  */
-@media (max-width: 480px) and (max-aspect-ratio: 2/3) {
+@media (max-width: 659px) and (max-aspect-ratio: 2/3) {
   .battle-screen {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -4376,7 +4480,7 @@ html.fx-lite .arena-rays {
  * fallback: landscape gets the identical sheet budget (`inset: 48px 6px 100px`)
  * with the cards side by side above it.
  */
-@media (max-height: 460px) and (min-aspect-ratio: 1/1) {
+@media (max-height: 408px) and (min-aspect-ratio: 1/1) {
   .battle-screen {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -4536,7 +4640,7 @@ html.fx-lite .arena-rays {
  * press. (Without this the toast is `position: absolute` at the bottom, which is
  * what put it over the grid.)
  */
-@media (max-width: 480px), (max-height: 460px) {
+@media (max-width: 659px), (max-height: 408px) {
   .battle-stage {
     position: fixed;
     left: 0;
@@ -4600,7 +4704,7 @@ html.fx-lite .arena-rays {
  * The FPS chip is hidden while a toast is showing rather than given a gutter:
  * the gutter shortened the toast's lines and the chip still sat on them.
  */
-@media (max-width: 480px) and (max-aspect-ratio: 2/3) {
+@media (max-width: 659px) and (max-aspect-ratio: 2/3) {
   .battle-screen {
     grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
   }
@@ -4631,7 +4735,7 @@ html.fx-lite .arena-rays {
   }
 }
 
-@media (max-height: 460px) and (min-aspect-ratio: 1/1) {
+@media (max-height: 408px) and (min-aspect-ratio: 1/1) {
   .battle-screen {
     grid-template-rows: auto auto minmax(0, 1fr);
   }
@@ -4655,7 +4759,7 @@ html.fx-lite .arena-rays {
   }
 }
 
-@media (max-width: 480px), (max-height: 460px) {
+@media (max-width: 659px), (max-height: 408px) {
   /* A debug chip, hidden only while the toast band is up. */
   .battle-stage.in-battle:has(> .toast) > .fps-meter {
     display: none;

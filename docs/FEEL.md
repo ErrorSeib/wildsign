@@ -69,8 +69,8 @@ answer in at least three; an important outcome in all four.
 
 | action | visual | audio | motion | text | channels |
 | --- | --- | --- | --- | --- | --- |
-| a damaging hit | hurt pose + damage pop | `sfx.hit()` | 320 ms shake, `steps(4)` | 3–4 lines | **4** |
-| a miss | — | — | — | "…'s attack missed." | **1** |
+| a damaging hit | hurt pose + damage pop | `sfx.hit()` | 55 ms hold, 320 ms shake + camera jolt | 3–4 lines | **4** |
+| a miss | dodge (defender hops back) | `sfx.miss()` | 320 ms hop | "…'s attack missed." | **4** (was 1) |
 | a type-weakness / weather hit | damage number | — | — | "The motes boosts Verdant moves (1.5×)!" | **2** |
 | a catch | over-card + caught sprite | `sfx.caught()` | — | result lines | **3** |
 | a level-up | XP bar + over-card lines | `sfx.levelUp()` | — | lines | **3** |
@@ -109,10 +109,12 @@ round every 1.46 s, so it can be anticipated rather than pure-reacted.
 
 ## 5. Hitstop and camera
 
-There is **no hitstop** anywhere, and **no camera shake**. Impact feedback is the
-sprite's own 320 ms `struck-shake` + flash, plus the damage number. The world
-never moves. Whether that is a gap or a style is a taste call (§8), so nothing
-was changed here.
+At the audit there was **no hitstop** anywhere and **no camera shake**: impact
+feedback was the sprite's own 320 ms `struck-shake` + flash plus the damage
+number, and the world never moved. That was a taste call, and 0.76.23 took it —
+see §9. The shipped value is a **55 ms hold on the impact frame plus a 4-frame
+camera jolt of 4 px**, on a damaging hit only, skipped entirely when the save's
+Animation setting is *Reduced*.
 
 ## 6. The first sixty seconds
 
@@ -152,12 +154,19 @@ disabled. Nothing was changed here.
    already `disabled`; my first measurement read the container, not the buttons)*
 5. **A miss answers in one channel out of four.** *(feedback missing)*
 
-## What is taste, and stays a question for the owner (§8 of the report)
+## What was taste, and is now decided (§9)
 
-- Whether hits should stop the frame (hitstop) and whether the camera should move.
-- Whether the default battle speed should be 1× at all.
-- Whether 151 creatures' worth of text should be faster by default.
-- Whether the trainer intro's 2.8 s should be dismissable.
+Four of these were taste, and 0.76.23 took all five — the owner delegated the
+calls rather than leave them parked:
+
+- hits stop the frame for 55 ms and the camera moves a few pixels;
+- the default battle speed stays 1×;
+- the trainer intro keeps its 2.8 s and gains a dismissal;
+- the perfect window stays ±0.055;
+- a miss moves the defender.
+
+Text speed was the fourth question on the original list and was already answered
+by the settings: it stays at its default and the player can raise it.
 
 ## Results after the fixes
 
@@ -210,5 +219,51 @@ type, so the cue cannot be added without a voice. Verified by forcing accuracy t
 | --- | --- | --- |
 | channels answered | 1 (text) | **2 (text + audio)** |
 
-It is still below the three-channel bar; the remaining channel is motion, and a
-dodge animation is a taste call, not a bug. See the report.
+It was still below the three-channel bar at that point. 0.76.23 closed it — see §9.
+
+## 9. The five decisions, taken (0.76.23)
+
+Each is one constant, so any of them can be reversed without touching the others.
+
+| decision | shipped value | why |
+| --- | --- | --- |
+| hitstop + camera | 55 ms hold, 4-frame 4 px jolt, damaging hits only | contact and reaction were the same frame; the beat is what makes a hit land |
+| battle speed | 1× (unchanged) | every line is skippable with confirm/cancel, so 1× costs nothing |
+| trainer intro | 2.8 s kept, any key or click dismisses | character, not friction — and not twice |
+| perfect window | ±0.055 (unchanged) | the bar now draws the window it scores, and 161 ms of 1451 is reachable |
+| miss | 0.32 s dodge on the defender | the third channel a miss was missing |
+
+### A hit stops the picture
+
+`.battle-screen.hitstop` sets `animation: none` on the sprites and draws the
+shake's own first frame as a static white-hot flash; `BattleView` removes it after
+55 ms and then drives a four-frame inline `transform` on the screen for the jolt.
+
+**The jolt is not a CSS class on purpose.** `.battle-screen` already owns the
+battle-entry animation (`battle-in`), and swapping `animation-name` to shake it
+would restart that flash on every hit. An inline transform on the same element
+touches no other rule.
+
+Measured in a real browser with the class and the transform polled every 8 ms:
+hitstop present, jolt transform present (`translate(-4px, 2px)`), foe in its struck
+pose. With Animation: *Reduced* the same probe sees **0 hitstop frames and 0
+dodges** — the setting is honoured, not decorative.
+
+### A miss moves the defender
+
+The engine now raises `missFoe` / `missMe` instead of a side-less `miss`, so the UI
+knows whose creature to move. The defender hops back 12 px and lands in 0.32 s; the
+attacker is untouched. Probe: `missFoe` → the player's sprite carries `.dodged`.
+
+| a miss | before (0.76.20) | now |
+| --- | --- | --- |
+| channels answered | 1 (text) | **3 (text + audio + motion)** |
+
+### The flip bug, found by doing this
+
+The player's sprite is flipped with an **inline** `transform: scaleX(-1)`, and any
+animated `transform` replaces it. So the 320 ms shake — and the faint sink — turned
+the player's creature round for the duration. `struck-shake-flip` and
+`faint-sink-flip` carry the mirror through every frame. Nothing else uses an inline
+transform on an animated element; if one is ever added, it needs the same
+treatment.

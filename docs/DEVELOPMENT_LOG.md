@@ -1,5 +1,54 @@
 ---
 
+## 2026-12-08 (29) — the five calls, coral wings, a phone-shaped tablet, and an honest bundle number (v0.76.23)
+
+**The five feel decisions were parked on a human and the owner delegated them.**
+Taken at the recommended value, each a single constant: hitstop 55 ms plus a
+4-frame 4 px camera jolt on a damaging hit; battle speed 1× unchanged (every line
+is skippable since 0.76.20, so the slow default costs nothing); trainer intro 2.8 s
+but dismissed by any key or click; perfect window ±0.055 unchanged (the bar draws
+what it scores and 161 ms of a 1451 ms sweep is reachable — moving it without play
+data would be a guess); miss gets a 0.32 s dodge, the third feedback channel it was
+missing. All three motions honour the save's Animation: Reduced setting, verified
+in a browser probe (0 hitstop frames, 0 dodges with it on).
+
+Two implementation notes worth their weight. The camera jolt is an **inline
+transform**, not a class, because `.battle-screen` already owns `battle-in` and
+swapping `animation-name` would replay the entry flash on every hit. And the
+hitstop draws the shake's **first frame statically** (`animation: none` plus a
+brightness filter) — otherwise the hold is only a delayed reaction.
+
+**A real bug fell out of this: the player's creature turned round when hit.** Its
+flip is an inline `transform: scaleX(-1)` and any animated `transform` replaces it,
+so the 320 ms shake and the faint sink rendered it unmirrored. `struck-shake-flip`
+and `faint-sink-flip` carry the mirror through every frame.
+
+**Coralcrest's wings were redrawn**, which the art pass could not do with colour:
+two flat tan triangles at the ground's own value became a scalloped crystal fan per
+side (three points, two notches, a dark underside, lit points, a three-facet crest).
+Measured contrast is unchanged at 48 against a median of 57 — the metric is an area
+average and the value step is now on the edge — so the win is silhouette, and
+`docs/ART.md` says exactly that rather than claiming a number.
+
+**The tablet is a phone.** The phone CSS was keyed on 480 px while `frameFor()`
+switches boards at 660/409, so 560×882 drew the desktop menu at 0.281. The
+breakpoints were moved to 659/408 — the same condition the board uses — which also
+brings the dialog and the battle sheet along. `test:text` 216 screens, 0 failing;
+checked by eye at 560×882 that the bag is a full-width card and the battle is the
+sheet.
+
+**BL-096 was measured, not guessed, and is not fixed.** 675,898 bytes against
+600 kB. terser + ES2022 saves 3.0 kB, ESNext 0.9 kB, duplicated literals are
+739 bytes, so the 76 kB is content (React 145, art 113, zones 48, store 48, and so
+on). Written up with the three candidate decisions in `docs/ARCHITECTURE.md` rather
+than papered over by splitting the boot, which would move no byte. Docs updated:
+`FEEL.md` §9, `ART.md` §5b, `ARCHITECTURE.md`, `BACKLOG.md` (BL-093 closed, BL-096
+re-measured), `ROADMAP.md`, `CHANGELOG.md`, `docs/releases/0.76.23.md`.
+
+Still weak, plainly: Coralcrest's contrast, the player's sprite never appearing in
+the phone battle sheet (pre-existing; a 560-wide tablet now shares it), the 24
+silhouette near-pairs, BL-095 and BL-096.
+
 ## 2026-12-08 (28) — the art pass, finished by eye (v0.76.22)
 
 **The 0.76.21 palette was measured, not looked at, and it was wrong.** Rendering
