@@ -94,10 +94,12 @@ the current milestone, P2 next, P3 later.
 - **BL-094** Android distribution (**in progress, 0.76.23**). Capacitor 7 shell,
   `android/` project, app icons at every density, `npm run android:apk`, and a
   5.44 MB debug APK that builds. Desktop (NSIS + portable + Linux) is untouched.
-  Open: **it has never been launched** (no device, no emulator on this machine),
-  the hardware back button still exits instead of opening the pause menu
-  (`@capacitor/app` + a `src/main.tsx` import), and release signing is the
-  owner's call (BL-083).
+  **0.76.25**: the hardware back button no longer quits — `@capacitor/app` is
+  imported lazily in `src/main.tsx` and back runs the game's own cancel action
+  (or minimises the app when nothing is open); measured, its chunk loads on
+  Android only. Open: **it has never been launched** (no device, no emulator on
+  this machine, so the button is unverified) and release signing is the owner's
+  call (BL-083).
 - **BL-095** Window the field guide (P1). All 151 cards mount at once; the guide
   sampled 29 FPS with its clock stopped. Virtualise the shelves.
 - **BL-096** Reconcile the renderer bundle contract (P1, **measured 0.76.23**).

@@ -1380,3 +1380,26 @@ console's `auto` track sizes to its uncapped content (424 px measured for a 283 
 element), which collapses that `1fr` to zero. Two attempts at explicit rows both
 produced a sheet with the console floating mid-screen; the bottom anchor needs
 neither a DOM change nor a grid change.
+
+### Entry 32 — 0.76.25: Android's back button
+
+Capacitor's default for the hardware back button is to exit the app, so back quit
+mid-battle. The fix is deliberately not a second rulebook: `src/main.tsx` listens
+for `backButton` and dispatches a synthetic `keydown` with the player's own `cancel`
+binding, so back runs the code Escape already runs (close the sheet, advance the
+dialog, close the battle panel, leave the credits). With nothing open —
+walking the world — it calls `minimizeApp()`, which is what every other Android game
+does: background, session kept.
+
+Sizing mattered: a static `import { App } from '@capacitor/app'` put 9.4 kB into the
+web bundle (677,383 → 686,735) for a listener the browser can never receive, and
+BL-096 already has the bundle 79 kB over its contract. The listener is now behind
+`window.Capacitor?.isNativePlatform?.()` (defined by the native bridge before the
+bundle runs) with a dynamic import. Measured on the production build: web fetches
+the main chunk only, at 679,008 B (+1.6 kB for the check); a stubbed native bridge
+fetches the main chunk, the 8.2 kB plugin chunk and the web helper, with no console
+errors either way.
+
+The debug APK rebuilds at 5.44 MB, and `android/app/src/main/assets/capacitor.plugins.json`
+lists `@capacitor/app` → `AppPlugin`, so Gradle ships the plugin. Nobody has pressed
+the button: `adb devices` is empty and no emulator is installed.

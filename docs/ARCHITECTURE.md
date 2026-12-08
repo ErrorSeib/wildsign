@@ -91,15 +91,24 @@ install needed.
 - **Measured**: debug APK builds, **5.44 MB**, `android/app/build/outputs/apk/debug/app-debug.apk`.
 **Not run**: no device attached and no emulator installed, so the APK has never
 been launched. Debug-signed; not distributable.
-- **Still to do**: the hardware back button closes the app (Capacitor default) and
-should open the pause menu instead; that needs `@capacitor/app` plus one import in
-`src/main.tsx`, which is a renderer change and was deliberately left out of a
-packaging commit. Release signing is the owner's decision (KI-001/BL-083).
+- **Hardware back (0.76.25)**: back was Capacitor's default and quit the app
+  mid-battle. `src/main.tsx` now registers a `backButton` listener through
+  `@capacitor/app` and routes it to the game's own **cancel** action — a synthetic
+  `keydown` carrying the player's cancel binding — so back runs the same code as
+  Escape: close the open sheet, advance the dialog, leave the credits, close the
+  battle panel. With nothing open it calls `minimizeApp()` (background, session
+  kept) rather than quitting. The listener is registered only when
+  `window.Capacitor.isNativePlatform()` is true, which the native bridge defines
+  before the bundle runs. `android/app/src/main/assets/capacitor.plugins.json`
+  lists `@capacitor/app` → `AppPlugin`, so Gradle ships it; measured, the plugin's
+  8.2 kB chunk is fetched on Android and **not** on the web (the main chunk only).
+- **Still to do**: release signing is the owner's decision (KI-001/BL-083), and
+  nobody has pressed the button on a phone — see HANDOFF.
 
 ## Bundle budget
 
-- **Current (v0.76.23): 677,383 bytes** against the 600 kB contract — over by
-  76 kB. Advisory limit 540 kB in `vite.config.ts`; the build warns, it does not
+- **Current (v0.76.25): 679,008 bytes** against the 600 kB contract — over by
+  79 kB. Advisory limit 540 kB in `vite.config.ts`; the build warns, it does not
   fail.
 - Contract: keep the shipped renderer under 600 kB. The advisory is a tripwire,
   not a cap; raising the limit is allowed only with a measured reason in the
@@ -114,7 +123,8 @@ what is left after minification, not source size.
 
 | step | bytes |
 | --- | --- |
-| 0.76.23 build (this pass's code included) | 677,383 |
+| 0.76.25 build (Android back handler, lazily loaded) | 679,008 |
+| 0.76.23 build | 677,383 |
 | 0.76.22 build, esbuild, ES2020 | 675,898 |
 | terser + ES2022 | 672,873 (−3.0 kB) |
 | esbuild + ESNext target | 674,979 (−0.9 kB) |

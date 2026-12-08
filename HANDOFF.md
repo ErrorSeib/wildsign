@@ -159,9 +159,14 @@ at every density; `npm run android:apk` does the whole build (`--sync` reuses
 - **It has never been launched.** No device attached (`adb devices` is empty) and
   no emulator installed on this machine. Until someone installs it, treat the
   Android build as *packaged*, not *working*.
-- **The hardware back button exits the app** (Capacitor's default). Opening the
-  pause menu instead needs `@capacitor/app` plus one import in `src/main.tsx` — a
-  renderer change, deliberately not mixed into a packaging commit.
+- **Hardware back is wired (0.76.25).** `@capacitor/app`'s `backButton` listener
+  runs the game's **cancel** action — the same code Escape runs — so back closes a
+  sheet, advances a dialog, closes a battle panel; with nothing open it calls
+  `minimizeApp()` instead of quitting. The plugin is a dynamic import behind
+  `window.Capacitor?.isNativePlatform?.()`, so the web bundle pays 1.6 kB rather
+  than the 9.4 kB a static import cost, and the 8.2 kB plugin chunk is fetched on
+  Android only (measured on the production build both ways). **The button has not
+  been pressed**: no device, no emulator here.
 - **Toolchain trap:** this machine's Android Studio ships **JDK 25**, and
   Capacitor 7's Gradle 8.11.1 fails on it (`Unsupported class file major version
   69`). A portable Temurin 21 in a temp folder was enough; nothing system-wide was
@@ -176,14 +181,15 @@ at every density; `npm run android:apk` does the whole build (`--sync` reuses
    portable exe — the release contract is that a version reaches the owner as
    binaries, and 0.76.23/0.76.24 so far exist only as source.
 2. **Install the APK on a real phone and play one session.** Everything mobile is
-   measured and looked at in stills; nobody has walked the moor on a phone, and the
-   Android shell has never run at all. That judgement sets the next round.
+   measured and looked at in stills; nobody has walked the moor on a phone, the
+   Android shell has never run at all, and its back button (0.76.25) has never been
+   pressed. That judgement sets the next round.
 3. **A decision on BL-096.** Cut content, load a screen later, or accept the
    overage and raise the contract with the measurement already recorded.
 
 ## Open, not blocking
 
-- **BL-094** the APK is unlaunched and the back button is wrong (above).
+- **BL-094** the APK is unlaunched and its back button (0.76.25) has never been pressed on a device (above).
 - **BL-095** window the field guide (151 cards, 29 FPS when it mounted all at once;
   the idle-clock gate helps but the shelves still mount).
 - **BL-096** the bundle, above.

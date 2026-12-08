@@ -1,3 +1,21 @@
+## [0.76.25] — Android's back button goes back
+
+Back was Capacitor's default and quit the app at any point. `src/main.tsx` now
+listens for `backButton` and routes it to the game's own **cancel** action — a
+synthetic keydown with the player's cancel binding, so back runs the same code as
+Escape: close the sheet, advance the dialog, close the battle panel, leave the
+credits. With nothing open it calls `minimizeApp()` instead of quitting.
+
+The plugin is a dynamic import behind `window.Capacitor?.isNativePlatform?.()`,
+because importing `@capacitor/app` statically put 9.4 kB into the web bundle for a
+listener the browser never sees. Measured on the production build: the web loads
+the main chunk only (679,008 B, +1.6 kB for the bridge check); a stubbed native
+bridge also fetches the plugin's 8.2 kB chunk, with no errors.
+
+The APK rebuilds at 5.44 MB with `AppPlugin` in `capacitor.plugins.json`.
+**Unpressed**: no device and no emulator here, so the listener and its body are
+verified, Android's delivery of the event is not.
+
 ## [0.76.24] — the battle sheet finally shows a fight
 
 The phone and 560-wide tablet battle sheet drew both creatures **behind the HP
