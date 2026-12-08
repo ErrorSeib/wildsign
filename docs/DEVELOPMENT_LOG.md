@@ -5,6 +5,31 @@ was verified, what was not.
 
 ---
 
+## 2026-12-08 (23) — the phone menus, opened one by one (v0.76.17)
+
+**The menus were not a scaled desktop card.** 0.76.12 had already pinned the
+layer to the window at ≤480px and collapsed the grids, and a capture showed a
+378×832 card at 6,6 with readable type. What was wrong was narrower and only
+visible by opening each tab: the bag and shop rows (a 260px name column and a
+`1fr` description squeezed into two columns, so the description printed over the
+name and the price was cut off the card), the guide (three 160px cards across
+366px, so the first card's notes came out at 8px and were cut), the key list
+(`grid-auto-flow: column` with four explicit rows — overriding the columns alone
+left it two columns wide, cutting combos by up to 113px and stacking Change
+buttons on each other's rows), and the title's foot line (`white-space: nowrap`
+centred on a 1280px board, cut at both ends).
+
+**The probe needed a fifth check.** Geometry said the bag rows were fine: the
+box was big enough, nothing was clipped, nothing was covered. The text was
+printed on top of other text. A pairwise collision test (two leaf text boxes
+overlapping by more than 30% of the smaller, excluding content scrolled under an
+opaque header) is what catches that class, and it is now part of the pass.
+
+Ten screens × two sizes: 20 captures, 20 probed, 0 findings. All 20 looked at.
+
+Gates: 13 / 19 / 5 / 51 / 64 / 226 / 18 / 31 s = 427 s, all eight green.
+Desktop 27-point harness: 0 differences.
+
 ## 2026-12-08 (22) — the phone gets its own board (v0.76.16, BL-093 steps 4–5)
 
 **The world was the last thing on the 1280x720 board.** On a 390x844 phone that

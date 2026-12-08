@@ -1,3 +1,19 @@
+## [0.76.17] — the phone menus, looked at tab by tab
+
+The menus were already a phone layout at ≤480px (0.76.12 restacked them); what
+was wrong was only visible by opening each tab. The bag and shop rows printed
+the description over the item name and cut the price off the card; the guide's
+three-across cards gave the first one 8px notes; the key list was still two
+columns so combos were cut by up to 113px and Change buttons landed on each
+other's rows; the title's foot line was cut at both ends.
+
+All five are explicit layouts now. A new probe over ten screens at both phone
+sizes — 20 screens, 0 findings — adds a text-on-text collision check, the one
+the bag rows passed while being unreadable. All 20 captures looked at.
+
+Desktop: 27-point harness, 0 differences. Gates: 13 / 19 / 5 / 51 / 64 / 226 /
+18 / 31 s = 427 s, all eight green.
+
 ## [0.76.16] — BL-093 steps 4–5: the phone gets its own board
 
 `frameFor()` gives a phone a 480x1040 board (1040x480 landscape) instead of

@@ -1,8 +1,8 @@
 # Handoff
 
-Updated 2026-12-08 (v0.76.16). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-08 (v0.76.17). Read `AGENTS.md` first, then `ROADMAP.md`.
 
-## Current build: v0.76.16 — BL-093, the phone has its own board
+## Current build: v0.76.17 — BL-093, mobile is done
 
 **Dialog, menu and battle are now all siblings of `.frame`.** `.battle-stage`
 joined `.dialog-stage` and `.overlay-stage`: same mirrored content box on
@@ -71,6 +71,27 @@ a side effect of the world's board.
 Known, accepted, not a bug: while a dialog is open the D-pad sits under the
 dialog box. `store.ts` returns early from movement when `dialog` is set, so the
 covered pad is inert and the dialog's own tap advances it.
+
+### The menus (0.76.17)
+
+At ≤480px wide or ≤460px tall the menus were already a phone layout (0.76.12).
+What 0.76.17 fixed was what only opening each tab showed: bag and shop rows
+printing the description over the item name (and the price off the card), the
+guide's three-across cards at 8px, the key list still two columns with combos cut
+by up to 113px, and the title's nowrap foot line. Ten screens at both phone sizes
+are now probed with five checks — outside, clipped, covered, own scroll overflow,
+and **text on text** — and all 20 captures have been looked at.
+
+Still ugly, ranked, and deliberately left:
+
+1. **The map's SVG** sits top-left in a much wider panel with empty space to its
+   right. It reads; it looks unfinished.
+2. **The FPS chip** overlaps the credits panel's corner. A debug counter; hiding
+   it per screen is more change than it is worth.
+3. **560×882 (tablet)** still gets the 1280×720 menu card at 0.281, centred —
+   passing, readable, small. The phone menu is keyed on the phone viewport, not
+   on the phone board; converting it would mean moving the whole 0.76.12 block
+   from a media query to `.stage.phone-board`.
 
 ## BL-093 battle reflow: how each fault was solved (kept for the record)
 
@@ -169,16 +190,14 @@ in that folder is committed.
 
 ## Next three actions
 
-1. **The menus on a phone.** They are still a 1280×720 card drawn at 0.281 inside
-   the phone board: readable, and every tab passes the audit at all three text
-   sizes, but it is a desktop card scaled down. Twelve fixed grid templates, an
-   820 px shop table and a 904 px card have to restack — the same treatment the
-   battle got, and the same lesson: give the panel an explicit box instead of
-   hoping a grid row resolves.
-2. **A phone session, played by a person.** Everything above is measured and
-   looked at in captures; nobody has walked the moor on a phone and said whether
-   47 px tiles and the D-pad under a thumb feel right. That is the input the
-   next round of layout work should start from.
+1. **A phone session, played by a person.** Everything mobile is measured and
+   looked at in stills; nobody has walked the moor on a phone. Whether 47 px
+   tiles, a 123 px D-pad and a full-window menu feel right is not something a
+   capture can answer, and it is what should set the next round.
+2. **The frame budget on the owner's machine.** The renderer is 669.9 kB against
+   a 600 kB contract (BL-096) and the field guide mounts 151 cards at once
+   (BL-095, 29 FPS). Neither has been measured on the hardware the owner actually
+   plays on. Measure before optimising.
 
 ## Open, not blocking
 
