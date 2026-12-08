@@ -5,6 +5,45 @@ was verified, what was not.
 
 ---
 
+## 2026-12-08 (20) — the sheet, and a probe that can see clipping (v0.76.14)
+
+**The battle reflow landed by changing the model, not the rules.** Option A from
+the 0.76.13 write-up: the panel is no longer a grid row but a sheet with an
+explicit budget (`inset: 48px 6px 108px`), the console collapses to its button
+row beneath it, and the cards/banner/weather are hidden while it is open. That
+removes the failure mode entirely: no `1fr` row decides the height of the
+controls any more.
+
+**Landscape: two columns were tried and measured, then rejected.** Cards across
+the top, panel left, console right, at 844×390 — 33.6% of the move grid and
+100% of the ACT rows clipped inside a 262px half. Landscape now takes the same
+sheet with cards side by side. Recorded as a decision in `HANDOFF.md`, because
+it is the kind of thing a later pass might otherwise "fix" back.
+
+**The probe was the real blocker.** The old harness compared rects with the
+viewport only, so it green-lit a screen whose buttons were cut mid-word. It now
+computes each element's visible area against every clipping ancestor, checks
+`scrollHeight`/`scrollWidth` against the element's own box, and hit-tests the
+visible centre. The three faults that survived every earlier attempt were found
+within one run of the new probe:
+
+1. the landscape console's buttons sat at the *top* of their grid row, under the
+   sheet (`justify-content: flex-end` fixed it);
+2. an uncapped log grew the console row until the grid shrank the HP cards to
+   42px (`max-height: 34vh` on the console);
+3. the FPS chip printed across the toast (`padding-right: 60px` on the toast; a
+   row for the chip cost 24px of sheet height and was rejected).
+
+Result over 24 phases at both sizes: 0 surfaces outside the viewport, 0
+controls clipped, 0 controls under anything else, log 15px with three lines.
+One flag remains — the portrait ACT card body scrolls — and no control is cut.
+
+**`styles.css` brace balance is now a smoke check** (818 checks), because
+0.76.12 shipped an unclosed `@media` block and every gate passed for a whole
+session.
+
+Gates: 14 / 21 / 4 / 50 / 65 / 118 / 17 / 32 s = 321 s, all eight green.
+
 ## 2026-12-08 (19) — a stylesheet that never closed (v0.76.13)
 
 **0.76.12 shipped `styles.css` ending inside an unclosed `@media` block.** The

@@ -5,6 +5,7 @@
  *
  *   npm test
  */
+import { readFileSync } from 'node:fs';
 import { HUB_DOORS, HUB_INTERIORS } from '../src/game/interiors';
 import {
   ZONES,
@@ -1920,6 +1921,26 @@ check(
   'camera window: a narrower frame shows fewer tiles than desktop',
   narrowWindow.viewW < desktopWindow.viewW && narrowWindow.viewW > 7,
   `${narrowWindow.viewW} vs ${desktopWindow.viewW}`,
+);
+
+// --- stylesheet ---------------------------------------------------------------
+// 0.76.12 shipped styles.css ending inside an unclosed @media block. Browsers
+// keep applying an unterminated block at end of file, so every gate stayed
+// green while every rule appended afterwards silently joined that block.
+const css = readFileSync('src/styles.css', 'utf8');
+let cssDepth = 0;
+let cssMinDepth = 0;
+for (const ch of css) {
+  if (ch === '{') cssDepth++;
+  else if (ch === '}') {
+    cssDepth--;
+    if (cssDepth < cssMinDepth) cssMinDepth = cssDepth;
+  }
+}
+check(
+  'styles.css braces balance',
+  cssDepth === 0 && cssMinDepth === 0,
+  `final depth ${cssDepth}, lowest ${cssMinDepth}`,
 );
 
 // --- report ------------------------------------------------------------------

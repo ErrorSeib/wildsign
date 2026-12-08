@@ -170,7 +170,7 @@ export function BattleView() {
   const boostedTypes = weather ? WEATHER_BOOST[weather] : [];
 
   return (
-    <div className="battle-screen">
+    <div className={`battle-screen${panel === 'main' ? '' : ' panel-open'}`}>
       <BattleArena
         zone={game.zone()}
         accent={foeStyle.main}

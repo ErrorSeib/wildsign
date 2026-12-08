@@ -171,7 +171,10 @@ export function App() {
           z-index it asks for. They keep the order they had (battle, meter, toast)
           inside this layer, which is what put the toast above the arena before.
         */}
-        <div className="battle-stage" style={boardStyle}>
+        <div
+          className={`battle-stage${game.screen === 'battle' ? ' in-battle' : ''}`}
+          style={boardStyle}
+        >
           {game.screen === 'battle' ? <BattleView /> : null}
           {p.showFps ? <FpsMeter /> : null}
           {game.toast ? (

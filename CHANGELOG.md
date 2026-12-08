@@ -1,3 +1,22 @@
+## [0.76.14] — the battle restacks on a phone (the sheet)
+
+**The move/ACT panel is a sheet with an explicit budget** —
+`position: absolute; inset: 48px 6px 108px`, with the console collapsed to its
+button row underneath — instead of a `1fr` grid row that could not promise the
+height its controls need. Landscape measured 33.6% of the move grid and 100% of
+the ACT rows clipped as two columns, so it takes the same sheet deliberately.
+
+**The harness was fixed before it was believed.** It used to report 0 overlaps
+while screenshots showed buttons cut mid-word; it now measures each element's
+visible area against every clipping ancestor, its own content overflow, and
+hit-tests the visible centre. 24 phases at 390×844 and 844×390: 0 surfaces
+outside the viewport, 0 controls clipped, 0 controls under anything else, log at
+15px with at least three lines. Desktop: the same 27 measurements, 0
+differences. All eight gates green in 321 s.
+
+A brace-balance check on `styles.css` is now part of `npm test`, because
+0.76.12 shipped an unclosed `@media` block and every gate stayed green.
+
 ## [0.76.13] — the stylesheet closes, and the reflow gets a spec
 
 **0.76.12 shipped a stylesheet that ended inside an unclosed `@media` block.**

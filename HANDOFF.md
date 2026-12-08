@@ -1,8 +1,8 @@
 # Handoff
 
-Updated 2026-12-08 (v0.76.13). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-08 (v0.76.14). Read `AGENTS.md` first, then `ROADMAP.md`.
 
-## Current build: v0.76.13 — BL-093, battle is a layer, reflow still to do
+## Current build: v0.76.14 — BL-093, the battle restacks on a phone
 
 **Dialog, menu and battle are now all siblings of `.frame`.** `.battle-stage`
 joined `.dialog-stage` and `.overlay-stage`: same mirrored content box on
@@ -12,13 +12,39 @@ toast inside it can never paint above a sibling layer at any z-index. Proven by
 hit-testing a live battle at three sizes. Desktop: 27 overlay measurements and
 48 battle measurements, **0 differences**.
 
-**The battle does not yet reflow at phone width.** It is a layer, but its narrow
-rules were attempted twice and reverted; at 390×844 and 844×390 it still renders
-on the 0.25× board exactly as in 0.76.11. Read the next section before trying a
-third time: the three original faults are solved, and what is left is a height
-budget that CSS alone cannot express.
+**The battle restacks at phone width, as a sheet.** The panel is
+`position: absolute; inset: 48px 6px 108px` (44 / 94 landscape) with the console
+collapsed to its button row beneath it, the toast a row of the stage above the
+screen, and the cards/banner/weather hidden while the sheet is open. Measured
+over 24 phases at both sizes: 0 surfaces outside the viewport, 0 controls
+clipped, 0 controls under anything else, log 15px with at least three lines.
+Desktop: the same 27 measurements, **0 differences**.
 
-## BL-093 battle reflow: what is solved, and what it structurally needs
+Decisions taken here that a later pass should not silently reverse:
+
+- **Landscape uses the same sheet.** Two columns were measured first — cards on
+  top, panel left, console right — and clipped 33.6% of the move grid and 100%
+  of the ACT rows in a 262px half. The sheet is the decision, not a fallback.
+- **The cards are hidden while the sheet is open.** The sheet's own head carries
+  the active HP, so nothing needed to choose a move is lost, and nothing shows
+  cut in the 48px strip above it.
+- **The ACT copy is hidden in landscape** (the rows' hints say what each option
+  does) and clamped to three lines in portrait; without that the rows overflow
+  the 242px landscape sheet.
+- **The FPS chip gets a 60px gutter on the toast** rather than a row of its own:
+  a row cost 24px of sheet height and pushed the ACT list over.
+- **A cosmetic point left alone:** in landscape the console's button row sits on
+the arena art and the sprite shows around the buttons. Readable and tappable,
+  but a backing strip would be cleaner.
+
+## BL-093 steps 4–5: next
+
+The world is still a 0.25× board on a phone. The remaining work is the portrait
+frame size into `worldViewFor` (`src/ui/camera.ts`), then adding 390×844 and
+844×390 to the text audit's matrix in `scripts/text-size-qa.mjs`, changing the
+two pinned phone checks in `scripts/smoke.ts` deliberately and explaining both.
+
+## BL-093 battle reflow: how each fault was solved (kept for the record)
 
 ### Solved, with the exact rules that solve them
 
@@ -64,58 +90,29 @@ be stacked**, so the arena sprites and the console painted over the panel's
 buttons. The panel and console need `position: relative` plus the z-index the
 desktop layout already gave them (8 and 5).
 
-### What still fails, and why it cannot be fixed by more of the same CSS
+### The height budget, and how it was resolved
 
-The battle screen has four variable-height regions — banner, two HP cards,
-panel, console — competing for 844px in portrait and 390px in landscape. A grid
-of `auto auto auto 1fr auto` cannot say "the panel gets at least what its
-controls need":
+A grid of `auto auto auto 1fr auto` could not promise the panel the height its
+controls need: with `min-height: 0` the row shrank and `overflow: hidden` cut the
+move buttons in half, and with `min-height: auto` the grid overflowed and pushed
+the console off the screen. Both were measured and both were unshippable.
 
-- with `.panel-card { min-height: 0 }` the `1fr` row shrinks below the panel's
-  content and `overflow: hidden` **cuts the move buttons and ACT rows in half**
-  (measured: portrait trainer moves, buttons cut at the panel's bottom edge);
-- with `.panel-card { min-height: auto }` the grid overflows instead and pushes
-  the console's button row off the bottom of the screen.
-
-Both were tried, plus a two-column middle region for landscape and a compacted
-move button (40px, meta line hidden — at which point the button's own text
-collides). Neither state is shippable: the screenshots show move buttons cut
-mid-word.
-
-### What the next pass should build instead
-
-Pick one; both are structural, neither is another CSS rule:
-
-- **A. The panel as a sheet over the console.** When a panel is open, collapse
-  the console to its button row (log hidden or two lines) and give the panel an
-  explicit box: `position: absolute; inset: 48px 6px 108px` inside the screen.
-  An explicit height budget, not a `1fr` row. The log returns when the panel
-  closes. Smallest change that guarantees the panel's height.
-- **B. An explicit height budget computed in JS.** Measure the cards and the
-  console with a `ResizeObserver` in `BattleView` and set `--battle-panel-h` on
-  the panel, letting the log absorb the remainder. More code, but it keeps the
-  log visible while a panel is open.
-
-Landscape needs the same decision regardless: 390px cannot hold two HP cards
-(176), a five-button console, four move cards and a log. While a panel is open
-the log must go to two lines or the console to buttons-only.
+**Resolved by taking the panel out of the flow entirely** (option A from the
+0.76.13 write-up): an explicit box, `inset: 48px 6px 108px`, with the console
+collapsed to its button row. Option B (a `ResizeObserver` height budget) was not
+needed and remains available if the log ever has to stay visible behind a sheet.
 
 ### Evidence
 
-The failed attempt's captures are in `C:\work\wildsign-review\` as
-`battle2-*` (24 phases: wild/trainer × start/idle/moves/act × both sizes). They
-show precisely where it clips and should not be confused with the shipped
-`battle-*` set from 0.76.12.
+`battle3-*` in `C:workwildsign-review` are the shipped captures (16 files:
+wild/trainer x start/idle/moves/act x both sizes). `battle2-*` are the rejected
+two-column attempt and are kept only as the record of why landscape uses a sheet.
 
-One measurement caveat worth knowing: the harness's "tap target covered" check
-reported buttons "under" the log in cases where the screenshot showed them
-*clipped by the panel's own box* rather than overlapped. When they disagree, the
-screenshot is right — the probe cannot tell clipping from occlusion.
-
-**Still inside the scaled frame:** the world itself. On a phone the world is
-still a 0.25× board — BL-093 steps 4–5 (portrait frame size into
-`worldViewFor`, then 390×844 and 844×390 into the text audit) are untouched.
-
+The harness now measures visible area against every clipping ancestor, each
+element's own `scrollHeight`/`scrollWidth` overflow, and hit-tests the centre of
+the visible box. The previous version compared rects with the viewport only and
+green-lit a screen whose buttons were cut mid-word; do not trust a harness that
+cannot see clipping.
 ## Where the repository lives
 
 `origin` → `git@github.com:ErrorSeib/wildsign.git` (push here, SSH verified).
@@ -144,26 +141,11 @@ in that folder is committed.
 
 ## Next three actions
 
-1. **Battle panels — the last blocker for a usable phone build.** `.battle-screen`
-   is a screen, not an overlay, so it needs its own sibling layer. Two things
-   must be handled together, not sequentially:
-   - **Toast stacking.** `.toast` currently paints above `.battle-screen` by DOM
-     order inside `.frame`. Moving the battle out reverses that silently, so the
-     toast and `.fps-meter` must move with it or be given an explicit z-index.
-     Fix the regression, do not accept it.
-   - **The console.** `.panel-card` (left/right 32 px, bottom 232 px,
-     max-height 420 px), the move grid (`repeat(3, 1fr)` twice), `.strike-overlay`
-     and the HP cards all assume 1272×712.
-   Acceptance: at 390×844 the HP cards, move list, ACT panel and timing bar are
-   readable and reachable with **0 elements outside the viewport**, measured the
-   way the menu was. Reaching a battle in automation means scripting the walk to
-   Juno — copy the path from `tests/browser/smoke.spec.ts` rather than inventing a
-   second route.
-2. **The compact stage and portrait camera (BL-093 steps 4–5).** `worldViewFor`
+1. **The compact stage and portrait camera (BL-093 steps 4–5).** `worldViewFor`
    already takes a frame size, so this is choosing the portrait frame, feeding it
    through, and letting `layout.ts` decide. The pins in `smoke.ts` at 390×844
    (0.25) are the checks that must change deliberately when it lands.
-3. **Re-baseline the text audit.** Add 390×844 and 844×390 to `VIEWPORTS` in
+2. **Re-baseline the text audit.** Add 390×844 and 844×390 to `VIEWPORTS` in
    `scripts/text-size-qa.mjs`. Until then the audit proves desktop and 560×882
    only, and the 480 px breakpoint exists to keep it honest.
 
