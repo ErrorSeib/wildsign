@@ -56,6 +56,13 @@ const SPECIES = [
   // checked in a real battle frame and not only on the contact sheet.
   // The Cobblet line at both ends, for the same like-for-like check (0.76.32).
   // The Tide family, all three stages in one run (0.76.33).
+  // The crab family, all three stages (0.76.34).
+  // The eel family, both stages (0.76.34).
+  'Eelip',
+  'Slitherfin',
+  'Crabble',
+  'Shellclaw',
+  'Deepcarapace',
   'Bubblit',
   'Frothfin',
   'Brinemaw',

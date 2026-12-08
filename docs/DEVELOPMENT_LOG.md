@@ -1592,3 +1592,15 @@ on every frame) and Bubblit's bubble was one pixel clear of the rim, which the h
 free on f2 and f6. Both now touch the body, and the motion audit reads 0.
 
 Dup worst is unchanged at 0.871 Dimmoth/Gloomwing; the Tide family added no close pairs.
+
+### Entry 43 — 0.76.34: crab and eel families
+
+Two Tide families, each all stages in one go. Crabs: `crabGlass`, `crabMosaic`, `crabDoor`, an
+envelope of wide, low, hard-cornered shells that grow 20 -> 34 -> 48 across and never gain
+height. Eels: `eelSoft`, `eelPlated`, a thick soft band with a jaw and no ribs, which grows by
+taking on plates.
+
+Rejects: wedges instead of pincers (fixed with a dark V cut on every claw), a mosaic seam
+across the brow pair, and an arch over the back plate that read as a basket handle.
+
+Dup worst unchanged at 0.871 Dimmoth/Gloomwing; motion 0 separated over 6200 frames.

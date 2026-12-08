@@ -4391,6 +4391,229 @@ function fishFamily(ctx: Ctx): void {
 const FISH_LINE = new Set(['Finlet', 'Shoalfin', 'Tidalisk']);
 
 /**
+ * The Eelip line (Tide / Volt, serpent), 0.76.34.
+ *
+ * Silhouette statements, from the notes, before any drawing:
+ *
+ * 1. **Eelip** — "a hand-long eel with more charge than it can hold. It hums against the iron
+ *    pipes because the pipes hum back." -> **a thick soft ribbon with a jaw at the front**: a
+ *    smooth band in a shallow S, thicker than the ice ribbon and with no ribs at all, a pale
+ *    hum of charge along the back, and a hinged jaw at the head end.
+ * 2. **Slitherfin** — "its fins have grown into plates that hold a day of current" -> **a
+ *    ribbon wearing two hard plates**: the same soft body, but the back fin is now a flat
+ *    rectangle with hard edges and there are plate fins at the head, with arcs between them.
+ *
+ * The rule for this family is the opposite of the Finlet line: no ribs, no thin ice, and the
+ * jaw is the feature. The ice ribbon is an outline of stacked beads; this is one soft band.
+ */
+function eelSoft(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 14 + bob;
+  // The band: three overlapping soft masses, thick in the middle and tapering to a tail.
+  ellipse(g, 30, cy, 15, 6, p.body);
+  ellipse(g, 18, cy + 2, 10, 5, p.body);
+  poly(g, [[10, cy + 1], [4, cy - 2], [8, cy + 5]], p.body);
+  // The head: a rounded snout, and the jaw is the feature — a hinge line with a notch.
+  ellipse(g, 46, cy - 2, 8, 6, p.body);
+  poly(g, [[50, cy - 3], [58, cy - 1], [50, cy + 3]], p.body);
+  rect(g, 47, cy + 1, 11, 1, INK);
+  rect(g, 51, cy + 2, 4, 2, mix(p.dark, INK, 0.5));
+  poly(g, [[51, cy + 3], [56, cy + 3], [54, cy + 5]], p.dark);
+  // The hum of charge: a low pale ridge along the back, 14 px long, 2 px tall.
+  poly(g, [[18, cy - 5], [22, cy - 8], [30, cy - 7], [34, cy - 5]], mix(p.body, p.belly, 0.5));
+  // One arc off the hum, 2 px thick, rooted in the ridge.
+  if (frame % 2 === 0) {
+    thickLine(g, 26, cy - 8, 29, cy - 12, 2, p.accent);
+    thickLine(g, 29, cy - 12, 33, cy - 11, 2, p.accent);
+  }
+  // A belly line, pale, but no ribs: one continuous stripe.
+  rect(g, 14, cy + 3, 24, 2, mix(p.belly, p.body, 0.35));
+  // Eye: one, above the hinge, with its own brow.
+  rect(g, 49, cy - 4, 2, 2, p.belly);
+  rect(g, 48, cy - 6, 4, 1, INK);
+  ctx.geo = { cx: 32, cy, rx: 16, ry: 7, hx: 48, hy: cy - 3, hr: 7, legTop: cy + 5, ground };
+}
+
+function eelPlated(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 16 + bob;
+  // The same soft band, longer and thicker.
+  ellipse(g, 28, cy, 17, 7, p.body);
+  ellipse(g, 15, cy + 3, 10, 5, p.body);
+  poly(g, [[8, cy + 2], [1, cy - 1], [4, cy + 7]], p.body);
+  ellipse(g, 47, cy - 2, 8, 6, p.body);
+  poly(g, [[51, cy - 3], [59, cy - 1], [51, cy + 3]], p.body);
+  rect(g, 47, cy + 1, 12, 1, INK);
+  rect(g, 52, cy + 2, 4, 2, mix(p.dark, INK, 0.5));
+  // The back fin has become a plate: a flat rectangle with hard edges, held off the back.
+  poly(g, [[17, cy - 4], [36, cy - 4], [33, cy - 13], [20, cy - 9]], mix(p.body, p.belly, 0.35));
+  thickLine(g, 20, cy - 9, 33, cy - 13, 1, mix(p.dark, INK, 0.3));
+  rect(g, 17, cy - 4, 1, 4, mix(p.dark, INK, 0.3));
+  rect(g, 35, cy - 4, 1, 4, mix(p.dark, INK, 0.3));
+  // Two plate fins at the head, one each side, 4 x 6.
+  poly(g, [[44, cy - 6], [50, cy - 12], [52, cy - 8], [47, cy - 3]], mix(p.body, p.belly, 0.2));
+  poly(g, [[41, cy + 1], [36, cy + 7], [42, cy + 7], [45, cy + 3]], p.dark);
+  // Arcs between the plates: two 2 px zigzags, both rooted in a plate.
+  // No arc over the plate: an arch centred on a flat top reads as a basket handle, not as
+  // current. The plate itself is the charge, so the charge is drawn as a lit edge instead.
+  if (frame % 2 === 0) {
+    rect(g, 22, cy - 9, 9, 1, lighten(p.accent, 0.1));
+  }
+  // Belly stripe, still unbroken: no ribs anywhere in this family.
+  rect(g, 12, cy + 4, 26, 2, mix(p.belly, p.body, 0.35));
+  // Eye: one, with its own brow, set behind the plate.
+  rect(g, 50, cy - 4, 2, 2, p.belly);
+  rect(g, 49, cy - 6, 4, 1, INK);
+  ctx.geo = { cx: 30, cy, rx: 18, ry: 8, hx: 48, hy: cy - 3, hr: 7, legTop: cy + 6, ground };
+}
+
+/**
+ * The Crabble line (Tide / Stone, insect), 0.76.34.
+ *
+ * Silhouette statements, from the notes, before any drawing:
+ *
+ * 1. **Crabble** — "a thumb-sized crab that glues bottle glass to its back" -> **a wide low
+ *    shell with two oversized claws**: an octagonal carapace, a few green glass shards
+ *    standing on it, and claws wider than the shell is tall. Nothing rounded.
+ * 2. **Shellclaw** — "its shell is a mosaic of river pebbles with every gap packed in green
+ *    glass from the mill" -> **a faceted dome of flat plates**, each plate its own straight
+ *    edge, with the glass showing as pale seams, and one claw grown bigger than the other.
+ * 3. **Deepcarapace** — "the size of a cart wheel and armoured in half a drowned door" ->
+ *    **a slab with planks for a back**: the widest and lowest of the three, the shell a
+ *    boarded door with iron studs, and two massive claws.
+ *
+ * The envelope for the whole family is wide and low with hard corners. The growth is width
+ * and weight, not height: 20, then 34, then 48 across.
+ */
+function crabGlass(ctx: Ctx): void {
+  const { g, p, frame } = ctx;
+  const ground = 60;
+  const lift = frame === 3 || frame === 6 ? 1 : 0;
+  // An octagonal carapace: eight straight edges, 20 wide and 12 tall.
+  poly(g, [[21, ground - 15], [25, ground - 22], [37, ground - 22], [41, ground - 15], [38, ground - 9], [24, ground - 9]], p.body);
+  poly(g, [[24, ground - 20], [36, ground - 20], [39, ground - 15], [36, ground - 12], [26, ground - 12]], mix(p.body, p.light, 0.35));
+  // Bottle glass: three shards standing on the carapace, 4 px bases and 5-6 px tall.
+  for (const [x, h] of [
+    [26, 5],
+    [32, 6],
+    [37, 4],
+  ] as [number, number][]) {
+    poly(g, [[x, ground - 21], [x + 2, ground - 21 - h - lift], [x + 4, ground - 21]], p.belly);
+  }
+  // The claws: wider than the shell is tall, in front and to the right.
+  poly(g, [[40, ground - 16], [50, ground - 18], [52, ground - 12], [48, ground - 13], [46, ground - 9], [39, ground - 12]], p.body);
+  poly(g, [[42, ground - 15], [49, ground - 16], [49, ground - 13]], p.dark);
+  // The gap between the fingers: without it the claw is a wedge, not a pincer.
+  poly(g, [[46, ground - 16], [51, ground - 17], [49, ground - 12]], mix(p.dark, INK, 0.55));
+  poly(g, [[34, ground - 12], [42, ground - 13], [41, ground - 8], [34, ground - 9]], p.dark);
+  // Six legs, 2 px each, angular, rooted 3 px inside the shell.
+  for (const [x, dx] of [
+    [24, -3],
+    [27, -2],
+    [30, -1],
+    [34, 1],
+    [37, 2],
+  ] as [number, number][]) {
+    poly(g, [[x, ground - 10], [x + 2, ground - 10], [x + 2 + dx, ground - 1], [x + dx, ground - 1]], p.dark);
+  }
+  // Eyes: two, on the front edge, each under its own brow.
+  rect(g, 33, ground - 19, 2, 2, p.belly);
+  rect(g, 37, ground - 19, 2, 2, p.belly);
+  rect(g, 32, ground - 21, 4, 1, INK);
+  rect(g, 36, ground - 21, 4, 1, INK);
+  ctx.geo = { cx: 31, cy: ground - 15, rx: 11, ry: 7, hx: 35, hy: ground - 18, hr: 6, legTop: ground - 10, ground };
+}
+
+function crabMosaic(ctx: Ctx): void {
+  const { g, p, frame } = ctx;
+  const ground = 60;
+  const lift = frame === 3 || frame === 6 ? 1 : 0;
+  // A faceted dome, 34 wide: straight-edged plates rather than one curve.
+  poly(g, [[14, ground - 14], [18, ground - 25 - lift], [30, ground - 28 - lift], [42, ground - 23], [46, ground - 13], [41, ground - 8], [19, ground - 8]], p.body);
+  // The plates: five flat facets, each with a pale glass seam along its lower edge.
+  const seams: [number, number, number, number][] = [
+    [18, ground - 22, 27, ground - 25],
+    [27, ground - 25, 32, ground - 23],
+    [18, ground - 22, 22, ground - 13],
+    [30, ground - 27, 31, ground - 14],
+    [40, ground - 21, 39, ground - 12],
+  ];
+  for (const [x1, y1, x2, y2] of seams) thickLine(g, x1, y1, x2, y2, 1, mix(p.dark, INK, 0.35));
+  poly(g, [[20, ground - 21], [29, ground - 24], [32, ground - 15], [21, ground - 14]], mix(p.body, p.light, 0.3));
+  poly(g, [[33, ground - 26], [41, ground - 21], [38, ground - 14], [32, ground - 15]], mix(p.body, p.light, 0.15));
+  // One claw bigger than the other: the right one is 13 across, the left 8.
+  poly(g, [[44, ground - 20], [57, ground - 22], [59, ground - 14], [54, ground - 15], [52, ground - 10], [43, ground - 14]], p.body);
+  poly(g, [[46, ground - 18], [55, ground - 19], [54, ground - 15]], p.dark);
+  poly(g, [[51, ground - 20], [58, ground - 21], [55, ground - 13]], mix(p.dark, INK, 0.55));
+  poly(g, [[35, ground - 12], [43, ground - 14], [42, ground - 8], [35, ground - 9]], p.dark);
+  // Six legs, 3 px wide, rooted inside.
+  for (const [x, dx] of [
+    [20, -4],
+    [24, -2],
+    [28, 0],
+    [32, 1],
+    [36, 3],
+  ] as [number, number][]) {
+    poly(g, [[x, ground - 10], [x + 3, ground - 10], [x + 3 + dx, ground - 1], [x + dx, ground - 1]], p.dark);
+  }
+  // Eyes: two, wide apart on the front of the dome, each with its own brow.
+  rect(g, 33, ground - 24, 2, 3, p.belly);
+  rect(g, 38, ground - 24, 2, 3, p.belly);
+  rect(g, 32, ground - 26, 4, 1, INK);
+  rect(g, 37, ground - 26, 4, 1, INK);
+  ctx.geo = { cx: 30, cy: ground - 17, rx: 16, ry: 10, hx: 38, hy: ground - 22, hr: 7, legTop: ground - 10, ground };
+}
+
+function crabDoor(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const settle = bob === 0 ? 0 : 1;
+  // The slab: 48 wide, 26 tall, the widest thing in the Tide line so far.
+  poly(g, [[7, ground - 15], [12, ground - 30 - settle], [34, ground - 33 - settle], [53, ground - 27], [57, ground - 13], [46, ground - 6], [15, ground - 6]], p.body);
+  // Half a drowned door: four planks, three seams, and four iron studs.
+  poly(g, [[12, ground - 28], [33, ground - 30], [48, ground - 25], [45, ground - 12], [16, ground - 12]], mix(p.body, p.light, 0.25));
+  for (const y of [ground - 24, ground - 19, ground - 14]) {
+    rect(g, 14, y, 32, 1, mix(p.dark, INK, 0.35));
+  }
+  for (const [x, y] of [
+    [17, ground - 23],
+    [28, ground - 23],
+    [41, ground - 20],
+    [19, ground - 15],
+    [33, ground - 16],
+  ] as [number, number][]) {
+    rect(g, x, y, 2, 2, mix(p.dark, INK, 0.5));
+    put(g, x, y, p.belly);
+  }
+  // Two massive claws: the near one 14 across, the off one 11.
+  poly(g, [[45, ground - 22], [58, ground - 24], [61, ground - 14], [55, ground - 16], [53, ground - 9], [44, ground - 13]], p.body);
+  poly(g, [[47, ground - 20], [57, ground - 21], [56, ground - 16]], p.dark);
+  poly(g, [[53, ground - 22], [60, ground - 24], [57, ground - 13]], mix(p.dark, INK, 0.55));
+  poly(g, [[36, ground - 12], [45, ground - 15], [44, ground - 7], [36, ground - 9]], p.dark);
+  // Six legs, 4 px wide, hanging in a hard line.
+  for (const [x, dx] of [
+    [13, -4],
+    [18, -2],
+    [23, 0],
+    [28, 1],
+    [33, 3],
+  ] as [number, number][]) {
+    poly(g, [[x, ground - 9], [x + 4, ground - 9], [x + 4 + dx, ground - 1], [x + dx, ground - 1]], p.dark);
+  }
+  // Eyes: two, small for the size of it, each with its own brow.
+  rect(g, 34, ground - 28, 3, 3, p.belly);
+  rect(g, 40, ground - 28, 3, 3, p.belly);
+  rect(g, 33, ground - 31, 5, 1, INK);
+  rect(g, 39, ground - 31, 5, 1, INK);
+  // A waterline of weed along the bottom edge, 2 px, so it sits in the channel.
+  rect(g, 16, ground - 6, 30, 1, mix(p.dark, p.body, 0.4));
+  void frame;
+  ctx.geo = { cx: 32, cy: ground - 19, rx: 24, ry: 13, hx: 42, hy: ground - 26, hr: 8, legTop: ground - 9, ground };
+}
+
+/**
  * The Bubblit line (Tide / Frost, quad), 0.76.33.
  *
  * Silhouette statements, written from the notes before any drawing:
@@ -8092,7 +8315,17 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     geo: {},
   };
   let generic = false;
-  if (species.name === 'Bubblit') {
+  if (species.name === 'Eelip') {
+    eelSoft(ctx);
+  } else if (species.name === 'Slitherfin') {
+    eelPlated(ctx);
+  } else if (species.name === 'Crabble') {
+    crabGlass(ctx);
+  } else if (species.name === 'Shellclaw') {
+    crabMosaic(ctx);
+  } else if (species.name === 'Deepcarapace') {
+    crabDoor(ctx);
+  } else if (species.name === 'Bubblit') {
     bubblitBall(ctx);
   } else if (species.name === 'Frothfin') {
     frothfinSpan(ctx);

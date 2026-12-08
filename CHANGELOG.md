@@ -1,3 +1,17 @@
+## [0.76.34] — The crab and eel families
+
+Crabble, Shellclaw and Deepcarapace are one wide, low, hard-cornered line that grows in width
+only: 20, 34 then 48 across, from glass shards to pebble mosaic to a planked door. Eelip and
+Slitherfin are one thick soft band with a jaw and no ribs, which grows by taking on plates:
+a slanted back fin plate and a head plate.
+
+Rejects: claws without a V cut read as fins, one mosaic seam crossed the brow pair, and an
+electric arch over the back plate read as a basket handle, so the plate carries the charge as
+a lit edge.
+
+Dup 0 pairs >= 0.90, worst 0.871 Dimmoth/Gloomwing. Motion 0 separated over 6200 frames.
+See `docs/releases/0.76.34.md`.
+
 ## [0.76.33] — The Bubblit line in three stages
 
 Bubblit is a melon of wet spikes with a ring mouth, Frothfin a long low pup with ice tufts

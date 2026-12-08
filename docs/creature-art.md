@@ -707,3 +707,32 @@ first mid-blue and pointed, and at 1x they read as six extra legs; made pale and
 
 **Checks used this pass:** 8x sheet per species, each changed species seen in a battle frame
 at 1x, and the stage-1/stage-3 pair in the same foe slot.
+
+## Two families in one pass, and the shape of a claw (0.76.34)
+
+Two Tide families, each done stage 1 to stage 3 before the next: **Crabble -> Shellclaw ->
+Deepcarapace** (wide, low, hard corners) and **Eelip -> Slitherfin** (thick soft band with a
+jaw). Two envelopes that must not collide, which is why the brief named them in one sentence:
+a shell and a ribbon.
+
+**The crab grows in width only: 20, 34, 48.** That single number is the whole growth plan, and
+it decides every other proportion — legs go 2 px, 3 px, 4 px; glass shards become pebble joints
+become plank seams and iron studs. A crab is the one family where "no soft curve anywhere" is
+literal: every shell edge is a straight poly line.
+
+**A claw is two fingers, not a wedge.** All three crabs first had claws drawn as solid
+triangles and all three read as flat fins. The fix is the same every time: a dark V cut two or
+three pixels deep between the fingers. This is the ornament-width rule applied to a shape
+rather than a spike.
+
+**The eel is the ice ribbon's opposite, on purpose.** The Finlet line is stacked beads with
+ribs; this line is one soft band, three overlapping masses, a single unbroken belly stripe, and
+a jaw with a hinge line and a notch. Stage 2 does not grow longer for its own sake: it takes on
+**plates** — a slanted back fin plate and a head plate — because the note says the fins have
+become plates that hold current.
+
+**Two rejects worth keeping.** An electric arch drawn over the back plate read as a basket
+handle on a box; the plate now carries the charge as a lit edge. And one mosaic seam ran
+straight across the brow pair, which is the visor bar the rules forbid; that seam stops before
+the eyes now. Both are the same lesson from 0.76.33 in a new form: an ornament must be part of
+the shape it sits on, and a line must not cross both eyes.
