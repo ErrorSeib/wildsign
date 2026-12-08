@@ -4391,6 +4391,145 @@ function fishFamily(ctx: Ctx): void {
 const FISH_LINE = new Set(['Finlet', 'Shoalfin', 'Tidalisk']);
 
 /**
+ * The Bubblit line (Tide / Frost, quad), 0.76.33.
+ *
+ * Silhouette statements, written from the notes before any drawing:
+ *
+ * 1. **Bubblit** — "a round pup the size of a melon, its fur wet and standing in spikes, a
+ *    mouth built for rings" → **a melon of wet spikes**: one circle, nine short spikes
+ *    breaking the rim in every direction, and a ring mouth at the front. Round, and the
+ *    spikes point outward.
+ * 2. **Frothfin** — "a span across, fur clumped into ice-weighted tufts" → **a long low pup
+ *    with weights slung under it**: the body is twice as long as it is tall, the spikes are
+ *    gone from the rim and have become six tufts hanging BELOW the belly and jaw.
+ * 3. **Brinemaw** — "shoulder-high and broad, its breath coming out as freezing spray" →
+ *    **a broad mass whose front plane is a gaping mouth**, with a fan of spray leaving it.
+ *
+ * The growth is a change of axis every time: round, then horizontal, then a frontal plane.
+ * Nothing here is the previous stage enlarged.
+ */
+function bubblitBall(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 11 + bob;
+  void frame;
+  // One circle. 22 across, 22 tall: the whole animal is the head.
+  ellipse(g, 31, cy, 11, 11, p.body);
+  ellipse(g, 28, cy - 2, 7, 6, mix(p.body, p.belly, 0.3));
+  // Nine spikes around the rim, 4 px bases and 5-6 px long, so they survive the down-sample.
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2 - 0.2;
+    const bx = 31 + Math.cos(a) * 9;
+    const by = cy + Math.sin(a) * 9;
+    const tx = 31 + Math.cos(a) * (i % 2 === 0 ? 15 : 13);
+    const ty = cy + Math.sin(a) * (i % 2 === 0 ? 15 : 13);
+    const nx = -Math.sin(a) * 2.2;
+    const ny = Math.cos(a) * 2.2;
+    poly(g, [[bx + nx, by + ny], [tx, ty], [bx - nx, by - ny]], p.body);
+  }
+  // The mouth: a ring, not a line. A pup that blows rings has a round mouth.
+  ellipse(g, 39, cy + 2, 5, 4, p.dark);
+  ellipse(g, 39, cy + 2, 2, 2, mix(p.dark, INK, 0.6));
+  rect(g, 37, cy + 1, 5, 1, p.body);
+  // Eyes: two, above the mouth, each under its own brow.
+  rect(g, 34, cy - 6, 2, 2, p.belly);
+  rect(g, 39, cy - 7, 2, 2, p.belly);
+  rect(g, 33, cy - 8, 4, 1, INK);
+  rect(g, 38, cy - 9, 4, 1, INK);
+  // Four stub legs, rooted 3 px inside the belly.
+  rect(g, 26, cy + 7, 3, ground - cy - 7, p.dark);
+  rect(g, 32, cy + 7, 3, ground - cy - 7, p.dark);
+  rect(g, 37, cy + 7, 3, ground - cy - 6, p.dark);
+  // No floating bubble. It was drawn one pixel clear of the rim, and the hurt warp pulled it
+  // free: two masses on f2 and f6. A ring mouth already says this animal blows rings. */
+
+  ctx.geo = { cx: 31, cy, rx: 11, ry: 11, hx: 34, hy: cy - 6, hr: 6, legTop: cy + 7, ground };
+}
+
+function frothfinSpan(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 12 + bob;
+  // Body: twice as long as it is tall, the mass low and level.
+  ellipse(g, 28, cy + 1, 15, 7, p.body);
+  // Head: a broad flat wedge at the front, no neck.
+  poly(g, [[40, cy - 4], [49, cy - 5], [52, cy - 1], [48, cy + 3], [39, cy + 3]], p.body);
+  ellipse(g, 30, cy - 1, 9, 5, mix(p.body, p.belly, 0.3));
+  // Tail: a short flat flipper off the back, held level.
+  poly(g, [[15, cy + 1], [7, cy - 3], [6, cy + 1], [14, cy + 5]], p.body);
+  // The ice weights: six tufts hanging below the belly and jaw, 4 px bases, 5-6 px long.
+  // The tufts hang in pairs between the legs and are pale, 3-4 px long on a 6 px base: the
+  // first cut were mid-blue and pointed, and they read as six extra legs.
+  for (const [x, len] of [
+    [19, 4],
+    [25, 4],
+    [31, 4],
+    [37, 3],
+    [43, 3],
+  ] as [number, number][]) {
+    poly(g, [[x - 3, cy + 4], [x, cy + 4 + len], [x + 3, cy + 4]], mix(p.belly, p.body, 0.25));
+  }
+  // Mouth: a plain line, small, because the mouth is no longer the point of the animal.
+  rect(g, 47, cy, 4, 1, INK);
+  // Eyes: two, on the flat head, each with its own brow.
+  rect(g, 43, cy - 4, 2, 2, p.belly);
+  rect(g, 47, cy - 4, 2, 2, p.belly);
+  rect(g, 42, cy - 6, 4, 1, INK);
+  rect(g, 46, cy - 6, 4, 1, INK);
+  // Four short legs under the body, 3 px wide, rooted inside.
+  rect(g, 22, cy + 4, 3, ground - cy - 4, p.dark);
+  rect(g, 28, cy + 5, 3, ground - cy - 5, p.dark);
+  rect(g, 34, cy + 4, 3, ground - cy - 4, p.dark);
+  rect(g, 39, cy + 3, 3, ground - cy - 3, p.dark);
+  void frame;
+  ctx.geo = { cx: 30, cy, rx: 16, ry: 8, hx: 46, hy: cy - 4, hr: 6, legTop: cy + 4, ground };
+}
+
+function brinemawFront(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const breathe = bob === 0 ? 0 : 1;
+  // The mass: broad and shoulder-high, with the front face flat.
+  poly(g, [[14, ground - 10], [17, ground - 32], [28, ground - 37 - breathe], [45, ground - 34 - breathe], [49, ground - 24], [48, ground - 6], [16, ground - 6]], p.body);
+  ellipse(g, 26, ground - 22, 11, 10, p.body);
+  // The mouth: the whole front plane, a dark trapezoid with two flat teeth.
+  poly(g, [[36, ground - 28], [48, ground - 25], [47, ground - 12], [35, ground - 14]], mix(p.dark, INK, 0.45));
+  poly(g, [[38, ground - 26], [46, ground - 24], [46, ground - 20], [37, ground - 21]], p.dark);
+  rect(g, 39, ground - 26, 3, 3, p.belly);
+  rect(g, 44, ground - 25, 3, 3, p.belly);
+  // Freezing spray: three shards that START inside the mouth and leave it, 2 px thick and
+  // 5-7 px long. The first version began outside the jaw and read as a column of dashes —
+  // and a detached spray is a second mass on every frame, which the motion audit counts.
+  for (const [x, y, dx, dy] of [
+    [43, ground - 22, 6, -5],
+    [45, ground - 18, 7, -2],
+    [42, ground - 24, 4, -5],
+  ] as [number, number, number, number][]) {
+    thickLine(g, x, y, x + dx, y + dy, 2, mix(p.belly, p.body, 0.2));
+    put(g, x + dx, y + dy, p.belly);
+  }
+  // Eyes: two, high on the front face, each with its own brow.
+  rect(g, 30, ground - 31, 2, 3, p.belly);
+  rect(g, 36, ground - 30, 2, 3, p.belly);
+  rect(g, 29, ground - 33, 4, 1, INK);
+  rect(g, 35, ground - 32, 4, 1, INK);
+  // Legs: two thick 5 px columns, rooted inside the mass.
+  rect(g, 20, ground - 10, 5, 10, p.dark);
+  rect(g, 37, ground - 10, 5, 10, p.dark);
+  // Ice fringe along the back, four short shards.
+  for (const [x, h] of [
+    [19, 5],
+    [26, 6],
+    [33, 5],
+    [40, 4],
+  ] as [number, number][]) {
+    poly(g, [[x, ground - 33], [x + 2, ground - 33 - h], [x + 4, ground - 32]], mix(p.body, p.belly, 0.5));
+  }
+  void frame;
+  ctx.geo = { cx: 30, cy: ground - 22, rx: 17, ry: 15, hx: 32, hy: ground - 30, hr: 7, legTop: ground - 10, ground };
+}
+
+/**
  * Monolith (Stone, biped) — 0.76.32.
  *
  * Silhouette statement, from the note "a knee-high stone that grew up. It counts the years
@@ -4559,6 +4698,8 @@ function toadSacs(ctx: Ctx): void {
   ellipse(g, 45, cy - 3, 7, 7 + swell, p.body);
   // A flat crown across both sacs: two humps under one flat top.
   rect(g, 27, cy - 11 - swell, 23, 2, mix(p.body, p.light, 0.35));
+  // One pixel of groove between the sacs, or the pair reads as a single bump at 1x.
+  rect(g, 39, cy - 8 - swell, 1, 6 + swell, mix(p.dark, p.body, 0.45));
   ellipse(g, 34, cy - 6, 3, 4, mix(p.body, p.belly, 0.4));
   ellipse(g, 45, cy - 4, 4, 4, mix(p.body, p.belly, 0.4));
   // Belly: pale, close to the ground.
@@ -7254,7 +7395,6 @@ const SHAPE_BY_NAME: Record<string, Silhouette> = {
   Staticub: { bulk: 2, stance: 2, neck: -1, back: 'spikes' },
   Fernick: { bulk: -2, stance: 2, neck: 1, back: 'fin' },
   // ---- quad: the Tide / Ember pups and hounds ----
-  Frothfin: { bulk: 3, stance: 0, neck: 1, back: 'fin' },
   Kindlemaw: { bulk: -2, stance: 1, neck: -1, back: 'ridge' },
   Joulefang: { bulk: 1, stance: 2, neck: 2, back: 'spikes' },
   Veilhound: { bulk: -3, stance: -1, neck: 3, back: 'none' },
@@ -7263,7 +7403,6 @@ const SHAPE_BY_NAME: Record<string, Silhouette> = {
   Veilpup: { bulk: -3, stance: -2, neck: -2, back: 'none' },
   Cloudpup: { bulk: 0, stance: 1, neck: 0, back: 'hump' },
   Voltmane: { bulk: 3, stance: 0, neck: 2, back: 'spikes' },
-  Bubblit: { bulk: -1, stance: 1, neck: 0, lean: -3, back: 'fin' },
   Sablet: { bulk: 1, stance: -1, neck: 2, lean: 3, back: 'hump' },
   // ---- quad: the slag and ash lines ----
   Slagmaw: { bulk: 5, stance: 2, neck: -2, lean: -3, back: 'shell' },
@@ -7953,7 +8092,13 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     geo: {},
   };
   let generic = false;
-  if (species.name === 'Monolith') {
+  if (species.name === 'Bubblit') {
+    bubblitBall(ctx);
+  } else if (species.name === 'Frothfin') {
+    frothfinSpan(ctx);
+  } else if (species.name === 'Brinemaw') {
+    brinemawFront(ctx);
+  } else if (species.name === 'Monolith') {
     monolithBlock(ctx);
   } else if (species.name === 'Rimecolossus') {
     rimeBulk(ctx);

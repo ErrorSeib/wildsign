@@ -1,3 +1,16 @@
+## [0.76.33] — The Bubblit line in three stages
+
+Bubblit is a melon of wet spikes with a ring mouth, Frothfin a long low pup with ice tufts
+hanging under its belly, and Brinemaw a broad mass whose whole front is a gaping mouth with
+spray leaving it. Each is its own plan, and the growth changes axis: round, horizontal,
+frontal.
+
+Rimecolossus and Capacitoad were checked in battle at 1x and both read from their notes;
+Capacitoad gained a 1 px groove so its two cheek sacs read as a pair.
+
+Dup 0 pairs >= 0.90, worst 0.871 Dimmoth/Gloomwing. Motion 0 separated over 6200 frames.
+See `docs/releases/0.76.33.md`.
+
 ## [0.76.32] — Six blocks-and-bulk plans, both 0.87 pairs cleared
 
 Monolith is now a squared standing slab and Rimecolossus a bulk with shoulders, so the

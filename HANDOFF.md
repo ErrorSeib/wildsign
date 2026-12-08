@@ -1,6 +1,33 @@
 # Handoff
 
-Updated 2026-12-08 (v0.76.32). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-08 (v0.76.33). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Current build: v0.76.33 — one Tide family fully drawn
+
+Bespoke plans: every Route 1 line, the six stone/bulk figures from 0.76.32, and now the
+**Bubblit -> Frothfin -> Brinemaw** family (Tide / Frost, quad), all three stages.
+
+Dup audit: **0 pairs >= 0.90, worst 0.871 `Dimmoth / Gloomwing`**, then `Charhide / Cragjaw`
+and `Hollowling / Grimlet` at 0.867. Motion audit: **0 ink separated**, 6200 frames.
+Renders: `C:\work\wildsign-reviewrt-0.76.33\`.
+
+**Method, unchanged:** silhouette line from the field note first, then flat ink at 1x, then
+values, then colour. One family, stage 1 to stage 3, before the next family.
+
+**Rules that keep paying:**
+- The bespoke plan and the removal of its `SHAPE` knob row go in the same commit.
+- Hooks, necks and legs root 2-3 px inside the mass, checked on the hurt pose.
+- Ornaments are sized in drawn pixels: 3 px vanishes, 4 px base with 6-8 px length reads.
+- Per-eye brows; never one bar across both eyes.
+- A static form must not sway (the idle width test catches it).
+- **An ornament that does not touch the body is a second mass** — the motion audit will find
+  it, and the fix is to root it, not to move it.
+- A pale tone separates "ice hanging off it" from "more legs".
+- Use `scripts/_ascii.ts` when a sprite does something you did not draw.
+
+**Next, in order:** the rest of Tide one family at a time (`Crabble -> Shellclaw ->
+Deepcarapace`, then `Eelip -> Slitherfin`, `Gulpip -> Mawtide`, `Rayfin -> Skatide`,
+`Coralit -> Coralcrest`, `Puddlet -> Marshwake`), then Frost the same way. Then the dup list.
 
 ## Current build: v0.76.32 — Route 1 and the stone block done
 

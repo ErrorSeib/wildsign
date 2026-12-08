@@ -1576,3 +1576,19 @@ shelf was not in the plan.
 
 The idle-width test caught Cobbleknight swaying 3 px; a wall stands still, so its idle now
 lifts only the moss on the cap by one pixel.
+
+### Entry 42 — 0.76.33: the Bubblit line, all three stages
+
+Closed the two gaps from 0.76.32 first: Rimecolossus and Capacitoad were both looked at in a
+battle frame at 1x. Rimecolossus reads as a shouldered wall of ice. Capacitoad still read as
+one lump with a bump, so its two cheek sacs got a 1 px groove and a flat crown.
+
+Then the Bubblit line: `bubblitBall`, `frothfinSpan`, `brinemawFront`, each written from a
+silhouette line taken from the note, and each of the three had its `SHAPE` knob row removed in
+the same edit, as the rule from 0.76.32 requires.
+
+Two rejects: Brinemaw's spray began outside the jaw (a column of dashes, and a detached mass
+on every frame) and Bubblit's bubble was one pixel clear of the rim, which the hurt warp tore
+free on f2 and f6. Both now touch the body, and the motion audit reads 0.
+
+Dup worst is unchanged at 0.871 Dimmoth/Gloomwing; the Tide family added no close pairs.

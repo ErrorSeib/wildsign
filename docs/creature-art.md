@@ -676,3 +676,34 @@ rounds of drawing changes did nothing; deleting six lines in the knob table fixe
 **Rules held:** every hook and limb roots 2-3 px inside its mass before any pose warp touches
 it (the motion audit is the check, and it caught Cobbleknight's 3 px idle sway instead: a wall
 must not sway sideways, so its idle moves only the moss).
+
+## One family, three stages, and what a detached ornament costs (0.76.33)
+
+The first family done stage 1 through stage 3 before moving on, which is the order that
+holds: **Bubblit -> Frothfin -> Brinemaw** (Tide / Frost, quad). Three silhouette lines were
+written from the notes before any drawing:
+
+- **Bubblit** — a melon of wet spikes, one circle with nine spikes on 4 px bases and a **ring
+  mouth** instead of a line.
+- **Frothfin** — a long low pup, twice as long as tall, the rim spikes gone and five **pale
+  tufts hanging below the belly** as ice weights.
+- **Brinemaw** — a broad mass whose **front plane is a gaping mouth**, with a fan of spray
+  leaving it and an ice fringe along the back.
+
+The growth changes axis at every step: round, horizontal, frontal. That is the cheap test for
+"is this the previous stage enlarged" — ask which axis the mass moved along.
+
+**Two rejects, one lesson: an ornament that does not touch the body is a second mass.**
+
+- Brinemaw's spray first began outside the jaw, so it read as a column of dashes floating
+  beside the head. It now starts inside the mouth.
+- Bubblit's bubble sat one pixel clear of the rim and the hurt warp pulled it free: two
+  masses on hurt f2 and f6, caught by the motion audit. The bubble is gone. A ring mouth says
+  the same thing and cannot detach.
+
+**A pale tone is what separates "ice hanging off it" from "more legs".** Frothfin's tufts were
+first mid-blue and pointed, and at 1x they read as six extra legs; made pale and blunt on a
+6 px base they read as ice.
+
+**Checks used this pass:** 8x sheet per species, each changed species seen in a battle frame
+at 1x, and the stage-1/stage-3 pair in the same foe slot.
