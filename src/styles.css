@@ -1549,12 +1549,15 @@ img.pixel,
   border: 3px solid var(--seam);
   overflow: hidden;
 }
+/* The bright band is exactly the perfect window the code scores (|pos - 0.5|
+   <= 0.055, i.e. 11% of the track) so the gold cannot promise a clean hit it
+   does not pay for. It was drawn 14% wide, 40 ms of a 1461 ms sweep of lie. */
 .strike-target {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 43%;
-  width: 14%;
+  left: 44.5%;
+  width: 11%;
   background: rgba(232, 182, 76, 0.42);
   border-left: 2px solid rgba(255, 241, 195, 0.75);
   border-right: 2px solid rgba(255, 241, 195, 0.75);

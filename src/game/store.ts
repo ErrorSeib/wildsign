@@ -142,7 +142,7 @@ export interface DialogState {
 }
 
 /** Sound cues the battle raises at the moment they happen, not by reading text. */
-export type BattleEvent = 'levelUp' | 'faint' | 'heal' | 'capture';
+export type BattleEvent = 'levelUp' | 'faint' | 'heal' | 'capture' | 'miss';
 
 export { MERCY_CALM } from './act';
 
@@ -1675,6 +1675,28 @@ export class Game {
     this.finishFlush();
   }
 
+  /**
+   * The player does not want to wait for the next line.
+   *
+   * One exchange is seven lines at 620 / battleSpeed ms each — five seconds at
+   * the default, with no key that shortens it. This advances one line now and
+   * restarts the timer, so an impatient player can read the same text at their
+   * own pace and a patient one loses nothing. It cannot skip the *content*: every
+   * line is still written to the log, and the turn cannot resolve early.
+   */
+  skipBattleLine(): void {
+    const b = this.battle;
+    if (!b || b.phase !== 'busy') return;
+    if (b.queue.length) {
+      this.pushLine(b.queue.shift()!);
+      this.stopFlush();
+      this.startFlush();
+      this.touch();
+      return;
+    }
+    this.finishFlush();
+  }
+
   private pushLine(line: string): void {
     const b = this.battle;
     if (!b) return;
@@ -1885,6 +1907,9 @@ export class Game {
     }
     if (Math.random() * 100 > move.acc) {
       lines.push(`${userName}'s attack missed.`);
+      // A miss used to answer in text only. It gets a sound of its own so the
+      // player hears "that did nothing" on the same frame the line arrives.
+      this.battleCue('miss');
       return;
     }
 
@@ -1927,9 +1952,14 @@ export class Game {
       weather,
     );
     let damage = hit.damage;
-    if (timing > 1.01) {
+    if (timing > 1.5) {
       damage = Math.max(1, Math.round(damage * timing));
       lines.push('Perfect timing! The hit lands clean.');
+    } else if (timing > 1.01) {
+      // "Good" and "perfect" used to print the same line for a 1.25x and a
+      // 1.75x, so the timing bar could not be learned, only hoped at.
+      damage = Math.max(1, Math.round(damage * timing));
+      lines.push('Good timing. The hit lands true.');
     } else if (timing < 0.99) {
       damage = Math.max(1, Math.round(damage * timing));
       lines.push('A glancing hit. The timing slipped.');

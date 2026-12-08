@@ -1,3 +1,21 @@
+## [0.76.20] — measured fun: four things the numbers said were broken
+
+A feel audit first (`docs/FEEL.md`), then only what it called broken. Measured:
+press-to-pixel latency 7.3 / 10.2 / 11.7 ms to walk, 20.7 ms digit to timing meter,
+2.7 ms Space to close — no latency bug. One battle exchange was **4988 ms** from
+last input to next, unsupported by any key. The timing bar's perfect window is
+161 ms but was drawn **201 ms** wide. Perfect (1.75x) and good (1.25x) printed the
+same line. A miss answered in text only.
+
+Changed: battle lines advance on confirm/cancel/click (**4988 -> 1098 ms**, every
+line kept, turn still cannot resolve early); the bright band now matches the
+scored window (13.79% -> 10.84%, drawing only, no balance change); the 1.25x tier
+says "Good timing. The hit lands true."; a miss raises a `miss` cue and a new
+`sfx.miss()` (verified by forcing accuracy to 1%).
+
+Left alone as taste: hitstop, camera shake, the 1x default speed, the 2.8 s
+trainer intro, and how generous perfect should be — those are asked in the report.
+
 ## [0.76.19] — the first battle, bisected
 
 The first wild battle of a session froze for ~340 ms. Bisected, not guessed: the

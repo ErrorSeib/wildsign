@@ -5,6 +5,47 @@ was verified, what was not.
 
 ---
 
+## 2026-12-08 (26) — feel, audited before it was touched (v0.76.20)
+
+**Audit first, in `docs/FEEL.md`.** Press-to-pixel latency from a probe that
+timestamps the real keydown and the first frame the DOM changed: 7.3 / 10.2 /
+11.7 ms to walk, 20.7 ms from digit to timing meter, 2.7 ms from Space to the meter
+closing. No latency bug; the budget was 100 ms.
+
+**Pacing was the problem.** Seven log lines at `620 / battleSpeed` (default 1x) =
+**4988 ms** from the player's last input to their next, with no key to shorten it.
+That is the single worst number in the game and it was invisible to every gate.
+
+**Three feedback lies in the timing bar.** Sweep 1461 ms; perfect window ±0.055
+(161 ms) drawn as a 201 ms band; and 1.75x and 1.25x both announced as "Perfect
+timing!". The bar could not be learned because it did not tell the truth twice.
+
+**A miss answered in one channel** (text) out of four.
+
+**What changed, one at a time, each re-measured:** skipBattleLine (**4988 ->
+1098 ms**, all lines kept, turn cannot resolve early); band drawn 13.79% -> 10.84%
+(drawing only, no threshold or damage moved); "Good timing. The hit lands true."
+for the 1.25x tier; `miss` cue + `sfx.miss()` (verified by forcing accuracy to 1%
+and seeing two `miss` events).
+
+**One finding was my own error.** I first reported the battle menu as looking
+live during the busy phase; I had measured the container's `pointer-events` and
+`opacity`, not the buttons' `disabled`. They are already correctly disabled. The
+section is struck through in `docs/FEEL.md` rather than deleted, because a
+measurement that was wrong is worth as much to the next reader as one that was
+right.
+
+**Two harness traps, both recorded in `docs/FEEL.md`:** importing
+`/src/game/store.ts` from `page.evaluate` gets a *different module instance* than
+the running app (Vite HMR query strings), so `newGame` looked like it silently
+reverted to the title; always drive `window.game`. And calling `newGame`,
+`chooseStarter`, `doWarp` and `startWildBattle` in one `evaluate` works only
+because it beats that race — split the steps.
+
+**Left alone as taste, with costs stated for the owner:** hitstop, camera shake,
+the 1x default battle speed, the 2.8 s trainer intro, and how generous the perfect
+window should be.
+
 ## 2026-12-08 (25) — the first battle, bisected instead of guessed (v0.76.19)
 
 **The trace named the thread, and it was not the main one.** 353 ms frame, longest

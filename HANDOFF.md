@@ -1,8 +1,8 @@
 # Handoff
 
-Updated 2026-12-08 (v0.76.19). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-08 (v0.76.20). Read `AGENTS.md` first, then `ROADMAP.md`.
 
-## Current build: v0.76.19 — mobile done, frame budget measured and clean
+## Current build: v0.76.20 — mobile done, frame budget clean, feel audited
 
 **Dialog, menu and battle are now all siblings of `.frame`.** `.battle-stage`
 joined `.dialog-stage` and `.overlay-stage`: same mirrored content box on
@@ -178,6 +178,9 @@ first; these are checks, not tasks.
    about a third of a second here: that is the known, measured cost of the first
    battle and it should never happen again in the session. The thing worth
    reporting is a second pause, or one that feels longer than that.
+3b. **In that battle, press Space while the text is running.** The log should jump
+   to the next line each press; the turn should still take its time. If pressing
+   ever skips a *line* of text or resolves the turn early, that is a bug.
 4. **Walk across a zone seam twice**, once each way. There should be no pause.
 5. **Open the Guide and scroll it hard** to the bottom. The first screenful is
    there immediately, the rest arrive a fraction of a second later; what matters
@@ -190,6 +193,25 @@ whether the D-pad sits under the thumb, whether the menus at full window width
 are comfortable, and whether it holds frame rate walking the moor.
 
 If any of it is wrong, the number and the screen are what to bring back.
+
+## Feel (0.76.20)
+
+The audit is `docs/FEEL.md`: every number, how it was taken, what was fixed, and
+what was deliberately left alone. Read it before touching timing.
+
+- **Input latency is not a problem** (7-21 ms press to pixel; the budget was
+  100 ms). Do not optimise it; frames are display-paced.
+- **Battle pacing was the problem.** One exchange was 4988 ms from last input to
+  next with no key to shorten it. Confirm, cancel or a click on the battle
+  console now advances the log (`store.skipBattleLine`), measured at 1098 ms for
+  the same exchange with every line kept.
+- **Two numbers in the timing bar were lies** and are fixed: the drawn band is now
+  the scored window (10.84% vs 11%), and 1.25x says "Good timing" instead of
+  claiming perfection. If you touch `StrikeMeter` or the scoring constants in
+  `store.ts`, keep those two in step.
+- **Do not add juice to cover a rule the player cannot see.** The remaining items
+  (hitstop, camera shake, default speed, the trainer intro's 2.8 s) are the
+  owner's taste calls, listed with costs in the report.
 
 ## Performance (0.76.19)
 

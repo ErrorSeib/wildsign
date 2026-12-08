@@ -28,6 +28,7 @@ const CUE_SOUND: Record<BattleEvent, () => void> = {
   faint: sfx.faint,
   capture: sfx.caught,
   heal: sfx.heal,
+  miss: sfx.miss,
 };
 
 /** Keep long foe names inside the card without letting them crowd the level. */
@@ -128,6 +129,22 @@ export function BattleView() {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [panel]);
+
+  // While the log is running, a press advances it. The turn itself cannot be
+  // hurried — only the reading, which is five seconds of it at the default
+  // speed.
+  useEffect(() => {
+    if (b.phase !== 'busy') return;
+    const onKey = (e: KeyboardEvent) => {
+      const action = actionForCode(prefs.get().keys, e.code);
+      if (action === 'confirm' || action === 'cancel' || e.code === 'Space' || e.code === 'Enter') {
+        e.preventDefault();
+        game.skipBattleLine();
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [b.phase]);
 
   // The engine raises explicit cues; this only plays the ones it has not played.
   const playedCues = useRef(0);
@@ -276,7 +293,7 @@ export function BattleView() {
         <XpBar frac={game.xpFraction(active)} />
       </div>
 
-      <div className="battle-console">
+      <div className="battle-console" onClick={() => game.skipBattleLine()}>
         <div className="console-log">
           {b.log.slice(-5).map((line, i) => (
             <p

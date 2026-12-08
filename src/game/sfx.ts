@@ -96,6 +96,11 @@ export const sfx = {
     tone({ hz: 190, to: 95, ms: 100, type: 'sawtooth', vol: 0.045 });
   },
 
+  /** A miss: short, dull, and obviously not the hit sound. */
+  miss(): void {
+    tone({ hz: 300, to: 150, ms: 130, type: 'sine', vol: 0.03 });
+  },
+
   faint(): void {
     tone({ hz: 540, to: 110, ms: 420, type: 'triangle', vol: 0.055 });
   },
