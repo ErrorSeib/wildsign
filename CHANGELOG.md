@@ -1,3 +1,24 @@
+## [0.76.21] — one palette for 155 creatures
+
+An art audit first (`docs/ART.md`), then one change. Every creature is procedural
+and shaded by straight RGB scaling: counting every colour the roster paints gave
+**1,160 unique colours**, median **12** per sprite, max **35**, **46 species over 16**
+from **32** authored type colours. Silhouettes measured the same way — filled black,
+trimmed, compared pairwise — are **155 unique masks with 0 duplicates and 0 pairs at
+IoU >= 0.95**, so that was not the problem.
+
+Changed: a shared palette module (`src/game/palette.ts`) with five-step hue-shifted
+ramps (shadows -24 deg toward blue-violet, highlights +20 deg toward yellow) and a
+**45-colour** palette that every derived colour snaps to. `creatureArt` imports the
+ramp functions under the old `lighten`/`darken` names, so 237 call sites moved onto
+the ramps untouched. **1,160 -> 45 colours, median 12 -> 8, max 35 -> 14, species
+over 16: 46 -> 0**; hard edges per sprite 546 -> 522, so detail was recoloured, not
+flattened. Two smoke checks now fail on an off-palette or over-budget sprite.
+
+No silhouette redrawn, no tile or save change. The 24 near-pairs at IoU >= 0.80 are
+listed for the owner. Gates: typecheck, test (828), battle:pass, play,
+play:trainers, test:text (216 screens), build, test:browser.
+
 ## [0.76.20] — measured fun: four things the numbers said were broken
 
 A feel audit first (`docs/FEEL.md`), then only what it called broken. Measured:

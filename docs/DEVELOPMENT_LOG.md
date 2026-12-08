@@ -5,6 +5,28 @@ was verified, what was not.
 
 ---
 
+## 2026-12-08 (27) — art pipeline: palette locked, silhouettes counted (v0.76.21)
+
+**Audit first, in `docs/ART.md`.** `scripts/art-audit.ts` (`npm run art:audit`)
+builds the real grids and counts pixels. Inventory: 155 species, all procedural, 6
+body plans across 39 `arch#form` slots, colour derived from 32 authored
+`TYPE_STYLE` colours. Measured 1,160 unique colours, median 12 per sprite, max 35
+(Cloudhound), 46 species over 16. Silhouettes: 155 unique masks, 0 exact duplicates,
+0 pairs at IoU >= 0.95, 24 pairs >= 0.80 (closest 0.879 Staticub ~ Frostcub).
+
+**One change.** `src/game/palette.ts`: five-step hue-shifted ramps and a 45-colour
+shared palette; `creatureArt` aliases `lift`/`sink` to its `lighten`/`darken`
+calls and snaps `mix` and the finished grid. Result: 1,160 -> 45 colours, median
+12 -> 8, max 35 -> 14, over-16 46 -> 0, hard edges 546 -> 522 (detail kept). Two
+smoke checks lock it. Before/after sheets in `wildsign-review/`.
+
+**Not done:** no silhouette redraw (24 near-pairs reported), tiles untouched,
+animation frames not audited. Verified: game loads and starts a wild battle with
+both sprites rendering, 828 smoke checks, all eight gates. Not verified by eye —
+the sheets are for the owner.
+
+---
+
 ## 2026-12-08 (26) — feel, audited before it was touched (v0.76.20)
 
 **Audit first, in `docs/FEEL.md`.** Press-to-pixel latency from a probe that

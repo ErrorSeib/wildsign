@@ -1,17 +1,28 @@
 import { SPECIES, type Arch, type Species } from './creatures';
 import { SKIN_TONES, type Look } from './looks';
 import {
-  darken,
   ellipse as ellipsePx,
   grid,
-  lighten,
-  mix,
+  mix as mixRaw,
   poly as polyPx,
   put as putPx,
   rect as rectPx,
   thickLine as thickLinePx,
   type Grid,
 } from './pixel';
+import { lift, sink, snap } from './palette';
+
+/*
+ * Shading goes through the shared palette (see `palette.ts`).
+ *
+ * `lighten`/`darken` are kept as names because 237 call sites use them, but they
+ * now move along a hue-shifted ramp and snap to the shared palette instead of
+ * scaling RGB in place; `mix` snaps its blend for the same reason. One module,
+ * every sprite, no call site touched.
+ */
+const lighten = lift;
+const darken = sink;
+const mix = (a: string, b: string, t: number): string => snap(mixRaw(a, b, t));
 import type { TypeName } from './types';
 import { TYPE_STYLE } from './types';
 
@@ -7140,6 +7151,18 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
         if (out[y]?.[x]) continue;
         put(out, x, y, `rgba(7,9,14,${alpha})`);
       }
+    }
+  }
+  // Final gate: nothing a creature paints may sit outside the shared palette.
+  // Everything above shades through `palette.ts` already; this catches the odd
+  // literal that slipped in (a hat colour, a cap), so the roster cannot drift
+  // back into a thousand unique colours one hex at a time. Alpha shadows are
+  // left alone: they are a composite, not a palette colour.
+  for (let y = 0; y < out.length; y++) {
+    const row = out[y];
+    for (let x = 0; x < row.length; x++) {
+      const c = row[x];
+      if (c && c.startsWith('#')) row[x] = snap(c);
     }
   }
   return out;

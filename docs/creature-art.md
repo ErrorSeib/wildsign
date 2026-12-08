@@ -4,6 +4,9 @@ How a Wildsign creature becomes pixels, in the order the code runs, and the rule
 cast coherent. Read this before touching `src/game/creatureArt.ts`; it is the map that stops the
 next pass re-deriving decisions that already cost a whole iteration.
 
+Colour discipline (shared palette, hue-shifted ramps, <=16 per sprite) is audited in
+`docs/ART.md`; `src/game/palette.ts` enforces it. Read that before changing shading.
+
 ## The stack
 
 ```

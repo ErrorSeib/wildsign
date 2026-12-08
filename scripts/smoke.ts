@@ -77,6 +77,7 @@ import {
 } from '../src/game/keys';
 import { TEXT_SCALES, normalisePrefs, prefs } from '../src/game/prefs';
 import { CREATURE_FRAMES, CREATURE_H, CREATURE_W, creatureGrid } from '../src/game/creatureArt';
+import { SHARED_PALETTE } from '../src/game/palette';
 import { GUIDE } from '../src/game/guide';
 import { terrainHeight } from '../src/ui/lowPolyMap';
 
@@ -1997,6 +1998,43 @@ check(
   'styles.css braces balance',
   cssDepth === 0 && cssMinDepth === 0,
   `final depth ${cssDepth}, lowest ${cssMinDepth}`,
+);
+
+// --- art: the palette is locked ----------------------------------------------
+// Every colour a generated sprite can paint must be in the shared palette, and
+// no sprite may spend more than a GBA budget of them. This is the guard that
+// keeps `palette.ts` from decaying back into ad-hoc RGB shading.
+const paletteSet = new Set(SHARED_PALETTE.map((c) => c.toLowerCase()));
+let offPalette = 0;
+let worstSprite = 0;
+let worstName = '';
+for (const sp of SPECIES) {
+  const g = creatureGrid(sp, 0);
+  const used = new Set<string>();
+  for (const row of g) {
+    for (const c of row) {
+      if (!c) continue;
+      const key = c.toLowerCase();
+      // Alpha shadows are a composite over the ground, not a palette colour.
+      if (!key.startsWith('#')) continue;
+      used.add(key);
+      if (!paletteSet.has(key)) offPalette++;
+    }
+  }
+  if (used.size > worstSprite) {
+    worstSprite = used.size;
+    worstName = sp.name;
+  }
+}
+check(
+  'every sprite colour is in the shared palette',
+  offPalette === 0,
+  `${offPalette} off-palette pixels`,
+);
+check(
+  'no sprite spends more than 16 colours',
+  worstSprite <= 16,
+  `worst ${worstName} at ${worstSprite}`,
 );
 
 // --- report ------------------------------------------------------------------

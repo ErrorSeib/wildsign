@@ -1,8 +1,8 @@
 # Handoff
 
-Updated 2026-12-08 (v0.76.20). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-08 (v0.76.21). Read `AGENTS.md` first, then `ROADMAP.md`.
 
-## Current build: v0.76.20 — mobile done, frame budget clean, feel audited
+## Current build: v0.76.21 — mobile done, frame budget clean, feel audited, palette locked
 
 **Dialog, menu and battle are now all siblings of `.frame`.** `.battle-stage`
 joined `.dialog-stage` and `.overlay-stage`: same mirrored content box on
@@ -19,6 +19,37 @@ screen, and the cards/banner/weather hidden while the sheet is open. Measured
 over 24 phases at both sizes: 0 surfaces outside the viewport, 0 controls
 clipped, 0 controls under anything else, log 15px with at least three lines.
 Desktop: the same 27 measurements, **0 differences**.
+
+### The art (0.76.21)
+
+Creatures are procedural, and before this pass every sprite shaded itself by scaling
+RGB in place: **1,160 unique colours** across the roster, median 12 per sprite, max
+35, 46 species over a 16-colour budget, all derived from 32 authored type colours.
+Silhouettes were measured the same way (filled black, trimmed, compared pairwise) and
+are **not** duplicated: 155 unique masks, 0 exact, 0 pairs at IoU >= 0.95.
+
+`src/game/palette.ts` now owns the colour: five-step hue-shifted ramps (shadow -24 deg
+toward blue-violet, highlight +20 deg toward yellow) and a 45-colour shared palette
+that everything snaps to. `creatureArt` imports `lift`/`sink` under the old
+`lighten`/`darken` names, so its 237 shading calls moved without being edited.
+**1,160 -> 45 colours, median 12 -> 8, max 35 -> 14, over-16 46 -> 0**, hard edges
+546 -> 522 (detail kept, not flattened). Two smoke checks fail if a sprite paints
+off-palette or spends more than 16 colours.
+
+Decisions a later pass should not silently reverse:
+
+- **The palette is enforced at the end of `creatureGrid()`, not at every call site.**
+  A final snap pass means a new literal cannot escape it; alpha shadows are exempt
+  because they are a composite, not a colour.
+- **No silhouette was redrawn.** The 24 near-pairs at IoU >= 0.80 (closest Staticub ~
+  Frostcub, 0.879) are reported in `docs/ART.md` for the owner to size that job.
+- **Tiles were not touched.** They come from six zone palettes and are a separate
+  audit.
+
+Still weak, and honest about it: the eight species that did not change a colour
+(Petalash, Deepcarapace, Mawtide, Coralcrest, Batticlaw, Shadeling, Duskwisp,
+Gloomwing) were already inside the budget, so their weakness is silhouette and
+contrast, not palette. Animation frames (attack/hurt/faint) were not audited.
 
 Decisions taken here that a later pass should not silently reverse:
 
