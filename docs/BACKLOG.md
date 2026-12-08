@@ -100,8 +100,14 @@ the current milestone, P2 next, P3 later.
   Android only. Open: **it has never been launched** (no device, no emulator on
   this machine, so the button is unverified) and release signing is the owner's
   call (BL-083).
-- **BL-095** Window the field guide (P1). All 151 cards mount at once; the guide
-  sampled 29 FPS with its clock stopped. Virtualise the shelves.
+- **BL-095** Field guide windowing (**closed 0.76.25, measured**). Re-measured
+  before rewriting anything: `npm run perf:budget` puts the field guide at
+  **56 FPS while wheel-scrolling** — median 18 ms, p95 18.1, max 18.2, **0 frames
+  over 20 ms** — with an 89.5 ms open. The 29 FPS in the original report was from
+  before 0.76.19's idle fill of twelve shelves plus `content-visibility` on the
+  cards; there is nothing left for virtualisation to buy on this machine.
+  Reopen only with a trace that shows a missed frame, and note the open-frame
+  number moves between runs (69.7–89.5 ms) with machine state.
 - **BL-096** Reconcile the renderer bundle contract (P1, **measured 0.76.23**).
   **677,383 bytes** against the 600 kB contract. Measured, not guessed: terser +
   ES2022 saves 3.0 kB, ESNext target 0.9 kB, duplicated literals are 739 bytes.

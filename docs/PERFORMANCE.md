@@ -99,6 +99,11 @@ on the cards still skips layout and paint for anything off screen.
 
 **Open frame: 88.6 ms → 69.7 ms**, and no frame over 20 ms while scrolling.
 
+Re-measured 0.76.25 before considering BL-095 again: **56 FPS, median 18 ms,
+p95 18.1, max 18.2, 0 frames over 20 ms**, open frame **89.5 ms**. The open frame
+moves between runs (69.7–89.5) with machine state; the scroll budget does not. The
+item is closed — see `docs/BACKLOG.md`.
+
 This one trades something, and it is worth saying plainly: for a fraction of a
 second after opening the Guide, the shelves below the first screenful are not
 there yet. They arrive while you are still reading the top of the page.

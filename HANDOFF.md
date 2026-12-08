@@ -190,7 +190,7 @@ at every density; `npm run android:apk` does the whole build (`--sync` reuses
 ## Open, not blocking
 
 - **BL-094** the APK is unlaunched and its back button (0.76.25) has never been pressed on a device (above).
-- **BL-095** window the field guide (151 cards, 29 FPS when it mounted all at once;
+- **BL-095 closed 0.76.25 — measured 56 FPS, 0 frames over budget (BACKLOG).**
   the idle-clock gate helps but the shelves still mount).
 - **BL-096** the bundle, above.
 - **Landscape (844×390) battle log is cramped** — three lines of log in a 40 px

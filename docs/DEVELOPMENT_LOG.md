@@ -1403,3 +1403,22 @@ errors either way.
 The debug APK rebuilds at 5.44 MB, and `android/app/src/main/assets/capacitor.plugins.json`
 lists `@capacitor/app` → `AppPlugin`, so Gradle ships the plugin. Nobody has pressed
 the button: `adb devices` is empty and no emulator is installed.
+
+### Entry 33 — 0.76.25: BL-095 measured shut
+
+BL-095 asked for the field guide to be virtualised because it "sampled 29 FPS with
+its clock stopped". Before writing any of that, `npm run perf:budget` re-measured the
+guide as it ships: **56 FPS while wheel-scrolling** (median 18 ms, p95 18.1,
+max 18.2, **0 frames over 20 ms**), open frame 89.5 ms. The whole matrix is at 56 FPS
+with zero missed frames, including the bag.
+
+The 29 FPS predates 0.76.19, which mounts twelve shelves with the tab and the rest on
+idle callbacks, with `content-visibility: auto` on the cards — that is the fix, and
+it shipped without being marked against the item. Virtualising on top of it would be
+a rewrite of a screen that is inside budget, with a scroll-position implementation to
+keep correct forever for no measured gain. The item is closed with the numbers in
+`docs/BACKLOG.md` and the reopen condition written down.
+
+Still open and unchanged: **the first battle of a session is 409 ms** (measured in
+the same run; `docs/PERFORMANCE.md` §4 bisected it and the pre-warm was reverted —
+do not re-try without reading that section), and **BL-096** at 679,008 bytes.
