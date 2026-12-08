@@ -5,6 +5,39 @@ was verified, what was not.
 
 ---
 
+## 2026-12-08 (19) — a stylesheet that never closed (v0.76.13)
+
+**0.76.12 shipped `styles.css` ending inside an unclosed `@media` block.** The
+previous session truncated the file from a comment marker with `head -n`, which
+cut the block's closing brace. Browsers accept an unterminated block at EOF and
+keep applying its rules, so all eight gates stayed green — and every rule
+appended afterwards became part of that media query. This session's first
+battle block did nothing at desktop width for exactly that reason, and it took a
+brace count to see it. Cheap habit for next time: after any truncation of the
+stylesheet, count braces.
+
+**The battle reflow was attempted a second time and stopped, not shipped.** The
+three faults the pass was aimed at are solved and the rules are in
+`HANDOFF.md`:
+
+- `.act-row` is `max-content 1fr`; overriding that column is what printed the
+  label over the copy. It has to become a flex column.
+- The trainer banner's slide-in **keyframes set `transform`**, which beats
+  `transform: none`; without `animation: none` it stayed centred 189px to the
+  left and was cut off at both ends.
+- The "hint panel" over the move grid is the **toast** (`hintOnce` ->
+  `showToast`), not a panel. It becomes a row of the stage above the screen.
+
+What stopped it: four variable-height regions competing for 844px and 390px. A
+`1fr` panel row with `min-height: 0` clips the move buttons mid-height; with
+`min-height: auto` the grid overflows and pushes the console off-screen. A
+two-column landscape middle region and a 40px compact move button were also
+tried; the compact button's own text then collided. Screenshots decide, and they
+showed buttons cut mid-word, so the CSS was reverted and the two structural
+options written up instead of a third pass.
+
+24 captures of the failed attempt are `battle2-*` in `wildsign-review/`.
+
 ## 2026-12-08 (18) — the battle leaves the frame (v0.76.12)
 
 **A stacking context is not a z-index problem.** The battle had to become a

@@ -1,3 +1,21 @@
+## [0.76.13] — the stylesheet closes, and the reflow gets a spec
+
+**0.76.12 shipped a stylesheet that ended inside an unclosed `@media` block.**
+Browsers tolerate it, so every gate was green, and every rule appended after it
+silently became part of that block. Closed.
+
+**The phone battle reflow is still not shipped.** The second attempt solved the
+three faults it set out to solve — ACT rows printing over their copy, the
+trainer banner floating over the player card, and the "hint panel" that is
+really the toast covering the move grid — and the exact rules are recorded in
+`HANDOFF.md`. What remains is a height budget that CSS cannot express: with the
+panel's `1fr` row allowed to shrink its buttons are cut in half, and with it
+kept at content height the console is pushed off the screen. `HANDOFF.md`
+carries the two structural options for the next pass.
+
+The failed attempt's captures are `battle2-*` in `C:\work\wildsign-review\`,
+named apart from the shipped `battle-*` set.
+
 ## [0.76.12] — the battle leaves the frame
 
 **The battle screen is its own layer, and the toast and meter moved with it.**
