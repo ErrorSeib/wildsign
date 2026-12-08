@@ -4391,6 +4391,154 @@ function fishFamily(ctx: Ctx): void {
 const FISH_LINE = new Set(['Finlet', 'Shoalfin', 'Tidalisk']);
 
 /**
+ * The Gulpip line (Tide / Gloom, blob), 0.76.35.
+ *
+ * Silhouette statements, from the notes, before any drawing:
+ *
+ * 1. **Gulpip** — "a floating mouth with a body attached as an afterthought" -> **a jaw with a
+ *    small sack behind it**: the open jaw is the widest thing, the dark inside of it is the
+ *    darkest, and the body is a short curl of a sack that trails behind at two-thirds the
+ *    jaw's width.
+ * 2. **Mawtide** — "the mouth has outgrown the body and opens sideways" -> **a sideways slot
+ *    wider than the animal**: a long horizontal mouth across the whole front, a body shorter
+ *    than the mouth is wide, and a lip that folds over the top.
+ *
+ * The growth is the jaw getting wider and the body getting shorter relative to it. Neither is
+ * a bigger fish: there is no fish here at all, there is a mouth.
+ */
+function gulpMouth(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 18 + bob;
+  const yawn = frame === 3 || frame === 6 ? 1 : 0;
+  // The body: a short sack, well behind the jaw and narrower than it.
+  ellipse(g, 26, cy + 3, 9, 8, p.dark);
+  poly(g, [[18, cy + 4], [12, cy + 8], [15, cy + 11], [22, cy + 9]], p.dark);
+  // The jaw: an open wedge, 20 wide at the mouth, hinged at the back.
+  poly(g, [[33, cy - 7 - yawn], [57, cy - 12 - yawn], [57, cy - 4], [33, cy + 2]], p.body);
+  poly(g, [[34, cy - 5 - yawn], [55, cy - 9 - yawn], [55, cy - 3], [34, cy + 1]], mix(p.dark, INK, 0.5));
+  // The lower jaw, sloped, so the gap between the two opens like a mouth.
+  poly(g, [[34, cy + 3], [56, cy - 3], [54, cy + 2], [34, cy + 7]], p.body);
+  rect(g, 34, cy + 2, 21, 1, INK);
+  // Pale inside the mouth: two pixels of throat, so the gap is not a flat hole.
+  rect(g, 38, cy - 2 - yawn, 6, 2, mix(p.belly, p.body, 0.35));
+  // Teeth: three 2 px blocks on the upper jaw, the only hard edge on the animal.
+  for (const x of [44, 48, 52]) rect(g, x, cy - 2 - yawn, 2, 2, p.belly);
+  // Eyes: one, small, at the hinge. Nothing else on the body has eyes.
+  rect(g, 34, cy - 9 - yawn, 2, 2, p.belly);
+  rect(g, 33, cy - 11 - yawn, 4, 1, INK);
+  ctx.geo = { cx: 38, cy, rx: 20, ry: 10, hx: 36, hy: cy - 9, hr: 7, legTop: cy + 6, ground };
+}
+
+function mawSlot(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 20 + bob;
+  const breath = frame === 3 ? 2 : frame === 6 ? 1 : 0;
+  // The body: shorter than the mouth is wide, tucked behind and below it.
+  ellipse(g, 22, cy + 5, 10, 8, p.dark);
+  poly(g, [[14, cy + 6], [7, cy + 11], [12, cy + 14], [20, cy + 11]], p.dark);
+  // The mouth: a horizontal slot across the whole front, 34 wide.
+  poly(g, [[28, cy - 6], [60, cy - 10 - breath], [60, cy + 1], [28, cy + 4]], p.body);
+  poly(g, [[30, cy - 4], [58, cy - 7 - breath], [58, cy - 1], [30, cy + 2]], mix(p.dark, INK, 0.55));
+  // The lower lip, sloped down from the hinge, so the slot opens instead of being a bar.
+  poly(g, [[29, cy + 3], [59, cy - 1], [56, cy + 5], [29, cy + 7]], p.body);
+  // A lip folded over the top of the slot: 3 px thick, and it is what makes it read as sideways.
+  poly(g, [[28, cy - 8], [60, cy - 13 - breath], [60, cy - 8 - breath], [28, cy - 4]], p.body);
+  // Throat: pale, deep, and wide, so the slot is not a flat bar.
+  rect(g, 36, cy - 3 - breath, 16, 4 + breath, mix(p.belly, p.body, 0.3));
+  // Teeth: five 2 px blocks along the top of the slot.
+  for (const x of [38, 43, 48, 53, 57]) rect(g, x, cy - 1 - breath, 2, 2, p.belly);
+  // Eyes: two, set back on the folded lip, each under its own brow.
+  rect(g, 33, cy - 10 - breath, 2, 2, p.belly);
+  rect(g, 38, cy - 11 - breath, 2, 2, p.belly);
+  rect(g, 32, cy - 12 - breath, 4, 1, INK);
+  rect(g, 37, cy - 13 - breath, 4, 1, INK);
+  ctx.geo = { cx: 38, cy, rx: 24, ry: 11, hx: 32, hy: cy - 13, hr: 7, legTop: cy + 8, ground };
+}
+
+/**
+ * The Rayfin line (Tide / Gale, avian), 0.76.35.
+ *
+ * Silhouette statements, from the notes, before any drawing:
+ *
+ * 1. **Rayfin** — "a palm-sized skate that rows with two wing-fins and steers by tilting" ->
+ *    **a flat disc, wider than it is tall**, with two wing edges that meet the body in a soft
+ *    scallop, and a thin tail trailing behind as the outline feature.
+ * 2. **Skatide** — "its wings have stiffened into sails it holds above the water" -> **the
+ *    same disc with two sails standing up**: the wing tips lift clear of the rim as two
+ *    upright panels, and the tail trails a wake instead of hanging.
+ *
+ * This is the one place a wide horizontal outline is right. The crab is also wide, so the two
+ * must not be the same silhouette: the crab is all straight edges and right angles, this is
+ * all soft rim and one point at the tail.
+ */
+function rayDisc(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 14 + bob;
+  const flap = frame === 3 || frame === 6 ? 1 : 0;
+  // The disc: 26 wide, 12 tall, rim a continuous soft curve.
+  ellipse(g, 32, cy, 13, 6, p.body);
+  // Wing tips: two soft points, one high at the back and one low at the front.
+  poly(g, [[20, cy - 3], [14, cy - 9], [24, cy - 5]], p.body);
+  poly(g, [[44, cy + 2], [51, cy + 7], [42, cy + 5]], p.body);
+  // The tail: thin, 2 px, straight back, ending in a point. It is the outline feature.
+  poly(g, [[19, cy], [4, cy + 1], [3, cy + 3], [18, cy + 3]], p.body);
+  rect(g, 3, cy + 2, 6, 1, mix(p.body, p.belly, 0.4));
+  // Spots: three pale, on the disc, so the flat area is not empty.
+  for (const [x, y] of [
+    [28, cy - 2],
+    [34, cy + 1],
+    [38, cy - 2],
+  ] as [number, number][]) {
+    rect(g, x, y, 2, 2, mix(p.belly, p.body, 0.3));
+  }
+  // Eyes: two, on top of the disc, each with its own brow.
+  rect(g, 36, cy - 5, 2, 2, p.belly);
+  rect(g, 41, cy - 4, 2, 2, p.belly);
+  rect(g, 35, cy - 7, 4, 1, INK);
+  rect(g, 40, cy - 6, 4, 1, INK);
+  // The mouth: one short line under the eyes.
+  rect(g, 40, cy + 1, 4, 1, INK);
+  void flap;
+  ctx.geo = { cx: 32, cy, rx: 14, ry: 7, hx: 40, hy: cy - 4, hr: 6, legTop: cy + 6, ground };
+}
+
+function raySail(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 16 + bob;
+  const lift = frame === 3 || frame === 6 ? 1 : 0;
+  // The disc: 34 wide, still wider than it is tall.
+  ellipse(g, 33, cy, 17, 7, p.body);
+  // The two sails: upright panels off the wing tips, both rooted two pixels inside the rim.
+  poly(g, [[19, cy - 4], [17, cy - 16 - lift], [24, cy - 17 - lift], [26, cy - 4]], mix(p.body, p.belly, 0.3));
+  poly(g, [[42, cy - 3], [46, cy - 12 - lift], [52, cy - 11 - lift], [50, cy - 1]], mix(p.body, p.belly, 0.3));
+  rect(g, 17, cy - 16 - lift, 7, 1, mix(p.dark, INK, 0.3));
+  rect(g, 46, cy - 12 - lift, 6, 1, mix(p.dark, INK, 0.3));
+  // The wake: a thin tail 24 px long, 2 px, with a pale middle.
+  poly(g, [[17, cy + 1], [1, cy + 2], [1, cy + 4], [16, cy + 5]], p.body);
+  rect(g, 2, cy + 3, 12, 1, mix(p.body, p.belly, 0.45));
+  // Spots: five pale plates on the back, so the disc reads as flat and wide.
+  for (const [x, y] of [
+    [26, cy - 2],
+    [31, cy + 1],
+    [36, cy - 3],
+    [41, cy + 1],
+  ] as [number, number][]) {
+    rect(g, x, y, 2, 2, mix(p.belly, p.body, 0.35));
+  }
+  // Eyes: two, each with its own brow, moved forward of the sails.
+  rect(g, 38, cy - 6, 2, 2, p.belly);
+  rect(g, 43, cy - 5, 2, 2, p.belly);
+  rect(g, 37, cy - 8, 4, 1, INK);
+  rect(g, 42, cy - 7, 4, 1, INK);
+  rect(g, 42, cy + 1, 5, 1, INK);
+  ctx.geo = { cx: 33, cy, rx: 18, ry: 8, hx: 42, hy: cy - 5, hr: 6, legTop: cy + 7, ground };
+}
+
+/**
  * The Eelip line (Tide / Volt, serpent), 0.76.34.
  *
  * Silhouette statements, from the notes, before any drawing:
@@ -4417,9 +4565,12 @@ function eelSoft(ctx: Ctx): void {
   // The head: a rounded snout, and the jaw is the feature — a hinge line with a notch.
   ellipse(g, 46, cy - 2, 8, 6, p.body);
   poly(g, [[50, cy - 3], [58, cy - 1], [50, cy + 3]], p.body);
+  // The jaw: a pale throat inside the hinge, and a dark outline under the lower jaw. Without
+  // them the jaw line vanished against a dark body (0.76.34 review).
   rect(g, 47, cy + 1, 11, 1, INK);
-  rect(g, 51, cy + 2, 4, 2, mix(p.dark, INK, 0.5));
+  rect(g, 51, cy + 2, 4, 2, mix(p.belly, p.body, 0.25));
   poly(g, [[51, cy + 3], [56, cy + 3], [54, cy + 5]], p.dark);
+  rect(g, 48, cy + 6, 9, 1, mix(p.dark, INK, 0.6));
   // The hum of charge: a low pale ridge along the back, 14 px long, 2 px tall.
   poly(g, [[18, cy - 5], [22, cy - 8], [30, cy - 7], [34, cy - 5]], mix(p.body, p.belly, 0.5));
   // One arc off the hum, 2 px thick, rooted in the ridge.
@@ -4446,7 +4597,8 @@ function eelPlated(ctx: Ctx): void {
   ellipse(g, 47, cy - 2, 8, 6, p.body);
   poly(g, [[51, cy - 3], [59, cy - 1], [51, cy + 3]], p.body);
   rect(g, 47, cy + 1, 12, 1, INK);
-  rect(g, 52, cy + 2, 4, 2, mix(p.dark, INK, 0.5));
+  rect(g, 52, cy + 2, 5, 2, mix(p.belly, p.body, 0.25));
+  rect(g, 48, cy + 6, 10, 1, mix(p.dark, INK, 0.6));
   // The back fin has become a plate: a flat rectangle with hard edges, held off the back.
   poly(g, [[17, cy - 4], [36, cy - 4], [33, cy - 13], [20, cy - 9]], mix(p.body, p.belly, 0.35));
   thickLine(g, 20, cy - 9, 33, cy - 13, 1, mix(p.dark, INK, 0.3));
@@ -7676,7 +7828,6 @@ const SHAPE_BY_NAME: Record<string, Silhouette> = {
   Petalpuff: { bulk: 2, stance: 1 },
   Sunbloom: { bulk: -2, stance: -1 },
   Mossip: { bulk: -1, stance: 1 },
-  Gulpip: { bulk: 3, stance: 0 },
   // ---- insect: moths ----
   Mothlet: { bulk: -3, stance: 2, neck: 2 },
   Dimmoth: { bulk: 3, stance: 1, neck: -1 },
@@ -7687,7 +7838,6 @@ const SHAPE_BY_NAME: Record<string, Silhouette> = {
   Nocturne: { bulk: 2, stance: -1, neck: -2, back: 'spikes' },
   Arcwyrm: { bulk: 3, stance: -2, neck: 3, back: 'fin' },
   // ---- avian: the repinned birds ----
-  Rayfin: { bulk: 2, stance: 2, neck: -1 },
   Battic: { bulk: -2, stance: -1, neck: 1 },
   Kitewing: { bulk: -1, stance: 2, neck: 2 },
   Thundershrike: { bulk: 2, stance: -2, neck: -1 },
@@ -8315,7 +8465,15 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     geo: {},
   };
   let generic = false;
-  if (species.name === 'Eelip') {
+  if (species.name === 'Gulpip') {
+    gulpMouth(ctx);
+  } else if (species.name === 'Mawtide') {
+    mawSlot(ctx);
+  } else if (species.name === 'Rayfin') {
+    rayDisc(ctx);
+  } else if (species.name === 'Skatide') {
+    raySail(ctx);
+  } else if (species.name === 'Eelip') {
     eelSoft(ctx);
   } else if (species.name === 'Slitherfin') {
     eelPlated(ctx);

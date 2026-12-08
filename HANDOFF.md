@@ -1,6 +1,34 @@
 # Handoff
 
-Updated 2026-12-08 (v0.76.34). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-08 (v0.76.35). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Current build: v0.76.35 — four Tide families done
+
+Bespoke plans: every Route 1 line, the six stone/bulk figures, Bubblit, Crabble, Eelip, and now
+**Gulpip -> Mawtide** (Tide/Gloom, blob) and **Rayfin -> Skatide** (Tide/Gale, avian).
+
+Dup audit: **0 pairs >= 0.90, worst 0.871 `Dimmoth / Gloomwing`**, then `Charhide / Cragjaw`
+and `Hollowling / Grimlet` at 0.867. Motion audit: **0 ink separated**, 6200 frames.
+Renders: `C:\work\wildsign-reviewrt-0.76.35\`.
+
+**Method, unchanged:** silhouette line from the field note first, then flat ink at 1x, then
+values, then colour. One family, all stages, before the next.
+
+**Rules that keep paying:**
+- The bespoke plan and the removal of its `SHAPE` knob row go in the same commit.
+- Hooks, necks and legs root 2-3 px inside the mass, checked on the hurt pose.
+- Ornaments are sized in drawn pixels: 3 px vanishes, 4 px base with 6-8 px length reads.
+- Per-eye brows; never one bar across both eyes (a shell seam counts as a bar).
+- A static form must not sway (the idle width test catches it).
+- An ornament that does not touch the body is a second mass.
+- **A jaw is a wedge, not two parallel bars.** A claw is two fingers with a dark V cut.
+- **Two wide families are separated by rim and corner, never by size.**
+- Contrast is drawn in values: if a feature has the same value as the body, it is invisible.
+- Use `scripts/_ascii.ts` when a sprite does something you did not draw.
+
+**Next, in order:** Coralit -> Coralcrest (branching, root every branch 2-3 px inside the mass
+and run the motion audit on each pose), then Puddlet -> Marshwake (soft cup, lighter value than
+the moss line). Then the whole Frost line, one family per cycle.
 
 ## Current build: v0.76.34 — two more Tide families done
 

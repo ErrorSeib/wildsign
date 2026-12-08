@@ -736,3 +736,29 @@ handle on a box; the plate now carries the charge as a lit edge. And one mosaic 
 straight across the brow pair, which is the visor bar the rules forbid; that seam stops before
 the eyes now. Both are the same lesson from 0.76.33 in a new form: an ornament must be part of
 the shape it sits on, and a line must not cross both eyes.
+
+## A mouth is not a fish, and a disc is not a crab (0.76.35)
+
+**Gulpip -> Mawtide** (mouth family) and **Rayfin -> Skatide** (ray family).
+
+**The mouth family grows by the jaw eating the silhouette.** Gulpip: a 20 px wedge jaw with
+pale teeth and a pale throat, and a sack trailing behind at two-thirds the jaw's width.
+Mawtide: a 34 px sideways slot with a folded lip over it, and a body shorter than the slot is
+wide. The rule for the family is that nothing here is a fish — no dorsal fin, no tail, no
+scales. There is a mouth, and there is what is left of the animal behind it.
+
+**Rejected:** the first cut drew both jaws as parallel bars. Both animals read as crates with
+teeth. A jaw is a **wedge**: deep at the hinge, wide at the front, with the lower jaw on a
+slope. This is the same class of error as the crab's flat claws, and the fix is the same shape
+of fix — put an angle where there was a parallel.
+
+**The ray family is the one place a wide, soft outline is right.** Rayfin is a 26 px disc with
+a soft rim, two soft wing points and a thin tail as the outline feature. Skatide is 34 px with
+two upright sails rooted inside the rim and a 24 px wake. The crab is also wide, so the
+separation is **rim and corner, never size**: the crab is all straight edges and right angles,
+the ray is one continuous soft rim with a single point at the tail. If two wide families ever
+start to look alike, change the corners, not the scale.
+
+**Tone is a legibility tool, not decoration.** Eelip's jaw was invisible because the throat,
+the jaw and the body were all the same dark value. A pale throat inside the hinge and one dark
+line under the lower jaw fixed it. Three values where there were two.

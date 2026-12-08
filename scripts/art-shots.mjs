@@ -58,6 +58,11 @@ const SPECIES = [
   // The Tide family, all three stages in one run (0.76.33).
   // The crab family, all three stages (0.76.34).
   // The eel family, both stages (0.76.34).
+  // Gulpip/Mawtide and Rayfin/Skatide (0.76.35).
+  'Gulpip',
+  'Mawtide',
+  'Rayfin',
+  'Skatide',
   'Eelip',
   'Slitherfin',
   'Crabble',

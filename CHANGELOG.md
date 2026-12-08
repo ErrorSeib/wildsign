@@ -1,3 +1,17 @@
+## [0.76.35] — The mouth family and the ray family
+
+Gulpip is a wedge jaw with a small sack behind it and Mawtide is the same sack with a slot jaw
+wider than its body, so the growth is the jaw taking over the silhouette. Rayfin is a flat soft
+disc with a thin tail and Skatide is that disc with two upright sails, separated from the crab
+by rim and corner rather than size.
+
+Eelip's jaw now reads: a pale throat inside the hinge and a dark outline under the lower jaw.
+
+Rejects: parallel jaw bars read as a crate, and Mawtide's eyes floated above its lip.
+
+Dup 0 pairs >= 0.90, worst 0.871 Dimmoth/Gloomwing. Motion 0 separated over 6200 frames.
+See `docs/releases/0.76.35.md`.
+
 ## [0.76.34] — The crab and eel families
 
 Crabble, Shellclaw and Deepcarapace are one wide, low, hard-cornered line that grows in width

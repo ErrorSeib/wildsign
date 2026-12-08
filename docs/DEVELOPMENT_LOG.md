@@ -1604,3 +1604,14 @@ Rejects: wedges instead of pincers (fixed with a dark V cut on every claw), a mo
 across the brow pair, and an arch over the back plate that read as a basket handle.
 
 Dup worst unchanged at 0.871 Dimmoth/Gloomwing; motion 0 separated over 6200 frames.
+
+### Entry 44 — 0.76.35: mouth and ray families, Eelip's jaw
+
+`gulpMouth`, `mawSlot`, `rayDisc`, `raySail`. The mouth family grows by jaw width and shrinking
+body; the ray family grows by sails and wake on a soft disc. Both jaws were first drawn as
+parallel bars and read as crates, so both are wedges now.
+
+Eelip and Slitherfin got a pale throat and a dark line under the lower jaw, which is the fix
+for the 0.76.34 review note: the jaw had no contrast against its own body.
+
+Dup worst unchanged at 0.871 Dimmoth/Gloomwing; motion 0 separated over 6200 frames.
