@@ -879,3 +879,47 @@ next actions.
 **Not verified.** Nobody has looked at the phone dialog. It is measured, not
 reviewed: no human has seen whether 17 px reads well against the game's
 pixel font at that size, and no one has played a phone-width session.
+
+## 2026-12-08 (fourth session) — BL-093: the menu restacks, the battle waits
+
+**Every menu tab now fits a phone.** The narrow block takes `.overlay-stage` off
+the board, gives `.menu-card` the window, makes `.menu-body` the scroll surface,
+and collapses the declared grids to a single column. Measured per tab at 390x844
+and 844x390: **14 tab/viewport combinations, 0 with anything horizontally outside
+the viewport**, smallest tap target **40px**. Journal, Guide, Help and Settings
+scroll at 390x844; Party and Bag fit without scrolling.
+
+**Four surfaces refused the column rule and needed their own shape.** The guide's
+`.dex-line` is deliberately unwrappable so an evolution family never splits
+across rows, and each card held `flex: 0 0 160px` — the shelf now wraps and the
+cards share the row. `.keeper-card` is `flex: 1`, and with the default
+`min-width: auto` that pins each card to its content: three of them overflowed a
+390px column by 36px, which is the kind of failure a column rule does not touch.
+The schematic map sat in a flex row beside its legend and now stacks, SVG at
+100%. The eight-type matrix cannot hold nine natural-width columns at 390px, so
+it is fixed-layout with `overflow-wrap: anywhere` — deliberately not a horizontal
+scroller, because a scroller leaves content outside the viewport by the measure
+this pass is judged on.
+
+**Desktop is untouched, again by measurement.** The same 27 element rects at
+1440x900, 1366x768 and 1920x1080: **0 differences**.
+
+**Battle panels did not land.** They still render inside the scaled frame and are
+identical at every size. Moving `.battle-screen` into a layer is not the hard
+part; reflowing its console, HUD, `.panel-card` insets and timing bar is, and the
+acceptance test needs a scripted walk to Juno to reach a battle at all. Landing
+that in the time left would have meant shipping either a moved-but-unreflowed
+battle or an unmeasured one, so it is the next session's first action instead.
+The working rule for this repository is explicit that a half-applied layout is
+worse than none.
+
+**Evidence a human can look at.** Sixteen PNGs at both phone sizes are in
+`C:\work\wildsign-review\` (dialog, and all seven tabs). They are review
+artefacts, not repository files. I looked at three of them: the dialog reads at
+17px, the tabs wrap to two rows, and the journal and party cards stack cleanly.
+That is one agent's glance, not a playtest.
+
+**Still true, and worth saying plainly:** the world itself is a 0.25x board on a
+phone. Only the overlays have left it, so a phone player now reads dialogue and
+menus comfortably against a small world view. The portrait camera and the compact
+stage are still steps 4-5, and the text audit still runs desktop and 560x882 only.

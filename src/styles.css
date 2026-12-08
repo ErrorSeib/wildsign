@@ -3966,3 +3966,127 @@ html.fx-lite .arena-rays {
     font-size: 16px;
   }
 }
+
+/*
+ * Phone width, part two: the menu restacks rather than shrinks.
+ *
+ * The card is 904px (1120px on the wide tabs) with twelve fixed grid templates,
+ * so giving it the window and leaving the grids alone would clip every tab. The
+ * grids below become single columns, the body scrolls, and the controls keep a
+ * 40px minimum so a thumb can hit them.
+ */
+@media (max-width: 480px), (max-height: 460px) {
+  .overlay-stage {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100vw;
+    height: 100vh;
+    border: 0;
+    transform: none !important;
+  }
+  .overlay {
+    padding: 6px;
+    place-items: stretch;
+    align-content: start;
+    overflow-y: auto;
+  }
+  .menu-card,
+  .menu-card.menu-wide {
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100vh - 12px);
+    height: auto;
+  }
+  .menu-head {
+    padding: 10px 12px;
+  }
+  .tabs {
+    gap: 6px;
+  }
+  .tab {
+    min-height: 40px;
+    padding: 9px 10px;
+  }
+  .menu-body {
+    padding: 12px;
+  }
+
+  /* Two columns become one, everywhere a tab declares them. */
+  .party-grid,
+  .party-actions,
+  .box-grid,
+  .guide,
+  .menu-card .guide,
+  .journal,
+  .ledger-grid,
+  .settings-grid,
+  .key-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* Fixed pixel columns become content + a control, not a table. */
+  .bag-menu-row,
+  .shop-row,
+  .key-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .guide-type {
+    grid-template-columns: 18px minmax(0, 1fr);
+  }
+  .party-card {
+    grid-template-columns: 72px minmax(0, 1fr);
+  }
+  .box-card {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+  }
+  .mini-btn {
+    min-height: 40px;
+  }
+}
+
+/* Three surfaces hold a fixed-width shape of their own. On a phone each gets a
+   shape that fits the column it is in rather than overflowing it. */
+@media (max-width: 480px), (max-height: 460px) {
+  /* An evolution family is one shelf; on a phone the shelf itself wraps and the
+     cards share the row instead of holding 160px each. */
+  .dex-line {
+    flex-wrap: wrap;
+  }
+  .dex-card {
+    width: auto;
+    flex: 1 1 96px;
+    min-width: 0;
+  }
+  /* The schematic map and its legend stack instead of sitting side by side. */
+  .map-grid {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .map-grid .zone-map {
+    width: 100%;
+    height: auto;
+  }
+  /* Eight types plus a row label cannot hold their natural width at 390px, so
+     the matrix is fixed-layout and allowed to break words rather than spill. */
+  .type-matrix {
+    table-layout: fixed;
+    width: 100%;
+  }
+  .type-matrix th,
+  .type-matrix td {
+    padding: 4px 2px;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 480px), (max-height: 460px) {
+  /* flex:1 with the default min-width:auto pins each keeper card to its
+     content, and three of them do not fit a 390px column. */
+  .keepers-row {
+    flex-wrap: wrap;
+  }
+  .keeper-card {
+    flex: 1 1 30%;
+    min-width: 0;
+  }
+}

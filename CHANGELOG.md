@@ -1,3 +1,21 @@
+## [0.76.11] — the menu restacks on a phone
+
+**Every tab now fits a phone by restacking, not shrinking.** The menu card takes
+the window, the body scrolls, the grids collapse to one column and the controls
+keep a 40px minimum. Measured per tab at 390x844 and 844x390: **14 tab/viewport
+combinations, 0 with anything horizontally outside the viewport**, smallest tap
+target 40px. Desktop is unchanged — the same 27 element measurements at
+1440x900, 1366x768 and 1920x1080 report 0 differences.
+
+Four surfaces needed their own shape rather than a column rule: the guide's
+evolution shelves (cards share the row instead of holding 160px), the keepers
+row (`flex: 1` with the default `min-width: auto` pinned three cards wider than
+the column), the schematic map (stacks under its legend, SVG at 100%), and the
+eight-type matrix (fixed layout, breaking words rather than spilling).
+
+**Battle panels are not done.** They still render inside the scaled frame and
+are unchanged at every size. That is the next step.
+
 ## [0.76.10] — the dialog leaves the board
 
 **The dialog and the menus are no longer drawn inside the scaled stage.** They
