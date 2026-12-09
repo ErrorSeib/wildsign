@@ -1,9 +1,12 @@
 
-### Entry 56 - 0.76.47: Closeout, no species on a generic plan
+### Entry 57 - 0.76.48: Tidy-up, review page complete
 
-Cobblet and Icikle were the last two on the generic plan and are now drawn: a three-stone cairn with
-cut faces, and a chipped icicle with a boot puddle. Faults: Icikle's bead floated in the air, and
-Cobblet's base stopped above the floor line and split on the hurt warp.
+The review page now covers all 151 species at 1x and 8x (129 KB). Iciknight and Icikle's battle
+frame were the two gaps; both are captured, and art-shots takes optional names now.
 
-The whole dex was reviewed in two montages, and the review page at `wildsign-review/gallery.html`
-was rebuilt as one offline page with every species at 1x and 8x.
+The text gate's real cause is written down: text-size-qa.mjs needs a fresh dev server on port 3000.
+A stale server makes it time out; no server makes it refuse the connection. With a fresh server all
+eight gates are green in one run.
+
+Viewed the whole-dex world montage, the Gloom world montage and the second half of the battle
+montage at 1x: nothing failed to read, nothing split.

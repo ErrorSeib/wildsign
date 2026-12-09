@@ -1,7 +1,58 @@
 # Handoff
 
-Updated 2026-12-09 (v0.76.47). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-09 (v0.76.48). Read `AGENTS.md` first, then `ROADMAP.md`.
 
+## Current build: v0.76.48 - tidy-up. Nothing is left open.
+
+- **Review page: `C:\work\wildsign-review\gallery.html` - COMPLETE.** All **151 species**, each
+  with its battle frame and its world frame at 1x and at 8x, grouped by element in dex order, with
+  the version, the top dup pair and the motion number at the top. 129 KB (131,734 bytes), one file,
+  offline, no server. Rebuild with `python scripts/review-page.py`.
+- **Renders:** `C:\work\wildsign-reviewrt-0.76.48\`.
+- **Dup:** 0 pairs at 0.90 or above. Worst 0.872 Basaltine / Monolith, 0.868 Glaciern / Monolith,
+  0.866 Hush / Wildsign.
+- **Motion:** 0 ink separated, 6200 frames.
+- **No species is missing a battle frame or a world frame. No species is on a generic plan**
+  (144 per-species plans, 7 shared family plans).
+
+## The gate note, accurate
+
+Eight gates, one run, with a **fresh** dev server on port 3000 up: `tsc`, `npm test`, `battle:pass`,
+`play`, `play:trainers`, `test:text`, `build`, `playwright` - all exit 0.
+
+- `npm run test:text` **needs a server**: `scripts/text-size-qa.mjs` drives
+  `http://127.0.0.1:3000`. With no server it fails `ERR_CONNECTION_REFUSED`; with a **stale** server
+  it times out waiting for the screens. Clear port 3000, start one server from the current tree,
+  then run the gates.
+
+## The creature art pass is closed
+
+151 species, all drawn: 144 per-species functions and 7 on rebuilt family plans
+(Finlet/Shoalfin/Tidalisk, Emberling/Cinderpup/Pyrewolf, Hearthbug). All eight element rules are in
+`docs/creature-art.md`.
+
+## What is left for the art work beyond creatures
+
+- **BL-096, bundle size.** Sprite code is one large module; split it so the first load stays small.
+- **BL-094, Android packaging.** Not started.
+- **Next art job after those:** the two worst dup pairs (Basaltine / Monolith 0.872, Glaciern /
+  Monolith 0.868) and per-species plans for the seven that share family plans.
+
+## Tooling
+
+- `node scripts/art-shots.mjs` - battle and world frames for every species; add names to shoot only
+  those, e.g. `node scripts/art-shots.mjs Iciknight`.
+- `python scripts/review-page.py` - rebuild the review page.
+- `node scripts/_montage38.mjs <out.png> <cols> <files...>` - lay captures on one sheet.
+
+## Lessons that keep paying
+
+- `ellipse(g, ..., null)` **erases** what it covers.
+- Separate pieces must **overlap by 1 px** or the hurt warp splits them.
+- **A base must reach the floor line** (Nightwarden, Sandwrithe, Cobblet).
+- Build metal and glow from `body`/`belly`, never `accent`.
+- Rebuild the sheet bundle and the dup bundle after every edit.
+- **Check port 3000 before a gate run.** The text gate needs a fresh server.
 ## Current build: v0.76.47 - closeout. NO species is on a generic plan.
 
 Every element is drawn and every species has its own plan or a plan in a rebuilt family line.

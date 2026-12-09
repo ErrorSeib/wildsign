@@ -50,6 +50,7 @@ const urls = await page.evaluate(() =>
 // The families this review pass touched, plus one untouched control (Pyrewolf).
 const WORLD_SPECIES = ['Shadeling', 'Duskwisp', 'Hollowling', 'Hollowmaw', 'Veilpup', 'Veilhound', 'Dimmoth', 'Gloomwing', 'Sablet', 'Grimlet', 'Nocturne', 'Umbrawraith', 'Nightwarden', 'Zaplet', 'Sparkspur', 'Coilit', 'Coilfang', 'Staticub', 'Staticlaw', 'Battic', 'Batticlaw', 'Pylonlet', 'Pyloncrest', 'Joulet', 'Joulefang', 'Thundershrike', 'Voltmane', 'Arcwyrm', 'Capacitoad', 'Dynamo', 'Pebblit', 'Cragjaw', 'Titanslate', 'Gritling', 'Shalefist', 'Bedrockon', 'Flintlet', 'Flintlance', 'Marlbug', 'Marlcarapace', 'Quarrycub', 'Quarryclaw', 'Gneissel', 'Sandwrithe', 'Basaltine', 'Cobbleknight', 'Obsidrake', 'Monolith', 'Coalit', 'Slagmaw', 'Magmafang', 'Wickling', 'Torchling', 'Pyrelord', 'Ashling', 'Ashwarden', 'Sootling', 'Sootclaw', 'Kindlet', 'Kindlemaw', 'Charco', 'Charhide', 'Scoria', 'Cindertail', 'Emberling', 'Cinderpup', 'Pyrewolf', 'Hearthbug', 'Krakenet', 'Mothlet', 'Veilmoth', 'Driftling', 'Driftwing', 'Swifttail', 'Talonstorm', 'Cloudpup', 'Cloudhound', 'Kitewing', 'Stormcrow', 'Breezlet', 'Aetherplume', 'Pipwing', 'Swoopclaw', 'Galecrest', 'Finlet', 'Shoalfin', 'Tidalisk', 'Krakenet', 'Foamwright', 'Acorny', 'Oakenby', 'Timberlord', 'Vinesque', 'Vinewrithe', 'Petalpuff', 'Petalash', 'Stalklet', 'Rootling', 'Rootgrave', 'Sunbloom', 'Boughbeast', 'Spriglet', 'Thistlevine', 'Briarwold', 'Fernick', 'Frondrake', 'Elderfrond', 'Snowlet', 'Frostail', 'Flurrit', 'Flurrend', 'Chillbug', 'Chillcarapace', 'Frostcub', 'Frostjaw', 'Glacierine', 'Glaciern', 'Permafrost', 'Snowveil', 'Mossip', 'Loamling', 'Mossheart', 'Stalkthorn', 'Creepcap', 'Thistlewick', 'Bubblit', 'Frothfin', 'Brinemaw', 'Crabble', 'Shellclaw', 'Deepcarapace', 'Eelip', 'Slitherfin', 'Gulpip', 'Mawtide', 'Rayfin', 'Skatide', 'Coralit', 'Coralcrest', 'Puddlet', 'Marshwake', 'Depthlamp', 'Fluffin', 'Skyswoop', 'Tempestrel', 'Chirpet', 'Warblewing', 'Songstorm', 'Cobblet', 'Icikle', 'Iciknight', 'Rimecolossus'];
 
+
 const SPECIES = [
   // One 1x capture per body-plan family, so the torso work is checked at play scale and not
   // only on the contact sheets (a blob, an eel trunk and a songbird).
@@ -252,6 +253,15 @@ const SPECIES = [
   'Pyrewolf',
 
   'Loamling', 'Mossheart', 'Stalkthorn', 'Creepcap', 'Skyswoop', 'Warblewing', 'Icikle'];
+
+// Optional: pass species names to capture only those, e.g. `node scripts/art-shots.mjs Iciknight`.
+const ONLY = process.argv.slice(2).filter((a) => !a.startsWith('-'));
+if (ONLY.length) {
+  WORLD_SPECIES.length = 0;
+  WORLD_SPECIES.push(...ONLY);
+  SPECIES.length = 0;
+  SPECIES.push(...ONLY);
+}
 
 const setup = async () => {
   await page.evaluate(async ([urls, names]) => {

@@ -1,3 +1,17 @@
+## [0.76.48] — Tidy-up: the review page covers all 151 species
+
+The review page at `wildsign-review/gallery.html` now shows every species with a battle frame and a
+world frame (151 of 151, 129 KB). Iciknight and Icikle's battle frame were captured for the first
+time; the capture script also takes optional species names so one can be shot alone.
+
+The text gate's real cause is recorded: `scripts/text-size-qa.mjs` needs a fresh dev server on port
+3000, so the eight gates run green only with one up.
+
+The whole-dex world montage, the Gloom world montage and the second half of the battle montage were
+viewed at 1x. Nothing failed to read and nothing split.
+
+See `docs/releases/0.76.48.md`.
+
 ## [0.76.47] — Closeout: no species on a generic plan
 
 Cobblet is a three-stone cairn with cut faces where the stones rest; Icikle is a tapered icicle with
