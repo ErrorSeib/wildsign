@@ -1,3 +1,27 @@
+## [0.76.88] — Batch four, and the intake keeps the creature one piece
+
+Rayfin, Coralit, Puddlet, Depthlamp, Krakenet and Foamwright came in at 192px and went through the intake.
+Twenty-one species now have a generated sprite, all with the old drawn art still as the fallback.
+
+The colour cap follows the creature. 18 for Coralit (the hot tips), Puddlet (the glass and the water in it),
+Depthlamp (the lantern and its light) and Foamwright (the wet foam and the star). Rayfin and Krakenet are one
+plane, so they stay at 14.
+
+**The intake now removes a detached island.** A soft drop shadow survives the border flood on some art, and a
+detached bar under a creature is not part of it. Any island that is not joined to the main body is now cleared,
+and the run prints what it dropped. Anything the artwork joins to the body is kept, however thin the join:
+Depthlamp's lantern hangs off a one-pixel antenna and stays, because the antenna connects it. The trim was
+never the risk here, since it crops to the box around all ink, not around the largest mass.
+
+The six: Depthlamp came out as one piece, lantern and all. Krakenet's front pair of arms stays apart with a
+clear gap; the curled arms at the sides touch the head as drawn, and some of their inner gaps close to one
+pixel at 1x, so not all nine read as separate.
+
+### Weak at 1x
+
+Rayfin: a pale wedge, and its face nearly goes. Foamwright: the star it holds goes pale against pale. Krakenet:
+three of the nine arms merge into the side of the head. Coralit, Puddlet and Depthlamp hold up.
+
 ## [0.76.87] — Batch three: six Tide creatures through the intake
 
 Finlet, Fernick, Acorny, Crabble, Eelip and Gulpip came in at 192px and went through the intake. Fifteen species

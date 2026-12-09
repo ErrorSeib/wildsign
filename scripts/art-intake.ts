@@ -26,7 +26,7 @@ import { SPECIES } from '../src/game/creatures';
 const INCOMING = 'refrence/incoming';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.87';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.88';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;
@@ -349,6 +349,10 @@ function clean(px: Uint8Array, size: number): { px: Uint8Array; colours: number;
     'crabble', // bottle glass on the shell
     'eelip', // the charge along the spine fins
     'gulpip', // the wet mouth
+    'coralit', // the hot tips on the branches
+    'puddlet', // the glass cup and the pondwater in it
+    'depthlamp', // the lantern and its light
+    'foamwright', // wet foam and the star
   ]);
   const cap = GLOW_ART.has(KEY) || glow >= 8 ? 18 : 14;
 
@@ -498,6 +502,54 @@ mkdirSync(OUT_ART, { recursive: true });
 mkdirSync(OUT_REVIEW, { recursive: true });
 
 const index: string[] = [];
+/**
+ * Keep the creature one piece.
+ *
+ * A drop shadow under a creature is not part of it, and the game draws its own shadow, so a detached
+ * island of ink is removed. Anything the artwork itself joins to the body is kept, however thin the join:
+ * Depthlamp's lantern hangs off a one-pixel antenna, and that antenna is enough.
+ */
+function dropDetached(px: Uint8Array, size: number): { kept: number; dropped: number[] } {
+  const ink = (x: number, y: number): boolean => Boolean(px[(y * size + x) * 4 + 3]);
+  const seen = new Uint8Array(size * size);
+  const parts: { n: number; cells: number[] }[] = [];
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      if (seen[y * size + x] || !ink(x, y)) continue;
+      const stack = [y * size + x];
+      seen[y * size + x] = 1;
+      const cells: number[] = [];
+      while (stack.length) {
+        const at = stack.pop()!;
+        cells.push(at);
+        const cy = Math.floor(at / size);
+        const cx = at % size;
+        for (let dy = -1; dy <= 1; dy++) {
+          for (let dx = -1; dx <= 1; dx++) {
+            const ny = cy + dy;
+            const nx = cx + dx;
+            if (ny < 0 || nx < 0 || ny >= size || nx >= size) continue;
+            if (seen[ny * size + nx] || !ink(nx, ny)) continue;
+            seen[ny * size + nx] = 1;
+            stack.push(ny * size + nx);
+          }
+        }
+      }
+      parts.push({ n: cells.length, cells });
+    }
+  }
+  if (parts.length <= 1) return { kept: parts[0]?.n ?? 0, dropped: [] };
+  parts.sort((a, b) => b.n - a.n);
+  const dropped = parts.slice(1).map((p) => p.n);
+  for (const part of parts.slice(1)) {
+    for (const at of part.cells) {
+      const o = at * 4;
+      px[o] = px[o + 1] = px[o + 2] = px[o + 3] = 0;
+    }
+  }
+  return { kept: parts[0].n, dropped };
+}
+
 const report: { key: string; species: string; src: string; colours: number; box: string; cap: number; warm: string | null }[] = [];
 
 for (const f of files) {
@@ -513,6 +565,8 @@ for (const f of files) {
   const reduced = boxReduce(raw, mask, box, SPRITE);
   KEY = key;
   const { px, colours, warm, cap, glow } = clean(reduced, SPRITE);
+  // A detached island is a shadow or dust, not the creature. A join, however thin, keeps the island.
+  const islands = dropDetached(px, SPRITE);
   writeFileSync(`${OUT_ART}/${key}.png`, png(SPRITE, SPRITE, px));
   for (const k of [1, 2, 4]) writeFileSync(`${OUT_REVIEW}/${key}-x${k}.png`, png(SPRITE * k, SPRITE * k, scale(px, SPRITE, k)));
   // the silhouette test: one flat colour, so the shape can be judged alone
@@ -541,7 +595,9 @@ for (const f of files) {
   index.push(`  '${key}': [\n${rows.map((r) => `    '${r}',`).join('\n')}\n  ],`);
   report.push({ key, species: sp.name, src: `${raw.w}x${raw.h}`, colours, box: `${box.w}x${box.h}`, cap, warm });
   console.log(
-    `${sp.name}: ${raw.w}x${raw.h} -> ${SPRITE}x${SPRITE}, ${colours}/${cap} colours, glow ${glow}${warm ? `, cheek ${warm}` : ''}`,
+    `${sp.name}: ${raw.w}x${raw.h} -> ${SPRITE}x${SPRITE}, ${colours}/${cap} colours, glow ${glow}${warm ? `, cheek ${warm}` : ''}${
+      islands.dropped.length ? `, dropped detached ${islands.dropped.join('+')} px` : ''
+    }`,
   );
 }
 

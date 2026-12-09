@@ -77,5 +77,6 @@ metal, a glow, a liquid — because that plane needs its own ramp and it will re
 
 At 18: Emberling (flame), Zaplet (spark), Bubblit (bubbles), Pebblit (stone), Mossip (its wet moss),
 Finlet (the water bead and its pale spine-bead), Acorny (leaves over bark, and the dark hollow), Crabble (bottle
-glass on the shell), Eelip (the charge along its fins), Gulpip (the wet mouth).
-At 14: Spriglet, Fluffin, Chirpet, Creepcap, Fernick.
+glass on the shell), Eelip (the charge along its fins), Gulpip (the wet mouth), Coralit (the hot tips),
+Puddlet (the glass and the water), Depthlamp (the lantern and its light), Foamwright (the wet foam).
+At 14: Spriglet, Fluffin, Chirpet, Creepcap, Fernick, Rayfin, Krakenet.
