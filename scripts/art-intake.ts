@@ -26,7 +26,7 @@ import { SPECIES } from '../src/game/creatures';
 const INCOMING = 'refrence/incoming';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.96';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.97';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;
@@ -145,6 +145,60 @@ async function decodeAll(files: { path: string; name: string }[]): Promise<Map<s
 }
 
 // ---------------------------------------------------------------- steps
+
+/**
+ * A ground shadow's one-pixel outline sits under the feet and touches them, so the island rule cannot take it.
+ * It is a dark line, much wider than the feet above it: cut that line and one row above it, and keep the feet.
+ */
+function cutShadowBar(px: Uint8Array, size: number): { rows: number; cut: number } {
+  const lum = (x: number, y: number): number => {
+    const o = (y * size + x) * 4;
+    return (0.299 * px[o] + 0.587 * px[o + 1] + 0.114 * px[o + 2]) / 255;
+  };
+  const dark = (x: number, y: number): boolean => Boolean(px[(y * size + x) * 4 + 3]) && lum(x, y) < 0.35;
+  const run = (y: number): number => {
+    let best = 0;
+    let cur = 0;
+    for (let x = 0; x < size; x++) {
+      if (dark(x, y)) {
+        cur++;
+        if (cur > best) best = cur;
+      } else cur = 0;
+    }
+    return best;
+  };
+  let y0 = -1;
+  for (let y = size - 1; y >= 0 && y0 < 0; y--) {
+    for (let x = 0; x < size; x++) {
+      if (px[(y * size + x) * 4 + 3]) {
+        y0 = y;
+        break;
+      }
+    }
+  }
+  if (y0 < 4) return { rows: 0, cut: 0 };
+  let widest = 0;
+  for (let y = 0; y < size; y++) {
+    const w = run(y);
+    if (w > widest) widest = w;
+  }
+  const w0 = run(y0);
+  let wUp = 0;
+  for (let y = y0 - 1; y >= y0 - 3; y--) wUp = Math.max(wUp, run(y));
+  const bar = w0 >= widest * 0.45 && w0 >= wUp * 1.5;
+  if (!bar) return { rows: 0, cut: 0 };
+  let cut = 0;
+  for (const y of [y0, y0 - 1]) {
+    for (let x = 0; x < size; x++) {
+      if (!dark(x, y)) continue;
+      const o = (y * size + x) * 4;
+      px[o] = px[o + 1] = px[o + 2] = px[o + 3] = 0;
+      cut++;
+    }
+  }
+  return { rows: 2, cut };
+}
+
 /** The background is the most common colour on the border. Anything close to it is not the creature. */
 function backgroundOf(raw: Raw): RGB {
   const counts = new Map<string, number>();
@@ -400,6 +454,11 @@ function clean(px: Uint8Array, size: number): { px: Uint8Array; colours: number;
     'cindertail', // the flame in its tail
     'gritling', // the clay fists and feet on stone
     'cobblet', // the moss between the stones
+    'flintlet', // the pale chipped face of the flint
+    'marlbug', // the plates along its back
+    'quarrycub', // the stone plates on the fur
+    'gneissel', // the bands along the body
+    'capacitoad', // the storm in its sacs
   ]);
   const cap = GLOW_ART.has(KEY) || glow >= 8 ? 18 : 14;
   // The rim colour starts at the palette ink and can be pushed one step darker by the value check below.
@@ -643,7 +702,7 @@ const index: string[] = [];
  * antenna and that antenna is enough. So is a small detached detail the artist meant: Driftling's water
  * droplet and Cloudpup's puff are both under 40 px and both stay.
  */
-function dropDetached(px: Uint8Array, size: number): { dropped: number[]; keptSmall: number[] } {
+function dropDetached(px: Uint8Array, size: number): { dropped: number[]; keptSmall: number[]; sparks: number[] } {
   const ink = (x: number, y: number): boolean => Boolean(px[(y * size + x) * 4 + 3]);
   const seen = new Uint8Array(size * size);
   const parts: { n: number; cells: number[]; w: number; h: number }[] = [];
@@ -680,11 +739,22 @@ function dropDetached(px: Uint8Array, size: number): { dropped: number[]; keptSm
       parts.push({ n: cells.length, cells, w: hx - lx + 1, h: hi - lo + 1 });
     }
   }
-  if (parts.length <= 1) return { dropped: [], keptSmall: [] };
+  if (parts.length <= 1) return { dropped: [], keptSmall: [], sparks: [] };
   parts.sort((a, b) => b.n - a.n);
   const dropped: number[] = [];
   const keptSmall: number[] = [];
+  const sparks: number[] = [];
   for (const part of parts.slice(1)) {
+    // A spark is a detached piece under 20 px of area. The cut is by size only, never by shape, so a tail
+    // flame or a plume that is part of the animal always survives.
+    if (part.n < 20) {
+      sparks.push(part.n);
+      for (const at of part.cells) {
+        const o = at * 4;
+        px[o] = px[o + 1] = px[o + 2] = px[o + 3] = 0;
+      }
+      continue;
+    }
     const shadow = part.n >= 60 && part.w >= part.h * 1.5;
     if (!shadow) {
       keptSmall.push(part.n);
@@ -696,7 +766,7 @@ function dropDetached(px: Uint8Array, size: number): { dropped: number[]; keptSm
       px[o] = px[o + 1] = px[o + 2] = px[o + 3] = 0;
     }
   }
-  return { dropped, keptSmall };
+  return { dropped, keptSmall, sparks };
 }
 
 const report: { key: string; species: string; src: string; colours: number; box: string; cap: number; warm: string | null; valueGap: number; faceForced: number }[] = [];
@@ -716,6 +786,8 @@ for (const f of files) {
   const { px, colours, warm, cap, glow, gap, pushed, rimHex, forced } = clean(reduced, SPRITE);
   // A detached island is a shadow or dust, not the creature. A join, however thin, keeps the island.
   const islands = dropDetached(px, SPRITE);
+  // the shadow's outline is joined to the feet, so it is cut after the islands, by size and darkness only
+  const bar = cutShadowBar(px, SPRITE);
   writeFileSync(`${OUT_ART}/${key}.png`, png(SPRITE, SPRITE, px));
   for (const k of [1, 2, 4]) writeFileSync(`${OUT_REVIEW}/${key}-x${k}.png`, png(SPRITE * k, SPRITE * k, scale(px, SPRITE, k)));
   // the silhouette test: one flat colour, so the shape can be judged alone
@@ -748,7 +820,9 @@ for (const f of files) {
       warm ? `, cheek ${warm}` : ''
     }, value gap ${Math.round(gap * 255)}/255${pushed ? ` THIN -> shade and rim one step down, rim ${rimHex}` : ''}${forced ? `, face forced to ink ${forced} px` : ''}` +
       `${islands.dropped.length ? `, dropped shadow ${islands.dropped.join('+')} px` : ''}` +
-      `${islands.keptSmall.length ? `, kept small island ${islands.keptSmall.join('+')} px` : ''}`,
+      `${islands.keptSmall.length ? `, kept small island ${islands.keptSmall.join('+')} px` : ''}` +
+      `${islands.sparks.length ? `, dropped spark ${islands.sparks.join('+')} px` : ''}` +
+      `${bar.rows ? `, cut shadow line ${bar.cut} px in ${bar.rows} rows` : ''}`,
   );
 }
 

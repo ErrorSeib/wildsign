@@ -1,3 +1,28 @@
+## [0.76.97] — Batch twelve, part two
+
+Flintlet, Marlbug, Quarrycub, Gneissel and Capacitoad came in at 1024px, and Thistlewick came back redrawn with
+its feet clear of the dust. Seventy species now have a generated sprite.
+
+**The spark rule is in.** A detached piece under 20 px of area is dropped, by size only, never by shape, so a
+tail flame or a plume that is part of the animal survives. It fired on Cindertail: seventeen sparks of 1 to 3 px,
+and the fox is clean at 1x now. Flintlet keeps a 43 px spark above its fist, which is above the line and part of
+the picture.
+
+**The shadow-line rule is in, and it misses the three it was written for.** A dark line at the foot that is much
+wider than the feet above it is cut, with one row above it. It fired on nine sprites (Ashling, Breezlet, Charco,
+Cloudpup, Eelip and four more). It did not fire on Cobblet, Scoria or Cindertail: at 64 px their bar is not
+50% wider than the feet, which is the test. The bar is still there on those three. The rule needs a second
+condition, not a different idea.
+
+Colour counts: 18 for all five new species, each for a named second plane. Thistlewick is 17 of 18.
+
+Value gaps: marlbug 212/255, gneissel 184, capacitoad 164, quarrycub 144, thistlewick 106, flintlet 100.
+
+### Weak at 1x
+
+Flintlet is the weakest: a dark violet wedge with a pale grin; the grin reads, the eyes do not. Blue-grey art
+keeps turning violet in the 18-colour palette, which is why Flintlet, Quarrycub and Gneissel all lean purple.
+
 ## [0.76.96] — Batch twelve, part one
 
 Aetherplume, Hearthbug, Scoria, Cindertail, Gritling and Cobblet came in at 1024px and went through the intake.

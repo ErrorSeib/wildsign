@@ -89,16 +89,24 @@ Shadeling (the lantern), Veilpup (the fog in its fur), Dimmoth (the pale wing pa
 Petalpuff (the gold seed heads), Stalklet (the wooden legs and the pink mouth), Rootling (the moss),
 Sunbloom (the stem and leaves), Boughbeast (the canopy and the apples), Thistlewick (the purple flower),
 Kitewing (the blue kite wings), Aetherplume (the slate plume fan), Hearthbug (the seam glow),
-Scoria (the lava), Cindertail (the flame in its tail), Gritling (clay on stone), Cobblet (the moss).
+Scoria (the lava), Cindertail (the flame in its tail), Gritling (clay on stone), Cobblet (the moss),
+Flintlet (the pale chipped face), Marlbug (the plates along its back), Quarrycub (the stone plates),
+Gneissel (the bands), Capacitoad (the storm in its sacs).
 At 14: Spriglet, Fluffin, Chirpet, Creepcap, Fernick, Rayfin, Krakenet, Mothlet, Swifttail, Flurrit,
 Hollowling, Sablet, Vinesque.
+
+## Sparks
+
+A detached piece under 20 px of area is a spark, not the creature, and it is dropped. The cut is by size only,
+never by shape, so a tail flame or a plume that is part of the animal always survives.
 
 ## The shadow outline
 
 A flat grey shadow on a flat grey background is removed by the mask: a neutral grey that close to the
 background is background. The one-pixel dark outline around that shadow is not, and if it touches the feet the
-island rule keeps it. The result is a bar or a wedge at the base. Cut the shadow in the source, clear of the
-toes, or drop the outline as part of the shadow.
+island rule keeps it. The result is a bar or a wedge at the base. The intake cuts a dark foot line with one row above it when it is
+more than 50% wider than the feet; that catches nine sprites and misses a bar that is only a little wider than
+the feet, which is what Cobblet, Scoria and Cindertail have.
 
 ## The mouth
 
