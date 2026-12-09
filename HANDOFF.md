@@ -1,31 +1,25 @@
 # Handoff
 
-Updated 2026-12-09 (v0.76.79). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-09 (v0.76.80). Read `AGENTS.md` first, then `ROADMAP.md`.
 
-## Current build: v0.76.79
+## Current build: v0.76.80
 
-- **Millrace Path: 29 of 29.** Done.
-- **Slagmoor Road: 20 of 20.** Done.
-- **Cairn Hollow: 17 of 17.** Done.
-- **The Foundry Yard: 22 of 22.** Done.
-- **The Ashgate: 18 of 18.** Done. The last six were Snowveil, Permafrost, Sablet, Grimlet, Nocturne and
-  Aetherplume.
-- **Exes: 0.76.79.** Setup 122,641,780 bytes, Portable 111,660,927 bytes. They carry the Ashgate art. The
-  packaged console warped to `ashgate` and the party frame shows Warblewing and Snowveil with their notes.
-- **No route follows the Ashgate.** `ashgate` is the last `kind: 'route'` zone in `zones.ts`. The next zone in
-  the file is `brann_house` (Quarry Office), an interior with no encounters. The next art job is a new route.
-- **`Rimecliff` and `Glacierine` stay two species.** Rimecliff is the cliff face, Glacierine the ice beast.
-  The Ashgate stays at 18.
-- **Weak at 1x, fix first:** Dynamo (still a striped drum, crank is one pixel), Glacierine (plain box body),
-  Nocturne (sound rings are three dots), Snowveil (sparse flakes), Aetherplume (plumes are thin lines).
-- **Pairs that read alike in the Ashgate:** Warblewing/Swoopclaw (closest), Glacierine/Rimecliff,
-  Permafrost/Glacierine, Charhide/Slagmaw, Sablet/Umbrawraith, Grimlet/Ashwarden.
-- **Ashgate mood:** `moorPalette` with tint `#d29a72` at alpha 0.15 and `weather: 'ash'`.
-- **`routeOne()` has a local `eyes(x, y, big, small)` closure and a `feet()` helper.** New kinds go in the
-  chain before `'jelly'`, and every new kind needs a `RouteKind` member and a `ROUTE_HAND` row.
+- **Millrace Path: 29 of 29.** Done. **Slagmoor Road: 20 of 20.** Done. **Cairn Hollow: 17 of 17.** Done.
+  **The Foundry Yard: 22 of 22.** Done. **The Ashgate: 18 of 18.** Done.
+- **Exes: 0.76.79.** Setup 122,641,780 bytes, Portable 111,660,927 bytes. No pack in 0.76.80.
+- **`the_slagworks` is NOT in the build.** The 20 notes are written (in `docs/releases/0.76.80.md` and the
+  review folder). Two blockers: `npm test` asserts `DEX_COUNT === 151` and 20 more species made it 171; the
+  map must be rectangular, have no unreachable floor, join every fence post, carry four trainers and not
+  overlap another outdoor map on the world grid.
+- **Next pass: land the Slagworks.** Needs one decision first: raise the dex target to 171, or fill the route
+  with species that are already in the 151. Then the map: 30 wide tiles per row, walkable floor joined to the
+  edges, four trainers, a free cell on the world grid, and a seam hedge that only one map draws.
+- **Weak at 1x, fix first:** Dynamo (drum still a striped ball), Glacierine (facets merge to two values),
+  Nocturne (arcs read at 4x only), Snowveil (middle flakes are noise), Aetherplume (head bigger than the
+  plumes).
+- **Pairs:** Swoopclaw/Warblewing are separated by size, colour and talons. Rimecliff now has no face.
 - Machine rule: one dev server on 3000; no parallel build or render; bump `package.json` to the changelog
-  version BEFORE the gates; eight of eight gates in one run with a 200 from 127.0.0.1:3000 before `test:text`;
-  pack after the gates, then prove it on the packaged window.
+  version BEFORE the gates; eight of eight gates in one run with a 200 from 127.0.0.1:3000 before `test:text`.
 
 ## Next
 

@@ -7618,30 +7618,34 @@ function glaciernCliff(ctx: Ctx): void {
   const mid = p.body;
   const edge = mix(p.dark, INK, 0.55);
   // The face: two vertical plates, the left one 6 px taller. Flat top, vertical sides.
-  poly(g, [[11, ground - 3], [11, ground - 34], [20, ground - 34], [20, ground - 41], [31, ground - 41], [31, ground - 35], [41, ground - 35], [41, ground - 29], [46, ground - 29], [46, ground - 3]], mid);
-  rect(g, 12, ground - 33, 7, 2, pale);
-  rect(g, 21, ground - 40, 9, 2, pale);
-  rect(g, 32, ground - 34, 8, 2, pale);
-  rect(g, 42, ground - 28, 3, 2, pale);
-  // The vertical crack between the two plates, and one more inside the left plate.
-  thickLine(g, 20, ground - 34, 20, ground - 3, 1, edge);
-  thickLine(g, 31, ground - 35, 31, ground - 3, 1, edge);
-  thickLine(g, 41, ground - 29, 41, ground - 3, 1, edge);
-  thickLine(g, 15, ground - 40, 15, ground - 18, 1, edge);
-  // Three small shards only, low on the shoulder: this is a wall, not a spiky thing.
-  for (const [x, h] of [[33, 4], [37, 5], [43, 3]] as [number, number][]) {
-    poly(g, [[x, ground - 35], [x + 1, ground - 35 - h], [x + 3, ground - 35]], pale);
-    put(g, x + 1, ground - 35 - h, edge);
+  const left: [number, number][] = [[20, ground - 1], [21, cy - 12], [30, cy - 18], [31, ground - 1]];
+  const right: [number, number][] = [[31, ground - 1], [32, cy - 8], [44, cy - 10], [45, ground - 1]];
+  poly(g, grow(left, 26, cy), INK);
+  poly(g, left, mid);
+  poly(g, grow(right, 38, cy), INK);
+  poly(g, right, mix(mid, p.dark, 0.35));
+  // The lit edge, on the left only.
+  thickLine(g, 22, cy - 10, 30, cy - 16, 1, mix(pale, '#ffffff', 0.3));
+  // The carved hollow: a hard recess cut into the rock, with the eye inside it.
+  const oy = cy - 2;
+  const hollow: [number, number][] = [[24, oy - 4], [33, oy - 6], [36, oy + 1], [33, oy + 6], [25, oy + 5]];
+  poly(g, grow(hollow, 30, oy), INK);
+  poly(g, hollow, mix(INK, p.dark, 0.35));
+  poly(g, [[25, oy - 3], [32, oy - 5], [34, oy], [32, oy + 4], [26, oy + 3]], mix(INK, '#0a141c', 0.5));
+  // The eye, a single bright slit inside the hollow. No face on the rock.
+  rect(g, 27, oy - 1, 6, 2, mix(pale, '#ffffff', 0.35));
+  put(g, 30, oy - 1, mix(pale, '#ffffff', 0.7));
+  // Two worn bands across the rock, chipped.
+  for (const yy of [cy + 8, cy + 16]) {
+    for (let x = 22; x <= 44; x++) {
+      if ((x + yy + frame) % 9 === 0) continue;
+      put(g, x, yy, mix(pale, mid, 0.5));
+    }
   }
-  // The worn face: two eyes set deep in the plate, each with its own brow shelf.
-  rect(g, 24, cy - 4, 3, 3, edge);
-  rect(g, 30, cy - 4, 3, 3, edge);
-  rect(g, 23, cy - 7, 5, 1, INK);
-  rect(g, 29, cy - 7, 5, 1, INK);
-  rect(g, 19, cy + 4, 12, 1, mix(edge, mid, 0.5));
-  rect(g, 11, ground - 1, 36, 1, edge);
-  void frame;
-  ctx.geo = { cx: 28, cy, rx: 18, ry: 18, hx: 27, hy: cy - 4, hr: 7, legTop: ground - 6, ground };
+  // A chipped base, and the contact shadow.
+  poly(g, [[18, ground - 1], [22, ground - 7], [44, ground - 7], [47, ground - 1]], edge);
+  for (let x = 17; x <= 47; x++) put(g, x, ground, mix(INK, '#0a141c', 0.55));
+  ctx.geo = { cx: 32, cy: ground - 22, rx: 26, ry: 20, hx: 30, hy: cy - 2, hr: 8, legTop: ground - 14, ground };
 }
 
 /** Permafrost: a flat ground slab, the lowest silhouette in Frost, with the ice going down. */
@@ -12238,19 +12242,19 @@ const ROUTE_HAND: Record<string, RouteHandSpec> = {
   Thundershrike: { kind: 'shrike', rx: 16, ry: 12, top: 26, mark: 'bolt' },
   Voltmane: { kind: 'voltmane', rx: 16, ry: 11, top: 32, mark: 'bolt' },
   Arcwyrm: { kind: 'arcwyrm', rx: 16, ry: 10, top: 30, mark: 'crack' },
-  Glacierine: { kind: 'glacierine', rx: 15, ry: 11, top: 32, mark: 'crack' },
+  Glacierine: { kind: 'glacierine', rx: 13, ry: 13, top: 28, mark: 'crack' },
   Rimecolossus: { kind: 'rimecolossus', rx: 15, ry: 22, top: 10, mark: 'rings' },
   Umbrawraith: { kind: 'umbrawraith', rx: 17, ry: 10, top: 32, mark: 'rings' },
   Nightwarden: { kind: 'nightwarden', rx: 13, ry: 15, top: 20, mark: 'rings' },
   // 0.76.78: The Ashgate, first six by encounter weight.
   Warblewing: { kind: 'warblewing', rx: 15, ry: 12, top: 26, mark: 'rings' },
-  Swoopclaw: { kind: 'swoopclaw', rx: 17, ry: 12, top: 24, mark: 'claws' },
+  Swoopclaw: { kind: 'swoopclaw', rx: 20, ry: 14, top: 16, mark: 'claws' },
   Staticub: { kind: 'staticub', rx: 14, ry: 11, top: 32, mark: 'bolt' },
   Pylonlet: { kind: 'pylonlet', rx: 11, ry: 15, top: 22, mark: 'rings' },
   Joulet: { kind: 'joulet', rx: 15, ry: 11, top: 30, mark: 'bolt' },
   // 0.76.79: the rest of The Ashgate.
   Snowveil: { kind: 'snowveil', rx: 15, ry: 12, top: 28, mark: 'dots' },
-  Permafrost: { kind: 'permafrost', rx: 17, ry: 12, top: 30, mark: 'rings' },
+  Permafrost: { kind: 'permafrost', rx: 21, ry: 9, top: 36, mark: 'rings' },
   Sablet: { kind: 'sablet', rx: 15, ry: 11, top: 32, mark: 'dots' },
   Grimlet: { kind: 'grimlet', rx: 11, ry: 14, top: 20, mark: 'rings' },
   Nocturne: { kind: 'nocturne', rx: 15, ry: 12, top: 26, mark: 'rings' },
@@ -13655,48 +13659,47 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
     return;
   }
 
-    if (spec.kind === 'swoopclaw') {
-    // Swoopclaw: a perched hunter. Both wings are folded flat against the body, and all the weight is in
-    // the talons and the stone it grips. Warblewing is the one with a wing held open.
+      if (spec.kind === 'swoopclaw') {
+    // Swoopclaw: a big dark hunter on spread talons, with a hooked beak and no perch. It is twice
+    // Warblewing's bulk and much darker, so the two never read as the same bird.
     const bodyY = cy + 4;
-    // The folded wings: two flat slabs down the sides, tight to the body.
+    const dark = mix(t.base, INK, 0.45);
+    // The wings: two big hard fans, held out and down.
     for (const dir of [-1, 1] as const) {
-      const wing: [number, number][] = [[cx + dir * 6, bodyY - 8], [cx + dir * 13, bodyY - 4], [cx + dir * 12, bodyY + 8], [cx + dir * 6, bodyY + 6]];
-      poly(g, grow(wing, cx + dir * 9, bodyY), INK);
-      poly(g, wing, mix(t.base, t.dark, 0.35));
-      for (const k of [0.3, 0.6, 0.9]) {
-        thickLine(g, cx + dir * 7, bodyY - 6 + Math.round(12 * k), cx + dir * 12, bodyY - 4 + Math.round(11 * k), 1, INK);
+      const wing: [number, number][] = [[cx + dir * 6, bodyY - 6], [cx + dir * 24, bodyY - 2], [cx + dir * 22, bodyY + 10], [cx + dir * 7, bodyY + 8]];
+      poly(g, grow(wing, cx + dir * 12, bodyY), INK);
+      poly(g, wing, dark);
+      for (const k of [0.3, 0.55, 0.8]) {
+        thickLine(g, cx + dir * 7, bodyY - 4 + Math.round(10 * k), cx + Math.round(dir * (7 + 16 * k)), bodyY - 2 + Math.round(11 * k), 1, INK);
       }
+      put(g, cx + dir * 23, bodyY + 9, mix(dark, INK, 0.3));
     }
-    const body = roundBody(cx, bodyY, 9, 10, 3);
+    const body = roundBody(cx, bodyY, 12, 11, 3);
     poly(g, grow(body, cx, bodyY), INK);
-    poly(g, body, t.base);
-    poly(g, [[cx - 7, bodyY + 2], [cx - 3, bodyY - 6], [cx + 3, bodyY - 2], [cx - 2, bodyY + 6]], lighten(t.base, 0.22));
-    // The flat grey face, and a hooked beak.
-    const head = roundBody(cx, bodyY - 11, 8, 7, 1);
-    poly(g, grow(head, cx, bodyY - 11), INK);
-    poly(g, head, mix(pale, t.base, 0.45));
-    poly(g, [[cx - 3, bodyY - 9], [cx + 5, bodyY - 10], [cx + 4, bodyY - 5], [cx - 3, bodyY - 5]], mix(pale, t.base, 0.2));
-    poly(g, [[cx + 3, bodyY - 9], [cx + 9, bodyY - 7], [cx + 4, bodyY - 5]], accent);
-    thickLine(g, cx + 3, bodyY - 9, cx + 9, bodyY - 7, 1, INK);
-    eyes(cx - 3, bodyY - 10, 4, 3);
-    // The talons: four thick toes gripping one big stone.
-    const stoneY = ground - 5;
+    poly(g, body, dark);
+    poly(g, [[cx - 9, bodyY + 2], [cx - 4, bodyY - 7], [cx + 3, bodyY - 3], [cx - 3, bodyY + 6]], mix(dark, t.base, 0.4));
+    // The head: flat grey face, and a big hooked beak.
+    const head = roundBody(cx, bodyY - 12, 9, 8, 1);
+    poly(g, grow(head, cx, bodyY - 12), INK);
+    poly(g, head, mix(pale, dark, 0.5));
+    poly(g, [[cx - 4, bodyY - 10], [cx + 5, bodyY - 11], [cx + 4, bodyY - 5], [cx - 4, bodyY - 5]], mix(pale, dark, 0.25));
+    // The hook: a long beak that curls down.
+    poly(g, [[cx + 4, bodyY - 11], [cx + 12, bodyY - 9], [cx + 11, bodyY - 4], [cx + 6, bodyY - 5]], accent);
+    thickLine(g, cx + 4, bodyY - 11, cx + 12, bodyY - 9, 1, INK);
+    thickLine(g, cx + 12, bodyY - 9, cx + 11, bodyY - 4, 1, INK);
+    put(g, cx + 11, bodyY - 4, INK);
+    eyes(cx - 3, bodyY - 11, 4, 3);
+    // The talons: spread wide, four toes each, no stone.
     for (const dir of [-1, 1] as const) {
-      const fx = cx + dir * 5;
-      thickLine(g, fx, bodyY + 8, fx, stoneY - 4, 2, INK);
-      for (const k of [-3, 0, 3]) {
-        thickLine(g, fx, stoneY - 5, fx + k, stoneY - 1, 2, INK);
-        put(g, fx + k, stoneY - 1, mix(accent, t.base, 0.4));
+      const fx = cx + dir * 6;
+      thickLine(g, fx, bodyY + 9, fx, ground - 6, 3, INK);
+      thickLine(g, fx, bodyY + 9, fx, ground - 6, 1, dark);
+      for (const k of [-4, -1, 2, 5]) {
+        thickLine(g, fx, ground - 6, fx + k, ground - 1, 2, INK);
+        put(g, fx + k, ground - 1, mix(accent, t.base, 0.35));
       }
     }
-    ellipse(g, cx, stoneY, 8, 5, mix(t.deep, INK, 0.3));
-    ellipse(g, cx - 2, stoneY - 1, 4, 3, mix(t.base, pale, 0.3));
-    for (let a = 0; a < 30; a++) {
-      const ang = (a / 30) * Math.PI * 2;
-      put(g, cx + Math.round(Math.cos(ang) * 8), stoneY + Math.round(Math.sin(ang) * 5), INK);
-    }
-    for (let x = cx - 14; x <= cx + 14; x++) put(g, x, ground, mix(INK, '#120f0c', 0.5));
+    for (let x = cx - 26; x <= cx + 26; x++) put(g, x, ground, mix(INK, '#120f0c', 0.5));
     return;
   }
 
@@ -13805,27 +13808,35 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
     return;
   }
 
-  if (spec.kind === 'snowveil') {
-    // Snowveil: "Falls apart when looked at directly." A loose veil of snow with no hard edge: the body
-    // thins into scattered flakes at the sides and the top, and one eye holds it together.
+    if (spec.kind === 'snowveil') {
+    // Snowveil: "Falls apart when looked at directly." A veil of snow that is always leaving: flakes in
+    // three sizes, the biggest clear of the body, and an outline broken where they go.
     const bodyY = cy + 4;
-    const body = roundBody(cx, bodyY, spec.rx - 2, spec.ry - 3, 5);
+    const body = roundBody(cx, bodyY, spec.rx - 3, spec.ry - 4, 5);
     poly(g, grow(body, cx, bodyY), INK);
     poly(g, body, mix(pale, t.base, 0.55));
-    poly(g, [[cx - 10, bodyY + 2], [cx - 6, bodyY - 6], [cx + 1, bodyY - 3], [cx - 5, bodyY + 5]], mix(pale, '#ffffff', 0.4));
-    // The veil: the edge breaks into single flakes, further out on the left.
-    for (let i = 0; i < 26; i++) {
-      const ang = (i / 26) * Math.PI * 2;
-      const r = spec.rx + 2 + (i % 4);
-      const fx = cx + Math.round(Math.cos(ang) * r);
-      const fy = bodyY + Math.round(Math.sin(ang) * (spec.ry - 1));
-      put(g, fx, fy, mix(pale, '#ffffff', 0.3));
-      if (i % 3 === 0) put(g, fx + Math.sign(fx - cx), fy - 1, mix(pale, t.base, 0.4));
+    poly(g, [[cx - 9, bodyY + 2], [cx - 5, bodyY - 6], [cx + 1, bodyY - 3], [cx - 5, bodyY + 5]], mix(pale, '#ffffff', 0.4));
+    // The outline breaks: gaps cut out of the ink edge where flakes leave.
+    for (const [dx, dy] of [[-11, -2], [-8, -8], [2, -11], [9, -7], [12, 1], [8, 8], [-4, 10]] as [number, number][]) {
+      put(g, cx + dx, bodyY + dy, mix(pale, t.base, 0.5));
+      put(g, cx + dx + 1, bodyY + dy, mix(pale, '#ffffff', 0.3));
     }
-    // Flakes drifting off the top, so it is always coming apart.
-    for (const [dx, dy] of [[-12, -14], [-6, -18], [2, -16], [9, -13], [14, -8]] as [number, number][]) {
-      put(g, cx + dx, bodyY + dy, mix(pale, '#ffffff', 0.5));
-      put(g, cx + dx + 1, bodyY + dy - 1, mix(pale, t.base, 0.5));
+    // Small flakes, close in.
+    for (const [dx, dy] of [[-13, -5], [-10, 6], [4, -13], [11, -4], [13, 4], [-2, 12]] as [number, number][]) {
+      put(g, cx + dx, bodyY + dy, mix(pale, '#ffffff', 0.45));
+    }
+    // Middle flakes, a step out.
+    for (const [dx, dy] of [[-17, -9], [-15, 4], [7, -17], [16, -8], [17, 6], [3, 15]] as [number, number][]) {
+      rect(g, cx + dx, bodyY + dy, 2, 2, mix(pale, '#ffffff', 0.4));
+      put(g, cx + dx, bodyY + dy, INK);
+    }
+    // The biggest flakes, clear of the body, drifting up and away.
+    for (const [dx, dy] of [[-21, -16], [12, -20], [19, -12]] as [number, number][]) {
+      const fx = cx + dx;
+      const fy = bodyY + dy;
+      rect(g, fx - 1, fy - 1, 4, 4, INK);
+      rect(g, fx, fy, 2, 2, mix(pale, '#ffffff', 0.55));
+      put(g, fx, fy, mix(pale, '#ffffff', 0.8));
     }
     // One big eye, and a smaller far eye, in a soft dark socket.
     ellipse(g, cx - 1, bodyY - 2, 6, 5, mix(INK, t.deep, 0.4));
@@ -13837,11 +13848,11 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
   if (spec.kind === 'permafrost') {
     // Permafrost: "Has not been warm since the world was young." A heavy low quad with ice plates grown
     // over the back, a beard of ice, and deep-set eyes. Old, thick and slow.
-    const bodyY = cy + 5;
+    const bodyY = ground - 11 - spec.ry;
     for (const lx of [-12, -5, 4, 11]) {
-      rect(g, cx + lx, bodyY + 5, 6, ground - bodyY - 6, mix(t.base, t.dark, 0.4));
-      rect(g, cx + lx, bodyY + 5, 1, ground - bodyY - 6, INK);
-      rect(g, cx + lx + 5, bodyY + 5, 1, ground - bodyY - 6, INK);
+      rect(g, cx + lx, ground - 10, 6, 9, mix(t.base, t.dark, 0.4));
+      rect(g, cx + lx, ground - 10, 1, 9, INK);
+      rect(g, cx + lx + 5, ground - 10, 1, 9, INK);
       rect(g, cx + lx - 1, ground - 1, 8, 1, INK);
     }
     const body = roundBody(cx, bodyY, spec.rx, spec.ry - 1, 3);
@@ -13873,31 +13884,34 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
     return;
   }
 
-  if (spec.kind === 'sablet') {
-    // Sablet: "Wears the dark like a coat two sizes too big." A small quad inside a huge dark coat that
-    // drags behind it on the ground. The coat is the shape; the animal is the head and the feet.
-    const bodyY = cy + 6;
-    const coat: [number, number][] = [[cx - 6, bodyY - 8], [cx + 8, bodyY - 7], [cx + 16, ground - 2], [cx - 20, ground - 2]];
+    if (spec.kind === 'sablet') {
+    // Sablet: "Wears the dark like a coat two sizes too big." It stands upright in the coat, with two
+    // sleeves hanging past its hands. Umbrawraith is the low drifting skirt with no arms.
+    const bodyY = cy + 2;
+    const coat: [number, number][] = [[cx - 8, bodyY - 8], [cx + 8, bodyY - 8], [cx + 13, ground - 1], [cx - 13, ground - 1]];
     poly(g, grow(coat, cx, cy), INK);
     poly(g, coat, mix(INK, t.deep, 0.5));
-    poly(g, [[cx - 4, bodyY - 6], [cx + 2, bodyY - 6], [cx + 4, ground - 4], [cx - 12, ground - 4]], mix(INK, t.base, 0.18));
-    // The coat hem drags: a torn edge behind.
-    for (const dx of [-19, -14, -9]) {
-      poly(g, [[cx + dx, ground - 2], [cx + dx + 2, ground - 8], [cx + dx + 4, ground - 2]], mix(INK, '#08080e', 0.6));
+    poly(g, [[cx - 6, bodyY - 6], [cx - 1, bodyY - 6], [cx - 3, ground - 3], [cx - 10, ground - 3]], mix(INK, t.base, 0.2));
+    // Two sleeves, hanging past the hands, so the coat is too big.
+    for (const dir of [-1, 1] as const) {
+      const sx = cx + dir * 9;
+      const sleeve: [number, number][] = [[sx - 3, bodyY - 4], [sx + 3, bodyY - 4], [sx + 4, bodyY + 12], [sx - 2, bodyY + 12]];
+      poly(g, grow(sleeve, sx, bodyY), INK);
+      poly(g, sleeve, mix(INK, t.deep, 0.35));
+      poly(g, [[sx - 2, bodyY - 3], [sx, bodyY - 3], [sx, bodyY + 11], [sx - 1, bodyY + 11]], mix(INK, t.base, 0.25));
+      // A small hand just inside the cuff.
+      put(g, sx, bodyY + 10, mix(t.base, pale, 0.3));
     }
-    // Four small feet under the coat, and a small head out of the collar.
-    for (const lx of [-6, 0, 6, 11]) {
-      rect(g, cx + lx, ground - 5, 3, 4, mix(t.dark, INK, 0.3));
-      rect(g, cx + lx - 1, ground - 1, 5, 1, INK);
-    }
-    const hx = cx + 10;
-    const head = roundBody(hx, bodyY - 9, 6, 5, 1);
-    poly(g, grow(head, hx, bodyY - 9), INK);
+    // The head, out of the collar, with two ears.
+    const head = roundBody(cx, bodyY - 12, 6, 5, 1);
+    poly(g, grow(head, cx, bodyY - 12), INK);
     poly(g, head, mix(t.base, t.dark, 0.2));
-    poly(g, [[hx - 3, bodyY - 13], [hx, bodyY - 17], [hx + 3, bodyY - 13]], t.base);
-    thickLine(g, hx - 3, bodyY - 13, hx, bodyY - 17, 1, INK);
-    eyes(hx - 4, bodyY - 10, 4, 3);
-    for (let x = cx - 21; x <= cx + 17; x++) put(g, x, ground, mix(INK, '#08080e', 0.5));
+    for (const dir of [-1, 1] as const) {
+      poly(g, [[cx + dir * 2, bodyY - 16], [cx + dir * 4, bodyY - 21], [cx + dir * 6, bodyY - 15]], t.base);
+      thickLine(g, cx + dir * 2, bodyY - 16, cx + dir * 4, bodyY - 21, 1, INK);
+    }
+    eyes(cx - 4, bodyY - 13, 4, 3);
+    for (let x = cx - 15; x <= cx + 15; x++) put(g, x, ground, mix(INK, '#08080e', 0.5));
     return;
   }
 
@@ -13916,8 +13930,8 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
     ellipse(g, cx, topY2 + 6, 5, 4, mix(INK, t.deep, 0.45));
     put(g, cx - 3, topY2 + 6, accent);
     put(g, cx + 2, topY2 + 6, accent);
-    // The book: a small open book, tilted, held up to the hood. Two page blocks and a dark spine.
-    const by = topY2 + 15;
+    // The book: held up in front of the hood, so it covers the lower face. Two page blocks and a spine.
+    const by = topY2 + 8;
     const book: [number, number][] = [[cx - 7, by + 1], [cx - 1, by - 1], [cx + 7, by + 2], [cx + 6, by + 7], [cx - 1, by + 5], [cx - 6, by + 8]];
     poly(g, grow(book, cx, by), INK);
     poly(g, book, mix(pale, t.base, 0.2));
@@ -13935,48 +13949,52 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
     return;
   }
 
-  if (spec.kind === 'nocturne') {
+    if (spec.kind === 'nocturne') {
     // Nocturne: "Hums a note that makes whole rooms yawn." A coiled serpent with the head raised and the
-    // mouth open on a note, and three sound rings coming off it.
+    // mouth open, and three arcs of sound that grow away from the mouth in three values.
     const bodyY = cy + 8;
-    // The coil: three stacked loops, each a hard ring.
     for (const [dy, r] of [[0, 15], [-6, 12], [-11, 9]] as [number, number][]) {
       const yy = bodyY + dy;
-      ellipse(g, cx - 2, yy, r, 4, mix(t.base, t.dark, 0.3));
+      ellipse(g, cx - 4, yy, r, 4, mix(t.base, t.dark, 0.3));
       for (let a = 0; a < 48; a++) {
         const ang = (a / 48) * Math.PI * 2;
-        put(g, cx - 2 + Math.round(Math.cos(ang) * r), yy + Math.round(Math.sin(ang) * 4), INK);
+        put(g, cx - 4 + Math.round(Math.cos(ang) * r), yy + Math.round(Math.sin(ang) * 4), INK);
       }
       for (let a = 0; a < 20; a++) {
         const ang = (a / 20) * Math.PI * 2;
-        put(g, cx - 2 + Math.round(Math.cos(ang) * (r - 2)), yy - 1 + Math.round(Math.sin(ang) * 2), lighten(t.base, 0.2));
+        put(g, cx - 4 + Math.round(Math.cos(ang) * (r - 2)), yy - 1 + Math.round(Math.sin(ang) * 2), lighten(t.base, 0.2));
       }
     }
     // The neck, up, and the head with the mouth open.
-    thickLine(g, cx + 6, bodyY - 10, cx + 10, bodyY - 22, 4, INK);
-    thickLine(g, cx + 6, bodyY - 10, cx + 10, bodyY - 22, 2, t.base);
-    const hx = cx + 11;
+    thickLine(g, cx + 4, bodyY - 10, cx + 8, bodyY - 22, 4, INK);
+    thickLine(g, cx + 4, bodyY - 10, cx + 8, bodyY - 22, 2, t.base);
+    const hx = cx + 9;
     const hy = bodyY - 26;
     const head: [number, number][] = [[hx - 5, hy + 2], [hx + 3, hy - 3], [hx + 9, hy + 1], [hx + 4, hy + 6], [hx - 4, hy + 6]];
     poly(g, grow(head, hx, hy), INK);
     poly(g, head, lighten(t.base, 0.14));
-    // The open mouth: a dark wedge with a bright throat.
     poly(g, [[hx + 2, hy + 2], [hx + 9, hy + 1], [hx + 5, hy + 6]], INK);
     put(g, hx + 5, hy + 3, accent);
     eyes(hx - 1, hy, 4, 3);
-    // Three sound rings off the mouth.
-    for (const r of [4, 7, 10]) {
-      for (let a = -1; a <= 1; a++) {
-        put(g, hx + 10 + r, hy + a * 2, mix(accent, t.base, 0.4));
+    // Three arcs of sound, each bigger than the last, in three values.
+    const arcs: [number, number, string][] = [
+      [5, 4, mix(accent, '#ffffff', 0.35)],
+      [9, 7, mix(accent, t.base, 0.35)],
+      [13, 10, mix(accent, INK, 0.35)],
+    ];
+    for (const [r, half, col] of arcs) {
+      for (let a = -half; a <= half; a++) {
+        const ang = (a / half) * 0.9;
+        put(g, hx + 10 + Math.round(Math.cos(ang) * r), hy + 3 + Math.round(Math.sin(ang) * r), col);
       }
     }
-    for (let x = cx - 18; x <= cx + 24; x++) put(g, x, ground, mix(INK, '#08080e', 0.5));
+    for (let x = cx - 20; x <= cx + 26; x++) put(g, x, ground, mix(INK, '#08080e', 0.5));
     return;
   }
 
-  if (spec.kind === 'aetherplume') {
-    // Aetherplume: "Feathers so light they fall upwards." A bird with its plumes drifting up off the
-    // back, and the wings held low. The upward drift is the read.
+    if (spec.kind === 'aetherplume') {
+    // Aetherplume: "Feathers so light they fall upwards." Three big tapered plumes stand up off the back,
+    // each with a bright core and a dark edge. Three big ones, not many small.
     const bodyY = cy + 6;
     for (const lx of [-4, 3]) {
       rect(g, cx + lx, bodyY + 7, 3, ground - bodyY - 8, mix(t.dark, INK, 0.3));
@@ -13992,13 +14010,20 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
       poly(g, grow(wing, cx + dir * 10, bodyY), INK);
       poly(g, wing, mix(t.base, t.dark, 0.3));
     }
-    // The plumes: feathers drifting up off the back, each with a bright tip.
-    for (const [dx, dy, len] of [[-6, -8, 9], [-1, -10, 13], [4, -9, 11], [9, -6, 8]] as [number, number, number][]) {
+    // Three big tapered plumes, each with a dark edge and a bright core.
+    const plumes: [number, number, number, number][] = [[-8, -7, 14, -3], [-1, -9, 20, 0], [6, -8, 16, 3]];
+    for (const [dx, dy, len, lean] of plumes) {
       const sx = cx + dx;
       const sy = bodyY + dy;
-      thickLine(g, sx, sy, sx + 2, sy - len, 1, INK);
-      put(g, sx + 2, sy - len - 1, mix(pale, '#ffffff', 0.4));
-      put(g, sx + 3, sy - len - 2, mix(pale, t.base, 0.4));
+      const tipX = sx + lean;
+      const tipY = sy - len;
+      const feather: [number, number][] = [[sx - 3, sy], [tipX - 1, tipY], [tipX + 1, tipY + 2], [sx + 3, sy]];
+      poly(g, grow(feather, sx, sy), INK);
+      poly(g, feather, mix(pale, t.base, 0.45));
+      // The dark edge on one side, the bright core down the middle.
+      poly(g, [[sx + 1, sy], [tipX + 1, tipY + 2], [sx + 3, sy]], mix(t.dark, INK, 0.3));
+      thickLine(g, sx, sy - 1, tipX, tipY + 2, 1, mix(pale, '#ffffff', 0.55));
+      put(g, tipX, tipY, mix(pale, '#ffffff', 0.7));
     }
     // The head, up, with a small crest.
     const hx = cx + 9;
@@ -14077,8 +14102,11 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
     const head: [number, number][] = [[hx - 6, bodyY - 1], [hx + 3, bodyY - 4], [hx + 7, bodyY + 2], [hx - 3, bodyY + 5]];
     poly(g, grow(head, hx, bodyY), INK);
     poly(g, head, mix(INK, t.deep, 0.55));
-    put(g, hx - 2, bodyY - 1, accent);
-    put(g, hx + 3, bodyY - 2, accent);
+    // Small dim eyes under the ridge, not bright ones. Slagmaw keeps the bright eyes.
+    put(g, hx - 2, bodyY - 1, mix(accent, INK, 0.55));
+    put(g, hx + 3, bodyY - 2, mix(accent, INK, 0.55));
+    put(g, hx - 2, bodyY - 2, INK);
+    put(g, hx + 3, bodyY - 3, INK);
     for (let x = cx - spec.rx - 2; x <= cx + spec.rx + 8; x++) put(g, x, ground, mix(INK, '#120f0c', 0.5));
     return;
   }
@@ -14136,11 +14164,15 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
     // Two bright eyes in the shadow, the only light on it.
     put(g, cx - 3, topY2 + 5, accent);
     put(g, cx + 2, topY2 + 5, accent);
-    // The staff: a straight line at the near side, with a hot tip.
-    thickLine(g, cx + spec.rx + 1, topY2 + 6, cx + spec.rx + 3, ground - 1, 2, INK);
-    thickLine(g, cx + spec.rx + 1, topY2 + 7, cx + spec.rx + 2, ground - 2, 1, t.deep);
-    put(g, cx + spec.rx + 1, topY2 + 5, accent);
-    put(g, cx + spec.rx + 1, topY2 + 4, mix(accent, '#ffffff', 0.4));
+    // The staff of ash: planted in the ground beside it, not held. Nothing in its hands.
+    const stx = cx + spec.rx + 4;
+    thickLine(g, stx, topY2 + 4, stx, ground - 1, 2, INK);
+    thickLine(g, stx, topY2 + 5, stx, ground - 2, 1, mix(t.base, t.deep, 0.4));
+    put(g, stx, topY2 + 3, accent);
+    put(g, stx, topY2 + 2, mix(accent, '#ffffff', 0.4));
+    // Two bare hands at the sides, holding nothing.
+    put(g, cx - spec.rx - 1, ground - 12, mix(t.base, t.dark, 0.3));
+    put(g, cx + spec.rx - 1, ground - 12, mix(t.base, t.dark, 0.3));
     for (let x = cx - spec.rx - 4; x <= cx + spec.rx + 6; x++) put(g, x, ground, mix(INK, '#120f0c', 0.5));
     return;
   }
@@ -14429,9 +14461,9 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
     return;
   }
 
-      if (spec.kind === 'dynamo') {
-    // Dynamo: a short cylinder with four separate coil rings. Each ring is two pixels tall with a dark
-    // gap above and below it, so the coils never merge into one band.
+        if (spec.kind === 'dynamo') {
+    // Dynamo: a short cylinder with four separate coil rings, a copper terminal on the crown and a real
+    // crank handle on the near side. The handle is the machine read.
     const bodyY = cy + 6;
     const drum = roundBody(cx, bodyY, spec.rx - 2, spec.ry - 3, 4);
     poly(g, grow(drum, cx, bodyY), INK);
@@ -14458,10 +14490,21 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
       put(g, cx - spec.rx + 2, yy, INK);
       put(g, cx + spec.rx - 2, yy, INK);
     }
-    // The crank: a bent rod on the near side, so it reads as a machine and not a ball.
-    thickLine(g, cx + spec.rx - 1, bodyY - 1, cx + spec.rx + 5, bodyY - 3, 2, INK);
-    thickLine(g, cx + spec.rx + 5, bodyY - 3, cx + spec.rx + 5, bodyY + 4, 2, INK);
-    put(g, cx + spec.rx + 5, bodyY + 5, mix(accent, '#ffffff', 0.3));
+    // The copper terminal on the crown: a post and a bright cap.
+    const ty = bodyY - spec.ry + 1;
+    rect(g, cx - 2, ty - 5, 5, 6, INK);
+    rect(g, cx - 1, ty - 4, 3, 5, mix(accent, t.base, 0.3));
+    rect(g, cx - 3, ty - 7, 7, 3, INK);
+    rect(g, cx - 2, ty - 6, 5, 1, mix(accent, '#ffffff', 0.35));
+    put(g, cx, ty - 8, mix(accent, '#ffffff', 0.5));
+    // The crank: a dark arm out of the drum, a three-pixel grip, and a bright pin.
+    const ax = cx + spec.rx - 2;
+    const ay = bodyY - 1;
+    thickLine(g, ax, ay, ax + 7, ay - 2, 3, INK);
+    thickLine(g, ax, ay, ax + 7, ay - 2, 1, mix(t.base, t.dark, 0.3));
+    rect(g, ax + 6, ay - 6, 4, 9, INK);
+    rect(g, ax + 7, ay - 5, 2, 7, mix(accent, t.base, 0.35));
+    put(g, ax + 8, ay - 6, mix(accent, '#ffffff', 0.4));
     // Two stubby legs.
     for (const lx of [-6, 2]) {
       rect(g, cx + lx, bodyY + spec.ry - 4, 5, ground - bodyY - spec.ry + 3, mix(INK, t.deep, 0.35));
@@ -14470,7 +14513,7 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
       rect(g, cx + lx - 1, ground - 1, 7, 1, INK);
     }
     eyes(cx - 5, bodyY - 4, 4, 3);
-    for (let x = cx - spec.rx - 2; x <= cx + spec.rx + 2; x++) put(g, x, ground, mix(INK, '#120f0c', 0.5));
+    for (let x = cx - spec.rx - 2; x <= cx + spec.rx + 10; x++) put(g, x, ground, mix(INK, '#120f0c', 0.5));
     return;
   }
 
@@ -14581,38 +14624,49 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
     return;
   }
 
-      if (spec.kind === 'glacierine') {
-    // Glacierine: three flat facets, one light, one mid, one dark, with a hard dark line on every facet
-    // edge. The value step is wide, so the three planes read at 1x.
+        if (spec.kind === 'glacierine') {
+    // Glacierine: a tall angular beast, stepped, with three visible facets and one shard out of the
+    // shoulder that breaks the outline. The face stays on the body.
     const bodyY = cy + 2;
     const lit = lighten(t.base, 0.45);
     const mid = t.base;
     const shade = mix(t.base, INK, 0.5);
-    for (const lx of [-9, -3, 5, 10]) {
-      rect(g, cx + lx, bodyY + 6, 5, ground - bodyY - 7, shade);
-      rect(g, cx + lx, bodyY + 6, 1, ground - bodyY - 7, INK);
+    for (const lx of [-8, -2, 5, 10]) {
+      rect(g, cx + lx, bodyY + 8, 5, ground - bodyY - 9, shade);
+      rect(g, cx + lx, bodyY + 8, 1, ground - bodyY - 9, INK);
       rect(g, cx + lx - 1, ground - 1, 7, 1, INK);
     }
-    const mass: [number, number][] = [[cx - 15, bodyY + 8], [cx - 13, bodyY - 6], [cx - 2, bodyY - 12], [cx + 12, bodyY - 5], [cx + 15, bodyY + 8]];
+    // The body: a stepped stack, narrow at the foot and wide at the shoulders.
+    const mass: [number, number][] = [
+      [cx - 11, bodyY + 9], [cx - 13, bodyY + 1], [cx - 9, bodyY - 5], [cx - 4, bodyY - 12],
+      [cx + 6, bodyY - 13], [cx + 12, bodyY - 6], [cx + 14, bodyY + 2], [cx + 11, bodyY + 9],
+    ];
     poly(g, grow(mass, cx, bodyY), INK);
     poly(g, mass, mid);
-    // Left facet: the light one.
-    poly(g, [[cx - 14, bodyY + 7], [cx - 12, bodyY - 5], [cx - 2, bodyY - 11], [cx - 1, bodyY + 7]], lit);
-    // Middle facet: the mid value.
-    poly(g, [[cx - 1, bodyY + 7], [cx - 2, bodyY - 11], [cx + 5, bodyY - 8], [cx + 5, bodyY + 7]], mid);
-    // Right facet: the dark one.
-    poly(g, [[cx + 5, bodyY + 7], [cx + 5, bodyY - 8], [cx + 12, bodyY - 4], [cx + 14, bodyY + 7]], shade);
-    // A hard dark line on every facet edge.
-    thickLine(g, cx - 1, bodyY - 11, cx - 1, bodyY + 7, 1, INK);
-    thickLine(g, cx + 5, bodyY - 8, cx + 5, bodyY + 7, 1, INK);
-    thickLine(g, cx - 14, bodyY + 7, cx + 14, bodyY + 7, 1, INK);
-    thickLine(g, cx - 13, bodyY - 5, cx - 2, bodyY - 11, 1, INK);
-    thickLine(g, cx - 2, bodyY - 11, cx + 5, bodyY - 8, 1, INK);
-    thickLine(g, cx + 5, bodyY - 8, cx + 12, bodyY - 4, 1, INK);
+    // Three visible facets: light on the left, mid in the middle, dark on the right.
+    poly(g, [[cx - 10, bodyY + 8], [cx - 12, bodyY + 1], [cx - 8, bodyY - 4], [cx - 3, bodyY - 11], [cx - 2, bodyY + 8]], lit);
+    poly(g, [[cx - 2, bodyY + 8], [cx - 3, bodyY - 11], [cx + 5, bodyY - 12], [cx + 6, bodyY + 8]], mid);
+    poly(g, [[cx + 6, bodyY + 8], [cx + 5, bodyY - 12], [cx + 11, bodyY - 5], [cx + 13, bodyY + 2], [cx + 10, bodyY + 8]], shade);
+    // Hard ink lines on every facet edge.
+    thickLine(g, cx - 2, bodyY - 11, cx - 2, bodyY + 8, 1, INK);
+    thickLine(g, cx + 6, bodyY - 12, cx + 6, bodyY + 8, 1, INK);
+    thickLine(g, cx - 10, bodyY + 8, cx + 10, bodyY + 8, 1, INK);
+    thickLine(g, cx - 12, bodyY + 1, cx - 8, bodyY - 4, 1, INK);
+    thickLine(g, cx - 8, bodyY - 4, cx - 3, bodyY - 11, 1, INK);
+    thickLine(g, cx - 3, bodyY - 11, cx + 5, bodyY - 12, 1, INK);
+    thickLine(g, cx + 5, bodyY - 12, cx + 11, bodyY - 5, 1, INK);
+    thickLine(g, cx + 11, bodyY - 5, cx + 13, bodyY + 2, 1, INK);
     // One bright edge, on the lit side only.
-    thickLine(g, cx - 12, bodyY - 4, cx - 3, bodyY - 10, 1, mix(lit, '#ffffff', 0.5));
-    eyes(cx - 8, bodyY - 2, 4, 3);
-    for (let x = cx - spec.rx - 4; x <= cx + spec.rx + 4; x++) put(g, x, ground, mix(INK, '#0a141c', 0.5));
+    thickLine(g, cx - 11, bodyY, cx - 4, bodyY - 10, 1, mix(lit, '#ffffff', 0.5));
+    // The shard out of the shoulder: it breaks the outline above the body.
+    const sx = cx + 8;
+    const sy = bodyY - 11;
+    poly(g, grow([[sx - 3, sy + 2], [sx + 1, sy - 11], [sx + 4, sy - 2], [sx + 2, sy + 3]], sx, sy), INK);
+    poly(g, [[sx - 3, sy + 2], [sx + 1, sy - 11], [sx + 4, sy - 2], [sx + 2, sy + 3]], mix(lit, '#ffffff', 0.2));
+    poly(g, [[sx + 1, sy - 11], [sx + 4, sy - 2], [sx + 2, sy + 3]], shade);
+    thickLine(g, sx + 1, sy - 11, sx + 2, sy + 3, 1, INK);
+    eyes(cx - 6, bodyY - 4, 4, 3);
+    for (let x = cx - spec.rx - 4; x <= cx + spec.rx + 6; x++) put(g, x, ground, mix(INK, '#0a141c', 0.5));
     return;
   }
 

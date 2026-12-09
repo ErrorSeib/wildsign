@@ -1,3 +1,13 @@
+## [0.76.80] — Polish, pairs, and the Slagworks notes
+
+Drawing only, no pack. Dynamo gets a real crank handle with a grip and a copper terminal, Glacierine a tall
+stepped body with a shoulder shard, Nocturne three arcs of sound in three values, Snowveil flakes in three
+sizes with a broken outline, and Aetherplume three big tapered plumes. Six pairs are pulled apart by build:
+Swoopclaw is bigger, darker and on spread talons; Rimecliff loses its face for a carved hollow with the eye
+inside the rock; Permafrost is wider and lower; Charhide gets dim eyes under the ridge; Sablet stands upright
+with sleeves; Grimlet holds its book in front of the hood and Ashwarden holds nothing. `the_slagworks` is added
+as a route after `ashgate` with its own palette and 20 species with notes; their art comes next pass.
+
 ## [0.76.79] — The Ashgate complete
 
 Dynamo gets four separate coil rings with dark gaps and a crank, Glacierine a wide value step with a hard line
