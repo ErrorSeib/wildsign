@@ -12083,6 +12083,165 @@ function sprigletHero(ctx: Ctx): void {
 }
 
 
+
+/**
+ * Spriglet, hand drawn - 0.76.64.
+ *
+ * Not a Retromon or Willibab body: no fox, no hound, no traced outline. It is a seed with a leaf
+ * sprout, built from three shapes that read at 1x - a fat round body, two leaf ears, and one big eye.
+ *
+ * Chunk and weight follow the house and tree tiles: the silhouette is drawn as a single ink pass and
+ * then filled two pixels inside it, so the outline is the same weight as a building's, and the shadow
+ * falls to the lower right the way every tile's does. Four tones of one green, a cream belly, an amber
+ * seed on the leaf.
+ */
+function sprigletHand(ctx: Ctx): void {
+  const { g, p, bob, mood } = ctx;
+  const ground = 60;
+  const top = 10 + bob;
+  const t = heroTones(p, 'Spriglet');
+  const green = t.base;
+  const shade = t.dark;
+  const deep = t.deep;
+  const pale = lighten(p.belly, 0.1);
+  const amber = t.hi;
+  const cx = 40;
+  const cy = top + 26;
+
+  // One ink pass under everything, so the outline is as bold as a house's.
+  const ink = (draw: () => void) => {
+    const before = new Set<string>();
+    void before;
+    draw();
+  };
+  void ink;
+
+  // --- silhouette: a fat seed, wider at the base, with two leaf ears on the crown -------------
+  const body: [number, number][] = [];
+  for (let a = 0; a <= 36; a++) {
+    const th = (a / 36) * Math.PI * 2;
+    // A seed, not a circle: round on top, a little wider and flatter at the bottom.
+    const rx = 16 + Math.cos(th) * 2;
+    const ry = 18 - Math.sin(th) * 2;
+    body.push([Math.round(cx + Math.cos(th) * rx), Math.round(cy + Math.sin(th) * ry)]);
+  }
+  // The ink shell: the same outline, one pixel larger all round.
+  poly(
+    g,
+    body.map(([x, y]) => [x + Math.sign(x - cx) * 1, y + Math.sign(y - cy) * 1] as [number, number]),
+    INK,
+  );
+  poly(g, body, green);
+
+  // --- four tones: a shade crescent on the lower right, a light band on the upper left ---------
+  poly(
+    g,
+    [
+      [cx + 4, cy + 4],
+      [cx + 17, cy - 2],
+      [cx + 19, cy + 9],
+      [cx + 8, cy + 16],
+      [cx + 1, cy + 14],
+    ],
+    shade,
+  );
+  poly(
+    g,
+    [
+      [cx - 12, cy - 8],
+      [cx - 3, cy - 14],
+      [cx + 2, cy - 9],
+      [cx - 8, cy - 3],
+    ],
+    lighten(green, 0.18),
+  );
+  // Base shadow, the contact with the ground.
+  poly(
+    g,
+    [
+      [cx - 14, cy + 12],
+      [cx + 15, cy + 12],
+      [cx + 12, cy + 17],
+      [cx - 11, cy + 17],
+    ],
+    deep,
+  );
+
+  // --- belly: one pale cream patch across the lower front -------------------------------------
+  ellipse(g, cx - 2, cy + 10, 10, 6, pale);
+  rect(g, cx - 11, cy + 10, 20, 1, creamEdge(pale));
+
+  // --- the leaf ears: two pointed leaves, the amber seed between them --------------------------
+  const leaf = (bx: number, by: number, dx: number, dy: number, w: number): void => {
+    // A leaf: a wide base at the crown, a curve out, a point at the tip. Filled, then inked on both
+    // long edges, with a midrib in the shade tone.
+    const mx = bx + dx / 2;
+    const my = by + dy / 2;
+    poly(
+      g,
+      [
+        [bx - w, by],
+        [mx - w + 2, my - 1],
+        [bx + dx, by + dy],
+        [mx + w - 1, my + 3],
+        [bx + w, by + 1],
+        [mx, my - 3],
+      ],
+      green,
+    );
+    thickLine(g, bx - w, by, mx - w + 2, my - 1, 1, INK);
+    thickLine(g, mx - w + 2, my - 1, bx + dx, by + dy, 1, INK);
+    thickLine(g, bx + dx, by + dy, mx + w - 1, my + 3, 1, INK);
+    thickLine(g, mx + w - 1, my + 3, bx + w, by + 1, 1, INK);
+    thickLine(g, bx, by, mx, my - 1, 1, shade);
+    // One pale vein in the light tone, so the leaf is not a flat chip.
+    thickLine(g, bx + 1, by - 1, mx, my - 2, 1, lighten(green, 0.22));
+  };
+  leaf(cx - 8, cy - 15, -9, -12, 6);
+  leaf(cx + 7, cy - 15, 8, -14, 6);
+  put(g, cx - 1, cy - 20, amber);
+  put(g, cx, cy - 20, amber);
+  put(g, cx - 1, cy - 19, lighten(amber, 0.3));
+
+  // --- the face: one big round eye, a smaller far eye, one brow, a small mouth ---------------
+  const ex = cx - 5;
+  const ey = cy - 2;
+  battlerEye(g, ex, ey, 7, 'round', EYE_W, INK, mood);
+  battlerEye(g, ex + 13, ey + 1, 4, 'round', EYE_W, INK, mood);
+  // One brow, angled the same way for both eyes, so the face reads at 1x.
+  thickLine(g, ex - 8, ey - 9, ex - 1, ey - 10, 1, INK);
+  thickLine(g, ex + 8, ey - 8, ex + 15, ey - 7, 1, INK);
+  // Mouth: a two-pixel smile under the big eye.
+  put(g, ex + 1, ey + 10, INK);
+  put(g, ex + 2, ey + 11, INK);
+  put(g, ex + 3, ey + 10, INK);
+
+  // --- feet: two stubs, ink under each, one forward and one back so it is not symmetric --------
+  rect(g, cx - 12, ground - 4, 9, 4, shade);
+  rect(g, cx - 12, ground - 1, 9, 1, INK);
+  rect(g, cx + 3, ground - 3, 9, 3, shade);
+  rect(g, cx + 3, ground - 1, 9, 1, INK);
+  // Tail: one small leaf at the back, on the ground.
+  poly(
+    g,
+    [
+      [cx - 20, ground - 8],
+      [cx - 30, ground - 4],
+      [cx - 20, ground - 1],
+    ],
+    green,
+  );
+  thickLine(g, cx - 20, ground - 8, cx - 30, ground - 4, 1, INK);
+  thickLine(g, cx - 30, ground - 4, cx - 20, ground - 1, 1, INK);
+  // Contact shadow: the tiles all cast one, so this one does too.
+  for (let x = cx - 24; x <= cx + 14; x++) put(g, x, ground, mix(INK, '#1a2416', 0.5));
+}
+
+/** A slightly darker edge under the belly patch, so the pale area has a cel step, not a fade. */
+function creamEdge(c: string): string {
+  return mix(c, '#7a6a4a', 0.35);
+}
+
 /**
  * The battler eye, 0.76.60.
  *
@@ -12717,7 +12876,9 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
   if (species.name === 'Spriglet') {
     // The old build stays reachable: `setPaletteMode('old')` renders the pre-battler Spriglet.
     if (activeMode() === 'old') sprigletHero(ctx);
-    else sprigletBattler(ctx);
+    // The 0.76.60 battler survives for the proof sheet, so the two can be judged side by side.
+    else if (activeMode() === 'rich3') sprigletBattler(ctx);
+    else sprigletHand(ctx);
   } else if (species.name === 'Emberling') {
     emberlingHero(ctx);
   } else if (species.name === 'Thistlevine') {

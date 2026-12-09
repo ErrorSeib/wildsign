@@ -144,6 +144,28 @@ function createWindow() {
   void mainWindow.loadURL(`${APP_ORIGIN}/index.html`);
 }
 
+/**
+ * The portable build gets its own profile, 0.76.64.
+ *
+ * Every copy of Wildsign shares one userData folder, so one lock covers them all. That made the
+ * portable exe quit about a second after launch whenever an installed or unpacked copy was already
+ * running (or a stale main process still held the lock), which reads to a player as "the portable
+ * build is broken". The portable target sets PORTABLE_EXECUTABLE_DIR; when it is present the profile
+ * sits beside the exe instead, so the portable copy is independent and a player can carry their save
+ * on the same drive.
+ */
+const portableDir = process.env.PORTABLE_EXECUTABLE_DIR;
+if (portableDir) {
+  const portableProfile = path.join(portableDir, 'WildsignData');
+  try {
+    fsSync.mkdirSync(portableProfile, { recursive: true });
+    app.setPath('userData', portableProfile);
+    log('portable profile', portableProfile);
+  } catch (error) {
+    log('portable profile failed', String(error));
+  }
+}
+
 if (!app.requestSingleInstanceLock()) {
   log('single-instance-lock refused; another copy owns it');
   app.quit();

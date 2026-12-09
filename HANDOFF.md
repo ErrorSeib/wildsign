@@ -1,8 +1,23 @@
 # Handoff
 
-Updated 2026-12-09 (v0.76.63). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-09 (v0.76.64). Read `AGENTS.md` first, then `ROADMAP.md`.
 
-## Priority: Windows only until the packaged app works
+## Current build: v0.76.64
+
+- **Portable exe fixed:** it quit because the single-instance lock was held by another copy (all copies
+  shared one profile). A portable build now uses `PORTABLE_EXECUTABLE_DIR\WildsignData`. Verified: two
+  minutes up, one window, `~` opens, own profile logged.
+- **Spriglet is now hand drawn** (`sprigletHand()` in `creatureArt.ts`): seed body, two leaf ears, one
+  big eye, four green tones, cream belly, amber seed. Tiles' ink weight and lower-right shadow. The
+  0.76.60 battler stays behind `setPaletteMode('rich3')`; the pre-battler fox stays on `'old'`.
+- **`art:audit`** now uses `SPRITE_SLOTS`, so it agrees with the smoke guard.
+- Review: `C:\work\wildsign-reviewrt-0.76.64\sheet.html`.
+- Machine rule: one dev server on 3000, stopped at the end; no parallel build.
+
+## Parked
+
+- The other 154 species still use the old builds; the owner rejected the battler set as "terrifying".
+- Reference sheets: the owner sends downscaled copies.
 
 ## Current build: v0.76.63 - the window stays up, and the three checks pass
 

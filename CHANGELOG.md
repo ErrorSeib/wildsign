@@ -1,3 +1,14 @@
+## [0.76.64] — the portable exe runs, and the first hand-drawn Spriglet
+
+The portable copy was refused the single-instance lock by whichever copy was already running and quit a
+second after launch; the new diagnostic log said so in as many words. A portable build now keeps its own
+profile beside the exe (`PORTABLE_EXECUTABLE_DIR\WildsignData`), so it no longer fights the installed
+copy and the save travels with the drive. Proven: two minutes up, one window, console opens.
+
+Spriglet is redrawn from scratch - a tall seed body, two leaf ears, one big eye, four green tones, a
+cream belly and an amber seed - with the ink weight and shadow direction of the house and tree tiles. No
+Retromon or Willibab geometry. See `docs/releases/0.76.64.md`.
+
 ## [0.76.63] — the vanishing window
 
 The window only vanished in the two runs that were started while electron-builder was still rewriting

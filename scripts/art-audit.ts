@@ -16,7 +16,7 @@ import { SPECIES } from '../src/game/creatures';
 import { TYPE_STYLE } from '../src/game/types';
 import type { TypeName } from '../src/game/types';
 import { creatureGrid, formFor, CREATURE_W, CREATURE_H } from '../src/game/creatureArt';
-import { SHARED_PALETTE } from '../src/game/palette';
+import { SPRITE_SLOTS } from '../src/game/palette';
 import { ZONES } from '../src/game/zones';
 import { tileGrid } from '../src/game/tileArt';
 
@@ -309,7 +309,7 @@ for (const sp of SPECIES) {
         const key = c.toLowerCase();
         used.add(key);
         moodColours.get(mood)!.add(key);
-        if (!SHARED_PALETTE.includes(key)) moodOffPalette++;
+        if (!SPRITE_SLOTS.includes(key)) moodOffPalette++;
       }
     }
   }
@@ -331,7 +331,7 @@ for (const zone of Object.values(ZONES)) {
     }
   }
 }
-const tileShared = [...tileColours].filter((c) => SHARED_PALETTE.includes(c)).length;
+const tileShared = [...tileColours].filter((c) => SPRITE_SLOTS.includes(c)).length;
 
 const sheets = [
   sheet(1, false, 'audit-sprites-x1.png'),
