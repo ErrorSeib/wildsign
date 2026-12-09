@@ -1,6 +1,36 @@
 # Handoff
 
-Updated 2026-12-09 (v0.76.43). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-09 (v0.76.44). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Current build: v0.76.44 - Stone is finished
+
+Done: every Route 1 line, the six stone figures, all of Tide, all of Frost, all of Verdant, all of
+Gale, all of Ember, and **all of Stone** (Cobbleknight, Obsidrake and Monolith were already drawn
+and were left alone; Pebblit/Cragjaw/Titanslate, Gritling/Shalefist/Bedrockon, Flintlet/Flintlance,
+Marlbug/Marlcarapace, Quarrycub/Quarryclaw, Gneissel/Sandwrithe and Basaltine are new).
+
+Dup audit: **0 pairs >= 0.90, worst 0.872 `Basaltine / Monolith`**, then `Dimmoth / Gloomwing` 0.871
+and `Glaciern / Monolith` 0.868. Cragjaw's nearest pair is Slagmaw at 0.788. Motion: **0 ink
+separated**, 6200 frames. Renders: `C:\work\wildsign-review\art-0.76.44\`.
+
+**Element order in the dex:** Verdant, Tide, Gale, Ember, Stone, Volt, Frost, Gloom. Verdant,
+Tide, Gale, Ember, Stone and Frost are done. **Volt is next**, then Gloom.
+
+**Stone rules (in `docs/creature-art.md`):** flat plate faces at hard corners; three values with
+the dark line at the corner; a crack dark on both sides; boulders rooted to the ground; pebbles
+counted, not scattered; growth by plates, courses or blocks; grey never built from accent.
+
+**Lessons that keep paying:** anything drawn as separate pieces must overlap by at least 1 px or it
+splits into two masses on the hurt warp (Foamwright, Scoria, Sandwrithe). A base rim must touch the
+body. Build grey from belly, light and dark.
+
+**Next, Volt in dex order:** Zaplet/Sparkspur, Coilit/Coilfang, Staticub/Staticlaw, Battic/
+Batticlaw, Pylonlet/Pyloncrest, Joulet/Joulefang, plus Thundershrike, Voltmane and Arcwyrm.
+Capacitoad and Dynamo are already drawn. After Volt: Gloom.
+
+**Tooling:** `scripts/_montage38.mjs <out.png> <cols> <files...>` lays game screenshots on one
+sheet. `art-shots` writes `creature-world-<species>.png` for the names in `WORLD_SPECIES`. Rebuild
+`node_modules/.cache/sheet.mjs` before every 8x sheet, and rebuild the dup bundle before auditing.
 
 ## Current build: v0.76.43 - Ember is finished
 

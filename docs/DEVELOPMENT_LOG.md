@@ -1,10 +1,10 @@
 
-### Entry 52 - 0.76.43: Ember finished
+### Entry 53 - 0.76.44: Stone finished
 
-Emberling/Cinderpup/Pyrewolf and Hearthbug were checked and left alone. The Ember rule went in
-before drawing: the solid part holds the silhouette, a flame is a counted tongue, the brightest
-value is inside a seam or a mouth, and the dark line is a heat line.
+Cobbleknight, Obsidrake and Monolith were checked and left alone. The Stone rule was written from
+what they prove: plates not blobs, three values with the corner line, cracks dark on both sides,
+a rooted base, counted pebbles, and grey never built from accent.
 
-Sixteen species drawn. Four faults caught in the sheets: white tongues, cream ash, a green throat,
-and Scoria splitting into two masses on the hurt warp because a loose pile with gaps is not one
-piece of ink.
+Fifteen species drawn. Two faults caught: Bedrockon repeated Titanslate as a stepped pyramid, and
+the motion audit caught Sandwrithe splitting into two masses because the bands only touched.
+Basaltine/Monolith is the new worst dup pair at 0.872, under the gate but worth watching.

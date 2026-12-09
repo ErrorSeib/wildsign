@@ -125,3 +125,36 @@ or "ash" part on a Tide or Ember creature comes out blue or red. Build grey from
 
 **Check the nearest finished Ember creature in the same frame before commit,** and check any new
 rock shape against Cragjaw on the dup gate.
+
+# Stone: flat faces at hard corners (0.76.44)
+
+**THE FIRST RULE: a rock mass is flat plate faces meeting at hard corners.** Every face is a quad
+with a straight edge, and a rock has three to six of them. A rounded stone is a pebble, not a
+creature. This is what Cobbleknight, Obsidrake and Monolith already prove: each is built from
+plates, and each reads at 1x.
+
+**Three values, and the dark line goes at the corner.** A lit face (`lighten(body)`), a mid face
+(`body` mixed with `belly`) and a shadow face (`dark`). The dark meeting line runs **where two
+faces meet**, and under every plate that overlaps another. A stone with one value is a grey lump.
+
+**A crack is a dark line on both sides, never a channel of background.** Two dark lines with the
+mid face between them, or one dark line with a lit edge beside it. A crack that shows the
+background through the sprite reads as a hole, and a hole is a different creature.
+
+**A boulder is rooted to the ground.** The base plate reaches the ground line, or two feet of the
+same stone do. A base rim that floats under the mass counts as a second mass on the hurt warp -
+that fault has now been caught three times (Foamwright, Scoria, and the rule stands).
+
+**Pebbles and gravel are spaced and counted.** Three, five or seven pieces, each 2-4 px, in a row
+or a fan, never scattered. A scatter reads as noise at 1x.
+
+**Growth adds plates, courses or block count - never a bigger copy of the same rock.** Pebblit is
+one cobble; Titanslate is five courses of a quarry face. Cragjaw's jaw is three layered courses;
+Titanslate sheds flat stones at its base.
+
+**Watch the accent2 trap.** Stone's second type tints `accent`, so a grey rock built from accent
+comes out green, red or cream. Grey is built from `belly`, `lighten(body)` and `dark` only. The
+accent is allowed on one small thing: a spark, a furnace seam, a reed in a marl plate.
+
+**Check the nearest finished Stone creature in the same frame before commit,** and check any new
+shell or plate against Charhide (Ember), the Verdant carapace and the Frost plate.

@@ -1,3 +1,16 @@
+## [0.76.44] — Stone finished
+
+The Stone rule went in first: flat plate faces at hard corners, three values with the dark line at
+the corner, a crack dark on both sides, boulders rooted to the ground, pebbles counted, and grey
+never built from accent.
+
+Pebblit to Titanslate grows by courses, Gritling to Bedrockon by slabs and a furnace seam, Flintlet
+to Flintlance by blades, Marlbug to Marlcarapace by plates, Quarrycub to Quarryclaw by spoil
+blocks, Gneissel to Sandwrithe by band count. Basaltine is the heaviest by width and courses.
+
+Dup 0 pairs >= 0.90, worst 0.872 Basaltine/Monolith. Motion 0 separated over 6200 frames.
+See `docs/releases/0.76.44.md`.
+
 ## [0.76.43] — Ember finished
 
 The Ember rule went in first: fire has no outline, so the solid part holds the silhouette, a flame

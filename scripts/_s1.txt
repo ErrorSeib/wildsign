@@ -1,0 +1,455 @@
+/** Stone, 0.76.44. A rock is flat plate faces meeting at hard corners. Three values: a lit face,
+ *  a mid face and a shadow face, with a dark line where two faces meet. A crack is a dark line on
+ *  both sides, never a channel of background. Grey is built from belly, light and dark - never
+ *  from accent, because accent2 follows the second type. */
+function stoneFace(
+  g: Ctx['g'],
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  lit: string,
+  mid: string,
+  edge: string,
+): void {
+  // A quad face with a lit top strip and a dark corner line: the three values of one plate.
+  poly(g, [[x, y + h], [x + 1, y], [x + w - 1, y], [x + w, y + h]], mid);
+  rect(g, x + 1, y, w - 2, 2, lit);
+  thickLine(g, x + 1, y, x + 1, y + h, 1, edge);
+  thickLine(g, x + 1, y, x + w - 1, y, 1, edge);
+  rect(g, x + 1, y + h - 1, w - 2, 1, edge);
+}
+
+/** Pebblit: one loose cobble on four legs too short to be useful, one flat face as a brow. */
+function pebblitCobble(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 10 + bob;
+  const mid = mix(p.body, p.belly, 0.35);
+  const lit = lighten(mid, 0.2);
+  const edge = mix(p.dark, INK, 0.5);
+  for (const x of [22, 27, 33, 38]) rect(g, x, cy + 4, 3, ground - cy - 4, mix(p.dark, mid, 0.3));
+  // One cobble: five faces, hard corners.
+  poly(g, [[20, cy + 5], [21, cy - 3], [28, cy - 6], [37, cy - 4], [40, cy + 2], [36, cy + 6], [24, cy + 7]], mid);
+  stoneFace(g, 22, cy - 3, 8, 7, lit, lighten(mid, 0.08), edge);
+  stoneFace(g, 30, cy - 4, 8, 8, lit, mid, edge);
+  // The brow: one flat face standing out over the eyes.
+  rect(g, 24, cy - 5, 12, 2, lit);
+  thickLine(g, 24, cy - 3, 36, cy - 3, 1, edge);
+  rect(g, 27, cy - 1, 2, 2, edge);
+  rect(g, 32, cy - 1, 2, 2, edge);
+  rect(g, 20, ground - 1, 21, 1, edge);
+  void frame;
+  ctx.geo = { cx: 30, cy, rx: 10, ry: 7, hx: 31, hy: cy - 2, hr: 5, legTop: cy + 4, ground };
+}
+
+/** Cragjaw: hearth-sized, the jaw fused into a wedge of layered rock, used as a plough. */
+function cragjawPlough(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 61;
+  const cy = ground - 14 + bob;
+  const mid = mix(p.body, p.belly, 0.3);
+  const lit = lighten(mid, 0.18);
+  const edge = mix(p.dark, INK, 0.5);
+  for (const [x, k] of [[17, -1], [23, 1], [33, -1], [39, 1]] as [number, number][]) {
+    poly(g, [[x, cy + 6], [x + 4, cy + 6], [x + 4 + k, ground - 1], [x + k, ground - 1]], mix(p.dark, mid, 0.3));
+  }
+  // Three courses of plate, each narrower than the one below.
+  stoneFace(g, 15, cy - 2, 16, 9, lit, mid, edge);
+  stoneFace(g, 28, cy - 5, 12, 12, lit, lighten(mid, 0.06), edge);
+  stoneFace(g, 19, cy - 9, 12, 7, lit, mid, edge);
+  // The jaw: a wedge of three layered courses, plough-shaped, at the front.
+  for (let i = 0; i < 3; i++) {
+    const y = cy - 4 + i * 3;
+    poly(g, [[38, y], [50 - i, y + 1], [49 - i, y + 3], [38, y + 3]], i === 1 ? lit : mid);
+    thickLine(g, 38, y, 50 - i, y + 1, 1, edge);
+  }
+  rect(g, 41, cy - 4, 2, 2, edge);
+  rect(g, 40, cy - 6, 4, 1, INK);
+  rect(g, 14, ground - 1, 37, 1, edge);
+  void frame;
+  ctx.geo = { cx: 30, cy, rx: 16, ry: 9, hx: 44, hy: cy - 4, hr: 5, legTop: cy + 6, ground };
+}
+
+/** Titanslate: a walking quarry face, taller than a house, shedding flat stones. */
+function titanslateQuarry(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const cy = ground - 26 + bob;
+  const mid = mix(p.body, p.belly, 0.3);
+  const lit = lighten(mid, 0.18);
+  const edge = mix(p.dark, INK, 0.5);
+  // Four thick legs, and three flat stones shed at the base.
+  for (const [x, k] of [[12, -2], [20, 2], [34, -2], [42, 2]] as [number, number][]) {
+    poly(g, [[x, cy + 18], [x + 6, cy + 18], [x + 6 + k, ground - 1], [x + k, ground - 1]], mix(p.dark, mid, 0.3));
+  }
+  for (const [x, w] of [[8, 7], [46, 8], [30, 6]] as [number, number][]) {
+    poly(g, [[x, ground - 2], [x + 1, ground - 5], [x + w - 1, ground - 5], [x + w, ground - 2]], lit);
+    thickLine(g, x + 1, ground - 5, x + w - 1, ground - 5, 1, edge);
+  }
+  // Five courses, each wider than the one above, so it is a quarry face and not a tower.
+  const courses: [number, number, number][] = [[10, cy + 16, 44], [13, cy + 4, 38], [16, cy - 8, 32], [20, cy - 18, 24], [24, cy - 26, 16]];
+  for (let i = 0; i < courses.length; i++) {
+    const [x, y, w] = courses[i];
+    stoneFace(g, x, y, w, 12, lit, i % 2 === 0 ? mid : lighten(mid, 0.06), edge);
+  }
+  // Two cracks: a dark line on both sides with the mid face between them.
+  for (const [x, y, h] of [[22, cy + 6, 10], [36, cy - 6, 9]] as [number, number, number][]) {
+    thickLine(g, x, y, x, y + h, 1, edge);
+    thickLine(g, x + 2, y, x + 2, y + h, 1, edge);
+  }
+  rect(g, 28, cy - 22, 3, 3, edge);
+  rect(g, 34, cy - 22, 3, 3, edge);
+  rect(g, 27, cy - 25, 5, 1, INK);
+  rect(g, 33, cy - 25, 5, 1, INK);
+  rect(g, 9, ground - 1, 46, 1, edge);
+  void frame;
+  ctx.geo = { cx: 32, cy, rx: 22, ry: 22, hx: 32, hy: cy - 22, hr: 6, legTop: cy + 18, ground };
+}
+
+/** Gritling: a knuckle of grit with two arms and a grudge, gravel at its feet. */
+function gritlingLump(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 11 + bob;
+  const mid = mix(p.body, p.belly, 0.3);
+  const lit = lighten(mid, 0.2);
+  const edge = mix(p.dark, INK, 0.5);
+  // Three counted pebbles at the feet, spaced, not scattered.
+  for (const [x, w] of [[20, 4], [27, 3], [35, 4]] as [number, number][]) {
+    poly(g, [[x, ground - 1], [x + 1, ground - 3], [x + w - 1, ground - 3], [x + w, ground - 1]], lit);
+    thickLine(g, x + 1, ground - 3, x + w - 1, ground - 3, 1, edge);
+  }
+  // The lump: four faces, and two arms of two segments each.
+  poly(g, [[24, cy + 6], [25, cy - 4], [31, cy - 8], [38, cy - 5], [39, cy + 5], [31, cy + 8]], mid);
+  stoneFace(g, 26, cy - 4, 7, 8, lit, lighten(mid, 0.08), edge);
+  stoneFace(g, 33, cy - 4, 6, 8, lit, mid, edge);
+  for (const [x, dir] of [[24, -1], [39, 1]] as [number, number][]) {
+    thickLine(g, x, cy - 1, x + dir * 6, cy - 4, 2, mid);
+    poly(g, [[x + dir * 6, cy - 6], [x + dir * 9, cy - 4], [x + dir * 6, cy - 1]], lit);
+    thickLine(g, x + dir * 6, cy - 6, x + dir * 9, cy - 4, 1, edge);
+  }
+  rect(g, 28, cy - 2, 2, 2, edge);
+  rect(g, 33, cy - 2, 2, 2, edge);
+  rect(g, 27, cy - 4, 4, 1, INK);
+  rect(g, 32, cy - 4, 4, 1, INK);
+  rect(g, 19, ground - 1, 22, 1, edge);
+  void frame;
+  ctx.geo = { cx: 31, cy, rx: 9, ry: 8, hx: 31, hy: cy - 2, hr: 5, legTop: cy + 6, ground };
+}
+
+/** Shalefist: fists set into flat slabs, back a ridge of loose shale. */
+function shalefistSlabs(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 61;
+  const cy = ground - 15 + bob;
+  const mid = mix(p.body, p.belly, 0.3);
+  const lit = lighten(mid, 0.18);
+  const edge = mix(p.dark, INK, 0.5);
+  for (const [x, k] of [[19, -1], [26, 1]] as [number, number][]) {
+    poly(g, [[x, cy + 8], [x + 5, cy + 8], [x + 5 + k, ground - 1], [x + k, ground - 1]], mix(p.dark, mid, 0.3));
+  }
+  stoneFace(g, 18, cy - 6, 18, 14, lit, mid, edge);
+  // The back: five loose shale plates, each overlapping the one below.
+  for (let i = 0; i < 5; i++) {
+    const x = 20 + i * 3;
+    const y = cy - 10 - i * 2;
+    poly(g, [[x, y + 5], [x + 1, y], [x + 7, y - 1], [x + 8, y + 4]], i % 2 === 0 ? lit : mid);
+    thickLine(g, x + 1, y, x + 7, y - 1, 1, edge);
+  }
+  // The fists: two flat slabs, held forward.
+  for (const [x, y] of [[36, cy - 2], [38, cy + 4]] as [number, number][]) {
+    poly(g, [[x, y], [x + 8, y - 1], [x + 8, y + 5], [x, y + 6]], lit);
+    thickLine(g, x, y, x + 8, y - 1, 1, edge);
+    thickLine(g, x, y, x, y + 6, 1, edge);
+  }
+  rect(g, 24, cy - 2, 2, 2, edge);
+  rect(g, 29, cy - 2, 2, 2, edge);
+  rect(g, 23, cy - 4, 4, 1, INK);
+  rect(g, 28, cy - 4, 4, 1, INK);
+  rect(g, 18, ground - 1, 28, 1, edge);
+  void frame;
+  ctx.geo = { cx: 28, cy, rx: 12, ry: 11, hx: 28, hy: cy - 2, hr: 5, legTop: cy + 8, ground };
+}
+
+/** Bedrockon: a walking outcrop with a furnace seam down the chest. */
+function bedrockonOutcrop(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const cy = ground - 22 + bob;
+  const mid = mix(p.body, p.belly, 0.3);
+  const lit = lighten(mid, 0.18);
+  const heat = lighten(p.accent, 0.1);
+  const edge = mix(p.dark, INK, 0.5);
+  for (const [x, k] of [[15, -2], [23, 2], [33, -2], [41, 2]] as [number, number][]) {
+    poly(g, [[x, cy + 14], [x + 6, cy + 14], [x + 6 + k, ground - 1], [x + k, ground - 1]], mix(p.dark, mid, 0.3));
+  }
+  // Four courses, each a plate face, wider at the base.
+  const courses: [number, number, number][] = [[13, cy + 12, 34], [16, cy + 2, 28], [19, cy - 7, 22], [23, cy - 15, 15]];
+  for (let i = 0; i < courses.length; i++) {
+    const [x, y, w] = courses[i];
+    stoneFace(g, x, y, w, 10, lit, i % 2 === 0 ? mid : lighten(mid, 0.06), edge);
+  }
+  // The furnace seam: a bright line down the chest with a dark line on each side.
+  rect(g, 30, cy - 6, 2, 18, heat);
+  thickLine(g, 29, cy - 6, 29, cy + 12, 1, edge);
+  thickLine(g, 32, cy - 6, 32, cy + 12, 1, edge);
+  rect(g, 25, cy - 12, 2, 2, edge);
+  rect(g, 34, cy - 12, 2, 2, edge);
+  rect(g, 24, cy - 14, 4, 1, INK);
+  rect(g, 33, cy - 14, 4, 1, INK);
+  rect(g, 12, ground - 1, 36, 1, edge);
+  void frame;
+  ctx.geo = { cx: 30, cy, rx: 17, ry: 18, hx: 30, hy: cy - 12, hr: 5, legTop: cy + 14, ground };
+}
+
+/** Flintlet: a chip of flint with a chipped tooth, one spark. */
+function flintletChip(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 10 + bob;
+  const mid = mix(p.dark, p.body, 0.5);
+  const lit = lighten(mid, 0.25);
+  const edge = mix(p.dark, INK, 0.5);
+  for (const x of [26, 32]) rect(g, x, cy + 4, 2, ground - cy - 4, mid);
+  // The chip: a sharp wedge, three faces, one chipped tooth at the front.
+  poly(g, [[22, cy + 5], [23, cy - 5], [30, cy - 9], [37, cy - 3], [36, cy + 5], [28, cy + 7]], mid);
+  stoneFace(g, 24, cy - 4, 7, 8, lit, lighten(mid, 0.1), edge);
+  stoneFace(g, 31, cy - 4, 5, 8, lit, mid, edge);
+  poly(g, [[37, cy - 2], [41, cy], [37, cy + 2]], lit);
+  thickLine(g, 37, cy - 2, 41, cy, 1, edge);
+  // One spark: a 2 px bright cross, inside the outline of the chip.
+  put(g, 33, cy - 6, lighten(p.accent, 0.35));
+  put(g, 34, cy - 6, lighten(p.accent, 0.2));
+  rect(g, 27, cy - 2, 2, 2, edge);
+  rect(g, 32, cy - 2, 2, 2, edge);
+  rect(g, 26, cy - 4, 4, 1, INK);
+  rect(g, 31, cy - 4, 4, 1, INK);
+  rect(g, 24, ground - 1, 16, 1, edge);
+  void frame;
+  ctx.geo = { cx: 30, cy, rx: 8, ry: 7, hx: 32, hy: cy - 2, hr: 5, legTop: cy + 4, ground };
+}
+
+/** Flintlance: forearms grown into long sparking blades, walked with them crossed. */
+function flintlanceBlades(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 61;
+  const cy = ground - 15 + bob;
+  const mid = mix(p.dark, p.body, 0.5);
+  const lit = lighten(mid, 0.25);
+  const edge = mix(p.dark, INK, 0.5);
+  for (const [x, k] of [[22, -1], [30, 1]] as [number, number][]) {
+    poly(g, [[x, cy + 8], [x + 5, cy + 8], [x + 5 + k, ground - 1], [x + k, ground - 1]], mid);
+  }
+  stoneFace(g, 21, cy - 7, 16, 15, lit, mid, edge);
+  // Two long blades, crossed in front of the chest, each a straight wedge.
+  for (const [x, y, dx, dy] of [[36, cy - 4, 10, 12], [37, cy + 4, 9, -12]] as [number, number, number, number][]) {
+    poly(g, [[x, y], [x + dx, y + dy], [x + dx - 3, y + dy + 2], [x - 1, y + 3]], lit);
+    thickLine(g, x, y, x + dx, y + dy, 1, edge);
+    put(g, x + dx - 1, y + dy + 1, lighten(p.accent, 0.3));
+  }
+  rect(g, 25, cy - 3, 2, 2, edge);
+  rect(g, 30, cy - 3, 2, 2, edge);
+  rect(g, 24, cy - 5, 4, 1, INK);
+  rect(g, 29, cy - 5, 4, 1, INK);
+  rect(g, 21, ground - 1, 20, 1, edge);
+  void frame;
+  ctx.geo = { cx: 28, cy, rx: 11, ry: 11, hx: 28, hy: cy - 3, hr: 5, legTop: cy + 8, ground };
+}
+
+/** Marlbug: a soft clay grub pressing river silt into plates along its back. Chalk pale, low
+ *  contrast, and the plates are thin so it never reads as the Frost plate or the Verdant shell. */
+function marlbugGrub(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 9 + bob;
+  const mid = mix(p.belly, p.body, 0.35);
+  const lit = lighten(mid, 0.15);
+  const edge = mix(p.dark, INK, 0.35);
+  // Four thin silt plates along the back, each 2 px thick.
+  for (let i = 0; i < 4; i++) {
+    const x = 20 + i * 6;
+    poly(g, [[x, cy - 2], [x + 1, cy - 5], [x + 5, cy - 5], [x + 6, cy - 2]], i % 2 === 0 ? lit : mid);
+    thickLine(g, x + 1, cy - 5, x + 5, cy - 5, 1, edge);
+  }
+  // The soft body: a low grub, straight edges but thin, with six short legs.
+  poly(g, [[18, cy + 4], [19, cy - 2], [26, cy - 4], [38, cy - 3], [43, cy + 1], [41, cy + 5], [22, cy + 6]], mid);
+  rect(g, 21, cy, 18, 2, lit);
+  for (const x of [22, 27, 32, 37]) rect(g, x, cy + 5, 1, ground - cy - 5, edge);
+  rect(g, 40, cy - 1, 2, 2, edge);
+  rect(g, 39, cy - 3, 4, 1, INK);
+  rect(g, 18, ground - 1, 26, 1, edge);
+  void frame;
+  ctx.geo = { cx: 30, cy, rx: 13, ry: 5, hx: 41, hy: cy - 1, hr: 5, legTop: cy + 5, ground };
+}
+
+/** Marlcarapace: a walking segment of riverbank, six plates packed with reeds and bricks. */
+function marlcarapaceBank(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 61;
+  const cy = ground - 13 + bob;
+  const mid = mix(p.belly, p.body, 0.35);
+  const lit = lighten(mid, 0.15);
+  const brick = mix(p.dark, p.body, 0.4);
+  const edge = mix(p.dark, INK, 0.35);
+  // Six plates in two rows, each with a brick or a reed in it.
+  const plates: [number, number, number, number][] = [
+    [14, cy + 2, 10, 7], [25, cy + 3, 10, 7], [36, cy + 2, 9, 7],
+    [17, cy - 5, 9, 6], [27, cy - 4, 9, 6], [36, cy - 5, 8, 5],
+  ];
+  for (let i = 0; i < plates.length; i++) {
+    const [x, y, w, h] = plates[i];
+    stoneFace(g, x, y, w, h, lit, i % 2 === 0 ? mid : lighten(mid, 0.08), edge);
+    if (i % 2 === 0) rect(g, x + 2, y + 3, 3, 2, brick);
+    else rect(g, x + 3, y + 2, 1, 3, mix(p.accent, INK, 0.3));
+  }
+  // One seam open: a dark gap with a pale inner edge, so it breathes.
+  rect(g, 34, cy + 4, 2, 4, mix(p.dark, INK, 0.6));
+  rect(g, 36, cy + 4, 1, 4, lit);
+  for (const x of [18, 24, 31, 38]) rect(g, x, cy + 8, 1, ground - cy - 8, edge);
+  rect(g, 43, cy - 1, 2, 2, edge);
+  rect(g, 42, cy - 3, 4, 1, INK);
+  rect(g, 13, ground - 1, 32, 1, edge);
+  void frame;
+  ctx.geo = { cx: 30, cy, rx: 16, ry: 8, hx: 44, hy: cy - 1, hr: 5, legTop: cy + 8, ground };
+}
+
+/** Quarrycub: a stone-furred cub with shovel paws. */
+function quarrycubShovel(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 12 + bob;
+  const mid = mix(p.body, p.belly, 0.3);
+  const lit = lighten(mid, 0.18);
+  const edge = mix(p.dark, INK, 0.5);
+  for (const x of [21, 27, 33]) rect(g, x, cy + 5, 3, ground - cy - 5, mix(p.dark, mid, 0.3));
+  stoneFace(g, 19, cy - 4, 14, 10, lit, mid, edge);
+  stoneFace(g, 31, cy - 6, 11, 12, lit, lighten(mid, 0.06), edge);
+  // Head: a block with a flat brow, and two shovel paws in front.
+  poly(g, [[40, cy - 6], [47, cy - 7], [48, cy - 1], [41, cy + 1]], mid);
+  rect(g, 41, cy - 6, 6, 2, lit);
+  rect(g, 43, cy - 3, 2, 2, edge);
+  rect(g, 42, cy - 5, 4, 1, INK);
+  for (const [x, y] of [[37, cy + 2], [42, cy + 4]] as [number, number][]) {
+    poly(g, [[x, y], [x + 5, y - 1], [x + 6, y + 3], [x + 1, y + 4]], lit);
+    thickLine(g, x, y, x + 5, y - 1, 1, edge);
+  }
+  rect(g, 18, ground - 1, 31, 1, edge);
+  void frame;
+  ctx.geo = { cx: 30, cy, rx: 13, ry: 8, hx: 44, hy: cy - 4, hr: 5, legTop: cy + 5, ground };
+}
+
+/** Quarryclaw: breaker-bar forelegs and the spoil it cannot leave behind. */
+function quarryclawBreaker(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const cy = ground - 17 + bob;
+  const mid = mix(p.body, p.belly, 0.3);
+  const lit = lighten(mid, 0.18);
+  const edge = mix(p.dark, INK, 0.5);
+  for (const [x, k] of [[18, -1], [25, 1], [34, -1], [41, 1]] as [number, number][]) {
+    poly(g, [[x, cy + 8], [x + 5, cy + 8], [x + 5 + k, ground - 1], [x + k, ground - 1]], mix(p.dark, mid, 0.3));
+  }
+  stoneFace(g, 16, cy - 6, 18, 14, lit, mid, edge);
+  stoneFace(g, 32, cy - 8, 12, 16, lit, lighten(mid, 0.06), edge);
+  // Spoil on the back: four counted blocks, spaced.
+  for (let i = 0; i < 4; i++) {
+    const x = 20 + i * 5;
+    poly(g, [[x, cy - 8], [x + 1, cy - 12], [x + 4, cy - 12], [x + 5, cy - 8]], i % 2 === 0 ? lit : mid);
+    thickLine(g, x + 1, cy - 12, x + 4, cy - 12, 1, edge);
+  }
+  // Breaker bars: two long forelegs ending in a flat chisel.
+  for (const [x, y] of [[43, cy - 2], [44, cy + 5]] as [number, number][]) {
+    poly(g, [[x, y], [x + 7, y + 6], [x + 6, y + 9], [x, y + 4]], lit);
+    thickLine(g, x, y, x + 7, y + 6, 1, edge);
+    rect(g, x + 6, y + 8, 3, 2, mid);
+  }
+  rect(g, 45, cy - 6, 2, 2, edge);
+  rect(g, 44, cy - 8, 4, 1, INK);
+  rect(g, 15, ground - 1, 33, 1, edge);
+  void frame;
+  ctx.geo = { cx: 30, cy, rx: 16, ry: 11, hx: 46, hy: cy - 5, hr: 5, legTop: cy + 8, ground };
+}
+
+/** Gneissel: a short stone snake with rope-thick bands and a blunt chipped snout. */
+function gneisselBands(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 8 + bob;
+  const mid = mix(p.body, p.belly, 0.3);
+  const lit = lighten(mid, 0.18);
+  const dark = mix(p.dark, mid, 0.3);
+  const edge = mix(p.dark, INK, 0.5);
+  // Three bands, each a block of stone, alternating tone, laid along a straight line.
+  const bands: [number, number, number][] = [[16, 8, 0], [25, 9, 1], [35, 8, 0]];
+  for (const [x, w, tone] of bands) {
+    poly(g, [[x, cy + 5], [x + 1, cy - 3], [x + w - 1, cy - 4], [x + w, cy + 4]], tone === 0 ? mid : dark);
+    rect(g, x + 1, cy - 3, w - 2, 2, tone === 0 ? lit : lighten(dark, 0.15));
+    thickLine(g, x + 1, cy - 3, x + 1, cy + 5, 1, edge);
+    rect(g, x + 1, cy + 4, w - 2, 1, edge);
+  }
+  // The snout: blunt, chipped, with two eyes under one brow.
+  poly(g, [[43, cy - 3], [48, cy - 2], [48, cy + 3], [43, cy + 4]], mid);
+  put(g, 48, cy - 1, lit);
+  rect(g, 44, cy - 1, 2, 2, edge);
+  rect(g, 43, cy - 3, 4, 1, INK);
+  rect(g, 15, ground - 1, 34, 1, edge);
+  void frame;
+  ctx.geo = { cx: 30, cy, rx: 16, ry: 5, hx: 45, hy: cy - 1, hr: 5, legTop: cy + 5, ground };
+}
+
+/** Sandwrithe: a long braid of sandstone and slate, seven bands, pouring through cracks. */
+function sandwritheBraid(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 61;
+  const cy = ground - 10 + bob;
+  const mid = mix(p.body, p.belly, 0.3);
+  const lit = lighten(mid, 0.18);
+  const dark = mix(p.dark, mid, 0.3);
+  const edge = mix(p.dark, INK, 0.5);
+  // Seven bands along a shallow S, each a block, alternating sandstone and slate.
+  const bands: [number, number, number, number][] = [
+    [8, cy + 2, 7, 0], [15, cy - 2, 7, 1], [22, cy - 5, 7, 0], [29, cy - 6, 7, 1],
+    [36, cy - 4, 7, 0], [43, cy - 1, 7, 1], [50, cy + 2, 6, 0],
+  ];
+  for (const [x, y, w, tone] of bands) {
+    poly(g, [[x, y + 5], [x + 1, y - 2], [x + w - 1, y - 3], [x + w, y + 4]], tone === 0 ? mid : dark);
+    rect(g, x + 1, y - 2, w - 2, 2, tone === 0 ? lit : lighten(dark, 0.15));
+    thickLine(g, x + 1, y - 2, x + 1, y + 5, 1, edge);
+    rect(g, x + 1, y + 4, w - 2, 1, edge);
+  }
+  // The head at the front: blunt, with two eyes under one brow.
+  poly(g, [[56, cy], [60, cy + 2], [58, cy + 6], [55, cy + 5]], mid);
+  rect(g, 56, cy + 2, 2, 2, edge);
+  rect(g, 55, cy, 4, 1, INK);
+  rect(g, 7, ground - 1, 54, 1, edge);
+  void frame;
+  ctx.geo = { cx: 32, cy, rx: 26, ry: 6, hx: 57, hy: cy + 2, hr: 5, legTop: cy + 5, ground };
+}
+
+/** Basaltine: the heaviest read in Stone by width and course count, not by scale. Four
+ *  courses, a 30 px base, and no legs at all. */
+function basaltineColumn(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 16 + bob;
+  const mid = mix(p.dark, p.body, 0.45);
+  const lit = lighten(mid, 0.2);
+  const edge = mix(p.dark, INK, 0.5);
+  // Four courses, each wider than the one above, standing straight on the ground.
+  const courses: [number, number, number][] = [[15, cy + 8, 30], [17, cy + 1, 26], [20, cy - 5, 20], [23, cy - 10, 14]];
+  for (let i = 0; i < courses.length; i++) {
+    const [x, y, w] = courses[i];
+    stoneFace(g, x, y, w, 7, lit, i % 2 === 0 ? mid : lighten(mid, 0.06), edge);
+  }
+  // Two vertical joints, so the courses read as blocks and not as a stack of planks.
+  for (const x of [24, 36]) rect(g, x, cy + 1, 1, 7, edge);
+  // The face, low in the second course, each eye under its own brow.
+  rect(g, 26, cy + 3, 3, 3, edge);
+  rect(g, 33, cy + 3, 3, 3, edge);
+  rect(g, 25, cy + 1, 5, 1, INK);
+  rect(g, 32, cy + 1, 5, 1, INK);
+  rect(g, 14, ground - 1, 32, 1, edge);
+  void frame;
+  ctx.geo = { cx: 30, cy, rx: 16, ry: 12, hx: 31, hy: cy + 3, hr: 6, legTop: cy + 8, ground };
+}
