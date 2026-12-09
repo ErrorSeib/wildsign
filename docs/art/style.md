@@ -81,5 +81,7 @@ glass on the shell), Eelip (the charge along its fins), Gulpip (the wet mouth), 
 Puddlet (the glass and the water), Depthlamp (the lantern and its light), Foamwright (the wet foam),
 Pipwing (the stone it carries), Driftling (jelly and its gloss), Cloudpup (the thunder in its chest),
 Breezlet (the gloss on the wind), Coalit (the lava seams), Wickling (the flame), Ashling (the ember in its
-chest), Sootling (ember seams on its toes), Kindlet (the green flame), Charco (the warm grit in its belly).
+chest), Sootling (ember seams on its toes), Kindlet (the green flame), Charco (the warm grit in its belly),
+Basaltine (the stone shell), Obsidrake (gloss on obsidian), Coilit (the sparkles), Staticub (the sparks),
+Battic (the copper fangs), Pylonlet (the live wire).
 At 14: Spriglet, Fluffin, Chirpet, Creepcap, Fernick, Rayfin, Krakenet, Mothlet, Swifttail.

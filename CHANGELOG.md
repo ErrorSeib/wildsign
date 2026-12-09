@@ -1,3 +1,21 @@
+## [0.76.91] — Batch seven
+
+Basaltine, Obsidrake, Coilit, Staticub, Battic and Pylonlet came in at 192px and went through the intake.
+Thirty-nine species now have a generated sprite, all with the old drawn art still as the fallback.
+
+All six are allowed 18 colours, because each one carries a second plane: Basaltine's stone shell over a warm
+belly, the gloss on Obsidrake's obsidian and its magenta belly, the sparkles along Coilit's coil, the sparks off
+Staticub's needles, Battic's copper fangs and the live wire in Pylonlet's spine. Battic spends 17 of its 18.
+
+The island rule did its job again: Coilit's seven sparkle flecks and Pylonlet's five are kept, and nothing was
+dropped.
+
+### Weak at 1x
+
+Staticub loses its sparks, so at 1x it is a white spiky ball with no electricity in it. Coilit loses its
+sparkles and reads as a green and copper coil. Basaltine is small and its dark shell goes muddy. Obsidrake,
+Battic and Pylonlet hold up; Obsidrake is the best of the six.
+
 ## [0.76.90] — Batch six: the Ember family starts
 
 Coalit, Wickling, Ashling, Sootling, Kindlet and Charco came in at 192px and went through the intake.
