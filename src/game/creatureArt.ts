@@ -10,6 +10,7 @@ import {
   type Grid,
 } from './pixel';
 import { activeMode, blend, lift, luminance, paletteModeFor, rampOf, richBaseFor, secondHues, setActiveMode, sink, snap } from './palette';
+import { generatedGrid } from './generatedArt';
 
 /*
  * Shading goes through the shared palette (see `palette.ts`).
@@ -15911,6 +15912,9 @@ function shadelingHero(ctx: Ctx): void {
 }
 
 export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = 'idle'): Grid {
+  // A generated sprite wins when one exists: the owner's art is the drawing, this file is the fallback.
+  const generated = generatedGrid(species.name, frame, mood);
+  if (generated) return generated;
   drawScale = CREATURE_SCALE;
   // The three study species snap to the rich table; every other species keeps the old one.
   setActiveMode(paletteModeFor(species.name));

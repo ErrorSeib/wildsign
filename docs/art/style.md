@@ -1,76 +1,63 @@
 # Wildsign creature style
 
-The contract for every new or redrawn creature. If a sprite does not pass all six steps and the checklist at
-the end, it does not ship.
+The contract for every creature that enters the game. Since 0.76.84 the creatures are **not drawn in code**.
+The owner draws each one as full-size art in his reference style; `scripts/art-intake.ts` reduces it to a game
+sprite. This file is the rule set for that pipeline.
 
-## Build order
+## The pipeline
 
-1. **Pose.** Choose the pose before the shape. Every creature leans, steps or turns. Nothing faces the camera
-   square and nothing is mirrored.
-2. **Silhouette.** Block the shape in one flat colour. Look at it alone. It must read as a living thing with no
-   internal detail. If it does not, stop and fix the pose.
-3. **Ink.** Draw the outline last, after the light, and vary it: 1px on the lit side, 2px on the shadow side,
-   thicker under the form and around the feet. Never a uniform ring.
-4. **Light.** One light source, upper left. A lit plane, a core, a shadow plane, and a rim on the lit edge.
-   Bands follow the form, never straight across the body.
-5. **Face.** Two iris tones, a dark pupil, one bright highlight, one faint lower glint. The pupil looks where
-   the creature looks. The mouth says something: open with a tongue, a smirk, a determined line.
-6. **Detail.** Toes, a leaf vein, an ear notch, a cheek. Small, sharp, and only where the eye lands.
+1. The owner delivers full-size art into `refrence/incoming/`, one file per creature, named for the species
+   (`spriglet.png` -> Spriglet).
+2. `npx tsx scripts/art-intake.ts` runs every file in that folder.
+3. The tool writes `src/game/art/generated/<key>.png` and the loader index beside it.
+4. `creatureGrid()` prefers the generated sprite and falls back to the old drawn code when a species has none.
+5. Nothing enters the game without the 1x and in-world proofs (see the last rule).
 
-## A — the proportions (the roster build)
+## Intake rules
 
-- Head is **40 to 50 percent** of the total height.
-- Eyes sit **low** on the face, wide apart, and take about a third of the head.
-- Body is small and rounded, limbs are short.
-- One accent shape carries the species: a leaf, a fin, a horn, a flame.
-- 64x64 art box, drawn by hand, then upscaled cleanly. Never smooth-scaled.
+- **Find the creature.** The background is the most common colour on the border. Flood it in from the edge,
+  so a pale belly inside the creature is not eaten. A grey that is only a little darker than the background
+  is the art's soft shadow, and it goes too.
+- **Trim with air.** Cut to the content box and keep 2px of air on every side.
+- **Reduce in two steps, no dithering.** A box filter with fractional coverage, then a palette clean. Never
+  a nearest-neighbour squash, never a dither pattern.
+- **Keep the proportions.** The content box is fitted into the sprite box; it is never stretched to fill it.
 
-## B — the pose vocabulary (movement and fights)
+## Palette lock
 
-- Lean the body 10 to 20 degrees off vertical.
-- Put one foot forward and one back, or lift one foot clear.
-- Turn the head three-quarters, usually a few degrees off the body's angle.
-- Let the tail, leaf or fin counterbalance the lean.
-- Foreshorten the near limb: make it bigger and closer, not longer.
-- Keep the eye line on the horizon, not on the body's tilt.
+- Every pixel is quantised to the nearest entry of `SPRITE_SLOTS` in `src/game/palette.ts`. That is the same
+  list `art:audit` checks, so an off-palette pixel fails the gate instead of shipping.
+- The distance is weighted so chroma counts more than value: a saturated colour never snaps to a grey.
+- The colour count is capped at **14** per sprite. The fourteen most used stay; the rest join the nearest of
+  them. A 64px sprite cannot carry thirty colours without turning to mush.
 
-## Ink rules
+## The ink rule
 
-- 1px on edges that face the light, 2px on edges that face away.
-- The outline is a **dark tint of the body hue**, not pure black, and it is never the same weight twice.
-- Break the outline in one or two places on the lit side, so the form breathes.
-- Feet get a heavier line than the head.
-- No mirrored ring: the left and right outlines must not be identical.
+- The outermost ring of the sprite is the ink tone, unless that pixel is a highlight.
+- A second ring on the shadow side makes the line 1px on the light and 2px away from it.
+- The ink tone is the darkest neutral in the palette, not black, and not a colour of its own.
 
-## Light rules
+## The eye rule
 
-- One source, upper left, about 45 degrees.
-- Four tones of one hue: lit, mid, core, deep. Plus a near-white rim.
-- The rim is 1px, only on the upper-left edge, and only where the surface turns away.
-- The core shadow sits under the head and behind the near limb.
-- One contact shadow, deep, under the feet, wider than the feet.
-- Never place a shading band straight across the body.
+- A pixel brighter than 0.9 luminance is a highlight, not a body tone: it is forced to the palette white
+  before the quantise, so the eye keeps its glint.
+- A highlight on the edge is never overwritten by the ink ring.
 
-## Eye rules
+## The game-size rule
 
-- White sclera, two iris tones, dark pupil, one bright highlight, one faint lower glint.
-- The pupil is offset toward what the creature looks at.
-- The far eye is smaller and slightly darker than the near eye.
-- The upper lid is a 1px ink line, over the iris only, never across the brow.
-- A cheek is 2 or 3 pixels of warm colour, no more.
+- The sprite is authored at **64x64**. That is the size the world draws: a 64px CSS box, and the map is
+  scaled 0.98, so a creature is about 63px tall on screen.
+- The 96x96 grid the renderer and the audits use is the 64 art scaled up by 1.5 with nearest sampling. The
+  browser's own nearest downscale lands back on the authored pixels exactly.
+- A generated sprite is a still drawing, so motion is applied in `generatedArt.ts`: a small offset and squash
+  per mood and frame. The animation gates still have to pass.
 
-## Game-size check
+## The rule that closes it
 
-Put the sprite in the world at the size the game draws it, on its own route, beside a shipped creature.
+Nothing enters the game without two proofs in the review folder: the sprite at 1x, and the sprite in the
+world frame at the size the game draws it. A sprite that only looks right at 4x does not ship.
 
-- The head must still read.
-- The eye must still read.
-- The accent shape must still read.
-- If two of those three fail, the sprite is too busy and goes back to the silhouette step.
-
-## The ten faults this style exists to fix
-
-Use this as a checklist. A sprite fails if it has any one of them.
+## The ten faults this pipeline exists to fix
 
 1. No pose: standing square with the weight on nothing.
 2. Mirrored symmetry: the left half is the right half.

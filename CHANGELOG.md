@@ -1,3 +1,19 @@
+## [0.76.84] — Intake: the owner's art becomes the sprites
+
+The drawing stops here. The owner's sprites are made as full-size art in his reference style, then reduced to
+game size and cleaned. `scripts/art-intake.ts` is the intake: it finds the creature against its flat
+background, trims with 2px of air, reduces in two steps with no dithering, quantises to `SPRITE_SLOTS` with a
+14-colour cap, snaps a 1-2px ink rim, and keeps the eye highlights. It writes
+`src/game/art/generated/<key>.png` plus a loader index, and `creatureGrid()` now prefers a generated sprite and
+falls back to the drawn code for the rest.
+
+The first two are Spriglet and Emberling, both at 64x64 and 14 colours. The measured world size is a 64px CSS
+box, 62.7px on screen at the 0.98 map zoom, so the 96 box was 1.5x too big and the intake uses 64.
+
+`docs/art/style.md` is rewritten for the pipeline: intake rules, palette lock, ink rule, eye rule, game-size
+rule, and the rule that nothing ships without a 1x and an in-world proof. No zone, no dex and no notes
+changed. The review folder is `C:\\work\\wildsign-review\\intake-0.76.84`.
+
 ## [0.76.83] — Style proof: the four fixes, the animal build, the next ten
 
 The four weak creatures are fixed at 1x: Chirpet's beak is two shapes with an ink line and its far wing is

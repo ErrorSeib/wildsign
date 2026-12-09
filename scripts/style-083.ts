@@ -221,11 +221,11 @@ class Cv {
         const up = dl[i];
         const dn = ds[i];
         let tone = 3;
-        if (up === 1 && dn >= 4) tone = 1;
+        if (up === 1 && dn >= 6) tone = 1;
         else if (dn === 0) tone = 5;
-        else if (up <= 1 && dn >= 5) tone = 2;
+        else if (up <= 3 && dn >= 5) tone = 2;
         else if (dn <= 1 && up >= 4) tone = 4;
-        else if (dn <= 2 && up >= 5) tone = 4;
+        else if (dn <= 3 && up >= 6) tone = 4;
         this.tone[i] = tone;
       }
     }
@@ -336,12 +336,25 @@ interface FaceSpec {
   mouth: 'open' | 'smile' | 'smirk' | 'o' | 'grin' | 'flat' | 'gape' | 'snarl';
   mouthAt: [number, number];
   brow?: { dy: number; len?: number };
+  muzzle?: { cx: number; cy: number; rx: number; ry: number };
   cheek?: Pt[];
   tooth?: boolean;
 }
 
 function drawFace(s: Cv, f: FaceSpec, r: Ramp): void {
-  const eye = ([cx, cy, rx, ry]: [number, number, number, number], far: boolean): void => {
+  // the muzzle is its own plane in a second hue, with a dark nose: the head gets structure
+  if (f.muzzle) {
+    const { cx, cy, rx, ry } = f.muzzle;
+    for (let y = Math.round(cy - ry); y <= Math.round(cy + ry); y++)
+      for (let x = Math.round(cx - rx); x <= Math.round(cx + rx); x++)
+        if ((x - cx) ** 2 / rx ** 2 + (y - cy) ** 2 / ry ** 2 <= 1) s.put(x, y, r.belly);
+    s.put(cx - rx + 1, cy - 1, r.ink);
+    s.put(cx - rx + 1, cy, r.ink);
+    s.put(cx - rx + 2, cy + 1, r.ink);
+  }
+  const eye = ([cx, cy, rx0, ry0]: [number, number, number, number], far: boolean): void => {
+    const rx = rx0 * 0.85;
+    const ry = ry0 * 0.85;
     for (let y = Math.round(cy - ry); y <= Math.round(cy + ry); y++) {
       for (let x = Math.round(cx - rx); x <= Math.round(cx + rx); x++) {
         if ((x - cx) ** 2 / rx ** 2 + (y - cy) ** 2 / ry ** 2 <= 1) s.put(x, y, FACE.white);
@@ -448,7 +461,7 @@ function add(name: string, ramp: Ramp, note: string, face: FaceSpec, shadow: [nu
 
 // SPRIGLET — seed on split root-halves, coat split down the back, cotyledons off the front shoulder, blunt buds.
 add('spriglet', RAMP.verdant, 'seed on split root-halves, cotyledons off the front shoulder, blunt buds',
-  { near: [25, 26, 3.1, 3.7], far: [35, 26.5, 2.3, 2.8], look: 0, mouth: 'open', mouthAt: [31, 34], brow: { dy: 0.4 }, cheek: [[19, 31], [21, 31]] },
+  { near: [25, 26, 3.1, 3.7], far: [35, 26.5, 2.3, 2.8], look: 0, mouth: 'open', mouthAt: [31, 34], brow: { dy: 0.4 , muzzle: { cx: 20, cy: 30, rx: 5, ry: 4 }}, cheek: [[19, 31], [21, 31]] },
   [32, 16], [20, 20], (s, r) => {
     // coat: a low body with a split down the back, the pale seed showing through
     s.oval(33, 42, 13, 10, -0.12);
@@ -474,7 +487,7 @@ add('spriglet', RAMP.verdant, 'seed on split root-halves, cotyledons off the fro
 
 // EMBERLING — hearth coal on four stub legs, glowing seams, snout of black cinder, flame tail (BIG, white-hot core).
 add('emberling', RAMP.ember, 'coal on four stub legs, snout of black cinder, flame tail with a white-hot core',
-  { near: [24, 29, 3.0, 3.4], far: [34, 29.5, 2.2, 2.6], look: 1, mouth: 'grin', mouthAt: [31, 36], tooth: true, brow: { dy: -0.8 } },
+  { near: [24, 29, 3.0, 3.4], far: [34, 29.5, 2.2, 2.6], look: 1, mouth: 'grin', mouthAt: [31, 36], tooth: true, brow: { dy: -0.8 } , muzzle: { cx: 21, cy: 33, rx: 5.5, ry: 4.5 }},
   [32, 16], [21, 26], (s, r) => {
     s.oval(33, 41, 12, 10, 0.1);
     // head, then the cinder snout in front of it
@@ -498,7 +511,7 @@ add('emberling', RAMP.ember, 'coal on four stub legs, snout of black cinder, fla
 
 // FINLET — a bead of river water, pale spine-bead, thread tail. Serpent: no legs, a curve.
 add('finlet', RAMP.tide, 'bead of river water, pale spine-bead inside, thread tail trailing off the back',
-  { near: [27, 30, 3.2, 3.8], far: [37, 31, 2.4, 3], look: 1, mouth: 'smile', mouthAt: [33, 37], brow: { dy: 0.5 }, cheek: [[22, 34], [24, 34]] },
+  { near: [27, 30, 3.2, 3.8], far: [37, 31, 2.4, 3], look: 1, mouth: 'smile', mouthAt: [33, 37], brow: { dy: 0.5 , muzzle: { cx: 19, cy: 34, rx: 4.5, ry: 3.5 }}, cheek: [[22, 34], [24, 34]] },
   [32, 15], [22, 28], (s, r) => {
     // body: a water bead leaning forward, with a curl
     s.oval(32, 38, 13, 12, -0.15);
@@ -518,7 +531,7 @@ add('finlet', RAMP.tide, 'bead of river water, pale spine-bead inside, thread ta
 
 // FLUFFIN — ball of down, wings too small, one tuft of a tail.
 add('fluffin', RAMP.gale, 'ball of down, wings too small to argue with, one tuft of a tail',
-  { near: [26, 26, 3.2, 3.6], far: [34, 26.5, 2.4, 2.9], look: -1, mouth: 'o', mouthAt: [38, 29], brow: { dy: 0.6 } },
+  { near: [26, 26, 3.2, 3.6], far: [34, 26.5, 2.4, 2.9], look: -1, mouth: 'o', mouthAt: [38, 29], brow: { dy: 0.6 } , muzzle: { cx: 37, cy: 27, rx: 4, ry: 3 }},
   [32, 16], [24, 17], (s, r) => {
     s.oval(31, 40, 13, 11, -0.1);
     // wings: small, swept back, clear of the body by an ink seam
@@ -540,7 +553,7 @@ add('fluffin', RAMP.gale, 'ball of down, wings too small to argue with, one tuft
 
 // MOSSIP — palmful of wet moss, two pinprick eyes, no other shape. Blob, tiny feet, damp.
 add('mossip', RAMP.moss, 'palmful of wet moss, two pinprick eyes, no other shape it will commit to',
-  { near: [26, 29, 3.0, 3.2], far: [34, 29.5, 2.3, 2.6], look: 0, mouth: 'smile', mouthAt: [30, 35], brow: { dy: 0.3 } },
+  { near: [26, 29, 3.0, 3.2], far: [34, 29.5, 2.3, 2.6], look: 0, mouth: 'smile', mouthAt: [30, 35], brow: { dy: 0.3 } , muzzle: { cx: 23, cy: 32, rx: 4.5, ry: 3.5 }},
   [31, 16], [23, 24], (s, r) => {
     // a lump with a heavy droop, not symmetric
     s.oval(31, 42, 15, 12, -0.1);
@@ -561,7 +574,7 @@ add('mossip', RAMP.moss, 'palmful of wet moss, two pinprick eyes, no other shape
 
 // CREEPCAP — short stalk under a cap, two root-feet, gills showing. Cap pushed back, face forward and lit.
 add('creepcap', RAMP.moss, 'short stalk under a cap, two root-feet, gills showing',
-  { near: [27, 30, 3.3, 3.7], far: [35, 30.5, 2.4, 2.8], look: 1, mouth: 'smirk', mouthAt: [31, 36], brow: { dy: -0.6 } },
+  { near: [27, 30, 3.3, 3.7], far: [35, 30.5, 2.4, 2.8], look: 1, mouth: 'smirk', mouthAt: [31, 36], brow: { dy: -0.6 } , muzzle: { cx: 23, cy: 34, rx: 4.5, ry: 3.5 }},
   [32, 13], [25, 20], (s, r) => {
     // stalk, leaning back so the face sits in the light
     s.oval(30, 44, 9, 8);
@@ -583,7 +596,7 @@ add('creepcap', RAMP.moss, 'short stalk under a cap, two root-feet, gills showin
 
 // CHIRPET — stub-tailed squab, all gape and no neck. Beak two values with a dark line, far wing lifted clear.
 add('chirpet', RAMP.gale, 'stub-tailed squab, all gape and no neck, sings at the ceiling',
-  { near: [25, 27, 3.3, 3.8], far: [34, 28, 2.4, 2.9], look: 1, mouth: 'gape', mouthAt: [37, 29], brow: { dy: 0.7 } },
+  { near: [25, 27, 3.3, 3.8], far: [34, 28, 2.4, 2.9], look: 1, mouth: 'gape', mouthAt: [37, 29], brow: { dy: 0.7 } , muzzle: { cx: 36, cy: 28, rx: 4.5, ry: 3.5 }},
   [30, 14], [23, 19], (s, r) => {
     s.oval(30, 41, 12, 11, -0.08);
     // far wing: lifted clear of the body, high and back
@@ -606,7 +619,7 @@ add('chirpet', RAMP.gale, 'stub-tailed squab, all gape and no neck, sings at the
 
 // PEBBLIT — one loose cobble on four short legs, one flat face standing in for a brow.
 add('pebblit', RAMP.stone, 'one loose cobble on four legs too short to be useful, one flat face for a brow',
-  { near: [32, 33, 3.0, 3.2], far: [39, 33.5, 2.2, 2.5], look: 1, mouth: 'snarl', mouthAt: [35, 38], brow: { dy: 0, len: 6 } },
+  { near: [32, 33, 3.0, 3.2], far: [39, 33.5, 2.2, 2.5], look: 1, mouth: 'snarl', mouthAt: [35, 38], brow: { dy: 0, len: 6 } , muzzle: { cx: 30, cy: 36, rx: 5, ry: 3.5 }},
   [32, 15], [21, 26], (s, r) => {
     // the cobble: a hard, faceted lump
     s.poly([[19, 38], [24, 27], [37, 23], [46, 29], [47, 42], [39, 49], [24, 47]]);
@@ -626,7 +639,7 @@ add('pebblit', RAMP.stone, 'one loose cobble on four legs too short to be useful
 
 // ZAPLET — static puff, fur in spikes, tin ring collar.
 add('zaplet', RAMP.volt, 'static puff, fur in spikes, a plain tin ring where a collar should be',
-  { near: [26, 28, 3.3, 3.7], far: [35, 28.5, 2.4, 2.8], look: 0, mouth: 'grin', mouthAt: [31, 34], tooth: true, brow: { dy: -0.5 } },
+  { near: [26, 28, 3.3, 3.7], far: [35, 28.5, 2.4, 2.8], look: 0, mouth: 'grin', mouthAt: [31, 34], tooth: true, brow: { dy: -0.5 } , muzzle: { cx: 23, cy: 31, rx: 4.5, ry: 3.5 }},
   [31, 16], [21, 24], (s, r) => {
     s.oval(32, 41, 12, 10, -0.05);
     // fur spikes breaking the body outline
@@ -651,7 +664,7 @@ add('zaplet', RAMP.volt, 'static puff, fur in spikes, a plain tin ring where a c
 
 // BUBBLIT — round pup, wet spiky fur, a mouth built for rings.
 add('bubblit', RAMP.tide, 'round pup, fur wet and standing in spikes, a mouth built for rings',
-  { near: [27, 30, 3.2, 3.7], far: [36, 30.5, 2.4, 2.9], look: 0, mouth: 'o', mouthAt: [32, 37], brow: { dy: 0.4 } },
+  { near: [27, 30, 3.2, 3.7], far: [36, 30.5, 2.4, 2.9], look: 0, mouth: 'o', mouthAt: [32, 37], brow: { dy: 0.4 } , muzzle: { cx: 24, cy: 33, rx: 4.5, ry: 3.5 }},
   [32, 15], [22, 26], (s, r) => {
     s.oval(32, 39, 13, 12, -0.06);
     // wet spikes along the top and the back
@@ -675,7 +688,7 @@ add('bubblit', RAMP.tide, 'round pup, fur wet and standing in spikes, a mouth bu
 
 // FERNICK 5 — verdant/gale, quad
 add('fernick', RAMP.verdant, 'fern-eared quadruped, spores off the crest, quick on its feet',
-  { near: [25, 27, 3.2, 3.6], far: [34, 27.5, 2.4, 2.8], look: -1, mouth: 'smile', mouthAt: [31, 35], brow: { dy: 0.5 } },
+  { near: [25, 27, 3.2, 3.6], far: [34, 27.5, 2.4, 2.8], look: -1, mouth: 'smile', mouthAt: [31, 35], brow: { dy: 0.5 } , muzzle: { cx: 18, cy: 29, rx: 4.5, ry: 3.5 }},
   [32, 15], [21, 22], (s, r) => {
     s.oval(33, 41, 12, 9, -0.1);
     s.leg([27, 46], [23, 50], [25, 55], 5, 4);
@@ -695,7 +708,7 @@ add('fernick', RAMP.verdant, 'fern-eared quadruped, spores off the crest, quick 
 
 // ACORNY 5 — verdant/stone, quad
 add('acorny', RAMP.verdant, 'acorn-bodied quadruped, cap for a crown, a short tail',
-  { near: [25, 28, 3.2, 3.6], far: [34, 28.5, 2.4, 2.8], look: 1, mouth: 'grin', mouthAt: [31, 36], tooth: true, brow: { dy: -0.4 } },
+  { near: [25, 28, 3.2, 3.6], far: [34, 28.5, 2.4, 2.8], look: 1, mouth: 'grin', mouthAt: [31, 36], tooth: true, brow: { dy: -0.4 } , muzzle: { cx: 19, cy: 30, rx: 4.5, ry: 3.5 }},
   [32, 15], [21, 24], (s, r) => {
     s.oval(33, 42, 12, 10, 0.05);
     s.leg([27, 47], [23, 51], [25, 55], 5, 4);
@@ -714,7 +727,7 @@ add('acorny', RAMP.verdant, 'acorn-bodied quadruped, cap for a crown, a short ta
 
 // CRABBLE 5 — tide/stone, quad
 add('crabble', RAMP.tide, 'shore crab, shell-backed, claws forward, low walk',
-  { near: [24, 30, 3.0, 3.4], far: [33, 30.5, 2.2, 2.6], look: 1, mouth: 'snarl', mouthAt: [29, 37], brow: { dy: -0.7 } },
+  { near: [24, 30, 3.0, 3.4], far: [33, 30.5, 2.2, 2.6], look: 1, mouth: 'snarl', mouthAt: [29, 37], brow: { dy: -0.7 } , muzzle: { cx: 24, cy: 34, rx: 4.5, ry: 3.5 }},
   [32, 16], [20, 28], (s, r) => {
     s.oval(32, 42, 13, 9, -0.05);
     s.poly([[20, 36], [26, 28], [40, 28], [45, 38]]); // shell
@@ -734,7 +747,7 @@ add('crabble', RAMP.tide, 'shore crab, shell-backed, claws forward, low walk',
 
 // EELIP 4 — tide/volt, serpent
 add('eelip', RAMP.tide, 'river eel, one long curve, a lit dorsal thread',
-  { near: [30, 27, 3.0, 3.4], far: [38, 28, 2.2, 2.6], look: -1, mouth: 'open', mouthAt: [26, 33], brow: { dy: 0.4 } },
+  { near: [30, 27, 3.0, 3.4], far: [38, 28, 2.2, 2.6], look: -1, mouth: 'open', mouthAt: [26, 33], brow: { dy: 0.4 } , muzzle: { cx: 20, cy: 31, rx: 4.5, ry: 3.5 }},
   [32, 14], [25, 22], (s, r) => {
     // a long S body, thick at the head, thin at the tip
     s.tail([[22, 28], [26, 38], [32, 44], [40, 48], [48, 44], [50, 38]], 12, 2);
@@ -748,7 +761,7 @@ add('eelip', RAMP.tide, 'river eel, one long curve, a lit dorsal thread',
 
 // GULPIP 4 — tide/frost, quad
 add('gulpip', RAMP.tide, 'round frog pup, wide mouth, webbed feet',
-  { near: [24, 26, 3.2, 3.6], far: [35, 26.5, 2.4, 2.8], look: 0, mouth: 'open', mouthAt: [30, 34], brow: { dy: 0.3 } },
+  { near: [24, 26, 3.2, 3.6], far: [35, 26.5, 2.4, 2.8], look: 0, mouth: 'open', mouthAt: [30, 34], brow: { dy: 0.3 } , muzzle: { cx: 24, cy: 31, rx: 5, ry: 4 }},
   [32, 14], [20, 22], (s, r) => {
     s.oval(32, 42, 13, 10, -0.05);
     // four legs, hind bent hard (frog)
@@ -766,7 +779,7 @@ add('gulpip', RAMP.tide, 'round frog pup, wide mouth, webbed feet',
 
 // PIPWING 4 — gale/ember, avian
 add('pipwing', RAMP.gale, 'small hawk, wings out, tail fan, beak hooked',
-  { near: [26, 26, 3.2, 3.6], far: [34, 26.5, 2.4, 2.8], look: 1, mouth: 'snarl', mouthAt: [34, 32], brow: { dy: -0.6 } },
+  { near: [26, 26, 3.2, 3.6], far: [34, 26.5, 2.4, 2.8], look: 1, mouth: 'snarl', mouthAt: [34, 32], brow: { dy: -0.6 } , muzzle: { cx: 36, cy: 25, rx: 4, ry: 3 }},
   [31, 14], [23, 19], (s, r) => {
     s.oval(31, 39, 12, 10, -0.1);
     // wings: one up, one down, asymmetric
@@ -784,7 +797,7 @@ add('pipwing', RAMP.gale, 'small hawk, wings out, tail fan, beak hooked',
 
 // PUDDLET 4 — tide/gloom, blob
 add('puddlet', RAMP.tide, 'a puddle that keeps a shape, wide low body, a ripple for a brow',
-  { near: [26, 29, 3.1, 3.3], far: [34, 29.5, 2.3, 2.6], look: 0, mouth: 'smile', mouthAt: [31, 36], brow: { dy: 0.2 } },
+  { near: [26, 29, 3.1, 3.3], far: [34, 29.5, 2.3, 2.6], look: 0, mouth: 'smile', mouthAt: [31, 36], brow: { dy: 0.2 } , muzzle: { cx: 23, cy: 33, rx: 4.5, ry: 3.5 }},
   [31, 16], [22, 24], (s, r) => {
     s.oval(31, 44, 16, 10, -0.05);
     s.oval(38, 38, 8, 7);
@@ -801,7 +814,7 @@ add('puddlet', RAMP.tide, 'a puddle that keeps a shape, wide low body, a ripple 
 
 // RAYFIN 4 — tide/gale, serpent
 add('rayfin', RAMP.tide, 'ray, flat wings, a whip tail',
-  { near: [30, 25, 3.0, 3.4], far: [38, 26, 2.2, 2.6], look: 1, mouth: 'grin', mouthAt: [27, 31], brow: { dy: -0.3 } },
+  { near: [30, 25, 3.0, 3.4], far: [38, 26, 2.2, 2.6], look: 1, mouth: 'grin', mouthAt: [27, 31], brow: { dy: -0.3 } , muzzle: { cx: 26, cy: 28, rx: 4.5, ry: 3.5 }},
   [32, 13], [24, 20], (s, r) => {
     // flat diamond body, one wing up
     s.poly([[22, 30], [32, 22], [44, 30], [32, 44]]);
@@ -814,7 +827,7 @@ add('rayfin', RAMP.tide, 'ray, flat wings, a whip tail',
 
 // ROOTLING 4 — verdant/stone, quad
 add('rootling', RAMP.verdant, 'root quadruped, low and leggy, root toes',
-  { near: [25, 28, 3.2, 3.6], far: [34, 28.5, 2.4, 2.8], look: 1, mouth: 'smirk', mouthAt: [31, 36], brow: { dy: -0.4 } },
+  { near: [25, 28, 3.2, 3.6], far: [34, 28.5, 2.4, 2.8], look: 1, mouth: 'smirk', mouthAt: [31, 36], brow: { dy: -0.4 } , muzzle: { cx: 18, cy: 30, rx: 4.5, ry: 3.5 }},
   [32, 15], [21, 24], (s, r) => {
     s.oval(33, 42, 12, 9, -0.05);
     s.leg([26, 46], [22, 50], [24, 55], 5, 4);
@@ -834,7 +847,7 @@ add('rootling', RAMP.verdant, 'root quadruped, low and leggy, root toes',
 
 // STALKLET 4 — verdant/gale, quad
 add('stalklet', RAMP.verdant, 'long-legged sprout, tall stalk tail, head held high',
-  { near: [26, 24, 3.2, 3.7], far: [35, 24.5, 2.4, 2.8], look: 0, mouth: 'open', mouthAt: [31, 32], brow: { dy: 0.5 } },
+  { near: [26, 24, 3.2, 3.7], far: [35, 24.5, 2.4, 2.8], look: 0, mouth: 'open', mouthAt: [31, 32], brow: { dy: 0.5 } , muzzle: { cx: 19, cy: 26, rx: 4.5, ry: 3.5 }},
   [32, 13], [21, 20], (s, r) => {
     s.oval(33, 38, 11, 9, -0.1);
     s.leg([27, 44], [23, 50], [25, 55], 4.5, 3.5);
