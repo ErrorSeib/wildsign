@@ -177,6 +177,99 @@ const SLOTS = new Map<string, Slot>();
 /** Every colour a generated sprite is allowed to use. */
 export const SHARED_PALETTE: readonly string[] = PALETTE;
 
+/**
+ * The rich palette, 0.76.56.
+ *
+ * The old table was 8 type ramps snapped to 7 steps each: 56 colours, mean saturation 57%, and the
+ * snap pulled every hue-shifted step back onto the nearest of those 56. That is what made a creature
+ * flat - the shading rule was already right, the table was too small to hold it.
+ *
+ * This table keeps the five signature hues as anchors and adds the hues a monster-tamer palette
+ * needs: a warm red, a leaf green, a sky blue, a bone white and a deep ink. Each gets the same
+ * seven-step hue-shifted ramp, so the snap has somewhere to land.
+ */
+export const ANCHORS: Record<string, string> = {
+  midnight: '#202039',
+  mystic: '#6658A6',
+  spirit: '#49A99C',
+  amber: '#E2B76F',
+  bloom: '#D77EAA',
+};
+
+export const EXTRA_HUES: Record<string, string> = {
+  emberRed: '#E8483C',
+  leaf: '#57B23A',
+  sky: '#3FA9E8',
+  bone: '#F2E7CE',
+  ink: '#0B0A12',
+  moss: '#7FA33A',
+  rust: '#B4552A',
+  plum: '#8C3F86',
+  sand: '#D9B36A',
+  ice: '#9BE3F0',
+};
+
+const RICH: string[] = [];
+(function buildRich() {
+  const seen = new Set<string>();
+  const add = (hex: string) => {
+    const key = hex.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      RICH.push(key);
+    }
+  };
+  for (const neutral of NEUTRALS) add(neutral);
+  for (const base of [...Object.values(ANCHORS), ...Object.values(EXTRA_HUES), ...TYPE_RAMPS]) {
+    for (const hex of rampOf(base)) add(hex);
+  }
+})();
+
+/** The rich table: 23 ramps of 7 steps plus three neutrals. */
+export const RICH_PALETTE: readonly string[] = RICH;
+
+/** How a creature is shaded. `old` is the flat table the rest of the dex still uses. */
+export type PaletteMode = 'old' | 'rich3' | 'rich4';
+
+/** Species that opt into the rich palette. Everyone else keeps the old table. */
+const RICH_SPECIES = new Set(['Spriglet', 'Emberling', 'Pebblit']);
+
+let override: PaletteMode | null = null;
+let active: PaletteMode = 'old';
+
+/** Force one mode for every species. Used by the proof sheet; `null` returns to per-species. */
+export function setPaletteMode(m: PaletteMode | null): void {
+  override = m;
+}
+
+export function paletteModeFor(name: string): PaletteMode {
+  if (override) return override;
+  return RICH_SPECIES.has(name) ? 'rich4' : 'old';
+}
+
+/**
+ * The saturated base each study species draws from, instead of its muted type colour.
+ * Spriglet takes the leaf green, Emberling the warm red, Pebblit the sand.
+ */
+const RICH_BASE: Record<string, string> = {
+  Spriglet: EXTRA_HUES.leaf,
+  Emberling: EXTRA_HUES.emberRed,
+  Pebblit: EXTRA_HUES.sand,
+};
+
+export function richBaseFor(name: string): string {
+  return RICH_BASE[name] ?? '#5aa03c';
+}
+
+/** Called by the renderer before a sprite is drawn, so `snap` knows which table to use. */
+export function setActiveMode(m: PaletteMode): void {
+  active = m;
+}
+
+export function activeMode(): PaletteMode {
+  return active;
+}
+
 function nearest(hex: string, candidates: readonly string[]): string {
   const [r, g, b] = parseHex(hex);
   let best = candidates[0];
@@ -198,11 +291,12 @@ const snapCache = new Map<string, string>();
 /** The nearest palette colour to `hex`, so nothing invents its own. */
 export function snap(hex: string): string {
   const key = hex.toLowerCase();
-  const hit = snapCache.get(key);
+  const cacheKey = active + key;
+  const hit = snapCache.get(cacheKey);
   if (hit) return hit;
   if (key.length !== 7) return key;
-  const best = nearest(key, PALETTE);
-  snapCache.set(key, best);
+  const best = nearest(key, active === 'old' ? PALETTE : RICH);
+  snapCache.set(cacheKey, best);
   return best;
 }
 

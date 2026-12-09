@@ -86,3 +86,17 @@ Then the method was proved on a line: Thistlevine and Briarwold now use the same
 Spriglet. Stage 2 stands up and opens a collar of hooked thorns; stage 3 turns the collar into a
 bramble mantle with the stone heart in a gap. At 1x the three read as one creature growing, with one
 weak point: Briarwold's mantle is much darker than its body, so it can read as a cloak.
+
+### Entry 64 - 0.76.56: the palette was the flat part
+
+Measured first: 49 distinct colours in the art files, mean saturation 57%, nine of the 32 type
+colours under 40% saturation, and every family's four colours inside a 2-5 degree hue range. The
+shading rule already shifted shadows toward violet and highlights toward yellow - but every derived
+colour was snapped to a 59-colour table, which pulled the shift back onto three tones of one hue.
+
+The rich table is 164 entries: 23 ramps of seven steps plus three neutrals, with the five anchors
+kept and ten hues added. The three proof species now draw four tones per material from it.
+
+The proof sheet settles the question: new colours with the old three-tone shading is just a brighter
+flat sprite; the four-tone hue-shifted version is the one that reads. The next step is a second
+material colour per creature, because each one is still a single hue.

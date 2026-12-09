@@ -1,6 +1,30 @@
 # Handoff
 
-Updated 2026-12-09 (v0.76.55). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-09 (v0.76.56). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Current build: v0.76.56 - the palette is rebuilt; three species use it
+
+- **The flat look was the table, not the rule.** Every derived colour was snapped to a 59-colour table
+  built from eight muted type colours, so the hue-shifted ramp collapsed to three tones of one hue.
+- **The rich table** (`src/game/palette.ts`): 23 ramps of seven steps plus three neutrals = **164
+  entries**, with Midnight, Mystic, Spirit, Amber and Bloom kept as anchors and ten hues added (warm
+  red, leaf, sky, bone, deep ink, moss, rust, plum, sand, ice).
+- **The rule:** four tones per material, shadow toward purple and blue, highlight toward yellow. The
+  15-colour cap is gone from `docs/ART.md`.
+- **The switch:** `RICH_SPECIES` in `palette.ts` holds Spriglet, Emberling and Pebblit. They render
+  `rich4`; the other 148 render `old` and are byte-identical. `setPaletteMode('old'|'rich3'|'rich4')`
+  forces a mode for the proof sheet.
+- **Verdict:** the four-tone hue-shifted version is right. But each creature is still one hue - the
+  next palette job is a second material colour per creature (belly and accent from the anchors).
+- **Backgrounds are now duller than the creatures.** Not changed in this pass; the tiles still use the
+  old muted palette.
+- Render: `C:\work\wildsign-review\art-0.76.56\sheet.html`.
+- Dup 0.872 worst, unchanged. Motion: no weak pose, no still species.
+
+## Open from earlier passes
+
+- 148 species still use the old palette and the old parts method; 8 use base shapes.
+- Bundle contract: boot chunk about 657 kB against 600 kB - see `docs/releases/0.76.49.md`.
 
 ## Current build: v0.76.55 - eight species on base shapes, and one full line
 

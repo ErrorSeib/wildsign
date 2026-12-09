@@ -9,7 +9,7 @@ import {
   thickLine as thickLinePx,
   type Grid,
 } from './pixel';
-import { blend, lift, luminance, sink, snap } from './palette';
+import { blend, lift, luminance, paletteModeFor, rampOf, richBaseFor, setActiveMode, sink, snap } from './palette';
 
 /*
  * Shading goes through the shared palette (see `palette.ts`).
@@ -282,6 +282,34 @@ function palette(
  * body on the top-left edge only, and it stops where a limb covers the body, because that pixel has
  * its own top edge. It is off for every species not in the set, so no old sprite changes.
  */
+/**
+ * The tones a study creature draws with.
+ *
+ * `old` is the flat table the rest of the dex still uses: three tones, all the same hue, the fourth a
+ * near-black ink. `rich3` is the new table with that same three-tone rule, so the two changes can be
+ * judged apart. `rich4` is the new rule: four tones from the hue-shifted ramp, shadow toward purple,
+ * highlight toward yellow.
+ */
+function heroTones(p: Pal, key: string): { base: string; dark: string; deep: string; light: string; hi: string } {
+  const m = paletteModeFor(key);
+  if (m === 'old') {
+    return {
+      base: p.body,
+      dark: p.dark,
+      deep: darken(p.dark, 0.25),
+      light: lighten(p.body, 0.28),
+      hi: lighten(p.belly, 0.3),
+    };
+  }
+  const base = richBaseFor(key);
+  const steps = rampOf(base);
+  if (m === 'rich3') {
+    // The new colours, shaded the old way: darker and lighter, never warmer or cooler.
+    return { base, dark: darken(base, 0.24), deep: darken(base, 0.36), light: lighten(base, 0.26), hi: lighten(base, 0.26) };
+  }
+  return { base: steps[3], dark: steps[1], deep: steps[0], light: steps[5], hi: steps[6] };
+}
+
 const RIM_LEFT = new Set(['Spriglet', 'Emberling', 'Mossip', 'Finlet', 'Pebblit', 'Shadeling', 'Thistlevine', 'Briarwold']);
 
 function rimLight(g: Grid): void {
@@ -12007,11 +12035,12 @@ function sprigletHero(ctx: Ctx): void {
   const { g, p, bob, mood } = ctx;
   const ground = 60;
   const top = 4 + bob;
-  const coat = mix(p.body, p.belly, 0.3);
-  const shade = mix(p.dark, p.body, 0.35);
-  const low = lighten(p.belly, 0.25);
-  const white = lighten(p.belly, 0.62);
-  const accent = lighten(p.accent, 0.2);
+  const t = heroTones(p, 'Spriglet');
+  const coat = t.base;
+  const shade = t.dark;
+  const low = t.light;
+  const white = EYE_W;
+  const accent = t.hi;
   const edge = INK;
   // Tail: the base's biggest shape, a bushy mass up the left side, wider than the chest.
   poly(g, [[6, ground - 6], [3, top + 34], [7, top + 18], [16, top + 10], [22, top + 18], [21, top + 34], [19, ground - 8]], shade);
@@ -12055,11 +12084,12 @@ function emberlingHero(ctx: Ctx): void {
   const { g, p, bob, mood } = ctx;
   const ground = 60;
   const top = 6 + bob;
-  const fur = mix(p.body, p.dark, 0.2);
-  const shade = mix(p.dark, INK, 0.25);
-  const pale = lighten(p.body, 0.28);
-  const white = lighten(p.belly, 0.62);
-  const accent = lighten(p.accent, 0.2);
+  const t = heroTones(p, 'Emberling');
+  const fur = t.base;
+  const shade = t.dark;
+  const pale = t.light;
+  const white = EYE_W;
+  const accent = t.hi;
   const edge = INK;
   // Hound body: the chest drops below the front legs, the belly rises to the hind leg.
   poly(g, [[10, ground - 1], [10, top + 28], [16, top + 20], [26, top + 18], [34, top + 22], [41, top + 30], [42, ground - 3], [36, ground - 3], [32, ground - 8], [22, ground - 9], [16, ground - 5], [13, ground - 1]], fur);
@@ -12217,10 +12247,11 @@ function pebblitHero(ctx: Ctx): void {
   const { g, p, bob, mood } = ctx;
   const ground = 60;
   const top = 12 + bob;
-  const shell = mix(p.body, p.belly, 0.35);
-  const plate = lighten(shell, 0.2);
-  const skin = mix(p.dark, p.belly, 0.35);
-  const white = lighten(p.belly, 0.62);
+  const t = heroTones(p, 'Pebblit');
+  const shell = t.base;
+  const plate = t.light;
+  const skin = t.dark;
+  const white = EYE_W;
   const edge = INK;
   // Shell dome: the base's biggest shape, with a rim of spikes.
   poly(g, [[16, top + 30], [18, top + 12], [28, top + 2], [42, top + 4], [52, top + 14], [54, top + 30], [40, top + 34], [22, top + 34]], shell);
@@ -12387,6 +12418,8 @@ function shadelingHero(ctx: Ctx): void {
 
 export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = 'idle'): Grid {
   drawScale = CREATURE_SCALE;
+  // The three study species snap to the rich table; every other species keeps the old one.
+  setActiveMode(paletteModeFor(species.name));
   const f = ((frame % CREATURE_FRAMES) + CREATURE_FRAMES) % CREATURE_FRAMES;
   // A fainted creature's eyes are shut: the blink flag is read while the face is drawn.
   // Eyes shut on a faint, and squeezed shut on a hit: at 1x the face is the largest cue a flinch

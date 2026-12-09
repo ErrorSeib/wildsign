@@ -1,3 +1,16 @@
+## [0.76.56] — palette rebuild: 164 colours, four tones, hue-shifted shadows
+
+The flat look came from the shared table, not the shading rule: every derived colour was snapped to a
+59-colour table built from eight muted type colours, so the hue shift collapsed back to three tones of
+one hue. The rich table is 23 ramps of seven steps plus three neutrals - 164 entries - with the five
+signature hues kept as anchors and ten hues added, including a warm red, a leaf green, a sky blue, a
+bone white and a deep ink.
+
+The rule is now four tones per material, shadow toward purple, highlight toward yellow. Proven on
+Spriglet, Emberling and Pebblit: the new palette with the old three-tone shading is just brighter and
+still flat; the four-tone version is the one that reads. The other 148 species keep the old table
+behind a per-species switch. See `docs/releases/0.76.56.md`.
+
 ## [0.76.55] — six faults fixed, and the Spriglet line on one base body
 
 The six faults named last pass are fixed: Spriglet gets a chest curve and a shoulder line, Emberling
