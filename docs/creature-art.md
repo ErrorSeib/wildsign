@@ -200,3 +200,44 @@ and say so.
 **Check the nearest finished Volt creature and the nearest Stone creature in the same frame before
 commit.** Capacitoad and Dynamo were already drawn, and what they prove is the rule above: both
 hold a solid silhouette and carry a small, counted arc.
+
+# Gloom: a shadow reads by its rim (0.76.46)
+
+**THE FIRST RULE: a shadow reads by its edge, not its fill.** A dark mass on a dark field needs one
+**rim light**: a single 1 px line, two steps lighter than the fill, along the **upper** edge only.
+No rim and the creature is a hole in the screen. This is the last rule and the one that separates
+Gloom hardest: **a Gloom creature is a solid black shape with a light edge and one hot point**, and
+it is never "dark Ember" (no underlight), "dark Frost" (no curtain teeth) or "dark Stone" (no flat
+plate faces).
+
+**Three values, and a wide gap between them.** Fill = `mix(body, dark, 0.55)`, inner = `dark`,
+rim = `lighten(belly, 0.25)`. The fill must be **darker than the background** and the rim **lighter
+than the background**, so the silhouette is legible against both a bright world tile and a dark
+battle sky. A dark creature with one value is a smear; two values is a smudge; three values plus a
+rim is a shape.
+
+**One counted hard-edged element holds the shape**, the way fire is held by its flame tongues and
+electricity by its bolts. For Gloom it is one of four, and each has its own build:
+- **mist** - two or three soft puffs, each with the rim on **top only** and no even teeth. Never the
+  Frost curtain (vertical icicle teeth, even spacing) and never the Ember ash sheet (sparks along
+  the top plus an orange underlight).
+- **smoke** - rising puffs that break into **one** torn edge, not a fan of tongues.
+- **cloth** - a hem with a **ragged vertical** edge and 3 or 5 tears; no panel joints, so it cannot
+  be read as a Gale slate (long, thin, swept back, jointed).
+- **bone** - a curved solid with a bright tip and a 1 px dark line along the shaft. Never a quad, so
+  it cannot be read as a Stone plate.
+
+**Glow goes inside, never on the outline.** The eyes are the hot point: 1-2 px of `lighten(belly,
+0.35)` set **inside** the head, with a dark pixel above. A seam may glow between two plates, but a
+glowing outline erases the silhouette edge, which is the one thing holding the creature.
+
+**The counted element is 3, 5 or 7 per family** and it is the thing that grows: 3 puffs to 5, 3
+tears to 5, 3 ribs to 5, 3 eye-spots to 7. Growth adds parts - **never size, and never darkness**.
+A stage 2 that is only a bigger, blacker stage 1 fails this rule.
+
+**Check the pair before commit.** Gloomwing and Dimmoth were the worst pair in the dex at 0.871
+because both rode the shared moth plan; after this pass they must differ in silhouette, not in
+shade. Check every new stage 3 against the other drawn stage 3s in the same frame.
+
+**Watch the accent2 trap.** Gloom's second type (Frost, Gale) tints `accent`, so glow built from
+accent comes out pale blue or green. Glow is built from `belly` only.

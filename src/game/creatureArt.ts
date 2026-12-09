@@ -11258,27 +11258,16 @@ const SHAPE_DEFAULT: Silhouette = { bulk: 0, stance: 0, neck: 0, back: 'none' };
 const SHAPE_BY_NAME: Record<string, Silhouette> = {
   // ---- quad: the Frost / Obsidian / Volt cluster (stage 1 cats and drakes) ----
   // ---- quad: the Tide / Ember pups and hounds ----
-  Veilhound: { bulk: -3, stance: -1, neck: 3, back: 'none' },
-  Veilpup: { bulk: -3, stance: -2, neck: -2, back: 'none' },
-  Sablet: { bulk: 1, stance: -1, neck: 2, lean: 3, back: 'hump' },
   // ---- quad: the slag and ash lines ----
   // ---- biped: imps, golems, knights, hooded ----
   Stalkthorn: { bulk: 2, stance: -1, neck: 2, back: 'spikes' },
   Icikle: { bulk: 3, stance: -2, back: 'shell' },
-  Grimlet: { bulk: -3, stance: 3, back: 'spikes' },
-  Hollowling: { bulk: -2, stance: 3, neck: 2, back: 'spikes' },
-  Nightwarden: { bulk: 0, stance: -1 },
   // ---- blob ----
   Depthlamp: { bulk: -2, stance: 1, neck: 0 },
   Dynamo: { bulk: 2, stance: -1, neck: 1 },
-  Shadeling: { bulk: -3, stance: 3, back: 'spikes' },
-  Umbrawraith: { bulk: 4, stance: -2, back: 'fin' },
   Mossip: { bulk: -1, stance: 1 },
   // ---- insect: moths ----
-  Dimmoth: { bulk: 3, stance: 1, neck: -1 },
-  Gloomwing: { bulk: 1, stance: 1, neck: -2 },
   // ---- serpent: wyrms ----
-  Nocturne: { bulk: 2, stance: -1, neck: -2, back: 'spikes' },
   // ---- avian: the repinned birds ----
 };
 
@@ -11901,7 +11890,33 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     geo: {},
   };
   let generic = false;
-  if (species.name === 'Pebblit') {
+  if (species.name === 'Shadeling') {
+    shadelingMist(ctx);
+  } else if (species.name === 'Duskwisp') {
+    duskwispCowl(ctx);
+  } else if (species.name === 'Hollowling') {
+    hollowlingHood(ctx);
+  } else if (species.name === 'Hollowmaw') {
+    hollowmawJaw(ctx);
+  } else if (species.name === 'Veilpup') {
+    veilpupCloth(ctx);
+  } else if (species.name === 'Veilhound') {
+    veilhoundVeil(ctx);
+  } else if (species.name === 'Dimmoth') {
+    dimmothFold(ctx);
+  } else if (species.name === 'Gloomwing') {
+    gloomwingSpread(ctx);
+  } else if (species.name === 'Sablet') {
+    sabletMask(ctx);
+  } else if (species.name === 'Grimlet') {
+    grimletTeeth(ctx);
+  } else if (species.name === 'Nocturne') {
+    nocturneSpine(ctx);
+  } else if (species.name === 'Umbrawraith') {
+    umbrawraithSmoke(ctx);
+  } else if (species.name === 'Nightwarden') {
+    nightwardenHood(ctx);
+  } else if (species.name === 'Pebblit') {
     pebblitCobble(ctx);
   } else if (species.name === 'Cragjaw') {
     cragjawPlough(ctx);
@@ -12489,4 +12504,360 @@ function personCell(look: Look, dir: PersonDir, frame: number): Grid {
 
   finish(g);
   return g;
+}/** The rim that holds a shadow: one 1 px line, lighter than the fill, on the upper edge only. */
+function shadowRim(g: Grid, pts: [number, number][], rim: string): void {
+  for (let i = 1; i < pts.length; i++) thickLine(g, pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], 1, rim);
 }
+
+/** Two glowing eyes set inside the head, never on the outline. */
+function shadowEyes(g: Grid, x: number, y: number, gap: number, glow: string): void {
+  rect(g, x, y, 2, 2, glow);
+  rect(g, x + gap, y, 2, 2, glow);
+  put(g, x, y - 1, INK);
+  put(g, x + gap, y - 1, INK);
+}
+
+/** Shadeling: a small shade of three mist puffs under two glowing eyes. */
+function shadelingMist(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const cy = ground - 11 + bob;
+  const fill = mix(p.dark, INK, 0.42);
+  const rim = lighten(p.belly, 0.25);
+  const glow = lighten(p.belly, 0.35);
+  // Three puffs, counted, each with the rim on top only and no even teeth.
+  const puffs: [number, number, number][] = [[25, cy + 2, 5], [32, cy - 1, 6], [39, cy + 2, 5]];
+  for (const [x, y, r] of puffs) {
+    ellipse(g, x, y, r, r - 1, fill);
+    shadowRim(g, [[x - r, y], [x - 2, y - r], [x + 2, y - r], [x + r, y]], rim);
+  }
+  shadowEyes(g, 29, cy - 2, 5, glow);
+  // A hem of two torn wisps below, not a fan of tongues.
+  poly(g, [[26, cy + 7], [30, cy + 12], [34, cy + 6]], mix(fill, p.dark, 0.3));
+  poly(g, [[36, cy + 7], [38, cy + 11], [41, cy + 6]], mix(fill, p.dark, 0.3));
+  rect(g, 23, ground - 1, 24, 1, mix(p.dark, INK, 0.5));
+}
+
+/** Duskwisp: five mist puffs and a torn skirt, twice the count of the shade. */
+function duskwispCowl(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const cy = ground - 22 + bob;
+  const fill = mix(p.dark, INK, 0.42);
+  const rim = lighten(p.belly, 0.25);
+  const glow = lighten(p.belly, 0.35);
+  // Five puffs in a cowl, counted, tallest in the middle.
+  const puffs: [number, number, number][] = [[18, cy + 6, 5], [25, cy + 1, 7], [33, cy - 2, 8], [41, cy + 1, 7], [47, cy + 6, 5]];
+  for (const [x, y, r] of puffs) {
+    ellipse(g, x, y, r, r, fill);
+    shadowRim(g, [[x - r, y], [x - 3, y - r], [x + 3, y - r], [x + r, y]], rim);
+  }
+  rect(g, 20, cy + 6, 26, 12, fill);
+  shadowEyes(g, 28, cy + 4, 8, glow);
+  // Skirt with five tears, counted, cut straight up into the fill.
+  for (let i = 0; i < 5; i++) {
+    const x = 20 + i * 5;
+    poly(g, [[x, cy + 18], [x + 2, cy + 11], [x + 4, cy + 18]], mix(fill, p.dark, 0.25));
+  }
+  for (let i = 0; i < 5; i++) put(g, 21 + i * 5, cy + 17, rim);
+  rect(g, 18, ground - 1, 32, 1, mix(p.dark, INK, 0.5));
+}
+
+/** Hollowling: a hooded figure with five bone ribs glowing inside a hollow chest. */
+function hollowlingHood(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const cy = ground - 24 + bob;
+  const fill = mix(p.dark, INK, 0.42);
+  const rim = lighten(p.belly, 0.25);
+  const bone = lighten(p.belly, 0.15);
+  const glow = lighten(p.belly, 0.35);
+  // Cloak: a straight-sided hood, flat hem, two thin arms.
+  poly(g, [[27, cy + 10], [31, cy], [37, cy], [41, cy + 10], [40, cy + 22], [28, cy + 22]], fill);
+  shadowRim(g, [[27, cy + 10], [31, cy], [37, cy], [41, cy + 10]], rim);
+  rect(g, 23, cy + 12, 4, 9, fill);
+  rect(g, 41, cy + 12, 4, 9, fill);
+  // Five bone ribs, counted, 2 px apart, brighter than the fill and dark under each.
+  for (let i = 0; i < 5; i++) {
+    const y = cy + 13 + i * 2;
+    rect(g, 31, y, 7, 1, bone);
+    rect(g, 31, y + 1, 7, 1, p.dark);
+  }
+  shadowEyes(g, 31, cy + 5, 5, glow);
+  rect(g, 29, ground - 1, 12, 1, mix(p.dark, INK, 0.5));
+}
+
+/** Hollowmaw: the hood opens into a long jaw of five bone teeth and a torn hem of seven. */
+function hollowmawJaw(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const cy = ground - 32 + bob;
+  const fill = mix(p.dark, INK, 0.42);
+  const rim = lighten(p.belly, 0.25);
+  const bone = lighten(p.belly, 0.15);
+  const glow = lighten(p.belly, 0.35);
+  // Taller hood, wider shoulders, long straight hem.
+  poly(g, [[24, cy + 10], [30, cy - 1], [38, cy - 1], [44, cy + 10], [43, cy + 26], [25, cy + 26]], fill);
+  shadowRim(g, [[24, cy + 10], [30, cy - 1], [38, cy - 2], [44, cy + 10]], rim);
+  rect(g, 19, cy + 13, 5, 12, fill);
+  rect(g, 44, cy + 13, 5, 12, fill);
+  // Open jaw: a wedge cut of fill with five bone teeth along the upper lip.
+  rect(g, 28, cy + 12, 12, 6, p.dark);
+  for (let i = 0; i < 5; i++) {
+    poly(g, [[28 + i * 2.4, cy + 12], [29 + i * 2.4, cy + 17], [30 + i * 2.4, cy + 12]], bone);
+  }
+  shadowEyes(g, 30, cy + 5, 6, glow);
+  // Seven tatters, counted, along the hem.
+  for (let i = 0; i < 7; i++) put(g, 26 + i * 2.5, cy + 25, rim);
+  rect(g, 24, ground - 1, 20, 1, mix(p.dark, INK, 0.5));
+}
+
+/** Veilpup: a small quad under a veil of cloth with three torn slits. */
+function veilpupCloth(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const cy = ground - 13 + bob;
+  const fill = mix(p.dark, INK, 0.42);
+  const rim = lighten(p.belly, 0.25);
+  const glow = lighten(p.belly, 0.35);
+  // Low body and head, four thin legs; no fur reading, it is a cloth over a shape.
+  ellipse(g, 30, cy + 5, 13, 6, fill);
+  ellipse(g, 45, cy + 1, 7, 6, fill);
+  shadowRim(g, [[18, cy + 3], [24, cy - 2], [34, cy - 2], [40, cy]], rim);
+  shadowEyes(g, 43, cy - 2, 4, glow);
+  // The veil hangs from the back with three torn slits, cut vertically.
+  poly(g, [[24, cy - 4], [38, cy - 6], [40, cy + 8], [30, cy + 11], [24, cy + 8]], fill);
+  shadowRim(g, [[24, cy - 4], [38, cy - 6]], rim);
+  for (let i = 0; i < 3; i++) {
+    const x = 28 + i * 4;
+    rect(g, x, cy + 1, 1, 6, p.dark);
+    put(g, x, cy + 7, rim);
+  }
+  for (const x of [22, 28, 36, 43]) rect(g, x, cy + 9, 2, ground - cy - 9, mix(p.dark, fill, 0.4));
+  rect(g, 19, ground - 1, 28, 1, mix(p.dark, INK, 0.5));
+}
+
+/** Veilhound: a long hound wearing the veil, with five slits and a bone snout. */
+function veilhoundVeil(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const cy = ground - 18 + bob;
+  const fill = mix(p.dark, INK, 0.42);
+  const rim = lighten(p.belly, 0.25);
+  const bone = lighten(p.belly, 0.15);
+  const glow = lighten(p.belly, 0.35);
+  ellipse(g, 30, cy + 8, 17, 7, fill);
+  ellipse(g, 50, cy + 1, 8, 6, fill);
+  shadowRim(g, [[13, cy + 5], [22, cy - 1], [38, cy - 2], [45, cy - 1]], rim);
+  poly(g, [[56, cy + 1], [62, cy + 3], [56, cy + 5]], bone);
+  shadowEyes(g, 48, cy - 2, 5, glow);
+  // The veil runs the whole back, five slits, and hangs to the ground.
+  poly(g, [[16, cy - 8], [46, cy - 12], [54, cy + 6], [40, cy + 12], [20, cy + 10]], fill);
+  shadowRim(g, [[16, cy - 8], [46, cy - 12]], rim);
+  for (let i = 0; i < 5; i++) {
+    const x = 22 + i * 5;
+    rect(g, x, cy - 4, 1, 10, p.dark);
+    put(g, x, cy + 6, rim);
+  }
+  for (const x of [20, 27, 34, 43]) rect(g, x, cy + 12, 3, ground - cy - 12, mix(p.dark, fill, 0.4));
+  rect(g, 12, cy + 3, 5, 2, fill);
+  rect(g, 12, ground - 1, 34, 1, mix(p.dark, INK, 0.5));
+}
+
+/** Dimmoth: a small moth with folded wings and three eye-spots, none on the outline. */
+function dimmothFold(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const cy = ground - 15 + bob;
+  const fill = mix(p.dark, INK, 0.42);
+  const rim = lighten(p.belly, 0.25);
+  const glow = lighten(p.belly, 0.3);
+  // Folded wings: a narrow triangle, upright, so the silhouette is tall and thin.
+  poly(g, [[32, cy - 10], [24, cy + 4], [32, cy + 11], [40, cy + 4]], fill);
+  shadowRim(g, [[32, cy - 10], [24, cy + 4]], rim);
+  rect(g, 31, cy + 6, 3, 8, mix(fill, p.dark, 0.3));
+  // Three eye-spots, counted, 1 px, set well inside the wings.
+  put(g, 29, cy - 1, glow);
+  put(g, 35, cy - 1, glow);
+  put(g, 32, cy + 3, glow);
+  // Two antennae: straight, hard angles, not a wisp.
+  thickLine(g, 32, cy - 10, 28, cy - 15, 1, rim);
+  thickLine(g, 32, cy - 10, 36, cy - 15, 1, rim);
+  shadowEyes(g, 30, cy - 7, 3, glow);
+  rect(g, 28, ground - 1, 9, 1, mix(p.dark, INK, 0.5));
+}
+
+/** Gloomwing: wings spread, a long rag tail, seven eye-spots: a different animal, not a bigger one. */
+function gloomwingSpread(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const cy = ground - 20 + bob;
+  const fill = mix(p.dark, INK, 0.42);
+  const rim = lighten(p.belly, 0.25);
+  const glow = lighten(p.belly, 0.3);
+  // Wide wings, 46 px across, horizontal: the opposite silhouette to Dimmoth's folded triangle.
+  for (const d of [-1, 1]) {
+    poly(g, [
+      [32 + d * 4, cy - 2], [32 + d * 20, cy - 10], [32 + d * 23, cy + 2],
+      [32 + d * 14, cy + 6], [32 + d * 5, cy + 4],
+    ], fill);
+    shadowRim(g, [[32 + d * 4, cy - 2], [32 + d * 20, cy - 10], [32 + d * 23, cy + 2]], rim);
+    // A torn trailing edge: two notches per wing, not even teeth.
+    poly(g, [[32 + d * 18, cy + 2], [32 + d * 19, cy + 8], [32 + d * 15, cy + 4]], mix(fill, p.dark, 0.3));
+  }
+  // A body between the wings, 8 px wide, so the wings hang off one mass and not off a pixel.
+  ellipse(g, 32, cy + 1, 5, 6, fill);
+  shadowRim(g, [[27, cy - 3], [32, cy - 5], [37, cy - 3]], rim);
+  // Rag tail hanging behind, three strips counted.
+  for (let i = 0; i < 3; i++) {
+    rect(g, 30 + i * 2, cy + 6, 1, 10 + (i === 1 ? 4 : 0), fill);
+    put(g, 30 + i * 2, cy + 10 + (i === 1 ? 4 : 0), rim);
+  }
+  // Seven eye-spots, counted, one pixel each, all inside the wings.
+  for (const [x, y] of [[20, cy - 4], [24, cy - 6], [44, cy - 4], [40, cy - 6]]) put(g, x, y, glow);
+  for (const [x, y] of [[18, cy + 1], [26, cy], [46, cy + 1]]) put(g, x, y, glow);
+  shadowEyes(g, 30, cy - 4, 4, glow);
+  thickLine(g, 32, cy - 4, 28, cy - 12, 1, rim);
+  thickLine(g, 32, cy - 4, 36, cy - 12, 1, rim);
+  rect(g, 26, ground - 1, 13, 1, mix(p.dark, INK, 0.5));
+}
+
+/** Sablet: a low dark cat with a bone mask and three bone claws. */
+function sabletMask(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const cy = ground - 12 + bob;
+  const fill = mix(p.dark, INK, 0.42);
+  const rim = lighten(p.belly, 0.25);
+  const bone = lighten(p.belly, 0.15);
+  const glow = lighten(p.belly, 0.35);
+  ellipse(g, 30, cy + 3, 14, 6, fill);
+  ellipse(g, 45, cy - 1, 7, 6, fill);
+  shadowRim(g, [[17, cy + 1], [24, cy - 3], [36, cy - 3], [41, cy - 1]], rim);
+  // Bone mask over the face, with the eyes cut inside it.
+  poly(g, [[42, cy - 6], [50, cy - 5], [51, cy + 1], [44, cy + 2]], bone);
+  rect(g, 45, cy - 3, 2, 2, p.dark);
+  rect(g, 48, cy - 3, 2, 2, p.dark);
+  put(g, 45, cy - 2, glow);
+  put(g, 48, cy - 2, glow);
+  for (const [x, d] of [[43, -1], [49, 1]]) thickLine(g, x, cy - 8, x + d * 2, cy - 12, 1, fill);
+  // Three bone claws, counted, on the front paw.
+  for (let i = 0; i < 3; i++) put(g, 43 + i * 2, cy + 4, bone);
+  for (const x of [21, 27, 36, 42]) rect(g, x, cy + 7, 2, ground - cy - 7, mix(p.dark, fill, 0.4));
+  rect(g, 16, cy + 2, 5, 2, fill);
+  rect(g, 18, ground - 1, 26, 1, mix(p.dark, INK, 0.5));
+}
+
+/** Grimlet: a hooded imp with three bone teeth and a hooked hand. */
+function grimletTeeth(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const cy = ground - 17 + bob;
+  const fill = mix(p.dark, INK, 0.42);
+  const rim = lighten(p.belly, 0.25);
+  const bone = lighten(p.belly, 0.15);
+  const glow = lighten(p.belly, 0.35);
+  // Small body, big hood, one hooked arm.
+  poly(g, [[26, cy + 6], [30, cy - 3], [36, cy - 3], [40, cy + 6], [39, cy + 14], [27, cy + 14]], fill);
+  shadowRim(g, [[26, cy + 6], [30, cy - 3], [36, cy - 3], [40, cy + 6]], rim);
+  rect(g, 22, cy + 7, 4, 6, fill);
+  thickLine(g, 40, cy + 8, 46, cy + 4, 2, fill);
+  thickLine(g, 46, cy + 4, 45, cy + 9, 1, fill);
+  put(g, 45, cy + 3, rim);
+  // Three bone teeth, counted, in a dark mouth.
+  rect(g, 29, cy + 8, 7, 3, p.dark);
+  for (let i = 0; i < 3; i++) poly(g, [[29 + i * 2, cy + 8], [30 + i * 2, cy + 11], [31 + i * 2, cy + 8]], bone);
+  shadowEyes(g, 30, cy + 4, 4, glow);
+  for (const x of [29, 35]) rect(g, x, cy + 14, 2, ground - cy - 14, mix(p.dark, fill, 0.4));
+  rect(g, 26, ground - 1, 14, 1, mix(p.dark, INK, 0.5));
+}
+
+/** Nocturne: a long serpent with a bone spine of five curved spikes. */
+function nocturneSpine(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const base = ground - 4 + bob;
+  const fill = mix(p.dark, INK, 0.42);
+  const rim = lighten(p.belly, 0.25);
+  const bone = lighten(p.belly, 0.15);
+  const glow = lighten(p.belly, 0.35);
+  // One cable body in a shallow S, then the plates sit on it: the ink never splits.
+  const ys = [0, -3, -5, -6, -5, -3, 0];
+  for (let i = 0; i < 6; i++) {
+    thickLine(g, 10 + i * 7, base - 8 + ys[i], 17 + i * 7, base - 8 + ys[i + 1], 3, fill);
+  }
+  shadowRim(g, [[10, base - 11], [24, base - 16], [38, base - 17], [52, base - 12]], rim);
+  ellipse(g, 60, base - 11, 5, 4, fill);
+  shadowEyes(g, 58, base - 12, 3, glow);
+  // Five bone spikes, counted, along the spine, each curved with a bright tip.
+  for (let i = 0; i < 5; i++) {
+    const x = 18 + i * 8;
+    const y = base - 16 + ys[i + 1];
+    thickLine(g, x, y, x + 1, y - 5, 1, bone);
+    thickLine(g, x + 1, y - 5, x + 3, y - 7, 1, bone);
+    put(g, x + 3, y - 7, lighten(bone, 0.3));
+  }
+  rect(g, 20, base - 12, 3, ground - base + 12, fill);
+  rect(g, 44, base - 13, 3, ground - base + 13, fill);
+  rect(g, 8, ground - 1, 58, 1, mix(p.dark, INK, 0.5));
+}
+
+/** Umbrawraith: a tall column of smoke with seven tatters and two eyes deep inside. */
+function umbrawraithSmoke(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const cy = ground - 30 + bob;
+  const fill = mix(p.dark, INK, 0.42);
+  const rim = lighten(p.belly, 0.25);
+  const glow = lighten(p.belly, 0.35);
+  // A column that widens at the base and breaks into one torn edge at the top.
+  poly(g, [[22, cy + 30], [26, cy + 8], [32, cy - 2], [38, cy + 6], [42, cy + 30]], fill);
+  rect(g, 26, cy + 28, 12, 4, fill);
+  shadowRim(g, [[22, cy + 30], [26, cy + 8], [31, cy - 2], [34, cy - 4]], rim);
+  // Two long arms of smoke, straight, with a torn end each.
+  for (const d of [-1, 1]) {
+    thickLine(g, 32 + d * 6, cy + 8, 32 + d * 16, cy + 2, 3, fill);
+    poly(g, [[32 + d * 16, cy + 2], [32 + d * 20, cy - 2], [32 + d * 18, cy + 4]], fill);
+    put(g, 32 + d * 20, cy - 2, rim);
+  }
+  shadowEyes(g, 29, cy + 10, 5, glow);
+  // Seven tatters, counted, along the hem, cut upward.
+  for (let i = 0; i < 7; i++) {
+    const x = 23 + i * 3;
+    poly(g, [[x, cy + 30], [x + 1, cy + 25], [x + 2, cy + 30]], mix(fill, p.dark, 0.25));
+    put(g, x + 1, cy + 25, rim);
+  }
+  rect(g, 21, ground - 1, 23, 1, mix(p.dark, INK, 0.5));
+}
+
+/** Nightwarden: a tall hooded warden with a lantern seam that glows between two plates. */
+function nightwardenHood(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const cy = ground - 34 + bob;
+  const fill = mix(p.dark, INK, 0.42);
+  const rim = lighten(p.belly, 0.25);
+  const glow = lighten(p.belly, 0.35);
+  // Tall straight cloak, wide shoulders, flat hem: the heaviest Gloom read by height and width.
+  poly(g, [[22, cy + 12], [28, cy], [37, cy], [43, cy + 12], [44, ground - 1], [21, ground - 1]], fill);
+  shadowRim(g, [[22, cy + 12], [28, cy], [37, cy - 1], [43, cy + 12]], rim);
+  // Two long sleeves hanging straight, not arms.
+  // Arms are folds inside the cloak, not separate sleeves: a 1 px join shears apart on the hurt
+  // warp, which is the same fault Scoria and Sandwrithe taught.
+  rect(g, 24, cy + 14, 3, 15, mix(fill, p.dark, 0.5));
+  rect(g, 39, cy + 14, 3, 15, mix(fill, p.dark, 0.5));
+  put(g, 24, cy + 14, rim);
+  put(g, 41, cy + 14, rim);
+  // A solid spine down the middle: a tall thin figure cannot be split by the hurt shear.
+  rect(g, 30, cy + 2, 5, ground - cy - 2, mix(fill, p.dark, 0.35));
+  // The lantern seam: a 1 px glowing line between two plate edges, inside the cloak.
+  rect(g, 31, cy + 16, 1, 12, p.dark);
+  rect(g, 32, cy + 16, 1, 12, glow);
+  rect(g, 33, cy + 16, 1, 12, p.dark);
+  shadowEyes(g, 30, cy + 6, 5, glow);
+  // Five counted studs on the hem, brighter than the fill.
+  for (let i = 0; i < 5; i++) put(g, 26 + i * 4, ground - 4, rim);
+  rect(g, 21, ground - 1, 24, 1, mix(p.dark, INK, 0.5));
+}
+
+

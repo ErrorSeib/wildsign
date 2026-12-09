@@ -1,3 +1,15 @@
+## [0.76.46] — Gloom finished, dex complete
+
+The last element rule went in first: a shadow reads by its rim, one light line on the upper edge,
+with a counted element holding the shape (mist, smoke, cloth or bone) and glow only inside a seam
+or an eye. That keeps Gloom from becoming dark Ember, dark Frost or dark Stone.
+
+Shadeling to Duskwisp grows by puff count, Hollowling to Hollowmaw by ribs and teeth, Veilpup to
+Veilhound by slits, Dimmoth to Gloomwing by silhouette (a narrow folded moth against a 46 px spread
+wing), and Sablet, Grimlet, Nocturne, Umbrawraith and Nightwarden are drawn.
+
+142 of 151 species are now bespoke. See `docs/releases/0.76.46.md`.
+
 ## [0.76.45] — Volt finished
 
 The Volt rule went in first: straight bolts at hard angles, the bright core inside the outline and

@@ -1,7 +1,59 @@
 # Handoff
 
-Updated 2026-12-09 (v0.76.45). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-09 (v0.76.46). Read `AGENTS.md` first, then `ROADMAP.md`.
 
+## Current build: v0.76.46 - Gloom is finished, and the creature art pass is COMPLETE
+
+Every element is drawn: Verdant, Tide, Gale, Ember, Stone, Volt, Frost and Gloom. The element
+order in the dex is Verdant, Tide, Gale, Ember, Stone, Volt, Frost, Gloom.
+
+Renders: `C:\work\wildsign-reviewrt-0.76.46\`.
+
+## The creature art pass is closed
+
+- **All 151 species are drawn.** 142 go to a per-species bespoke plan. 7 more are drawn by shared
+  **family** plans that were rebuilt during the pass (Finlet/Shoalfin/Tidalisk, Emberling/Cinderpup/
+  Pyrewolf, Hearthbug).
+- **Two species are still on the plain generic plan: Cobblet and Icikle.** They are the weakest
+  reads left in the dex, and they are the first job of the next art pass.
+- **Dup:** 0 pairs at or above 0.90. Worst 0.872 Basaltine / Monolith, then Glaciern / Monolith 0.868
+  and Hush / Wildsign 0.866. Gloomwing / Dimmoth, the worst pair at the start of this pass, is well
+  clear of the top now.
+- **Motion:** 0 ink separated, 155 species x 5 moods x 8 frames = 6200 frames.
+- **Eight gates green:** tsc, npm test, battle:pass, play, play:trainers, test:text, build,
+  playwright.
+
+## Element rules, all in `docs/creature-art.md`
+
+1. **Verdant** - blade edges and a growing frond count.
+2. **Tide** - a wet, translucent mass with a hard waterline.
+3. **Gale** - swept slates and jointed panels.
+4. **Ember** - flame tongues hold a solid body, with an underlight.
+5. **Stone** - flat plate faces at hard corners, the dark line on the corner, a rooted base.
+6. **Volt** - straight bolts at hard angles, the bright core inside the outline, counted sparks.
+7. **Frost** - a hard dome, a vertical curtain, dark seams.
+8. **Gloom** - a shadow reads by its rim, not its fill: one light line on the upper edge, a counted
+   element (mist, smoke, cloth, bone) holding the shape, and glow only inside a seam or an eye.
+
+## What is left for the art work beyond creatures
+
+- **BL-096, bundle size.** The sprite code is one large module; the build should split the bespoke
+  plans so the first load stays small.
+- **BL-094, Android packaging.** Not started. It needs the same gates on a device build.
+- **Weakest reads left:** Cobblet and Icikle (generic plan), then the shared family plans
+  (Finlet/Shoalfin/Tidalisk, Emberling/Cinderpup/Pyrewolf, Hearthbug) which are good but not
+  per-species.
+
+## Lessons that keep paying
+
+- `ellipse(g, ..., null)` **erases** what it covers - never use it to inset a body.
+- Anything drawn as separate pieces must **overlap by at least 1 px**, or it splits into two masses
+  on the hurt warp (Foamwright, Scoria, Sandwrithe, Arcwyrm, Nightwarden).
+- A base rim must **touch the ground line**. Nightwarden's cloak stopped 2 px above it and split on
+  the hurt warp; that was the last fault of the pass.
+- Build metal from `mix(body, dark)`, never from `accent`: the second type tints it.
+- Rebuild the spritesheet bundle and the dup bundle after every edit, or you will review the
+  previous pass.
 ## Current build: v0.76.45 - Volt is finished
 
 Done: every Route 1 line, the six stone figures, and all of Verdant, Tide, Gale, Ember, Stone and
