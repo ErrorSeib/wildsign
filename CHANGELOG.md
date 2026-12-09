@@ -1,3 +1,15 @@
+## [0.76.100] — Shadow cut after the revert, batch thirteen part one
+
+The hue guard used to revert a sprite by restoring its old rows, and that put the old shadow bar back. The order
+is now clean, hue guard, islands, shadow bar, so a shape fix survives a colour revert. Every candidate pixel is
+kept when there is body content above it, so a cut can only remove dark pixels under open space and never a foot
+or a toe; the run prints how many pixels it kept for that reason. The Scoria depth rule is in: a bar two rows
+deep, each row 20% wider than the feet row, with a narrower row above, is cut.
+
+The drawn fallback art row is in the proof folder as `drawn-row.png`, labelled at 1x, with a line per creature.
+
+Batch thirteen, part one: Joulet, Dynamo, Thundershrike, Snowlet, Grimlet and Nocturne went through the intake.
+
 ## [0.76.99] — The slate is fenced in
 
 No new art. The slate hue did damage in 0.76.98: 68 of 70 sprites changed colour and gritling went from tan to

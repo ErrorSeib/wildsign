@@ -26,7 +26,7 @@ import { SPECIES } from '../src/game/creatures';
 const INCOMING = 'refrence/incoming';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.99';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.100';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;
@@ -190,7 +190,7 @@ async function decodeAll(files: { path: string; name: string }[]): Promise<Map<s
  * A ground shadow's one-pixel outline sits under the feet and touches them, so the island rule cannot take it.
  * It is a dark line, much wider than the feet above it: cut that line and one row above it, and keep the feet.
  */
-function cutShadowBar(px: Uint8Array, size: number): { rows: number; cut: number } {
+function cutShadowBar(px: Uint8Array, size: number): { rows: number; cut: number; kept: number } {
   const lum = (x: number, y: number): number => {
     const o = (y * size + x) * 4;
     return (0.299 * px[o] + 0.587 * px[o + 1] + 0.114 * px[o + 2]) / 255;
@@ -216,7 +216,7 @@ function cutShadowBar(px: Uint8Array, size: number): { rows: number; cut: number
       }
     }
   }
-  if (y0 < 4) return { rows: 0, cut: 0 };
+  if (y0 < 4) return { rows: 0, cut: 0, kept: 0 };
   let widest = 0;
   for (let y = 0; y < size; y++) {
     const w = run(y);
@@ -227,31 +227,64 @@ function cutShadowBar(px: Uint8Array, size: number): { rows: number; cut: number
   const w0 = run(y0);
   const w1 = run(y0 - 1);
   const w2 = run(y0 - 2);
-  // one row: a wide line with a clearly narrower row above it
-  if (w0 >= widest * 0.2 && w0 >= 6 && w1 < w0 * 0.8) {
-    let cut = 0;
-    for (let x = 0; x < size; x++) {
-      if (!dark(x, y0)) continue;
-      const o = (y0 * size + x) * 4;
-      px[o] = px[o + 1] = px[o + 2] = px[o + 3] = 0;
-      cut++;
+  const feet = Math.max(run(y0 - 2), run(y0 - 3), 1);
+  // A pixel under the body is a foot or a toe, never the bar: keep anything with content above it.
+  const openAbove = (x: number, y: number): boolean => {
+    for (let dy = 1; dy <= 2; dy++) {
+      const yy = y - dy;
+      if (yy < 0) continue;
+      for (let dx = -1; dx <= 1; dx++) {
+        const xx = x + dx;
+        if (xx < 0 || xx >= size) continue;
+        if (px[(yy * size + xx) * 4 + 3]) return false;
+      }
     }
-    return { rows: 1, cut };
+    return true;
+  };
+  // The feet are the content in the two rows above the bar. Anything outside that span is a bar wing, and a
+  // bar wing can never be a foot, so it is safe to cut. Inside the span, only a pixel with open space above it
+  // is cut.
+  let spanLo = size;
+  let spanHi = -1;
+  for (const y of [y0 - 2, y0 - 3]) {
+    if (y < 0) continue;
+    for (let x = 0; x < size; x++) {
+      if (!px[(y * size + x) * 4 + 3]) continue;
+      if (x < spanLo) spanLo = x;
+      if (x > spanHi) spanHi = x;
+    }
   }
-  // two rows: the second row is wide as well, and still wider than the feet above it by 20%
-  if (w0 >= widest * 0.2 && w0 >= 6 && w1 >= widest * 0.2 && w1 >= w2 * 1.2) {
+  const clear = (rows: number[]): { rows: number; cut: number; kept: number } => {
     let cut = 0;
-    for (const y of [y0, y0 - 1]) {
+    let kept = 0;
+    for (const y of rows) {
       for (let x = 0; x < size; x++) {
         if (!dark(x, y)) continue;
+        const wing = x < spanLo - 1 || x > spanHi + 1;
+        if (!wing && !openAbove(x, y)) {
+          kept++;
+          continue;
+        }
         const o = (y * size + x) * 4;
         px[o] = px[o + 1] = px[o + 2] = px[o + 3] = 0;
         cut++;
       }
     }
-    return { rows: 2, cut };
+    return { rows: rows.length, cut, kept };
+  };
+  // width rule: one wide line with a clearly narrower row above it
+  if (w0 >= widest * 0.2 && w0 >= 6 && w1 < w0 * 0.8) return clear([y0]);
+  // depth rule: two rows deep, each at least 20% wider than the feet row, with a narrower row above
+  if (
+    w0 >= widest * 0.2 &&
+    w0 >= 6 &&
+    w0 >= feet * 1.2 &&
+    w1 >= feet * 1.2 &&
+    w2 < Math.min(w0, w1) * 0.8
+  ) {
+    return clear([y0, y0 - 1]);
   }
-  return { rows: 0, cut: 0 };
+  return { rows: 0, cut: 0, kept: 0 };
 }
 
 /** The background is the most common colour on the border. Anything close to it is not the creature. */
@@ -514,6 +547,12 @@ function clean(px: Uint8Array, size: number): { px: Uint8Array; colours: number;
     'quarrycub', // the stone plates on the fur
     'gneissel', // the bands along the body
     'capacitoad', // the storm in its sacs
+    'joulet', // the copper tooth and the cream belly
+    'dynamo', // the glow core and the copper coils
+    'thundershrike', // the yellow beak and the lightning
+    'snowlet', // the ice crust along its spine
+    'grimlet', // the book and the glasses
+    'nocturne', // the cream cheeks on the deep purple
   ]);
   const cap = GLOW_ART.has(KEY) || glow >= 8 ? 18 : 14;
   // The rim colour starts at the palette ink and can be pushed one step darker by the value check below.
@@ -921,10 +960,8 @@ for (const f of files) {
   KEY = key;
   let { px, colours, warm, cap, glow, gap, pushed, rimHex, forced } = clean(reduced, SPRITE);
   // A detached island is a shadow or dust, not the creature. A join, however thin, keeps the island.
-  const islands = dropDetached(px, SPRITE);
-  // the shadow's outline is joined to the feet, so it is cut after the islands, by size and darkness only
-  const bar = cutShadowBar(px, SPRITE);
-  // the rows first: the hue guard may swap this sprite back to its pre-slate mapping before anything is written
+  // the hue guard first: it may swap this sprite back to its pre-slate mapping, and a shape cut made before the
+  // swap is lost with it. Islands and the shadow bar run after, so their fix survives a colour revert.
   let rows = rowsOf(px, SPRITE);
   const before = OLD_ROWS.get(key);
   const hueBefore = before && before.length ? meanHueRows(before) : null;
@@ -940,6 +977,9 @@ for (const f of files) {
       hueAfter = hueBefore;
     }
   }
+  const islands = dropDetached(px, SPRITE);
+  const bar = cutShadowBar(px, SPRITE);
+  if (islands.dropped.length || islands.sparks.length || bar.cut) rows = rowsOf(px, SPRITE);
   writeFileSync(`${OUT_ART}/${key}.png`, png(SPRITE, SPRITE, px));
   for (const k of [1, 2, 4]) writeFileSync(`${OUT_REVIEW}/${key}-x${k}.png`, png(SPRITE * k, SPRITE * k, scale(px, SPRITE, k)));
   // the silhouette test: one flat colour, so the shape can be judged alone
@@ -977,7 +1017,7 @@ for (const f of files) {
       `${islands.dropped.length ? `, dropped shadow ${islands.dropped.join('+')} px` : ''}` +
       `${islands.keptSmall.length ? `, kept small island ${islands.keptSmall.join('+')} px` : ''}` +
       `${islands.sparks.length ? `, dropped spark ${islands.sparks.join('+')} px` : ''}` +
-      `${bar.rows ? `, cut shadow line ${bar.cut} px in ${bar.rows} rows` : ''}` +
+      `${bar.rows ? `, cut shadow line ${bar.cut} px in ${bar.rows} rows (kept ${bar.kept} px under a foot)` : ''}` +
       `, hue ${hueBefore === null ? '?' : Math.round(hueBefore)} -> ${hueAfter === null ? '?' : Math.round(hueAfter)} (moved ${Math.round(moved)} deg)` +
       `${keptOld ? ', KEPT OLD MAPPING' : ''}`,
   );
