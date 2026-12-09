@@ -282,7 +282,7 @@ function palette(
  * body on the top-left edge only, and it stops where a limb covers the body, because that pixel has
  * its own top edge. It is off for every species not in the set, so no old sprite changes.
  */
-const RIM_LEFT = new Set(['Spriglet', 'Emberling', 'Mossip', 'Finlet', 'Pebblit', 'Shadeling']);
+const RIM_LEFT = new Set(['Spriglet', 'Emberling', 'Mossip', 'Finlet', 'Pebblit', 'Shadeling', 'Thistlevine', 'Briarwold']);
 
 function rimLight(g: Grid): void {
   const h = g.length;
@@ -11876,6 +11876,111 @@ function heroEye(
 }
 
 
+/**
+ * Thistlevine, stage 2 of the Spriglet line, on the same Firefox base as Spriglet.
+ *
+ * What it adds: it stands up on longer legs, the head is carried low and forward, and the two blunt
+ * buds have opened into a collar of hooked thorns through the shoulders. The tail is the same tail,
+ * one size up. The eyes are smaller than Spriglet's, because the head is longer.
+ */
+function thistlevineHero(ctx: Ctx): void {
+  const { g, p, bob, mood } = ctx;
+  const ground = 60;
+  const top = 2 + bob;
+  const coat = mix(p.body, p.belly, 0.3);
+  const shade = mix(p.dark, p.body, 0.35);
+  const white = lighten(p.belly, 0.62);
+  const accent = lighten(p.accent, 0.2);
+  const thorn = mix(p.dark, INK, 0.2);
+  const edge = INK;
+  // Tail: the same three clumps as Spriglet, one size up.
+  ellipse(g, 24, ground - 8, 6, 5, shade);
+  ellipse(g, 20, ground - 20, 6, 5, shade);
+  ellipse(g, 25, ground - 32, 7, 6, shade);
+  put(g, 21, ground - 14, INK);
+  put(g, 22, ground - 26, INK);
+  // Body: taller, chest forward, waist in, standing on long hind legs.
+  poly(g, [[22, ground - 1], [21, top + 34], [25, top + 22], [32, top + 16], [39, top + 20], [43, top + 28], [42, top + 36], [38, ground - 1]], coat);
+  thickLine(g, 38, top + 21, 35, top + 30, 1, shade);
+  // Head carried low and forward on a longer neck.
+  poly(g, [[36, top + 20], [42, top + 14], [50, top + 16], [52, top + 22], [44, top + 26]], coat);
+  ellipse(g, 46, top + 18, 9, 8, coat);
+  poly(g, [[50, top + 20], [58, top + 24], [56, top + 29], [49, top + 27]], coat);
+  poly(g, [[40, top + 10], [41, top + 3], [46, top + 11]], coat);
+  poly(g, [[49, top + 11], [53, top + 4], [55, top + 13]], coat);
+  heroEye(g, 43, top + 18, 2, white, shade, mood);
+  heroEye(g, 51, top + 19, 2, white, shade, mood);
+  rect(g, 51, top + 26, 5, 1, INK);
+  put(g, 57, top + 24, INK);
+  // The feature this stage adds: a collar of hooked thorns grown through the shoulders.
+  for (const [x, y, dx, dy] of [[27, top + 18, -3, -5], [32, top + 14, -1, -6], [38, top + 14, 2, -6], [44, top + 17, 4, -4]] as [number, number, number, number][]) {
+    // A hooked thorn: a triangle three pixels wide at the base, tipped with the accent.
+    poly(g, [[x - 2, y], [x + dx, y + dy], [x + 2, y]], thorn);
+    put(g, x + dx, y + dy, accent);
+  }
+  // Front legs long and straight, hind leg crouched.
+  poly(g, [[33, ground - 18], [37, ground - 18], [38, ground - 1], [32, ground - 1]], coat);
+  poly(g, [[39, ground - 18], [43, ground - 18], [44, ground - 1], [38, ground - 1]], coat);
+  rect(g, 38, ground - 17, 1, 16, INK);
+  poly(g, [[21, ground - 16], [29, ground - 18], [32, ground - 8], [27, ground - 1], [21, ground - 1]], shade);
+  for (const x of [33, 36, 40, 43]) put(g, x, ground - 2, shade);
+  rect(g, 20, ground - 1, 25, 1, edge);
+}
+
+/**
+ * Briarwold, stage 3 of the Spriglet line, on the same Firefox base.
+ *
+ * What it adds: the thorn collar has become the body. A bramble mantle covers the back and shoulders,
+ * the stone heart shows through one gap, the legs are long, the head is small and carried low, and
+ * the whole animal leans forward. The tail is the same three clumps, at its biggest.
+ */
+function briarwoldHero(ctx: Ctx): void {
+  const { g, p, bob, mood } = ctx;
+  const ground = 60;
+  const top = 1 + bob;
+  const coat = mix(p.body, p.belly, 0.3);
+  const shade = mix(p.dark, p.body, 0.35);
+  const bramble = mix(p.dark, INK, 0.15);
+  const white = lighten(p.belly, 0.62);
+  const accent = lighten(p.accent, 0.2);
+  const stone = lighten(p.belly, 0.1);
+  const edge = INK;
+  // Tail: three clumps, the biggest in the line.
+  ellipse(g, 24, ground - 10, 7, 6, shade);
+  ellipse(g, 18, ground - 24, 7, 6, shade);
+  ellipse(g, 24, ground - 38, 8, 7, shade);
+  put(g, 19, ground - 17, INK);
+  put(g, 20, ground - 31, INK);
+  // Long legs under a leaning body.
+  poly(g, [[26, ground - 1], [24, top + 34], [28, top + 22], [36, top + 16], [44, top + 20], [47, top + 30], [45, ground - 1]], coat);
+  // The bramble mantle: the collar of stage 2 grown over the whole back and shoulders.
+  poly(g, [[22, top + 30], [24, top + 16], [32, top + 8], [42, top + 10], [48, top + 20], [47, top + 30], [38, top + 34], [28, top + 34]], bramble);
+  for (const [x, y, dx, dy] of [[26, top + 12, -4, -4], [33, top + 7, -1, -6], [41, top + 8, 3, -5], [47, top + 15, 5, -3], [48, top + 24, 5, 2]] as [number, number, number, number][]) {
+    poly(g, [[x - 2, y], [x + dx, y + dy], [x + 2, y]], bramble);
+    put(g, x + dx, y + dy, accent);
+  }
+  // The stone heart: small, ringed in ink, in a gap of the bramble.
+  ellipse(g, 34, top + 23, 3, 3, INK);
+  ellipse(g, 34, top + 23, 2, 2, stone);
+  put(g, 33, top + 22, lighten(stone, 0.4));
+  // Head small and low, carried forward of the mantle.
+  ellipse(g, 50, top + 26, 8, 7, coat);
+  poly(g, [[54, top + 27], [61, top + 31], [59, top + 36], [53, top + 34]], coat);
+  poly(g, [[45, top + 19], [46, top + 13], [50, top + 20]], coat);
+  poly(g, [[52, top + 20], [56, top + 14], [57, top + 22]], coat);
+  heroEye(g, 47, top + 26, 2, white, shade, mood);
+  heroEye(g, 54, top + 27, 2, white, shade, mood);
+  rect(g, 54, top + 33, 5, 1, INK);
+  put(g, 60, top + 31, INK);
+  // Four long legs, two front and two hind, each with a gap of ink.
+  poly(g, [[36, ground - 20], [40, ground - 20], [41, ground - 1], [35, ground - 1]], coat);
+  poly(g, [[42, ground - 20], [46, ground - 20], [47, ground - 1], [41, ground - 1]], coat);
+  rect(g, 41, ground - 19, 1, 18, INK);
+  poly(g, [[25, ground - 18], [33, ground - 20], [36, ground - 9], [31, ground - 1], [25, ground - 1]], shade);
+  for (const x of [36, 39, 43, 46]) put(g, x, ground - 2, shade);
+  rect(g, 24, ground - 1, 24, 1, edge);
+}
+
 /* ---------------------------------------------------------- real animals.
  * Method pass 0.76.50. These ten are built from an animal, not from parts: one closed body
  * outline, a head that is a head, legs that reach the ground, and two ink tones only. The parts
@@ -11910,9 +12015,12 @@ function sprigletHero(ctx: Ctx): void {
   const edge = INK;
   // Tail: the base's biggest shape, a bushy mass up the left side, wider than the chest.
   poly(g, [[6, ground - 6], [3, top + 34], [7, top + 18], [16, top + 10], [22, top + 18], [21, top + 34], [19, ground - 8]], shade);
-  poly(g, [[9, ground - 12], [7, top + 32], [11, top + 20], [16, top + 15], [18, top + 24], [16, ground - 14]], low);
-  // Chest and hip: slim, leaning forward, the hind leg crouched under the hip.
-  poly(g, [[19, ground - 1], [19, top + 34], [24, top + 22], [32, top + 18], [38, top + 24], [39, top + 36], [36, ground - 1]], coat);
+  poly(g, [[11, ground - 14], [9, top + 31], [12, top + 22], [15, top + 18], [16, top + 25], [14, ground - 16]], low);
+  // Chest and hip: the chest bulges forward under the neck, the waist pulls in behind it.
+  poly(g, [[19, ground - 1], [19, top + 34], [23, top + 24], [30, top + 18], [37, top + 21], [41, top + 28], [40, top + 36], [36, ground - 1]], coat);
+  // Shoulder line: one darker curve from the neck down to the top of the front leg.
+  thickLine(g, 36, top + 22, 33, top + 30, 1, shade);
+  thickLine(g, 33, top + 30, 32, top + 38, 1, shade);
   poly(g, [[18, ground - 16], [28, ground - 18], [32, ground - 1], [20, ground - 1]], shade);
   // Head high, muzzle forward, two tall ears - the base's fox head.
   ellipse(g, 40, top + 14, 11, 10, coat);
@@ -11953,8 +12061,8 @@ function emberlingHero(ctx: Ctx): void {
   const white = lighten(p.belly, 0.62);
   const accent = lighten(p.accent, 0.2);
   const edge = INK;
-  // Deep chest at the front, waist behind it, rump high - the base's hound body.
-  poly(g, [[10, ground - 1], [10, top + 28], [16, top + 20], [26, top + 18], [34, top + 22], [40, top + 30], [40, ground - 1]], fur);
+  // Hound body: the chest drops below the front legs, the belly rises to the hind leg.
+  poly(g, [[10, ground - 1], [10, top + 28], [16, top + 20], [26, top + 18], [34, top + 22], [41, top + 30], [42, ground - 3], [36, ground - 3], [32, ground - 8], [22, ground - 9], [16, ground - 5], [13, ground - 1]], fur);
   // Tail up behind, a thick wedge, not a stick.
   poly(g, [[12, top + 28], [2, top + 18], [5, top + 9], [13, top + 13], [18, top + 24]], fur);
   // Neck: the head sits on the chest, joined by a wedge, not floating above it.
@@ -12015,7 +12123,9 @@ function finletHero(ctx: Ctx): void {
   heroEye(g, 15, top + 12, 4, white, mix(back, INK, 0.4), mood);
   rect(g, 8, top + 17, 4, 1, INK);
   put(g, 8, top + 16, INK);
-  thickLine(g, 24, top + 6, 24, top + 22, 1, mix(back, INK, 0.35));
+  thickLine(g, 23, top + 6, 26, top + 12, 1, mix(back, INK, 0.35));
+  thickLine(g, 26, top + 12, 26, top + 18, 1, mix(back, INK, 0.35));
+  thickLine(g, 26, top + 18, 23, top + 23, 1, mix(back, INK, 0.35));
   // It floats: a contact shadow on the floor, not feet.
   rect(g, 12, ground - 2, 34, 1, edge);
 }
@@ -12069,13 +12179,20 @@ function mossipHero(ctx: Ctx): void {
   const edge = INK;
   // One soft mass, wide at the base, the head merged into the top of it.
   poly(g, [[8, ground - 6], [6, top + 26], [12, top + 12], [24, top + 4], [38, top + 5], [50, top + 14], [55, top + 30], [52, ground - 6]], skin);
-  // Two small arms, the base's stubs.
-  poly(g, [[7, top + 26], [1, top + 30], [3, top + 36], [9, top + 34]], skin);
-  poly(g, [[54, top + 28], [60, top + 32], [58, top + 38], [52, top + 36]], skin);
+  // Two arms in two segments, each ending in a rounded hand.
+  poly(g, [[8, top + 24], [4, top + 28], [6, top + 33], [10, top + 31]], skin);
+  poly(g, [[5, top + 32], [1, top + 35], [3, top + 40], [8, top + 38]], skin);
+  ellipse(g, 3, top + 39, 2, 2, skin);
+  poly(g, [[53, top + 26], [58, top + 30], [56, top + 35], [52, top + 33]], skin);
+  poly(g, [[57, top + 34], [61, top + 37], [59, top + 42], [54, top + 40]], skin);
+  ellipse(g, 60, top + 41, 2, 2, skin);
   // Wispy tail: three short spikes under the body.
-  poly(g, [[20, ground - 7], [18, ground - 1], [24, ground - 5]], shade);
-  poly(g, [[30, ground - 7], [30, ground - 1], [34, ground - 5]], shade);
-  poly(g, [[40, ground - 7], [42, ground - 1], [46, ground - 6]], shade);
+  thickLine(g, 21, ground - 8, 20, ground - 4, 2, shade);
+  thickLine(g, 20, ground - 4, 19, ground - 1, 1, shade);
+  thickLine(g, 31, ground - 8, 31, ground - 4, 2, shade);
+  thickLine(g, 31, ground - 4, 31, ground - 1, 1, shade);
+  thickLine(g, 41, ground - 8, 42, ground - 4, 2, shade);
+  thickLine(g, 42, ground - 4, 43, ground - 1, 1, shade);
   // Eyes on domes at the top, and a wide mouth across the front.
   ellipse(g, 22, top + 8, 7, 6, skin);
   ellipse(g, 40, top + 8, 7, 6, skin);
@@ -12110,10 +12227,17 @@ function pebblitHero(ctx: Ctx): void {
   poly(g, [[24, top + 2], [26, top - 4], [30, top + 3]], shell);
   poly(g, [[36, top + 2], [40, top - 4], [42, top + 4]], shell);
   poly(g, [[48, top + 10], [54, top + 8], [52, top + 16]], shell);
-  // Plate lines, three, in the lighter tone.
-  rect(g, 24, top + 12, 12, 1, plate);
-  rect(g, 38, top + 14, 12, 1, plate);
-  rect(g, 22, top + 22, 26, 1, plate);
+  // Four plates: the seams curve with the dome instead of running straight across it.
+  thickLine(g, 30, top + 4, 30, top + 12, 1, plate);
+  thickLine(g, 30, top + 12, 28, top + 20, 1, plate);
+  thickLine(g, 28, top + 20, 24, top + 28, 1, plate);
+  thickLine(g, 30, top + 12, 40, top + 10, 1, plate);
+  thickLine(g, 40, top + 10, 48, top + 16, 1, plate);
+  thickLine(g, 28, top + 20, 40, top + 18, 1, plate);
+  thickLine(g, 40, top + 18, 50, top + 24, 1, plate);
+  // The rim band along the bottom of the shell, one tone darker.
+  thickLine(g, 20, top + 30, 34, top + 33, 1, mix(shell, INK, 0.25));
+  thickLine(g, 34, top + 33, 50, top + 28, 1, mix(shell, INK, 0.25));
   // Head out at the front and low, with a big eye and a mouth.
   poly(g, [[16, top + 18], [8, top + 22], [6, top + 30], [14, top + 34], [20, top + 30]], skin);
   heroEye(g, 12, top + 25, 3, white, mix(skin, INK, 0.4), mood);
@@ -12230,14 +12354,18 @@ function shadelingHero(ctx: Ctx): void {
   const glow = lighten(p.belly, 0.35);
   const white = lighten(p.belly, 0.5);
   const edge = INK;
-  // The tail: one coil from the floor up the left side and back to the haunch.
-  const pts: [number, number][] = [[12, ground - 3], [8, ground - 14], [14, ground - 26], [24, ground - 30]];
-  for (let i = 1; i < pts.length; i++) {
-    thickLine(g, pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], 5, shade);
-  }
-  for (let i = 1; i < pts.length; i++) {
-    thickLine(g, pts[i - 1][0], pts[i - 1][1] - 2, pts[i][0], pts[i][1] - 2, 1, rim);
-  }
+  // The tail: three clumps of fur, each thicker than the last, curling up the left side.
+  ellipse(g, 12, ground - 6, 6, 5, shade);
+  ellipse(g, 9, ground - 16, 6, 5, shade);
+  ellipse(g, 14, ground - 26, 7, 6, shade);
+  ellipse(g, 22, ground - 31, 6, 5, shade);
+  // Fur breaks: one ink notch between the clumps, so the tail is clumps and not a tube.
+  put(g, 10, ground - 11, INK);
+  put(g, 11, ground - 21, INK);
+  put(g, 18, ground - 28, INK);
+  // The rim runs along the top of the clumps.
+  thickLine(g, 8, ground - 20, 12, ground - 30, 1, rim);
+  thickLine(g, 12, ground - 30, 20, ground - 34, 1, rim);
   // The sitting body: a haunch on the floor and a chest that carries the head.
   poly(g, [[20, ground - 1], [19, ground - 16], [26, ground - 24], [36, ground - 22], [40, ground - 12], [40, ground - 1]], shade);
   poly(g, [[30, ground - 8], [36, ground - 8], [37, ground - 1], [30, ground - 1]], shade);
@@ -12338,6 +12466,10 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     sprigletHero(ctx);
   } else if (species.name === 'Emberling') {
     emberlingHero(ctx);
+  } else if (species.name === 'Thistlevine') {
+    thistlevineHero(ctx);
+  } else if (species.name === 'Briarwold') {
+    briarwoldHero(ctx);
   } else if (species.name === 'Finlet') {
     finletHero(ctx);
   } else if (species.name === 'Coilit') {

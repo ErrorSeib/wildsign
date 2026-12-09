@@ -1,6 +1,26 @@
 # Handoff
 
-Updated 2026-12-09 (v0.76.54). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-09 (v0.76.55). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Current build: v0.76.55 - eight species on base shapes, and one full line
+
+- **The method:** base sprite from Willibab's Retromon pack (credit in `docs/ART.md` 1a), read for its
+  body plan, then our species redrawn on it. Eight species use it: Spriglet, Thistlevine, Briarwold
+  (all on **Firefox**), Emberling (Firehound), Mossip (Ghost), Finlet (Fish), Pebblit (Turtle),
+  Shadeling (Eel).
+- **The Spriglet line works.** Stage 1 round and big-eyed; stage 2 stands up and opens a collar of
+  hooked thorns; stage 3 turns the collar into a bramble mantle with the stone heart showing. At 1x it
+  reads as one creature growing. Weak point: Briarwold's mantle is much darker than its body.
+- **The six faults from 0.76.54 are fixed** - see `docs/releases/0.76.55.md` for the table.
+- **Next art job:** the same three-stage treatment for the other starter lines (Emberling and Finlet
+  first), then more first-route species. Copy the base's chest and belly curve, not only its head.
+- Render: `C:\work\wildsign-review\art-0.76.55\sheet.html`.
+- Dup 0.872 worst, unchanged. Motion: no weak pose, no still species.
+
+## Open from earlier passes
+
+- 143 species still use the old parts method; 10 use the 0.76.50 real-animal plans; 8 use base shapes.
+- Bundle contract: boot chunk about 655 kB against 600 kB - see `docs/releases/0.76.49.md`.
 
 ## Current build: v0.76.54 - six species sit on hand-drawn base shapes
 

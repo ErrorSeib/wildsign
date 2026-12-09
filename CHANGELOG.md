@@ -1,3 +1,14 @@
+## [0.76.55] — six faults fixed, and the Spriglet line on one base body
+
+The six faults named last pass are fixed: Spriglet gets a chest curve and a shoulder line, Emberling
+a chest that drops below the front legs and a belly that rises, Mossip two-segment arms and 2 px
+wisps, Finlet a curved gill line, Pebblit four plates whose seams follow the dome, Shadeling a furry
+tail in three clumps.
+
+Thistlevine and Briarwold are rebuilt on the same Firefox base as Spriglet, so the line reads as one
+creature growing: stage 2 stands up and opens a collar of hooked thorns, stage 3 turns that collar
+into a bramble mantle with the stone heart showing. See `docs/releases/0.76.55.md`.
+
 ## [0.76.54] — six species rebuilt on Willibab base shapes
 
 Our own shapes were mediocre, so six species are now built on hand-drawn base sprites from Willibab's

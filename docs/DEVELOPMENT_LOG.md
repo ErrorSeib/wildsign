@@ -74,3 +74,15 @@ a recolour: our palette, our outline, our three tones, our rim.
 Mossip, Finlet and Pebblit pass. Spriglet and Shadeling pass weakly. Emberling fails on the torso,
 which is still a rectangle. The next pass should take the base's chest and belly curve, not just its
 head.
+
+### Entry 63 - 0.76.55: the faults fixed, and a whole line on one base
+
+Six targeted fixes, each one the fault named last pass: chest curve and shoulder line on Spriglet,
+a hound chest that drops below the front legs and a belly that rises on Emberling, two-segment arms
+and 2 px wisps on Mossip, a curved gill on Finlet, four dome-following plates on Pebblit, a furry
+three-clump tail on Shadeling.
+
+Then the method was proved on a line: Thistlevine and Briarwold now use the same Firefox base as
+Spriglet. Stage 2 stands up and opens a collar of hooked thorns; stage 3 turns the collar into a
+bramble mantle with the stone heart in a gap. At 1x the three read as one creature growing, with one
+weak point: Briarwold's mantle is much darker than its body, so it can read as a cloak.
