@@ -1,3 +1,23 @@
+## [0.76.99] — The slate is fenced in
+
+No new art. The slate hue did damage in 0.76.98: 68 of 70 sprites changed colour and gritling went from tan to
+blue-grey. Two new guards stop it.
+
+**Slate may only take a pixel that belongs to it.** A pixel can land on the slate ramp only when its own hue is
+within 30 degrees of slate, or when it is a low-saturation blue-grey. A warm pixel — tan, orange, red, brown — can
+no longer reach it.
+
+**A hard limit of 15 degrees per sprite.** Every sprite is compared against its pre-slate mapping in
+`old-index.ts`. If its mean hue would move more than 15 degrees, that sprite keeps the old mapping and the run
+says so. 14 sprites hit the limit this run and kept the old mapping. The biggest movers the guard
+turned back: pebblit 95 deg, charco 86 deg, scoria 50 deg, cindertail 38 deg, cobblet 31 deg, veilpup 29 deg.
+
+**The two-row shadow bar.** The bar is cut two rows deep only when the second row is also wide and still more
+than 20% wider than the feet above it. It ran on 16 sprite(s): Acorny, Cobblet, Coralit, Emberling, Finlet, Fluffin, Foamwright, Gneissel, Gritling, Gulpip, Kindlet, Marlbug, Permafrost, Pylonlet, Snowveil, Zaplet.
+No foot and no toe is touched.
+
+Value gaps under 100 are unchanged: krakenet 59, obsidrake 66, battic 68, boughbeast 68, hearthbug 77, sablet 87, flintlet 90.
+
 ## [0.76.98] — Palette slate, one-row shadow line, whole-set reproof
 
 No new art. Three fixes, and every one of the 70 sprites was rebuilt through them.

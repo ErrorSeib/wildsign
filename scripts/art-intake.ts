@@ -26,7 +26,7 @@ import { SPECIES } from '../src/game/creatures';
 const INCOMING = 'refrence/incoming';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.98';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.99';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;
@@ -89,11 +89,51 @@ const PAL: { hex: string; rgb: RGB; lum: number; sat: number }[] = SPRITE_SLOTS.
 const INK = PAL.reduce((a, b) => (a.lum <= b.lum ? a : b)).hex;
 const WHITE = PAL.reduce((a, b) => (a.lum >= b.lum ? a : b)).hex;
 
-/** Nearest palette entry, weighted to keep hue honest: a green must not land on a grey. */
+/**
+ * Nearest palette entry, weighted to keep hue honest: a green must not land on a grey.
+ *
+ * The slate ramp is guarded. Slate sits close to a desaturated grey, so an unguarded nearest lets it take warm
+ * pixels: a tan body landed on blue-grey. Slate may only take a pixel whose own hue is within 30 degrees of
+ * slate, or a pixel that is itself a low-saturation blue-grey.
+ */
+const SLATE_HUE = hueOf(...hexToRgb('#6E7F96'));
+const SLATE_SET = new Set(
+  PAL.filter((p) => {
+    if (p.sat < 0.12) return false; // a neutral is not slate
+    const d = Math.abs(((hueOf(p.rgb[0], p.rgb[1], p.rgb[2]) - SLATE_HUE + 540) % 360) - 180);
+    return d < 40;
+  }).map((p) => p.hex),
+);
+
+function hueOf(r: number, g: number, b: number): number {
+  const mx = Math.max(r, g, b);
+  const mn = Math.min(r, g, b);
+  const d = mx - mn;
+  if (d === 0) return 0;
+  let h: number;
+  if (mx === r) h = ((g - b) / d) % 6;
+  else if (mx === g) h = (b - r) / d + 2;
+  else h = (r - g) / d + 4;
+  return (h * 60 + 360) % 360;
+}
+
+function hexToRgb(hex: string): [number, number, number] {
+  const h = hex.replace('#', '');
+  return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+}
+
 function nearest(r: number, g: number, b: number): string {
   let best = PAL[0];
   let bestD = Infinity;
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const sat = max === 0 ? 0 : (max - min) / max;
+  const hue = hueOf(r, g, b);
+  const nearSlate = Math.abs(((hue - SLATE_HUE + 540) % 360) - 180) <= 30;
+  const paleGrey = sat < 0.2 && hue >= 180 && hue <= 260;
+  const slateOk = nearSlate || paleGrey;
   for (const p of PAL) {
+    if (!slateOk && SLATE_SET.has(p.hex)) continue;
     const dr = r - p.rgb[0];
     const dg = g - p.rgb[1];
     const db = b - p.rgb[2];
@@ -186,16 +226,32 @@ function cutShadowBar(px: Uint8Array, size: number): { rows: number; cut: number
   // narrower. One row only, so a foot above the line is never touched.
   const w0 = run(y0);
   const w1 = run(y0 - 1);
-  const bar = w0 >= widest * 0.2 && w0 >= 6 && w1 < w0 * 0.8;
-  if (!bar) return { rows: 0, cut: 0 };
-  let cut = 0;
-  for (let x = 0; x < size; x++) {
-    if (!dark(x, y0)) continue;
-    const o = (y0 * size + x) * 4;
-    px[o] = px[o + 1] = px[o + 2] = px[o + 3] = 0;
-    cut++;
+  const w2 = run(y0 - 2);
+  // one row: a wide line with a clearly narrower row above it
+  if (w0 >= widest * 0.2 && w0 >= 6 && w1 < w0 * 0.8) {
+    let cut = 0;
+    for (let x = 0; x < size; x++) {
+      if (!dark(x, y0)) continue;
+      const o = (y0 * size + x) * 4;
+      px[o] = px[o + 1] = px[o + 2] = px[o + 3] = 0;
+      cut++;
+    }
+    return { rows: 1, cut };
   }
-  return { rows: 1, cut };
+  // two rows: the second row is wide as well, and still wider than the feet above it by 20%
+  if (w0 >= widest * 0.2 && w0 >= 6 && w1 >= widest * 0.2 && w1 >= w2 * 1.2) {
+    let cut = 0;
+    for (const y of [y0, y0 - 1]) {
+      for (let x = 0; x < size; x++) {
+        if (!dark(x, y)) continue;
+        const o = (y * size + x) * 4;
+        px[o] = px[o + 1] = px[o + 2] = px[o + 3] = 0;
+        cut++;
+      }
+    }
+    return { rows: 2, cut };
+  }
+  return { rows: 0, cut: 0 };
 }
 
 /** The background is the most common colour on the border. Anything close to it is not the creature. */
@@ -676,6 +732,87 @@ function scale(px: Uint8Array, size: number, k: number): Uint8Array {
   return out;
 }
 
+
+// ---------------------------------------------------------------- the pre-slate mapping
+/**
+ * `old-index.ts` is the sprite set from before the slate hue went in. The set is held to a hard limit: if a
+ * sprite's mean hue moves more than 15 degrees against its old self, that sprite keeps the old mapping. Without
+ * it the slate can quietly re-hue a whole creature, and the numbers showed it did: 68 of 70 changed.
+ */
+const OLD_INDEX_PATH = 'C:/work/wildsign-review/intake-0.76.98/old-index.ts';
+const OLD_ROWS = (() => {
+  const out = new Map<string, string[]>();
+  let cur: string | null = null;
+  let text = '';
+  try {
+    text = readFileSync(OLD_INDEX_PATH, 'utf8');
+  } catch {
+    return out;
+  }
+  for (const line of text.split('\n')) {
+    const head = line.trim().match(/^'([a-z0-9_]+)': \[$/);
+    if (head) {
+      cur = head[1];
+      out.set(cur, []);
+      continue;
+    }
+    const row = line.trim();
+    if (cur && row.startsWith("'") && row.endsWith("',")) out.get(cur)!.push(row.slice(1, -2));
+  }
+  return out;
+})();
+
+function rowsOf(px: Uint8Array, size: number): string[] {
+  const rows: string[] = [];
+  for (let y = 0; y < size; y++) {
+    let row = '';
+    for (let x = 0; x < size; x++) {
+      const o = (y * size + x) * 4;
+      row += px[o + 3] ? `#${((px[o] << 16) | (px[o + 1] << 8) | px[o + 2]).toString(16).padStart(6, '0')} ` : '. ';
+    }
+    rows.push(row.trimEnd());
+  }
+  return rows;
+}
+
+function rowsToPx(rows: string[], size: number): Uint8Array {
+  const out = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) {
+    const tokens = (rows[y] ?? '').split(' ').filter(Boolean);
+    for (let x = 0; x < size; x++) {
+      const t = tokens[x];
+      if (!t || t === '.' || t[0] !== '#' || t.length < 7) continue;
+      const [r, g, b] = toRgb(t);
+      const o = (y * size + x) * 4;
+      out[o] = r;
+      out[o + 1] = g;
+      out[o + 2] = b;
+      out[o + 3] = 255;
+    }
+  }
+  return out;
+}
+
+/** Mean hue over every coloured pixel, so one bright accent cannot outvote the body. */
+function meanHueRows(rows: string[]): number | null {
+  let xs = 0;
+  let ys = 0;
+  for (const row of rows) {
+    for (const t of row.split(' ')) {
+      if (!t || t[0] !== '#' || t.length < 7) continue;
+      const [r, g, b] = toRgb(t);
+      const mx = Math.max(r, g, b);
+      const mn = Math.min(r, g, b);
+      if (mx === 0 || (mx - mn) / mx < 0.15) continue;
+      const h = (hueOf(r, g, b) * Math.PI) / 180;
+      xs += Math.cos(h);
+      ys += Math.sin(h);
+    }
+  }
+  if (xs === 0 && ys === 0) return null;
+  return ((Math.atan2(ys, xs) * 180) / Math.PI + 360) % 360;
+}
+
 // ---------------------------------------------------------------- run
 const files = readdirSync(INCOMING)
   .filter((f) => /\.(png|jpe?g)$/i.test(f))
@@ -782,11 +919,27 @@ for (const f of files) {
   const box = trim(raw, mask);
   const reduced = boxReduce(raw, mask, box, SPRITE);
   KEY = key;
-  const { px, colours, warm, cap, glow, gap, pushed, rimHex, forced } = clean(reduced, SPRITE);
+  let { px, colours, warm, cap, glow, gap, pushed, rimHex, forced } = clean(reduced, SPRITE);
   // A detached island is a shadow or dust, not the creature. A join, however thin, keeps the island.
   const islands = dropDetached(px, SPRITE);
   // the shadow's outline is joined to the feet, so it is cut after the islands, by size and darkness only
   const bar = cutShadowBar(px, SPRITE);
+  // the rows first: the hue guard may swap this sprite back to its pre-slate mapping before anything is written
+  let rows = rowsOf(px, SPRITE);
+  const before = OLD_ROWS.get(key);
+  const hueBefore = before && before.length ? meanHueRows(before) : null;
+  let hueAfter = meanHueRows(rows);
+  let moved = 0;
+  let keptOld = false;
+  if (hueBefore !== null && hueAfter !== null) {
+    moved = Math.abs(((hueAfter - hueBefore + 540) % 360) - 180);
+    if (moved > 15) {
+      keptOld = true;
+      px = rowsToPx(before!, SPRITE);
+      rows = before!;
+      hueAfter = hueBefore;
+    }
+  }
   writeFileSync(`${OUT_ART}/${key}.png`, png(SPRITE, SPRITE, px));
   for (const k of [1, 2, 4]) writeFileSync(`${OUT_REVIEW}/${key}-x${k}.png`, png(SPRITE * k, SPRITE * k, scale(px, SPRITE, k)));
   // the silhouette test: one flat colour, so the shape can be judged alone
@@ -798,22 +951,25 @@ for (const f of files) {
     sil[i * 4 + 1] = ig;
     sil[i * 4 + 2] = ib;
     sil[i * 4 + 3] = 255;
-    sil[i * 4 + 3] = 255;
   }
   writeFileSync(`${OUT_REVIEW}/${key}-silhouette-x4.png`, png(SPRITE * 4, SPRITE * 4, scale(sil, SPRITE, 4)));
 
-  // the loader index: rows of hex or '.' for empty, so the game can build a grid synchronously
-  const rows: string[] = [];
-  for (let y = 0; y < SPRITE; y++) {
-    let row = '';
-    for (let x = 0; x < SPRITE; x++) {
-      const o = (y * SPRITE + x) * 4;
-      row += px[o + 3] ? `#${((px[o] << 16) | (px[o + 1] << 8) | px[o + 2]).toString(16).padStart(6, '0')}` + ' ' : '. ';
-    }
-    rows.push(row.trimEnd());
-  }
   index.push(`  '${key}': [\n${rows.map((r) => `    '${r}',`).join('\n')}\n  ],`);
-  report.push({ key, species: sp.name, src: `${raw.w}x${raw.h}`, colours, box: `${box.w}x${box.h}`, cap, warm, valueGap: Math.round(gap * 255), faceForced: forced });
+  report.push({
+    key,
+    species: sp.name,
+    src: `${raw.w}x${raw.h}`,
+    colours,
+    box: `${box.w}x${box.h}`,
+    cap,
+    warm,
+    valueGap: Math.round(gap * 255),
+    faceForced: forced,
+    hueBefore: hueBefore === null ? null : Math.round(hueBefore),
+    hueAfter: hueAfter === null ? null : Math.round(hueAfter),
+    hueMoved: Math.round(moved),
+    keptOld,
+  });
   console.log(
     `${sp.name}: ${raw.w}x${raw.h} -> ${SPRITE}x${SPRITE}, ${colours}/${cap} colours, glow ${glow}${
       warm ? `, cheek ${warm}` : ''
@@ -821,7 +977,9 @@ for (const f of files) {
       `${islands.dropped.length ? `, dropped shadow ${islands.dropped.join('+')} px` : ''}` +
       `${islands.keptSmall.length ? `, kept small island ${islands.keptSmall.join('+')} px` : ''}` +
       `${islands.sparks.length ? `, dropped spark ${islands.sparks.join('+')} px` : ''}` +
-      `${bar.rows ? `, cut shadow line ${bar.cut} px in ${bar.rows} rows` : ''}`,
+      `${bar.rows ? `, cut shadow line ${bar.cut} px in ${bar.rows} rows` : ''}` +
+      `, hue ${hueBefore === null ? '?' : Math.round(hueBefore)} -> ${hueAfter === null ? '?' : Math.round(hueAfter)} (moved ${Math.round(moved)} deg)` +
+      `${keptOld ? ', KEPT OLD MAPPING' : ''}`,
   );
 }
 
