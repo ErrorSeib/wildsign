@@ -12106,6 +12106,234 @@ function grow(pts: [number, number][], cx: number, cy: number): [number, number]
   return pts.map(([x, y]) => [x + Math.sign(x - cx), y + Math.sign(y - cy)] as [number, number]);
 }
 
+
+// ---------------------------------------------------------------------------------------------------
+// Route 1, hand drawn - 0.76.66.
+//
+// Millrace Path is the first route. Its grass rolls these species (`zones.ts`, `millrace_path`), so
+// these are the creatures a player actually meets first. Each one is a hand-built spec below: the body
+// from `roundBody()` and the ink from `grow()`, so the ink weight, the four tones, the shadow to the
+// lower right and the eye weight are the same as the three starters. Only the body plan changes.
+// ---------------------------------------------------------------------------------------------------
+
+type RouteKind = 'mound' | 'puff' | 'cap' | 'bird' | 'rock' | 'kit' | 'coil' | 'flower';
+
+interface RouteHandSpec {
+  kind: RouteKind;
+  /** Half-width and half-height of the body, in grid pixels. */
+  rx: number;
+  ry: number;
+  /** Where the crown of the body sits. */
+  top: number;
+  /** The second material: its colour, its size and where it sits. */
+  belly?: { x: number; y: number; rx: number; ry: number; col: string; edge: string };
+  /** Marks that make the species read at 1x, in the accent colour. */
+  mark: 'dots' | 'ruff' | 'cap' | 'beak' | 'crack' | 'bolt' | 'rings' | 'petals';
+}
+
+const ROUTE_HAND: Record<string, RouteHandSpec> = {
+  // Millrace Path grass, in the order the table rolls them.
+  Mossip: { kind: 'mound', rx: 17, ry: 12, top: 34, mark: 'dots' },
+  Fluffin: { kind: 'puff', rx: 15, ry: 15, top: 30, mark: 'ruff' },
+  Creepcap: { kind: 'cap', rx: 11, ry: 8, top: 26, mark: 'cap' },
+  Chirpet: { kind: 'bird', rx: 13, ry: 14, top: 30, mark: 'beak' },
+  Pebblit: { kind: 'rock', rx: 16, ry: 14, top: 32, mark: 'crack' },
+  Zaplet: { kind: 'kit', rx: 14, ry: 13, top: 32, mark: 'bolt' },
+  Coilit: { kind: 'coil', rx: 15, ry: 13, top: 28, mark: 'rings' },
+  Petalpuff: { kind: 'flower', rx: 14, ry: 14, top: 32, mark: 'petals' },
+};
+
+/**
+ * One route creature, drawn to the starters' rules. The spec picks the body plan, the tones come from
+ * the species' own ramp, and the face, feet and contact shadow are the family's.
+ */
+function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
+  const { g, p, bob, mood, name } = ctx;
+  const t = heroTones(p, name);
+  const ground = 60;
+  const cy = spec.top + spec.ry + bob;
+  const cx = 43;
+  const pale = lighten(p.belly, 0.08);
+  const accent = t.hi;
+
+  const eyes = (ex: number, ey: number, big: number, small: number): void => {
+    battlerEye(g, ex, ey, big, 'round', EYE_W, INK, mood);
+    battlerEye(g, ex + big + small + 1, ey + 1, small, 'round', EYE_W, INK, mood);
+    thickLine(g, ex - big + 1, ey - big - 1, ex + big - 2, ey - big - 2, 1, INK);
+    thickLine(g, ex + big + small + 2, ey - small - 2, ex + big + small * 2, ey - small - 2, 1, INK);
+    put(g, ex + 2, ey + big + 3, INK);
+    put(g, ex + 3, ey + big + 4, INK);
+    put(g, ex + 4, ey + big + 3, INK);
+  };
+  const feet = (y: number, lx: number, rx2: number, w: number): void => {
+    rect(g, cx + lx, y - 3, w, 3, t.dark);
+    rect(g, cx + lx, y - 1, w, 1, INK);
+    rect(g, cx + rx2, y - 2, w - 1, 2, t.dark);
+    rect(g, cx + rx2, y - 1, w - 1, 1, INK);
+    for (let x = cx - spec.rx - 6; x <= cx + spec.rx + 2; x++) put(g, x, ground, mix(INK, '#120f0c', 0.5));
+  };
+
+  if (spec.kind === 'rock') {
+    // Angular, because stone does not sit in a circle: eight hard corners, same ink and shading.
+    const pts: [number, number][] = [
+      [cx - spec.rx, cy + 2], [cx - spec.rx + 5, cy - spec.ry + 2], [cx - 2, cy - spec.ry],
+      [cx + spec.rx - 6, cy - spec.ry + 4], [cx + spec.rx, cy - 1], [cx + spec.rx - 4, cy + spec.ry - 2],
+      [cx + 1, cy + spec.ry], [cx - spec.rx + 4, cy + spec.ry - 3],
+    ];
+    poly(g, grow(pts, cx, cy), INK);
+    poly(g, pts, t.base);
+    poly(g, [[cx - 10, cy - 4], [cx - 2, cy - spec.ry + 3], [cx + 6, cy - 6], [cx - 4, cy + 2]], t.dark);
+    poly(g, [[cx - 11, cy - 8], [cx - 4, cy - spec.ry + 1], [cx - 1, cy - 6], [cx - 8, cy - 4]], lighten(t.base, 0.22));
+    poly(g, [[cx + 4, cy + 4], [cx + spec.rx - 2, cy], [cx + spec.rx - 5, cy + spec.ry - 3], [cx + 2, cy + spec.ry - 2]], t.deep);
+    eyes(cx - 7, cy - 3, 6, 4);
+    feet(ground, -11, 4, 8);
+    return;
+  }
+
+  if (spec.kind === 'coil') {
+    // Serpent: two flat rings on the ground and the neck rising out of them, then the family's head.
+    ellipse(g, cx - 2, ground - 6, spec.rx, 6, t.dark);
+    ellipse(g, cx - 2, ground - 6, spec.rx - 6, 3, t.base);
+    ellipse(g, cx + 1, ground - 12, spec.rx - 5, 5, t.base);
+    for (const yy of [ground - 16, ground - 11]) {
+      thickLine(g, cx - spec.rx + 3, yy, cx - spec.rx + 3, yy + 4, 1, INK);
+      thickLine(g, cx + spec.rx - 6, yy, cx + spec.rx - 6, yy + 4, 1, INK);
+    }
+    const neck: [number, number][] = [[cx - 4, ground - 14], [cx - 2, cy + 6], [cx + 9, cy + 6], [cx + 8, ground - 14]];
+    poly(g, grow(neck, cx + 3, cy + 22), INK);
+    poly(g, neck, t.base);
+    const head = roundBody(cx + 4, cy + 3, spec.rx - 4, spec.ry - 2, 1);
+    poly(g, grow(head, cx + 4, cy + 3), INK);
+    poly(g, head, t.base);
+    poly(g, [[cx + 5, cy - 4], [cx + 15, cy + 1], [cx + 13, cy + 8], [cx + 4, cy + 8]], t.dark);
+    poly(g, [[cx - 6, cy - 4], [cx + 1, cy - 9], [cx + 6, cy - 5], [cx - 2, cy - 1]], lighten(t.base, 0.22));
+    // Tongue, the accent, one line.
+    thickLine(g, cx + 8, cy + 8, cx + 11, cy + 12, 1, INK);
+    put(g, cx + 12, cy + 13, accent);
+    put(g, cx + 13, cy + 13, accent);
+    eyes(cx - 3, cy - 1, 6, 4);
+    for (let x = cx - spec.rx - 3; x <= cx + spec.rx; x++) put(g, x, ground, mix(INK, '#120f0c', 0.5));
+    return;
+  }
+
+  const body = spec.kind === 'mound' ? roundBody(cx, cy, spec.rx, spec.ry, 4) : roundBody(cx, cy, spec.rx, spec.ry, 2);
+  poly(g, grow(body, cx, cy), INK);
+  poly(g, body, t.base);
+
+  // The same four tones every route creature gets: pale upper left, dark lower right, deep at the base.
+  poly(g, [[cx - spec.rx + 4, cy - spec.ry + 5], [cx - 2, cy - spec.ry], [cx + 4, cy - spec.ry + 6], [cx - 6, cy - 2]], lighten(t.base, 0.22));
+  poly(g, [[cx + 3, cy + 2], [cx + spec.rx - 1, cy - 4], [cx + spec.rx - 1, cy + spec.ry - 5], [cx + 4, cy + spec.ry - 1]], t.dark);
+  poly(g, [[cx - spec.rx + 4, cy + spec.ry - 4], [cx + spec.rx - 3, cy + spec.ry - 5], [cx + spec.rx - 6, cy + spec.ry], [cx - spec.rx + 6, cy + spec.ry]], t.deep);
+
+  if (spec.kind === 'cap') {
+    // Mushroom: the cap is the material, the stalk is the belly, and the cap overhangs the eyes.
+    rect(g, cx - 6, cy - 4, 13, ground - cy - 2, pale);
+    rect(g, cx + 4, cy - 4, 3, ground - cy - 2, mix(pale, '#6a5a44', 0.35));
+    rect(g, cx - 7, cy - 4, 1, ground - cy - 2, INK);
+    const cap: [number, number][] = [];
+    for (let a = 0; a <= 20; a++) {
+      const th = Math.PI + (a / 20) * Math.PI;
+      cap.push([Math.round(cx + Math.cos(th) * (spec.rx + 6)), Math.round(cy - 6 + Math.sin(th) * (spec.ry + 2))]);
+    }
+    cap.push([cx + spec.rx + 6, cy - 2], [cx - spec.rx - 6, cy - 2]);
+    poly(g, grow(cap, cx, cy - 4), INK);
+    poly(g, cap, t.base);
+    poly(g, [[cx - 10, cy - 10], [cx - 2, cy - spec.ry - 9], [cx + 8, cy - 9]], lighten(t.base, 0.22));
+    poly(g, [[cx + 2, cy - 8], [cx + spec.rx + 5, cy - 4], [cx + spec.rx + 5, cy - 2], [cx + 2, cy - 3]], t.dark);
+    // Pale spots on the cap, the accent.
+    for (const [sx, sy, r] of [[-9, -12, 2], [-1, -15, 2], [8, -11, 1]] as [number, number, number][]) {
+      ellipse(g, cx + sx, cy + sy, r, r - 1, accent);
+    }
+    eyes(cx - 5, cy + 9, 5, 3);
+    feet(ground, -9, 2, 7);
+    return;
+  }
+
+  if (spec.kind === 'bird' || spec.kind === 'puff' || spec.kind === 'flower') {
+    // A wing on the near side, the family's pale ruff, and the feather or petal accent on the crown.
+    poly(g, [[cx + 1, cy + 2], [cx + spec.rx - 1, cy - 3], [cx + spec.rx - 2, cy + spec.ry - 6], [cx + 2, cy + spec.ry - 5]], t.dark);
+    thickLine(g, cx + 4, cy + 4, cx + spec.rx - 4, cy + 6, 1, INK);
+  }
+
+  if (spec.kind === 'flower') {
+    for (let i = 0; i < 5; i++) {
+      const a = Math.PI * (1.08 + (i / 5) * 0.84);
+      const px = Math.round(cx + Math.cos(a) * (spec.rx - 1));
+      const py = Math.round(cy + Math.sin(a) * (spec.ry - 1));
+      ellipse(g, px, py, 4, 3, accent);
+      thickLine(g, px - 2, py - 3, px + 2, py - 3, 1, INK);
+    }
+    ellipse(g, cx - 1, cy - spec.ry + 1, 4, 3, mix(accent, '#d8b24a', 0.5));
+  }
+
+  if (spec.kind === 'puff') {
+    // A puffbird: two small inked wings low on the body and a short beak, so the ball reads as a bird.
+    for (const [wx, dir] of [[cx - spec.rx + 3, -1], [cx + spec.rx - 7, 1]] as [number, number][]) {
+      const w: [number, number][] = [
+        [wx, cy + 2], [wx + 5 * dir, cy + 5], [wx + 4 * dir, cy + 11], [wx + 1 * dir, cy + 9],
+      ];
+      poly(g, w, t.dark);
+      for (let i = 0; i < 3; i++) thickLine(g, w[i][0], w[i][1], w[i + 1][0], w[i + 1][1], 1, INK);
+    }
+    const bx = cx + spec.rx - 4;
+    poly(g, [[bx, cy - 2], [bx + 7, cy + 1], [bx, cy + 4]], accent);
+    thickLine(g, bx, cy - 2, bx + 7, cy + 1, 1, INK);
+    thickLine(g, bx + 7, cy + 1, bx, cy + 4, 1, INK);
+  }
+
+  if (spec.kind === 'bird') {
+    // Beak, crest and a tail feather in the accent, the three reads that say "bird" at 1x.
+    const bx = cx + spec.rx - 3;
+    poly(g, [[bx, cy - 1], [bx + 9, cy + 2], [bx, cy + 5]], accent);
+    thickLine(g, bx, cy - 1, bx + 9, cy + 2, 1, INK);
+    thickLine(g, bx + 9, cy + 2, bx, cy + 5, 1, INK);
+    poly(g, [[cx - 9, cy - spec.ry + 2], [cx - 6, cy - spec.ry - 5], [cx - 1, cy - spec.ry + 1]], accent);
+    thickLine(g, cx - 9, cy - spec.ry + 2, cx - 6, cy - spec.ry - 5, 1, INK);
+    thickLine(g, cx - 6, cy - spec.ry - 5, cx - 1, cy - spec.ry + 1, 1, INK);
+    poly(g, [[cx - spec.rx + 1, cy + 5], [cx - spec.rx - 6, cy], [cx - spec.rx - 5, cy + 8]], accent);
+    thickLine(g, cx - spec.rx + 1, cy + 5, cx - spec.rx - 6, cy, 1, INK);
+    thickLine(g, cx - spec.rx - 6, cy, cx - spec.rx - 5, cy + 8, 1, INK);
+  }
+
+  if (spec.kind === 'kit') {
+    // Ears and a tail, so a round body reads as a small quadruped.
+    for (const [bx, dir] of [[cx - 8, -1], [cx + 6, 1]] as [number, number][]) {
+      poly(g, [[bx, cy - spec.ry + 3], [bx + 3 * dir, cy - spec.ry - 5], [bx + 7 * dir, cy - spec.ry + 4]], t.base);
+      thickLine(g, bx, cy - spec.ry + 3, bx + 3 * dir, cy - spec.ry - 5, 1, INK);
+      thickLine(g, bx + 3 * dir, cy - spec.ry - 5, bx + 7 * dir, cy - spec.ry + 4, 1, INK);
+    }
+    // The bolt tail: two hard zigzags in the accent, the species mark.
+    const tx = cx + spec.rx - 1;
+    const ty = cy + 4;
+    const zig: [number, number][] = [[tx, ty], [tx + 7, ty - 6], [tx + 4, ty - 6], [tx + 9, ty - 13], [tx + 3, ty - 9], [tx + 5, ty - 5], [tx, ty + 1]];
+    poly(g, zig, accent);
+    for (let i = 1; i < zig.length - 1; i++) thickLine(g, zig[i][0], zig[i][1], zig[i + 1][0], zig[i + 1][1], 1, INK);
+  }
+
+  if (spec.kind === 'mound') {
+    // Moss: three dots of the accent on the crown and a damp band at the base.
+    for (const [dx, dy] of [[-9, -6], [-2, -9], [5, -6]] as [number, number][]) {
+      ellipse(g, cx + dx, cy + dy, 2, 2, accent);
+    }
+    rect(g, cx - spec.rx + 5, cy + spec.ry - 3, spec.rx * 2 - 11, 2, mix(t.deep, '#2a3a2a', 0.4));
+  }
+
+  // The belly, with the cel edge, wherever the species has one.
+  if (spec.kind !== 'mound' || spec.belly) {
+    const b = spec.belly ?? { x: cx - 2, y: cy + spec.ry - 7, rx: 9, ry: 5, col: pale, edge: mix(pale, '#6a5a44', 0.35) };
+    ellipse(g, b.x, b.y, b.rx, b.ry, b.col);
+    rect(g, b.x - b.rx + 1, b.y - 1, b.rx * 2 - 3, 1, b.edge);
+  }
+
+  if (spec.mark === 'dots') {
+    put(g, cx + 1, cy + spec.ry - 8, accent);
+    put(g, cx + 2, cy + spec.ry - 8, accent);
+  }
+
+  eyes(cx - 6, cy - 3, 6, 4);
+  feet(ground, -spec.rx + 5, spec.rx - 9, 8);
+}
+
 /**
  * Emberling, hand drawn - 0.76.65.
  *
@@ -13023,7 +13251,10 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     geo: {},
   };
   let generic = false;
-  if (species.name === 'Spriglet') {
+  const handSpec = activeMode() === 'old' ? undefined : ROUTE_HAND[species.name];
+  if (handSpec) {
+    routeOne(ctx, handSpec);
+  } else if (species.name === 'Spriglet') {
     // The old build stays reachable: `setPaletteMode('old')` renders the pre-battler Spriglet.
     if (activeMode() === 'old') sprigletHero(ctx);
     // The 0.76.60 battler survives for the proof sheet, so the two can be judged side by side.

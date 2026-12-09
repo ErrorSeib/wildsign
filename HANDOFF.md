@@ -1,6 +1,25 @@
 # Handoff
 
-Updated 2026-12-09 (v0.76.65). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-09 (v0.76.66). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Current build: v0.76.66
+
+- **Route 1 is Millrace Path** (`zones.ts`, `millrace_path`). Eight of its species are hand drawn this
+  pass through one table, `ROUTE_HAND` + `routeOne()` in `creatureArt.ts`: Mossip, Fluffin, Creepcap,
+  Chirpet, Pebblit, Zaplet, Coilit, Petalpuff. The body plan comes from the species (`mound`, `puff`,
+  `cap`, `bird`, `rock`, `kit`, `coil`, `flower`); the ink, tones, shadow and eye weight are shared.
+- **Twenty-one species on this route still use the older builds** - continue from the `encounters` list
+  in `millrace_path`, highest weight first.
+- **Starters** stay as they are: Spriglet, Emberling, Finlet, drawn by hand in 0.76.64 and 0.76.65.
+- **The owner has not answered yes or no.** Do not start the wider dex until he does.
+- Review sheet: `C:\work\wildsign-review\art-0.76.66\sheet.html`.
+- Machine rule: one dev server on 3000, stopped at the end; no parallel build; eight of eight gates in
+  one run, with a 200 from 127.0.0.1:3000 before `test:text`.
+
+## Parked
+
+- The remaining species still use the old builds; the owner rejected the 0.76.60 battler set.
+- Reference sheets: the owner sends downscaled copies.
 
 ## Current build: v0.76.65
 

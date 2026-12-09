@@ -1,3 +1,11 @@
+## [0.76.66] — Route 1, drawn by hand
+
+Millrace Path is the first route, so its grass table is the first content call. Eight of its species are
+now hand drawn on the starters' rules: Mossip, Fluffin, Creepcap, Chirpet, Pebblit, Zaplet, Coilit and
+Petalpuff. Birds, a stone, a serpent and a mushroom keep their own body plans; the ink weight, the four
+tones, the lower-right shadow and the eye weight match the starters. No new palette colours, and the other
+21 species on the route are untouched. See `docs/releases/0.76.66.md`.
+
 ## [0.76.65] — the exes carry the new Spriglet, and all three starters are drawn
 
 Repacked in the fixed order so the installer and the portable exe carry the hand-drawn Spriglet, and
