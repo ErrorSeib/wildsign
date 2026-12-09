@@ -48,7 +48,7 @@ const urls = await page.evaluate(() =>
 );
 
 // The families this review pass touched, plus one untouched control (Pyrewolf).
-const WORLD_SPECIES = ['Pebblit', 'Cragjaw', 'Titanslate', 'Gritling', 'Shalefist', 'Bedrockon', 'Flintlet', 'Flintlance', 'Marlbug', 'Marlcarapace', 'Quarrycub', 'Quarryclaw', 'Gneissel', 'Sandwrithe', 'Basaltine', 'Cobbleknight', 'Obsidrake', 'Monolith', 'Coalit', 'Slagmaw', 'Magmafang', 'Wickling', 'Torchling', 'Pyrelord', 'Ashling', 'Ashwarden', 'Sootling', 'Sootclaw', 'Kindlet', 'Kindlemaw', 'Charco', 'Charhide', 'Scoria', 'Cindertail', 'Emberling', 'Cinderpup', 'Pyrewolf', 'Hearthbug', 'Krakenet', 'Mothlet', 'Veilmoth', 'Driftling', 'Driftwing', 'Swifttail', 'Talonstorm', 'Cloudpup', 'Cloudhound', 'Kitewing', 'Stormcrow', 'Breezlet', 'Aetherplume', 'Pipwing', 'Swoopclaw', 'Galecrest', 'Finlet', 'Shoalfin', 'Tidalisk', 'Krakenet', 'Foamwright', 'Acorny', 'Oakenby', 'Timberlord', 'Vinesque', 'Vinewrithe', 'Petalpuff', 'Petalash', 'Stalklet', 'Rootling', 'Rootgrave', 'Sunbloom', 'Boughbeast', 'Spriglet', 'Thistlevine', 'Briarwold', 'Fernick', 'Frondrake', 'Elderfrond', 'Snowlet', 'Frostail', 'Flurrit', 'Flurrend', 'Chillbug', 'Chillcarapace', 'Frostcub', 'Frostjaw', 'Glacierine', 'Glaciern', 'Permafrost', 'Snowveil'];
+const WORLD_SPECIES = ['Zaplet', 'Sparkspur', 'Coilit', 'Coilfang', 'Staticub', 'Staticlaw', 'Battic', 'Batticlaw', 'Pylonlet', 'Pyloncrest', 'Joulet', 'Joulefang', 'Thundershrike', 'Voltmane', 'Arcwyrm', 'Capacitoad', 'Dynamo', 'Pebblit', 'Cragjaw', 'Titanslate', 'Gritling', 'Shalefist', 'Bedrockon', 'Flintlet', 'Flintlance', 'Marlbug', 'Marlcarapace', 'Quarrycub', 'Quarryclaw', 'Gneissel', 'Sandwrithe', 'Basaltine', 'Cobbleknight', 'Obsidrake', 'Monolith', 'Coalit', 'Slagmaw', 'Magmafang', 'Wickling', 'Torchling', 'Pyrelord', 'Ashling', 'Ashwarden', 'Sootling', 'Sootclaw', 'Kindlet', 'Kindlemaw', 'Charco', 'Charhide', 'Scoria', 'Cindertail', 'Emberling', 'Cinderpup', 'Pyrewolf', 'Hearthbug', 'Krakenet', 'Mothlet', 'Veilmoth', 'Driftling', 'Driftwing', 'Swifttail', 'Talonstorm', 'Cloudpup', 'Cloudhound', 'Kitewing', 'Stormcrow', 'Breezlet', 'Aetherplume', 'Pipwing', 'Swoopclaw', 'Galecrest', 'Finlet', 'Shoalfin', 'Tidalisk', 'Krakenet', 'Foamwright', 'Acorny', 'Oakenby', 'Timberlord', 'Vinesque', 'Vinewrithe', 'Petalpuff', 'Petalash', 'Stalklet', 'Rootling', 'Rootgrave', 'Sunbloom', 'Boughbeast', 'Spriglet', 'Thistlevine', 'Briarwold', 'Fernick', 'Frondrake', 'Elderfrond', 'Snowlet', 'Frostail', 'Flurrit', 'Flurrend', 'Chillbug', 'Chillcarapace', 'Frostcub', 'Frostjaw', 'Glacierine', 'Glaciern', 'Permafrost', 'Snowveil'];
 
 const SPECIES = [
   // One 1x capture per body-plan family, so the torso work is checked at play scale and not
@@ -72,6 +72,21 @@ const SPECIES = [
   'Emberling',
   'Coalit',
   'Cobbleknight',
+  'Zaplet',
+  'Sparkspur',
+  'Coilit',
+  'Coilfang',
+  'Staticub',
+  'Staticlaw',
+  'Battic',
+  'Batticlaw',
+  'Pylonlet',
+  'Pyloncrest',
+  'Joulet',
+  'Joulefang',
+  'Thundershrike',
+  'Voltmane',
+  'Arcwyrm',
   'Pebblit',
   'Cragjaw',
   'Titanslate',

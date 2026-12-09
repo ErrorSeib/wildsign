@@ -1,3 +1,17 @@
+## [0.76.45] — Volt finished
+
+The Volt rule went in first: straight bolts at hard angles, the bright core inside the outline and
+never on it, the solid body holding the silhouette, counted sparks, and a Volt plate that stands on
+end so it cannot be read as a Stone plate.
+
+Zaplet to Sparkspur grows by bolt segments, Coilit to Coilfang by turns and a jaw arc, Staticub to
+Staticlaw by wire loops, Battic to Batticlaw by sail and code, Pylonlet to Pyloncrest by crown and
+cell, Joulet to Joulefang by fang arc and fires. Thundershrike, Voltmane and Arcwyrm are drawn.
+Capacitoad and Dynamo were checked and left alone. Every metal part is built from body and dark, so
+the accent2 trap cannot make a Volt come out mauve.
+
+See `docs/releases/0.76.45.md`.
+
 ## [0.76.44] — Stone finished
 
 The Stone rule went in first: flat plate faces at hard corners, three values with the dark line at

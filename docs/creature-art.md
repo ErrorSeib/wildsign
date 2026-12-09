@@ -158,3 +158,45 @@ accent is allowed on one small thing: a spark, a furnace seam, a reed in a marl 
 
 **Check the nearest finished Stone creature in the same frame before commit,** and check any new
 shell or plate against Charhide (Ember), the Verdant carapace and the Frost plate.
+
+# Volt: straight bolts, counted (0.76.45)
+
+**THE FIRST RULE: a bolt is straight segments meeting at hard angles.** Two to four segments, each
+1 px wide, at 90 or 45 degrees to the last. A wiggly line of single pixels is a fuzzy smear at 1x,
+and a smear is not lightning. A bolt that is 2 px wide is a rope.
+
+**A bolt has three values, and the brightest one sits inside the bolt, never on its outline.** The
+outline is `mix(dark, INK, 0.5)`, the body is `mix(accent, light`, 0.4)` and the core is
+`lighten(accent, 0.5)` on **one** pixel at the elbow of the bolt. A bright core that touches the
+outline breaks the silhouette and the bolt reads as a white blob.
+
+**The solid part holds the silhouette, as with fire.** A creature that is all arc has no outline:
+the body must be at least two thirds of the ink. Volts ride on fur, cable, plate or wing - the arc
+is a detail on a dark shape, never the shape itself.
+
+**Sparks, arcs and beads are counted and spaced.** Three, five or seven. Sparks sit on a rhythm -
+the same 4-6 px gap, along one line or a fan. A scatter of bright pixels reads as noise at 1x and
+as a glitch at world scale.
+
+**A coil, a cell, a plate and a rod are four different things, and none is a Stone plate.**
+- a **coil** is a spiral of 1 px turns around a gap, wound tight at the head, never a tube;
+- a **cell** is a small rect with a lit cap and a dark base, taller than it is wide;
+- a **plate** on a Volt creature is thin - 3 px - with a bright rim, and it is always standing on
+  end or angled, unlike a Stone plate which lies flat;
+- a **rod** (a pylon, a pin) is vertical, 2-3 px wide, with a bead at the top.
+
+A Volt plate must not copy a Stone plate (flat, wide, three-value) and must not copy a Gale swept
+slate (long, thin, tilted back). Check both in the same frame.
+
+**Growth adds bolt segments, arcs or bead count - never a longer or thicker single bolt.** Zaplet
+carries two segments; Sparkspur carries six in three forks and a bead at each fork. Two stages of
+the same family must differ in the number of pieces, not in the size of one piece.
+
+**Watch the accent2 trap.** Volt's second type tints `accent`, so an arc built from accent on a
+Volt/Stone comes out green and on a Volt/Ember comes out cream. Build the body from `belly`,
+`lighten(body)` and `dark`, and keep the arc to one small piece - or accept copper on a Volt/Ember
+and say so.
+
+**Check the nearest finished Volt creature and the nearest Stone creature in the same frame before
+commit.** Capacitoad and Dynamo were already drawn, and what they prove is the rule above: both
+hold a solid silhouette and carry a small, counted arc.

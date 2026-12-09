@@ -1,7 +1,32 @@
 # Handoff
 
-Updated 2026-12-09 (v0.76.44). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-09 (v0.76.45). Read `AGENTS.md` first, then `ROADMAP.md`.
 
+## Current build: v0.76.45 - Volt is finished
+
+Done: every Route 1 line, the six stone figures, and all of Verdant, Tide, Gale, Ember, Stone and
+**Volt** (Capacitoad and Dynamo were already drawn and were left alone; Zaplet/Sparkspur,
+Coilit/Coilfang, Staticub/Staticlaw, Battic/Batticlaw, Pylonlet/Pyloncrest, Joulet/Joulefang,
+Thundershrike, Voltmane and Arcwyrm are new).
+
+Renders: `C:\\work\\wildsign-review\\art-0.76.45\\`.
+
+**Element order in the dex:** Verdant, Tide, Gale, Ember, Stone, Volt, Frost, Gloom. Verdant,
+Tide, Gale, Ember, Stone, Volt and Frost are done. **Gloom is next** and is the last element.
+
+**Volt rules (in `docs/creature-art.md`):** a bolt is straight segments at hard angles, 1 px wide;
+the bright core sits at an elbow inside the outline, never on it; the solid body holds two thirds
+of the ink; sparks are counted 3/5/7; a coil, a cell, a plate and a rod are four different things;
+a Volt plate stands on end; growth adds segments, arcs or beads.
+
+**Lessons that keep paying:** `ellipse(g, ..., null)` **erases** what it covers - never use it to
+inset a body. Anything drawn as separate pieces must overlap by at least 1 px or it splits into two
+masses on the hurt warp. Build metal from `mix(body, dark)`, never from `accent`: the second type
+tints it and a Volt/Gloom comes out mauve. Rebuild the spritesheet bundle after every edit, or you
+will review the previous pass.
+
+**Next, Gloom:** the last element. Check which of its species already have bespoke plans first, then
+write the Gloom rule, then draw family by family in dex order.
 ## Current build: v0.76.44 - Stone is finished
 
 Done: every Route 1 line, the six stone figures, all of Tide, all of Frost, all of Verdant, all of

@@ -2974,7 +2974,6 @@ function blobWisp(ctx: Ctx): void {
   // Halo for the breeze wisps: a real ring, not loose pixels.
   if (signature === 0) {
     ellipse(g, 32, cy - 20, 13, 5, p.accent);
-    ellipse(g, 32, cy - 20, 9, 2, null);
     put(g, 20, cy - 21, p.light);
     put(g, 43, cy - 19, p.light);
   }
@@ -3443,7 +3442,6 @@ function evolveBack(ctx: Ctx): void {
       // Flurrend's frost aura: a wide ring behind the body, so the creature
       // stands inside it instead of being painted out by it.
       ellipse(g, 32, 34 + bob, 21, 25, p.accent);
-      ellipse(g, 32, 34 + bob, 18, 22, null);
       for (let i = 0; i < 6; i++) {
         const a = (i / 6) * Math.PI * 2;
         put(g, 32 + Math.round(Math.cos(a) * 19), 34 + Math.round(Math.sin(a) * 23) + bob, p.light);
@@ -4955,9 +4953,482 @@ function basaltineColumn(ctx: Ctx): void {
   ctx.geo = { cx: 30, cy, rx: 16, ry: 12, hx: 31, hy: cy + 3, hr: 6, legTop: cy + 8, ground };
 }
 
-/** Ember, 0.76.43. Fire has no fixed outline, so the solid part holds the silhouette and the
- *  flame is always inside or above it. A plate is a rock wedge with a dark edge and a bright
- *  heat line in the seam; a tongue is a straight-sided wedge, never a round blob. */
+/** A counted bolt: straight 1 px segments at hard angles, one bright core at the first elbow. */
+function boltG(
+  g: Grid,
+  pts: [number, number][],
+  edge: string,
+  body: string,
+  core: string,
+): void {
+  for (let i = 1; i < pts.length; i++) thickLine(g, pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], 1, body);
+  for (const [x, y] of pts) put(g, x, y, body);
+  if (pts.length > 2) put(g, pts[1][0], pts[1][1], core);
+  put(g, pts[0][0], pts[0][1], edge);
+}
+
+/** Zaplet: a fist-sized puff with spiked fur, a tin collar ring and one two-segment bolt. */
+function zapletPuff(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const cy = ground - 11 + bob;
+  const edge = mix(p.dark, INK, 0.5);
+  const fur = mix(p.body, p.belly, 0.3);
+  const lit = lighten(fur, 0.22);
+  // Seven spikes of standing fur, counted around the top of the puff.
+  for (let i = 0; i < 7; i++) {
+    const x = 24 + i * 3;
+    poly(g, [[x, cy - 3], [x + 1, cy - 8 - (i % 2)], [x + 2, cy - 3]], fur);
+    thickLine(g, x, cy - 3, x + 1, cy - 8 - (i % 2), 1, edge);
+  }
+  ellipse(g, 32, cy + 1, 9, 6, fur);
+  rect(g, 25, cy - 1, 14, 4, lit);
+  // Tin collar ring: one small use of the accent.
+  rect(g, 27, cy + 5, 10, 1, mix(p.body, p.dark, 0.32));
+  put(g, 27, cy + 4, edge);
+  put(g, 36, cy + 4, edge);
+  // One bolt of two segments over the back, core inside.
+  boltG(g, [[43, cy - 13], [46, cy - 8], [44, cy - 4], [47, cy + 1]], edge, mix(mix(p.body, p.dark, 0.32), p.light, 0.45), lighten(mix(p.body, p.dark, 0.32), 0.35));
+  eye(g, 28, cy - 2, 2, 3);
+  eye(g, 35, cy - 2, 2, 3);
+  for (const x of [28, 34]) rect(g, x, cy + 6, 2, ground - cy - 6, mix(p.dark, fur, 0.3));
+  rect(g, 26, ground - 1, 14, 1, edge);
+}
+
+/** Sparkspur: the ruff set into five copper points and six bolt segments in three forks. */
+function sparkspurRuff(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const cy = ground - 19 + bob;
+  const edge = mix(p.dark, INK, 0.5);
+  const fur = mix(p.body, p.belly, 0.25);
+  const lit = lighten(fur, 0.2);
+  const arc = mix(mix(p.body, p.dark, 0.32), p.light, 0.45);
+  // Five copper points of the ruff, each 2 px apart, on a hard rim.
+  for (let i = 0; i < 5; i++) {
+    const x = 20 + i * 5;
+    poly(g, [[x, cy - 2], [x + 2, cy - 13 - (i === 2 ? 2 : 0)], [x + 4, cy - 2]], fur);
+    thickLine(g, x, cy - 2, x + 2, cy - 13 - (i === 2 ? 2 : 0), 1, edge);
+    put(g, x + 2, cy - 13 - (i === 2 ? 2 : 0), mix(p.body, p.dark, 0.32));
+  }
+  ellipse(g, 32, cy + 4, 12, 8, fur);
+  rect(g, 22, cy + 1, 20, 4, lit);
+  eye(g, 26, cy, 3, 4);
+  eye(g, 35, cy, 3, 4);
+  jawLine(g, p, 27, 37, cy + 8, true);
+  // Three forks of two segments: six bolts, a bead at each fork tip.
+  boltG(g, [[16, cy - 6], [12, cy - 11], [14, cy - 15]], edge, arc, lighten(mix(p.body, p.dark, 0.32), 0.35));
+  boltG(g, [[48, cy - 5], [52, cy - 9], [50, cy - 13]], edge, arc, lighten(mix(p.body, p.dark, 0.32), 0.35));
+  boltG(g, [[32, cy - 16], [35, cy - 21], [39, cy - 19]], edge, arc, lighten(mix(p.body, p.dark, 0.32), 0.35));
+  for (const [x, y] of [[14, cy - 15], [50, cy - 13], [39, cy - 19]]) put(g, x, y, mix(p.body, p.dark, 0.32));
+  for (const x of [26, 37]) rect(g, x, cy + 11, 3, ground - cy - 11, mix(p.dark, fur, 0.3));
+  rect(g, 23, ground - 1, 18, 1, edge);
+}
+
+/** Coilit: a live-wire snake in a flat coil, one turn per 2 px, lamp-bright eye. */
+function coilitCable(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const cy = ground - 12 + bob;
+  const edge = mix(p.dark, INK, 0.5);
+  const wire = mix(p.body, p.belly, 0.2);
+  const lit = lighten(wire, 0.25);
+  // A cable spiral, four turns, 3 px apart, with a riser at the open end of every turn so it
+  // reads as one wire coiled and not as a stack of bars.
+  for (let i = 0; i < 4; i++) {
+    const y = cy + 8 - i * 3;
+    const x0 = 24 + i;
+    const x1 = 40 - i;
+    thickLine(g, x0, y, x1, y, 2, i % 2 === 0 ? wire : lit);
+    thickLine(g, x0, y + 1, x1, y + 1, 1, p.dark);
+    thickLine(g, x1, y, x1 + 1, y - 3, 1, lit);
+    put(g, x0 - 1, y, edge);
+    put(g, x1, y, edge);
+  }
+  // Head raised off the top turn on a bent neck, blunt with a copper bead for an eye.
+  thickLine(g, 38, cy - 2, 45, cy - 6, 3, wire);
+  thickLine(g, 38, cy - 1, 45, cy - 5, 1, lit);
+  thickLine(g, 45, cy - 6, 52, cy - 9, 3, wire);
+  ellipse(g, 54, cy - 10, 4, 3, wire);
+  put(g, 56, cy - 12, edge);
+  put(g, 50, cy - 12, edge);
+  put(g, 52, cy - 11, mix(p.body, p.dark, 0.32));
+  // Two sparks, counted, on the coil.
+  put(g, 21, cy + 3, lighten(mix(p.body, p.dark, 0.32), 0.35));
+  put(g, 25, cy - 1, lighten(mix(p.body, p.dark, 0.32), 0.35));
+  rect(g, 20, ground - 1, 26, 1, edge);
+}
+function coilfangSpring(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const cy = ground - 26 + bob;
+  const edge = mix(p.dark, INK, 0.5);
+  const wire = mix(p.body, p.belly, 0.15);
+  const lit = lighten(wire, 0.22);
+  const arc = mix(mix(p.body, p.dark, 0.32), p.light, 0.4);
+  // Five turns of a braided spring, each turn two tones, with a riser between turns.
+  for (let i = 0; i < 5; i++) {
+    const y = cy + 14 - i * 4;
+    const x0 = 22 + i;
+    const x1 = 42 - i;
+    rect(g, x0, y, x1 - x0, 2, i % 2 === 0 ? wire : lit);
+    rect(g, x0, y + 2, x1 - x0, 1, p.dark);
+    thickLine(g, x1, y, x1 + 1, y - 4, 1, lit);
+    put(g, x0 - 1, y, edge);
+    put(g, x1 + 1, y - 4, edge);
+  }
+  // Neck rising from the top turn, jaw unhinged, storm-glass cheek.
+  thickLine(g, 30, cy - 4, 38, cy - 9, 3, wire);
+  thickLine(g, 30, cy - 3, 38, cy - 8, 1, lit);
+  poly(g, [[36, cy - 9], [48, cy - 14], [50, cy - 7], [38, cy - 4]], wire);
+  poly(g, [[38, cy - 4], [48, cy - 5], [46, cy], [39, cy - 1]], p.dark);
+  put(g, 50, cy - 7, edge);
+  put(g, 48, cy - 14, edge);
+  put(g, 40, cy - 11, mix(p.body, p.dark, 0.32));
+  // One live arc between the jaws: five segments, hard angles, core inside.
+  boltG(g, [[44, cy - 13], [46, cy - 9], [43, cy - 7], [46, cy - 4], [44, cy - 1]], edge, arc, lighten(mix(p.body, p.dark, 0.32), 0.35));
+  for (const [x, y] of [[18, cy + 12], [20, cy + 8], [30, cy + 16]]) put(g, x, y, lighten(mix(p.body, p.dark, 0.32), 0.35));
+  rect(g, 16, ground - 1, 32, 1, edge);
+}
+function staticubPuff(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const cy = ground - 10 + bob;
+  const edge = mix(p.dark, INK, 0.5);
+  const fur = mix(p.body, p.belly, 0.35);
+  const lit = lighten(fur, 0.25);
+  ellipse(g, 32, cy + 2, 10, 6, fur);
+  rect(g, 24, cy, 16, 3, lit);
+  // Three needles on the back, counted, 4 px apart, each with a bright tip.
+  for (let i = 0; i < 3; i++) {
+    const x = 26 + i * 5;
+    thickLine(g, x, cy - 3, x + 1, cy - 9, 1, edge);
+    put(g, x + 1, cy - 9, lighten(mix(p.body, p.dark, 0.32), 0.3));
+  }
+  eye(g, 28, cy - 1, 3, 3);
+  eye(g, 35, cy - 1, 3, 3);
+  jawLine(g, p, 29, 36, cy + 6, false);
+  for (const x of [26, 35]) rect(g, x, cy + 7, 3, ground - cy - 7, mix(p.dark, fur, 0.3));
+  // One spark at the paw, and the rock it rubbed on.
+  boltG(g, [[41, cy + 5], [44, cy + 8], [42, cy + 10]], edge, mix(mix(p.body, p.dark, 0.32), p.light, 0.4), lighten(mix(p.body, p.dark, 0.32), 0.35));
+  rect(g, 17, ground - 4, 7, 3, mix(p.dark, p.belly, 0.4));
+  rect(g, 17, ground - 4, 7, 1, lighten(mix(p.dark, p.belly, 0.4), 0.2));
+  rect(g, 24, ground - 1, 16, 1, edge);
+}
+
+/** Staticlaw: a ridge walker with a mane of five standing wire loops and an ozone smell. */
+function staticlawMane(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const cy = ground - 14 + bob;
+  const edge = mix(p.dark, INK, 0.5);
+  const fur = mix(p.body, p.belly, 0.3);
+  const lit = lighten(fur, 0.2);
+  const wire = mix(mix(p.body, p.dark, 0.32), p.light, 0.45);
+  // Low long body, four legs, tail.
+  ellipse(g, 30, cy + 5, 16, 7, fur);
+  rect(g, 16, cy + 2, 28, 3, lit);
+  ellipse(g, 46, cy - 1, 8, 7, fur);
+  rect(g, 41, cy - 3, 10, 3, lit);
+  for (const x of [19, 25, 36, 43]) rect(g, x, cy + 10, 3, ground - cy - 10, mix(p.dark, fur, 0.3));
+  rect(g, 10, cy + 1, 7, 2, mix(p.dark, fur, 0.4));
+  // Five wire loops standing along the spine, counted, 5 px apart.
+  for (let i = 0; i < 5; i++) {
+    const x = 20 + i * 5;
+    thickLine(g, x, cy + 1, x + 1, cy - 7, 1, wire);
+    thickLine(g, x + 1, cy - 7, x + 3, cy - 2, 1, wire);
+    put(g, x + 1, cy - 7, lighten(mix(p.body, p.dark, 0.32), 0.35));
+  }
+  put(g, 53, cy - 1, edge);
+  eye(g, 45, cy - 2, 3, 3);
+  jawLine(g, p, 46, 54, cy + 4, true);
+  rect(g, 16, ground - 1, 32, 1, edge);
+}
+
+/** Battic: a bat chick hanging upside down, two copper fangs too big for its face. */
+function batticChick(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const top = ground - 26 + bob;
+  const edge = mix(p.dark, INK, 0.5);
+  const body = mix(p.body, p.dark, 0.15);
+  const lit = lighten(body, 0.22);
+  // Feet grip the wire at the top; the body hangs from them.
+  rect(g, 30, top, 2, 5, edge);
+  rect(g, 34, top, 2, 5, edge);
+  rect(g, 24, top, 18, 1, edge);
+  ellipse(g, 32, top + 11, 8, 9, body);
+  rect(g, 26, top + 8, 9, 4, lit);
+  // Folded wings, two horns, and the fangs: two copper points below the face.
+  poly(g, [[24, top + 8], [20, top + 18], [26, top + 20], [27, top + 11]], mix(body, p.dark, 0.3));
+  poly(g, [[40, top + 8], [44, top + 18], [38, top + 20], [37, top + 11]], mix(body, p.dark, 0.3));
+  for (const [x, d] of [[28, -1], [36, 1]]) {
+    thickLine(g, x, top + 5, x + d * 2, top + 1, 1, edge);
+  }
+  eye(g, 27, top + 12, 3, 4);
+  eye(g, 34, top + 12, 3, 4);
+  // Two fangs, counted, one bright pixel in each.
+  poly(g, [[29, top + 18], [30, top + 23], [32, top + 18]], mix(p.body, p.dark, 0.32));
+  poly(g, [[33, top + 18], [34, top + 22], [36, top + 18]], mix(p.body, p.dark, 0.32));
+  put(g, 30, top + 21, lighten(mix(p.body, p.dark, 0.32), 0.35));
+  rect(g, 22, ground - 1, 20, 1, edge);
+}
+
+/** Batticlaw: ragged sail wings spread, jaw clicking a code between the fangs. */
+function batticlawSail(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const cy = ground - 18 + bob;
+  const edge = mix(p.dark, INK, 0.5);
+  const body = mix(p.body, p.dark, 0.2);
+  const lit = lighten(body, 0.18);
+  const arc = mix(mix(p.body, p.dark, 0.32), p.light, 0.4);
+  // Body in the middle, held by two ragged sails with torn edges.
+  ellipse(g, 32, cy + 4, 7, 9, body);
+  rect(g, 27, cy + 1, 8, 4, lit);
+  for (const d of [-1, 1]) {
+    poly(g, [
+      [32 + d * 6, cy - 2], [32 + d * 18, cy - 8], [32 + d * 20, cy + 2],
+      [32 + d * 16, cy + 1], [32 + d * 18, cy + 8], [32 + d * 12, cy + 5], [32 + d * 6, cy + 8],
+    ], mix(body, p.dark, 0.35));
+    thickLine(g, 32 + d * 6, cy - 2, 32 + d * 18, cy - 8, 1, edge);
+    thickLine(g, 32 + d * 18, cy - 8, 32 + d * 20, cy + 2, 1, edge);
+  }
+  // Head with the jaw open: two fangs and a four-segment code between them.
+  ellipse(g, 32, cy - 5, 5, 4, body);
+  put(g, 28, cy - 5, edge);
+  put(g, 36, cy - 5, edge);
+  eye(g, 29, cy - 6, 3, 3);
+  eye(g, 33, cy - 6, 3, 3);
+  poly(g, [[29, cy - 1], [30, cy + 4], [32, cy - 1]], mix(p.body, p.dark, 0.32));
+  poly(g, [[33, cy - 1], [34, cy + 4], [36, cy - 1]], mix(p.body, p.dark, 0.32));
+  boltG(g, [[31, cy - 1], [32, cy + 1], [30, cy + 2], [32, cy + 4]], edge, arc, lighten(mix(p.body, p.dark, 0.32), 0.35));
+  for (const [x, y] of [[14, cy - 12], [18, cy - 15], [50, cy - 12], [46, cy - 15]]) put(g, x, y, lighten(mix(p.body, p.dark, 0.32), 0.35));
+  rect(g, 14, ground - 1, 36, 1, edge);
+}
+
+/** Pylonlet: a knee-high post of two slate blocks with a live wire for a spine. */
+function pylonletPost(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const base = ground - 2 + bob;
+  const edge = mix(p.dark, INK, 0.5);
+  const stone = mix(p.body, p.belly, 0.35);
+  const lit = lighten(stone, 0.2);
+  const wire = mix(mix(p.body, p.dark, 0.32), p.light, 0.4);
+  // Two narrow blocks, one on the other: a post, not a pyramid.
+  rect(g, 27, base - 9, 12, 9, stone);
+  rect(g, 28, base - 9, 10, 2, lit);
+  rect(g, 27, base - 1, 12, 1, p.dark);
+  put(g, 27, base - 9, edge);
+  put(g, 38, base - 9, edge);
+  rect(g, 28, base - 17, 10, 8, stone);
+  rect(g, 29, base - 17, 8, 2, lit);
+  put(g, 28, base - 17, edge);
+  put(g, 37, base - 17, edge);
+  // Live wire spine: one straight run up the back, two segments, core inside.
+  boltG(g, [[37, base - 4], [38, base - 11], [37, base - 17], [38, base - 23]], edge, wire, lighten(mix(p.body, p.dark, 0.32), 0.35));
+  // Two stub feet planted in the struck ground, and a scar of burnt earth.
+  rect(g, 25, base - 2, 4, ground - base + 2, mix(p.dark, stone, 0.4));
+  rect(g, 37, base - 2, 4, ground - base + 2, mix(p.dark, stone, 0.4));
+  rect(g, 22, ground - 1, 22, 1, edge);
+  eye(g, 30, base - 14, 2, 3);
+  eye(g, 34, base - 14, 2, 3);
+}
+
+/** Pyloncrest: a walking pylon, a forked iron crown and a chest of trapped thunder. */
+function pyloncrestTower(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const base = ground - 2 + bob;
+  const edge = mix(p.dark, INK, 0.5);
+  const stone = mix(p.body, p.belly, 0.3);
+  const lit = lighten(stone, 0.18);
+  const wire = mix(mix(p.body, p.dark, 0.32), p.light, 0.4);
+  // Narrow body of three stacked blocks, two legs, two arms: a pylon that walks.
+  rect(g, 24, base - 30, 16, 14, stone);
+  rect(g, 25, base - 30, 14, 3, lit);
+  rect(g, 24, base - 30, 1, 14, p.dark);
+  put(g, 39, base - 30, edge);
+  put(g, 24, base - 30, edge);
+  rect(g, 26, base - 16, 12, 8, mix(stone, p.dark, 0.15));
+  rect(g, 26, base - 16, 12, 2, lit);
+  for (const x of [26, 34]) rect(g, x, base - 8, 4, ground - base + 8, mix(p.dark, stone, 0.45));
+  for (const [x, d] of [[24, -1], [40, 1]]) {
+    rect(g, x + (d < 0 ? -3 : 0), base - 27, 3, 10, mix(stone, p.dark, 0.2));
+  }
+  // Forked iron crown: three points, the middle one taller, each on a 1 px rod.
+  rect(g, 26, base - 34, 12, 4, mix(p.dark, p.belly, 0.35));
+  for (const [x, h] of [[27, 4], [31, 7], [35, 4]]) {
+    thickLine(g, x, base - 33, x, base - 34 - h, 1, mix(p.dark, INK, 0.7));
+    put(g, x, base - 34 - h, lighten(mix(p.body, p.dark, 0.32), 0.35));
+  }
+  // Chest full of thunder: a cell with a bright cap and one bolt inside.
+  rect(g, 29, base - 26, 6, 8, p.dark);
+  rect(g, 29, base - 26, 6, 1, lit);
+  boltG(g, [[30, base - 24], [32, base - 21], [31, base - 19]], edge, wire, lighten(mix(p.body, p.dark, 0.32), 0.35));
+  eye(g, 27, base - 28, 3, 3);
+  eye(g, 34, base - 28, 3, 3);
+  rect(g, 20, ground - 1, 26, 1, edge);
+}
+
+/** Joulet: a squirrel-sized spark with a copper tooth and a guilty face. */
+function jouletSpark(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const cy = ground - 12 + bob;
+  const edge = mix(p.dark, INK, 0.5);
+  const fur = mix(p.body, p.belly, 0.3);
+  const lit = lighten(fur, 0.22);
+  // Narrow body, big tail up behind, four small feet.
+  ellipse(g, 30, cy + 2, 7, 8, fur);
+  rect(g, 25, cy - 1, 8, 4, lit);
+  ellipse(g, 24, cy + 2, 5, 6, fur);
+  rect(g, 20, cy - 1, 7, 3, lit);
+  // Tail standing up in a hook.
+  thickLine(g, 37, cy + 6, 42, cy - 2, 3, fur);
+  thickLine(g, 42, cy - 2, 40, cy - 10, 3, fur);
+  thickLine(g, 37, cy + 6, 42, cy - 2, 1, lit);
+  thickLine(g, 42, cy - 2, 40, cy - 10, 1, lit);
+  eye(g, 27, cy - 2, 3, 3);
+  eye(g, 32, cy - 2, 3, 3);
+  // One copper tooth, and one spark from the paw.
+  poly(g, [[29, cy + 5], [31, cy + 9], [32, cy + 5]], mix(p.body, p.dark, 0.32));
+  put(g, 30, cy + 8, lighten(mix(p.body, p.dark, 0.32), 0.35));
+  for (const x of [26, 32]) rect(g, x, cy + 9, 2, ground - cy - 9, mix(p.dark, fur, 0.3));
+  boltG(g, [[40, cy + 6], [43, cy + 10], [41, cy + 12]], edge, mix(mix(p.body, p.dark, 0.32), p.light, 0.4), lighten(mix(p.body, p.dark, 0.32), 0.35));
+  rect(g, 22, ground - 1, 16, 1, edge);
+}
+
+/** Joulefang: a split fang that arcs between the tips, and three small fires behind it. */
+function joulefangFang(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const cy = ground - 16 + bob;
+  const edge = mix(p.dark, INK, 0.5);
+  const fur = mix(p.body, p.belly, 0.25);
+  const lit = lighten(fur, 0.2);
+  const arc = mix(mix(p.body, p.dark, 0.32), p.light, 0.4);
+  ellipse(g, 34, cy + 4, 11, 10, fur);
+  rect(g, 25, cy, 18, 5, lit);
+  ellipse(g, 24, cy - 1, 7, 7, fur);
+  rect(g, 19, cy - 4, 10, 4, lit);
+  thickLine(g, 44, cy + 10, 50, cy - 2, 4, fur);
+  thickLine(g, 50, cy - 2, 46, cy - 13, 4, fur);
+  thickLine(g, 44, cy + 10, 50, cy - 2, 1, lit);
+  eye(g, 21, cy - 3, 3, 4);
+  eye(g, 27, cy - 3, 3, 4);
+  // Split fang: two copper points with a live arc between the tips.
+  poly(g, [[28, cy + 8], [29, cy + 15], [32, cy + 8]], mix(p.body, p.dark, 0.32));
+  poly(g, [[33, cy + 8], [35, cy + 14], [37, cy + 8]], mix(p.body, p.dark, 0.32));
+  boltG(g, [[29, cy + 15], [31, cy + 13], [33, cy + 14], [35, cy + 14]], edge, arc, lighten(mix(p.body, p.dark, 0.32), 0.35));
+  // Three small fires behind it, counted, 5 px apart, each a two-segment flame.
+  for (let i = 0; i < 3; i++) {
+    const x = 12 + i * 5;
+    poly(g, [[x, ground - 2], [x + 2, ground - 7], [x + 4, ground - 2]], mix(p.body, p.dark, 0.32));
+    put(g, x + 2, ground - 5, lighten(mix(p.body, p.dark, 0.32), 0.35));
+  }
+  rect(g, 22, ground - 1, 22, 1, edge);
+}
+
+/** Thundershrike: a tall bird with a bolt for a tail and five counted arcs on the wing. */
+function thundershrikeTall(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const cy = ground - 20 + bob;
+  const edge = mix(p.dark, INK, 0.5);
+  const body = mix(p.body, p.belly, 0.25);
+  const lit = lighten(body, 0.2);
+  const arc = mix(mix(p.body, p.dark, 0.32), p.light, 0.4);
+  ellipse(g, 30, cy + 6, 9, 10, body);
+  rect(g, 24, cy + 2, 12, 4, lit);
+  ellipse(g, 36, cy - 7, 5, 5, body);
+  put(g, 33, cy - 7, edge);
+  put(g, 40, cy - 7, edge);
+  poly(g, [[41, cy - 7], [46, cy - 5], [41, cy - 4]], mix(p.body, p.dark, 0.32));
+  eye(g, 34, cy - 8, 3, 3);
+  // Two long legs, and the wing folded with five arcs along the leading edge.
+  for (const x of [27, 32]) rect(g, x, cy + 15, 2, ground - cy - 15, mix(p.dark, body, 0.3));
+  poly(g, [[24, cy + 4], [17, cy + 10], [23, cy + 15], [27, cy + 9]], mix(body, p.dark, 0.3));
+  for (let i = 0; i < 5; i++) put(g, 20 + (i % 2), cy + 6 + i * 2, lighten(mix(p.body, p.dark, 0.32), 0.35));
+  // Tail: two flat bolt segments, not a fan.
+  boltG(g, [[33, cy + 14], [38, cy + 18], [36, cy + 24], [40, cy + 27]], edge, arc, lighten(mix(p.body, p.dark, 0.32), 0.35));
+  rect(g, 20, ground - 1, 22, 1, edge);
+}
+/** Voltmane: a heavy cat wearing a fan of seven standing wires. Heavy by width, not by scale. */
+function voltmaneFan(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const cy = ground - 17 + bob;
+  const edge = mix(p.dark, INK, 0.5);
+  const fur = mix(p.body, p.belly, 0.3);
+  const lit = lighten(fur, 0.2);
+  const wire = mix(mix(p.body, p.dark, 0.32), p.light, 0.45);
+  // A wide low body, 30 px across, on four thick legs: the heaviest quad in Volt.
+  ellipse(g, 30, cy + 6, 16, 8, fur);
+  rect(g, 14, cy + 3, 32, 4, lit);
+  ellipse(g, 12, cy - 1, 8, 8, fur);
+  rect(g, 5, cy - 4, 12, 4, lit);
+  for (const x of [18, 26, 38, 45]) {
+    rect(g, x, cy + 12, 5, ground - cy - 12, mix(p.dark, fur, 0.35));
+    rect(g, x, cy + 12, 5, 2, fur);
+  }
+  rect(g, 46, cy + 2, 7, 3, mix(p.dark, fur, 0.4));
+  eye(g, 8, cy - 3, 3, 3);
+  eye(g, 15, cy - 3, 3, 3);
+  jawLine(g, p, 8, 19, cy + 4, true);
+  // Seven wires standing in a fan behind the head, counted, 4 px apart, taller in the middle.
+  for (let i = 0; i < 7; i++) {
+    const x = 14 + i * 4;
+    const h = 10 + (i === 3 ? 7 : i === 2 || i === 4 ? 4 : 0);
+    thickLine(g, x, cy - 1, x + 1, cy - 1 - h, 2, wire);
+    put(g, x + 1, cy - 1 - h, lighten(mix(p.body, p.dark, 0.32), 0.35));
+  }
+  put(g, 24, cy - 12, edge);
+  rect(g, 12, ground - 1, 34, 1, edge);
+}
+
+/** Arcwyrm: a long serpent with six counted arcs jumping between its body segments. */
+function arcwyrmSegments(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const base = ground - 2 + bob;
+  const edge = mix(p.dark, INK, 0.5);
+  const body = mix(p.body, p.belly, 0.2);
+  const lit = lighten(body, 0.2);
+  const arc = mix(mix(p.body, p.dark, 0.32), p.light, 0.4);
+  const ys = [0, -2, -4, -5, -5, -4, -2, 0];
+  // One cable runs the whole length first, so the blocks sit on a body and the ink never splits.
+  for (let i = 0; i < 7; i++) {
+    thickLine(g, 10 + i * 6, base - 8 + ys[i], 16 + i * 6, base - 8 + ys[i + 1], 3, mix(body, p.dark, 0.25));
+  }
+  // Eight plates on the cable, each 2 px proud of it: the banded armour of the wyrm.
+  for (let i = 0; i < 8; i++) {
+    const x = 8 + i * 6;
+    const y = base - 10 + ys[i];
+    rect(g, x, y, 7, 3, i % 2 === 0 ? body : mix(body, p.dark, 0.2));
+    rect(g, x, y, 7, 1, lit);
+    put(g, x, y, edge);
+  }
+  // Head at the front, blunt with a bright eye.
+  ellipse(g, 58, base - 9, 5, 4, body);
+  put(g, 54, base - 9, edge);
+  put(g, 62, base - 11, edge);
+  eye(g, 57, base - 11, 3, 3);
+  // Six arcs over the seams, counted, each 3 px tall and 1 px wide.
+  for (let i = 0; i < 6; i++) {
+    const x = 15 + i * 6;
+    const y = base - 11 + ys[i + 1];
+    put(g, x, y, arc);
+    put(g, x + 1, y - 2, arc);
+    put(g, x + 2, y, lighten(mix(p.body, p.dark, 0.32), 0.35));
+  }
+  // Two feet of the same cable reach the ground line: the wyrm and the floor are one piece.
+  rect(g, 20, base - 9 + ys[2], 3, ground - (base - 9 + ys[2]), body);
+  rect(g, 44, base - 9 + ys[6], 3, ground - (base - 9 + ys[6]), body);
+  rect(g, 8, ground - 1, 56, 1, edge);
+}
+
 function emberPlate(
   g: Ctx['g'],
   x: number,
@@ -10786,22 +11257,13 @@ const SHAPE_DEFAULT: Silhouette = { bulk: 0, stance: 0, neck: 0, back: 'none' };
  */
 const SHAPE_BY_NAME: Record<string, Silhouette> = {
   // ---- quad: the Frost / Obsidian / Volt cluster (stage 1 cats and drakes) ----
-  Zaplet: { bulk: -3, stance: 1, neck: 2, back: 'none' },
-  Staticub: { bulk: 2, stance: 2, neck: -1, back: 'spikes' },
   // ---- quad: the Tide / Ember pups and hounds ----
-  Joulefang: { bulk: 1, stance: 2, neck: 2, back: 'spikes' },
   Veilhound: { bulk: -3, stance: -1, neck: 3, back: 'none' },
-  Joulet: { bulk: -2, stance: 3, neck: 2, lean: 3, back: 'hump' },
   Veilpup: { bulk: -3, stance: -2, neck: -2, back: 'none' },
-  Voltmane: { bulk: 3, stance: 0, neck: 2, back: 'spikes' },
   Sablet: { bulk: 1, stance: -1, neck: 2, lean: 3, back: 'hump' },
   // ---- quad: the slag and ash lines ----
-  Sparkspur: { bulk: 4, stance: -4, neck: -3, lean: 3, back: 'ridge' },
-  Staticlaw: { bulk: -2, stance: 3, neck: -3, lean: 3, back: 'fin' },
   // ---- biped: imps, golems, knights, hooded ----
   Stalkthorn: { bulk: 2, stance: -1, neck: 2, back: 'spikes' },
-  Pylonlet: { bulk: 1, stance: -1, back: 'ridge' },
-  Pyloncrest: { bulk: 0, stance: 1, back: 'spikes' },
   Icikle: { bulk: 3, stance: -2, back: 'shell' },
   Grimlet: { bulk: -3, stance: 3, back: 'spikes' },
   Hollowling: { bulk: -2, stance: 3, neck: 2, back: 'spikes' },
@@ -10817,10 +11279,7 @@ const SHAPE_BY_NAME: Record<string, Silhouette> = {
   Gloomwing: { bulk: 1, stance: 1, neck: -2 },
   // ---- serpent: wyrms ----
   Nocturne: { bulk: 2, stance: -1, neck: -2, back: 'spikes' },
-  Arcwyrm: { bulk: 3, stance: -2, neck: 3, back: 'fin' },
   // ---- avian: the repinned birds ----
-  Battic: { bulk: -2, stance: -1, neck: 1 },
-  Thundershrike: { bulk: 2, stance: -2, neck: -1 },
 };
 
 function shapeFor(name: string, lineName?: string): Silhouette {
@@ -11472,6 +11931,36 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     sandwritheBraid(ctx);
   } else if (species.name === 'Basaltine') {
     basaltineColumn(ctx);
+  } else if (species.name === 'Zaplet') {
+    zapletPuff(ctx);
+  } else if (species.name === 'Sparkspur') {
+    sparkspurRuff(ctx);
+  } else if (species.name === 'Coilit') {
+    coilitCable(ctx);
+  } else if (species.name === 'Coilfang') {
+    coilfangSpring(ctx);
+  } else if (species.name === 'Staticub') {
+    staticubPuff(ctx);
+  } else if (species.name === 'Staticlaw') {
+    staticlawMane(ctx);
+  } else if (species.name === 'Battic') {
+    batticChick(ctx);
+  } else if (species.name === 'Batticlaw') {
+    batticlawSail(ctx);
+  } else if (species.name === 'Pylonlet') {
+    pylonletPost(ctx);
+  } else if (species.name === 'Pyloncrest') {
+    pyloncrestTower(ctx);
+  } else if (species.name === 'Joulet') {
+    jouletSpark(ctx);
+  } else if (species.name === 'Joulefang') {
+    joulefangFang(ctx);
+  } else if (species.name === 'Thundershrike') {
+    thundershrikeTall(ctx);
+  } else if (species.name === 'Voltmane') {
+    voltmaneFan(ctx);
+  } else if (species.name === 'Arcwyrm') {
+    arcwyrmSegments(ctx);
   } else if (species.name === 'Coalit') {
     coalitRock(ctx);
   } else if (species.name === 'Slagmaw') {
