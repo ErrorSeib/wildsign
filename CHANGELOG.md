@@ -1,3 +1,11 @@
+## [0.76.73] — four repeats fixed, Cairn Hollow opens
+
+The four pairs named in 0.76.72 are pulled apart: Creepcap is a mushroom with a tall stalk and gills under
+the rim, Zaplet has long ears and a spark, Thistlewick is a seed head on a stem, Coilit is a serpent with
+coils and a raised head, and Gneissel and Cobblet now differ in height and size. Both zone rows were viewed
+at 1x and the pairs that still read alike are named in `docs/releases/0.76.73.md`. Cairn Hollow, the next
+route, has its first three species: Mothlet, Driftwing and Ashling.
+
 ## [0.76.72] — Slagmoor Road complete
 
 The last five Slagmoor species are drawn, so all 20 on the road are hand drawn: Coalit, Gneissel, Sootling,
