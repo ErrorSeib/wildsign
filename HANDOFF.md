@@ -1,6 +1,29 @@
 # Handoff
 
-Updated 2026-12-09 (v0.76.56). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-09 (v0.76.57). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Current build: v0.76.57 - two colours per creature, whole dex on the rich palette
+
+- **Second material colour:** `secondHues(body)` in `src/game/palette.ts` picks a belly anchor about
+  165 degrees from the body hue and an accent about 95 degrees. It is called from `palette()` in
+  `creatureArt.ts`, so **all 155 species** have it. `heroTones` passes the same two colours to the
+  three study species.
+- **Whole dex on `rich4`:** `paletteModeFor` returns `rich4` for everyone; `RICH_SPECIES` is gone.
+  `setPaletteMode('old')` still works and is used only by the proof sheet.
+- **Ground:** `richTile(hex)` keeps the hue, drops saturation 12% and lifts lightness 4 points;
+  `tileGrid` maps the zone palette through it. Every outdoor tile moved at once.
+- **Known gap:** the battle backdrop is a painted scene, not tiles, and is still the old muted green.
+  A green creature on the Verdant battle does not stand out. Repaint it next.
+- **Known gap:** with five anchors, Ember, Stone and Volt land belly and accent on the same anchor.
+  Draw the accent from the ten added hues next.
+- Mean saturation across the eight elements: 45% on source colours (57% before; the belly is pale by
+  design). 0 of 8 families in one narrow hue range.
+- Render: `C:\work\wildsign-review\art-0.76.57\sheet.html`.
+
+## Open from earlier passes
+
+- 148 species still use the old parts method; 8 use base shapes.
+- Bundle contract: boot chunk about 658 kB against 600 kB - see `docs/releases/0.76.49.md`.
 
 ## Current build: v0.76.56 - the palette is rebuilt; three species use it
 

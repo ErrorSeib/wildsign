@@ -1,3 +1,14 @@
+## [0.76.57] — a second colour on every creature, and the ground on the new palette
+
+`secondHues` gives every creature a belly from the anchor about 165 degrees round the wheel and an
+accent from the anchor about 95 degrees, so no creature is one hue any more. All 155 species now
+render on the rich palette; `old` stays behind the switch for the proof sheet. The ground moves too:
+`richTile` keeps each tile's hue but drops its saturation 12% and lifts it 4 points, so the creature
+stays the brightest thing on screen.
+
+The battle backdrop is a painted scene, not tiles, and it is still muted — a green creature on the
+Verdant battle still does not stand out. That is the next job. See `docs/releases/0.76.57.md`.
+
 ## [0.76.56] — palette rebuild: 164 colours, four tones, hue-shifted shadows
 
 The flat look came from the shared table, not the shading rule: every derived colour was snapped to a

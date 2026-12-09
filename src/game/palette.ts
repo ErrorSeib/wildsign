@@ -231,9 +231,6 @@ export const RICH_PALETTE: readonly string[] = RICH;
 /** How a creature is shaded. `old` is the flat table the rest of the dex still uses. */
 export type PaletteMode = 'old' | 'rich3' | 'rich4';
 
-/** Species that opt into the rich palette. Everyone else keeps the old table. */
-const RICH_SPECIES = new Set(['Spriglet', 'Emberling', 'Pebblit']);
-
 let override: PaletteMode | null = null;
 let active: PaletteMode = 'old';
 
@@ -242,9 +239,10 @@ export function setPaletteMode(m: PaletteMode | null): void {
   override = m;
 }
 
-export function paletteModeFor(name: string): PaletteMode {
+export function paletteModeFor(_name: string): PaletteMode {
   if (override) return override;
-  return RICH_SPECIES.has(name) ? 'rich4' : 'old';
+  // 0.76.57: the whole dex is on the rich palette. `old` is kept for the proof sheet only.
+  return 'rich4';
 }
 
 /**
@@ -259,6 +257,54 @@ const RICH_BASE: Record<string, string> = {
 
 export function richBaseFor(name: string): string {
   return RICH_BASE[name] ?? '#5aa03c';
+}
+
+/**
+ * The second material colour for a body hue, 0.76.57.
+ *
+ * Every creature was one hue: the belly was a pale version of the body and the accent a light
+ * version of the same family. Now the belly takes the anchor hue opposite the body (about 165
+ * degrees round the wheel) and the accent takes the anchor beside it (about 95 degrees), so a green
+ * creature gets a warm belly and a violet or gold accent instead of three greens.
+ *
+ * The anchors are the five signature hues, so the second colour is always in the game's palette.
+ */
+export function secondHues(body: string): { belly: string; accent: string } {
+  const [h] = rgbToHsl(parseHex(body));
+  const anchors = Object.values(ANCHORS).map((hex) => ({ hex, h: rgbToHsl(parseHex(hex))[0] }));
+  const pick = (target: number): string => {
+    let best = anchors[0];
+    let bestD = 999;
+    for (const a of anchors) {
+      const d = Math.abs(((a.h - target + 540) % 360) - 180);
+      if (d < bestD) {
+        bestD = d;
+        best = a;
+      }
+    }
+    return best.hex;
+  };
+  const bellyAnchor = pick(h + 165);
+  const accentAnchor = pick(h + 95);
+  const [bh, bs, bl] = rgbToHsl(parseHex(bellyAnchor));
+  const [ah, as, al] = rgbToHsl(parseHex(accentAnchor));
+  return {
+    // The belly is pale and quiet: it must not compete with the body.
+    belly: toHex(hslToRgb(bh, Math.min(70, bs * 0.75), Math.min(88, bl + 22))),
+    // The accent is the loud one, and it goes on the one feature that carries the species.
+    accent: toHex(hslToRgb(ah, Math.min(100, as * 1.1), Math.min(72, al + 6))),
+  };
+}
+
+/**
+ * A background colour on the rich palette, one step behind the creatures.
+ *
+ * The tiles keep their hue but lose a little saturation and gain a little lightness, so the creature
+ * stays the brightest and most saturated thing on screen.
+ */
+export function richTile(hex: string): string {
+  const [h, s, l] = rgbToHsl(parseHex(hex));
+  return toHex(hslToRgb(h, s * 0.88, Math.min(86, l + 4)));
 }
 
 /** Called by the renderer before a sprite is drawn, so `snap` knows which table to use. */

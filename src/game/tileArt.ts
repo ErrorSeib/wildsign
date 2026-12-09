@@ -3,6 +3,7 @@ import { ellipse, grid, mix, put, rect, type Grid } from './pixel';
 // highlights, cool shadows. See `hueLift`/`hueSink` in `palette.ts`.
 import { hueLift as lighten, hueSink as darken } from './palette';
 import type { ZonePalette } from './zones';
+import { activeMode, richTile } from './palette';
 
 export const TILE = 16;
 
@@ -34,6 +35,13 @@ export function tileGrid(
 ): Grid {
   const g = grid(TILE, TILE);
   const rnd = seeded(variant * 977 + ch.charCodeAt(0) * 31 + 7);
+  // 0.76.57: the ground goes onto the rich palette too, one step behind the creatures in saturation,
+  // so the creature stays the brightest thing on screen.
+  if (activeMode() !== 'old') {
+    pal = Object.fromEntries(
+      Object.entries(pal).map(([k, v]) => [k, typeof v === 'string' && v.startsWith('#') ? richTile(v) : v]),
+    ) as ZonePalette;
+  }
 
   const speckle = (base: string, n: number, spread: number) => {
     for (let i = 0; i < n; i++) {

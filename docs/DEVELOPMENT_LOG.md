@@ -100,3 +100,15 @@ kept and ten hues added. The three proof species now draw four tones per materia
 The proof sheet settles the question: new colours with the old three-tone shading is just a brighter
 flat sprite; the four-tone hue-shifted version is the one that reads. The next step is a second
 material colour per creature, because each one is still a single hue.
+
+### Entry 65 - 0.76.57: two colours per creature, and the ground behind it
+
+Every creature was one hue because the belly was a pale body and the accent a light of the same
+family. `secondHues` now takes the belly from the anchor opposite the body and the accent from the
+anchor beside it, so a green creature has a lavender underside and a teal husk. It is one function, so
+all 155 species got it at once, and the three study species take it through `heroTones`.
+
+The whole dex is on `rich4`; `old` is only reachable from the proof sheet. The ground follows through
+`richTile`, which keeps the hue and gives up 12% saturation so the creature stays the brightest thing.
+
+The battle backdrop is painted, not tiled, and is still muted - that is the gap this pass leaves.

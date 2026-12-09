@@ -9,7 +9,7 @@ import {
   thickLine as thickLinePx,
   type Grid,
 } from './pixel';
-import { blend, lift, luminance, paletteModeFor, rampOf, richBaseFor, setActiveMode, sink, snap } from './palette';
+import { activeMode, blend, lift, luminance, paletteModeFor, rampOf, richBaseFor, secondHues, setActiveMode, sink, snap } from './palette';
 
 /*
  * Shading goes through the shared palette (see `palette.ts`).
@@ -264,13 +264,18 @@ function palette(
   // ramp derived from the moved body.
   if (boost) body = luminance(body) < GROUND_LUM ? darken(body, 0.22) : lighten(body, 0.25);
   const second = alt ? TYPE_STYLE[alt].main : main;
+  // 0.76.57: on the rich palette every creature gets a second material colour - a belly from the
+  // anchor opposite its body hue and an accent from the anchor beside it. The old palette keeps the
+  // pale-body belly and the same-family accent.
+  const rich = activeMode() !== 'old';
+  const two = rich ? secondHues(body) : null;
   return {
     body,
     light: lighten(body, 0.3 + rnd() * 0.05),
     dark: darken(body, 0.3),
-    belly: lighten(mix(body, second, 0.2), 0.62),
-    accent: alt ? lighten(second, 0.1) : lighten(body, 0.45),
-    accent2: darken(second, 0.12),
+    belly: two ? two.belly : lighten(mix(body, second, 0.2), 0.62),
+    accent: two ? two.accent : alt ? lighten(second, 0.1) : lighten(body, 0.45),
+    accent2: two ? darken(two.accent, 0.2) : darken(second, 0.12),
   };
 }
 
@@ -307,7 +312,9 @@ function heroTones(p: Pal, key: string): { base: string; dark: string; deep: str
     // The new colours, shaded the old way: darker and lighter, never warmer or cooler.
     return { base, dark: darken(base, 0.24), deep: darken(base, 0.36), light: lighten(base, 0.26), hi: lighten(base, 0.26) };
   }
-  return { base: steps[3], dark: steps[1], deep: steps[0], light: steps[5], hi: steps[6] };
+  // The second material colour: the belly is the anchor opposite the body hue, the accent the one
+  // beside it, so the study species are no longer one hue either.
+  return { base: steps[3], dark: steps[1], deep: steps[0], light: p.belly, hi: p.accent };
 }
 
 const RIM_LEFT = new Set(['Spriglet', 'Emberling', 'Mossip', 'Finlet', 'Pebblit', 'Shadeling', 'Thistlevine', 'Briarwold']);
