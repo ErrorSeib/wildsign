@@ -75,5 +75,7 @@ world frame at the size the game draws it. A sprite that only looks right at 4x 
 14 colours for a creature with one plane. 18 for a creature with a second plane worth keeping — a stone, a
 metal, a glow, a liquid — because that plane needs its own ramp and it will read as mud at 64px without one.
 
-At 18: Emberling (flame), Zaplet (spark), Bubblit (bubbles), Pebblit (stone), Mossip (its wet moss).
-At 14: Spriglet, Fluffin, Chirpet, Creepcap.
+At 18: Emberling (flame), Zaplet (spark), Bubblit (bubbles), Pebblit (stone), Mossip (its wet moss),
+Finlet (the water bead and its pale spine-bead), Acorny (leaves over bark, and the dark hollow), Crabble (bottle
+glass on the shell), Eelip (the charge along its fins), Gulpip (the wet mouth).
+At 14: Spriglet, Fluffin, Chirpet, Creepcap, Fernick.

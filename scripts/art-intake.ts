@@ -26,7 +26,7 @@ import { SPECIES } from '../src/game/creatures';
 const INCOMING = 'refrence/incoming';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.86';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.87';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;
@@ -337,7 +337,19 @@ function clean(px: Uint8Array, size: number): { px: Uint8Array; colours: number;
   }
   // Per creature, from its art: eighteen slots wherever a second plane is worth keeping — a flame, a spark,
   // a bubble, stone or a liquid. Everything else stays at fourteen.
-  const GLOW_ART = new Set(['emberling', 'zaplet', 'bubblit', 'pebblit', 'mossip']);
+  // 18 colours where the creature has a second plane worth keeping: a stone, a metal, a glow, a liquid.
+  const GLOW_ART = new Set([
+    'emberling', // flame
+    'zaplet', // spark
+    'bubblit', // bubbles
+    'pebblit', // stone
+    'mossip', // wet moss
+    'finlet', // a bead of water with a pale spine-bead inside
+    'acorny', // green leaves over bark, and the dark hollow
+    'crabble', // bottle glass on the shell
+    'eelip', // the charge along the spine fins
+    'gulpip', // the wet mouth
+  ]);
   const cap = GLOW_ART.has(KEY) || glow >= 8 ? 18 : 14;
 
   for (let i = 0; i < size * size; i++) {

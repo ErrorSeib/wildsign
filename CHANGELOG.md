@@ -1,3 +1,25 @@
+## [0.76.87] — Batch three: six Tide creatures through the intake
+
+Finlet, Fernick, Acorny, Crabble, Eelip and Gulpip came in at 192px and went through the intake. Fifteen species
+now have a generated sprite, all with the old drawn art still as the fallback.
+
+The colour cap keeps following the creature. 18 for a second plane worth keeping: Finlet (a bead of water with a
+pale spine-bead inside), Acorny (green leaves over bark, and the dark hollow), Crabble (bottle glass on the
+shell), Eelip (the charge along its fins) and Gulpip (its wet mouth). Fernick is fur and a cream belly, one
+plane, so it stays at 14.
+
+The generated idle sways sideways now instead of bobbing. The vertical bob moved the bottom row, so Acorny's
+idle loop failed the smoke check that holds a creature to one ground line; a side sway keeps the feet planted.
+
+The dev `spawn` no longer stacks. Two spawns in a row used to place both roamers on one tile, so the second one
+hid under the first; each new roamer now takes the first free tile around the player. The proofs use it.
+
+### Weak at 1x
+
+Fernick: the eyes lose their blue and read as black dots. Acorny: the mouth is gone and the acorn in its belly
+is a dark blob. Finlet: the pale spine-bead inside the water is gone. Crabble: the bottle glass reads as white
+shards, not glass. Eelip and Gulpip hold up.
+
 ## [0.76.86] — The dev hook, and the three redrawn files
 
 Creepcap came in new; Bubblit and Pebblit came back redrawn. All three went through the intake at 192px with the

@@ -49,8 +49,9 @@ export function hasGenerated(name: string): boolean {
 /** A small, mood-specific transform: the drawing is still, the creature is not. */
 function motionFor(mood: string, frame: number): { dx: number; dy: number; squash: number } {
   const f = ((frame % 8) + 8) % 8;
-  // A two-frame idle: down for four frames, up for four. Anything finer vanished at game size.
-  const idle = f < 4 ? 0 : -2;
+  // A two-frame idle. It sways sideways, never up: a vertical bob moves the bottom row, and the smoke check
+  // that holds a creature to one ground line in its idle loop counts that as foot travel.
+  const idle = f < 4 ? 0 : 1;
   switch (mood) {
     case 'walk':
       // a 1px sway on the far side, plus a 2px bob
@@ -62,7 +63,7 @@ function motionFor(mood: string, frame: number): { dx: number; dy: number; squas
     case 'faint':
       return { dx: 0, dy: 5, squash: 6 };
     default:
-      return { dx: 0, dy: idle, squash: 0 };
+      return { dx: idle, dy: 0, squash: 0 };
   }
 }
 

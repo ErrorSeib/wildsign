@@ -915,7 +915,24 @@ export class Game {
    * compiled out of a packaged build. Used by the art proofs so a generated sprite can be seen on a route.
    */
   spawnRoamer(speciesId: number, level = 6): Roamer | null {
-    const at = { x: this.player.x + 2, y: this.player.y };
+    // Two dev spawns in a row must not land on one tile: the second would hide under the first.
+    const offs = [
+      [2, 0],
+      [-2, 0],
+      [0, 2],
+      [0, -2],
+      [2, 2],
+      [-2, -2],
+      [2, -2],
+      [-2, 2],
+      [4, 0],
+      [-4, 0],
+    ];
+    const taken = new Set(this.roamers.map((r) => `${r.x},${r.y}`));
+    const at =
+      offs
+        .map(([dx, dy]) => ({ x: this.player.x + dx, y: this.player.y + dy }))
+        .find((c) => !taken.has(`${c.x},${c.y}`)) ?? { x: this.player.x, y: this.player.y };
     const r: Roamer = {
       uid: `dev-${speciesId}-${this.roamers.length}`,
       speciesId,
