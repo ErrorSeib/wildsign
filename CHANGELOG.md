@@ -1,3 +1,18 @@
+## [0.76.47] — Closeout: no species on a generic plan
+
+Cobblet is a three-stone cairn with cut faces where the stones rest; Icikle is a tapered icicle with
+a chip, stub legs and a boot puddle that overlaps them, its darkest value a cold slate seam. Both
+were the last two species on the plain generic plan, so **no species is left on one**.
+
+The whole dex was reviewed in one montage per frame type; the only fault left was Cobblet's base
+floating 2 px above the floor, now fixed.
+
+`C:\work\wildsign-review\gallery.html` is rebuilt as one offline review page: every species by
+element in dex order, battle and world frames at 1x and 8x, with the dup and motion numbers at the
+top.
+
+See `docs/releases/0.76.47.md`.
+
 ## [0.76.46] — Gloom finished, dex complete
 
 The last element rule went in first: a shadow reads by its rim, one light line on the upper edge,

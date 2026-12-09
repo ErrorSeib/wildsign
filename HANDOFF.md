@@ -1,7 +1,50 @@
 # Handoff
 
-Updated 2026-12-09 (v0.76.46). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-09 (v0.76.47). Read `AGENTS.md` first, then `ROADMAP.md`.
 
+## Current build: v0.76.47 - closeout. NO species is on a generic plan.
+
+Every element is drawn and every species has its own plan or a plan in a rebuilt family line.
+**Cobblet and Icikle, the last two on the generic plan, are drawn in this pass.**
+
+- **Review page:** `C:\\work\\wildsign-review\\gallery.html` (one offline file, every species by
+  element in dex order, battle and world frames at 1x and 8x, numbers at the top).
+- **Renders:** `C:\\work\\wildsign-review\\art-0.76.47\\`.
+- **Dup:** 0 pairs at or above 0.90. Worst 0.872 Basaltine / Monolith, 0.868 Glaciern / Monolith,
+  0.866 Hush / Wildsign.
+- **Motion:** 0 ink separated, 6200 frames.
+- **Eight gates green.**
+
+## The creature art pass is closed
+
+151 species, all drawn. 142 by a per-species function (now 144 with Cobblet and Icikle), 7 by the
+rebuilt family plans (Finlet/Shoalfin/Tidalisk, Emberling/Cinderpup/Pyrewolf, Hearthbug). No species
+falls through to the generic plan.
+
+All eight element rules are in `docs/creature-art.md`: Verdant, Tide, Gale, Ember, Stone, Volt,
+Frost, Gloom.
+
+## What is left for the art work beyond creatures
+
+- **BL-096, bundle size.** Sprite code is one large module; split it so the first load stays small.
+- **BL-094, Android packaging.** Not started.
+- **Weakest reads left:** the shared family plans (Finlet/Shoalfin/Tidalisk, Emberling/Cinderpup/
+  Pyrewolf, Hearthbug) are good but not per-species. After those, the two worst dup pairs
+  (Basaltine/Monolith 0.872, Glaciern/Monolith 0.868) are the next art job.
+
+## Lessons that keep paying
+
+- `ellipse(g, ..., null)` **erases** what it covers.
+- Separate pieces must **overlap by 1 px** or the hurt warp splits them.
+- **A base must reach the floor line.** Nightwarden, Sandwrithe and Cobblet all split this way.
+- Build metal and glow from `body`/`belly`, never `accent`: the second type tints it.
+- Rebuild `node_modules/.cache/sheet.mjs` and the dup bundle after every edit.
+
+## Tooling
+
+- `node scripts/art-shots.mjs` - battle and world frames for every species in `WORLD_SPECIES`.
+- `python scripts/review-page.py` - rebuild `gallery.html` from those captures.
+- `node scripts/_montage38.mjs <out.png> <cols> <files...>` - lay captures on one sheet.
 ## Current build: v0.76.46 - Gloom is finished, and the creature art pass is COMPLETE
 
 Every element is drawn: Verdant, Tide, Gale, Ember, Stone, Volt, Frost and Gloom. The element

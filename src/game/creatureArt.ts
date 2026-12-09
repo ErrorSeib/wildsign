@@ -11261,7 +11261,6 @@ const SHAPE_BY_NAME: Record<string, Silhouette> = {
   // ---- quad: the slag and ash lines ----
   // ---- biped: imps, golems, knights, hooded ----
   Stalkthorn: { bulk: 2, stance: -1, neck: 2, back: 'spikes' },
-  Icikle: { bulk: 3, stance: -2, back: 'shell' },
   // ---- blob ----
   Depthlamp: { bulk: -2, stance: 1, neck: 0 },
   Dynamo: { bulk: 2, stance: -1, neck: 1 },
@@ -11890,7 +11889,11 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     geo: {},
   };
   let generic = false;
-  if (species.name === 'Shadeling') {
+  if (species.name === 'Cobblet') {
+    cobbletStack(ctx);
+  } else if (species.name === 'Icikle') {
+    icikleShard(ctx);
+  } else if (species.name === 'Shadeling') {
     shadelingMist(ctx);
   } else if (species.name === 'Duskwisp') {
     duskwispCowl(ctx);
@@ -12858,6 +12861,69 @@ function nightwardenHood(ctx: Ctx): void {
   // Five counted studs on the hem, brighter than the fill.
   for (let i = 0; i < 5; i++) put(g, 26 + i * 4, ground - 4, rim);
   rect(g, 21, ground - 1, 24, 1, mix(p.dark, INK, 0.5));
+}
+
+/** Cobblet: three river stones stacked and walking, off-axis because it is about to fall. */
+function cobbletStack(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const base = ground - 2 + bob;
+  const edge = mix(p.dark, INK, 0.5);
+  const stone = mix(p.body, p.belly, 0.4);
+  const lit = lighten(stone, 0.22);
+  const seam = lighten(p.belly, 0.15);
+  // Three river stones, each rounded on the outside and cut flat where the next one rests.
+  const stones: [number, number, number, number][] = [[19, base - 9, 15, 11], [22, base - 15, 11, 7], [25, base - 20, 8, 6]];
+  for (let i = 0; i < stones.length; i++) {
+    const [x, y, w, h] = stones[i];
+    const lean = i * 2;
+    ellipse(g, x + w / 2 + lean, y + h / 2, w / 2, h / 2, i % 2 === 0 ? stone : mix(stone, p.dark, 0.2));
+    rect(g, x + 1 + lean, y + 1, w - 2, 1, lit);
+    rect(g, x + lean, y + h - 1, w, 1, p.dark);
+    put(g, x + lean, y + 1, edge);
+    put(g, x + w - 1 + lean, y + h - 1, edge);
+  }
+  // One seam of pale grit where the top stone sits, and two chip legs on the ground.
+  rect(g, 27, base - 15, 5, 1, seam);
+  for (const x of [22, 30]) {
+    rect(g, x, base - 2, 3, 2, mix(stone, p.dark, 0.35));
+    put(g, x, base - 1, edge);
+  }
+  eye(g, 27, base - 17, 2, 3);
+  eye(g, 32, base - 17, 2, 3);
+  rect(g, 19, ground - 1, 18, 1, edge);
+}
+
+/** Icikle: a knee-high icicle on stub legs, chipped at the face, dripping into a boot puddle. */
+function icikleShard(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const base = ground - 3 + bob;
+  const edge = mix(p.dark, INK, 0.35);
+  const ice = mix(p.light, p.belly, 0.35);
+  const glass = lighten(ice, 0.3);
+  const deep = mix(p.dark, p.body, 0.4);
+  // A tapered shard with two straight facet lines and a flat face.
+  poly(g, [[26, base - 20], [34, base - 22], [38, base - 4], [22, base - 4]], ice);
+  poly(g, [[26, base - 20], [30, base - 19], [31, base - 4], [22, base - 4]], glass);
+  thickLine(g, 30, base - 19, 31, base - 4, 1, deep);
+  thickLine(g, 34, base - 22, 38, base - 4, 1, deep);
+  put(g, 26, base - 20, edge);
+  put(g, 34, base - 22, edge);
+  // The chip: one notch out of the upper face, 3 px deep, not a smooth edge.
+  poly(g, [[31, base - 18], [34, base - 18], [33, base - 15]], deep);
+  // Stub legs, 2 px, both on the ground, and meltwater under them.
+  rect(g, 25, base - 4, 3, 4, ice);
+  rect(g, 32, base - 4, 3, 4, ice);
+  // The puddle is shaped like a boot and it overlaps both legs, so it is one mass of ink.
+  poly(g, [[21, ground - 1], [21, ground - 4], [30, ground - 4], [33, ground - 3], [36, ground - 1]], mix(ice, p.dark, 0.15));
+  rect(g, 21, ground - 4, 12, 1, glass);
+  eye(g, 28, base - 12, 2, 3);
+  eye(g, 33, base - 13, 2, 3);
+  // One dripping bead, counted, still on the shard: a bead in the air would be a second mass.
+  put(g, 37, base - 4, glass);
+  put(g, 37, base - 3, glass);
+  rect(g, 20, ground - 1, 18, 1, edge);
 }
 
 
