@@ -112,3 +112,16 @@ The whole dex is on `rich4`; `old` is only reachable from the proof sheet. The g
 `richTile`, which keeps the hue and gives up 12% saturation so the creature stays the brightest thing.
 
 The battle backdrop is painted, not tiled, and is still muted - that is the gap this pass leaves.
+
+### Entry 66 - 0.76.58: the backdrop was code all along
+
+The battle scene looked like a painting but it is SVG built from the zone palette, so `richScene` was
+a fifteen-line change: hue kept, saturation down 14%, lightness up 6. The composition did not move.
+
+The two flat cases were one problem: a foe whose hue sits on the ground's hue. The arena now measures
+the gap and turns the ground 150 degrees when it is under 45, which fixes Spriglet and Thistlevine on
+Verdant and Pebblit on sand without touching the layout.
+
+The accent now draws from the fifteen hues and never repeats the belly, so all eight elements have two
+distinct second colours. I checked the running build in the browser, but the panel pauses timers, so
+the check is still frames and not motion.

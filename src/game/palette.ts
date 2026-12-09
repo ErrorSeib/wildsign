@@ -271,21 +271,26 @@ export function richBaseFor(name: string): string {
  */
 export function secondHues(body: string): { belly: string; accent: string } {
   const [h] = rgbToHsl(parseHex(body));
+  // 0.76.58: the accent may come from the ten added hues as well as the five anchors, so Ember,
+  // Stone and Volt no longer land both second colours on the same anchor.
   const anchors = Object.values(ANCHORS).map((hex) => ({ hex, h: rgbToHsl(parseHex(hex))[0] }));
-  const pick = (target: number): string => {
-    let best = anchors[0];
+  const accents = [...anchors, ...Object.values(EXTRA_HUES).map((hex) => ({ hex, h: rgbToHsl(parseHex(hex))[0] }))];
+  const pick = (pool: { hex: string; h: number }[], target: number, avoid?: string): string => {
+    let best = pool[0];
     let bestD = 999;
-    for (const a of anchors) {
+    for (const a of pool) {
       const d = Math.abs(((a.h - target + 540) % 360) - 180);
-      if (d < bestD) {
-        bestD = d;
+      // A second colour that repeats the belly is not a second colour.
+      const penalty = avoid && a.hex === avoid ? 60 : 0;
+      if (d + penalty < bestD) {
+        bestD = d + penalty;
         best = a;
       }
     }
     return best.hex;
   };
-  const bellyAnchor = pick(h + 165);
-  const accentAnchor = pick(h + 95);
+  const bellyAnchor = pick(anchors, h + 165);
+  const accentAnchor = pick(accents, h + 95, bellyAnchor);
   const [bh, bs, bl] = rgbToHsl(parseHex(bellyAnchor));
   const [ah, as, al] = rgbToHsl(parseHex(accentAnchor));
   return {
@@ -305,6 +310,34 @@ export function secondHues(body: string): { belly: string; accent: string } {
 export function richTile(hex: string): string {
   const [h, s, l] = rgbToHsl(parseHex(hex));
   return toHex(hslToRgb(h, s * 0.88, Math.min(86, l + 4)));
+}
+
+/**
+ * A painted backdrop colour on the rich palette, 0.76.58.
+ *
+ * The battle scene is drawn in code from the zone palette, so it can follow the same rule as the
+ * ground: keep the hue, give up a little saturation and lift the lightness, so the creature stays the
+ * brightest thing on screen and the scene keeps its depth.
+ */
+export function richScene(hex: string): string {
+  const [h, s, l] = rgbToHsl(parseHex(hex));
+  return toHex(hslToRgb(h, s * 0.86, Math.min(88, l + 6)));
+}
+
+/** Hue in degrees, 0-360. */
+export function hueOf(hex: string): number {
+  return rgbToHsl(parseHex(hex))[0];
+}
+
+/** The shortest distance between two hues, in degrees. */
+export function hueGap(a: string, b: string): number {
+  return Math.abs(((hueOf(a) - hueOf(b) + 540) % 360) - 180);
+}
+
+/** The same colour turned round the wheel, keeping its saturation and lightness. */
+export function rotateHue(hex: string, deg: number): string {
+  const [h, s, l] = rgbToHsl(parseHex(hex));
+  return toHex(hslToRgb((h + deg + 360) % 360, s, l));
 }
 
 /** Called by the renderer before a sprite is drawn, so `snap` knows which table to use. */

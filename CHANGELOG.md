@@ -1,3 +1,17 @@
+## [0.76.58] — the battle backdrop joins the palette, and the last two flat cases
+
+The battle scene is drawn in code from the zone palette, so `richScene` now takes every scene colour
+through the same rule as the ground: keep the hue, give up 14% saturation, lift 6 points. The
+composition is untouched.
+
+When a foe's hue sits within 45 degrees of the ground's hue, the ground turns 150 degrees round the
+wheel, so a green creature on a green field no longer disappears. That fixes Spriglet and Thistlevine
+on the Verdant backdrop and Pebblit on sand.
+
+`secondHues` now draws the accent from the ten added hues as well as the five anchors and refuses to
+repeat the belly colour: 8 of 8 elements have two distinct second colours, up from 5. Mean saturation
+47%, up from 45%. See `docs/releases/0.76.58.md`.
+
 ## [0.76.57] — a second colour on every creature, and the ground on the new palette
 
 `secondHues` gives every creature a belly from the anchor about 165 degrees round the wheel and an

@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { darken, lighten, mix } from '../game/pixel';
+import { hueGap, richScene, rotateHue } from '../game/palette';
 import type { Zone } from '../game/zones';
 import type { Weather } from '../game/weather';
 
@@ -274,20 +275,25 @@ function grassTuft(x: number, base: number, color: string, key: string) {
 
 export function BattleArena({ zone, accent, shade, weather, calm, trainer }: Props) {
   const mode = modeOf(zone);
+  // 0.76.58: the painted backdrop goes onto the rich palette, one step behind the creature in
+  // saturation and a little lighter, so the creature is the brightest thing on screen.
+  const rock = richScene(zone.palette.wall);
+  const tree = richScene(zone.palette.tree);
+  const groundAlt = richScene(zone.palette.groundAlt);
+  const wall = richScene(zone.palette.wall);
+  // A green creature on a green field is one green on green: when the foe's hue sits on the ground's
+  // hue, turn the ground away from it. The composition does not change, only the colour.
+  const groundBase = richScene(zone.palette.ground);
+  const ground = hueGap(groundBase, accent) < 45 ? rotateHue(groundBase, 150) : groundBase;
   const style = {
-    '--arena-sky': zone.palette.sky,
+    '--arena-sky': richScene(zone.palette.sky),
     '--arena-accent': accent,
     '--arena-shade': shade,
-    '--arena-ground': zone.palette.ground,
-    '--arena-ground-alt': zone.palette.groundAlt,
-    '--arena-tree': zone.palette.tree,
-    '--arena-ridge': zone.palette.wall,
+    '--arena-ground': ground,
+    '--arena-ground-alt': groundAlt,
+    '--arena-tree': tree,
+    '--arena-ridge': wall,
   } as CSSProperties;
-  const rock = zone.palette.wall;
-  const tree = zone.palette.tree;
-  const ground = zone.palette.ground;
-  const groundAlt = zone.palette.groundAlt;
-  const wall = zone.palette.wall;
   // Forest ridges are mossy, moor ridges are stone, forge ridges are sooty.
   const ridge =
     mode === 'forest'

@@ -1,6 +1,27 @@
 # Handoff
 
-Updated 2026-12-09 (v0.76.57). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-09 (v0.76.58). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Current build: v0.76.58 - backdrop, ground and accents all on the rich palette
+
+- **Battle backdrop:** `src/ui/BattleArena.tsx` is SVG drawn from the zone palette, not an image.
+  `richScene(hex)` keeps the hue, drops saturation 14% and lifts lightness 6; every scene colour and
+  the CSS variables go through it. Composition untouched.
+- **Ground turns away from the foe:** when `hueGap(ground, accent) < 45`, the arena rotates the
+  ground 150 degrees. This is what fixes Spriglet and Thistlevine on the Verdant backdrop and Pebblit
+  on sand.
+- **Accents:** `secondHues` draws the accent from the five anchors plus the ten added hues and never
+  repeats the belly colour. **8 of 8 elements have two distinct second colours.**
+- **Measured:** mean saturation 47% (45% last pass, 57% before pass two - that figure counted body
+  colours only). 0 of 8 families in one narrow hue range.
+- **Not checked in motion:** the browser panel pauses timers, so the battle was checked as still
+  frames of the running build. Watch a real battle before signing off the feel.
+- Render: `C:\work\wildsign-review\art-0.76.58\sheet.html`.
+
+## Open from earlier passes
+
+- 148 species still use the old parts method; 8 use base shapes.
+- Bundle contract: boot chunk about 658 kB against 600 kB - see `docs/releases/0.76.49.md`.
 
 ## Current build: v0.76.57 - two colours per creature, whole dex on the rich palette
 
