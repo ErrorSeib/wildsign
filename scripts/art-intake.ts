@@ -26,7 +26,7 @@ import { SPECIES } from '../src/game/creatures';
 const INCOMING = 'refrence/incoming';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.84';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.85';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;
@@ -207,7 +207,7 @@ function backgroundMask(raw: Raw): Uint8Array {
       const sat = max === 0 ? 0 : (max - min) / max;
       const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
       const bgLum = (0.299 * bg[0] + 0.587 * bg[1] + 0.114 * bg[2]) / 255;
-      if (sat < 0.12 && lum > bgLum * 0.62) return true;
+      if (sat < 0.07 && lum > bgLum * 0.62) return true;
     }
     return false;
   };
@@ -284,18 +284,69 @@ function boxReduce(raw: Raw, mask: Uint8Array, box: { x: number; y: number; w: n
   return out;
 }
 
-/** Step 2: quantise, then snap the rim to ink, then protect the highlights. */
-function clean(px: Uint8Array, size: number): { px: Uint8Array; colours: number } {
+/**
+ * Step 2: quantise, keep the reserved slots, snap the rim to ink by the light, and protect the highlights.
+ *
+ * Reserved slots are never merged away: the ink, the palette white, and — when the art has one — a warm
+ * accent for the cheek. That is how a two-pixel blush survives a fourteen-colour cap.
+ */
+let KEY = '';
+function clean(px: Uint8Array, size: number): { px: Uint8Array; colours: number; warm: string | null; cap: number; glow: number } {
   const out = new Uint8Array(px.length);
   const lum = new Float32Array(size * size);
+
+  // a warm accent: pink/red, saturated and light. That is a cheek, not a body tone.
+  let wr = 0;
+  let wg = 0;
+  let wb = 0;
+  let wn = 0;
+  let solidCount = 0;
+  const lum0 = (i: number): number => (0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2]) / 255;
   for (let i = 0; i < size * size; i++) {
     const o = i * 4;
-    if (px[o + 3] === 0) continue;
+    if (!px[o + 3]) continue;
+    solidCount++;
+    const r = px[o];
+    const g = px[o + 1];
+    const b = px[o + 2];
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const sat = max === 0 ? 0 : (max - min) / max;
+    const warm = r > 185 && r - g > 48 && b - g > 4 && sat > 0.16 && lum0(i) > 0.55;
+    if (!warm) continue;
+    wr += r;
+    wg += g;
+    wb += b;
+    wn++;
+  }
+  // a cheek is a few pixels, not a body: more than one in twelve warm pixels is a body hue
+  const warm = wn >= 4 && wn <= solidCount * 0.08 ? nearest(wr / wn, wg / wn, wb / wn) : null;
+
+  // a glow: a cluster of very bright, saturated pixels. That is a flame, a spark or a bubble.
+  let glow = 0;
+  for (let i = 0; i < size * size; i++) {
+    const o = i * 4;
+    if (!px[o + 3]) continue;
+    const r = px[o];
+    const g = px[o + 1];
+    const b = px[o + 2];
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const sat = max === 0 ? 0 : (max - min) / max;
+    if (lum0(i) > 0.86 && sat > 0.45) glow++;
+  }
+  // Per creature, from its art. These three carry a flame, a spark glow or a bubble, which the fifteen
+  // available slots flatten. Everything else stays at fourteen.
+  const GLOW_ART = new Set(['emberling', 'zaplet', 'bubblit']);
+  const cap = GLOW_ART.has(KEY) || glow >= 8 ? 18 : 14;
+
+  for (let i = 0; i < size * size; i++) {
+    const o = i * 4;
+    if (!px[o + 3]) continue;
     const r = px[o];
     const g = px[o + 1];
     const b = px[o + 2];
     lum[i] = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-    // a bright pixel is a highlight, not a body tone: keep it white so the eye still glints
     const hex = lum[i] > 0.9 ? WHITE : nearest(r, g, b);
     const [rr, gg, bb] = toRgb(hex);
     out[o] = rr;
@@ -303,8 +354,67 @@ function clean(px: Uint8Array, size: number): { px: Uint8Array; colours: number 
     out[o + 2] = bb;
     out[o + 3] = 255;
   }
-  // the rim: a dark, low-saturation pixel within 1px of the cut edge becomes ink
+
+  // trim the colour count, but never drop a reserved slot
+  const reserved = new Set<string>([INK, WHITE, ...(warm ? [warm] : [])]);
+  const count = new Map<string, number>();
+  for (let i = 0; i < size * size; i++) {
+    if (!out[i * 4 + 3]) continue;
+    const k = `${out[i * 4]},${out[i * 4 + 1]},${out[i * 4 + 2]}`;
+    count.set(k, (count.get(k) ?? 0) + 1);
+  }
+  const hexOf = (k: string): string =>
+    '#' + k.split(',').map((v) => Number(v).toString(16).padStart(2, '0')).join('');
+  const ranked = [...count.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => hexOf(k));
+  const keepList: string[] = [];
+  for (const hex of [...reserved, ...ranked]) {
+    if (keepList.includes(hex)) continue;
+    if (keepList.length >= cap) break;
+    keepList.push(hex);
+  }
+  const keep = keepList.map((hex) => ({ hex, rgb: toRgb(hex) }));
+  for (let i = 0; i < size * size; i++) {
+    if (!out[i * 4 + 3]) continue;
+    const hex = hexOf(`${out[i * 4]},${out[i * 4 + 1]},${out[i * 4 + 2]}`);
+    if (keep.some((k) => k.hex === hex)) continue;
+    let best = keep[0];
+    let bestD = Infinity;
+    for (const k of keep) {
+      const d =
+        (out[i * 4] - k.rgb[0]) ** 2 + (out[i * 4 + 1] - k.rgb[1]) ** 2 + (out[i * 4 + 2] - k.rgb[2]) ** 2;
+      if (d < bestD) (bestD = d), (best = k);
+    }
+    out[i * 4] = best.rgb[0];
+    out[i * 4 + 1] = best.rgb[1];
+    out[i * 4 + 2] = best.rgb[2];
+  }
+
+  // the highlights: the brightest few pixels of the sprite, kept as full white pixels
+  const rankedLum = [...Array(size * size).keys()]
+    .filter((i) => out[i * 4 + 3])
+    .sort((a, b) => lum[b] - lum[a])
+    .slice(0, 6);
+  const glints = rankedLum.filter((i) => lum[i] > 0.9);
+
+  // the rim: 1px where the edge faces the upper-left light, 2px away from it, one break on the lit crown
   const solid = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < size && y < size && out[(y * size + x) * 4 + 3] > 0;
+  let topY = size;
+  let topL = size;
+  let topR = -1;
+  for (let i = 0; i < size * size; i++) {
+    if (!out[i * 4 + 3]) continue;
+    const y = Math.floor(i / size);
+    if (y < topY) topY = y;
+  }
+  for (let x = 0; x < size; x++) if (solid(x, topY)) (topL = Math.min(topL, x)), (topR = Math.max(topR, x));
+  const crown = Math.round((topL + topR) / 2);
+  const ink = toRgb(INK);
+  const paint = (i: number): void => {
+    const o = i * 4;
+    out[o] = ink[0];
+    out[o + 1] = ink[1];
+    out[o + 2] = ink[2];
+  };
   const edge: number[] = [];
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
@@ -312,81 +422,36 @@ function clean(px: Uint8Array, size: number): { px: Uint8Array; colours: number 
       if (!solid(x - 1, y) || !solid(x + 1, y) || !solid(x, y - 1) || !solid(x, y + 1)) edge.push(y * size + x);
     }
   }
-  const ink = toRgb(INK);
-  for (const i of edge) {
-    const o = i * 4;
-    if (lum[i] > 0.88) continue; // a highlight on the edge stays
-    out[o] = ink[0];
-    out[o + 1] = ink[1];
-    out[o + 2] = ink[2];
-  }
-  // a second ring on the shadow side, so the rim is 1px on the light and 2px away from it
   for (const i of edge) {
     const x = i % size;
     const y = (i - x) / size;
-    if (solid(x, y + 1) && !solid(x, y + 2)) {
-      const o = (y + 1) * size * 4 + x * 4;
-      if (lum[i] > 0.88) continue;
-      out[o] = ink[0];
-      out[o + 1] = ink[1];
-      out[o + 2] = ink[2];
+    // do not cut the glint
+    if (glints.some((g) => Math.abs((g % size) - x) <= 1 && Math.abs(Math.floor(g / size) - y) <= 1)) continue;
+    const openUp = !solid(x, y - 1);
+    const openLeft = !solid(x - 1, y);
+    const openDown = !solid(x, y + 1);
+    const openRight = !solid(x + 1, y);
+    const towardsLight = (openUp || openLeft) && !(openDown || openRight);
+    // one break on the lit crown, so the line breathes
+    const broken = openUp && Math.abs(x - crown) <= 2 && y <= topY + 2;
+    if (broken) continue;
+    paint(i);
+    if (!towardsLight) {
+      if (openDown && solid(x, y + 1)) paint((y + 1) * size + x);
+      if (openRight && solid(x + 1, y)) paint(y * size + x + 1);
     }
   }
-  // keep the count low: a colour used by one pixel joins its nearest neighbour that is used by two or more
-  const count = new Map<string, number>();
-  for (let i = 0; i < size * size; i++) {
-    if (!out[i * 4 + 3]) continue;
-    const k = `${out[i * 4]},${out[i * 4 + 1]},${out[i * 4 + 2]}`;
-    count.set(k, (count.get(k) ?? 0) + 1);
+
+  // last word on the eye: a glint stays white and is never inked over
+  for (const g of glints) {
+    out[g * 4] = 255;
+    out[g * 4 + 1] = 255;
+    out[g * 4 + 2] = 255;
   }
-  for (const min of [2, 3, 4]) {
-  const keep = [...count.entries()].filter(([, n]) => n >= min).map(([k]) => k);
-  if (keep.length) {
-    for (let i = 0; i < size * size; i++) {
-      if (!out[i * 4 + 3]) continue;
-      const k = `${out[i * 4]},${out[i * 4 + 1]},${out[i * 4 + 2]}`;
-      if ((count.get(k) ?? 0) >= min) continue;
-      let best = keep[0];
-      let bestD = Infinity;
-      for (const c of keep) {
-        const [r, g, b] = c.split(',').map(Number);
-        const d = (out[i * 4] - r) ** 2 + (out[i * 4 + 1] - g) ** 2 + (out[i * 4 + 2] - b) ** 2;
-        if (d < bestD) (bestD = d), (best = c);
-      }
-      const [r, g, b] = best.split(',').map(Number);
-      out[i * 4] = r;
-      out[i * 4 + 1] = g;
-      out[i * 4 + 2] = b;
-    }
-  }
-  }
-  // a hard cap: the fourteen most used colours stay, the rest join the nearest of them
-  const final = new Map<string, number>();
-  for (let i = 0; i < size * size; i++) {
-    if (!out[i * 4 + 3]) continue;
-    const k = `${out[i * 4]},${out[i * 4 + 1]},${out[i * 4 + 2]}`;
-    final.set(k, (final.get(k) ?? 0) + 1);
-  }
-  const top = [...final.entries()].sort((a, b) => b[1] - a[1]).slice(0, 14).map(([k]) => k);
-  for (let i = 0; i < size * size; i++) {
-    if (!out[i * 4 + 3]) continue;
-    const k = `${out[i * 4]},${out[i * 4 + 1]},${out[i * 4 + 2]}`;
-    if (top.includes(k)) continue;
-    let best = top[0];
-    let bestD = Infinity;
-    for (const c of top) {
-      const [r, g, b] = c.split(',').map(Number);
-      const d = (out[i * 4] - r) ** 2 + (out[i * 4 + 1] - g) ** 2 + (out[i * 4 + 2] - b) ** 2;
-      if (d < bestD) (bestD = d), (best = c);
-    }
-    const [r, g, b] = best.split(',').map(Number);
-    out[i * 4] = r;
-    out[i * 4 + 1] = g;
-    out[i * 4 + 2] = b;
-  }
+
   const set = new Set<string>();
   for (let i = 0; i < size * size; i++) if (out[i * 4 + 3]) set.add(`${out[i * 4]},${out[i * 4 + 1]},${out[i * 4 + 2]}`);
-  return { px: out, colours: set.size };
+  return { px: out, colours: set.size, warm, cap, glow };
 }
 
 function scale(px: Uint8Array, size: number, k: number): Uint8Array {
@@ -421,7 +486,7 @@ mkdirSync(OUT_ART, { recursive: true });
 mkdirSync(OUT_REVIEW, { recursive: true });
 
 const index: string[] = [];
-const report: { key: string; species: string; src: string; colours: number; box: string }[] = [];
+const report: { key: string; species: string; src: string; colours: number; box: string; cap: number; warm: string | null }[] = [];
 
 for (const f of files) {
   const key = f.name.toLowerCase();
@@ -434,9 +499,22 @@ for (const f of files) {
   const mask = backgroundMask(raw);
   const box = trim(raw, mask);
   const reduced = boxReduce(raw, mask, box, SPRITE);
-  const { px, colours } = clean(reduced, SPRITE);
+  KEY = key;
+  const { px, colours, warm, cap, glow } = clean(reduced, SPRITE);
   writeFileSync(`${OUT_ART}/${key}.png`, png(SPRITE, SPRITE, px));
   for (const k of [1, 2, 4]) writeFileSync(`${OUT_REVIEW}/${key}-x${k}.png`, png(SPRITE * k, SPRITE * k, scale(px, SPRITE, k)));
+  // the silhouette test: one flat colour, so the shape can be judged alone
+  const sil = new Uint8Array(px.length);
+  const [ir, ig, ib] = toRgb(INK);
+  for (let i = 0; i < SPRITE * SPRITE; i++) {
+    if (!px[i * 4 + 3]) continue;
+    sil[i * 4] = ir;
+    sil[i * 4 + 1] = ig;
+    sil[i * 4 + 2] = ib;
+    sil[i * 4 + 3] = 255;
+    sil[i * 4 + 3] = 255;
+  }
+  writeFileSync(`${OUT_REVIEW}/${key}-silhouette-x4.png`, png(SPRITE * 4, SPRITE * 4, scale(sil, SPRITE, 4)));
 
   // the loader index: rows of hex or '.' for empty, so the game can build a grid synchronously
   const rows: string[] = [];
@@ -449,8 +527,10 @@ for (const f of files) {
     rows.push(row.trimEnd());
   }
   index.push(`  '${key}': [\n${rows.map((r) => `    '${r}',`).join('\n')}\n  ],`);
-  report.push({ key, species: sp.name, src: `${raw.w}x${raw.h}`, colours, box: `${box.w}x${box.h}` });
-  console.log(`${sp.name}: ${raw.w}x${raw.h} -> ${SPRITE}x${SPRITE}, ${colours} colours, box ${box.w}x${box.h}`);
+  report.push({ key, species: sp.name, src: `${raw.w}x${raw.h}`, colours, box: `${box.w}x${box.h}`, cap, warm });
+  console.log(
+    `${sp.name}: ${raw.w}x${raw.h} -> ${SPRITE}x${SPRITE}, ${colours}/${cap} colours, glow ${glow}${warm ? `, cheek ${warm}` : ''}`,
+  );
 }
 
 writeFileSync(

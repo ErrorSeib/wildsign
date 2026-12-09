@@ -2034,8 +2034,9 @@ check(
   `${offPalette} off-palette pixels`,
 );
 check(
-  'no sprite spends more than 16 colours',
-  worstSprite <= 16,
+  // 18 since 0.76.85: a creature whose art carries a flame, a spark or a bubble needs the two extra slots
+  'no sprite spends more than 18 colours',
+  worstSprite <= 18,
   `worst ${worstName} at ${worstSprite}`,
 );
 

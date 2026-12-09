@@ -1,3 +1,21 @@
+## [0.76.85] — Intake: the ink follows the light, six more creatures
+
+The intake now inks by the light instead of by the bottom: 1px on edges that face the upper-left light, 2px
+away from it, one break on the lit crown, and never across an eye glint. A warm accent (a cheek) is reserved
+as a palette slot so a blush survives the reduce, and the six brightest pixels are locked to white so the eye
+keeps its full pixel. The colour cap is 14, or 18 for the three creatures whose art carries a flame, a spark
+or a bubble: Emberling, Zaplet and Bubblit.
+
+Six more creatures came in at 192px and went through: Fluffin, Mossip, Chirpet, Pebblit, Zaplet, Bubblit.
+With Spriglet and Emberling that is eight generated sprites, all with the old drawn art still as the fallback.
+
+Motion on a generated still now reads: a two-frame idle, a 1px sway and a 2px bob on the walk, a real flinch
+and a real faint. `art:motion` no longer warns about a weak pose change.
+
+Still weak at 1x: Pebblit reads flat, Mossip loses its mouth, and Bubblit's bubbles are dropped by the trim.
+The party frame is not captured. No zone, no dex and no notes changed. The review folder is
+`C:\\work\\wildsign-review\\intake-0.76.85`.
+
 ## [0.76.84] — Intake: the owner's art becomes the sprites
 
 The drawing stops here. The owner's sprites are made as full-size art in his reference style, then reduced to

@@ -49,18 +49,20 @@ export function hasGenerated(name: string): boolean {
 /** A small, mood-specific transform: the drawing is still, the creature is not. */
 function motionFor(mood: string, frame: number): { dx: number; dy: number; squash: number } {
   const f = ((frame % 8) + 8) % 8;
-  const bob = [0, 0, 1, 0, -1, 0, 0, 1][f];
+  // A two-frame idle: down for four frames, up for four. Anything finer vanished at game size.
+  const idle = f < 4 ? 0 : -2;
   switch (mood) {
     case 'walk':
-      return { dx: [0, 1, 1, 0, 0, -1, -1, 0][f], dy: bob - 1, squash: 0 };
+      // a 1px sway on the far side, plus a 2px bob
+      return { dx: [1, 1, 0, -1, -1, -1, 0, 1][f], dy: [0, -2, -2, 0, 0, -2, -2, 0][f], squash: 0 };
     case 'attack':
-      return { dx: 2, dy: -1, squash: 0 };
+      return { dx: 3, dy: -2, squash: -1 };
     case 'hurt':
-      return { dx: -1, dy: 1, squash: 1 };
+      return { dx: -2, dy: 2, squash: 2 };
     case 'faint':
-      return { dx: 0, dy: 3, squash: 3 };
+      return { dx: 0, dy: 5, squash: 6 };
     default:
-      return { dx: 0, dy: bob, squash: 0 };
+      return { dx: 0, dy: idle, squash: 0 };
   }
 }
 
