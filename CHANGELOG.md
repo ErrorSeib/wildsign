@@ -1,3 +1,13 @@
+## [0.76.79] — The Ashgate complete
+
+Dynamo gets four separate coil rings with dark gaps and a crank, Glacierine a wide value step with a hard line
+on every facet edge, Arcwyrm a head that is the biggest plate and a two-pixel spine, Charhide three slabs at
+three heights, and Umbrawraith torn hem notches with a faint grey inside the skirt. Swoopclaw folds both wings
+flat and grips one stone, so it no longer shares Warblewing's axis, and Joulet gets a long thin tail while
+Staticub stays a round spiked ball with no tail. The last six Ashgate species are drawn: Snowveil, Permafrost,
+Sablet, Grimlet, Nocturne and Aetherplume. The Ashgate is 18 of 18. The exes are packed at the end and carry
+the Ashgate art.
+
 ## [0.76.78] — The Ashgate, first six
 
 No pack this pass. `Glaciern` was a separate Frost species, not a typo, so it is renamed to `Rimecliff` with
