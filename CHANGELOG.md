@@ -1,3 +1,20 @@
+## [0.76.83] — Style proof: the four fixes, the animal build, the next ten
+
+The four weak creatures are fixed at 1x: Chirpet's beak is two shapes with an ink line and its far wing is
+lifted clear; Pebblit has a hand-placed dark face plane with a lit brow; Creepcap's cap is shorter and pushed
+back with the face forward in the light; Emberling's flame tail is twice the size with a white-hot core.
+
+All ten now have an animal build: four legs with a bent knee where the note says legs, a tail that reads at 1x,
+brows, a head shape that follows the note, and a broken head corner. Ten more Route 1 species are drawn the
+same way, highest weight first.
+
+The ink now owns the boundary pixel and the rim sits inside it, so the outline reads as a dark line with a lit
+edge above it. `refrence/ref-crop-4x.png` is the orange fire-fox from `ref-01.png` at 4x with no blur, and it
+is the outline target from now on.
+
+Still failing: the head is a ball with a snout stuck on, the lit plane is a line rather than a plane, and the
+eye is too big. No game data changed. The review folder is `C:\\work\\wildsign-review\\style-0.76.83`.
+
 ## [0.76.82] — Style proof: ten creatures in the new style
 
 The owner chose the direction: build the roster on A (cute chibi) and take B's pose vocabulary for anything
