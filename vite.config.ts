@@ -6,16 +6,26 @@ export default defineConfig({
   // Electron app:// origin without a second asset manifest.
   base: './',
   plugins: [react()],
+  // The renderer uses six React APIs (useState, useEffect, useRef,
+  // useSyncExternalStore, useCallback, createRoot) and nothing else, so the
+  // React runtime is aliased to Preact's compatible build. Measured saving is in
+  // docs/releases/0.76.49.md; the JSX types stay on @types/react so tsc is
+  // unchanged. Order matters: the exact paths must come before the bare ones.
+  resolve: {
+    alias: [
+      { find: /^react-dom\/client$/, replacement: 'preact/compat/client' },
+      { find: /^react-dom$/, replacement: 'preact/compat' },
+      { find: /^react\/jsx-runtime$/, replacement: 'preact/jsx-runtime' },
+      { find: /^react\/jsx-dev-runtime$/, replacement: 'preact/jsx-dev-runtime' },
+      { find: /^react$/, replacement: 'preact/compat' },
+    ],
+  },
   server: {
     host: '0.0.0.0',
     port: 3000,
     strictPort: true,
   },
   build: {
-    // The hand-authored sprite module is now ~10 kB of art tables and the whole
-    // game is one boot chunk, so the app sits a percent over Vite's advisory
-    // 500 kB. That number is a warning, not a cap; DECISIONS.md D50 has the
-    // reasoning and TODO.md the plan if it needs to come down for real.
-    chunkSizeWarningLimit: 540,
+    chunkSizeWarningLimit: 500,
   },
 });

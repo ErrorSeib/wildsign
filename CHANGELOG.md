@@ -1,3 +1,17 @@
+## [0.76.49] — BL-096: React replaced with Preact, boot chunk 129 kB smaller
+
+The boot chunk goes from 775.79 kB to **646.25 kB** (gzip 244.02 to 205.07) by aliasing React 18 to
+Preact 11 through `preact/compat`. The renderer uses six React APIs and no portals, Suspense or lazy,
+so the swap needs no component change: the alias lives in `vite.config.ts` and the JSX types stay on
+`@types/react`.
+
+Dead code was checked first: all 323 art functions are reachable.
+
+The 600 kB contract is **not met**: 646.25 kB, over by 46.25 kB. No feature or species was cut; the
+remaining options and their costs are a decision for the owner in HANDOFF.md.
+
+Startup: 357 ms to the first usable frame before, 343 ms after. See `docs/releases/0.76.49.md`.
+
 ## [0.76.48] — Tidy-up: the review page covers all 151 species
 
 The review page at `wildsign-review/gallery.html` now shows every species with a battle frame and a

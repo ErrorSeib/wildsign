@@ -1,7 +1,70 @@
 # Handoff
 
-Updated 2026-12-09 (v0.76.48). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-09 (v0.76.49). Read `AGENTS.md` first, then `ROADMAP.md`.
 
+## Current build: v0.76.49 - BL-096 progress. The 600 kB contract is NOT met, by 46.25 kB.
+
+- **Boot chunk: 646.25 kB** (gzip 205.07 kB), down from 775.79 kB (gzip 244.02) in 0.76.48.
+  All JS including the two lazy files: 655.25 kB.
+- **What changed:** React 18 is aliased to **Preact 11** through `preact/compat` in
+  `vite.config.ts`. Six React APIs are used and there are no portals, Suspense or lazy, so no
+  component changed. Saved **129.54 kB** (gzip 38.95 kB).
+- **Startup:** 343 ms to the first usable frame (5 runs: 296-458 ms) against 357 ms before (323-385).
+  No regression.
+- **Dup:** 0 pairs at 0.90 or above; worst 0.872 Basaltine / Monolith. **Motion:** 0 ink separated,
+  6200 frames. No art code changed, so both carry over.
+- **Eight gates green in one run** with a fresh dev server on port 3000.
+
+## Where the 646 kB is
+
+Measured with esbuild `--analyze` (minified): `game/creatureArt` 201 kB (31%), `game/zones` 47,
+`game/store` 45, `game/creatures` 31 (the dex prose), `game/north` 24, `game/interiors` 24,
+`ui/MenuOverlay` 22, `ui/lowPolyMap` 20, `game/act` 17, `game/moves` 16, `ui/BattleView` 16,
+`ui/BattleArena` 12, `ui/SettingsPanel` 11, `game/acts/*` 48, Preact + compat ~12, everything else
+~100. There is **no dead code**: of 323 functions in `creatureArt.ts`, the only six not called by
+name are the body-plan plans, and the plan map reaches them.
+
+## DECISION FOR THE OWNER: how to close the last 46.25 kB
+
+Each option below meets or nears the contract, and each costs something. None was taken in this
+pass because each trades a player-visible thing.
+
+| option | saves | what it costs |
+| --- | --- | --- |
+| 1. Cut authored content (prose in `game/creatures`, `zones`, `interiors`) | ~46 kB gets there | Loses writing and map detail. Refused without approval. |
+| 2. Lazy-load `game/creatureArt` behind the world screen | boot chunk ~445 kB, **passes** | Total shipped bytes unchanged. The first world frame waits on a fetch - the stall `docs/PERFORMANCE.md` section 4 spent a pass removing. Would need a silhouette placeholder for one frame. |
+| 3. Preact without `compat`: own 6-line `createRoot` shim, import from `preact` and `preact/hooks` | ~8-10 kB | Small; touches every component's import path. |
+| 4. Drop `@capacitor/core` from the boot chunk (read `window.Capacitor` directly) | 7.5 kB | Cannot be verified here: needs an Android build (BL-094). |
+| 5. Rewrite `creatureArt` as data tables read by one interpreter | est. 40-60 kB | Days of work and a regression risk across 151 species and 8 elements. |
+
+Options 3 and 4 together give about 630 kB - still 30 kB over. **Option 1 or 2 is the only way to
+reach 600 kB**, and both are the owner's call. Recommended: option 2 with a one-frame placeholder,
+or accept 646 kB for a desktop app whose bundle is read from local disk.
+
+## Everything else from the art pass is closed
+
+- Review page: `C:\work\wildsign-review\gallery.html`, all 151 species at 1x and 8x.
+- All 151 species drawn; 144 per-species plans, 7 shared family plans; none on the generic plan.
+- Eight element rules in `docs/creature-art.md`.
+
+## Still open beyond art
+
+- **BL-094, Android packaging.** Not started; needed to verify option 4.
+- **Weakest reads:** the two worst dup pairs (Basaltine / Monolith 0.872, Glaciern / Monolith 0.868).
+
+## Lessons that keep paying
+
+- `ellipse(g, ..., null)` **erases** what it covers.
+- Separate pieces must **overlap by 1 px** or the hurt warp splits them; a base must reach the floor.
+- Build metal and glow from `body`/`belly`, never `accent`.
+- **Check port 3000 before a gate run**; `test:text` needs a fresh dev server.
+- `npm run build` prints the real sizes; esbuild `--analyze` gives the per-module table.
+
+## Tooling
+
+- `node scripts/art-shots.mjs [Species...]` - battle and world frames.
+- `python scripts/review-page.py` - rebuild the review page.
+- `node scripts/_startup.mjs <url> [runs]` - time to the first usable frame on a built app.
 ## Current build: v0.76.48 - tidy-up. Nothing is left open.
 
 - **Review page: `C:\work\wildsign-review\gallery.html` - COMPLETE.** All **151 species**, each

@@ -1222,3 +1222,13 @@ The static `motes` weather had the same shape of problem on the eye rather than 
 single 88 px dot tile is a lattice at 1280 px wide, especially over bright grass. Three layers
 on coprime spacings (89, 53, 139) at lower alpha break the repeat without animating anything, so
 D23's frame-rate budget is intact.
+
+## D51 - React 18 becomes Preact 11 in the renderer (0.76.49)
+
+BL-096 needed 176 kB off a 775.79 kB boot chunk without cutting content. The renderer uses six React
+APIs - `useState`, `useEffect`, `useRef`, `useSyncExternalStore`, `useCallback` and `createRoot` - and
+no portals, Suspense or lazy, so React 18 is aliased to Preact 11 through `preact/compat` in
+`vite.config.ts`. `preact` is a new runtime dependency; `react` and `react-dom` stay installed only
+for the JSX types, and every component file is unchanged. Measured saving: 129.54 kB raw, 38.95 kB
+gzipped, startup 357 to 343 ms. The 600 kB contract is still over by 46.25 kB; HANDOFF holds the
+options and their costs as a decision for the owner.
