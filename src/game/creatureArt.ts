@@ -12118,7 +12118,8 @@ function grow(pts: [number, number][], cx: number, cy: number): [number, number]
 
 type RouteKind = 'mound' | 'puff' | 'cap' | 'bird' | 'rock' | 'kit' | 'coil' | 'flower' |
   'acorn' | 'crab' | 'sprout' | 'eel' | 'ray' | 'frond' | 'glob' | 'jelly' | 'gulper' |
-  'puddle' | 'tinybird' | 'thorn' | 'vine' | 'fluff' | 'coral';
+  'puddle' | 'tinybird' | 'thorn' | 'vine' | 'fluff' | 'coral' |
+  'stalk' | 'bloom' | 'lamp' | 'squid' | 'crest' | 'swirl' | 'bough';
 
 interface RouteHandSpec {
   kind: RouteKind;
@@ -12159,6 +12160,14 @@ const ROUTE_HAND: Record<string, RouteHandSpec> = {
   Vinesque: { kind: 'vine', rx: 14, ry: 10, top: 30, mark: 'rings' },
   Driftling: { kind: 'fluff', rx: 12, ry: 11, top: 34, mark: 'ruff' },
   Coralit: { kind: 'coral', rx: 13, ry: 12, top: 34, mark: 'claws' },
+  // 0.76.70: the last seven.
+  Stalklet: { kind: 'stalk', rx: 8, ry: 12, top: 24, mark: 'dots' },
+  Sunbloom: { kind: 'bloom', rx: 13, ry: 13, top: 26, mark: 'petals' },
+  Depthlamp: { kind: 'lamp', rx: 16, ry: 13, top: 32, mark: 'cap' },
+  Krakenet: { kind: 'squid', rx: 13, ry: 12, top: 24, mark: 'rings' },
+  Foamwright: { kind: 'crest', rx: 18, ry: 15, top: 26, mark: 'ruff' },
+  Breezlet: { kind: 'swirl', rx: 15, ry: 13, top: 30, mark: 'rings' },
+  Boughbeast: { kind: 'bough', rx: 24, ry: 15, top: 16, mark: 'crack' },
 };
 
 /**
@@ -12193,10 +12202,12 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
 
   if (spec.kind === 'rock') {
     // Angular, because stone does not sit in a circle: eight hard corners, same ink and shading.
+    // Straight facets, and two chips bitten out of the top edge: a stone, not a hill.
     const pts: [number, number][] = [
-      [cx - spec.rx, cy + 2], [cx - spec.rx + 5, cy - spec.ry + 2], [cx - 2, cy - spec.ry],
-      [cx + spec.rx - 6, cy - spec.ry + 4], [cx + spec.rx, cy - 1], [cx + spec.rx - 4, cy + spec.ry - 2],
-      [cx + 1, cy + spec.ry], [cx - spec.rx + 4, cy + spec.ry - 3],
+      [cx - spec.rx, cy + 3], [cx - spec.rx + 2, cy - 4], [cx - 6, cy - spec.ry],
+      [cx - 3, cy - spec.ry + 3], [cx + 2, cy - spec.ry + 1], [cx + 4, cy - spec.ry + 5],
+      [cx + spec.rx - 2, cy - 5], [cx + spec.rx, cy + 4], [cx + spec.rx - 6, cy + spec.ry],
+      [cx - spec.rx + 5, cy + spec.ry - 1],
     ];
     poly(g, grow(pts, cx, cy), INK);
     poly(g, pts, t.base);
@@ -12457,42 +12468,242 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
   }
 
   if (spec.kind === 'fluff') {
-    // A drifting seed: a small body under a parachute of hairs, floating above the ground.
-    const body = roundBody(cx, cy + 6, spec.rx - 3, spec.ry - 3, 1);
+    // A seed in a glide: a rimmed cup on top, a stalk, and the seed hanging under it, tipped down.
+    const body = roundBody(cx + 2, cy + 12, spec.rx - 4, spec.ry - 5, 1);
     poly(g, grow(body, cx, cy + 6), INK);
     poly(g, body, t.base);
     poly(g, [[cx - 5, cy + 4], [cx - 1, cy + 1], [cx + 2, cy + 5], [cx - 3, cy + 8]], lighten(t.base, 0.22));
     poly(g, [[cx + 2, cy + 7], [cx + 8, cy + 4], [cx + 7, cy + 10], [cx + 2, cy + 11]], t.dark);
-    // The parachute: seven hairs from the crown, in the accent, each inked at the tip.
-    for (let a = 0; a < 7; a++) {
-      const th = Math.PI * (1.1 + (a / 6) * 0.8);
-      const ex = Math.round(cx + Math.cos(th) * 13);
-      const ey = Math.round(cy + 6 + Math.sin(th) * 15);
-      thickLine(g, cx, cy + 3, ex, ey, 1, INK);
-      put(g, ex, ey, accent);
+    // The stalk, then the rimmed cup that holds it: two shapes Bubblit does not have.
+    thickLine(g, cx + 2, cy + 6, cx + 1, cy + 11, 2, INK);
+    const cup: [number, number][] = [[cx - 11, cy + 1], [cx - 9, cy - 4], [cx + 8, cy - 6], [cx + 12, cy], [cx + 9, cy + 4], [cx - 8, cy + 5]];
+    poly(g, grow(cup, cx, cy), INK);
+    poly(g, cup, accent);
+    poly(g, [[cx - 9, cy - 2], [cx - 5, cy - 5], [cx + 5, cy - 6], [cx + 7, cy - 3]], lighten(accent, 0.3));
+    thickLine(g, cx - 11, cy + 1, cx + 12, cy, 1, INK);
+    // Three hairs off the rim, tipped down, so the whole thing reads as falling.
+    for (const [hx, hy] of [[-7, -6], [1, -9], [9, -7]] as [number, number][]) {
+      thickLine(g, cx + hx, cy + hy, cx + hx + 2, cy + hy - 4, 1, INK);
+      put(g, cx + hx + 2, cy + hy - 4, t.deep);
     }
-    eyes(cx - 4, cy + 5, 5, 3);
-    // No feet: it floats. One soft shadow under it instead.
-    for (let x = cx - 8; x <= cx + 6; x++) put(g, x, ground, mix(INK, '#101a22', 0.4));
+    eyes(cx + 1, cy + 11, 5, 3);
+    // No feet: it glides. One soft shadow under it instead.
+    for (let x = cx - 6; x <= cx + 8; x++) put(g, x, ground, mix(INK, '#101a22', 0.4));
     return;
   }
 
   if (spec.kind === 'coral') {
-    // Coral: three branches rising from a base, the face on the base. Not a round body.
-    const base = roundBody(cx, cy + 6, spec.rx, spec.ry - 2, 2);
-    poly(g, grow(base, cx, cy + 6), INK);
+    // Coral reads by thickness and joins: every branch is three short knuckles off one trunk, and every
+    // tip is blunt. Nothing thin enough to look like an antenna.
+    const base = roundBody(cx, cy + spec.ry, spec.rx, spec.ry - 4, 2);
+    poly(g, grow(base, cx, cy + spec.ry), INK);
     poly(g, base, t.base);
-    poly(g, [[cx - spec.rx + 3, cy + 4], [cx - 4, cy + 2], [cx + 1, cy + 6], [cx - 6, cy + 9]], lighten(t.base, 0.2));
-    poly(g, [[cx + 3, cy + 7], [cx + spec.rx - 2, cy + 5], [cx + spec.rx - 3, cy + spec.ry + 3], [cx + 3, cy + spec.ry + 3]], t.dark);
-    // Branches, each a thick line with a pale tip.
-    for (const [bx, tx, ty] of [[-8, -12, -14], [0, 1, -18], [7, 12, -12]] as [number, number, number][]) {
-      thickLine(g, cx + bx, cy + 4, cx + tx, cy + ty, 3, accent);
-      thickLine(g, cx + bx, cy + 4, cx + tx, cy + ty, 1, INK);
-      ellipse(g, cx + tx, cy + ty - 1, 3, 2, lighten(accent, 0.3));
-    }
-    ellipse(g, cx - 1, cy + spec.ry + 2, 8, 3, pale);
-    eyes(cx - 5, cy + 3, 5, 3);
+    poly(g, [[cx - spec.rx + 3, cy + spec.ry - 2], [cx - 5, cy + spec.ry - 6], [cx + 1, cy + spec.ry - 1], [cx - 5, cy + spec.ry + 1]], lighten(t.base, 0.2));
+    const trunk: [number, number][] = [[cx - 5, cy + spec.ry - 2], [cx - 5, cy + 2], [cx + 5, cy + 2], [cx + 5, cy + spec.ry - 2]];
+    poly(g, grow(trunk, cx, cy), INK);
+    poly(g, trunk, t.base);
+    poly(g, [[cx - 4, cy + 3], [cx + 4, cy + 3], [cx + 4, cy + spec.ry - 3], [cx - 4, cy + spec.ry - 3]], t.dark);
+    // Three stubby arms: a 5-pixel-wide body each, with a blunt cap and one knuckle line. Nothing thin.
+    const arm = (bx: number, tx: number, ty: number): void => {
+      poly(g, [[bx - 3, cy + 6], [tx - 3, ty], [tx + 3, ty], [bx + 3, cy + 6]], accent);
+      poly(g, [[bx - 3, cy + 6], [bx + 3, cy + 6], [bx + 3, cy + 4], [bx - 3, cy + 4]], t.dark);
+      thickLine(g, bx - 3, cy + 6, tx - 3, ty, 1, INK);
+      thickLine(g, tx - 3, ty, tx + 3, ty, 1, INK);
+      thickLine(g, tx + 3, ty, bx + 3, cy + 6, 1, INK);
+      thickLine(g, tx - 3, ty + 3, tx + 3, ty + 3, 1, INK);
+      put(g, tx - 1, ty - 1, lighten(accent, 0.4));
+      put(g, tx, ty - 1, lighten(accent, 0.4));
+    };
+    arm(cx - 4, cx - 11, cy - 4);
+    arm(cx, cx + 1, cy - 12);
+    arm(cx + 4, cx + 10, cy - 3);
+    ellipse(g, cx, cy + spec.ry + 2, 7, 3, pale);
+    eyes(cx - 6, cy + spec.ry - 3, 5, 3);
     for (let x = cx - spec.rx - 2; x <= cx + spec.rx; x++) put(g, x, ground, mix(INK, '#101a22', 0.5));
+    return;
+  }
+
+  if (spec.kind === 'stalk') {
+    // A tall thin stalk on two legs, with one bud on top: the only upright plan on the route.
+    const stem: [number, number][] = [[cx - 4, cy + spec.ry + 4], [cx - 3, cy - 2], [cx + 4, cy - 2], [cx + 5, cy + spec.ry + 4]];
+    poly(g, grow(stem, cx, cy), INK);
+    poly(g, stem, t.base);
+    poly(g, [[cx + 1, cy - 1], [cx + 4, cy - 1], [cx + 5, cy + spec.ry + 3], [cx + 2, cy + spec.ry + 3]], t.dark);
+    poly(g, [[cx - 3, cy + 2], [cx - 1, cy - 1], [cx - 1, cy + spec.ry], [cx - 3, cy + spec.ry]], lighten(t.base, 0.2));
+    // Two thin legs, set off-centre.
+    thickLine(g, cx - 3, cy + spec.ry + 3, cx - 6, ground, 1, INK);
+    thickLine(g, cx + 3, cy + spec.ry + 3, cx + 6, ground - 1, 1, INK);
+    put(g, cx - 6, ground, t.deep);
+    put(g, cx + 6, ground - 1, t.deep);
+    // The bud: a small inked head with the family's face.
+    const bud = roundBody(cx, cy - 4, spec.rx - 1, 8, 1);
+    poly(g, grow(bud, cx, cy - 4), INK);
+    poly(g, bud, lighten(t.base, 0.12));
+    poly(g, [[cx + 1, cy - 9], [cx + 7, cy - 5], [cx + 6, cy], [cx + 1, cy - 1]], t.dark);
+    // One leaf on the stem, the accent.
+    poly(g, [[cx - 3, cy + 8], [cx - 11, cy + 5], [cx - 10, cy + 11]], accent);
+    thickLine(g, cx - 3, cy + 8, cx - 11, cy + 5, 1, INK);
+    eyes(cx - 3, cy - 5, 5, 3);
+    for (let x = cx - 10; x <= cx + 10; x++) put(g, x, ground, mix(INK, '#120f0c', 0.5));
+    return;
+  }
+
+  if (spec.kind === 'bloom') {
+    // A flower: a ring of eight petals around a dark seed disc, on a short stem.
+    thickLine(g, cx, cy + spec.ry, cx, ground - 1, 2, t.dark);
+    for (let a = 0; a < 8; a++) {
+      const th = (a / 8) * Math.PI * 2;
+      const px = Math.round(cx + Math.cos(th) * (spec.rx - 5));
+      const py = Math.round(cy + Math.sin(th) * (spec.ry - 5));
+      const petal = roundBody(px, py, 6, 5, 0);
+      poly(g, grow(petal, px, py), INK);
+      poly(g, petal, a % 2 ? t.base : lighten(t.base, 0.15));
+    }
+    const disc = roundBody(cx, cy, 7, 7, 0);
+    poly(g, grow(disc, cx, cy), INK);
+    poly(g, disc, mix(t.deep, INK, 0.35));
+    poly(g, [[cx - 4, cy - 3], [cx + 1, cy - 5], [cx + 4, cy - 1], [cx - 2, cy + 2]], mix(t.deep, INK, 0.6));
+    for (const [sx, sy] of [[-3, -2], [2, -3], [3, 2], [-2, 3]] as [number, number][]) put(g, cx + sx, cy + sy, accent);
+    eyes(cx - 3, cy, 5, 3);
+    for (let x = cx - 12; x <= cx + 10; x++) put(g, x, ground, mix(INK, '#120f0c', 0.5));
+    return;
+  }
+
+  if (spec.kind === 'lamp') {
+    // An anglerfish: a deep body, a wide mouth of teeth, and a lure on a rod above the head.
+    const body = roundBody(cx, cy + 3, spec.rx, spec.ry, 3);
+    poly(g, grow(body, cx, cy + 3), INK);
+    poly(g, body, t.base);
+    poly(g, [[cx - spec.rx + 3, cy], [cx - 4, cy - spec.ry + 4], [cx + 2, cy + 1], [cx - 6, cy + 7]], lighten(t.base, 0.2));
+    poly(g, [[cx + 3, cy + 5], [cx + spec.rx - 1, cy + 1], [cx + spec.rx - 2, cy + spec.ry + 2], [cx + 3, cy + spec.ry + 3]], t.dark);
+    // The mouth: a dark wedge with four pale teeth.
+    const mouth: [number, number][] = [[cx - spec.rx + 2, cy + 6], [cx + 6, cy + 8], [cx + 5, cy + 13], [cx - spec.rx + 5, cy + 12]];
+    poly(g, mouth, mix(t.deep, INK, 0.6));
+    for (const [tx, ty] of [[-11, 7], [-7, 8], [-3, 8], [1, 9]] as [number, number][]) {
+      put(g, cx + tx, cy + ty, pale);
+      put(g, cx + tx, cy + ty + 1, pale);
+    }
+    // The lure: a rod off the crown with one bright knob.
+    thickLine(g, cx - 2, cy - spec.ry + 2, cx - 8, cy - spec.ry - 8, 1, INK);
+    ellipse(g, cx - 9, cy - spec.ry - 9, 3, 3, accent);
+    thickLine(g, cx - 12, cy - spec.ry - 9, cx - 6, cy - spec.ry - 9, 1, INK);
+    put(g, cx - 10, cy - spec.ry - 11, lighten(accent, 0.4));
+    battlerEye(g, cx - 3, cy - 2, 6, 'round', EYE_W, INK, mood);
+    battlerEye(g, cx + 8, cy - 1, 4, 'round', EYE_W, INK, mood);
+    thickLine(g, cx - 8, cy - 9, cx - 1, cy - 10, 1, INK);
+    feet(ground, -12, 5, 8);
+    return;
+  }
+
+  if (spec.kind === 'squid') {
+    // A squid: a cone mantle over a flat head, four short tentacles and two fins.
+    const mantle: [number, number][] = [[cx - 9, cy + 6], [cx - 6, cy - spec.ry], [cx, cy - spec.ry - 4], [cx + 7, cy - spec.ry + 1], [cx + 9, cy + 7]];
+    poly(g, grow(mantle, cx, cy), INK);
+    poly(g, mantle, t.base);
+    poly(g, [[cx - 6, cy + 4], [cx - 4, cy - spec.ry + 2], [cx + 1, cy - spec.ry + 1], [cx + 1, cy + 4]], lighten(t.base, 0.2));
+    poly(g, [[cx + 2, cy + 5], [cx + 8, cy - spec.ry + 3], [cx + 8, cy + 6]], t.dark);
+    // Fins, in the accent, either side of the mantle.
+    poly(g, [[cx - 9, cy - 3], [cx - 15, cy - 8], [cx - 10, cy + 2]], accent);
+    poly(g, [[cx + 9, cy - 2], [cx + 15, cy - 7], [cx + 10, cy + 3]], accent);
+    // The head and the family's eyes.
+    const head = roundBody(cx, cy + 8, 8, 5, 1);
+    poly(g, grow(head, cx, cy + 8), INK);
+    poly(g, head, lighten(t.base, 0.1));
+    // Four tentacles, short and inked, offset so the pose is not symmetric.
+    for (const [tx, len] of [[-8, 7], [-3, 9], [2, 8], [7, 6]] as [number, number][]) {
+      thickLine(g, cx + tx, cy + 11, cx + tx + 1, cy + 11 + len, 2, t.base);
+      thickLine(g, cx + tx, cy + 11, cx + tx + 1, cy + 11 + len, 1, INK);
+      put(g, cx + tx + 1, cy + 12 + len, t.dark);
+    }
+    ellipse(g, cx, cy + 9, 5, 2, pale);
+    eyes(cx - 4, cy + 6, 5, 3);
+    return;
+  }
+
+  if (spec.kind === 'crest') {
+    // A wave: one curling crest with foam at the lip, the only side-on plan on the route.
+    const wave: [number, number][] = [
+      [cx - spec.rx, ground - 3], [cx - spec.rx + 2, cy + 6], [cx - 12, cy - 2],
+      [cx - 6, cy - 9], [cx + 2, cy - spec.ry], [cx + 10, cy - 9],
+      [cx + 14, cy - 2], [cx + 10, cy + 3], [cx + spec.rx - 2, cy + 8],
+      [cx + spec.rx - 4, ground - 3],
+    ];
+    poly(g, grow(wave, cx, cy + 4), INK);
+    poly(g, wave, t.base);
+    poly(g, [[cx - spec.rx + 2, ground - 5], [cx - spec.rx + 4, cy + 6], [cx - 6, cy], [cx - 2, cy + 6]], lighten(t.base, 0.22));
+    poly(g, [[cx + 4, cy - 4], [cx + 11, cy - 4], [cx + spec.rx - 2, cy + 4], [cx + 4, cy + 4]], t.dark);
+    poly(g, [[cx - spec.rx + 3, ground - 6], [cx + spec.rx - 6, ground - 8], [cx + spec.rx - 8, ground - 2], [cx - spec.rx + 5, ground - 1]], t.deep);
+    // Foam along the lip, in the pale tone, five blobs.
+    for (let i = 0; i < 5; i++) {
+      const fx = cx - 8 + i * 5;
+      const fy = cy - 6 + Math.round(Math.sin(i) * 3);
+      ellipse(g, fx, fy, 3, 2, pale);
+      put(g, fx, fy - 2, lighten(pale, 0.3));
+    }
+    eyes(cx - 6, cy + 6, 6, 4);
+    for (let x = cx - spec.rx - 2; x <= cx + spec.rx; x++) put(g, x, ground, mix(INK, '#101a22', 0.5));
+    return;
+  }
+
+  if (spec.kind === 'swirl') {
+    // A gust: two swept curls of wind around a small solid core, so it reads as moving air.
+    for (const [r, lift] of [[spec.rx, 2], [spec.rx - 6, 8]] as [number, number][]) {
+      for (let a = 0; a < 14; a++) {
+        const th = Math.PI * (0.15 + (a / 14) * 1.5);
+        const px = Math.round(cx + Math.cos(th) * r);
+        const py = Math.round(cy + Math.sin(th) * (r * 0.6) - lift);
+        if (a % 2 === 0) put(g, px, py, accent);
+        put(g, px, py + 1, mix(accent, INK, 0.35));
+      }
+    }
+    const core = roundBody(cx, cy + 6, spec.rx - 6, spec.ry - 5, 1);
+    poly(g, grow(core, cx, cy + 6), INK);
+    poly(g, core, t.base);
+    poly(g, [[cx - 6, cy + 3], [cx - 2, cy], [cx + 1, cy + 4], [cx - 4, cy + 7]], lighten(t.base, 0.25));
+    poly(g, [[cx + 2, cy + 8], [cx + 7, cy + 5], [cx + 6, cy + 10], [cx + 2, cy + 11]], t.dark);
+    eyes(cx - 4, cy + 5, 5, 3);
+    for (let x = cx - 12; x <= cx + 12; x++) put(g, x, ground, mix(INK, '#101a22', 0.4));
+    return;
+  }
+
+  if (spec.kind === 'bough') {
+    // The big one: a heavy low mass, four thick legs, a broad chest and branch antlers. It is drawn on a
+    // taller canvas than the grass species on purpose, so it reads as the roamer and not a larger copy.
+    const mass = roundBody(cx, cy + 4, spec.rx, spec.ry, 5);
+    poly(g, grow(mass, cx, cy + 4), INK);
+    poly(g, mass, t.base);
+    // Four thick legs, each a block, so the weight is on the ground.
+    for (const lx of [-16, -7, 5, 14]) {
+      rect(g, cx + lx, cy + spec.ry, 7, ground - cy - spec.ry + 1, t.dark);
+      rect(g, cx + lx, cy + spec.ry, 7, ground - cy - spec.ry + 1, t.dark);
+      rect(g, cx + lx, ground - 1, 7, 1, INK);
+      rect(g, cx + lx, cy + spec.ry, 1, ground - cy - spec.ry + 1, INK);
+      rect(g, cx + lx + 6, cy + spec.ry, 1, ground - cy - spec.ry + 1, INK);
+    }
+    poly(g, [[cx - spec.rx + 5, cy - 6], [cx - 10, cy - spec.ry], [cx + 2, cy - 4], [cx - 6, cy + 8]], lighten(t.base, 0.2));
+    poly(g, [[cx + 5, cy + 2], [cx + spec.rx, cy - 5], [cx + spec.rx - 1, cy + spec.ry + 2], [cx + 5, cy + spec.ry + 2]], t.dark);
+    poly(g, [[cx - spec.rx + 4, cy + spec.ry], [cx + spec.rx - 3, cy + spec.ry - 1], [cx + spec.rx - 6, cy + spec.ry + 6], [cx - spec.rx + 6, cy + spec.ry + 6]], t.deep);
+    ellipse(g, cx - 2, cy + spec.ry + 6, 15, 6, pale);
+    // Branch antlers, two each side, in the second tone.
+    for (const dir of [-1, 1] as const) {
+      const bx = cx + dir * 9;
+      const by = cy - spec.ry + 2;
+      thickLine(g, bx, by, bx + dir * 4, by - 8, 2, accent);
+      thickLine(g, bx, by, bx + dir * 4, by - 8, 1, INK);
+      thickLine(g, bx + dir * 4, by - 8, bx + dir * 10, by - 12, 2, accent);
+      thickLine(g, bx + dir * 4, by - 8, bx + dir * 10, by - 12, 1, INK);
+      thickLine(g, bx + dir * 4, by - 5, bx + dir * 9, by - 3, 2, accent);
+      thickLine(g, bx + dir * 4, by - 5, bx + dir * 9, by - 3, 1, INK);
+    }
+    // A heavy brow and a wide face.
+    thickLine(g, cx - 11, cy - 12, cx - 1, cy - 14, 2, INK);
+    thickLine(g, cx + 3, cy - 13, cx + 12, cy - 10, 2, INK);
+    battlerEye(g, cx - 7, cy - 5, 7, 'round', EYE_W, INK, mood);
+    battlerEye(g, cx + 7, cy - 4, 5, 'round', EYE_W, INK, mood);
+    rect(g, cx - 5, cy + 6, 10, 1, INK);
+    put(g, cx - 6, cy + 5, INK);
+    put(g, cx + 5, cy + 5, INK);
+    for (let x = cx - spec.rx - 2; x <= cx + spec.rx; x++) put(g, x, ground, mix(INK, '#120f0c', 0.55));
     return;
   }
 
@@ -12721,8 +12932,13 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
 
   if (spec.kind === 'mound') {
     // Moss: three dots of the accent on the crown and a damp band at the base.
-    for (const [dx, dy] of [[-9, -6], [-2, -9], [5, -6]] as [number, number][]) {
-      ellipse(g, cx + dx, cy + dy, 2, 2, accent);
+    // A crown of moss that sits up on the body, so Mossip is soft and clearly domed.
+    const crown = roundBody(cx - 1, cy - spec.ry + 2, spec.rx - 5, 6, 1);
+    poly(g, grow(crown, cx - 1, cy - spec.ry + 2), INK);
+    poly(g, crown, accent);
+    poly(g, [[cx - spec.rx + 7, cy - spec.ry + 1], [cx - 5, cy - spec.ry - 3], [cx - 1, cy - spec.ry + 1]], lighten(accent, 0.3));
+    for (const [dx, dy] of [[-6, -2], [1, -4], [6, -1]] as [number, number][]) {
+      put(g, cx + dx, cy - spec.ry + dy, t.deep);
     }
     rect(g, cx - spec.rx + 5, cy + spec.ry - 3, spec.rx * 2 - 11, 2, mix(t.deep, '#2a3a2a', 0.4));
   }

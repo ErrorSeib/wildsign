@@ -1,6 +1,27 @@
 # Handoff
 
-Updated 2026-12-09 (v0.76.69). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-09 (v0.76.70). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Current build: v0.76.70
+
+- **Millrace Path is closed: 29 of 29 grass species hand drawn**, plus the roamer Boughbeast. Everything
+  goes through `ROUTE_HAND` + `routeOne()` in `creatureArt.ts`.
+- **Look-alikes that remain** (named in the README): Fluffin / Chirpet / Pipwing (three small round birds),
+  Rootling / Mossip (round with a crown), and Sunbloom's face is small at 1x.
+- **The labelled row** is `C:\\work\\wildsign-review\\art-0.76.70\\route-all-1x.png`; the in-world frame is
+  `route-in-world.png` on Millrace Path.
+- **Capture recipe that works:** playwright, `game.zoneId = 'millrace_path'` (the zone lives on the store),
+  roamers placed on the grass, screenshot. `spritesheet.ts` fails with more than about 15 names in one call;
+  render in two halves and put them side by side in HTML.
+- **Driver recipe for the packaged window:** click the console input, then Enter as its own key press with a
+  real scan code; the mouse wheel scrolls the party panel. `warp` works in the release build.
+- Machine rule: one dev server on 3000; no parallel build or render; bump `package.json` to the changelog
+  version BEFORE the gates; eight of eight gates in one run with a 200 from 127.0.0.1:3000 before `test:text`.
+
+## Next
+
+- **Repack first.** The exes carry 0.76.69; 0.76.70 is source only. Close the app, delete `win-unpacked`, build, pack, launch, record both sizes.
+- Then the next route, same method: read the zone data, highest weight first, one at a time, check the 1x row.
 
 ## Current build: v0.76.69
 

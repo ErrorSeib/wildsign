@@ -1,3 +1,10 @@
+## [0.76.70] — the route, closed
+
+The last seven Millrace Path species are drawn on plans no other route species uses, including Boughbeast,
+which is bigger and heavier than anything else on the route. Mossip and Pebblit, Driftling and Bubblit, and
+Coralit are pulled apart and shown before and after at 1x. All 29 grass species are now hand drawn, and the
+whole route sits in one labelled row at true size. See `docs/releases/0.76.70.md`.
+
 ## [0.76.69] — the route fills in
 
 Bubblit's tentacles and Crabble's near claw are fixed and shown before and after at 1x. Six more Millrace
