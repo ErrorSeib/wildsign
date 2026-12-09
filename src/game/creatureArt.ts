@@ -4390,6 +4390,273 @@ function fishFamily(ctx: Ctx): void {
 /** The three names drawn as fish instead of the shared serpent plan. */
 const FISH_LINE = new Set(['Finlet', 'Shoalfin', 'Tidalisk']);
 
+/** Verdant, 0.76.39. Frond family, second cut: the fronds are the mass and the head is small.
+ *  The first cut read as a long-necked dinosaur, so the neck is gone and the frond is big. */
+function frondLeaf(g: Ctx['g'], x: number, y: number, len: number, up: boolean, tip: string, body: string, edge: string): void {
+  // A stem with four pairs of leaflets: a feather, not a blade.
+  const dir = up ? -1 : 1;
+  const ex = x + Math.round(len * 0.55);
+  const ey = y + dir * len;
+  thickLine(g, x, y, ex, ey, 1, edge);
+  for (let i = 1; i <= 4; i++) {
+    const px = x + Math.round(((ex - x) * i) / 5);
+    const py = y + Math.round(((ey - y) * i) / 5);
+    const w = Math.max(2, Math.round(len / 4) - (i === 4 ? 1 : 0));
+    poly(g, [[px, py], [px + w, py + dir * -1], [px + w, py + 2]], body);
+    poly(g, [[px, py], [px - w, py + dir * -1], [px - w, py + 2]], body);
+    put(g, px, py + 2, edge);
+  }
+  poly(g, [[ex - 2, ey - dir * -2], [ex, ey], [ex + 2, ey - dir * -2]], tip);
+}
+
+/** Fernick: a low fern kit, no neck, one big folded frond over the back. */
+function fernickKit(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 11 + bob;
+  const pale = p.belly;
+  const mid = p.body;
+  const edge = mix(p.dark, INK, 0.55);
+  for (const x of [21, 26, 34, 39]) rect(g, x, cy + 3, 3, ground - cy - 3, mix(p.dark, mid, 0.25));
+  // The body: low, wide, stepped back. Head is a 6 px block on the front, not a neck.
+  poly(g, [[18, cy + 3], [19, cy - 4], [26, cy - 7], [38, cy - 6], [41, cy + 1], [38, cy + 4], [21, cy + 6]], mid);
+  poly(g, [[22, cy - 2], [26, cy - 6], [37, cy - 5], [36, cy + 1], [23, cy + 3]], lighten(mid, 0.15));
+  thickLine(g, 23, cy + 3, 36, cy, 1, edge);
+  poly(g, [[38, cy - 4], [44, cy - 4], [45, cy], [40, cy + 3]], mid);
+  rect(g, 40, cy - 3, 2, 2, edge);
+  rect(g, 43, cy - 3, 2, 2, edge);
+  rect(g, 39, cy - 5, 4, 1, INK);
+  rect(g, 42, cy - 5, 4, 1, INK);
+  rect(g, 44, cy, 2, 2, pale);
+  // The folded frond: a big feather lying along the back, tip past the tail.
+  frondLeaf(g, 27, cy - 6, 10, true, pale, lighten(mid, 0.1), edge);
+  frondLeaf(g, 21, cy - 5, 7, true, pale, mid, edge);
+  rect(g, 20, ground - 1, 20, 1, edge);
+  void frame;
+  ctx.geo = { cx: 30, cy, rx: 11, ry: 7, hx: 42, hy: cy - 3, hr: 6, legTop: cy + 3, ground };
+}
+
+/** Frondrake: longer body, four big fronds down the spine, longer legs, still no neck. */
+function frondDrake(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 61;
+  const cy = ground - 13 + bob;
+  const pale = p.belly;
+  const mid = p.body;
+  const edge = mix(p.dark, INK, 0.55);
+  for (const [x, k] of [[16, -1], [22, 1], [33, -1], [39, 1]] as [number, number][]) {
+    poly(g, [[x, cy + 3], [x + 3, cy + 3], [x + 3 + k, cy + 8], [x + 3 + k, ground - 1], [x + k, ground - 1]], mix(p.dark, mid, 0.25));
+    put(g, x + 2, cy + 8, edge);
+  }
+  poly(g, [[12, cy + 3], [14, cy - 4], [24, cy - 8], [38, cy - 7], [43, cy - 1], [41, cy + 5], [18, cy + 6]], mid);
+  poly(g, [[16, cy - 2], [24, cy - 7], [37, cy - 6], [36, cy], [18, cy + 2]], lighten(mid, 0.15));
+  thickLine(g, 18, cy + 2, 36, cy, 1, edge);
+  poly(g, [[40, cy - 6], [47, cy - 6], [48, cy - 1], [42, cy + 2]], mid);
+  rect(g, 43, cy - 5, 2, 2, edge);
+  rect(g, 46, cy - 5, 2, 2, edge);
+  rect(g, 42, cy - 7, 4, 1, INK);
+  rect(g, 45, cy - 7, 4, 1, INK);
+  rect(g, 47, cy - 1, 2, 2, pale);
+  // Four fronds, taller than the legs are long.
+  for (const [x, len] of [[18, 9], [24, 12], [30, 11], [35, 8]] as [number, number][]) {
+    frondLeaf(g, x, cy - 5, len, true, pale, lighten(mid, 0.1), edge);
+  }
+  frondLeaf(g, 13, cy - 1, 5, false, pale, mid, edge);
+  rect(g, 13, ground - 1, 29, 1, edge);
+  void frame;
+  ctx.geo = { cx: 28, cy, rx: 15, ry: 9, hx: 44, hy: cy - 5, hr: 6, legTop: cy + 3, ground };
+}
+
+/** Elderfrond: a grove on four legs. The canopy is half the sprite and the head sits under it. */
+function elderfrondGrove(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const cy = ground - 30 + bob;
+  const mid = p.body;
+  const edge = mix(p.dark, INK, 0.55);
+  const wood = mix(p.dark, mid, 0.3);
+  for (const [x, d] of [[17, -2], [24, 2], [36, -2], [43, 2]] as [number, number][]) {
+    poly(g, [[x, cy + 16], [x + 5, cy + 16], [x + 5 + d, ground - 1], [x + 1 + d, ground - 1]], wood);
+    thickLine(g, x + 1, cy + 17, x + 3 + d, ground - 2, 1, edge);
+  }
+  // Trunk: short and straight, 12 wide. The head is built into its top front.
+  poly(g, [[23, cy + 17], [24, cy + 2], [27, cy - 3], [37, cy - 3], [40, cy + 3], [40, cy + 17]], mid);
+  poly(g, [[26, cy + 6], [27, cy - 2], [37, cy - 2], [37, cy + 6], [27, cy + 9]], lighten(mid, 0.16));
+  thickLine(g, 27, cy + 9, 37, cy + 6, 1, edge);
+  rect(g, 28, cy + 4, 3, 3, edge);
+  rect(g, 34, cy + 4, 3, 3, edge);
+  rect(g, 27, cy + 1, 5, 1, INK);
+  rect(g, 33, cy + 1, 5, 1, INK);
+  rect(g, 33, cy + 8, 4, 1, mix(p.dark, INK, 0.4));
+  // The canopy: five solid fronds off one crown line, each a blade with notched edges and a
+  // midrib. Solid blades, not dots: at 1x a dot chain reads as noise.
+  const crownY = cy - 4;
+  const blades: [number, number, number, number][] = [
+    [-15, -16, 9, 5], [-8, -21, 10, 6], [0, -23, 11, 6], [8, -21, 10, 6], [15, -16, 9, 5],
+  ];
+  for (const [dx, dy, len, half] of blades) {
+    const tx = 32 + dx;
+    const ty = crownY + dy;
+    const midX = (32 + tx) / 2;
+    const midY = crownY + dy / 2;
+    poly(g, [[30, crownY], [midX - half, midY], [tx, ty], [midX + half, midY], [34, crownY]], mid);
+    thickLine(g, 32, crownY, tx, ty, 1, edge);
+    // Notches on both sides of the blade, 2 px wide, so the leaf edge is leaf tips.
+    for (const t of [0.45, 0.65, 0.85]) {
+      const nx = Math.round(32 + dx * t);
+      const ny = Math.round(crownY + dy * t);
+      const w = Math.max(2, Math.round(half * (1 - t) + 1));
+      poly(g, [[nx, ny], [nx - w, ny - 1], [nx - w + 1, ny + 3]], lighten(mid, 0.12));
+      poly(g, [[nx, ny], [nx + w, ny - 1], [nx + w - 1, ny + 3]], lighten(mid, 0.12));
+    }
+    put(g, Math.round(tx), Math.round(ty), lighten(mid, 0.2));
+    void len;
+  }
+  rect(g, 17, ground - 1, 30, 1, edge);
+  void frame;
+  ctx.geo = { cx: 32, cy, rx: 17, ry: 22, hx: 32, hy: cy + 4, hr: 7, legTop: cy + 16, ground };
+}
+
+/** Verdant, 0.76.39. Leaf-hand family: Spriglet -> Thistlevine -> Briarwold.
+ *  The rule: a Verdant outline is made of blades. Every edge of the mass is a leaf tip, a stem
+ *  side or a thorn notch, and every leaf that sits on another has the dark meeting line under it.
+ *  Growth adds blades and stem length, never leaf size. */
+
+/** Spriglet: a seed on its split root-halves, the coat split down the back, two cotyledons. */
+function sprigletSeed(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 14 + bob;
+  const pale = p.belly;
+  const mid = p.body;
+  const edge = mix(p.dark, INK, 0.55);
+  const stem = mix(p.dark, p.body, 0.3);
+  // The two root-halves: a V of wedges, split cleanly at the middle.
+  poly(g, [[27, cy + 8], [31, cy + 8], [25, ground - 1], [22, ground - 1]], stem);
+  poly(g, [[33, cy + 8], [37, cy + 8], [42, ground - 1], [38, ground - 1]], stem);
+  thickLine(g, 29, cy + 9, 24, ground - 2, 1, edge);
+  thickLine(g, 35, cy + 9, 40, ground - 2, 1, edge);
+  // The seed: straight-edged, and split down the back so the pale inner seed shows.
+  poly(g, [[25, cy + 2], [26, cy - 5], [30, cy - 9], [36, cy - 8], [39, cy - 2], [38, cy + 5], [32, cy + 8], [27, cy + 7]], mid);
+  rect(g, 31, cy - 8, 3, 12, pale);
+  thickLine(g, 31, cy - 8, 31, cy + 3, 1, edge);
+  thickLine(g, 33, cy - 8, 33, cy + 3, 1, edge);
+  // The split halves get a pale face each, with the dark seam where they meet the inner seed.
+  poly(g, [[26, cy - 4], [30, cy - 8], [30, cy + 3], [27, cy + 5]], lighten(mid, 0.18));
+  poly(g, [[34, cy - 8], [38, cy - 2], [37, cy + 4], [34, cy + 3]], lighten(mid, 0.18));
+  // Two cotyledons off the front shoulder: leaves, so they have a midrib and a pointed tip.
+  for (const [x, y, dx, up] of [[37, cy - 3, 8, 6], [36, cy + 1, 9, 2]] as [number, number, number, number][]) {
+    poly(g, [[x, y], [x + dx, y - up], [x + dx - 2, y - up + 4], [x + 1, y + 3]], pale);
+    thickLine(g, x, y + 1, x + dx, y - up, 1, edge);
+  }
+  // Head: a blunt bud pair where antlers will be, and two eyes each under its own brow.
+  poly(g, [[23, cy - 6], [27, cy - 12], [29, cy - 12], [28, cy - 6]], mid);
+  poly(g, [[35, cy - 10], [38, cy - 15], [40, cy - 14], [39, cy - 8]], mid);
+  put(g, 27, cy - 12, edge);
+  put(g, 39, cy - 15, edge);
+  rect(g, 27, cy - 5, 2, 2, edge);
+  rect(g, 30, cy - 5, 2, 2, edge);
+  rect(g, 26, cy - 7, 4, 1, INK);
+  rect(g, 30, cy - 7, 4, 1, INK);
+  // Dark base rim, because Verdant is green on green in the world.
+  rect(g, 21, ground - 1, 21, 1, edge);
+  void frame;
+  ctx.geo = { cx: 32, cy, rx: 7, ry: 8, hx: 29, hy: cy - 5, hr: 6, legTop: cy + 8, ground };
+}
+
+/** Thistlevine: the seed grown woody, with a collar of hooked thorns through the shoulders. */
+function thistlevineStem(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 61;
+  const cy = ground - 22 + bob;
+  const pale = p.belly;
+  const mid = p.body;
+  const edge = mix(p.dark, INK, 0.55);
+  const wood = mix(p.dark, p.body, 0.25);
+  // Four woody legs, each a straight shaft with a joint.
+  for (const [x, knee] of [[21, -2], [25, 1], [35, -1], [39, 2]] as [number, number][]) {
+    poly(g, [[x, cy + 10], [x + 3, cy + 10], [x + 3 + knee, cy + 16], [x + 3 + knee, ground - 1], [x + knee, ground - 1]], wood);
+    put(g, x + 2, cy + 15, edge);
+  }
+  // The stem body: vertical sides, chest high, head carried low and forward.
+  poly(g, [[24, cy + 12], [23, cy - 2], [26, cy - 9], [38, cy - 9], [40, cy - 1], [39, cy + 12]], mid);
+  poly(g, [[26, cy - 1], [27, cy - 8], [37, cy - 8], [37, cy - 1], [27, cy + 4]], lighten(mid, 0.16));
+  thickLine(g, 27, cy + 4, 37, cy - 1, 1, edge);
+  // Head: low, in front of the shoulders, blunt muzzle.
+  poly(g, [[21, cy - 4], [25, cy - 10], [31, cy - 9], [31, cy - 2], [23, cy + 1]], mid);
+  rect(g, 18, cy - 5, 4, 4, lighten(mid, 0.1));
+  rect(g, 18, cy - 2, 4, 1, edge);
+  rect(g, 24, cy - 9, 2, 2, edge);
+  rect(g, 28, cy - 9, 2, 2, edge);
+  rect(g, 23, cy - 11, 4, 1, INK);
+  rect(g, 27, cy - 11, 4, 1, INK);
+  // The collar: five hooked thorns grown through the shoulders. Each hook is two straight
+  // segments with a dark inner cut, and every one roots 3 px inside the body.
+  for (const [x, dir, h] of [[23, -1, 5], [29, -1, 7], [34, 1, 7], [39, 1, 5], [31, 1, 9]] as [number, number, number][]) {
+    poly(g, [[x, cy - 6], [x + dir * 2, cy - 6 - h], [x + dir * 4, cy - 5 - h + 2], [x + dir * 3, cy - 2]], wood);
+    thickLine(g, x, cy - 5, x + dir * 3, cy - 4 - h, 1, edge);
+  }
+  // Three leaves on the flank: wedge, midrib, pointed tip.
+  for (const [x, y, dx, dy] of [[40, cy - 2, 8, -4], [40, cy + 4, 9, 1], [40, cy + 9, 7, 5]] as [number, number, number, number][]) {
+    poly(g, [[x, y], [x + dx, y + dy], [x + dx - 3, y + dy + 4], [x, y + 3]], pale);
+    thickLine(g, x, y + 1, x + dx, y + dy, 1, edge);
+  }
+  rect(g, 20, ground - 1, 22, 1, edge);
+  void frame;
+  ctx.geo = { cx: 31, cy, rx: 9, ry: 12, hx: 24, hy: cy - 5, hr: 6, legTop: cy + 10, ground };
+}
+
+/** Briarwold: a walking hedge the size of a cart, with a grey stone heart in one gap. */
+function briarwoldHedge(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const cy = ground - 26 + bob;
+
+  const mid = p.body;
+  const edge = mix(p.dark, INK, 0.55);
+  const wood = mix(p.dark, p.body, 0.3);
+  const stone = mix(p.accent2, INK, 0.25);
+  // Four bramble legs, thicker and shorter than the stem stage.
+  for (const [x, d] of [[16, -1], [22, 1], [38, -1], [44, 1]] as [number, number][]) {
+    poly(g, [[x, cy + 14], [x + 6, cy + 14], [x + 6 + d, ground - 1], [x + 2 + d, ground - 1]], wood);
+    thickLine(g, x + 1, cy + 15, x + 3 + d, ground - 2, 1, edge);
+  }
+  // The hedge: a cart-sized mass in three leaf layers. Each layer is blades, and the layer
+  // above carries the dark meeting line under it.
+  const layers: [number, number, number, number][] = [
+    [10, cy + 16, 46, cy + 4],
+    [13, cy + 6, 44, cy - 8],
+    [17, cy - 4, 38, cy - 18],
+  ];
+  for (const [x, y0, w, y1] of layers) {
+    poly(g, [[x, y0], [x + 3, y1 + 4], [x + Math.floor(w / 2), y1], [x + w - 3, y1 + 5], [x + w, y0]], mid);
+    thickLine(g, x + 1, y1 + 5, x + w - 1, y1 + 5, 1, edge);
+  }
+  // Leaf faces inside the mass: five pale blades with midribs, so it is not one flat bush.
+  for (const [x, y, dx, dy] of [[16, cy + 10, 9, -6], [27, cy + 8, 8, -7], [37, cy + 9, 9, -5], [21, cy - 2, 9, -6], [33, cy - 3, 9, -6]] as [number, number, number, number][]) {
+    poly(g, [[x, y + 3], [x + dx, y + dy], [x + dx - 3, y + dy + 5], [x, y + 6]], lighten(mid, 0.16));
+    thickLine(g, x, y + 4, x + dx, y + dy, 1, edge);
+  }
+  // A gap in the bramble with the grey stone heart showing through it.
+  poly(g, [[31, cy + 6], [39, cy + 3], [40, cy + 9], [33, cy + 12]], stone);
+  thickLine(g, 31, cy + 6, 33, cy + 12, 1, edge);
+  thickLine(g, 31, cy + 6, 39, cy + 3, 1, edge);
+  put(g, 35, cy + 6, mix(stone, INK, 0.3));
+  // Eight hooked thorns on the outer edge, all rooted in the mass.
+  for (const [x, y, dx, dy] of [[10, cy + 8, -6, -4], [12, cy + 16, -5, 2], [16, cy - 14, -3, -5], [26, cy - 17, 0, -6], [40, cy - 12, 5, -4], [52, cy + 2, 6, -3], [53, cy + 12, 5, 3], [46, cy + 16, 4, 4]] as [number, number, number, number][]) {
+    poly(g, [[x, y], [x + dx, y + dy], [x + dx - 2, y + dy + 3], [x + 1, y + 3]], wood);
+    thickLine(g, x, y + 1, x + dx, y + dy, 1, edge);
+  }
+  // The face, low in the front of the hedge: two eyes, each under its own brow blade.
+  rect(g, 22, cy + 2, 3, 3, edge);
+  rect(g, 28, cy + 1, 3, 3, edge);
+  rect(g, 21, cy - 1, 5, 1, INK);
+  rect(g, 27, cy - 2, 5, 1, INK);
+  rect(g, 10, ground - 1, 44, 1, edge);
+  void frame;
+  ctx.geo = { cx: 34, cy, rx: 21, ry: 15, hx: 26, hy: cy + 1, hr: 7, legTop: cy + 14, ground };
+}
+
 /** Flurrit line (Frost / Gale, blob), 0.76.38. Silhouette: a faceted snow lump with a face,
  *  no arms, and one small solid shape beside it that it has packed. Straight edges only. */
 function flurritLump(ctx: Ctx): void {
@@ -8377,7 +8644,6 @@ const SHAPE_BY_NAME: Record<string, Silhouette> = {
   // ---- quad: the Frost / Obsidian / Volt cluster (stage 1 cats and drakes) ----
   Zaplet: { bulk: -3, stance: 1, neck: 2, back: 'none' },
   Staticub: { bulk: 2, stance: 2, neck: -1, back: 'spikes' },
-  Fernick: { bulk: -2, stance: 2, neck: 1, back: 'fin' },
   // ---- quad: the Tide / Ember pups and hounds ----
   Kindlemaw: { bulk: -2, stance: 1, neck: -1, back: 'ridge' },
   Joulefang: { bulk: 1, stance: 2, neck: 2, back: 'spikes' },
@@ -8401,7 +8667,6 @@ const SHAPE_BY_NAME: Record<string, Silhouette> = {
   Quarrycub: { bulk: 2, stance: 1, neck: 1, back: 'shell' },
   Boughbeast: { bulk: 3, stance: -2, neck: -2, back: 'fin' },
   Cloudhound: { bulk: 2, stance: 3, neck: 3, back: 'hump' },
-  Frondrake: { bulk: 2, stance: -1, neck: -1, back: 'fin' },
   Sootclaw: { bulk: -2, stance: 2, neck: 2, back: 'spikes' },
   Quarryclaw: { bulk: 2, stance: 0, neck: 0, back: 'shell' },
   // ---- biped: imps, golems, knights, hooded ----
@@ -9068,7 +9333,19 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     geo: {},
   };
   let generic = false;
-  if (species.name === 'Flurrit') {
+  if (species.name === 'Fernick') {
+    fernickKit(ctx);
+  } else if (species.name === 'Frondrake') {
+    frondDrake(ctx);
+  } else if (species.name === 'Elderfrond') {
+    elderfrondGrove(ctx);
+  } else if (species.name === 'Spriglet') {
+    sprigletSeed(ctx);
+  } else if (species.name === 'Thistlevine') {
+    thistlevineStem(ctx);
+  } else if (species.name === 'Briarwold') {
+    briarwoldHedge(ctx);
+  } else if (species.name === 'Flurrit') {
     flurritLump(ctx);
   } else if (species.name === 'Flurrend') {
     flurrendDrift(ctx);

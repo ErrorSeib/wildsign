@@ -1,3 +1,15 @@
+## [0.76.39] — Verdant starts: the thorn line and the frond line
+
+The Verdant rule went in first: an outline made of blades, three values with the dark overlap
+line, a leaf wedge or a frond, and growth as blade count.
+
+Spriglet becomes a woody thorn creature and then a walking hedge with a stone heart. Fernick
+becomes a fronded drake and then a grove on four legs. The first frond cut read as dinosaurs and
+was redrawn.
+
+Dup 0 pairs >= 0.90, worst 0.871 Dimmoth/Gloomwing. Motion 0 separated over 6200 frames.
+See `docs/releases/0.76.39.md`.
+
 ## [0.76.38] — Frost finished: three families and four singletons
 
 Flurrit grows arms and shards, Chillcarapace grows plates and seams, Frostjaw grows a clear-ice

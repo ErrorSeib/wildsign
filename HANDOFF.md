@@ -1,6 +1,38 @@
 # Handoff
 
-Updated 2026-12-08 (v0.76.38). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-09 (v0.76.39). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Current build: v0.76.39 - Verdant has started
+
+Done: every Route 1 line, the six stone figures, every Tide family, **all of Frost**, and now the
+first two Verdant families - Spriglet/Thistlevine/Briarwold (thorn line) and
+Fernick/Frondrake/Elderfrond (frond line).
+
+Dup audit: **0 pairs >= 0.90, worst 0.871 `Dimmoth / Gloomwing`**, then `Glaciern / Monolith`
+0.868 and `Charhide / Cragjaw` / `Hollowling / Grimlet` 0.867. No Verdant pair in the top four.
+Motion: **0 ink separated**, 6200 frames. Renders: `C:\work\wildsign-review\art-0.76.39\`.
+
+**Element order in the dex:** Verdant, Tide, Gale, Ember, Stone, Volt, Frost, Gloom. Verdant is
+first and is the current element.
+
+**Verdant rules (in `docs/creature-art.md`):** an outline made of blades, never one smooth green
+mass; three values with the dark overlap line; a leaf is a wedge with a midrib, a frond is a stem
+with paired leaflets, a thorn is two straight segments and a family keeps one; everything roots
+2-3 px inside; growth adds blades and canopy layers, never leaf size; `accent2` tints fruit or a
+stone heart, not the leaf mass; dark base rim and a world frame for every family.
+
+**Ideas that must not be reused:** Spriglet is a seed on split root-halves, Thistlevine a thorn
+collar on a stem, Briarwold a three-layer hedge with a stone heart, Elderfrond a five-blade fan on
+a short trunk.
+
+**Next, Verdant in dex order:** Acorny/Oakenby/Timberlord (a sapling with an acorn belly, a tall
+one with a stone belly, an oak on split roots), then Vinesque/Vinewrithe, Petalpuff/Petalash,
+Stalklet/Stalkthorn, Rootling/Rootgrave, then Sunbloom, Boughbeast, Thistlewick and Creepcap are
+already done. After Verdant: Tide leftovers (Finlet, Krakenet, Foamwright), then Gale.
+
+**Tooling:** `scripts/_montage38.mjs <out.png> <cols> <files...>` lays game screenshots on one
+sheet. `art-shots` writes `creature-world-<species>.png` for the names in `WORLD_SPECIES`. Rebuild
+`node_modules/.cache/sheet.mjs` before every 8x sheet, or the sheet shows the old sprite.
 
 ## Current build: v0.76.38 - Frost is finished
 

@@ -1,12 +1,12 @@
 
-### Entry 47 - 0.76.38: Frost finished, ten species in one pass
+### Entry 48 - 0.76.39: Verdant starts, the thorn line and the frond line
 
-Flurrit/Flurrend grow by limbs and shards, Chillbug/Chillcarapace by plates and seams, Frostcub/
-Frostjaw by the jaw wedge. The four singletons got four different ideas: a block stack
-(Glacierine), a cliff face (Glaciern), a low slab (Permafrost), a hanging curtain (Snowveil).
+Wrote the Verdant rule first: blades not blobs, three values with the dark overlap line, a leaf
+wedge or a frond or a thorn, growth by blade count, one tone, dark base rim.
 
-Glaciern/Monolith came out at 0.884 on the first dup run; the cliff went from two plates to four
-and fell to 0.868. The pass ends with 0 pairs >= 0.90.
+Spriglet/Thistlevine/Briarwold are the thorn line; Fernick/Frondrake/Elderfrond are the frond
+line. The frond family's first cut read as long-necked dinosaurs with a blue dot-chain canopy and
+was redrawn in the same pass: no neck, 6 px head, solid notched blades.
 
-`art-shots` gained a Frost singleton frame and every changed species now has a battle and a world
-frame. Motion 0 separated over 6200 frames.
+Dup worst unchanged at 0.871 Dimmoth/Gloomwing, no Verdant pair in the top four; motion 0
+separated over 6200 frames.
