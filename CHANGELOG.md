@@ -1,3 +1,21 @@
+## [0.76.92] — Batch eight: the Frost family
+
+Icikle, Flurrit, Chillbug, Frostcub, Rimecliff and Snowveil came in at 192px and went through the intake.
+Forty-five species now have a generated sprite, all with the old drawn art still as the fallback.
+
+Colour counts: 18 for Icikle (the boot frozen in its puddle), Chillbug (the ice shell), Frostcub (the ice it
+stands on), Rimecliff (the frost plates and the moss) and Snowveil (the scarf). 14 for Flurrit, which is snow
+and nothing else.
+
+The island rule kept every small island again: Flurrit's six snowflakes (12+10+8+8+7+6 px) and Snowveil's
+fourteen ice bubbles (6+6+5+4+4+4+3+3+2+2+2+2+2+1 px). Nothing was dropped.
+
+### Weak at 1x
+
+Flurrit and Snowveil are white on white, the same fault as Cloudpup: the body reads, the face and the detail
+nearly go. Frostcub's ice disc merges into its own feet at 1x. Icikle keeps its shape and its stubborn face.
+Chillbug and Rimecliff hold up; Rimecliff is the best of the six.
+
 ## [0.76.91] — Batch seven
 
 Basaltine, Obsidrake, Coilit, Staticub, Battic and Pylonlet came in at 192px and went through the intake.

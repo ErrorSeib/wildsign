@@ -83,5 +83,6 @@ Pipwing (the stone it carries), Driftling (jelly and its gloss), Cloudpup (the t
 Breezlet (the gloss on the wind), Coalit (the lava seams), Wickling (the flame), Ashling (the ember in its
 chest), Sootling (ember seams on its toes), Kindlet (the green flame), Charco (the warm grit in its belly),
 Basaltine (the stone shell), Obsidrake (gloss on obsidian), Coilit (the sparkles), Staticub (the sparks),
-Battic (the copper fangs), Pylonlet (the live wire).
-At 14: Spriglet, Fluffin, Chirpet, Creepcap, Fernick, Rayfin, Krakenet, Mothlet, Swifttail.
+Battic (the copper fangs), Pylonlet (the live wire), Icikle (the boot), Chillbug (the ice shell),
+Frostcub (the ice disc), Rimecliff (frost and moss), Snowveil (the scarf).
+At 14: Spriglet, Fluffin, Chirpet, Creepcap, Fernick, Rayfin, Krakenet, Mothlet, Swifttail, Flurrit.

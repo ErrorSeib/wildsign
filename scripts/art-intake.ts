@@ -26,7 +26,7 @@ import { SPECIES } from '../src/game/creatures';
 const INCOMING = 'refrence/incoming';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.91';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.92';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;
@@ -369,6 +369,11 @@ function clean(px: Uint8Array, size: number): { px: Uint8Array; colours: number;
     'staticub', // the sparks off its needles
     'battic', // the copper fangs
     'pylonlet', // the live wire in its spine
+    'icikle', // the boot frozen in its puddle
+    'chillbug', // the ice shell
+    'frostcub', // the ice it stands on
+    'rimecliff', // the frost plates and the moss
+    'snowveil', // the scarf
   ]);
   const cap = GLOW_ART.has(KEY) || glow >= 8 ? 18 : 14;
 
