@@ -4390,6 +4390,379 @@ function fishFamily(ctx: Ctx): void {
 /** The three names drawn as fish instead of the shared serpent plan. */
 const FISH_LINE = new Set(['Finlet', 'Shoalfin', 'Tidalisk']);
 
+/** Flurrit line (Frost / Gale, blob), 0.76.38. Silhouette: a faceted snow lump with a face,
+ *  no arms, and one small solid shape beside it that it has packed. Straight edges only. */
+function flurritLump(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 10 + bob;
+  const pale = p.belly;
+  const mid = p.body;
+  const edge = mix(p.dark, INK, 0.55);
+  // The lump: six edges, wider at the base, no curve anywhere.
+  poly(g, [[24, cy + 6], [24, cy - 2], [29, cy - 7], [36, cy - 5], [38, cy + 2], [35, cy + 6]], mid);
+  poly(g, [[25, cy - 1], [29, cy - 6], [33, cy - 4], [32, cy + 2], [26, cy + 3]], pale);
+  thickLine(g, 25, cy + 3, 32, cy + 2, 1, edge);
+  // Brow ridge: one hard shelf, then two eyes each under its own brow.
+  rect(g, 28, cy - 5, 9, 2, mix(mid, pale, 0.5));
+  rect(g, 30, cy - 2, 2, 2, edge);
+  rect(g, 34, cy - 2, 2, 2, edge);
+  rect(g, 29, cy - 3, 4, 1, INK);
+  rect(g, 33, cy - 3, 4, 1, INK);
+  // The shape it packed: a cup block beside it, touching the lump so it cannot come free.
+  poly(g, [[39, cy + 6], [39, cy - 1], [44, cy - 2], [45, cy + 6]], mix(pale, mid, 0.4));
+  rect(g, 40, cy, 4, 1, edge);
+  // Two short legs, rooted 3 px inside, and the dark base rim.
+  rect(g, 27, cy + 4, 3, ground - cy - 4, p.dark);
+  rect(g, 33, cy + 4, 3, ground - cy - 4, p.dark);
+  rect(g, 26, ground - 1, 20, 1, edge);
+  void frame;
+  ctx.geo = { cx: 31, cy, rx: 8, ry: 7, hx: 32, hy: cy - 2, hr: 6, legTop: cy + 4, ground };
+}
+
+/** Flurrend: the drift, with a hollow chest and sharded limbs. Growth is limb length and shard
+ *  count, not mass. */
+function flurrendDrift(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const cy = ground - 22 + bob;
+  const pale = p.belly;
+  const mid = p.body;
+  const edge = mix(p.dark, INK, 0.55);
+  // The drift: a tall block with straight sides, 26 wide, 30 tall.
+  poly(g, [[20, cy + 12], [19, cy - 4], [24, cy - 11], [36, cy - 12], [41, cy - 3], [40, cy + 12]], mid);
+  poly(g, [[22, cy - 3], [25, cy - 10], [35, cy - 10], [36, cy - 2], [23, cy + 2]], pale);
+  thickLine(g, 23, cy + 2, 36, cy - 2, 1, edge);
+  // The hollow chest: a dark recess, not a hole through the sprite.
+  poly(g, [[27, cy - 1], [35, cy - 3], [35, cy + 7], [27, cy + 9]], mix(p.dark, INK, 0.45));
+  poly(g, [[28, cy + 1], [33, cy], [33, cy + 5], [28, cy + 6]], p.dark);
+  // The scarf: one straight band of loose snow across the shoulders.
+  rect(g, 18, cy - 6, 25, 3, mix(pale, mid, 0.3));
+  rect(g, 18, cy - 4, 25, 1, edge);
+  // Faceted head with a brow shelf and two eyes.
+  poly(g, [[27, cy - 16], [35, cy - 17], [37, cy - 11], [26, cy - 10]], mid);
+  rect(g, 29, cy - 13, 2, 2, edge);
+  rect(g, 33, cy - 13, 2, 2, edge);
+  rect(g, 28, cy - 15, 4, 1, INK);
+  rect(g, 32, cy - 15, 4, 1, INK);
+  // Limbs: two arms and two legs, each made of two shards, longer than Flurrit has anything.
+  for (const [x, y, dx, dy] of [[19, cy - 2, -4, 6], [41, cy - 2, 4, 6]] as [number, number, number, number][]) {
+    poly(g, [[x, y], [x + dx, y + dy], [x + dx + 2, y + dy + 4], [x + 2, y + 3]], pale);
+    thickLine(g, x, y, x + dx, y + dy, 1, edge);
+  }
+  for (const x of [24, 34]) {
+    poly(g, [[x, cy + 8], [x + 3, cy + 8], [x + 2, ground - 2], [x, ground - 2]], pale);
+    thickLine(g, x, cy + 8, x + 1, ground - 3, 1, edge);
+  }
+  // The room it builds: a table block and a cup, both touching the drift.
+  rect(g, 42, cy + 6, 9, 2, mix(pale, mid, 0.35));
+  rect(g, 43, cy + 8, 2, 4, edge);
+  rect(g, 48, cy + 8, 2, 4, edge);
+  rect(g, 44, cy + 3, 3, 3, pale);
+  // Frost shards on the shoulders, rooted inside the mass.
+  for (const [x, h] of [[22, 4], [31, 5], [38, 3]] as [number, number][]) {
+    poly(g, [[x, cy - 7], [x + 1, cy - 7 - h], [x + 3, cy - 6]], pale);
+    put(g, x + 1, cy - 7 - h, edge);
+  }
+  rect(g, 22, ground - 1, 26, 1, edge);
+  void frame;
+  ctx.geo = { cx: 30, cy, rx: 11, ry: 14, hx: 30, hy: cy - 13, hr: 7, legTop: cy + 8, ground };
+}
+
+/** Chillbug: a flat beetle, shell like a frozen puddle — one flat plate with a hard rim. */
+function chillBug(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 9 + bob;
+  const pale = p.belly;
+  const mid = p.body;
+  const edge = mix(p.dark, INK, 0.55);
+  // The shell: one flat slab, wider than tall, with a raised hard rim at the front edge.
+  poly(g, [[18, cy + 4], [19, cy - 4], [26, cy - 7], [36, cy - 7], [44, cy - 3], [44, cy + 3], [22, cy + 7]], mid);
+  poly(g, [[21, cy - 1], [26, cy - 6], [36, cy - 6], [41, cy - 2], [24, cy + 2]], pale);
+  thickLine(g, 22, cy + 2, 41, cy - 2, 1, edge);
+  rect(g, 24, cy - 2, 12, 1, edge);
+  // Head: a small hard wedge, and two mandibles 3 px long.
+  poly(g, [[43, cy - 2], [49, cy - 3], [50, cy + 1], [44, cy + 2]], mid);
+  poly(g, [[49, cy - 2], [53, cy - 1], [49, cy]], edge);
+  poly(g, [[49, cy + 1], [53, cy + 2], [49, cy + 3]], edge);
+  rect(g, 45, cy - 3, 2, 2, edge);
+  rect(g, 44, cy - 5, 4, 1, INK);
+  // Six thin legs, 2 px, rooted 3 px inside the shell.
+  for (const [x, dx] of [[22, -3], [26, -2], [31, 0], [36, 2], [40, 3]] as [number, number][]) {
+    poly(g, [[x, cy + 3], [x + 2, cy + 3], [x + 2 + dx, ground - 1], [x + dx, ground - 1]], p.dark);
+  }
+  rect(g, 22, ground - 1, 18, 1, edge);
+  void frame;
+  ctx.geo = { cx: 30, cy, rx: 13, ry: 5, hx: 46, hy: cy - 2, hr: 5, legTop: cy + 3, ground };
+}
+
+/** Chillcarapace: the same beetle, longer, shell split into four plates with a frost ridge. */
+function chillPlate(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const cy = ground - 13 + bob;
+  const pale = p.belly;
+  const mid = p.body;
+  const edge = mix(p.dark, INK, 0.55);
+  // The long dome: 34 wide, 12 tall, sides straight, top stepped by plate.
+  poly(g, [[14, cy + 5], [16, cy - 5], [30, cy - 9], [44, cy - 5], [46, cy + 4], [20, cy + 8]], mid);
+  // Four plates, each a pale face with a dark seam: the seams ARE the growth.
+  const plates: [number, number, number, number, number, number][] = [
+    [17, cy - 4, 24, cy - 7, 25, cy - 1],
+    [26, cy - 8, 33, cy - 8, 33, cy - 1],
+    [34, cy - 7, 40, cy - 4, 39, cy + 1],
+    [22, cy + 1, 30, cy, 30, cy + 5],
+  ];
+  for (const [x1, y1, x2, y2, x3, y3] of plates) {
+    poly(g, [[x1, y1], [x2, y2], [x3, y3]], mix(pale, mid, 0.25));
+    thickLine(g, x1, y1, x2, y2, 1, edge);
+  }
+  thickLine(g, 18, cy + 1, 44, cy - 3, 1, edge);
+  // The frost ridge: five small shards along the spine, every one rooted in the shell.
+  for (const [x, h] of [[19, 4], [25, 6], [31, 7], [37, 5], [42, 3]] as [number, number][]) {
+    poly(g, [[x, cy - 5], [x + 1, cy - 5 - h], [x + 3, cy - 4]], pale);
+    put(g, x + 1, cy - 5 - h, edge);
+  }
+  // Head: longer wedge, mandibles 4 px.
+  poly(g, [[45, cy - 4], [53, cy - 5], [54, cy], [46, cy + 2]], mid);
+  poly(g, [[53, cy - 3], [57, cy - 2], [53, cy]], edge);
+  poly(g, [[53, cy + 1], [57, cy + 2], [53, cy + 3]], edge);
+  rect(g, 47, cy - 4, 2, 2, edge);
+  rect(g, 46, cy - 6, 4, 1, INK);
+  // Six segmented legs, 3 px, longer than Chillbug's.
+  for (const [x, dx] of [[18, -4], [23, -2], [29, 0], [35, 2], [40, 4]] as [number, number][]) {
+    poly(g, [[x, cy + 4], [x + 3, cy + 4], [x + 3 + dx, ground - 1], [x + dx, ground - 1]], p.dark);
+    put(g, x + 1, cy + 7, edge);
+  }
+  rect(g, 18, ground - 1, 28, 1, edge);
+  void frame;
+  ctx.geo = { cx: 30, cy, rx: 16, ry: 7, hx: 50, hy: cy - 4, hr: 6, legTop: cy + 4, ground };
+}
+
+/** Frostcub: a round white cub with a hook claw. The muzzle is small: the jaw is not the feature yet. */
+function frostCub(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 13 + bob;
+  const pale = p.belly;
+  const mid = p.body;
+  const edge = mix(p.dark, INK, 0.55);
+  // The body: a faceted ball, straight edges, rounded by count not by curve.
+  poly(g, [[20, cy + 4], [21, cy - 3], [26, cy - 8], [34, cy - 7], [38, cy - 1], [36, cy + 5], [24, cy + 6]], mid);
+  poly(g, [[23, cy - 2], [26, cy - 7], [33, cy - 6], [33, cy - 1], [25, cy + 2]], pale);
+  thickLine(g, 25, cy + 2, 33, cy - 1, 1, edge);
+  // Head: a small hard wedge; ears two short triangles.
+  poly(g, [[35, cy - 6], [43, cy - 7], [45, cy - 2], [37, cy], [35, cy - 2]], mid);
+  poly(g, [[36, cy - 7], [36, cy - 11], [39, cy - 7]], mid);
+  poly(g, [[40, cy - 7], [42, cy - 10], [43, cy - 6]], mid);
+  rect(g, 37, cy - 6, 2, 2, edge);
+  rect(g, 41, cy - 6, 2, 2, edge);
+  rect(g, 36, cy - 8, 4, 1, INK);
+  rect(g, 40, cy - 8, 4, 1, INK);
+  // Muzzle: a short block, and the hook claw on the near foreleg.
+  rect(g, 43, cy - 2, 3, 2, pale);
+  rect(g, 44, cy - 1, 1, 1, edge);
+  poly(g, [[37, cy + 4], [40, cy + 4], [40, cy + 8], [42, cy + 9], [41, cy + 11], [39, cy + 9], [37, cy + 10]], pale);
+  thickLine(g, 38, cy + 4, 40, cy + 9, 1, edge);
+  // Legs: four short 3 px shafts, rooted inside.
+  for (const x of [24, 29, 33]) rect(g, x, cy + 4, 3, ground - cy - 4, p.dark);
+  // Ice on the shoulder, rooted inside.
+  poly(g, [[27, cy - 7], [28, cy - 12], [31, cy - 6]], pale);
+  put(g, 28, cy - 12, edge);
+  // Fog breath: a 3 px block that touches the muzzle, so it cannot come free.
+  rect(g, 46, cy - 3, 3, 2, mix(pale, p.body, 0.5));
+  rect(g, 22, ground - 1, 18, 1, edge);
+  void frame;
+  ctx.geo = { cx: 29, cy, rx: 10, ry: 7, hx: 40, hy: cy - 6, hr: 6, legTop: cy + 4, ground };
+}
+
+/** Frostjaw: the heavy bear, and the jaw is a clear-ice wedge that takes most of the head. */
+function frostJaw(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const cy = ground - 20 + bob;
+  const pale = p.belly;
+  const mid = p.body;
+  const edge = mix(p.dark, INK, 0.55);
+  const jaw = lighten(mix(pale, p.body, 0.2), 0.25);
+  // The bulk: a heavy wedge, shoulders high, low at the hips.
+  poly(g, [[13, cy + 8], [15, cy - 4], [24, cy - 10], [38, cy - 9], [45, cy - 2], [44, cy + 8], [20, cy + 12]], mid);
+  poly(g, [[17, cy - 3], [25, cy - 9], [37, cy - 8], [36, cy - 1], [19, cy + 3]], pale);
+  thickLine(g, 19, cy + 3, 36, cy - 1, 1, edge);
+  // Head: a block, and the jaw: one clear-ice wedge, 12 px deep, opening forward.
+  poly(g, [[38, cy - 10], [50, cy - 12], [54, cy - 6], [44, cy - 4]], mid);
+  poly(g, [[42, cy - 5], [55, cy - 8], [56, cy - 1], [43, cy + 2]], jaw);
+  poly(g, [[44, cy - 4], [54, cy - 6], [54, cy - 3], [44, cy - 2]], mix(p.dark, INK, 0.5));
+  poly(g, [[43, cy + 3], [56, cy], [55, cy + 4], [43, cy + 6]], jaw);
+  thickLine(g, 43, cy + 2, 56, cy - 1, 1, edge);
+  rect(g, 46, cy - 3, 2, 2, pale);
+  // Ice shards on the jaw and the brow, all rooted inside.
+  for (const [x, y, h] of [[47, cy - 9, 4], [51, cy - 10, 3], [45, cy + 4, 4], [50, cy + 4, 3]] as [number, number, number][]) {
+    poly(g, [[x, y], [x + 1, y - h], [x + 3, y]], pale);
+    put(g, x + 1, y - h, edge);
+  }
+  // Eyes: two, set high, each under its own brow.
+  rect(g, 46, cy - 8, 2, 2, edge);
+  rect(g, 50, cy - 9, 2, 2, edge);
+  rect(g, 45, cy - 10, 4, 1, INK);
+  rect(g, 49, cy - 11, 4, 1, INK);
+  // The scarred fishing paw: a hook claw on the near foreleg.
+  poly(g, [[36, cy + 6], [40, cy + 6], [41, cy + 12], [44, cy + 13], [42, cy + 16], [39, cy + 13], [36, cy + 14]], pale);
+  thickLine(g, 38, cy + 6, 41, cy + 13, 1, edge);
+  // Legs: four thick 4 px.
+  for (const x of [18, 24, 32]) rect(g, x, cy + 8, 4, ground - cy - 8, p.dark);
+  rect(g, 18, ground - 1, 26, 1, edge);
+  void frame;
+  ctx.geo = { cx: 28, cy, rx: 16, ry: 10, hx: 48, hy: cy - 9, hr: 7, legTop: cy + 8, ground };
+}
+
+/** Glacierine: the biggest thing in the dex — a wide stack of ice blocks, checked against
+ *  Rimecolossus in frame. 56 wide, stacked in five courses, no shoulders, no arms. */
+function glacierineStack(ctx: Ctx): void {
+  const { g, p, frame } = ctx;
+  const ground = 62;
+  const settle = frame === 3 || frame === 6 ? 1 : 0;
+  const pale = p.belly;
+  const mid = p.body;
+  const edge = mix(p.dark, INK, 0.55);
+  const top = ground - 44 + settle;
+  // Five courses of blocks, each narrower than the one below, with a step at every course.
+  const courses: [number, number, number][] = [
+    [4, ground - 14, 56],
+    [8, ground - 26, 48],
+    [13, ground - 34, 38],
+    [19, top + 2, 26],
+    [24, top - 6, 16],
+  ];
+  for (const [x, y, w] of courses) {
+    poly(g, [[x, ground - 2], [x + 2, y], [x + w - 2, y], [x + w, ground - 2]], mid);
+    rect(g, x + 2, y, w - 4, 3, pale);
+    thickLine(g, x + 2, y, x + w - 2, y, 1, edge);
+    thickLine(g, x + 2, y, x + 2, y + 4, 1, edge);
+  }
+  // Block seams: straight vertical joints, two per course, and one pale face per course.
+  for (const [x, y, w] of courses) {
+    rect(g, x + Math.floor(w / 3), y + 3, 1, ground - 4 - y, edge);
+    rect(g, x + Math.floor((w * 2) / 3), y + 3, 1, ground - 4 - y, edge);
+  }
+  rect(g, 10, ground - 24, 42, 1, edge);
+  rect(g, 10, ground - 6, 44, 1, edge);
+  // A few shards on the crown only: the mass is the idea, not the spikes.
+  for (const [x, h] of [[26, 5], [30, 7], [35, 4]] as [number, number][]) {
+    poly(g, [[x, top - 6], [x + 1, top - 6 - h], [x + 3, top - 6]], pale);
+    put(g, x + 1, top - 6 - h, edge);
+  }
+  // The face: two deep eyes low in the tallest block, each with its own brow.
+  rect(g, 26, top + 6, 3, 3, edge);
+  rect(g, 33, top + 6, 3, 3, edge);
+  rect(g, 25, top + 3, 5, 1, INK);
+  rect(g, 32, top + 3, 5, 1, INK);
+  rect(g, 6, ground - 1, 52, 1, edge);
+  ctx.geo = { cx: 32, cy: ground - 22, rx: 26, ry: 20, hx: 30, hy: top + 6, hr: 8, legTop: ground - 14, ground };
+}
+
+/** Glaciern: a cliff face — vertical straight edges, a flat top, a face worn low. Not a figure. */
+function glaciernCliff(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const cy = ground - 20 + bob;
+  const pale = p.belly;
+  const mid = p.body;
+  const edge = mix(p.dark, INK, 0.55);
+  // The face: two vertical plates, the left one 6 px taller. Flat top, vertical sides.
+  poly(g, [[11, ground - 3], [11, ground - 34], [20, ground - 34], [20, ground - 41], [31, ground - 41], [31, ground - 35], [41, ground - 35], [41, ground - 29], [46, ground - 29], [46, ground - 3]], mid);
+  rect(g, 12, ground - 33, 7, 2, pale);
+  rect(g, 21, ground - 40, 9, 2, pale);
+  rect(g, 32, ground - 34, 8, 2, pale);
+  rect(g, 42, ground - 28, 3, 2, pale);
+  // The vertical crack between the two plates, and one more inside the left plate.
+  thickLine(g, 20, ground - 34, 20, ground - 3, 1, edge);
+  thickLine(g, 31, ground - 35, 31, ground - 3, 1, edge);
+  thickLine(g, 41, ground - 29, 41, ground - 3, 1, edge);
+  thickLine(g, 15, ground - 40, 15, ground - 18, 1, edge);
+  // Three small shards only, low on the shoulder: this is a wall, not a spiky thing.
+  for (const [x, h] of [[33, 4], [37, 5], [43, 3]] as [number, number][]) {
+    poly(g, [[x, ground - 35], [x + 1, ground - 35 - h], [x + 3, ground - 35]], pale);
+    put(g, x + 1, ground - 35 - h, edge);
+  }
+  // The worn face: two eyes set deep in the plate, each with its own brow shelf.
+  rect(g, 24, cy - 4, 3, 3, edge);
+  rect(g, 30, cy - 4, 3, 3, edge);
+  rect(g, 23, cy - 7, 5, 1, INK);
+  rect(g, 29, cy - 7, 5, 1, INK);
+  rect(g, 19, cy + 4, 12, 1, mix(edge, mid, 0.5));
+  rect(g, 11, ground - 1, 36, 1, edge);
+  void frame;
+  ctx.geo = { cx: 28, cy, rx: 18, ry: 18, hx: 27, hy: cy - 4, hr: 7, legTop: ground - 6, ground };
+}
+
+/** Permafrost: a flat ground slab, the lowest silhouette in Frost, with the ice going down. */
+function permaSlab(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const cy = ground - 8 + bob;
+  const pale = p.belly;
+  const mid = p.body;
+  const edge = mix(p.dark, INK, 0.55);
+  // The slab: 46 wide, 10 tall, top face flat with two steps.
+  poly(g, [[9, cy + 5], [10, cy - 3], [24, cy - 5], [38, cy - 3], [54, cy + 2], [53, cy + 7], [14, cy + 8]], mid);
+  poly(g, [[12, cy - 1], [24, cy - 4], [37, cy - 2], [50, cy + 3], [16, cy + 4]], pale);
+  thickLine(g, 14, cy + 4, 50, cy + 3, 1, edge);
+  // The ice going into the ground: four downward spurs, all rooted 3 px inside the slab.
+  for (const [x, d] of [[16, 5], [24, 7], [33, 6], [42, 4]] as [number, number][]) {
+    poly(g, [[x, cy + 6], [x + 4, cy + 6], [x + 2, cy + 6 + d]], pale);
+    thickLine(g, x, cy + 6, x + 2, cy + 6 + d, 1, edge);
+  }
+  // The hard rim on the two near corners.
+  rect(g, 9, cy + 4, 4, 3, pale);
+  rect(g, 50, cy + 1, 4, 3, pale);
+  thickLine(g, 9, cy + 4, 13, cy + 4, 1, edge);
+  // Eyes: two, low on the top face, each under its own brow.
+  rect(g, 24, cy - 1, 3, 3, edge);
+  rect(g, 31, cy - 1, 3, 3, edge);
+  rect(g, 23, cy - 3, 5, 1, INK);
+  rect(g, 30, cy - 3, 5, 1, INK);
+  rect(g, 8, ground - 1, 46, 1, edge);
+  void frame;
+  ctx.geo = { cx: 31, cy, rx: 23, ry: 6, hx: 29, hy: cy - 1, hr: 7, legTop: cy + 5, ground };
+}
+
+/** Snowveil: a hanging curtain of frost — vertical folds, a cut hem, straight edges only. */
+function snowCurtain(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const sway = frame === 3 || frame === 6 ? 1 : 0;
+  const cy = ground - 6 + bob;
+  const pale = lighten(p.belly, 0.1);
+  const mid = p.body;
+  const edge = mix(p.dark, INK, 0.55);
+  // The sheet: a hanging rectangle with a straight top bar and a cut hem of triangles.
+  poly(g, [[18, ground - 40], [46, ground - 40], [47, ground - 22], [45, cy]], mid);
+  // Vertical folds: three straight creases, each a pale face and one dark line.
+  for (const x of [24, 31, 38]) {
+    rect(g, x, ground - 38, 3, ground - 8 - (ground - 38), pale);
+    thickLine(g, x + 3, ground - 38, x + 3, ground - 9, 1, edge);
+  }
+  rect(g, 18, ground - 40, 29, 3, pale);
+  thickLine(g, 18, ground - 37, 46, ground - 37, 1, edge);
+  // The cut hem: four triangles hanging off the bottom edge, each rooted in the sheet.
+  for (const [x, d] of [[19, 5], [26, 7], [33, 6], [40, 4]] as [number, number][]) {
+    poly(g, [[x, ground - 12], [x + 6, ground - 12], [x + 3, ground - 12 + d + sway]], pale);
+    thickLine(g, x, ground - 12, x + 3, ground - 12 + d, 1, edge);
+  }
+  // Eyes: two, high in the sheet, each under its own brow crease.
+  rect(g, 28, ground - 34, 3, 3, edge);
+  rect(g, 34, ground - 34, 3, 3, edge);
+  rect(g, 27, ground - 36, 5, 1, INK);
+  rect(g, 33, ground - 36, 5, 1, INK);
+  // A hanging point on the left corner, so the sheet reads as hanging and not as a door.
+  poly(g, [[18, ground - 24], [18, ground - 12], [14, ground - 9], [15, ground - 22]], mix(mid, pale, 0.3));
+  thickLine(g, 18, ground - 24, 14, ground - 9, 1, edge);
+  rect(g, 18, ground - 1, 26, 1, edge);
+  ctx.geo = { cx: 32, cy, rx: 15, ry: 20, hx: 31, hy: ground - 34, hr: 7, legTop: ground - 14, ground };
+}
+
 /**
  * The Snowlet line (Frost / Gale, quad), 0.76.37. First family of the Frost pass.
  *
@@ -8002,7 +8375,6 @@ const SHAPE_DEFAULT: Silhouette = { bulk: 0, stance: 0, neck: 0, back: 'none' };
  */
 const SHAPE_BY_NAME: Record<string, Silhouette> = {
   // ---- quad: the Frost / Obsidian / Volt cluster (stage 1 cats and drakes) ----
-  Frostcub: { bulk: -1, stance: 2, back: 'none' },
   Zaplet: { bulk: -3, stance: 1, neck: 2, back: 'none' },
   Staticub: { bulk: 2, stance: 2, neck: -1, back: 'spikes' },
   Fernick: { bulk: -2, stance: 2, neck: 1, back: 'fin' },
@@ -8022,7 +8394,6 @@ const SHAPE_BY_NAME: Record<string, Silhouette> = {
   Cragjaw: { bulk: 2, stance: -4, neck: 1, lean: 2, back: 'spikes' },
   Sparkspur: { bulk: 4, stance: -4, neck: -3, lean: 3, back: 'ridge' },
   Staticlaw: { bulk: -2, stance: 3, neck: -3, lean: 3, back: 'fin' },
-  Frostjaw: { bulk: -1, stance: -2, neck: -2, lean: -3, back: 'hump' },
   Coalit: { bulk: 3, stance: 1, neck: 0, back: 'spikes' },
   Pebblit: { bulk: -3, stance: -2 },
   Charco: { bulk: -2, stance: 2, neck: 1, back: 'none' },
@@ -8033,7 +8404,6 @@ const SHAPE_BY_NAME: Record<string, Silhouette> = {
   Frondrake: { bulk: 2, stance: -1, neck: -1, back: 'fin' },
   Sootclaw: { bulk: -2, stance: 2, neck: 2, back: 'spikes' },
   Quarryclaw: { bulk: 2, stance: 0, neck: 0, back: 'shell' },
-  Permafrost: { bulk: 3, stance: -1, neck: -2, back: 'hump' },
   // ---- biped: imps, golems, knights, hooded ----
   Oakenby: { bulk: -1, stance: 0, neck: 1 },
   Torchling: { bulk: 1, stance: 2, neck: -1 },
@@ -8053,11 +8423,9 @@ const SHAPE_BY_NAME: Record<string, Silhouette> = {
   // ---- blob ----
   Scoria: { bulk: 3, stance: 2, back: 'spikes' },
   Basaltine: { bulk: -3, stance: -1, back: 'shell' },
-  Glaciern: { bulk: 1, stance: 3, back: 'fin' },
   Depthlamp: { bulk: -2, stance: 1, neck: 0 },
   Dynamo: { bulk: 2, stance: -1, neck: 1 },
   Breezlet: { bulk: 1, stance: 1 },
-  Snowveil: { bulk: -3, stance: -1, back: 'shell' },
   Shadeling: { bulk: -3, stance: 3, back: 'spikes' },
   Umbrawraith: { bulk: 4, stance: -2, back: 'fin' },
   Petalpuff: { bulk: 2, stance: 1 },
@@ -8700,7 +9068,27 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     geo: {},
   };
   let generic = false;
-  if (species.name === 'Snowlet') {
+  if (species.name === 'Flurrit') {
+    flurritLump(ctx);
+  } else if (species.name === 'Flurrend') {
+    flurrendDrift(ctx);
+  } else if (species.name === 'Chillbug') {
+    chillBug(ctx);
+  } else if (species.name === 'Chillcarapace') {
+    chillPlate(ctx);
+  } else if (species.name === 'Frostcub') {
+    frostCub(ctx);
+  } else if (species.name === 'Frostjaw') {
+    frostJaw(ctx);
+  } else if (species.name === 'Glacierine') {
+    glacierineStack(ctx);
+  } else if (species.name === 'Glaciern') {
+    glaciernCliff(ctx);
+  } else if (species.name === 'Permafrost') {
+    permaSlab(ctx);
+  } else if (species.name === 'Snowveil') {
+    snowCurtain(ctx);
+  } else if (species.name === 'Snowlet') {
     snowKit(ctx);
   } else if (species.name === 'Frostail') {
     snowBroom(ctx);

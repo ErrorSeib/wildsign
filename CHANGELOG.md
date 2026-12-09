@@ -1,3 +1,12 @@
+## [0.76.38] — Frost finished: three families and four singletons
+
+Flurrit grows arms and shards, Chillcarapace grows plates and seams, Frostjaw grows a clear-ice
+jaw wedge. Glacierine is a stack of ice blocks, Glaciern a cliff face, Permafrost a low ground
+slab, Snowveil a hanging curtain with a cut hem.
+
+Dup 0 pairs >= 0.90, worst 0.871 Dimmoth/Gloomwing. Motion 0 separated over 6200 frames.
+See `docs/releases/0.76.38.md`.
+
 ## [0.76.37] — Frost begins: the snow-fox family
 
 Snowlet is a low wedge with a flat block tail and four ice facets along the spine; Frostail is

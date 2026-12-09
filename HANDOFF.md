@@ -1,6 +1,31 @@
 # Handoff
 
-Updated 2026-12-08 (v0.76.37). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-08 (v0.76.38). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Current build: v0.76.38 - Frost is finished
+
+Done: every Route 1 line, the six stone figures, every Tide family, and **all of Frost** -
+Snowlet/Frostail, Flurrit/Flurrend, Chillbug/Chillcarapace, Frostcub/Frostjaw, plus Glacierine,
+Glaciern, Permafrost and Snowveil.
+
+Dup audit: **0 pairs >= 0.90, worst 0.871 `Dimmoth / Gloomwing`**, then `Glaciern / Monolith`
+0.868 and `Charhide / Cragjaw` 0.867. Motion: **0 ink separated**, 6200 frames.
+Renders: `C:\work\wildsign-review\art-0.76.38\`.
+
+**Frost rules (in `docs/creature-art.md`):** straight edges and corners only; three values of ice
+with one dark meeting line; shards root 2-3 px inside; growth is a count, never a scale-up; one
+tone per family; a dark base rim on pale ground; every Frost species gets a world frame.
+
+**Ideas that must not be reused:** Glacierine is a five-course block stack (the widest thing in
+the dex), Glaciern a four-plate cliff face, Permafrost a low ground slab with spurs into the
+ground, Snowveil a hanging curtain with a cut hem.
+
+**Next:** the families and singletons still on generic plans, from the top of the element list in
+`ROADMAP.md`. Keep the battle plus world frame proof, and watch the dup pair
+`Glaciern / Monolith` for any new vertical stone or ice shape.
+
+**Tooling:** `scripts/_montage38.mjs <out.png> <cols> <files...>` lays game screenshots on one
+sheet. `art-shots` writes `creature-world-<species>.png` for the names in `WORLD_SPECIES`.
 
 ## Current build: v0.76.37 — Frost has started
 

@@ -48,7 +48,7 @@ const urls = await page.evaluate(() =>
 );
 
 // The families this review pass touched, plus one untouched control (Pyrewolf).
-const WORLD_SPECIES = ['Snowlet', 'Frostail'];
+const WORLD_SPECIES = ['Snowlet', 'Frostail', 'Flurrit', 'Flurrend', 'Chillbug', 'Chillcarapace', 'Frostcub', 'Frostjaw', 'Glacierine', 'Glaciern', 'Permafrost', 'Snowveil'];
 
 const SPECIES = [
   // One 1x capture per body-plan family, so the torso work is checked at play scale and not
@@ -64,6 +64,16 @@ const SPECIES = [
   // Coralit and Puddlet families (0.76.36).
   // Frost family 1, both stages (0.76.37).
   'Snowlet',
+  'Flurrit',
+  'Flurrend',
+  'Chillbug',
+  'Chillcarapace',
+  'Frostcub',
+  'Frostjaw',
+  'Glacierine',
+  'Glaciern',
+  'Permafrost',
+  'Snowveil',
   'Frostail',
   'Coralit',
   'Coralcrest',
@@ -271,6 +281,23 @@ for (const name of WORLD_SPECIES) {
   await page.screenshot({ path: `${OUT}/creature-world-${name.toLowerCase()}.png`, clip: { x: 560, y: 250, width: 420, height: 300 } });
   console.log(`shot ${OUT}/creature-world-${name.toLowerCase()}.png`);
 }
+
+// 1d. The Frost singletons and Rimecolossus in one party list, so five big pale ice things can be
+//     compared in a single frame instead of one at a time.
+await page.evaluate(async (urls) => {
+  const { game } = await import(urls['store.ts']);
+  const { makeCreature } = await import(urls['creature.ts']);
+  const { speciesByName } = await import(urls['creatures.ts']);
+  game.battle = null;
+  game.screen = 'menu';
+  game.menu = 'party';
+  game.dialog = null;
+  const names = ['Glacierine', 'Glaciern', 'Permafrost', 'Snowveil', 'Rimecolossus'];
+  game.s.party = names.map((n, i) => makeCreature(speciesByName(n).id, 30 + i));
+  game.s.party.forEach((c) => { c.hp = c.maxHp; });
+  game.touch();
+}, urls);
+await shot('creature-party-frost-singletons-2x', { wait: 900 });
 
 // 2. Party list and guide list, at play scale.
 await page.evaluate(async (urls) => {
