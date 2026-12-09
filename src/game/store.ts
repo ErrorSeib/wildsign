@@ -910,6 +910,28 @@ export class Game {
     }));
   }
 
+  /**
+   * Put one roamer on the current map, next to the player. Dev only: reachable from the console, which is
+   * compiled out of a packaged build. Used by the art proofs so a generated sprite can be seen on a route.
+   */
+  spawnRoamer(speciesId: number, level = 6): Roamer | null {
+    const at = { x: this.player.x + 2, y: this.player.y };
+    const r: Roamer = {
+      uid: `dev-${speciesId}-${this.roamers.length}`,
+      speciesId,
+      level,
+      x: at.x,
+      y: at.y,
+      homeX: at.x,
+      homeY: at.y,
+      radius: 3,
+      steps: 0,
+    };
+    this.roamers = [...this.roamers, r];
+    this.touch();
+    return r;
+  }
+
   private startRoamerBattle(r: Roamer): void {
     const foe = makeCreature(r.speciesId, r.level);
     this.beginBattle({ kind: 'wild', foe, foeTeam: [foe] });

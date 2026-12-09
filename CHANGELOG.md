@@ -1,3 +1,24 @@
+## [0.76.86] — The dev hook, and the three redrawn files
+
+Creepcap came in new; Bubblit and Pebblit came back redrawn. All three went through the intake at 192px with the
+old drawn art still as the fallback. That makes nine generated sprites.
+
+The 18-colour cap now follows the creature, not the batch. A creature gets 18 when it has a second plane worth
+keeping — a stone, a metal, a glow, a liquid. Emberling (flame), Zaplet (spark), Bubblit (bubbles), Pebblit
+(stone) and Mossip (its wet moss) get 18. Spriglet, Fluffin, Chirpet and Creepcap get 14.
+
+The dev hook exists so a proof no longer needs a hand-built save or a lucky walk. In a dev build the console
+takes `party add <key> [level]` and `spawn <key> [level]`, which puts one roamer of that species on the map you
+are standing on. The console mount is behind `import.meta.env.DEV`, so the whole thing is gone from a packaged
+build.
+
+The proofs in `C:\work\wildsign-review\intake-0.76.86\` are taken with that hook: a party frame with three
+generated sprites, and a Millrace Path frame with three generated roamers on the path.
+
+### The bubble check
+
+The redrawn Bubblit keeps its bubbles. They sit inside the 2px-air trim and read as bumps on the crown at 1x.
+
 ## [0.76.85] — Intake: the ink follows the light, six more creatures
 
 The intake now inks by the light instead of by the bottom: 1px on edges that face the upper-left light, 2px

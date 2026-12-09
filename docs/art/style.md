@@ -69,3 +69,11 @@ world frame at the size the game draws it. A sprite that only looks right at 4x 
 8. No detail where the eye looks.
 9. No silhouette test.
 10. One template for every creature, resized.
+
+## The colour cap
+
+14 colours for a creature with one plane. 18 for a creature with a second plane worth keeping — a stone, a
+metal, a glow, a liquid — because that plane needs its own ramp and it will read as mud at 64px without one.
+
+At 18: Emberling (flame), Zaplet (spark), Bubblit (bubbles), Pebblit (stone), Mossip (its wet moss).
+At 14: Spriglet, Fluffin, Chirpet, Creepcap.

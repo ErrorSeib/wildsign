@@ -23,6 +23,8 @@ export interface Command {
 /** The list `help` prints and an empty console shows. */
 export const COMMANDS: readonly Command[] = [
   { name: 'give', usage: 'give <species> [level]', help: 'Add a creature to the party.' },
+  { name: 'party', usage: 'party add <species> [level]', help: 'Add a creature to the party.' },
+  { name: 'spawn', usage: 'spawn <species> [level]', help: 'Put one roamer on the current map.' },
   { name: 'fill', usage: 'fill [level]', help: 'Fill empty party slots with random species.' },
   { name: 'dex', usage: 'dex <species|all>', help: 'Mark a species seen and caught.' },
   { name: 'item', usage: 'item <name> [count]', help: 'Add an item to the bag.' },
@@ -105,6 +107,29 @@ export function runConsole(input: string): string[] {
     return [line, `Gave ${nameOf(id)} at level ${level}. Party ${game.s.party.length}/6.`];
   }
 
+  if (cmd === 'party') {
+    const sub = arg(0);
+    const query = arg(1);
+    if (sub !== 'add') return [line, 'Usage: party add <species> [level].'];
+    const id = findSpecies(query);
+    if (id === null) return [line, `No species matches "${query}".`];
+    const level = Math.max(1, Math.min(100, Number(arg(2)) || 6));
+    if (game.s.party.length >= 6) return [line, 'The party is full.'];
+    game.s.party.push(makeCreature(id, level));
+    game.saveGame();
+    game.touch();
+    return [line, `${nameOf(id)} joined the party at level ${level}.`];
+  }
+  if (cmd === 'spawn') {
+    const query = arg(0);
+    const id = findSpecies(query);
+    if (id === null) return [line, `No species matches "${query}".`];
+    const level = Math.max(1, Math.min(100, Number(arg(1)) || 6));
+    const r = game.spawnRoamer(id, level);
+    if (!r) return [line, 'That map could not take a roamer.'];
+    game.saveGame();
+    return [line, `${nameOf(id)} is on this map at ${r.x},${r.y}.`];
+  }
   if (cmd === 'fill') {
     const guard = needSave();
     if (guard) return [line, guard];

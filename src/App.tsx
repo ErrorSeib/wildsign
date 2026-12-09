@@ -228,7 +228,7 @@ export function App() {
           style={overlayStyle}
         >
           {game.screen === 'battle' ? <BattleView /> : null}
-          <DevConsole />
+          {import.meta.env.DEV ? <DevConsole /> : null}
           {p.showFps ? <FpsMeter /> : null}
           {game.toast ? (
             <div className={`toast${game.screen === 'battle' ? ' in-battle' : ''}`}>{game.toast}</div>

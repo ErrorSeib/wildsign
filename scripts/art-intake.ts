@@ -26,7 +26,7 @@ import { SPECIES } from '../src/game/creatures';
 const INCOMING = 'refrence/incoming';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.85';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.86';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;
@@ -335,9 +335,9 @@ function clean(px: Uint8Array, size: number): { px: Uint8Array; colours: number;
     const sat = max === 0 ? 0 : (max - min) / max;
     if (lum0(i) > 0.86 && sat > 0.45) glow++;
   }
-  // Per creature, from its art. These three carry a flame, a spark glow or a bubble, which the fifteen
-  // available slots flatten. Everything else stays at fourteen.
-  const GLOW_ART = new Set(['emberling', 'zaplet', 'bubblit']);
+  // Per creature, from its art: eighteen slots wherever a second plane is worth keeping — a flame, a spark,
+  // a bubble, stone or a liquid. Everything else stays at fourteen.
+  const GLOW_ART = new Set(['emberling', 'zaplet', 'bubblit', 'pebblit', 'mossip']);
   const cap = GLOW_ART.has(KEY) || glow >= 8 ? 18 : 14;
 
   for (let i = 0; i < size * size; i++) {
