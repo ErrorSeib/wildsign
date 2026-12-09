@@ -1,3 +1,12 @@
+## [0.76.74] — look-alikes fixed, Cairn Hollow grows
+
+The cross-route pairs are pulled apart: Fluffin is a bird build with a head, beak and legs, Sootling a
+limbless drift with a lumpy crown, Driftling's cup gets a dark underside, Pebblit is wider with six facets,
+Acorny a dark pointed cap, Vinesque hangs from above, and Gneissel carries five courses against Cobblet's
+one. Eight more Cairn Hollow species are drawn (Thistlevine, Kitewing, Sootclaw, Snowlet, Icikle, Flurrit,
+Shadeling, Hollowling), so the zone is 11 of 17. The Cairn row was viewed at 1x and the weak sprites and
+look-alike pairs are named in `docs/releases/0.76.74.md`.
+
 ## [0.76.73] — four repeats fixed, Cairn Hollow opens
 
 The four pairs named in 0.76.72 are pulled apart: Creepcap is a mushroom with a tall stalk and gills under

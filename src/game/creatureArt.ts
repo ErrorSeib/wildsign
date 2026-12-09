@@ -12122,7 +12122,8 @@ type RouteKind = 'mound' | 'puff' | 'cap' | 'bird' | 'rock' | 'kit' | 'coil' | '
   'stalk' | 'bloom' | 'lamp' | 'squid' | 'crest' | 'swirl' | 'bough' |
   'grit' | 'cobble' | 'shard' | 'beetle' | 'helmet' | 'bat' |
   'coal' | 'banded' | 'soot' | 'column' | 'porous' | 'coil' | 'thorn' |
-  'moth' | 'glider' | 'ash';
+  'moth' | 'glider' | 'ash' |
+  'runner' | 'kite' | 'claw' | 'owl' | 'icicle' | 'flurry' | 'shade' | 'shell';
 
 interface RouteHandSpec {
   kind: RouteKind;
@@ -12143,7 +12144,7 @@ const ROUTE_HAND: Record<string, RouteHandSpec> = {
   Fluffin: { kind: 'puff', rx: 17, ry: 12, top: 34, mark: 'ruff' },
   Creepcap: { kind: 'cap', rx: 11, ry: 8, top: 26, mark: 'cap' },
   Chirpet: { kind: 'bird', rx: 11, ry: 16, top: 28, mark: 'beak' },
-  Pebblit: { kind: 'rock', rx: 16, ry: 14, top: 32, mark: 'crack' },
+  Pebblit: { kind: 'rock', rx: 19, ry: 12, top: 34, mark: 'crack' },
   Zaplet: { kind: 'kit', rx: 14, ry: 13, top: 32, mark: 'bolt' },
   Coilit: { kind: 'coil', rx: 17, ry: 12, top: 26, mark: 'rings' },
   Petalpuff: { kind: 'flower', rx: 14, ry: 14, top: 32, mark: 'petals' },
@@ -12188,6 +12189,14 @@ const ROUTE_HAND: Record<string, RouteHandSpec> = {
   Mothlet: { kind: 'moth', rx: 14, ry: 11, top: 30, mark: 'ruff' },
   Driftwing: { kind: 'glider', rx: 12, ry: 9, top: 26, mark: 'rings' },
   Ashling: { kind: 'ash', rx: 13, ry: 13, top: 28, mark: 'crack' },
+  Thistlevine: { kind: 'runner', rx: 18, ry: 9, top: 34, mark: 'claws' },
+  Kitewing: { kind: 'kite', rx: 13, ry: 12, top: 22, mark: 'rings' },
+  Sootclaw: { kind: 'claw', rx: 15, ry: 10, top: 34, mark: 'claws' },
+  Snowlet: { kind: 'owl', rx: 13, ry: 13, top: 30, mark: 'ruff' },
+  Icikle: { kind: 'icicle', rx: 12, ry: 14, top: 18, mark: 'crack' },
+  Flurrit: { kind: 'flurry', rx: 13, ry: 12, top: 30, mark: 'dots' },
+  Shadeling: { kind: 'shade', rx: 12, ry: 15, top: 22, mark: 'rings' },
+  Hollowling: { kind: 'shell', rx: 15, ry: 13, top: 30, mark: 'crack' },
 };
 
 /**
@@ -12223,6 +12232,7 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
   if (spec.kind === 'rock') {
     // Angular, because stone does not sit in a circle: eight hard corners, same ink and shading.
     // Straight facets, and two chips bitten out of the top edge: a stone, not a hill.
+    // Six facets and a wide, low body: Cobblet is a small square block, so the chip must not be one.
     const pts: [number, number][] = [
       [cx - spec.rx, cy + 3], [cx - spec.rx + 2, cy - 4], [cx - 6, cy - spec.ry],
       [cx - 3, cy - spec.ry + 3], [cx + 2, cy - spec.ry + 1], [cx + 4, cy - spec.ry + 5],
@@ -12284,9 +12294,12 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
     poly(g, [[cx + 4, cy + 4], [cx + spec.rx - 2, cy], [cx + spec.rx - 3, cy + spec.ry - 5], [cx + 5, cy + spec.ry - 2]], t.dark);
     poly(g, [[cx - 9, cy + spec.ry - 5], [cx + 9, cy + spec.ry - 6], [cx + 7, cy + spec.ry], [cx - 7, cy + spec.ry]], t.deep);
     // The cap, sitting on the nut's shoulders, with its own cel edge and one pale spot.
+    // A dark cap with a point on top: Mossip's crown is pale and flat, so the two part here.
     const capW = spec.rx + 3;
-    ellipse(g, cx, cy - spec.ry + 3, capW, 6, accent);
-    ellipse(g, cx, cy - spec.ry + 2, capW - 2, 4, t.light);
+    ellipse(g, cx, cy - spec.ry + 3, capW, 6, mix(t.deep, INK, 0.35));
+    ellipse(g, cx, cy - spec.ry + 2, capW - 2, 4, mix(t.deep, INK, 0.15));
+    thickLine(g, cx - 2, cy - spec.ry - 1, cx + 2, cy - spec.ry - 6, 1, INK);
+    put(g, cx + 2, cy - spec.ry - 6, mix(t.deep, INK, 0.3));
     thickLine(g, cx - capW, cy - spec.ry + 3, cx + capW, cy - spec.ry + 3, 1, INK);
     rect(g, cx - 1, cy - spec.ry - 3, 3, 3, INK);
     for (let x = -6; x <= 6; x += 6) put(g, cx + x, cy - spec.ry + 1, mix(t.light, '#ffffff', 0.25));
@@ -12480,28 +12493,33 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
   }
 
   if (spec.kind === 'vine') {
-    // A vine: a wavy stem with leaves, the head at the top. Not the eel's stacked segments.
+    // Vinesque hangs out of the hedge: the rope starts at the top of the frame, hooks over, and the head
+    // hangs at the bottom. Stalklet stands up from the ground, so the two cannot be confused.
     const pts: [number, number][] = [];
     for (let i = 0; i <= 10; i++) {
       const t2 = i / 10;
-      pts.push([Math.round(cx - 8 + Math.sin(t2 * Math.PI * 2) * 7), Math.round(ground - 2 - t2 * (ground - cy - 6))]);
+      pts.push([Math.round(cx - 6 + Math.sin(t2 * Math.PI * 1.6) * 6), Math.round(4 + t2 * (cy + spec.ry - 6))]);
     }
     for (let i = 0; i < pts.length - 1; i++) thickLine(g, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], 3, t.base);
     for (let i = 0; i < pts.length - 1; i++) thickLine(g, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], 1, INK);
-    // Leaves along the stem, in the accent, inked.
-    for (const i of [2, 5, 8]) {
+    // The hook over the hedge at the top, inked.
+    thickLine(g, pts[0][0], pts[0][1], pts[0][0] + 9, pts[0][1] - 2, 2, t.base);
+    thickLine(g, pts[0][0], pts[0][1], pts[0][0] + 9, pts[0][1] - 2, 1, INK);
+    // Leaves along the rope, in the accent, inked.
+    for (const i of [3, 6, 8]) {
       const [lx, ly] = pts[i];
-      const dir = i % 4 === 2 ? 1 : -1;
-      poly(g, [[lx, ly], [lx + dir * 7, ly - 4], [lx + dir * 6, ly + 2]], accent);
-      thickLine(g, lx, ly, lx + dir * 7, ly - 4, 1, INK);
-      thickLine(g, lx + dir * 7, ly - 4, lx + dir * 6, ly + 2, 1, INK);
+      const dir = i % 4 === 3 ? 1 : -1;
+      poly(g, [[lx, ly], [lx + dir * 8, ly - 3], [lx + dir * 7, ly + 3]], accent);
+      thickLine(g, lx, ly, lx + dir * 8, ly - 3, 1, INK);
+      thickLine(g, lx + dir * 8, ly - 3, lx + dir * 7, ly + 3, 1, INK);
     }
-    const head = roundBody(cx + 1, cy + 2, spec.rx - 4, spec.ry - 1, 1);
-    poly(g, grow(head, cx + 1, cy + 2), INK);
+    // The head hangs at the bottom of the rope.
+    const head = roundBody(cx + 1, cy + spec.ry - 4, spec.rx - 4, spec.ry - 2, 1);
+    poly(g, grow(head, cx + 1, cy + spec.ry - 4), INK);
     poly(g, head, t.base);
-    poly(g, [[cx + 2, cy - 3], [cx + 10, cy + 1], [cx + 8, cy + 8], [cx + 2, cy + 7]], t.dark);
-    poly(g, [[cx - 7, cy - 2], [cx - 1, cy - 7], [cx + 3, cy - 2], [cx - 3, cy + 1]], lighten(t.base, 0.2));
-    eyes(cx - 4, cy + 2, 5, 3);
+    poly(g, [[cx + 2, cy + spec.ry - 9], [cx + 10, cy + spec.ry - 5], [cx + 8, cy + spec.ry + 2], [cx + 2, cy + spec.ry + 1]], t.dark);
+    poly(g, [[cx - 7, cy + spec.ry - 8], [cx - 1, cy + spec.ry - 13], [cx + 3, cy + spec.ry - 8], [cx - 3, cy + spec.ry - 5]], lighten(t.base, 0.2));
+    eyes(cx - 4, cy + spec.ry - 4, 5, 3);
     for (let x = cx - 14; x <= cx + 10; x++) put(g, x, ground, mix(INK, '#120f0c', 0.5));
     return;
   }
@@ -12513,13 +12531,17 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
     poly(g, body, t.base);
     poly(g, [[cx - 5, cy + 4], [cx - 1, cy + 1], [cx + 2, cy + 5], [cx - 3, cy + 8]], lighten(t.base, 0.22));
     poly(g, [[cx + 2, cy + 7], [cx + 8, cy + 4], [cx + 7, cy + 10], [cx + 2, cy + 11]], t.dark);
-    // The stalk, then the rimmed cup that holds it: two shapes Bubblit does not have.
+    // The stalk, then the rimmed cup that holds it: two shapes Bubblit does not have. Both are inked
+    // hard and the cup gets a dark underside, so the read survives at 1x without colour.
     thickLine(g, cx + 2, cy + 6, cx + 1, cy + 11, 2, INK);
     const cup: [number, number][] = [[cx - 11, cy + 1], [cx - 9, cy - 4], [cx + 8, cy - 6], [cx + 12, cy], [cx + 9, cy + 4], [cx - 8, cy + 5]];
     poly(g, grow(cup, cx, cy), INK);
     poly(g, cup, accent);
     poly(g, [[cx - 9, cy - 2], [cx - 5, cy - 5], [cx + 5, cy - 6], [cx + 7, cy - 3]], lighten(accent, 0.3));
+    // The cup's underside: a dark band and a hard rim line, so the cup reads as a cup at 1x.
+    poly(g, [[cx - 10, cy + 2], [cx + 11, cy + 1], [cx + 9, cy + 5], [cx - 8, cy + 6]], mix(t.deep, INK, 0.45));
     thickLine(g, cx - 11, cy + 1, cx + 12, cy, 1, INK);
+    thickLine(g, cx - 10, cy + 2, cx + 11, cy + 1, 1, INK);
     // Three hairs off the rim, tipped down, so the whole thing reads as falling.
     for (const [hx, hy] of [[-7, -6], [1, -9], [9, -7]] as [number, number][]) {
       thickLine(g, cx + hx, cy + hy, cx + hx + 2, cy + hy - 4, 1, INK);
@@ -12790,6 +12812,8 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
     poly(g, block, t.base);
     poly(g, [[cx - w + 3, cy - h + 2], [cx + w - 4, cy - h + 3], [cx + w - 5, cy - 1], [cx - w + 4, cy - 2]], lighten(t.base, 0.24));
     poly(g, [[cx - w + 4, cy + 1], [cx + w - 5, cy], [cx + w - 4, cy + h - 4], [cx - w + 3, cy + h - 3]], t.dark);
+    // One course line only: a dressed block is one stone, and Gneissel is five courses.
+    thickLine(g, cx - w + 2, cy + 2, cx + w - 3, cy + 1, 1, mix(INK, t.deep, 0.5));
     // The chiselled corner: two hard cuts, not a bite.
     thickLine(g, cx + w - 6, cy - h + 1, cx + w - 2, cy - h + 5, 1, INK);
     thickLine(g, cx - w + 2, cy + h - 6, cx - w + 6, cy + h - 2, 1, INK);
@@ -12957,9 +12981,13 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
         if (yy <= ground - 2 && Math.abs(x) <= 15 - (yy > cy + 2 ? Math.abs(x) > 12 ? 3 : 0 : 0)) put(g, cx + x, yy, col);
       }
     }
-    // The flat top: one pale plane, hard edged.
+    // The flat top: one pale plane, hard edged. Five courses below it, so the slab is built of many
+    // stones and the block of one.
     rect(g, cx - 10, topY + 1, 20, 2, lighten(t.base, 0.3));
     thickLine(g, cx - 11, topY + 3, cx + 10, topY + 3, 1, INK);
+    for (const yy of [topY + 8, topY + 14, topY + 20, topY + 26]) {
+      thickLine(g, cx - 14, yy, cx + 13, yy - 1, 1, mix(INK, t.deep, 0.5));
+    }
     // A stepped edge on the near side, so the slab reads as cut rock.
     rect(g, cx + 11, cy + 6, 5, ground - cy - 9, t.dark);
     rect(g, cx + 10, cy + 6, 1, ground - cy - 9, INK);
@@ -12971,23 +12999,31 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
   }
 
   if (spec.kind === 'soot') {
-    // Sootling: a soft grey puff that trails wisps. Soft edges and drifting flakes; no stone is soft.
-    const puff = roundBody(cx, cy + 2, spec.rx, spec.ry, 4);
-    poly(g, grow(puff, cx, cy + 2), INK);
-    poly(g, puff, mix(t.base, '#3a3a3e', 0.45));
-    poly(g, [[cx - spec.rx + 4, cy - 1], [cx - 4, cy - spec.ry + 2], [cx + 2, cy - 1], [cx - 7, cy + 5]], mix(t.base, '#6a6a70', 0.5));
-    poly(g, [[cx + 3, cy + 4], [cx + spec.rx - 1, cy + 1], [cx + spec.rx - 2, cy + spec.ry + 1], [cx + 3, cy + spec.ry + 1]], mix(INK, t.deep, 0.5));
-    // Wisps: two short trails of flakes drifting off the crown, the species read.
-    for (const [wx, wy] of [[-6, -spec.ry], [4, -spec.ry + 1]] as [number, number][]) {
-      for (let i = 0; i < 4; i++) {
-        put(g, cx + wx + i * 2, cy + wy - i * 2, i < 2 ? mix(t.base, '#8a8a90', 0.5) : INK);
-      }
+    // Sootling: one soft drift of soot with no limbs. The outline is the round body plus three bumps on
+    // the crown and a wavy hem, so it is lumpy but still one mass, not a heap of stones.
+    const body = roundBody(cx, cy + 2, spec.rx, spec.ry, 2);
+    poly(g, grow(body, cx, cy + 2), INK);
+    poly(g, body, mix(t.base, '#3a3a3e', 0.35));
+    // Three bumps on the crown, each inked, so the top edge is not a circle.
+    for (const [dx, dy, r] of [[-8, -spec.ry + 3, 5], [1, -spec.ry, 6], [9, -spec.ry + 4, 4]] as [number, number, number][]) {
+      const bump = roundBody(cx + dx, cy + dy, r, r - 1, 0);
+      poly(g, grow(bump, cx + dx, cy + dy), INK);
+      poly(g, bump, mix(t.base, '#8a8a90', 0.3));
     }
-    // Soot flakes on the body, small and hard against the soft fill.
-    for (const [fx, fy] of [[-8, 2], [-1, 5], [6, 1], [2, -3]] as [number, number][]) put(g, cx + fx, cy + fy, mix(INK, t.deep, 0.4));
-    ellipse(g, cx - 1, cy + spec.ry - 2, 7, 3, mix(t.base, '#8a8a90', 0.55));
-    eyes(cx - 5, cy - 2, 6, 4);
-    for (let x = cx - spec.rx - 2; x <= cx + spec.rx + 2; x++) put(g, x, ground, mix(INK, '#101014', 0.4));
+    poly(g, [[cx - spec.rx + 4, cy - 1], [cx - 4, cy - spec.ry + 2], [cx + 2, cy], [cx - 7, cy + 6]], mix(t.base, '#8a8a90', 0.4));
+    poly(g, [[cx + 4, cy + 4], [cx + spec.rx - 1, cy], [cx + spec.rx - 2, cy + spec.ry + 1], [cx + 4, cy + spec.ry + 1]], mix(INK, t.deep, 0.5));
+    // A wavy hem: three notches cut out of the bottom edge.
+    for (const dx of [-8, 0, 8]) {
+      rect(g, cx + dx - 1, cy + spec.ry, 3, 3, null);
+      put(g, cx + dx - 2, cy + spec.ry, INK);
+      put(g, cx + dx + 2, cy + spec.ry, INK);
+    }
+    // Flakes on the drift and two trails off the crown.
+    for (const [fx, fy] of [[-7, 3], [0, 6], [6, 2], [2, -3]] as [number, number][]) put(g, cx + fx, cy + fy, mix(INK, t.deep, 0.4));
+    for (const [wx, wy] of [[-3, -spec.ry - 4], [4, -spec.ry - 5]] as [number, number][]) {
+      for (let i = 0; i < 3; i++) put(g, cx + wx + i * 2, cy + wy - i * 2, i < 2 ? mix(t.base, '#9a9aa0', 0.5) : INK);
+    }
+    for (let x = cx - spec.rx - 3; x <= cx + spec.rx + 3; x++) put(g, x, ground, mix(INK, '#101014', 0.4));
     return;
   }
 
@@ -13107,7 +13143,7 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
   if (spec.kind === 'ash') {
     // Ashling: a drift of ash motes around a bright core, with a face. Angular flakes, not a soft body,
     // so it stays clear of Sootling's puff.
-    const core = roundBody(cx, cy + 2, 7, 6, 0);
+    const core = roundBody(cx, cy + 2, 9, 8, 0);
     poly(g, grow(core, cx, cy + 2), INK);
     poly(g, core, mix(accent, '#ffffff', 0.25));
     // Flakes: hard little diamonds in a ring, each inked, drifting further at the bottom.
@@ -13125,6 +13161,214 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
     // The face sits on the bright core.
     eyes(cx - 4, cy, 3, 2);
     for (let x = cx - spec.rx; x <= cx + spec.rx; x += 2) put(g, x, ground, mix(INK, '#120f0c', 0.4));
+    return;
+  }
+
+  if (spec.kind === 'runner') {
+    // Thistlevine: a thorn runner. A long low stem across the ground with thorns on top and a bud head at
+    // the far end. Vinesque hangs and Thistlewick is a ball, so the runner is its own plan.
+    const y0 = cy + spec.ry - 4;
+    for (let i = 0; i <= 16; i++) {
+      const px = cx - spec.rx + i * 2;
+      const py = y0 - Math.round(Math.sin((i / 16) * Math.PI) * 4);
+      put(g, px, py, t.base);
+      put(g, px, py + 1, t.base);
+      put(g, px, py - 1, INK);
+      put(g, px, py + 2, INK);
+      if (i % 3 === 1) {
+        thickLine(g, px, py - 1, px + 2, py - 6, 1, INK);
+        put(g, px + 2, py - 6, accent);
+      }
+    }
+    // The bud head at the far end, raised on a short neck.
+    const hx = cx + spec.rx - 9;
+    const hy = y0 - 12;
+    thickLine(g, hx, y0, hx, hy + 4, 2, t.base);
+    thickLine(g, hx, y0, hx, hy + 4, 1, INK);
+    const head = roundBody(hx, hy, 8, 7, 1);
+    poly(g, grow(head, hx, hy), INK);
+    poly(g, head, lighten(t.base, 0.12));
+    poly(g, [[hx + 2, hy - 4], [hx + 8, hy], [hx + 6, hy + 5], [hx + 2, hy + 4]], t.dark);
+    for (const [dx, dy] of [[-4, -2], [0, -5], [4, -1]] as [number, number][]) put(g, hx + dx, hy + dy, accent);
+    eyes(hx - 4, hy - 1, 4, 3);
+    for (let x = cx - spec.rx - 2; x <= cx + spec.rx + 2; x++) put(g, x, ground, mix(INK, '#120f0c', 0.5));
+    return;
+  }
+
+  if (spec.kind === 'kite') {
+    // Kitewing: a paper kite. A hard diamond with a cross spar, a bridle line and a long tail of bows,
+    // floating well clear of the ground. Nothing else on the three routes is a flat diamond.
+    const ky = cy - 6;
+    const diamond: [number, number][] = [[cx, ky - spec.ry], [cx + spec.rx, ky], [cx, ky + spec.ry], [cx - spec.rx, ky]];
+    poly(g, grow(diamond, cx, ky), INK);
+    poly(g, diamond, t.base);
+    poly(g, [[cx, ky - spec.ry + 1], [cx + spec.rx - 1, ky], [cx, ky + 1]], lighten(t.base, 0.28));
+    poly(g, [[cx, ky + 1], [cx + spec.rx - 1, ky], [cx, ky + spec.ry - 1]], t.dark);
+    // The cross spar and the bridle.
+    thickLine(g, cx - spec.rx + 1, ky, cx + spec.rx - 1, ky, 1, INK);
+    thickLine(g, cx, ky - spec.ry + 1, cx, ky + spec.ry - 1, 1, INK);
+    // The tail: a line with three bows, hanging to the ground.
+    thickLine(g, cx, ky + spec.ry, cx + 4, ground - 6, 1, INK);
+    for (const [ty, dx] of [[ground - 18, -3], [ground - 13, 3], [ground - 8, -3]] as [number, number][]) {
+      thickLine(g, cx + dx, ty, cx + dx + 4, ty - 2, 1, accent);
+      thickLine(g, cx + dx, ty, cx + dx + 4, ty + 2, 1, accent);
+    }
+    eyes(cx - 4, ky - 2, 4, 3);
+    for (let x = cx - 6; x <= cx + 6; x += 2) put(g, x, ground, mix(INK, '#120f0c', 0.4));
+    return;
+  }
+
+  if (spec.kind === 'claw') {
+    // Sootclaw: a low crawler with four hooked claws out in front and soot smudges on the back. The claws
+    // are the plan: long, hooked, and forward of the body.
+    const body = roundBody(cx - 2, cy + 6, spec.rx - 3, spec.ry - 2, 2);
+    // Claws first, so the ink sits under the body.
+    for (const [i, dx] of [-9, -3, 3, 9].entries()) {
+      const bx2 = cx + dx;
+      const by2 = cy + spec.ry + 2;
+      thickLine(g, bx2, by2 - 5, bx2 + 3, by2 + 3, 3, INK);
+      thickLine(g, bx2 + 3, by2 + 3, bx2 + 9, by2 + 2, 3, INK);
+      thickLine(g, bx2 + 9, by2 + 2, bx2 + 11, by2 - 3, 2, INK);
+      put(g, bx2 + 9, by2 - 2, accent);
+      if (i % 2 === 0) put(g, bx2 + 4, by2 + 1, mix(INK, t.deep, 0.4));
+    }
+    poly(g, grow(body, cx - 2, cy + 6), INK);
+    poly(g, body, mix(t.base, t.dark, 0.2));
+    poly(g, [[cx - spec.rx + 4, cy + 4], [cx - 4, cy - 1], [cx + 2, cy + 5], [cx - 6, cy + 9]], lighten(t.base, 0.18));
+    poly(g, [[cx + 3, cy + 8], [cx + spec.rx - 4, cy + 3], [cx + spec.rx - 5, cy + spec.ry + 2], [cx + 3, cy + spec.ry + 2]], t.dark);
+    // Soot smudges on the back.
+    for (const [dx, dy] of [[-8, 3], [-2, 1], [5, 4]] as [number, number][]) ellipse(g, cx + dx, cy + dy, 2, 1, mix(INK, t.deep, 0.35));
+    eyes(cx - 6, cy + 5, 5, 3);
+    for (let x = cx - spec.rx - 4; x <= cx + spec.rx + 4; x++) put(g, x, ground, mix(INK, '#120f0c', 0.5));
+    return;
+  }
+
+  if (spec.kind === 'owl') {
+    // Snowlet: a small owl. A pale facial disc with two hard rings, two ear tufts, a hooked beak and a
+    // body that sits on the ground. The disc is the read, and no other species has one.
+    const body = roundBody(cx, cy + 4, spec.rx, spec.ry - 1, 2);
+    poly(g, grow(body, cx, cy + 4), INK);
+    poly(g, body, t.base);
+    poly(g, [[cx - spec.rx + 4, cy + 2], [cx - 4, cy - spec.ry + 3], [cx + 2, cy + 3], [cx - 6, cy + 8]], lighten(t.base, 0.22));
+    poly(g, [[cx + 4, cy + 6], [cx + spec.rx - 2, cy + 1], [cx + spec.rx - 3, cy + spec.ry + 2], [cx + 4, cy + spec.ry + 2]], t.dark);
+    // Two ear tufts, inked, angled out.
+    for (const dir of [-1, 1] as const) {
+      poly(g, [[cx + dir * 5, cy - spec.ry + 4], [cx + dir * 9, cy - spec.ry - 6], [cx + dir * 11, cy - spec.ry + 3]], t.base);
+      thickLine(g, cx + dir * 5, cy - spec.ry + 4, cx + dir * 9, cy - spec.ry - 6, 1, INK);
+      thickLine(g, cx + dir * 9, cy - spec.ry - 6, cx + dir * 11, cy - spec.ry + 3, 1, INK);
+    }
+    // The facial disc: a pale ring around both eyes, hard edged.
+    ellipse(g, cx, cy - 2, 10, 8, pale);
+    for (let a2 = 0; a2 < 26; a2++) {
+      const th = (a2 / 26) * Math.PI * 2;
+      put(g, Math.round(cx + Math.cos(th) * 10), Math.round(cy - 2 + Math.sin(th) * 8), INK);
+    }
+    ellipse(g, cx, cy - 2, 8, 6, lighten(pale, 0.06));
+    // The hooked beak between the eyes.
+    poly(g, [[cx - 1, cy], [cx + 2, cy], [cx + 1, cy + 4]], accent);
+    thickLine(g, cx - 1, cy, cx + 2, cy, 1, INK);
+    eyes(cx - 5, cy - 3, 4, 3);
+    for (let x = cx - spec.rx - 2; x <= cx + spec.rx + 2; x++) put(g, x, ground, mix(INK, '#120f0c', 0.5));
+    return;
+  }
+
+  if (spec.kind === 'icicle') {
+    // Icikle: an icicle. It hangs from the top of the frame: a cluster of three spikes, longest in the
+    // middle, with a pale drip on each tip. Nothing else hangs from above.
+    const topY2 = 2;
+    for (const [dx, len, w2] of [[-8, 22, 4], [0, 34, 5], [8, 18, 4]] as [number, number, number][]) {
+      const tip = topY2 + len;
+      const spike: [number, number][] = [[cx + dx - w2, topY2], [cx + dx + w2, topY2], [cx + dx + 1, tip]];
+      poly(g, grow(spike, cx + dx, topY2 + len / 2), INK);
+      poly(g, spike, t.base);
+      poly(g, [[cx + dx - w2 + 1, topY2 + 1], [cx + dx, topY2 + 1], [cx + dx, tip - 3]], lighten(t.base, 0.35));
+      put(g, cx + dx + 1, tip, pale);
+      put(g, cx + dx + 1, tip + 1, pale);
+    }
+    // A frozen bar across the top, so the cluster hangs from something.
+    rect(g, cx - 14, 0, 28, 3, mix(t.deep, INK, 0.4));
+    rect(g, cx - 14, 3, 28, 1, INK);
+    // The face sits on the middle spike, high up.
+    eyes(cx - 4, topY2 + 12, 4, 3);
+    for (let x = cx - 10; x <= cx + 10; x += 2) put(g, x, ground, mix(INK, '#101a22', 0.4));
+    return;
+  }
+
+  if (spec.kind === 'flurry') {
+    // Flurrit: a snow flurry. A round body wrapped in a spiral of wind, with flakes thrown off the near
+    // side and a trail behind. The spiral is the read; Ashling is a ring of hard flakes, not a spiral.
+    const body = roundBody(cx, cy + 2, spec.rx - 3, spec.ry - 3, 1);
+    poly(g, grow(body, cx, cy + 2), INK);
+    poly(g, body, t.base);
+    poly(g, [[cx - spec.rx + 5, cy], [cx - 4, cy - spec.ry + 4], [cx + 2, cy + 1], [cx - 6, cy + 5]], lighten(t.base, 0.24));
+    // The spiral: two turns of wind in the accent, inked, wrapping the body.
+    for (let i = 0; i < 30; i++) {
+      const th = (i / 30) * Math.PI * 4;
+      const r = 3 + i * 0.5;
+      const px = Math.round(cx + Math.cos(th) * r);
+      const py = Math.round(cy + 2 + Math.sin(th) * r * 0.8);
+      put(g, px, py, accent);
+      if (i % 2 === 0) put(g, px, py + 1, INK);
+    }
+    // Flakes thrown off the near side, and a trail behind.
+    for (const [dx, dy] of [[-14, -4], [-17, 1], [-13, 5], [12, -6], [15, 0]] as [number, number][]) {
+      put(g, cx + dx, cy + dy, INK);
+      put(g, cx + dx + 1, cy + dy, lighten(t.base, 0.3));
+    }
+    eyes(cx - 4, cy, 4, 3);
+    for (let x = cx - spec.rx - 4; x <= cx + spec.rx + 4; x++) put(g, x, ground, mix(INK, '#101a22', 0.4));
+    return;
+  }
+
+  if (spec.kind === 'shade') {
+    // Shadeling: a standing shade. A tall narrow silhouette with a ragged hem, no legs, and two eyes
+    // floating in it. It is vertical, so it cannot be Puddlet's flat puddle.
+    const top = cy - spec.ry;
+    const shade: [number, number][] = [
+      [cx - spec.rx + 2, ground - 1], [cx - spec.rx + 4, cy], [cx - 3, top], [cx + 4, top + 1],
+      [cx + spec.rx - 3, cy + 2], [cx + spec.rx - 1, ground - 1],
+    ];
+    poly(g, grow(shade, cx, cy), INK);
+    poly(g, shade, mix(INK, t.deep, 0.5));
+    poly(g, [[cx - spec.rx + 5, cy - 2], [cx - 2, top + 3], [cx + 2, cy], [cx - 4, cy + 6]], mix(INK, t.base, 0.3));
+    // The ragged hem: three notches cut out of the bottom edge.
+    for (const dx of [-7, 0, 7]) {
+      rect(g, cx + dx - 1, ground - 4, 3, 4, null);
+      put(g, cx + dx - 2, ground - 4, INK);
+      put(g, cx + dx + 2, ground - 4, INK);
+    }
+    // Two pale eyes floating in the dark, no face around them.
+    ellipse(g, cx - 4, cy - 2, 3, 3, pale);
+    ellipse(g, cx + 4, cy - 3, 2, 2, pale);
+    put(g, cx - 4, cy - 2, INK);
+    put(g, cx + 4, cy - 3, INK);
+    for (let x = cx - spec.rx; x <= cx + spec.rx; x++) put(g, x, ground, mix(INK, '#0a0a10', 0.5));
+    return;
+  }
+
+  if (spec.kind === 'shell') {
+    // Hollowling: a hollow shell. A broken pot with a dark mouth and the face inside it, one shard
+    // standing away from the rim. The mouth is the read, and no other species is hollow.
+    const body = roundBody(cx, cy + 3, spec.rx, spec.ry, 3);
+    poly(g, grow(body, cx, cy + 3), INK);
+    poly(g, body, t.base);
+    poly(g, [[cx - spec.rx + 4, cy], [cx - 4, cy - spec.ry + 3], [cx + 2, cy + 1], [cx - 6, cy + 6]], lighten(t.base, 0.2));
+    poly(g, [[cx + 4, cy + 5], [cx + spec.rx - 2, cy], [cx + spec.rx - 3, cy + spec.ry + 2], [cx + 4, cy + spec.ry + 2]], t.dark);
+    // The mouth: a dark hollow in the middle, with a pale rim on its upper edge.
+    ellipse(g, cx - 1, cy + 2, 7, 6, INK);
+    ellipse(g, cx - 1, cy + 3, 5, 4, mix(INK, t.deep, 0.25));
+    for (let a2 = 0; a2 < 12; a2++) {
+      const th = Math.PI + (a2 / 12) * Math.PI;
+      put(g, Math.round(cx - 1 + Math.cos(th) * 7), Math.round(cy + 2 + Math.sin(th) * 6), pale);
+    }
+    // A shard standing off the rim, and a crack down the near side.
+    poly(g, [[cx + spec.rx - 3, cy - spec.ry + 4], [cx + spec.rx + 4, cy - spec.ry - 2], [cx + spec.rx + 2, cy - spec.ry + 7]], t.base);
+    thickLine(g, cx + spec.rx - 3, cy - spec.ry + 4, cx + spec.rx + 4, cy - spec.ry - 2, 1, INK);
+    thickLine(g, cx + spec.rx + 4, cy - spec.ry - 2, cx + spec.rx + 2, cy - spec.ry + 7, 1, INK);
+    thickLine(g, cx - 8, cy + 8, cx - 4, cy + 12, 1, INK);
+    // The face sits inside the mouth.
+    eyes(cx - 4, cy + 1, 3, 2);
+    for (let x = cx - spec.rx - 2; x <= cx + spec.rx + 2; x++) put(g, x, ground, mix(INK, '#120f0c', 0.5));
     return;
   }
 
@@ -13327,18 +13571,39 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
   }
 
   if (spec.kind === 'puff') {
-    // A puffbird: two small inked wings low on the body and a short beak, so the ball reads as a bird.
-    for (const [wx, dir] of [[cx - spec.rx + 3, -1], [cx + spec.rx - 7, 1]] as [number, number][]) {
-      const w: [number, number][] = [
-        [wx, cy + 2], [wx + 5 * dir, cy + 5], [wx + 4 * dir, cy + 11], [wx + 1 * dir, cy + 9],
-      ];
-      poly(g, w, t.dark);
-      for (let i = 0; i < 3; i++) thickLine(g, w[i][0], w[i][1], w[i + 1][0], w[i + 1][1], 1, INK);
+    // Fluffin is a bird, built as one: a round head held above the body on a short neck, a hard beak in
+    // the accent, two legs with feet, and a folded wing. Sootling has no head and no limbs.
+    const headY = cy - spec.ry - 1;
+    const hx = cx + 4;
+    // The neck, then the head over it.
+    rect(g, cx - 2, headY + 5, 9, 10, t.base);
+    rect(g, cx + 5, headY + 5, 2, 10, t.dark);
+    rect(g, cx - 2, headY + 5, 1, 10, INK);
+    const head = roundBody(hx, headY, 9, 8, 1);
+    poly(g, grow(head, hx, headY), INK);
+    poly(g, head, lighten(t.base, 0.12));
+    poly(g, [[hx - 6, headY - 3], [hx, headY - 7], [hx + 5, headY - 2], [hx - 2, headY + 1]], lighten(t.base, 0.3));
+    poly(g, [[hx + 4, headY + 1], [hx + 9, headY + 3], [hx + 4, headY + 7]], t.dark);
+    // The beak: a hard wedge that sticks out past the head, so the silhouette says bird.
+    const bx = hx + 8;
+    poly(g, [[bx, headY + 1], [bx + 8, headY + 3], [bx, headY + 6]], accent);
+    thickLine(g, bx, headY + 1, bx + 8, headY + 3, 1, INK);
+    thickLine(g, bx + 8, headY + 3, bx, headY + 6, 1, INK);
+    thickLine(g, bx, headY + 1, bx, headY + 6, 1, INK);
+    // A folded wing on the near side.
+    poly(g, [[cx - 6, cy + 1], [cx + 5, cy - 2], [cx + 4, cy + 9], [cx - 7, cy + 8]], t.dark);
+    thickLine(g, cx - 6, cy + 1, cx + 5, cy - 2, 1, INK);
+    thickLine(g, cx + 5, cy - 2, cx + 4, cy + 9, 1, INK);
+    thickLine(g, cx - 7, cy + 8, cx + 4, cy + 9, 1, INK);
+    // Two legs, inked, with flat feet on the ground line.
+    for (const lx of [-7, 3]) {
+      rect(g, cx + lx, cy + spec.ry - 3, 3, ground - cy - spec.ry + 2, INK);
+      rect(g, cx + lx + 1, cy + spec.ry - 3, 1, ground - cy - spec.ry + 1, t.dark);
+      rect(g, cx + lx - 2, ground - 1, 7, 1, INK);
     }
-    const bx = cx + spec.rx - 4;
-    poly(g, [[bx, cy - 2], [bx + 7, cy + 1], [bx, cy + 4]], accent);
-    thickLine(g, bx, cy - 2, bx + 7, cy + 1, 1, INK);
-    thickLine(g, bx + 7, cy + 1, bx, cy + 4, 1, INK);
+    eyes(hx - 2, headY + 1, 4, 3);
+    for (let x = cx - spec.rx - 2; x <= cx + spec.rx + 2; x++) put(g, x, ground, mix(INK, '#120f0c', 0.5));
+    return;
   }
 
   if (spec.kind === 'bird') {
