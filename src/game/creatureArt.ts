@@ -12117,7 +12117,7 @@ function grow(pts: [number, number][], cx: number, cy: number): [number, number]
 // ---------------------------------------------------------------------------------------------------
 
 type RouteKind = 'mound' | 'puff' | 'cap' | 'bird' | 'rock' | 'kit' | 'coil' | 'flower' |
-  'acorn' | 'crab' | 'sprout' | 'eel' | 'ray' | 'frond' | 'glob';
+  'acorn' | 'crab' | 'sprout' | 'eel' | 'ray' | 'frond' | 'glob' | 'jelly' | 'gulper';
 
 interface RouteHandSpec {
   kind: RouteKind;
@@ -12143,13 +12143,13 @@ const ROUTE_HAND: Record<string, RouteHandSpec> = {
   Coilit: { kind: 'coil', rx: 15, ry: 13, top: 28, mark: 'rings' },
   Petalpuff: { kind: 'flower', rx: 14, ry: 14, top: 32, mark: 'petals' },
   // 0.76.67: the next eight by encounter weight.
-  Bubblit: { kind: 'glob', rx: 15, ry: 15, top: 30, mark: 'dots' },
+  Bubblit: { kind: 'jelly', rx: 14, ry: 12, top: 26, mark: 'dots' },
   Fernick: { kind: 'frond', rx: 13, ry: 12, top: 34, mark: 'crack' },
   Acorny: { kind: 'acorn', rx: 13, ry: 15, top: 28, mark: 'cap' },
-  Crabble: { kind: 'crab', rx: 18, ry: 11, top: 36, mark: 'claws' },
+  Crabble: { kind: 'crab', rx: 15, ry: 9, top: 34, mark: 'claws' },
   Rootling: { kind: 'sprout', rx: 14, ry: 13, top: 32, mark: 'dots' },
   Eelip: { kind: 'eel', rx: 15, ry: 11, top: 30, mark: 'rings' },
-  Gulpip: { kind: 'glob', rx: 16, ry: 14, top: 32, mark: 'cap' },
+  Gulpip: { kind: 'gulper', rx: 17, ry: 13, top: 32, mark: 'cap' },
   Rayfin: { kind: 'ray', rx: 17, ry: 12, top: 34, mark: 'ruff' },
 };
 
@@ -12252,27 +12252,47 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
   }
 
   if (spec.kind === 'crab') {
-    // Low and wide, two claws raised, because a crab is a shape before it is a face.
-    const shell = roundBody(cx, cy + 3, spec.rx, spec.ry, 3);
-    poly(g, grow(shell, cx, cy + 3), INK);
-    poly(g, shell, t.base);
-    poly(g, [[cx - spec.rx + 4, cy + 1], [cx - 4, cy - spec.ry + 6], [cx + 2, cy - 1], [cx - 6, cy + 7]], lighten(t.base, 0.2));
-    poly(g, [[cx + 3, cy + 5], [cx + spec.rx - 1, cy + 2], [cx + spec.rx - 3, cy + spec.ry + 3], [cx + 4, cy + spec.ry + 3]], t.dark);
-    ellipse(g, cx - 2, cy + spec.ry + 1, 10, 4, pale);
-    // Claws, in the second colour, one each side, inked.
+    // A crab reads by its legs and claws, so both sit outside the shell and are drawn first.
+    // Four legs, two each side, each with a knee, so the stance is wide and low.
+    for (const [lx, dir] of [[-11, -1], [-6, -1], [6, 1], [11, 1]] as [number, number][]) {
+      const kx = cx + lx + dir * 4;
+      thickLine(g, cx + lx, cy + spec.ry - 1, kx, cy + spec.ry + 3, 1, INK);
+      thickLine(g, kx, cy + spec.ry + 3, kx + dir * 2, ground, 1, INK);
+      put(g, kx + dir * 2, ground, t.dark);
+    }
+    // Two claws, raised and open, well outside the shell.
     for (const dir of [-1, 1] as const) {
-      const bx = cx + dir * (spec.rx - 2);
-      const claw: [number, number][] = [[bx, cy + 2], [bx + dir * 7, cy - 4], [bx + dir * 9, cy + 1], [bx + dir * 4, cy + 5]];
+      const bx = cx + dir * (spec.rx - 1);
+      thickLine(g, bx, cy + 1, bx + dir * 6, cy - 5, 1, INK);
+      const cx2 = bx + dir * 9;
+      const cy2 = cy - 9;
+      const claw: [number, number][] = [
+        [cx2 - 4, cy2 + 2], [cx2 - 2, cy2 - 4], [cx2 + 3, cy2 - 3], [cx2 + 4, cy2 + 2], [cx2, cy2 + 4],
+      ];
       poly(g, claw, accent);
-      for (let i = 0; i < 3; i++) thickLine(g, claw[i][0], claw[i][1], claw[i + 1][0], claw[i + 1][1], 1, INK);
-      thickLine(g, claw[3][0], claw[3][1], claw[0][0], claw[0][1], 1, INK);
+      for (let k = 0; k < claw.length - 1; k++) thickLine(g, claw[k][0], claw[k][1], claw[k + 1][0], claw[k + 1][1], 1, INK);
+      thickLine(g, claw[claw.length - 1][0], claw[claw.length - 1][1], claw[0][0], claw[0][1], 1, INK);
+      // The pincer gap, so it is a claw and not a mitten.
+      thickLine(g, cx2 + dir * 1, cy2 + 1, cx2 + dir * 4, cy2 - 1, 1, INK);
     }
-    // Four small legs, offset so the stance is not symmetric.
-    for (const lx of [-9, -4, 4, 9]) {
-      thickLine(g, cx + lx, cy + spec.ry + 2, cx + lx + 1, ground, 1, INK);
-    }
-    eyes(cx - 6, cy - 1, 5, 3);
-    for (let x = cx - spec.rx - 8; x <= cx + spec.rx + 6; x++) put(g, x, ground, mix(INK, '#120f0c', 0.5));
+    // The shell, low and wide, with the family's tones and a pale underside.
+    const shell = roundBody(cx, cy + 2, spec.rx, spec.ry, 3);
+    poly(g, grow(shell, cx, cy + 2), INK);
+    poly(g, shell, t.base);
+    poly(g, [[cx - spec.rx + 3, cy], [cx - 4, cy - spec.ry + 5], [cx + 2, cy - 1], [cx - 6, cy + 6]], lighten(t.base, 0.2));
+    poly(g, [[cx + 3, cy + 4], [cx + spec.rx - 1, cy + 1], [cx + spec.rx - 3, cy + spec.ry + 3], [cx + 4, cy + spec.ry + 3]], t.dark);
+    ellipse(g, cx - 1, cy + spec.ry + 2, 9, 3, pale);
+    // Eyes on short stalks, above the shell.
+    thickLine(g, cx - 5, cy - spec.ry + 1, cx - 6, cy - spec.ry - 4, 1, INK);
+    thickLine(g, cx + 4, cy - spec.ry + 1, cx + 5, cy - spec.ry - 4, 1, INK);
+    battlerEye(g, cx - 6, cy - spec.ry - 6, 5, 'round', EYE_W, INK, mood);
+    battlerEye(g, cx + 5, cy - spec.ry - 6, 4, 'round', EYE_W, INK, mood);
+    thickLine(g, cx - 9, cy - spec.ry - 12, cx - 3, cy - spec.ry - 13, 1, INK);
+    thickLine(g, cx + 2, cy - spec.ry - 11, cx + 8, cy - spec.ry - 11, 1, INK);
+    put(g, cx - 1, cy + 6, INK);
+    put(g, cx, cy + 7, INK);
+    put(g, cx + 1, cy + 6, INK);
+    for (let x = cx - spec.rx - 10; x <= cx + spec.rx + 8; x++) put(g, x, ground, mix(INK, '#120f0c', 0.5));
     return;
   }
 
@@ -12329,6 +12349,68 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
     poly(g, [[cx - 5, cy - 2], [cx, cy - 6], [cx + 3, cy - 2], [cx - 2, cy + 1]], lighten(t.base, 0.2));
     eyes(cx - 4, cy + 2, 5, 3);
     for (let x = cx - 12; x <= cx + 12; x++) put(g, x, ground, mix(INK, '#101a22', 0.5));
+    return;
+  }
+
+  if (spec.kind === 'jelly') {
+    // A bubble that floats: a dome on top, a wavy skirt under it, and one ring of shine.
+    const dome: [number, number][] = [];
+    for (let a = 0; a <= 22; a++) {
+      const th = Math.PI + (a / 22) * Math.PI;
+      dome.push([Math.round(cx + Math.cos(th) * spec.rx), Math.round(cy + Math.sin(th) * spec.ry)]);
+    }
+    // The skirt: five scallops, so the bottom edge is not a line.
+    const skirtY = cy + 2;
+    for (let i = 4; i >= 0; i--) {
+      const sx = cx - spec.rx + Math.round((i / 5) * spec.rx * 2);
+      dome.push([sx + 3, skirtY + 5], [sx, skirtY + 1]);
+    }
+    poly(g, grow(dome, cx, cy - 2), INK);
+    poly(g, dome, t.base);
+    poly(g, [[cx - spec.rx + 4, cy - spec.ry + 5], [cx - 4, cy - spec.ry + 1], [cx + 1, cy - spec.ry + 6], [cx - 6, cy - 2]], lighten(t.base, 0.25));
+    poly(g, [[cx + 3, cy + 1], [cx + spec.rx - 1, cy - 3], [cx + spec.rx - 2, cy + 2], [cx + 3, cy + 3]], t.dark);
+    // The ring of shine, the accent, one closed loop.
+    ellipse(g, cx - 4, cy - 6, 4, 3, accent);
+    ellipse(g, cx - 4, cy - 6, 2, 1, t.base);
+    // Two short tentacles, offset, and the pale belly band.
+    thickLine(g, cx - 5, skirtY + 4, cx - 6, skirtY + 9, 1, INK);
+    thickLine(g, cx + 3, skirtY + 4, cx + 4, skirtY + 8, 1, INK);
+    ellipse(g, cx - 1, cy + 1, 7, 3, pale);
+    eyes(cx - 6, cy - 3, 6, 4);
+    for (let x = cx - spec.rx - 2; x <= cx + spec.rx; x++) put(g, x, ground, mix(INK, '#101a22', 0.5));
+    return;
+  }
+
+  if (spec.kind === 'gulper') {
+    // A gulper: a wide head with a mouth that takes half the face, a small body behind it.
+    const head = roundBody(cx - 2, cy, spec.rx, spec.ry, 3);
+    poly(g, grow(head, cx - 2, cy), INK);
+    poly(g, head, t.base);
+    poly(g, [[cx - spec.rx + 2, cy - spec.ry + 6], [cx - 4, cy - spec.ry + 1], [cx + 2, cy - spec.ry + 7], [cx - 7, cy - 2]], lighten(t.base, 0.2));
+    poly(g, [[cx + 4, cy + 3], [cx + spec.rx - 3, cy - 3], [cx + spec.rx - 4, cy + spec.ry - 5], [cx + 4, cy + spec.ry - 1]], t.dark);
+    // The mouth: a wide dark wedge with a pale lip, the whole read of the species.
+    const mouth: [number, number][] = [
+      [cx - spec.rx + 3, cy + 2], [cx + 2, cy + 4], [cx + 2, cy + 11], [cx - spec.rx + 5, cy + 9],
+    ];
+    poly(g, mouth, mix(t.deep, INK, 0.55));
+    thickLine(g, mouth[0][0], mouth[0][1], mouth[1][0], mouth[1][1], 1, INK);
+    thickLine(g, mouth[1][0], mouth[1][1], mouth[2][0], mouth[2][1], 1, INK);
+    thickLine(g, mouth[2][0], mouth[2][1], mouth[3][0], mouth[3][1], 1, INK);
+    thickLine(g, mouth[3][0], mouth[3][1], mouth[0][0], mouth[0][1], 1, INK);
+    // Two teeth on the top lip, so the mouth reads at 1x.
+    put(g, cx - 6, cy + 4, pale);
+    put(g, cx - 2, cy + 5, pale);
+    // A tail fin behind, in the accent.
+    poly(g, [[cx + spec.rx - 2, cy + 2], [cx + spec.rx + 7, cy - 4], [cx + spec.rx + 6, cy + 8]], accent);
+    thickLine(g, cx + spec.rx - 2, cy + 2, cx + spec.rx + 7, cy - 4, 1, INK);
+    thickLine(g, cx + spec.rx + 7, cy - 4, cx + spec.rx + 6, cy + 8, 1, INK);
+    thickLine(g, cx + spec.rx + 6, cy + 8, cx + spec.rx - 2, cy + 2, 1, INK);
+    // One eye, high on the head, and the family's far eye.
+    battlerEye(g, cx - 1, cy - 6, 6, 'round', EYE_W, INK, mood);
+    battlerEye(g, cx + 8, cy - 5, 4, 'round', EYE_W, INK, mood);
+    thickLine(g, cx - 6, cy - 13, cx + 2, cy - 14, 1, INK);
+    thickLine(g, cx + 5, cy - 11, cx + 12, cy - 10, 1, INK);
+    feet(ground, -12, 3, 8);
     return;
   }
 

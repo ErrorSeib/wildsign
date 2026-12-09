@@ -1,3 +1,11 @@
+## [0.76.68] — the three weak ones, redrawn
+
+Bubblit, Gulpip and Crabble are redrawn: Bubblit is a floating bubble with a skirt, Gulpip a gulper with a
+mouth across half its face, and Crabble a crab with its legs and claws outside the shell. The packaged
+proof works again - the console needs a click and Enter needs its own key press with a scan code - and the
+in-world frame is now really on Millrace Path, because the zone lives on `game.zoneId`, not on the save.
+See `docs/releases/0.76.68.md`.
+
 ## [0.76.67] — Millrace Path, the next eight
 
 Eight more of the first route's grass species are hand drawn, highest weight first: Bubblit, Fernick,

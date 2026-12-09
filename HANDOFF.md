@@ -1,6 +1,28 @@
 # Handoff
 
-Updated 2026-12-09 (v0.76.67). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-09 (v0.76.68). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Current build: v0.76.68
+
+- **Millrace Path: 16 of 29 species hand drawn.** The first eight in 0.76.66, the next eight in 0.76.67,
+  and Bubblit, Gulpip and Crabble redrawn in 0.76.68. All go through `ROUTE_HAND` + `routeOne()` in
+  `creatureArt.ts`. Thirteen still use the older builds.
+- **The packaged window can be driven again.** The console input needs a click, and Enter needs its own
+  key press with a real scan code (`MapVirtualKey` in `scripts`-style PowerShell). Text plus Enter in one
+  burst does not submit. `warp` is not a command in the release build, so the window cannot be moved to a
+  route from the console; the party screen is the reliable way to show several species at once.
+- **The zone lives on `game.zoneId`**, not on the save. Setting `game.s.zone` or `game.s.zoneId` does
+  nothing. That was the 0.76.66 in-world capture bug.
+- **Still weak:** Crabble's right claw is easy to miss at 1x; Bubblit's tentacles are nearly lost.
+- **Exes:** the 0.76.66 installer and portable are current for the art up to 0.76.67; 0.76.68 changed the
+  source (three redraws), so the next pass should repack first.
+- Machine rule: one dev server on 3000, stopped at the end; no parallel build or render; eight of eight
+  gates in one run with a 200 from 127.0.0.1:3000 before `test:text`.
+
+## Parked
+
+- The other species on the route and the wider dex still use the old builds; the owner has not answered
+  yes or no.
 
 ## Current build: v0.76.67
 
