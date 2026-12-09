@@ -1,3 +1,13 @@
+## [0.76.62] — the console works inside the packaged app
+
+The packaged exe was launched and driven with real key presses: `~` opens the console, it lists all 13
+commands, and `give`, `item`, `money` and `battle` all run. That proof found a real bug — Enter never
+submitted a line, because the game swallows Enter on the window first; the console now takes the key in
+the capture phase.
+
+Package first, launch second is now the order of every pass: close any running copy, delete
+`win-unpacked`, build, package, then launch. See `docs/releases/0.76.62.md`.
+
 ## [0.76.61] — Windows only: the packaged app launches, and there is a console
 
 The packaged Windows build was started on this machine for the first time and its window was captured

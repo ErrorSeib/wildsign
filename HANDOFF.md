@@ -1,10 +1,30 @@
 # Handoff
 
-Updated 2026-12-09 (v0.76.61). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-09 (v0.76.62). Read `AGENTS.md` first, then `ROADMAP.md`.
 
 ## Priority: Windows only until the packaged app works
 
 Art style, Android and console are parked.
+
+## Package order, every pass
+
+**Close any running copy, delete `release\desktop\win-unpacked`, build, package, then launch.** If the
+app must stay open, skip packaging and say so in the notes. Launching first locks the directory and
+electron-builder fails with EBUSY.
+
+## Current build: v0.76.62 - console proven inside the packaged app
+
+- **Console in the packaged app:** `~` opens it, all 13 commands list, and `give`, `item`, `money`,
+  `battle` run. Enter had to be taken in the capture phase: the game's window listener ate it.
+- **No separate debug build.** The shipped app stays clean; the console is in the game.
+- **Installer:** `Wildsign-0.76.62-Windows-Setup.exe`.
+- **Proof frames:** `C:\work\wildsign-review\app62\`.
+- **Art:** the 20 remaining Verdant species are still old builds; that job waits.
+
+## Parked
+
+- Art style pass two: reference sheets (owner sends downscaled copies).
+- 20 of 24 Verdant species.
 
 ## Current build: v0.76.61 - packaged app launched, console added
 

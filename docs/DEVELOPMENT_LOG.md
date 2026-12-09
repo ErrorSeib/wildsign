@@ -157,3 +157,12 @@ The console is the other half. It is one component, one command table and one ke
 almost nothing when it is closed, and it writes through the store rather than around it: the battle
 command goes through a named `debugBattle` door instead of making `beginBattle` public, and `speed`
 moves the real stride clock in `motion.ts`.
+
+### Entry 70 - 0.76.62: the proof found the bug
+
+Driving the packaged app with real keys showed that Enter never submitted a console command: the game's
+own window listener eats Enter for confirm and dialog advance before the form sees it. The console now
+handles Enter in the capture phase and stops it there. That is the whole reason to prove a build instead
+of a screenshot of a dev server.
+
+Package order is now close, delete win-unpacked, build, package, launch.

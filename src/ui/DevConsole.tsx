@@ -16,6 +16,10 @@ export function DevConsole() {
   const [cursor, setCursor] = useState(-1);
   const input = useRef<HTMLInputElement | null>(null);
   const scroller = useRef<HTMLDivElement | null>(null);
+  // The game listens for Enter on the window (confirm, advance dialog). The console takes the key in
+  // the capture phase and never lets it through, or a command line would never submit - found in the
+  // packaged app, 0.76.62.
+  const submitRef = useRef<() => void>(() => {});
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -34,6 +38,12 @@ export function DevConsole() {
         setOpen(false);
         return;
       }
+      if (e.key === 'Enter' && open) {
+        e.preventDefault();
+        e.stopPropagation();
+        submitRef.current();
+        return;
+      }
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
@@ -44,21 +54,23 @@ export function DevConsole() {
   }, [open]);
 
   useEffect(() => {
+    submitRef.current = () => {
+      const text = value.trim();
+      if (!text) return;
+      const out = runConsole(text);
+      if (out.length) setLines((old) => [...old, ...out].slice(-200));
+      setHistory((old) => [...old, text].slice(-50));
+      setCursor(-1);
+      setValue('');
+    };
+  }, [value]);
+
+  useEffect(() => {
     const el = scroller.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [lines, open]);
 
   if (!open) return null;
-
-  const submit = (raw: string) => {
-    const text = raw.trim();
-    if (!text) return;
-    const out = runConsole(text);
-    if (out.length) setLines((old) => [...old, ...out].slice(-200));
-    setHistory((old) => [...old, text].slice(-50));
-    setCursor(-1);
-    setValue('');
-  };
 
   return (
     <div className="devconsole" role="dialog" aria-label="Developer console">
@@ -88,7 +100,7 @@ export function DevConsole() {
         className="devconsole-form"
         onSubmit={(e) => {
           e.preventDefault();
-          submit(value);
+          submitRef.current();
         }}
       >
         <span className="devconsole-prompt">&gt;</span>
