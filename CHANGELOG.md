@@ -1,3 +1,11 @@
+## [0.76.75] — Cairn Hollow complete
+
+The exes were packed first and carry the 0.76.74 Cairn art. Ashling gets a clear core with counted flakes
+floating clear of it, Flurrit a thick tapering coil with a head, ears and legs, Sootclaw four legs and hooked
+claws, Driftwing a keel fin, and Thistlevine a bigger head. The last six Cairn species are drawn (Chillbug,
+Frostcub, Veilpup, Swifttail, Dimmoth, Cloudpup), so the zone closes at 17 of 17. The full row was viewed at
+1x and the remaining look-alike pairs are named in `docs/releases/0.76.75.md`.
+
 ## [0.76.74] — look-alikes fixed, Cairn Hollow grows
 
 The cross-route pairs are pulled apart: Fluffin is a bird build with a head, beak and legs, Sootling a
