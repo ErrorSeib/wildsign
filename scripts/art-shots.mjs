@@ -48,7 +48,7 @@ const urls = await page.evaluate(() =>
 );
 
 // The families this review pass touched, plus one untouched control (Pyrewolf).
-const WORLD_SPECIES = ['Krakenet', 'Mothlet', 'Veilmoth', 'Driftling', 'Driftwing', 'Swifttail', 'Talonstorm', 'Cloudpup', 'Cloudhound', 'Kitewing', 'Stormcrow', 'Breezlet', 'Aetherplume', 'Pipwing', 'Swoopclaw', 'Galecrest', 'Finlet', 'Shoalfin', 'Tidalisk', 'Krakenet', 'Foamwright', 'Acorny', 'Oakenby', 'Timberlord', 'Vinesque', 'Vinewrithe', 'Petalpuff', 'Petalash', 'Stalklet', 'Rootling', 'Rootgrave', 'Sunbloom', 'Boughbeast', 'Spriglet', 'Thistlevine', 'Briarwold', 'Fernick', 'Frondrake', 'Elderfrond', 'Snowlet', 'Frostail', 'Flurrit', 'Flurrend', 'Chillbug', 'Chillcarapace', 'Frostcub', 'Frostjaw', 'Glacierine', 'Glaciern', 'Permafrost', 'Snowveil'];
+const WORLD_SPECIES = ['Coalit', 'Slagmaw', 'Magmafang', 'Wickling', 'Torchling', 'Pyrelord', 'Ashling', 'Ashwarden', 'Sootling', 'Sootclaw', 'Kindlet', 'Kindlemaw', 'Charco', 'Charhide', 'Scoria', 'Cindertail', 'Emberling', 'Cinderpup', 'Pyrewolf', 'Hearthbug', 'Krakenet', 'Mothlet', 'Veilmoth', 'Driftling', 'Driftwing', 'Swifttail', 'Talonstorm', 'Cloudpup', 'Cloudhound', 'Kitewing', 'Stormcrow', 'Breezlet', 'Aetherplume', 'Pipwing', 'Swoopclaw', 'Galecrest', 'Finlet', 'Shoalfin', 'Tidalisk', 'Krakenet', 'Foamwright', 'Acorny', 'Oakenby', 'Timberlord', 'Vinesque', 'Vinewrithe', 'Petalpuff', 'Petalash', 'Stalklet', 'Rootling', 'Rootgrave', 'Sunbloom', 'Boughbeast', 'Spriglet', 'Thistlevine', 'Briarwold', 'Fernick', 'Frondrake', 'Elderfrond', 'Snowlet', 'Frostail', 'Flurrit', 'Flurrend', 'Chillbug', 'Chillcarapace', 'Frostcub', 'Frostjaw', 'Glacierine', 'Glaciern', 'Permafrost', 'Snowveil'];
 
 const SPECIES = [
   // One 1x capture per body-plan family, so the torso work is checked at play scale and not
@@ -69,6 +69,26 @@ const SPECIES = [
   'Finlet',
   'Pipwing',
   'Krakenet',
+  'Emberling',
+  'Coalit',
+  'Slagmaw',
+  'Magmafang',
+  'Wickling',
+  'Torchling',
+  'Pyrelord',
+  'Ashling',
+  'Ashwarden',
+  'Sootling',
+  'Sootclaw',
+  'Kindlet',
+  'Kindlemaw',
+  'Charco',
+  'Charhide',
+  'Scoria',
+  'Cindertail',
+  'Cinderpup',
+  'Pyrewolf',
+  'Hearthbug',
   'Mothlet',
   'Veilmoth',
   'Driftling',

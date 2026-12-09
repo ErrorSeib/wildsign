@@ -91,3 +91,37 @@ the beak or the crest slate - never the body.
 
 **Check the nearest finished Gale family in the same frame before commit,** the way Verdant was
 checked against Mossip and Creepcap.
+
+# Ember: fire has no outline, so the solid part holds it (0.76.43)
+
+**THE FIRST RULE: fire has no fixed outline, so the silhouette is held by the solid part.** Rock,
+wick, ash sheet, jaw or a counted trail makes the edge. A flame never forms the outer edge of an
+Ember creature: it sits inside a crack, above a stand, or in a mouth. If a first cut is a round
+blob with a flame on top, the mass is wrong.
+
+**A flame is a tongue: a straight-sided wedge with a flat base and a pointed tip.** 3-5 px wide at
+the base, never a circle and never a teardrop. A tongue is counted, so a stage can be read by how
+many it has.
+
+**Three values, and the brightest is inside.** Dark plate (`dark`), mid body (`body`), and the
+heat line (`accent` lightened). The heat line is **always inside a seam or a mouth**, never on the
+outline, because a bright edge reads as a glow and loses the shape.
+
+**The dark line is a heat line: bright at the joint, dark on the plate edge.** Where two plates
+meet, a 1 px bright line sits inside a 1 px dark line. That pair is what makes a rock read as
+cracked and hot instead of as a grey lump.
+
+**Stage growth adds plates, tongues or trail pieces - never a bigger flame.** Coalit has three
+plates and one tongue; Magmafang has seven plates and a 4 px crack. Wickling has one tongue;
+Pyrelord has four and a wider base, not more height.
+
+**Ash is the dull exception.** Flat overlapping sheets, a dark line under every sheet, and one
+ember at most. It must not read as smoke or as a cloud creature: Cloudpup is a row of round caps,
+Ashling is a stack of flat sheets with square corners.
+
+**Check the second type before trusting a grey.** `accent2` follows the second type, so a "slate"
+or "ash" part on a Tide or Ember creature comes out blue or red. Build grey from `belly` and
+`dark` instead. This is the same fault that hit the coral and Talonstorm's chest.
+
+**Check the nearest finished Ember creature in the same frame before commit,** and check any new
+rock shape against Cragjaw on the dup gate.

@@ -1,6 +1,38 @@
 # Handoff
 
-Updated 2026-12-09 (v0.76.42). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-09 (v0.76.43). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Current build: v0.76.43 - Ember is finished
+
+Done: every Route 1 line, the six stone figures, all of Tide, all of Frost, all of Verdant, all of
+Gale, and **all of Ember** (Emberling/Cinderpup/Pyrewolf were already drawn and were left alone;
+Coalit/Slagmaw/Magmafang, Wickling/Torchling/Pyrelord, Ashling/Ashwarden, Sootling/Sootclaw,
+Kindlet/Kindlemaw, Charco/Charhide, Scoria, Cindertail are new; Hearthbug has its own bee plan).
+
+Dup audit: **0 pairs >= 0.90, worst 0.871 `Dimmoth / Gloomwing`**, then `Glaciern / Monolith`
+0.868, `Hollowling / Grimlet` 0.867 and `Hush / Wildsign` 0.866. Motion: **0 ink separated**,
+6200 frames. Renders: `C:\work\wildsign-review\art-0.76.43\`.
+
+**Element order in the dex:** Verdant, Tide, Gale, Ember, Stone, Volt, Frost, Gloom. Verdant,
+Tide, Gale, Ember and Frost are done. **Stone is next.**
+
+**Ember rules (in `docs/creature-art.md`):** the solid part holds the silhouette; a flame is a
+straight-sided tongue, 3-5 px at the base; three values with the brightest inside a seam or a
+mouth; the dark line is a heat line, bright at the joint and dark on the plate edge; growth adds
+plates, tongues or trail pieces; ash is the dull exception; check the second type before trusting
+a grey.
+
+**Lessons from this pass:** a lightened accent goes white or green, so build fire from the accent
+mixed with the body. A loose pile with gaps is not one piece of ink and will split on the hurt
+warp. A base rim must touch the body.
+
+**Next, Stone in dex order:** Pebblit/Cragjaw/Titanslate, Gritling/Shalefist/Bedrockon,
+Flintlet/Flintlance, Marlbug/Marlcarapace, Quarrycub/Quarryclaw, Gneissel/Sandwrithe, Basaltine.
+Cobblet/Cobbleknight, Obsidrake and Monolith are already drawn. After Stone: Volt, then Gloom.
+
+**Tooling:** `scripts/_montage38.mjs <out.png> <cols> <files...>` lays game screenshots on one
+sheet. `art-shots` writes `creature-world-<species>.png` for the names in `WORLD_SPECIES`. Rebuild
+`node_modules/.cache/sheet.mjs` before every 8x sheet.
 
 ## Current build: v0.76.42 - Gale is finished
 

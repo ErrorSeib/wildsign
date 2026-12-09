@@ -1,3 +1,16 @@
+## [0.76.43] — Ember finished
+
+The Ember rule went in first: fire has no outline, so the solid part holds the silhouette, a flame
+is a counted tongue, and the brightest value is inside a seam or a mouth.
+
+Coalit to Magmafang grows by plate count and crack width, Wickling to Pyrelord by tongues and a
+wider base, Ashling to Ashwarden by sheets, Sootling to Sootclaw by cracks, Kindlet to Kindlemaw by
+the jaw, Charco to Charhide by shell plates. Scoria is a pile of hot stones and Cindertail a
+counted trail of embers.
+
+Dup 0 pairs >= 0.90, worst 0.871 Dimmoth/Gloomwing. Motion 0 separated over 6200 frames.
+See `docs/releases/0.76.43.md`.
+
 ## [0.76.42] — Gale finished: twelve species, one idea each
 
 Krakenet goes to nine arms to match the dex text. Mothlet and Veilmoth are flat panels, Driftling

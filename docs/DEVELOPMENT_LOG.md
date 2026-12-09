@@ -1,11 +1,10 @@
 
-### Entry 51 - 0.76.42: Gale finished
+### Entry 52 - 0.76.43: Ember finished
 
-Krakenet corrected to nine arms to match the dex text. Twelve Gale species drawn with one idea
-each: flat panels, a hollow kite, narrow scythe blades, a row of caps, a heavy crow with no crown,
-the smallest creature in the dex, and a plume of separate slates.
+Emberling/Cinderpup/Pyrewolf and Hearthbug were checked and left alone. The Ember rule went in
+before drawing: the solid part holds the silhouette, a flame is a counted tongue, the brightest
+value is inside a seam or a mouth, and the dark line is a heat line.
 
-Talonstorm's chest plate was red on the first sheet because accent2 follows the second type
-(Ember); it is grey now.
-
-Dup 0 pairs >= 0.90, worst 0.871 Dimmoth/Gloomwing; motion 0 separated over 6200 frames.
+Sixteen species drawn. Four faults caught in the sheets: white tongues, cream ash, a green throat,
+and Scoria splitting into two masses on the hurt warp because a loose pile with gaps is not one
+piece of ink.

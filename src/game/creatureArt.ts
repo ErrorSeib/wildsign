@@ -4490,6 +4490,512 @@ function foamwrightCaps(ctx: Ctx): void {
   ctx.geo = { cx: 31, cy, rx: 16, ry: 9, hx: 29, hy: cy - 2, hr: 6, legTop: cy + 5, ground };
 }
 
+/** Ember, 0.76.43. Fire has no fixed outline, so the solid part holds the silhouette and the
+ *  flame is always inside or above it. A plate is a rock wedge with a dark edge and a bright
+ *  heat line in the seam; a tongue is a straight-sided wedge, never a round blob. */
+function emberPlate(
+  g: Ctx['g'],
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  col: string,
+  edge: string,
+  heat: string,
+): void {
+  poly(g, [[x, y + h], [x + 1, y], [x + w - 1, y], [x + w, y + h]], col);
+  thickLine(g, x + 1, y, x + w - 1, y, 1, edge);
+  thickLine(g, x + 1, y, x + 1, y + h, 1, edge);
+  // The heat line: bright at the joint, dark on the plate edge.
+  rect(g, x + 2, y + h - 1, w - 4, 1, heat);
+  rect(g, x + 2, y + h, w - 4, 1, edge);
+}
+
+/** A flame tongue: a straight-sided wedge, 3-5 px at the base, pointed at the tip. */
+function tongue(g: Ctx['g'], x: number, y: number, w: number, h: number, col: string, hot: string, edge: string): void {
+  poly(g, [[x, y], [x + Math.floor(w / 2), y - h], [x + w, y]], col);
+  // The pale core is the bottom third only. A whole pale tongue reads as ice, not fire.
+  poly(g, [[x + 1, y], [x + Math.floor(w / 2), y - Math.floor(h * 0.35)], [x + w - 1, y]], hot);
+  thickLine(g, x, y, x + Math.floor(w / 2), y - h, 1, edge);
+}
+
+/** Coalit: a small rock quadruped, three plates, bright seams, one flame on the back. */
+function coalitRock(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 11 + bob;
+  const mid = p.body;
+  const dark = p.dark;
+  const heat = lighten(p.accent, 0.2);
+  const edge = mix(dark, INK, 0.55);
+  for (const x of [22, 27, 33, 38]) rect(g, x, cy + 4, 3, ground - cy - 4, dark);
+  emberPlate(g, 20, cy - 5, 12, 10, mid, edge, heat);
+  emberPlate(g, 31, cy - 7, 10, 12, lighten(mid, 0.08), edge, heat);
+  emberPlate(g, 24, cy - 10, 9, 6, mid, edge, heat);
+  // One flame on the back, inside the outline.
+  tongue(g, 28, cy - 10, 4, 6, heat, lighten(heat, 0.3), edge);
+  rect(g, 24, cy - 3, 2, 2, heat);
+  rect(g, 34, cy - 4, 2, 2, heat);
+  rect(g, 23, cy - 5, 3, 1, INK);
+  rect(g, 33, cy - 6, 3, 1, INK);
+  rect(g, 20, ground - 1, 20, 1, edge);
+  void frame;
+  ctx.geo = { cx: 30, cy, rx: 10, ry: 7, hx: 34, hy: cy - 4, hr: 5, legTop: cy + 4, ground };
+}
+
+/** Slagmaw: bigger, wider cracks, a slag jaw with the flame inside it. */
+function slagmawCrack(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 61;
+  const cy = ground - 15 + bob;
+  const mid = p.body;
+  const dark = p.dark;
+  const heat = lighten(p.accent, 0.2);
+  const edge = mix(dark, INK, 0.55);
+  for (const [x, k] of [[16, -1], [22, 1], [34, -1], [40, 1]] as [number, number][]) {
+    poly(g, [[x, cy + 6], [x + 4, cy + 6], [x + 4 + k, ground - 1], [x + k, ground - 1]], dark);
+  }
+  emberPlate(g, 14, cy - 6, 14, 12, mid, edge, heat);
+  emberPlate(g, 27, cy - 9, 13, 15, lighten(mid, 0.08), edge, heat);
+  emberPlate(g, 19, cy - 12, 11, 7, mid, edge, heat);
+  // The crack: a wide bright wedge between the two big plates.
+  poly(g, [[26, cy - 8], [29, cy - 8], [30, cy + 6], [25, cy + 6]], heat);
+  thickLine(g, 26, cy - 8, 25, cy + 6, 1, edge);
+  // The jaw: a slag wedge at the front, flame inside.
+  poly(g, [[39, cy - 6], [50, cy - 4], [49, cy + 4], [40, cy + 6]], dark);
+  poly(g, [[41, cy - 2], [48, cy - 1], [47, cy + 3], [41, cy + 3]], heat);
+  thickLine(g, 39, cy - 6, 50, cy - 4, 1, edge);
+  rect(g, 43, cy - 5, 2, 2, lighten(heat, 0.3));
+  rect(g, 42, cy - 7, 4, 1, INK);
+  rect(g, 14, ground - 1, 36, 1, edge);
+  void frame;
+  ctx.geo = { cx: 30, cy, rx: 15, ry: 9, hx: 45, hy: cy - 4, hr: 5, legTop: cy + 6, ground };
+}
+
+/** Magmafang: more plates and a wider crack, not a bigger rock. */
+function magmafangPlates(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const cy = ground - 17 + bob;
+  const mid = p.body;
+  const dark = p.dark;
+  const heat = lighten(p.accent, 0.25);
+  const edge = mix(dark, INK, 0.55);
+  for (const [x, k] of [[13, -2], [20, 2], [34, -2], [41, 2]] as [number, number][]) {
+    poly(g, [[x, cy + 7], [x + 5, cy + 7], [x + 5 + k, ground - 1], [x + k, ground - 1]], dark);
+  }
+  // Seven plates, each with its own seam, so the count is the growth.
+  const plates: [number, number, number, number][] = [
+    [11, cy - 4, 10, 11], [20, cy - 8, 9, 15], [28, cy - 10, 9, 17], [36, cy - 7, 8, 14],
+    [16, cy - 12, 8, 6], [24, cy - 15, 8, 6], [32, cy - 13, 7, 5],
+  ];
+  for (let i = 0; i < plates.length; i++) {
+    const [x, y, w, h] = plates[i];
+    emberPlate(g, x, y, w, h, i % 2 === 0 ? mid : lighten(mid, 0.08), edge, heat);
+  }
+  // The wide crack down the middle: 4 px of heat with a dark edge on both sides.
+  poly(g, [[27, cy - 10], [31, cy - 10], [32, cy + 7], [26, cy + 7]], heat);
+  thickLine(g, 27, cy - 10, 26, cy + 7, 1, edge);
+  thickLine(g, 31, cy - 10, 32, cy + 7, 1, edge);
+  // The jaw, wider than Slagmaw's, with two fangs.
+  poly(g, [[40, cy - 8], [52, cy - 5], [51, cy + 5], [41, cy + 8]], dark);
+  poly(g, [[42, cy - 3], [50, cy - 1], [49, cy + 4], [42, cy + 4]], heat);
+  poly(g, [[44, cy - 3], [45, cy + 1], [46, cy - 3]], lighten(heat, 0.35));
+  poly(g, [[47, cy - 2], [48, cy + 2], [49, cy - 2]], lighten(heat, 0.35));
+  rect(g, 44, cy - 6, 2, 2, lighten(heat, 0.3));
+  rect(g, 43, cy - 8, 4, 1, INK);
+  rect(g, 11, ground - 1, 40, 1, edge);
+  void frame;
+  ctx.geo = { cx: 31, cy, rx: 17, ry: 11, hx: 47, hy: cy - 5, hr: 5, legTop: cy + 7, ground };
+}
+
+/** Wickling: fire on a stand. A straight body with the flame above it, taller and thinner. */
+function wicklingStand(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 14 + bob;
+  const mid = p.body;
+  const dark = p.dark;
+  // A lightened accent goes white on an Ember creature; mix with the body so fire stays fire.
+  const heat = mix(p.accent, p.body, 0.45);
+  const edge = mix(dark, INK, 0.55);
+  // The stand: straight sides, a base, two stub feet.
+  poly(g, [[26, cy + 8], [27, cy - 4], [31, cy - 8], [35, cy - 4], [36, cy + 8]], mid);
+  rect(g, 24, cy + 6, 14, 3, dark);
+  thickLine(g, 27, cy - 4, 27, cy + 6, 1, edge);
+  thickLine(g, 35, cy - 4, 35, cy + 6, 1, edge);
+  rect(g, 25, ground - 2, 3, 2, dark);
+  rect(g, 34, ground - 2, 3, 2, dark);
+  // The flame: one tongue, taller than the body is wide, thinner than it is tall.
+  tongue(g, 28, cy - 8, 6, 14, heat, lighten(heat, 0.35), edge);
+  rect(g, 30, cy - 2, 2, 2, heat);
+  rect(g, 33, cy - 2, 2, 2, heat);
+  rect(g, 29, cy - 4, 3, 1, INK);
+  rect(g, 32, cy - 4, 3, 1, INK);
+  rect(g, 23, ground - 1, 16, 1, edge);
+  void frame;
+  ctx.geo = { cx: 31, cy, rx: 7, ry: 10, hx: 32, hy: cy - 2, hr: 5, legTop: cy + 6, ground };
+}
+
+/** Torchling: taller stand, two tongues. */
+function torchlingStand(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const cy = ground - 18 + bob;
+  const mid = p.body;
+  const dark = p.dark;
+  // A lightened accent goes white on an Ember creature; mix with the body so fire stays fire.
+  const heat = mix(p.accent, p.body, 0.45);
+  const edge = mix(dark, INK, 0.55);
+  poly(g, [[25, cy + 10], [26, cy - 6], [31, cy - 10], [36, cy - 6], [37, cy + 10]], mid);
+  rect(g, 23, cy + 8, 16, 3, dark);
+  thickLine(g, 26, cy - 6, 26, cy + 8, 1, edge);
+  thickLine(g, 36, cy - 6, 36, cy + 8, 1, edge);
+  rect(g, 24, ground - 2, 3, 2, dark);
+  rect(g, 35, ground - 2, 3, 2, dark);
+  // Two tongues: one tall, one shorter beside it.
+  tongue(g, 28, cy - 10, 6, 17, heat, lighten(heat, 0.35), edge);
+  tongue(g, 33, cy - 8, 4, 10, lighten(heat, 0.1), lighten(heat, 0.4), edge);
+  rect(g, 29, cy - 3, 2, 2, heat);
+  rect(g, 33, cy - 3, 2, 2, heat);
+  rect(g, 28, cy - 5, 3, 1, INK);
+  rect(g, 32, cy - 5, 3, 1, INK);
+  rect(g, 22, ground - 1, 18, 1, edge);
+  void frame;
+  ctx.geo = { cx: 31, cy, rx: 8, ry: 12, hx: 31, hy: cy - 3, hr: 5, legTop: cy + 8, ground };
+}
+
+/** Pyrelord: four tongues and a wider base, not more height. */
+function pyrelordCrown(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const cy = ground - 18 + bob;
+  const mid = p.body;
+  const dark = p.dark;
+  // A lightened accent goes white on an Ember creature; mix with the body so fire stays fire.
+  const heat = mix(p.accent, p.body, 0.45);
+  const edge = mix(dark, INK, 0.55);
+  // Wider base: 22 px, with two bough arms of slag.
+  poly(g, [[20, cy + 12], [21, cy - 6], [31, cy - 10], [41, cy - 6], [42, cy + 12]], mid);
+  rect(g, 18, cy + 10, 26, 3, dark);
+  for (const [x, dx] of [[20, -6], [42, 6]] as [number, number][]) {
+    poly(g, [[x, cy + 2], [x + dx, cy - 2], [x + dx, cy + 2], [x, cy + 6]], dark);
+  }
+  thickLine(g, 21, cy - 6, 21, cy + 10, 1, edge);
+  thickLine(g, 41, cy - 6, 41, cy + 10, 1, edge);
+  rect(g, 22, ground - 2, 4, 2, dark);
+  rect(g, 37, ground - 2, 4, 2, dark);
+  // Four tongues across the top, the tallest in the middle, none taller than Torchling's.
+  const tongues: [number, number, number][] = [[22, 4, 9], [27, 5, 13], [33, 5, 14], [38, 4, 9]];
+  for (const [x, w, h] of tongues) tongue(g, x, cy - 9, w, h, heat, lighten(heat, 0.18), edge);
+  rect(g, 29, cy - 3, 2, 2, heat);
+  rect(g, 34, cy - 3, 2, 2, heat);
+  rect(g, 28, cy - 5, 3, 1, INK);
+  rect(g, 33, cy - 5, 3, 1, INK);
+  rect(g, 17, ground - 1, 28, 1, edge);
+  void frame;
+  ctx.geo = { cx: 31, cy, rx: 12, ry: 12, hx: 31, hy: cy - 3, hr: 5, legTop: cy + 10, ground };
+}
+
+/** Ashling: flat overlapping ash sheets, dull grey, one ember. The dull exception. */
+function ashlingSheets(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 12 + bob;
+  // Ash is grey. body+belly on an Ember creature is orange, so grey is built from belly and ink.
+  const ash = mix(mix(p.belly, p.dark, 0.45), INK, 0.3);
+  const ashPale = lighten(ash, 0.16);
+  const edge = mix(p.dark, INK, 0.5);
+  // Three flat sheets, each overlapping the one below, dark line under every sheet.
+  const sheets: [number, number, number, number][] = [[18, cy + 2, 26, 7], [20, cy - 4, 22, 7], [24, cy - 10, 15, 7]];
+  for (let i = 0; i < sheets.length; i++) {
+    const [x, y, w, h] = sheets[i];
+    poly(g, [[x, y + h], [x + 2, y], [x + w - 2, y], [x + w, y + h]], i % 2 === 0 ? ash : ashPale);
+    thickLine(g, x + 2, y, x + w - 2, y, 1, edge);
+    thickLine(g, x + 2, y, x + 2, y + h, 1, edge);
+    rect(g, x + 2, y + h, w - 4, 1, edge);
+  }
+  // One ember, low in the bottom sheet: the only bright thing.
+  rect(g, 28, cy + 4, 3, 2, lighten(p.accent, 0.2));
+  // Two eyes and two legs, so it is a creature and not a pile of paper.
+  rect(g, 26, cy - 2, 2, 2, edge);
+  rect(g, 31, cy - 2, 2, 2, edge);
+  rect(g, 25, cy - 4, 4, 1, INK);
+  rect(g, 30, cy - 4, 4, 1, INK);
+  rect(g, 24, cy + 8, 2, ground - cy - 8, edge);
+  rect(g, 33, cy + 8, 2, ground - cy - 8, edge);
+  rect(g, 17, ground - 1, 28, 1, edge);
+  void frame;
+  ctx.geo = { cx: 31, cy, rx: 14, ry: 10, hx: 31, hy: cy - 2, hr: 5, legTop: cy + 8, ground };
+}
+
+/** Ashwarden: more sheets, taller, still dull. */
+function ashwardenSheets(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const cy = ground - 18 + bob;
+  // Ash is grey. body+belly on an Ember creature is orange, so grey is built from belly and ink.
+  const ash = mix(mix(p.belly, p.dark, 0.45), INK, 0.3);
+  const ashPale = lighten(ash, 0.16);
+  const edge = mix(p.dark, INK, 0.5);
+  const sheets: [number, number, number, number][] = [
+    [14, cy + 8, 34, 8], [17, cy + 1, 28, 8], [20, cy - 6, 22, 8], [24, cy - 13, 15, 8],
+  ];
+  for (let i = 0; i < sheets.length; i++) {
+    const [x, y, w, h] = sheets[i];
+    poly(g, [[x, y + h], [x + 2, y], [x + w - 2, y], [x + w, y + h]], i % 2 === 0 ? ash : ashPale);
+    thickLine(g, x + 2, y, x + w - 2, y, 1, edge);
+    thickLine(g, x + 2, y, x + 2, y + h, 1, edge);
+    rect(g, x + 2, y + h, w - 4, 1, edge);
+  }
+  // Two embers, both low, and two arms of ash sheet.
+  rect(g, 26, cy + 10, 3, 2, lighten(p.accent, 0.2));
+  rect(g, 34, cy + 3, 2, 2, lighten(p.accent, 0.1));
+  for (const [x, dx] of [[14, -6], [48, 6]] as [number, number][]) {
+    poly(g, [[x, cy + 2], [x + dx, cy - 2], [x + dx, cy + 3], [x, cy + 6]], ashPale);
+    thickLine(g, x, cy + 2, x + dx, cy - 2, 1, edge);
+  }
+  rect(g, 26, cy - 10, 2, 2, edge);
+  rect(g, 31, cy - 10, 2, 2, edge);
+  rect(g, 25, cy - 12, 4, 1, INK);
+  rect(g, 30, cy - 12, 4, 1, INK);
+  rect(g, 22, cy + 16, 2, ground - cy - 16, edge);
+  rect(g, 37, cy + 16, 2, ground - cy - 16, edge);
+  rect(g, 13, ground - 1, 36, 1, edge);
+  void frame;
+  ctx.geo = { cx: 31, cy, rx: 18, ry: 14, hx: 31, hy: cy - 10, hr: 5, legTop: cy + 16, ground };
+}
+
+/** Sootling: small and black. Pale heat lines in the cracks give it legs, jaw and knuckles. */
+function sootlingCracks(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 11 + bob;
+  const soot = mix(p.dark, INK, 0.35);
+  const heat = lighten(p.accent, 0.3);
+  const edge = INK;
+  // The mass: one black lump with a stepped back.
+  poly(g, [[21, cy + 5], [22, cy - 3], [28, cy - 8], [38, cy - 6], [41, cy + 1], [38, cy + 5], [24, cy + 7]], soot);
+  // Cracks: pale lines that make the legs, the jaw and the knuckles.
+  for (const x of [25, 30, 35]) thickLine(g, x, cy + 5, x, ground - 1, 1, heat);
+  thickLine(g, 22, cy + 1, 38, cy + 1, 1, heat);
+  thickLine(g, 38, cy - 2, 43, cy - 1, 1, heat);
+  poly(g, [[38, cy - 4], [44, cy - 3], [43, cy + 2], [38, cy + 2]], soot);
+  thickLine(g, 38, cy - 4, 44, cy - 3, 1, edge);
+  rect(g, 40, cy - 1, 2, 1, heat);
+  // Eyes: two pale slits under one dark brow each.
+  rect(g, 27, cy - 4, 2, 1, heat);
+  rect(g, 32, cy - 4, 2, 1, heat);
+  rect(g, 26, cy - 6, 4, 1, edge);
+  rect(g, 31, cy - 6, 4, 1, edge);
+  rect(g, 20, ground - 1, 24, 1, edge);
+  void frame;
+  ctx.geo = { cx: 31, cy, rx: 11, ry: 7, hx: 41, hy: cy - 3, hr: 5, legTop: cy + 5, ground };
+}
+
+/** Sootclaw: bigger, more cracks, knuckles on the forelegs. */
+function sootclawCracks(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const cy = ground - 15 + bob;
+  const soot = mix(p.dark, INK, 0.35);
+  const heat = lighten(p.accent, 0.3);
+  const edge = INK;
+  poly(g, [[15, cy + 7], [17, cy - 4], [25, cy - 10], [38, cy - 8], [44, cy], [42, cy + 7], [19, cy + 10]], soot);
+  // Legs of heat line, four of them, and knuckles as bright dots.
+  for (const [x, k] of [[19, -1], [25, 1], [35, -1], [41, 1]] as [number, number][]) {
+    thickLine(g, x, cy + 7, x + k, ground - 1, 1, heat);
+    put(g, x + k, cy + 12, lighten(heat, 0.25));
+  }
+  thickLine(g, 17, cy + 2, 42, cy + 2, 1, heat);
+  thickLine(g, 20, cy - 4, 38, cy - 3, 1, heat);
+  // The jaw: a black wedge with a heat line inside it.
+  poly(g, [[42, cy - 6], [50, cy - 3], [48, cy + 4], [42, cy + 5]], soot);
+  thickLine(g, 42, cy - 6, 50, cy - 3, 1, edge);
+  rect(g, 44, cy - 1, 4, 1, heat);
+  rect(g, 29, cy - 5, 2, 1, heat);
+  rect(g, 34, cy - 5, 2, 1, heat);
+  rect(g, 28, cy - 7, 4, 1, edge);
+  rect(g, 33, cy - 7, 4, 1, edge);
+  rect(g, 14, ground - 1, 30, 1, edge);
+  void frame;
+  ctx.geo = { cx: 30, cy, rx: 15, ry: 9, hx: 46, hy: cy - 4, hr: 5, legTop: cy + 7, ground };
+}
+
+/** Kindlet: the mouth one. A jaw wedge with the brightest inside, on a small body. */
+function kindletJaw(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 12 + bob;
+  const mid = p.body;
+  // The throat is fire, not the accent: accent on Ember/Verdant is green.
+  // A mouth is fire: the accent on Ember/Verdant is green, so the throat is the body lightened.
+  const heat = lighten(p.body, 0.2);
+  const edge = mix(p.dark, INK, 0.55);
+  // Small body behind, 12 wide.
+  poly(g, [[18, cy + 6], [19, cy - 3], [24, cy - 7], [31, cy - 5], [32, cy + 5], [24, cy + 8]], mid);
+  for (const x of [21, 28]) rect(g, x, cy + 5, 2, ground - cy - 5, mix(p.dark, mid, 0.3));
+  // The jaw: one wedge, opening forward, with the bright inside.
+  poly(g, [[30, cy - 6], [44, cy - 8], [45, cy - 2], [31, cy + 1]], mid);
+  poly(g, [[31, cy - 1], [45, cy - 2], [44, cy + 3], [31, cy + 5]], mix(mid, p.dark, 0.3));
+  poly(g, [[32, cy - 1], [43, cy - 2], [42, cy + 2], [32, cy + 3]], heat);
+  thickLine(g, 30, cy - 6, 44, cy - 8, 1, edge);
+  thickLine(g, 31, cy - 1, 45, cy - 2, 1, edge);
+  rect(g, 33, cy - 5, 2, 2, lighten(heat, 0.3));
+  rect(g, 32, cy - 7, 4, 1, INK);
+  rect(g, 20, ground - 1, 14, 1, edge);
+  void frame;
+  ctx.geo = { cx: 27, cy, rx: 9, ry: 7, hx: 37, hy: cy - 4, hr: 5, legTop: cy + 5, ground };
+}
+
+/** Kindlemaw: the jaw takes most of the silhouette and the body shrinks against it. */
+function kindlemawJaw(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const cy = ground - 16 + bob;
+  const mid = p.body;
+  // The throat is fire, not the accent: accent on Ember/Verdant is green.
+  // A mouth is fire: the accent on Ember/Verdant is green, so the throat is the body lightened.
+  const heat = lighten(p.body, 0.2);
+  // Teeth are bone, not accent: accent on Ember/Verdant is green.
+  const bone = lighten(mix(p.belly, INK, 0.15), 0.25);
+  const edge = mix(p.dark, INK, 0.55);
+  // The body is now a small lump behind the jaw.
+  poly(g, [[12, cy + 8], [13, cy - 2], [19, cy - 7], [26, cy - 5], [27, cy + 7], [18, cy + 10]], mid);
+  for (const x of [15, 23]) rect(g, x, cy + 7, 2, ground - cy - 7, mix(p.dark, mid, 0.3));
+  // The jaw: 26 px deep, most of the creature, with a bright throat.
+  poly(g, [[24, cy - 10], [50, cy - 12], [52, cy - 3], [26, cy + 1]], mid);
+  poly(g, [[25, cy - 1], [52, cy - 3], [51, cy + 6], [26, cy + 9]], mix(mid, p.dark, 0.3));
+  poly(g, [[27, cy - 1], [50, cy - 3], [49, cy + 4], [27, cy + 6]], heat);
+  // Two rows of teeth: straight wedges, four above and four below.
+  for (let i = 0; i < 4; i++) {
+    const x = 30 + i * 5;
+    poly(g, [[x, cy - 1], [x + 2, cy + 2], [x + 4, cy - 1]], bone);
+    poly(g, [[x, cy + 5], [x + 2, cy + 2], [x + 4, cy + 5]], bone);
+  }
+  thickLine(g, 24, cy - 10, 50, cy - 12, 1, edge);
+  thickLine(g, 26, cy + 9, 51, cy + 6, 1, edge);
+  rect(g, 28, cy - 8, 2, 2, lighten(heat, 0.3));
+  rect(g, 27, cy - 10, 4, 1, INK);
+  rect(g, 11, ground - 1, 20, 1, edge);
+  void frame;
+  ctx.geo = { cx: 30, cy, rx: 16, ry: 10, hx: 40, hy: cy - 6, hr: 5, legTop: cy + 7, ground };
+}
+
+/** Charco: plate on plate with no open flame, heat only in the seams. */
+function charcoPlates(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 12 + bob;
+  const mid = mix(p.body, p.dark, 0.35);
+  const heat = lighten(p.accent, 0.2);
+  const edge = mix(p.dark, INK, 0.55);
+  for (const x of [22, 27, 33, 38]) rect(g, x, cy + 4, 3, ground - cy - 4, mix(p.dark, INK, 0.3));
+  // Three plates, each overlapping the last, seams bright and no flame anywhere.
+  emberPlate(g, 20, cy - 4, 12, 10, mid, edge, heat);
+  emberPlate(g, 30, cy - 6, 11, 12, lighten(mid, 0.06), edge, heat);
+  emberPlate(g, 23, cy - 9, 10, 6, mid, edge, heat);
+  rect(g, 26, cy - 2, 2, 2, heat);
+  rect(g, 34, cy - 3, 2, 2, heat);
+  rect(g, 25, cy - 4, 3, 1, INK);
+  rect(g, 33, cy - 5, 3, 1, INK);
+  rect(g, 20, ground - 1, 20, 1, edge);
+  void frame;
+  ctx.geo = { cx: 30, cy, rx: 10, ry: 7, hx: 34, hy: cy - 3, hr: 5, legTop: cy + 4, ground };
+}
+
+/** Charhide: taller and hunched, six overlapping shell plates, heat only in the seams. The
+ *  plate layout is what separates it from Cragjaw, not the colour. */
+function charhideShell(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const cy = ground - 18 + bob;
+  const mid = mix(p.body, p.dark, 0.3);
+  const heat = lighten(p.accent, 0.15);
+  const edge = mix(p.dark, INK, 0.55);
+  // Four thick legs, hunched, so the stance is not Cragjaw's.
+  for (const [x, k] of [[16, -2], [23, 2], [35, -2], [42, 2]] as [number, number][]) {
+    poly(g, [[x, cy + 8], [x + 5, cy + 8], [x + 5 + k, ground - 1], [x + k, ground - 1]], mix(p.dark, INK, 0.3));
+  }
+  // Six shell plates in two rows, each overlapping the one below, seams bright.
+  const plates: [number, number, number, number][] = [
+    [14, cy + 2, 12, 8], [26, cy + 3, 12, 8], [38, cy + 2, 8, 8],
+    [17, cy - 6, 11, 8], [28, cy - 5, 11, 8], [23, cy - 13, 10, 7],
+  ];
+  for (let i = 0; i < plates.length; i++) {
+    const [x, y, w, h] = plates[i];
+    emberPlate(g, x, y, w, h, i % 2 === 0 ? mid : lighten(mid, 0.07), edge, heat);
+  }
+  // The head: low, under the front plate, with a short jaw. No open flame.
+  poly(g, [[44, cy + 2], [50, cy + 4], [49, cy + 9], [44, cy + 10]], mid);
+  rect(g, 46, cy + 5, 2, 2, heat);
+  rect(g, 45, cy + 3, 4, 1, INK);
+  rect(g, 13, ground - 1, 38, 1, edge);
+  void frame;
+  ctx.geo = { cx: 31, cy, rx: 17, ry: 11, hx: 47, hy: cy + 5, hr: 5, legTop: cy + 8, ground };
+}
+
+/** Scoria: a loose pile of hot stones. The lowest and widest Ember shape. */
+function scoriaPile(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 7 + bob;
+  const mid = mix(p.body, p.dark, 0.25);
+  const heat = lighten(p.accent, 0.25);
+  const edge = mix(p.dark, INK, 0.55);
+  // Seven stones in a loose pile, widest at the base, each with a bright underside.
+  // The stones overlap by 1 px each. A loose pile with gaps splits into two masses on the hurt
+  // warp, so the pile is loose in shape but one piece of ink.
+  const stones: [number, number, number, number][] = [
+    [12, cy + 2, 11, 5], [21, cy + 3, 12, 5], [32, cy + 2, 11, 5], [42, cy + 3, 9, 4],
+    [17, cy - 2, 10, 5], [26, cy - 3, 11, 5], [35, cy - 1, 9, 4],
+  ];
+  for (let i = 0; i < stones.length; i++) {
+    const [x, y, w, h] = stones[i];
+    poly(g, [[x, y + h], [x + 1, y], [x + w - 1, y], [x + w, y + h]], i % 2 === 0 ? mid : lighten(mid, 0.08));
+    thickLine(g, x + 1, y, x + w - 1, y, 1, edge);
+    rect(g, x + 1, y + h - 1, w - 2, 1, heat);
+  }
+  // Two eyes in the middle stone, low, so the pile is a creature.
+  rect(g, 29, cy - 1, 2, 2, heat);
+  rect(g, 33, cy - 1, 2, 2, heat);
+  rect(g, 28, cy - 3, 4, 1, INK);
+  rect(g, 32, cy - 3, 4, 1, INK);
+  // Two feet of stone reach the ground line, so the pile and the base rim are one piece of ink.
+  rect(g, 15, cy + 5, 3, ground - cy - 5, mid);
+  rect(g, 38, cy + 5, 3, ground - cy - 5, mid);
+  rect(g, 11, ground - 1, 40, 1, edge);
+  void frame;
+  ctx.geo = { cx: 31, cy, rx: 20, ry: 6, hx: 31, hy: cy - 1, hr: 6, legTop: cy + 4, ground };
+}
+
+/** Cindertail: the outline is the trail. One long line of counted, spaced embers behind it. */
+function cindertailTrail(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 12 + bob;
+  const mid = p.body;
+  const heat = lighten(p.accent, 0.3);
+  const edge = mix(p.dark, INK, 0.55);
+  // The body: small, at the front, on two legs.
+  poly(g, [[36, cy + 6], [37, cy - 4], [42, cy - 8], [48, cy - 6], [49, cy + 2], [45, cy + 7]], mid);
+  for (const x of [39, 45]) rect(g, x, cy + 5, 2, ground - cy - 5, mix(p.dark, mid, 0.3));
+  rect(g, 43, cy - 4, 2, 2, heat);
+  rect(g, 47, cy - 4, 2, 2, heat);
+  rect(g, 42, cy - 6, 4, 1, INK);
+  rect(g, 46, cy - 6, 4, 1, INK);
+  // The trail: seven separate embers, spaced 4 px apart, each smaller than the last.
+  const trail: [number, number, number][] = [[33, cy + 2, 3], [28, cy + 4, 3], [23, cy + 3, 2], [18, cy + 5, 2], [13, cy + 4, 2], [9, cy + 6, 1], [6, cy + 5, 1]];
+  for (let i = 0; i < trail.length; i++) {
+    const [x, y, s] = trail[i];
+    poly(g, [[x, y], [x + s, y - s], [x + s * 2, y], [x + s, y + s]], i < 3 ? heat : lighten(heat, 0.2));
+    put(g, x + s, y - s, edge);
+  }
+  rect(g, 5, ground - 1, 45, 1, edge);
+  void frame;
+  ctx.geo = { cx: 42, cy, rx: 8, ry: 8, hx: 45, hy: cy - 4, hr: 5, legTop: cy + 5, ground };
+}
+
 /** Gale, 0.76.42. The rest of the element, one idea per family, so Gale is not seven birds
  *  with swept wings: a flat moth, a hollow kite, a narrow scythe, a cloud of caps, a heavy
  *  crow, and two oddities. */
@@ -9818,44 +10324,32 @@ const SHAPE_BY_NAME: Record<string, Silhouette> = {
   Zaplet: { bulk: -3, stance: 1, neck: 2, back: 'none' },
   Staticub: { bulk: 2, stance: 2, neck: -1, back: 'spikes' },
   // ---- quad: the Tide / Ember pups and hounds ----
-  Kindlemaw: { bulk: -2, stance: 1, neck: -1, back: 'ridge' },
   Joulefang: { bulk: 1, stance: 2, neck: 2, back: 'spikes' },
   Veilhound: { bulk: -3, stance: -1, neck: 3, back: 'none' },
-  Kindlet: { bulk: 2, stance: 1, neck: 1, lean: 2, back: 'ridge' },
   Joulet: { bulk: -2, stance: 3, neck: 2, lean: 3, back: 'hump' },
   Veilpup: { bulk: -3, stance: -2, neck: -2, back: 'none' },
   Voltmane: { bulk: 3, stance: 0, neck: 2, back: 'spikes' },
   Sablet: { bulk: 1, stance: -1, neck: 2, lean: 3, back: 'hump' },
   // ---- quad: the slag and ash lines ----
-  Slagmaw: { bulk: 5, stance: 2, neck: -2, lean: -3, back: 'shell' },
-  Charhide: { bulk: -5, stance: 4, neck: 3, lean: -2, back: 'fin' },
   Cragjaw: { bulk: 2, stance: -4, neck: 1, lean: 2, back: 'spikes' },
   Sparkspur: { bulk: 4, stance: -4, neck: -3, lean: 3, back: 'ridge' },
   Staticlaw: { bulk: -2, stance: 3, neck: -3, lean: 3, back: 'fin' },
-  Coalit: { bulk: 3, stance: 1, neck: 0, back: 'spikes' },
   Pebblit: { bulk: -3, stance: -2 },
-  Charco: { bulk: -2, stance: 2, neck: 1, back: 'none' },
-  Sootling: { bulk: -3, stance: 3, neck: -2, back: 'none' },
   Quarrycub: { bulk: 2, stance: 1, neck: 1, back: 'shell' },
-  Sootclaw: { bulk: -2, stance: 2, neck: 2, back: 'spikes' },
   Quarryclaw: { bulk: 2, stance: 0, neck: 0, back: 'shell' },
   // ---- biped: imps, golems, knights, hooded ----
-  Torchling: { bulk: 1, stance: 2, neck: -1 },
   Stalkthorn: { bulk: 2, stance: -1, neck: 2, back: 'spikes' },
   Gritling: { bulk: -2, stance: 2, back: 'none' },
   Pylonlet: { bulk: 1, stance: -1, back: 'ridge' },
-  Ashwarden: { bulk: 2, stance: 2, back: 'hump' },
   Shalefist: { bulk: -2, stance: -1, back: 'ridge' },
   Pyloncrest: { bulk: 0, stance: 1, back: 'spikes' },
   Flintlet: { bulk: -3, stance: 3, back: 'ridge' },
   Icikle: { bulk: 3, stance: -2, back: 'shell' },
   Flintlance: { bulk: -2, stance: 1 },
-  Wickling: { bulk: 0, stance: 2, back: 'spikes' },
   Grimlet: { bulk: -3, stance: 3, back: 'spikes' },
   Hollowling: { bulk: -2, stance: 3, neck: 2, back: 'spikes' },
   Nightwarden: { bulk: 0, stance: -1 },
   // ---- blob ----
-  Scoria: { bulk: 3, stance: 2, back: 'spikes' },
   Basaltine: { bulk: -3, stance: -1, back: 'shell' },
   Depthlamp: { bulk: -2, stance: 1, neck: 0 },
   Dynamo: { bulk: 2, stance: -1, neck: 1 },
@@ -9866,7 +10360,6 @@ const SHAPE_BY_NAME: Record<string, Silhouette> = {
   Dimmoth: { bulk: 3, stance: 1, neck: -1 },
   Gloomwing: { bulk: 1, stance: 1, neck: -2 },
   // ---- serpent: wyrms ----
-  Cindertail: { bulk: -2, stance: 1, neck: 2, back: 'ridge' },
   Nocturne: { bulk: 2, stance: -1, neck: -2, back: 'spikes' },
   Arcwyrm: { bulk: 3, stance: -2, neck: 3, back: 'fin' },
   // ---- avian: the repinned birds ----
@@ -10493,7 +10986,39 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     geo: {},
   };
   let generic = false;
-  if (species.name === 'Mothlet') {
+  if (species.name === 'Coalit') {
+    coalitRock(ctx);
+  } else if (species.name === 'Slagmaw') {
+    slagmawCrack(ctx);
+  } else if (species.name === 'Magmafang') {
+    magmafangPlates(ctx);
+  } else if (species.name === 'Wickling') {
+    wicklingStand(ctx);
+  } else if (species.name === 'Torchling') {
+    torchlingStand(ctx);
+  } else if (species.name === 'Pyrelord') {
+    pyrelordCrown(ctx);
+  } else if (species.name === 'Ashling') {
+    ashlingSheets(ctx);
+  } else if (species.name === 'Ashwarden') {
+    ashwardenSheets(ctx);
+  } else if (species.name === 'Sootling') {
+    sootlingCracks(ctx);
+  } else if (species.name === 'Sootclaw') {
+    sootclawCracks(ctx);
+  } else if (species.name === 'Kindlet') {
+    kindletJaw(ctx);
+  } else if (species.name === 'Kindlemaw') {
+    kindlemawJaw(ctx);
+  } else if (species.name === 'Charco') {
+    charcoPlates(ctx);
+  } else if (species.name === 'Charhide') {
+    charhideShell(ctx);
+  } else if (species.name === 'Scoria') {
+    scoriaPile(ctx);
+  } else if (species.name === 'Cindertail') {
+    cindertailTrail(ctx);
+  } else if (species.name === 'Mothlet') {
     mothletPanels(ctx);
   } else if (species.name === 'Veilmoth') {
     veilmothPanels(ctx);
