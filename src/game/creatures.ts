@@ -343,7 +343,7 @@ const LINES: LineDef[] = [
       'A round white cub with a fishing-hook claw and breath that fogs. It freezes a hole in the shallows, sits, and waits for the water to give up. Its tail thumps once whenever the line moves.',
       'A heavy white bear with a jaw of clear ice and a scarred fishing paw. It breaks the ice with its face, then sits back and waits for the lake to apologise. The hole it leaves is always wider at the bottom.',
     ] },
-  { type: 'Frost', arch: 'blob', names: ['Glaciern'],
+  { type: 'Frost', arch: 'blob', names: ['Rimecliff'],
     flavor: 'Older than the valley it sits in.' },
   { type: 'Frost', arch: 'blob', names: ['Snowveil'],
     flavor: 'Falls apart when looked at directly.' },

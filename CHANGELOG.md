@@ -1,3 +1,13 @@
+## [0.76.78] — The Ashgate, first six
+
+No pack this pass. `Glaciern` was a separate Frost species, not a typo, so it is renamed to `Rimecliff` with
+its id unchanged, and `Glacierine` joins the Ashgate table next to it. Arcwyrm gets overlapping plates and a
+spine line, Glacierine three flat facets in three values, Kindlet a thicker wick and a wide base, and Charhide
+three straight slabs on one ridge with no legs showing. Six pairs are pulled apart by build: Charhide against
+Cinderpup, Cindertail against Kindlet, Charco against Monolith, Glacierine against Rimecolossus, Umbrawraith
+against Slagmaw, and Dynamo against Charco. Five new Ashgate species are drawn: Warblewing, Swoopclaw,
+Staticub, Pylonlet and Joulet. The fixes and the six were viewed at 1x.
+
 ## [0.76.77] — The Foundry Yard complete
 
 The exes were packed first. Cindertail stands upright with a thick segmented ember tail, Kindlet is a twisted

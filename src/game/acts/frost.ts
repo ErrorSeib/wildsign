@@ -162,7 +162,7 @@ export const FROST_ACTS: Record<string, [ActDef, ActDef]> = {
       line: 'You hold your hands round its jaw until the frost loosens. The bite opens, and the head comes down to your height.',
     },
   ],
-  Glaciern: [
+  Rimecliff: [
     {
       id: 'age',
       label: 'Ask its age',
