@@ -84,5 +84,14 @@ Breezlet (the gloss on the wind), Coalit (the lava seams), Wickling (the flame),
 chest), Sootling (ember seams on its toes), Kindlet (the green flame), Charco (the warm grit in its belly),
 Basaltine (the stone shell), Obsidrake (gloss on obsidian), Coilit (the sparkles), Staticub (the sparks),
 Battic (the copper fangs), Pylonlet (the live wire), Icikle (the boot), Chillbug (the ice shell),
-Frostcub (the ice disc), Rimecliff (frost and moss), Snowveil (the scarf).
-At 14: Spriglet, Fluffin, Chirpet, Creepcap, Fernick, Rayfin, Krakenet, Mothlet, Swifttail, Flurrit.
+Frostcub (the ice disc), Rimecliff (frost and moss), Snowveil (the scarf), Permafrost (the ice plates),
+Shadeling (the lantern), Veilpup (the fog in its fur), Dimmoth (the pale wing panels).
+At 14: Spriglet, Fluffin, Chirpet, Creepcap, Fernick, Rayfin, Krakenet, Mothlet, Swifttail, Flurrit,
+Hollowling, Sablet.
+
+## Value
+
+Every intake run prints a sprite's value gap: its lightest body colour minus its darkest, out of 255. A gap
+under 46 is thin, and the intake then moves the darkest body colour one palette step darker and the rim with
+it. On a pale body it also forces the near-black features to ink, so the eyes and the mouth stay at full
+contrast. The print is the check: a sprite whose gap drops is losing its form at 64 px.

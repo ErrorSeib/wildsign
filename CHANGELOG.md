@@ -1,3 +1,27 @@
+## [0.76.93] — Batch nine, and pale creatures keep their faces
+
+Permafrost, Shadeling, Hollowling, Veilpup, Dimmoth and Sablet came in at 192px and went through the intake.
+Fifty-one species now have a generated sprite, all with the old drawn art still as the fallback.
+
+**The intake now measures and fixes value.** Every run prints the value gap of a sprite: the distance between
+its lightest and its darkest body colour, out of 255. A gap under 46 is thin, and there the darkest body colour
+moves one palette step darker and the ink rim follows it down one step. On a pale body the intake also forces
+the near-black features to ink, so an eye and a mouth keep full contrast whatever the body does. The art is not
+touched; only the reduce changes. Every sprite's gap and its forced-feature count go into `intake.json`.
+
+The six that failed on white now read: Cloudpup, Snowveil and Flurrit were re-run through the new step, and
+all three have a face at 1x for the first time.
+
+Colour counts: 18 for Permafrost (the ice plates on the stone), Shadeling (the lantern), Veilpup (the fog in
+its fur) and Dimmoth (the pale wing panels, 17 of 18 used). 14 for Hollowling and Sablet, which are one cloth.
+The six gaps this pass: permafrost 173, shadeling 148, hollowling 182, veilpup 189, dimmoth 127, sablet 91.
+
+### Weak at 1x
+
+Veilpup is the weakest: grey on grey, and the sad face and the fog both soften. Dimmoth's body is a dark mass
+and its legs go; the pale wing panels do read. Sablet's face is one white patch at 1x. Permafrost, Shadeling and
+Hollowling hold up.
+
 ## [0.76.92] — Batch eight: the Frost family
 
 Icikle, Flurrit, Chillbug, Frostcub, Rimecliff and Snowveil came in at 192px and went through the intake.

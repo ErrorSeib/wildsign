@@ -26,7 +26,7 @@ import { SPECIES } from '../src/game/creatures';
 const INCOMING = 'refrence/incoming';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.92';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.93';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;
@@ -374,8 +374,14 @@ function clean(px: Uint8Array, size: number): { px: Uint8Array; colours: number;
     'frostcub', // the ice it stands on
     'rimecliff', // the frost plates and the moss
     'snowveil', // the scarf
+    'permafrost', // the ice plates on the stone
+    'shadeling', // the lantern it carries
+    'veilpup', // the fog in its fur
+    'dimmoth', // the pale wing panels
   ]);
   const cap = GLOW_ART.has(KEY) || glow >= 8 ? 18 : 14;
+  // The rim colour starts at the palette ink and can be pushed one step darker by the value check below.
+  let rimHex = INK;
 
   for (let i = 0; i < size * size; i++) {
     const o = i * 4;
@@ -426,6 +432,89 @@ function clean(px: Uint8Array, size: number): { px: Uint8Array; colours: number;
     out[i * 4 + 2] = best.rgb[2];
   }
 
+  // ---- face contrast: the eye and the mouth stay at full contrast on any body
+  //
+  // On a pale creature the dark features are the only thing that reads at 64 px, and the reduce was landing
+  // them on a mid tone of the body instead of on ink. Any pixel far darker than the body's base colour is a
+  // feature, not a shade, so it goes to ink. The glints stay white and are restored after the rim.
+  const baseCount = new Map<string, number>();
+  for (let i = 0; i < size * size; i++) {
+    const o = i * 4;
+    if (!out[o + 3]) continue;
+    const k = `${out[o]},${out[o + 1]},${out[o + 2]}`;
+    baseCount.set(k, (baseCount.get(k) ?? 0) + 1);
+  }
+  const baseKey = [...baseCount.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? '';
+  const baseLum = baseKey
+    ? (() => {
+        const [r, g, b] = baseKey.split(',').map(Number);
+        return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      })()
+    : 0;
+  let forced = 0;
+  if (baseLum > 0.55) {
+    const inkRgb = toRgb(INK);
+    for (let i = 0; i < size * size; i++) {
+      const o = i * 4;
+      if (!out[o + 3]) continue;
+      const l = (0.299 * out[o] + 0.587 * out[o + 1] + 0.114 * out[o + 2]) / 255;
+      // only the near-black features: an eye, a mouth, a nostril. A shade is not a feature.
+      if (l > 0.3) continue;
+      if (out[o] === inkRgb[0] && out[o + 1] === inkRgb[1] && out[o + 2] === inkRgb[2]) continue;
+      out[o] = inkRgb[0];
+      out[o + 1] = inkRgb[1];
+      out[o + 2] = inkRgb[2];
+      forced++;
+    }
+  }
+
+  // ---- value contrast: a pale creature must not read pale on pale
+  //
+  // The face is drawn in ink and white, but at 64 px the body reads as one flat shape when its lightest and
+  // darkest body colours are close in value. That is what lost Cloudpup, Snowveil and Flurrit their faces.
+  // When the gap is thin, the darkest body colour moves one palette step darker and the rim follows it down.
+  // The eye whites and the mouth are ink and white, not body colours, so they keep full contrast.
+  const solidTotal = [...count.values()].reduce((a, b) => a + b, 0);
+  const lumOfHex = (hex: string): number => {
+    const [r, g, b] = toRgb(hex);
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  };
+  const bodyColours = keepList.filter((hex) => {
+    if (hex === INK || hex === WHITE || hex === warm) return false;
+    const k = toRgb(hex).join(',');
+    return (count.get(k) ?? 0) >= solidTotal * 0.02;
+  });
+  let lightest = '';
+  let darkest = '';
+  let gap = 0;
+  if (bodyColours.length > 1) {
+    lightest = bodyColours.reduce((a, b) => (lumOfHex(a) >= lumOfHex(b) ? a : b));
+    darkest = bodyColours.reduce((a, b) => (lumOfHex(a) <= lumOfHex(b) ? a : b));
+    gap = lumOfHex(lightest) - lumOfHex(darkest);
+  }
+  const THIN_VALUE = 0.18;
+  let pushed = false;
+  if (gap < THIN_VALUE && darkest && darkest !== lightest) {
+    const darker = PAL.filter((p) => p.lum < lumOfHex(darkest) - 1e-6).sort((a, b) => b.lum - a.lum)[0];
+    if (darker) {
+      const from = toRgb(darkest);
+      for (let i = 0; i < size * size; i++) {
+        const o = i * 4;
+        if (!out[o + 3]) continue;
+        if (out[o] === from[0] && out[o + 1] === from[1] && out[o + 2] === from[2]) {
+          out[o] = darker.rgb[0];
+          out[o + 1] = darker.rgb[1];
+          out[o + 2] = darker.rgb[2];
+        }
+      }
+      // the ink rim goes one step darker too, where the palette has a darker slot left
+      const inkDarker = PAL.filter((p) => p.lum < lumOfHex(rimHex) - 1e-6).sort((a, b) => b.lum - a.lum)[0];
+      if (inkDarker) rimHex = inkDarker.hex;
+      pushed = true;
+      gap = lumOfHex(lightest) - lumOfHex(darker.hex);
+    }
+  }
+
   // the highlights: the brightest few pixels of the sprite, kept as full white pixels
   const rankedLum = [...Array(size * size).keys()]
     .filter((i) => out[i * 4 + 3])
@@ -445,7 +534,7 @@ function clean(px: Uint8Array, size: number): { px: Uint8Array; colours: number;
   }
   for (let x = 0; x < size; x++) if (solid(x, topY)) (topL = Math.min(topL, x)), (topR = Math.max(topR, x));
   const crown = Math.round((topL + topR) / 2);
-  const ink = toRgb(INK);
+  const ink = toRgb(rimHex);
   const paint = (i: number): void => {
     const o = i * 4;
     out[o] = ink[0];
@@ -488,7 +577,7 @@ function clean(px: Uint8Array, size: number): { px: Uint8Array; colours: number;
 
   const set = new Set<string>();
   for (let i = 0; i < size * size; i++) if (out[i * 4 + 3]) set.add(`${out[i * 4]},${out[i * 4 + 1]},${out[i * 4 + 2]}`);
-  return { px: out, colours: set.size, warm, cap, glow };
+  return { px: out, colours: set.size, warm, cap, glow, gap, pushed, rimHex, forced };
 }
 
 function scale(px: Uint8Array, size: number, k: number): Uint8Array {
@@ -588,7 +677,7 @@ function dropDetached(px: Uint8Array, size: number): { dropped: number[]; keptSm
   return { dropped, keptSmall };
 }
 
-const report: { key: string; species: string; src: string; colours: number; box: string; cap: number; warm: string | null }[] = [];
+const report: { key: string; species: string; src: string; colours: number; box: string; cap: number; warm: string | null; valueGap: number; faceForced: number }[] = [];
 
 for (const f of files) {
   const key = f.name.toLowerCase();
@@ -602,7 +691,7 @@ for (const f of files) {
   const box = trim(raw, mask);
   const reduced = boxReduce(raw, mask, box, SPRITE);
   KEY = key;
-  const { px, colours, warm, cap, glow } = clean(reduced, SPRITE);
+  const { px, colours, warm, cap, glow, gap, pushed, rimHex, forced } = clean(reduced, SPRITE);
   // A detached island is a shadow or dust, not the creature. A join, however thin, keeps the island.
   const islands = dropDetached(px, SPRITE);
   writeFileSync(`${OUT_ART}/${key}.png`, png(SPRITE, SPRITE, px));
@@ -631,13 +720,13 @@ for (const f of files) {
     rows.push(row.trimEnd());
   }
   index.push(`  '${key}': [\n${rows.map((r) => `    '${r}',`).join('\n')}\n  ],`);
-  report.push({ key, species: sp.name, src: `${raw.w}x${raw.h}`, colours, box: `${box.w}x${box.h}`, cap, warm });
+  report.push({ key, species: sp.name, src: `${raw.w}x${raw.h}`, colours, box: `${box.w}x${box.h}`, cap, warm, valueGap: Math.round(gap * 255), faceForced: forced });
   console.log(
-    `${sp.name}: ${raw.w}x${raw.h} -> ${SPRITE}x${SPRITE}, ${colours}/${cap} colours, glow ${glow}${warm ? `, cheek ${warm}` : ''}${
-      islands.dropped.length ? `, dropped shadow ${islands.dropped.join('+')} px` : ''}${
-      islands.keptSmall.length ? `, kept small island ${islands.keptSmall.join('+')} px` : ''
-    }
-    }`,
+    `${sp.name}: ${raw.w}x${raw.h} -> ${SPRITE}x${SPRITE}, ${colours}/${cap} colours, glow ${glow}${
+      warm ? `, cheek ${warm}` : ''
+    }, value gap ${Math.round(gap * 255)}/255${pushed ? ` THIN -> shade and rim one step down, rim ${rimHex}` : ''}${forced ? `, face forced to ink ${forced} px` : ''}` +
+      `${islands.dropped.length ? `, dropped shadow ${islands.dropped.join('+')} px` : ''}` +
+      `${islands.keptSmall.length ? `, kept small island ${islands.keptSmall.join('+')} px` : ''}`,
   );
 }
 
