@@ -1,4 +1,23 @@
-# Art audit — palette, silhouettes, frames, tiles
+# Art
+
+## 0. The battler target (0.76.60)
+
+Battle sprites are **bold anime battlers**: saturated jewel colour, crisp highlights, hard cel steps,
+a bold single ink outline, and a pose with energy. The rules, in priority order:
+
+1. **Silhouette first.** One thing at a glance. If two shapes are needed to describe it, it fails.
+2. **One saturated colour carries it**, in three or four tones, plus a pale belly and one accent. No
+   soft gradients. Hard cel steps. Rim light top-left.
+3. **A varied eye by family:** quad = slit, blob = round, biped = dot, serpent = hollow. Bigger on
+   stage 1. `battlerEye()` in `creatureArt.ts` draws all four.
+4. **A pose that shows what the creature does.** Nothing stands dead centre and symmetrical: mid-dig,
+   mid-pounce, low and stalking.
+5. **Growth inside a line:** stage 1 round and big-headed, stage 2 taller with one new feature, stage 3
+   the feature becomes the body's mass.
+
+Built so far: Spriglet, Mossip, Acorny, Vinesque. The rest of the dex still uses the older builds, which
+are reachable with `setPaletteMode('old')`.
+ audit — palette, silhouettes, frames, tiles
 
 Measured from the code with `scripts/art-audit.ts` (`npm run art:audit`), which
 builds the real grids through `creatureGrid()` / `tileGrid()` and counts what they

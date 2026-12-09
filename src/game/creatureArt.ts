@@ -12082,6 +12082,218 @@ function sprigletHero(ctx: Ctx): void {
   rect(g, 18, ground - 1, 25, 1, edge);
 }
 
+
+/**
+ * The battler eye, 0.76.60.
+ *
+ * The target sheet's biggest flaw is one eye shape on nearly every creature. Four shapes are defined
+ * here and each Verdant family takes a different one: `round` for the blobs, `slit` for the quads,
+ * `dot` for the bipeds, `hollow` for the serpents. The eye is bigger than the old one on stage 1.
+ */
+function battlerEye(
+  g: Grid,
+  x: number,
+  y: number,
+  r: number,
+  shape: 'round' | 'slit' | 'dot' | 'hollow',
+  white: string,
+  ink: string,
+  mood: CreatureMood,
+): void {
+  if (mood === 'hurt' && shape !== 'dot') {
+    // A shut eye is a lid line with one lash, whatever the shape.
+    thickLine(g, x - r, y, x + r, y, 1, ink);
+    put(g, x + r - 1, y - 1, ink);
+    return;
+  }
+  if (shape === 'dot') {
+    ellipse(g, x, y, r - 1, r - 1, ink);
+    put(g, x - 1, y - 1, white);
+    if (r >= 3) put(g, x - 2, y - 2, white);
+    return;
+  }
+  if (shape === 'hollow') {
+    // A ring: the body colour shows through the middle, so the eye reads as a socket.
+    ellipse(g, x, y, r, r, ink);
+    ellipse(g, x, y, r - 1, r - 1, white);
+    ellipse(g, x, y, r - 2, r - 2, mix(white, ink, 0.35));
+    put(g, x - r + 1, y - r + 1, lighten(white, 0.6));
+    return;
+  }
+  if (shape === 'slit') {
+    ellipse(g, x, y, r, r - 1, white);
+    rect(g, x, y - r + 2, 1, 2 * (r - 1) - 3, ink);
+    put(g, x - r + 1, y - r + 2, lighten(white, 0.7));
+    return;
+  }
+  ellipse(g, x, y, r, r, white);
+  ellipse(g, x + 1, y, Math.max(1, r - 2), Math.max(1, r - 2), ink);
+  put(g, x - r + 1, y - r + 1, lighten(white, 0.7));
+}
+
+/**
+ * Spriglet as a battler, 0.76.60: a fox caught in the first frame of a pounce.
+ *
+ * The silhouette is one crouched fox: tail up and back, shoulders low, both front paws reaching
+ * forward, hind legs gathered under the hips. Nothing is standing square. One green carries it, the
+ * cream belly is the second colour and the amber seed husk is the accent. The eye is a slit, because
+ * the quad family is a hunter.
+ */
+function sprigletBattler(ctx: Ctx): void {
+  const { g, p, bob, mood } = ctx;
+  const ground = 60;
+  const top = 8 + bob;
+  const t = heroTones(p, 'Spriglet');
+  const green = t.base;
+  const shade = t.dark;
+  const deep = t.deep;
+  const cream = lighten(p.belly, 0.18);
+  const amber = t.hi;
+  // Tail: up and back, a plume taller than the body is long, tipped with cream.
+  poly(g, [[16, ground - 12], [6, top + 6], [12, top - 2], [22, top + 4], [26, top + 14]], shade);
+  poly(g, [[14, top + 10], [10, top + 2], [16, top + 1], [20, top + 8]], cream);
+  // Body: low and long, chest under the jaw, hips high, belly line a hard cel step.
+  poly(g, [[14, ground - 14], [20, top + 20], [34, top + 16], [50, top + 22], [56, ground - 20], [46, ground - 12], [28, ground - 12]], green);
+  poly(g, [[22, ground - 13], [38, ground - 15], [52, ground - 19], [48, ground - 11], [28, ground - 11]], cream);
+  poly(g, [[20, top + 20], [34, top + 16], [50, top + 22], [44, top + 26], [26, top + 27]], shade);
+  // Head: forward and low, ears pinned back, muzzle reaching. Kept inside x=80 so the cell edge never
+  // cuts the face - the first build lost the nose to the border.
+  ellipse(g, 50, top + 20, 11, 10, green);
+  poly(g, [[52, top + 26], [64, top + 30], [62, top + 36], [50, top + 34]], green);
+  poly(g, [[42, top + 12], [34, top + 3], [46, top + 6]], shade);
+  poly(g, [[52, top + 10], [48, top + 2], [58, top + 8]], shade);
+  poly(g, [[51, top + 34], [64, top + 33], [60, top + 37]], cream);
+  put(g, 64, top + 30, INK);
+  rect(g, 52, top + 36, 6, 1, INK);
+  battlerEye(g, 47, top + 18, 4, 'slit', EYE_W, INK, mood);
+  battlerEye(g, 56, top + 20, 3, 'slit', EYE_W, INK, mood);
+  // The species feature: the split seed husk on the shoulder, and the amber collar tick.
+  poly(g, [[30, top + 18], [34, top + 10], [40, top + 17], [35, top + 22]], amber);
+  thickLine(g, 30, top + 18, 40, top + 17, 1, deep);
+  // Front paws reaching forward, hind legs gathered, tail of ink between them.
+  poly(g, [[54, ground - 16], [62, ground - 18], [66, ground - 8], [58, ground - 8]], green);
+  poly(g, [[60, ground - 8], [68, ground - 8], [68, ground - 4], [59, ground - 4]], shade);
+  poly(g, [[16, ground - 16], [26, ground - 18], [30, ground - 6], [18, ground - 6]], green);
+  rect(g, 16, ground - 6, 14, 2, INK);
+  rect(g, 56, ground - 6, 13, 2, INK);
+}
+
+/**
+ * Mossip as a battler, 0.76.60: a mossy blob leaning forward with one arm out, mid-reach.
+ *
+ * Round family, so the eye is round and the largest in the Verdant set. The cap is the saturated
+ * green, the body under it is the pale belly colour, the spore stalk is the accent.
+ */
+function mossipBattler(ctx: Ctx): void {
+  const { g, p, bob, mood } = ctx;
+  const ground = 60;
+  const top = 14 + bob;
+  const t = heroTones(p, 'Spriglet');
+  const cap = t.base;
+  const shade = t.dark;
+  const body = lighten(p.belly, 0.1);
+  const accent = t.hi;
+  const deep = (c: string) => mix(c, INK, 0.3);
+  // Body: one pear, leaning right, with a flat seat on the ground.
+  ellipse(g, 44, top + 26, 20, 17, body);
+  poly(g, [[26, ground - 8], [62, ground - 10], [60, ground - 1], [28, ground - 1]], deep(shade));
+  // Cap: a wide mossy dome over the left of the head, its edge a hard step.
+  ellipse(g, 40, top + 8, 22, 10, cap);
+  poly(g, [[18, top + 8], [62, top + 6], [58, top + 16], [22, top + 18]], shade);
+  poly(g, [[20, top + 4], [34, top - 2], [44, top + 4]], lighten(cap, 0.2));
+  // Reaching arm on the right, the pose that says what it does.
+  poly(g, [[60, top + 22], [74, top + 16], [78, top + 22], [62, top + 30]], body);
+  ellipse(g, 78, top + 20, 4, 4, body);
+  // Face: one big round eye, a small mouth, the spore stalk as the accent.
+  battlerEye(g, 50, top + 18, 6, 'round', EYE_W, INK, mood);
+  rect(g, 46, top + 30, 6, 1, INK);
+  poly(g, [[30, top + 2], [33, top - 6], [37, top + 1]], accent);
+  ellipse(g, 35, top - 7, 3, 2, accent);
+  // Feet: two short stubs with ink between them.
+  rect(g, 30, ground - 5, 8, 5, shade);
+  rect(g, 44, ground - 5, 8, 5, shade);
+  rect(g, 38, ground - 5, 6, 5, INK);
+}
+
+/**
+ * Acorny as a battler, 0.76.60: an acorn standing tall on stub legs, one fist up, mid-shout.
+ *
+ * Biped family, so the eye is a dot. The cap is the green, the nut is the cream belly, the leaf is the
+ * accent.
+ */
+function acornyBattler(ctx: Ctx): void {
+  const { g, p, bob, mood } = ctx;
+  const ground = 60;
+  const top = 6 + bob;
+  const t = heroTones(p, 'Spriglet');
+  const cap = t.base;
+  const shade = t.dark;
+  const nut = lighten(p.belly, 0.2);
+  const accent = t.hi;
+  // Nut body: wide at the shoulders, tapering to a point at the base.
+  poly(g, [[34, top + 12], [50, top + 12], [56, top + 30], [50, ground - 8], [44, ground - 2], [36, ground - 8], [30, top + 30]], nut);
+  poly(g, [[30, top + 26], [34, top + 34], [40, ground - 8], [34, top + 30]], shade);
+  // Cap: a broad beret that overhangs the nut on both sides, its edge a hard step.
+  ellipse(g, 43, top + 10, 18, 8, cap);
+  poly(g, [[26, top + 10], [60, top + 8], [58, top + 15], [28, top + 16]], shade);
+  poly(g, [[32, top + 5], [42, top - 1], [52, top + 5]], lighten(cap, 0.22));
+  // The stalk: one accent sprout, the species mark.
+  poly(g, [[44, top + 2], [46, top - 7], [50, top + 1]], accent);
+  ellipse(g, 47, top - 8, 3, 2, accent);
+  // Faces: two dot eyes, wide, and a shouting mouth.
+  battlerEye(g, 37, top + 22, 3, 'dot', EYE_W, INK, mood);
+  battlerEye(g, 49, top + 22, 3, 'dot', EYE_W, INK, mood);
+  poly(g, [[40, top + 30], [46, top + 30], [44, top + 34]], INK);
+  // One fist up on the left, the other arm down, so nothing is symmetrical.
+  poly(g, [[30, top + 24], [22, top + 14], [18, top + 18], [26, top + 30]], nut);
+  ellipse(g, 19, top + 14, 5, 4, nut);
+  poly(g, [[54, top + 26], [62, top + 32], [60, top + 38], [52, top + 34]], nut);
+  // Legs: short, with ink between them.
+  rect(g, 34, ground - 8, 7, 8, shade);
+  rect(g, 45, ground - 8, 7, 8, shade);
+  rect(g, 41, ground - 8, 4, 8, INK);
+  rect(g, 32, ground - 2, 10, 2, INK);
+  rect(g, 44, ground - 2, 10, 2, INK);
+}
+
+/**
+ * Vinesque as a battler, 0.76.60: a vine serpent rearing, head high and back, the body an S.
+ *
+ * Serpent family, so the eye is hollow. The coils are the green, the belly is the pale under-scale,
+ * the tendril tips are the accent.
+ */
+function vinesqueBattler(ctx: Ctx): void {
+  const { g, p, bob, mood } = ctx;
+  const ground = 60;
+  const top = 6 + bob;
+  const t = heroTones(p, 'Spriglet');
+  const vine = t.base;
+  const shade = t.dark;
+  const belly = lighten(p.belly, 0.16);
+  const accent = t.hi;
+  // Coils: two stacked loops, the base one sitting flat on the ground.
+  ellipse(g, 34, ground - 9, 24, 8, shade);
+  ellipse(g, 32, ground - 18, 19, 7, vine);
+  ellipse(g, 30, ground - 26, 14, 6, shade);
+  // Neck: an S rising to the right, then the head thrown back.
+  poly(g, [[30, ground - 26], [40, ground - 30], [48, top + 20], [40, top + 16], [34, ground - 32]], vine);
+  // Head: one wedge with a hood, jaw open.
+  poly(g, [[36, top + 20], [44, top + 2], [58, top + 4], [62, top + 14], [56, top + 24], [40, top + 28]], vine);
+  poly(g, [[44, top + 2], [58, top + 4], [52, top + 10], [42, top + 12]], shade);
+  poly(g, [[54, top + 16], [64, top + 20], [56, top + 24]], shade);
+  poly(g, [[55, top + 20], [62, top + 24], [55, top + 25]], INK);
+  // Belly scales under the jaw and down the neck.
+  poly(g, [[46, top + 22], [56, top + 20], [52, top + 26], [44, top + 26]], belly);
+  // Hollow eye, ringed with the pale scale colour.
+  battlerEye(g, 48, top + 12, 4, 'hollow', lighten(belly, 0.4), INK, mood);
+  // Tendrils: two accent tips, the species mark, flicked back off the hood.
+  for (const [x, y, dx, dy] of [[42, top + 4, -7, -5], [50, top + 2, -4, -8]] as [number, number, number, number][]) {
+    thickLine(g, x, y, x + dx, y + dy, 1, shade);
+    put(g, x + dx, y + dy, accent);
+    put(g, x + dx, y + dy - 1, accent);
+  }
+}
+
 /**
  * Emberling on the Firehound base: a standing hound, head high with two big ears, a deep chest,
  * straight front legs, bent hind legs, the tail up behind. Our species: the badger mask and a coal
@@ -12503,7 +12715,9 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
   };
   let generic = false;
   if (species.name === 'Spriglet') {
-    sprigletHero(ctx);
+    // The old build stays reachable: `setPaletteMode('old')` renders the pre-battler Spriglet.
+    if (activeMode() === 'old') sprigletHero(ctx);
+    else sprigletBattler(ctx);
   } else if (species.name === 'Emberling') {
     emberlingHero(ctx);
   } else if (species.name === 'Thistlevine') {
@@ -12515,7 +12729,12 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
   } else if (species.name === 'Coilit') {
     coilitSnake(ctx);
   } else if (species.name === 'Mossip') {
-    mossipHero(ctx);
+    if (activeMode() === 'old') mossipHero(ctx);
+    else mossipBattler(ctx);
+  } else if (species.name === 'Acorny') {
+    acornyBattler(ctx);
+  } else if (species.name === 'Vinesque') {
+    vinesqueBattler(ctx);
   } else if (species.name === 'Pebblit') {
     pebblitHero(ctx);
   } else if (species.name === 'Fluffin') {

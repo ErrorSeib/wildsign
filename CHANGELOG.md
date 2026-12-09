@@ -1,3 +1,15 @@
+## [0.76.60] — style pass one: the Verdant battler set
+
+Four of the 24 Verdant species are redrawn to the battler target: Spriglet (crouched fox, slit eye),
+Mossip (leaning moss blob, round eye), Acorny (acorn with a beret and a fist up, dot eye) and Vinesque
+( coiled vine serpent, hollow eye). One saturated colour carries each, with a pale belly, one accent,
+hard cel steps and a pose that shows what the creature does. `battlerEye` gives each family its own eye
+shape. The twenty other Verdant species are untouched and still render the old build; the old Spriglet
+and Mossip stay reachable behind `setPaletteMode('old')`.
+
+The battle sky keeps the 45/150 turn and is lifted 24% in lightness, so a Verdant frame reads as a
+violet sky over a violet floor. See `docs/releases/0.76.60.md`.
+
 ## [0.76.59] — the palette guard learns the new table, the sky turns, and a real fight
 
 The failing guard compared every sprite pixel against the old 59-slot table. It now checks

@@ -1,6 +1,28 @@
 # Handoff
 
-Updated 2026-12-09 (v0.76.59). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-09 (v0.76.60). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Current build: v0.76.60 - style pass one, four Verdant battlers
+
+- **Direction:** bold anime battler. Rules in priority order live in `docs/ART.md`.
+- **Rebuilt (4 of 24 Verdant):** Spriglet (Firefox quad, slit eye), Mossip (Ghost blob, round),
+  Acorny (biped, dot), Vinesque (Eel coil, hollow). Each is one saturated colour, a pale belly, one
+  accent, hard cel steps, an action pose.
+- **`battlerEye(g, x, y, r, shape, white, ink, mood)`** in `creatureArt.ts` is the reusable eye. quad =
+  slit, blob = round, biped = dot, serpent = hollow.
+- **Not yet rebuilt:** the other 20 Verdant species and the other 131 species. They render the old
+  build. Old Spriglet and Mossip are reachable with `setPaletteMode('old')`.
+- **Sky:** 45/150 turn rule kept, lightness lifted 24%, so a Verdant battle is a soft violet sky over
+  a violet floor.
+- **The reference sheets would not open** in this environment. Get them into `reference/shapes/` before
+  the next pass, because the target is a picture.
+- Render: `C:\work\wildsign-review\art-0.76.60\sheet.html`.
+
+## Next pass
+
+Spread the four rules over the rest of Verdant, one line at a time. Start with Thistlevine and
+Briarwold, because they share the Firefox base with Spriglet and only need the stage-two and stage-three
+features.
 
 ## Current build: v0.76.59 - guard fixed, sky turns, first real motion check
 

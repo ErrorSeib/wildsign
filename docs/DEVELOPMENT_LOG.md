@@ -137,3 +137,13 @@ as violet floor, grey-violet ridge, dark violet-green sky.
 
 The fight was played for real this time: a temporary Playwright script walked, took the starter and
 fought three turns with keys. The encounter itself came from the game's API because roamers are random.
+
+### Entry 68 - 0.76.60: the first four battlers
+
+The target is a picture and the picture would not open, so this pass worked from the written rules:
+silhouette first, one saturated colour with a belly and an accent, a family eye shape, a pose that
+shows what the creature does. Four species are rebuilt - Spriglet, Mossip, Acorny, Vinesque - one per
+eye family, so the rule is proved before it is spread over the other twenty.
+
+`battlerEye` is the reusable part: slit, round, dot and hollow, each with its own shut-eye. The next
+pass is fourteen hours of the same work, not a new idea.

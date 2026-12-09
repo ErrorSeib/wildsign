@@ -288,7 +288,10 @@ export function BattleArena({ zone, accent, shade, weather, calm, trainer }: Pro
   // 0.76.59: the same rule for the top of the frame, so a creature is separated from the scene at
   // both ends and not only at the floor.
   const skyBase = richScene(zone.palette.sky);
-  const sky = hueGap(skyBase, accent) < 45 ? rotateHue(skyBase, 150) : skyBase;
+  // 0.76.60: turning the sky away from the foe separated it, but the zone sky is so dark that the top
+  // of the frame lost its colour. Lift the lightness so the hue still reads, after the turn.
+  const turnedSky = hueGap(skyBase, accent) < 45 ? rotateHue(skyBase, 150) : skyBase;
+  const sky = lighten(turnedSky, 0.24);
   const style = {
     '--arena-sky': sky,
     '--arena-accent': accent,
