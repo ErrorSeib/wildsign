@@ -125,3 +125,15 @@ Verdant and Pebblit on sand without touching the layout.
 The accent now draws from the fifteen hues and never repeats the belly, so all eight elements have two
 distinct second colours. I checked the running build in the browser, but the panel pauses timers, so
 the check is still frames and not motion.
+
+### Entry 67 - 0.76.59: the guard was stale, not the sprites
+
+The red test compared sprite pixels against the old 59-slot table, so every rich-table colour counted
+as off-palette. The fix is `SPRITE_SLOTS` - the rich table plus the second colours - and the answer is
+0 pixels outside out of 253,839. Nothing was snapped.
+
+The sky and the ridge now turn away from a foe of the same hue, like the floor. A Verdant battle reads
+as violet floor, grey-violet ridge, dark violet-green sky.
+
+The fight was played for real this time: a temporary Playwright script walked, took the starter and
+fought three turns with keys. The encounter itself came from the game's API because roamers are random.

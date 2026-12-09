@@ -1,6 +1,24 @@
 # Handoff
 
-Updated 2026-12-09 (v0.76.58). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-09 (v0.76.59). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Current build: v0.76.59 - guard fixed, sky turns, first real motion check
+
+- **The palette guard is green.** `scripts/smoke.ts` now checks `SPRITE_SLOTS` (rich table plus the
+  belly and accent of every base) instead of the old `SHARED_PALETTE`. Measured: **0 of 253,839
+  pixels outside**. Do not "fix" a future failure by snapping - add the colour as a declared slot.
+- **Sky and ridge turn** 150 degrees when their hue is within 45 of the foe's, the same rule as the
+  floor. A Verdant battle is violet floor, grey-violet ridge, dark violet-green sky.
+- **Motion was checked for real:** a temporary Playwright script walked, took the starter and fought
+  three turns with keys. Frames in `C:\work\wildsign-review\art-0.76.59\`. The encounter came from
+  the game's API because roamers are random.
+- **Next:** the sky change reads as "less green" rather than a colour, because the zone sky is very
+  dark. If the top of the frame should carry colour, lift the sky's lightness in the arena.
+
+## Open from earlier passes
+
+- 148 species still use the old parts method; 8 use base shapes.
+- Bundle contract: boot chunk about 659 kB against 600 kB - see `docs/releases/0.76.49.md`.
 
 ## Current build: v0.76.58 - backdrop, ground and accents all on the rich palette
 

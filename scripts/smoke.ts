@@ -77,7 +77,7 @@ import {
 } from '../src/game/keys';
 import { TEXT_SCALES, normalisePrefs, prefs } from '../src/game/prefs';
 import { CREATURE_FRAMES, CREATURE_H, CREATURE_W, creatureGrid } from '../src/game/creatureArt';
-import { SHARED_PALETTE } from '../src/game/palette';
+import { SPRITE_SLOTS } from '../src/game/palette';
 import { GUIDE } from '../src/game/guide';
 import { terrainHeight } from '../src/ui/lowPolyMap';
 
@@ -2004,7 +2004,9 @@ check(
 // Every colour a generated sprite can paint must be in the shared palette, and
 // no sprite may spend more than a GBA budget of them. This is the guard that
 // keeps `palette.ts` from decaying back into ad-hoc RGB shading.
-const paletteSet = new Set(SHARED_PALETTE.map((c) => c.toLowerCase()));
+// 0.76.59: check against the generated rich table plus the second colours, not the old
+// 59-slot table. A colour in no ramp at all still fails here.
+const paletteSet = new Set(SPRITE_SLOTS.map((c) => c.toLowerCase()));
 let offPalette = 0;
 let worstSprite = 0;
 let worstName = '';

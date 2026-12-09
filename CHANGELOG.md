@@ -1,3 +1,15 @@
+## [0.76.59] — the palette guard learns the new table, the sky turns, and a real fight
+
+The failing guard compared every sprite pixel against the old 59-slot table. It now checks
+`SPRITE_SLOTS`: the generated rich table plus the belly and accent each base can produce. Measured
+against that, **0 of 253,839 pixels are outside** — nothing was snapped back.
+
+The battle sky and ridge line now turn 150 degrees when their hue sits within 45 degrees of the foe's,
+the same rule the floor already used, so a creature is separated at the head and at the feet.
+
+A temporary Playwright script played a real three-turn fight with keys and captured nine frames; the
+first motion check of the palette. See `docs/releases/0.76.59.md`.
+
 ## [0.76.58] — the battle backdrop joins the palette, and the last two flat cases
 
 The battle scene is drawn in code from the zone palette, so `richScene` now takes every scene colour

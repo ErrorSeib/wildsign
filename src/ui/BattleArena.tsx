@@ -285,8 +285,12 @@ export function BattleArena({ zone, accent, shade, weather, calm, trainer }: Pro
   // hue, turn the ground away from it. The composition does not change, only the colour.
   const groundBase = richScene(zone.palette.ground);
   const ground = hueGap(groundBase, accent) < 45 ? rotateHue(groundBase, 150) : groundBase;
+  // 0.76.59: the same rule for the top of the frame, so a creature is separated from the scene at
+  // both ends and not only at the floor.
+  const skyBase = richScene(zone.palette.sky);
+  const sky = hueGap(skyBase, accent) < 45 ? rotateHue(skyBase, 150) : skyBase;
   const style = {
-    '--arena-sky': richScene(zone.palette.sky),
+    '--arena-sky': sky,
     '--arena-accent': accent,
     '--arena-shade': shade,
     '--arena-ground': ground,
@@ -305,6 +309,8 @@ export function BattleArena({ zone, accent, shade, weather, calm, trainer }: Pro
           : mode === 'town'
             ? mix(tree, wall, 0.52)
             : mix(wall, '#686b68', 0.3);
+  // The ridge line behind the creature follows the sky.
+  const ridgeShown = hueGap(ridge, accent) < 45 ? rotateHue(ridge, 150) : ridge;
   const warm = mix(accent, '#ffd58a', 0.38);
   const cold = mix(accent, '#a6d7e8', 0.36);
 
@@ -319,8 +325,8 @@ export function BattleArena({ zone, accent, shade, weather, calm, trainer }: Pro
       <svg className="arena-art" viewBox="0 0 1280 720" preserveAspectRatio="xMidYMid slice">
         <defs>
           <linearGradient id="arena-sky-grad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={darken(zone.palette.sky, 0.25)} />
-            <stop offset="52%" stopColor={mix(zone.palette.sky, shade, 0.52)} />
+            <stop offset="0%" stopColor={darken(sky, 0.25)} />
+            <stop offset="52%" stopColor={mix(sky, shade, 0.52)} />
             <stop offset="100%" stopColor={mix(ground, shade, 0.7)} />
           </linearGradient>
           <radialGradient id="arena-sun-grad">
@@ -354,19 +360,19 @@ export function BattleArena({ zone, accent, shade, weather, calm, trainer }: Pro
 
         {/* The horizon is a chain of cut planes rather than a smooth gradient ridge. */}
         <g className="arena-ridge ridge-far">
-          {mountain(70, 430, 180, 132, mix(ridge, shade, 0.46), 'fm1', true)}
-          {mountain(255, 438, 210, 184, mix(ridge, shade, 0.36), 'fm2', true)}
-          {mountain(475, 432, 170, 110, mix(ridge, shade, 0.48), 'fm3', true)}
-          {mountain(700, 440, 220, 160, mix(ridge, shade, 0.34), 'fm4', true)}
-          {mountain(940, 438, 200, 122, mix(ridge, shade, 0.44), 'fm5', true)}
-          {mountain(1160, 432, 190, 176, mix(ridge, shade, 0.32), 'fm6', true)}
+          {mountain(70, 430, 180, 132, mix(ridgeShown, shade, 0.46), 'fm1', true)}
+          {mountain(255, 438, 210, 184, mix(ridgeShown, shade, 0.36), 'fm2', true)}
+          {mountain(475, 432, 170, 110, mix(ridgeShown, shade, 0.48), 'fm3', true)}
+          {mountain(700, 440, 220, 160, mix(ridgeShown, shade, 0.34), 'fm4', true)}
+          {mountain(940, 438, 200, 122, mix(ridgeShown, shade, 0.44), 'fm5', true)}
+          {mountain(1160, 432, 190, 176, mix(ridgeShown, shade, 0.32), 'fm6', true)}
         </g>
         <g className="arena-ridge ridge-mid">
-          {mountain(-20, 478, 220, 92, mix(ridge, shade, 0.24), 'mm1')}
-          {mountain(250, 482, 250, 126, mix(ridge, ground, 0.3), 'mm2')}
-          {mountain(540, 480, 230, 82, mix(ridge, shade, 0.2), 'mm3')}
-          {mountain(840, 482, 260, 118, mix(ridge, ground, 0.26), 'mm4')}
-          {mountain(1160, 478, 240, 88, mix(ridge, shade, 0.24), 'mm5')}
+          {mountain(-20, 478, 220, 92, mix(ridgeShown, shade, 0.24), 'mm1')}
+          {mountain(250, 482, 250, 126, mix(ridgeShown, ground, 0.3), 'mm2')}
+          {mountain(540, 480, 230, 82, mix(ridgeShown, shade, 0.2), 'mm3')}
+          {mountain(840, 482, 260, 118, mix(ridgeShown, ground, 0.26), 'mm4')}
+          {mountain(1160, 478, 240, 88, mix(ridgeShown, shade, 0.24), 'mm5')}
         </g>
 
         {mode === 'forest' ? (

@@ -340,6 +340,23 @@ export function rotateHue(hex: string, deg: number): string {
   return toHex(hslToRgb((h + deg + 360) % 360, s, l));
 }
 
+/**
+ * Every colour a sprite may paint, 0.76.59.
+ *
+ * The guard in `scripts/smoke.ts` needs a flat list. It is the rich table plus the two second
+ * colours each of its bases can produce, so a belly or an accent is a legal slot and not an
+ * off-palette pixel. A colour that is in no ramp at all still fails the guard.
+ */
+export const SPRITE_SLOTS: readonly string[] = (() => {
+  const out = new Set<string>(RICH_PALETTE.map((c) => c.toLowerCase()));
+  for (const base of RICH_PALETTE) {
+    const { belly, accent } = secondHues(base);
+    out.add(belly.toLowerCase());
+    out.add(accent.toLowerCase());
+  }
+  return [...out].sort();
+})();
+
 /** Called by the renderer before a sprite is drawn, so `snap` knows which table to use. */
 export function setActiveMode(m: PaletteMode): void {
   active = m;
