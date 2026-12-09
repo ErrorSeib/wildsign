@@ -26,7 +26,7 @@ import { SPECIES } from '../src/game/creatures';
 const INCOMING = 'refrence/incoming';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.89';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.90';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;
@@ -357,6 +357,12 @@ function clean(px: Uint8Array, size: number): { px: Uint8Array; colours: number;
     'driftling', // jelly and its gloss
     'cloudpup', // the thunder in its chest
     'breezlet', // the gloss on the wind
+    'coalit', // the lava seams
+    'wickling', // the flame on its wick
+    'ashling', // the ember in its chest
+    'sootling', // ember seams between its toes
+    'kindlet', // the green flame in its lantern
+    'charco', // the warm grit in its belly
   ]);
   const cap = GLOW_ART.has(KEY) || glow >= 8 ? 18 : 14;
 

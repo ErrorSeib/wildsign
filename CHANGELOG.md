@@ -1,3 +1,23 @@
+## [0.76.90] — Batch six: the Ember family starts
+
+Coalit, Wickling, Ashling, Sootling, Kindlet and Charco came in at 192px and went through the intake.
+Thirty-three species now have a generated sprite, all with the old drawn art still as the fallback.
+
+All six spend 18 colours, because every one of them carries a glow and the glow needs its own ramp: Coalit's
+lava seams, Wickling's flame, the ember in Ashling's chest, the ember seams between Sootling's toes, Kindlet's
+green lantern flame, and the warm grit in Charco's belly.
+
+The island rule held as agreed: it dropped only Depthlamp's 198 px shadow and kept every small island —
+Charco's five flying grit flecks (9+8+6+5+1 px), Kindlet's two sparkles (11+5 px), and the details from the
+earlier batches.
+
+### Weak at 1x
+
+Ashling is the weakest: pale grey on pale, and the ember in its chest nearly vanishes. Coalit's lava seams read
+as dark red lines rather than hot ones, so at 1x it is a dark ball with two eye dots. Wickling keeps its flame
+and its shape but loses its angry face. Sootling keeps its shape; its ember toes thin out. Charco is the best
+of the six.
+
 ## [0.76.89] — Batch five, and the shadow rule tells a shadow from a detail
 
 Pipwing, Mothlet, Driftling, Swifttail, Cloudpup and Breezlet came in at 192px and went through the intake.
