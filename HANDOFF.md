@@ -1,6 +1,26 @@
 # Handoff
 
-Updated 2026-12-09 (v0.76.68). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-09 (v0.76.69). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Current build: v0.76.69
+
+- **Millrace Path: 22 of 29 hand drawn.** Six added in 0.76.69 with their own plans (puddle, tinybird,
+  thorn, vine, fluff, coral). Seven still old: Stalklet, Sunbloom, Depthlamp, Krakenet, Foamwright,
+  Breezlet, Boughbeast.
+- **`warp` works in the packaged build** (it was always unconditional in `console.ts`; the old bundle was
+  the reason for "Unknown command"). The packaged party screen shows two cards at a time, so a frame with
+  three species needs two captures or a scroll.
+- **Driver rules:** click the console input before typing; send Enter as its own key press with a real scan
+  code (`MapVirtualKey`); the mouse wheel scrolls the party panel (`mouse_event` 0x0800).
+- **Pairs that read alike:** Mossip / Pebblit (low wide bodies); Driftling / Bubblit (pale shapes under a
+  body). Coralit's branches read as antennae at 1x.
+- Machine rule: one dev server on 3000, stopped at the end; no parallel build or render; bump
+  `package.json` to the changelog version BEFORE the gates; eight of eight gates in one run with a 200 from
+  127.0.0.1:3000 before `test:text`.
+
+## Parked
+
+- The wider dex still uses the old builds; the owner has not answered yes or no.
 
 ## Current build: v0.76.68
 

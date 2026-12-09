@@ -1,3 +1,10 @@
+## [0.76.69] — the route fills in
+
+Bubblit's tentacles and Crabble's near claw are fixed and shown before and after at 1x. Six more Millrace
+Path species are drawn with their own body plans: Puddlet, Pipwing, Thistlewick, Vinesque, Driftling and
+Coralit. That makes 22 of the 29 hand drawn. `warp` now answers in the packaged build too, so the packaged
+frame is on the route itself. See `docs/releases/0.76.69.md`.
+
 ## [0.76.68] — the three weak ones, redrawn
 
 Bubblit, Gulpip and Crabble are redrawn: Bubblit is a floating bubble with a skirt, Gulpip a gulper with a
