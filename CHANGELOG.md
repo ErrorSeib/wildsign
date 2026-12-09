@@ -1,3 +1,35 @@
+## [0.76.95] — Batch eleven
+
+Four redraws went in as answers to the last pass, and two new species. Fifty-nine species now have a generated
+sprite: Vinesque, Stalklet, Sunbloom and Boughbeast were replaced in place, and Thistlewick and Kitewing are new.
+
+**The mouth is fixed in the art, never by the tool.** Stalklet has a wide open mouth with a pale pink interior
+and thicker legs with foot pads. Sunbloom's smile is a pale cream curve on the dark face disc. Boughbeast's grin
+is pale cream with light teeth against dark bark. The intake has no step that guesses a mouth: it only lifts
+near-black features to ink, and it cannot invent what is not drawn.
+
+**No generated sprite keeps a ground shadow.** The game draws its own. Petalpuff's shadow was already dropped as
+an island, 181 px. Boughbeast's and Vinesque's shadows touch the body, so they were cut from the source; so was
+Thistlewick's dust smudge. The mask change from 0.76.94 stays: a neutral background and a cream body are within
+30 of each other, so a pale pixel is background only when it is neutral too.
+
+**Vinesque is redrawn and it works.** It is a coiled rope standing on itself, no branch, the head about a third
+of the height. The value gap went from 134 to 213 and the head reads at 1x. Kitewing's stiff kite wings keep
+their hard edges; the mask does not round them.
+
+Colour counts: 18 for Stalklet (the wooden legs and the pink mouth), Sunbloom (the stem and the leaves),
+Boughbeast (the canopy and the apples), Thistlewick (the purple flower on its shoulder) and Kitewing (the blue
+kite wings). 14 for Vinesque, which is one green.
+
+Value gaps this pass: vinesque 213/255, stalklet 117, sunbloom 155, boughbeast 68, thistlewick 198, kitewing 100.
+Sunbloom's face step forced 639 px to ink, which is why its dark disc is flat and its cream smile stands out.
+
+### Weak at 1x
+
+Thistlewick is the weakest: grey thistle on grey legs, and a pale line of the cut dust is left at its base.
+Kitewing's chick is small between two large wings, and its open beak reads as a dark hole. Vinesque, Stalklet,
+Sunbloom and Boughbeast hold up.
+
 ## [0.76.94] — Batch ten
 
 Vinesque, Petalpuff, Stalklet, Rootling, Sunbloom and Boughbeast came in at 1024px and went through the intake.

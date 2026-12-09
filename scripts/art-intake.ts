@@ -26,7 +26,7 @@ import { SPECIES } from '../src/game/creatures';
 const INCOMING = 'refrence/incoming';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.94';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.95';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;
@@ -392,6 +392,8 @@ function clean(px: Uint8Array, size: number): { px: Uint8Array; colours: number;
     'rootling', // the moss on its back
     'sunbloom', // the stem and the leaves
     'boughbeast', // the canopy and the apples
+    'thistlewick', // the purple flower on its shoulder
+    'kitewing', // the blue kite wings
   ]);
   const cap = GLOW_ART.has(KEY) || glow >= 8 ? 18 : 14;
   // The rim colour starts at the palette ink and can be pushed one step darker by the value check below.

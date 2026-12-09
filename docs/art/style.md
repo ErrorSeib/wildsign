@@ -86,10 +86,22 @@ Basaltine (the stone shell), Obsidrake (gloss on obsidian), Coilit (the sparkles
 Battic (the copper fangs), Pylonlet (the live wire), Icikle (the boot), Chillbug (the ice shell),
 Frostcub (the ice disc), Rimecliff (frost and moss), Snowveil (the scarf), Permafrost (the ice plates),
 Shadeling (the lantern), Veilpup (the fog in its fur), Dimmoth (the pale wing panels),
-Petalpuff (the gold seed heads), Stalklet (the wooden seam), Rootling (the moss), Sunbloom (the stem and
-leaves), Boughbeast (the canopy and the apples).
+Petalpuff (the gold seed heads), Stalklet (the wooden legs and the pink mouth), Rootling (the moss),
+Sunbloom (the stem and leaves), Boughbeast (the canopy and the apples), Thistlewick (the purple flower),
+Kitewing (the blue kite wings).
 At 14: Spriglet, Fluffin, Chirpet, Creepcap, Fernick, Rayfin, Krakenet, Mothlet, Swifttail, Flurrit,
 Hollowling, Sablet, Vinesque.
+
+## The mouth
+
+A mouth is drawn, never guessed. The intake lifts near-black features to ink so a pale body keeps its eyes and
+its mouth, but it has no step that invents a mouth the art does not show. When a mouth is the same value as the
+face behind it, redraw it with a lighter interior.
+
+## The ground shadow
+
+No generated sprite keeps one: the game draws its own. A shadow that stands alone is dropped by the island
+rule; a shadow that touches the body is cut off the source before the intake.
 
 ## The mask
 
