@@ -1,3 +1,13 @@
+## [0.76.42] — Gale finished: twelve species, one idea each
+
+Krakenet goes to nine arms to match the dex text. Mothlet and Veilmoth are flat panels, Driftling
+and Driftwing a hollow kite, Swifttail and Talonstorm the narrowest blades, Cloudpup and
+Cloudhound a row of caps with a slate mask, Kitewing and Stormcrow the heavy pair with no crown.
+Breezlet is the smallest thing in the dex and Aetherplume a plume of separate slates.
+
+Dup 0 pairs >= 0.90, worst 0.871 Dimmoth/Gloomwing. Motion 0 separated over 6200 frames.
+See `docs/releases/0.76.42.md`.
+
 ## [0.76.41] — Tide singletons and the start of Gale
 
 The Finlet ribbon family was checked and left alone: every stage reads and was not redrawn.

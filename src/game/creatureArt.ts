@@ -4405,8 +4405,9 @@ function krakenetArms(ctx: Ctx): void {
   const wave = Math.round(Math.sin((frame / 8) * Math.PI * 2) * 1);
   // Eight arms, evenly spaced, each two straight segments with a joint bead. Arms start
   // 3 px inside the mantle so they cannot come free on the hurt warp.
+  // Nine arms, as the dex text says, evenly spaced around the mantle: five forward, four behind.
   const arms: [number, number][] = [
-    [-20, 14], [-15, 18], [-7, 20], [0, 21], [7, 20], [15, 18], [20, 14], [-22, 8],
+    [-21, 13], [-16, 18], [-9, 21], [-2, 22], [5, 21], [13, 18], [20, 14], [-23, 7], [22, 6],
   ];
   for (let i = 0; i < arms.length; i++) {
     const [dx, dy] = arms[i];
@@ -4422,7 +4423,7 @@ function krakenetArms(ctx: Ctx): void {
     rect(g, kx - 1, ky - 1, 2, 2, rim);
     put(g, kx + 1, ky + 1, edge);
     put(g, tx, ty, edge);
-    if (i < 7) put(g, tx, ty - 1, rim);
+    if (i < 8) put(g, tx, ty - 1, rim);
   }
   // The mantle: a hard hexagon, wider than the head, with a clear rim band on top.
   poly(g, [[20, cy + 8], [22, cy - 6], [30, cy - 12], [40, cy - 11], [46, cy - 4], [44, cy + 8], [32, cy + 12]], mid);
@@ -4487,6 +4488,451 @@ function foamwrightCaps(ctx: Ctx): void {
   rect(g, 12, ground - 1, 47, 1, edge);
   void frame;
   ctx.geo = { cx: 31, cy, rx: 16, ry: 9, hx: 29, hy: cy - 2, hr: 6, legTop: cy + 5, ground };
+}
+
+/** Gale, 0.76.42. The rest of the element, one idea per family, so Gale is not seven birds
+ *  with swept wings: a flat moth, a hollow kite, a narrow scythe, a cloud of caps, a heavy
+ *  crow, and two oddities. */
+
+/** Mothlet: two large flat panels held wide, a stair of barbs on each trailing edge, a small
+ *  body between them. Broad and flat, not a bird. */
+function mothletPanels(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 16 + bob;
+  const mid = p.body;
+  const pale = p.belly;
+  const edge = mix(p.dark, INK, 0.55);
+  // Two panels, wide and flat, leading edge straight and level.
+  for (const dir of [-1, 1] as number[]) {
+    const bx = 30 + dir * 4;
+    poly(g, [[bx, cy - 2], [bx + dir * 20, cy - 6], [bx + dir * 19, cy + 4], [bx + dir * 3, cy + 3]], dir < 0 ? mid : lighten(mid, 0.1));
+    thickLine(g, bx, cy - 2, bx + dir * 20, cy - 6, 1, edge);
+    // Trailing edge: a stair of four barbs, 2 px out and 3 px back.
+    for (let i = 1; i <= 4; i++) {
+      const t = i / 5;
+      const px = Math.round(bx + dir * 20 * t);
+      const py = Math.round(cy - 6 + 9 * t);
+      poly(g, [[px, py], [px + dir * 3, py + 1], [px + dir * 2, py + 4]], pale);
+      thickLine(g, px, py, px + dir * 3, py + 1, 1, edge);
+    }
+    // One eye spot on each panel: two eyes, so the panels read as wings.
+    put(g, bx + dir * 10, cy - 2, edge);
+  }
+  // The small body between the panels: 7 wide, vertical, with a head.
+  poly(g, [[27, cy + 8], [27, cy - 6], [30, cy - 10], [34, cy - 10], [36, cy - 5], [36, cy + 8]], mid);
+  poly(g, [[29, cy - 4], [30, cy - 9], [34, cy - 9], [35, cy - 4], [32, cy + 1]], pale);
+  rect(g, 31, cy - 2, 2, 2, edge);
+  rect(g, 33, cy - 2, 2, 2, edge);
+  rect(g, 30, cy - 4, 3, 1, INK);
+  rect(g, 33, cy - 4, 3, 1, INK);
+  // Two feathered antennae, straight, and two thin legs to the ground.
+  for (const [x, dx] of [[31, -3], [33, 3]] as [number, number][]) thickLine(g, x, cy - 10, x + dx, cy - 15, 1, mid);
+  for (const x of [29, 34]) rect(g, x, cy + 6, 1, ground - cy - 6, edge);
+  rect(g, 24, ground - 1, 14, 1, edge);
+  void frame;
+  ctx.geo = { cx: 31, cy, rx: 22, ry: 8, hx: 32, hy: cy - 3, hr: 5, legTop: cy + 6, ground };
+}
+
+/** Veilmoth: more panels and a longer tail streamer, not bigger panels. Four panels, the hind
+ *  pair lower, and a streamer twice the body length. */
+function veilmothPanels(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 20 + bob;
+  const mid = p.body;
+  const pale = p.belly;
+  const edge = mix(p.dark, INK, 0.55);
+  // Two fore panels and two hind panels: four in all, the growth is the count.
+  for (const dir of [-1, 1] as number[]) {
+    for (const [dy, span, tone] of [[-6, 22, 0], [5, 17, 1]] as [number, number, number][]) {
+      const bx = 31 + dir * 4;
+      const y0 = cy + dy;
+      poly(g, [[bx, y0], [bx + dir * span, y0 - 3], [bx + dir * (span - 2), y0 + 7], [bx + dir * 3, y0 + 6]], tone === 0 ? mid : lighten(mid, 0.12));
+      thickLine(g, bx, y0, bx + dir * span, y0 - 3, 1, edge);
+      for (let i = 1; i <= 4; i++) {
+        const t = i / 5;
+        const px = Math.round(bx + dir * span * t);
+        const py = Math.round(y0 - 3 + 9 * t);
+        poly(g, [[px, py], [px + dir * 3, py + 1], [px + dir * 2, py + 4]], pale);
+        thickLine(g, px, py, px + dir * 3, py + 1, 1, edge);
+      }
+      put(g, bx + dir * Math.round(span / 2), y0 + 1, edge);
+    }
+  }
+  // The body, longer than Mothlet's, with a streamer off the tail.
+  poly(g, [[27, cy + 10], [27, cy - 8], [30, cy - 13], [34, cy - 13], [36, cy - 7], [36, cy + 10]], mid);
+  poly(g, [[29, cy - 6], [30, cy - 12], [34, cy - 12], [35, cy - 6], [32, cy]], pale);
+  rect(g, 31, cy - 4, 2, 2, edge);
+  rect(g, 33, cy - 4, 2, 2, edge);
+  rect(g, 30, cy - 6, 3, 1, INK);
+  rect(g, 33, cy - 6, 3, 1, INK);
+  for (const [x, dx] of [[31, -4], [33, 4]] as [number, number][]) thickLine(g, x, cy - 13, x + dx, cy - 19, 1, mid);
+  // Two streamers, each a straight segment with three barbs, reaching past the hips.
+  for (const [x, dx] of [[28, -6], [35, 6]] as [number, number][]) {
+    poly(g, [[x, cy + 9], [x + dx, cy + 16], [x + dx - 2, cy + 18], [x + 1, cy + 11]], pale);
+    thickLine(g, x, cy + 10, x + dx, cy + 16, 1, edge);
+    for (let i = 1; i <= 3; i++) put(g, x + Math.round((dx * i) / 3), cy + 10 + Math.round((6 * i) / 3), edge);
+  }
+  for (const x of [29, 34]) rect(g, x, cy + 9, 1, ground - cy - 9, edge);
+  rect(g, 23, ground - 1, 16, 1, edge);
+  void frame;
+  ctx.geo = { cx: 31, cy, rx: 22, ry: 12, hx: 32, hy: cy - 4, hr: 5, legTop: cy + 9, ground };
+}
+
+/** Driftling: a kite made of one thin frame. Straight leading edge, one cross spar, a small
+ *  body slung under, and the middle open. No beak. */
+function driftlingKite(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 18 + bob;
+  const mid = p.body;
+  const pale = p.belly;
+  const edge = mix(p.dark, INK, 0.55);
+  // The frame: a straight leading edge across the top and two swept sides, drawn as 2 px rods.
+  thickLine(g, 10, cy - 8, 52, cy - 10, 2, mid);
+  thickLine(g, 10, cy - 8, 31, cy + 10, 2, mid);
+  thickLine(g, 52, cy - 10, 31, cy + 10, 2, mid);
+  thickLine(g, 10, cy - 8, 52, cy - 10, 1, edge);
+  // One cross spar, and the sail behind it in pale, so the frame is what you see.
+  thickLine(g, 20, cy - 3, 42, cy - 4, 2, pale);
+  thickLine(g, 20, cy - 3, 42, cy - 4, 1, edge);
+  poly(g, [[22, cy - 3], [31, cy + 8], [40, cy - 4]], mix(pale, mid, 0.35));
+  // The body slung under the spar: small, 8 wide, with two eyes. No beak.
+  poly(g, [[27, cy + 4], [28, cy - 1], [34, cy - 1], [35, cy + 4], [31, cy + 7]], mid);
+  rect(g, 29, cy + 1, 2, 2, pale);
+  rect(g, 32, cy + 1, 2, 2, pale);
+  put(g, 30, cy + 2, '#ffffff');
+  put(g, 33, cy + 2, '#ffffff');
+  rect(g, 28, cy, 3, 1, INK);
+  rect(g, 32, cy, 3, 1, INK);
+  // Two tendrils off the bottom of the frame, straight segments, reaching down.
+  for (const [x, dx] of [[24, -3], [40, 3]] as [number, number][]) poly(g, [[x, cy + 2], [x + dx, cy + 12], [x + dx + 1, ground - 1], [x + 1, ground - 1]], mix(pale, mid, 0.5));
+  rect(g, 18, ground - 1, 24, 1, edge);
+  void frame;
+  ctx.geo = { cx: 31, cy, rx: 21, ry: 10, hx: 31, hy: cy + 1, hr: 5, legTop: cy + 6, ground };
+}
+
+/** Driftwing: a second spar and a fin, wider sail, still open in the middle. */
+function driftwingSail(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const cy = ground - 22 + bob;
+  const mid = p.body;
+  const pale = p.belly;
+  const edge = mix(p.dark, INK, 0.55);
+  // Wider frame: straight leading edge 46 long, sides swept to a keel.
+  thickLine(g, 6, cy - 12, 54, cy - 14, 2, mid);
+  thickLine(g, 6, cy - 12, 31, cy + 12, 2, mid);
+  thickLine(g, 54, cy - 14, 31, cy + 12, 2, mid);
+  thickLine(g, 6, cy - 12, 54, cy - 14, 1, edge);
+  // Two spars now, and the sail between them.
+  thickLine(g, 14, cy - 6, 48, cy - 8, 2, pale);
+  thickLine(g, 22, cy, 40, cy + 1, 2, pale);
+  poly(g, [[16, cy - 6], [31, cy + 10], [46, cy - 8]], mix(pale, mid, 0.35));
+  thickLine(g, 16, cy - 6, 46, cy - 8, 1, edge);
+  // A fin on the near side: a stepped blade with three barbs.
+  poly(g, [[46, cy - 8], [55, cy - 2], [50, cy + 4], [44, cy + 2]], lighten(mid, 0.12));
+  for (let i = 1; i <= 3; i++) put(g, 47 + i, cy - 5 + i * 2, edge);
+  thickLine(g, 46, cy - 8, 55, cy - 2, 1, edge);
+  // The body under the spars, and two eyes.
+  poly(g, [[26, cy + 6], [27, cy], [35, cy], [36, cy + 6], [31, cy + 9]], mid);
+  rect(g, 29, cy + 2, 2, 2, pale);
+  rect(g, 32, cy + 2, 2, 2, pale);
+  put(g, 30, cy + 3, '#ffffff');
+  put(g, 33, cy + 3, '#ffffff');
+  rect(g, 28, cy + 1, 3, 1, INK);
+  rect(g, 31, cy + 1, 3, 1, INK);
+  // Four tendrils, the extra count is the growth.
+  for (const [x, dx] of [[20, -4], [27, -2], [35, 2], [43, 4]] as [number, number][]) poly(g, [[x, cy + 4], [x + dx, cy + 14], [x + dx + 1, ground - 1], [x + 1, ground - 1]], mix(pale, mid, 0.5));
+  rect(g, 15, ground - 1, 26, 1, edge);
+  void frame;
+  ctx.geo = { cx: 31, cy, rx: 24, ry: 13, hx: 31, hy: cy + 2, hr: 5, legTop: cy + 8, ground };
+}
+
+/** Swifttail: the narrowest Gale silhouette. Two scythe blades, one straight tail with a fan
+ *  of barbs. */
+function swifttailScythe(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 14 + bob;
+  const mid = p.body;
+  const pale = p.belly;
+  const edge = mix(p.dark, INK, 0.55);
+  // Two scythe blades: long, thin, swept back, each a single wedge.
+  for (const dir of [-1, 1] as number[]) {
+    poly(g, [[31, cy - 2], [31 + dir * 24, cy - 10], [31 + dir * 23, cy - 6], [31, cy + 2]], dir < 0 ? mid : lighten(mid, 0.1));
+    thickLine(g, 31, cy - 2, 31 + dir * 24, cy - 10, 1, edge);
+    thickLine(g, 31, cy + 2, 31 + dir * 23, cy - 6, 1, edge);
+  }
+  // A narrow body: 8 wide, 16 tall.
+  poly(g, [[28, cy + 7], [28, cy - 6], [31, cy - 10], [34, cy - 9], [35, cy - 4], [34, cy + 7]], mid);
+  rect(g, 30, cy - 5, 2, 2, pale);
+  put(g, 31, cy - 4, '#ffffff');
+  rect(g, 29, cy - 7, 3, 1, INK);
+  poly(g, [[34, cy - 8], [38, cy - 6], [35, cy - 5]], mix(p.accent, INK, 0.2));
+  // The tail: one straight line back, with a fan of four barbs.
+  thickLine(g, 29, cy + 6, 18, cy + 10, 2, mid);
+  for (let i = 0; i < 4; i++) {
+    const bx = 18 + i * 2;
+    poly(g, [[bx, cy + 10], [bx - 3, cy + 13 + i], [bx, cy + 13 + i]], pale);
+    put(g, bx - 1, cy + 13 + i, edge);
+  }
+  for (const x of [29, 33]) rect(g, x, cy + 6, 1, ground - cy - 6, edge);
+  rect(g, 16, ground - 1, 20, 1, edge);
+  void frame;
+  ctx.geo = { cx: 31, cy, rx: 20, ry: 8, hx: 32, hy: cy - 5, hr: 5, legTop: cy + 6, ground };
+}
+
+/** Talonstorm: a second blade per wing and slate on the chest, still the narrowest. */
+function talonstormBlades(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const cy = ground - 18 + bob;
+  const mid = p.body;
+  const pale = p.belly;
+  // Slate is grey, not the second type's red: accent2 would read as ember on the chest.
+  const slate = mix(mix(p.belly, p.dark, 0.5), INK, 0.35);
+  const edge = mix(p.dark, INK, 0.55);
+  // Two blades per wing: the upper long, the lower shorter and steeper.
+  for (const dir of [-1, 1] as number[]) {
+    poly(g, [[31, cy - 4], [31 + dir * 26, cy - 13], [31 + dir * 25, cy - 8], [31, cy + 1]], dir < 0 ? mid : lighten(mid, 0.1));
+    thickLine(g, 31, cy - 4, 31 + dir * 26, cy - 13, 1, edge);
+    poly(g, [[31, cy + 1], [31 + dir * 20, cy - 3], [31 + dir * 19, cy + 2], [31, cy + 5]], pale);
+    thickLine(g, 31, cy + 1, 31 + dir * 20, cy - 3, 1, edge);
+  }
+  // Narrower body than Swifttail is wide, with a slate chest plate.
+  poly(g, [[28, cy + 8], [28, cy - 7], [31, cy - 12], [34, cy - 11], [35, cy - 5], [34, cy + 8]], mid);
+  poly(g, [[29, cy + 4], [29, cy - 4], [33, cy - 4], [33, cy + 4]], slate);
+  thickLine(g, 29, cy - 4, 33, cy - 4, 1, edge);
+  rect(g, 30, cy - 7, 2, 2, pale);
+  put(g, 31, cy - 6, '#ffffff');
+  rect(g, 29, cy - 9, 3, 1, INK);
+  poly(g, [[34, cy - 10], [39, cy - 8], [35, cy - 6]], mix(p.accent, INK, 0.2));
+  // Straight tail with six barbs: the count is the growth.
+  thickLine(g, 29, cy + 7, 15, cy + 12, 2, mid);
+  for (let i = 0; i < 6; i++) {
+    const bx = 15 + i * 2;
+    poly(g, [[bx, cy + 12], [bx - 3, cy + 15 + i], [bx, cy + 15 + i]], pale);
+    put(g, bx - 1, cy + 15 + i, edge);
+  }
+  for (const x of [29, 33]) rect(g, x, cy + 7, 1, ground - cy - 7, edge);
+  rect(g, 13, ground - 1, 23, 1, edge);
+  void frame;
+  ctx.geo = { cx: 31, cy, rx: 22, ry: 10, hx: 33, hy: cy - 6, hr: 5, legTop: cy + 7, ground };
+}
+
+/** Cloudpup: a row of round caps with the dark line under each, and the row sweeps back so it
+ *  leans. The face on the front cap is what makes it a creature. */
+function cloudpupCaps(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 13 + bob;
+  const mid = p.body;
+  const pale = p.belly;
+  const edge = mix(p.dark, INK, 0.55);
+  const rim = lighten(pale, 0.2);
+  // Five caps in a row that sweeps back and up: the lean of the whole family.
+  const caps: [number, number, number][] = [[17, cy + 4, 6], [24, cy, 7], [32, cy - 3, 8], [40, cy - 5, 6], [46, cy - 7, 4]];
+  for (const [x, y, r] of caps) {
+    ellipse(g, x, y, r, r, mid);
+    ellipse(g, x - 1, y - 1, r - 2, r - 2, rim);
+    thickLine(g, x - r + 1, y + r - 1, x + r - 1, y + r - 1, 1, edge);
+  }
+  // Four legs of condensed cloud, reaching the ground so the rim and the body are one mass.
+  for (const x of [21, 26, 33, 39]) rect(g, x, cy + 5, 2, ground - cy - 5, mix(mid, pale, 0.4));
+  // The face on the front cap: two eyes under their own brows, and a mouth line.
+  rect(g, 41, cy - 6, 2, 2, rim);
+  rect(g, 44, cy - 6, 2, 2, rim);
+  put(g, 42, cy - 5, '#ffffff');
+  put(g, 45, cy - 5, '#ffffff');
+  rect(g, 40, cy - 8, 4, 1, INK);
+  rect(g, 43, cy - 8, 4, 1, INK);
+  rect(g, 42, cy - 3, 3, 1, edge);
+  rect(g, 14, ground - 1, 34, 1, edge);
+  void frame;
+  ctx.geo = { cx: 31, cy, rx: 16, ry: 8, hx: 44, hy: cy - 6, hr: 5, legTop: cy + 5, ground };
+}
+
+/** Cloudhound: caps to the tail and a hard slate mask on the face. The mask is the giveaway. */
+function cloudhoundMask(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const cy = ground - 16 + bob;
+  const mid = p.body;
+  const pale = p.belly;
+  const slate = mix(p.accent2, INK, 0.3);
+  const edge = mix(p.dark, INK, 0.55);
+  const rim = lighten(pale, 0.2);
+  // Seven caps, sweeping back, the last two low so the tail drags.
+  const caps: [number, number, number][] = [[13, cy + 6, 5], [19, cy + 2, 6], [26, cy - 2, 7], [34, cy - 5, 8], [42, cy - 6, 6], [48, cy - 4, 4], [52, cy + 1, 3]];
+  for (const [x, y, r] of caps) {
+    ellipse(g, x, y, r, r, mid);
+    ellipse(g, x - 1, y - 1, r - 2, r - 2, rim);
+    thickLine(g, x - r + 1, y + r - 1, x + r - 1, y + r - 1, 1, edge);
+  }
+  for (const x of [18, 24, 32, 39, 45]) rect(g, x, cy + 6, 2, ground - cy - 6, mix(mid, pale, 0.4));
+  // The mask: a hard slate plate over the front of the head, with straight edges and a rim.
+  poly(g, [[41, cy - 8], [48, cy - 9], [50, cy + 1], [43, cy + 2]], slate);
+  poly(g, [[43, cy - 7], [47, cy - 8], [48, cy - 1], [44, cy]], mix(slate, pale, 0.2));
+  thickLine(g, 41, cy - 8, 48, cy - 9, 1, edge);
+  rect(g, 44, cy - 5, 2, 2, mix(p.accent, INK, 0.3));
+  rect(g, 47, cy - 5, 2, 2, mix(p.accent, INK, 0.3));
+  put(g, 45, cy - 4, '#ffffff');
+  put(g, 48, cy - 4, '#ffffff');
+  rect(g, 43, cy - 7, 5, 1, INK);
+  // Fog off the shoulders: three stepped plates, each rooted in a cap.
+  for (const [x, d] of [[30, 4], [36, 5], [42, 3]] as [number, number][]) {
+    poly(g, [[x, cy - 8], [x + 3, cy - 8], [x + 5, cy - 8 - d], [x + 2, cy - 8 - d]], pale);
+  }
+  rect(g, 10, ground - 1, 44, 1, edge);
+  void frame;
+  ctx.geo = { cx: 31, cy, rx: 20, ry: 9, hx: 47, hy: cy - 5, hr: 5, legTop: cy + 6, ground };
+}
+
+/** Kitewing: a kite-shaped chick on the ground, low head, one diamond wing. */
+function kitewingChick(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 14 + bob;
+  const mid = p.body;
+  const pale = p.belly;
+  const edge = mix(p.dark, INK, 0.55);
+  // The wing: a diamond frame with the sail in it, one straight spar each way.
+  poly(g, [[25, cy - 10], [47, cy - 14], [50, cy - 4], [32, cy + 2]], lighten(mid, 0.12));
+  thickLine(g, 25, cy - 10, 47, cy - 14, 1, edge);
+  thickLine(g, 47, cy - 14, 50, cy - 4, 1, edge);
+  thickLine(g, 50, cy - 4, 32, cy + 2, 1, edge);
+  thickLine(g, 25, cy - 10, 32, cy + 2, 1, edge);
+  thickLine(g, 27, cy - 6, 48, cy - 6, 1, pale);
+  // The body under the wing: 10 wide, low head forward.
+  poly(g, [[20, cy + 5], [21, cy - 2], [27, cy - 6], [33, cy - 4], [33, cy + 5], [25, cy + 8]], mid);
+  poly(g, [[23, cy], [26, cy - 5], [32, cy - 3], [31, cy + 1], [24, cy + 3]], pale);
+  rect(g, 23, ground - 5, 2, 4, mix(p.dark, mid, 0.3));
+  rect(g, 29, ground - 5, 2, 4, mix(p.dark, mid, 0.3));
+  // Low head: a flat top, one short beak.
+  rect(g, 19, cy - 6, 4, 3, mid);
+  poly(g, [[18, cy - 6], [14, cy - 5], [18, cy - 3]], mix(p.accent, INK, 0.2));
+  rect(g, 19, cy - 7, 2, 2, pale);
+  put(g, 20, cy - 6, '#ffffff');
+  rect(g, 18, cy - 9, 4, 1, INK);
+  rect(g, 17, ground - 1, 20, 1, edge);
+  void frame;
+  ctx.geo = { cx: 29, cy, rx: 14, ry: 9, hx: 20, hy: cy - 6, hr: 5, legTop: cy + 5, ground };
+}
+
+/** Stormcrow: the heavy one. Cliff-slate shoulders, a low head, a long flat wing, a swept
+ *  tail, and a wide low back with no crown at all - crown shards belong to Galecrest. */
+function stormcrowHeavy(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const cy = ground - 20 + bob;
+  const mid = p.body;
+  const pale = p.belly;
+  const slate = mix(p.accent2, INK, 0.35);
+  const edge = mix(p.dark, INK, 0.55);
+  // Long flat wings, level and broad, each with a barbed trailing edge.
+  for (const dir of [-1, 1] as number[]) {
+    poly(g, [[31, cy - 6], [31 + dir * 24, cy - 4], [31 + dir * 23, cy + 4], [31, cy + 4]], dir < 0 ? mid : lighten(mid, 0.08));
+    thickLine(g, 31, cy - 6, 31 + dir * 24, cy - 4, 1, edge);
+    for (let i = 1; i <= 4; i++) {
+      const px = Math.round(31 + dir * 24 * (i / 5));
+      poly(g, [[px, cy + 3], [px + dir * 3, cy + 4], [px + dir * 2, cy + 7]], pale);
+      thickLine(g, px, cy + 3, px + dir * 3, cy + 4, 1, edge);
+    }
+  }
+  // Wide low back with slate shoulders: two slabs, no crown.
+  poly(g, [[22, cy + 6], [24, cy - 4], [30, cy - 8], [38, cy - 7], [43, cy + 1], [41, cy + 8], [25, cy + 10]], mid);
+  rect(g, 26, cy - 6, 5, 3, slate);
+  rect(g, 34, cy - 6, 6, 3, slate);
+  thickLine(g, 26, cy - 6, 31, cy - 6, 1, edge);
+  thickLine(g, 34, cy - 6, 40, cy - 6, 1, edge);
+  // Low head in front of the shoulders, no crest above the skull.
+  poly(g, [[42, cy - 4], [49, cy - 2], [48, cy + 3], [42, cy + 5]], mid);
+  poly(g, [[48, cy - 1], [53, cy + 1], [49, cy + 3]], mix(p.accent, INK, 0.25));
+  rect(g, 44, cy - 2, 2, 2, pale);
+  put(g, 45, cy - 1, '#ffffff');
+  rect(g, 43, cy - 4, 4, 1, INK);
+  // Swept tail: a flat fan of five barbs behind.
+  for (let i = 0; i < 5; i++) {
+    const bx = 22 - i;
+    poly(g, [[bx, cy + 4 + i], [bx - 7, cy + 7 + i], [bx - 5, cy + 10 + i]], i % 2 === 0 ? pale : lighten(mid, 0.1));
+    thickLine(g, bx, cy + 5 + i, bx - 6, cy + 8 + i, 1, edge);
+  }
+  // Two thick legs and hooked talons.
+  for (const x of [28, 37]) {
+    rect(g, x, cy + 8, 3, ground - cy - 8, mix(p.dark, mid, 0.3));
+    poly(g, [[x - 2, ground - 3], [x + 4, ground - 3], [x + 2, ground - 1], [x - 1, ground - 1]], pale);
+  }
+  rect(g, 16, ground - 1, 34, 1, edge);
+  void frame;
+  ctx.geo = { cx: 31, cy, rx: 20, ry: 11, hx: 48, hy: cy - 1, hr: 5, legTop: cy + 8, ground };
+}
+
+/** Breezlet: the smallest thing in the dex. One barb, one curl of the leading edge, and a
+ *  body you can count the pixels of. Not a mini bird. */
+function breezletSpeck(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 6 + bob;
+  const mid = p.body;
+  const pale = p.belly;
+  const edge = mix(p.dark, INK, 0.55);
+  // One swept leading edge, 12 px, that curls at the tip: three straight segments.
+  thickLine(g, 26, cy - 2, 34, cy - 6, 1, mid);
+  thickLine(g, 34, cy - 6, 38, cy - 5, 1, mid);
+  thickLine(g, 38, cy - 5, 39, cy - 2, 1, mid);
+  // One barb off the trailing edge: 2 px out, 3 px back.
+  poly(g, [[33, cy - 5], [35, cy - 2], [32, cy - 1]], pale);
+  put(g, 35, cy - 2, edge);
+  // The body: 5 px wide, with one eye. That is all of it.
+  rect(g, 26, cy - 1, 4, 4, mid);
+  put(g, 28, cy, pale);
+  put(g, 29, cy + 1, '#ffffff');
+  rect(g, 27, cy - 2, 3, 1, INK);
+  // Two 1 px legs, reaching the ground so the rim and the body stay one mass.
+  rect(g, 27, cy + 3, 1, ground - cy - 3, edge);
+  rect(g, 29, cy + 3, 1, ground - cy - 3, edge);
+  rect(g, 24, ground - 1, 10, 1, edge);
+  void frame;
+  ctx.geo = { cx: 28, cy, rx: 7, ry: 4, hx: 28, hy: cy, hr: 3, legTop: cy + 3, ground };
+}
+
+/** Aetherplume: a plume of separate swept slates rising from a small body. The slates are
+ *  counted and spaced, so it reads as a tail with a creature on the front. */
+function aetherplumeSlates(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 10 + bob;
+  const mid = p.body;
+  const pale = p.belly;
+  const slate = mix(p.accent2, INK, 0.2);
+  const edge = mix(p.dark, INK, 0.55);
+  // Five slates, each a separate swept wedge with a gap of 2 px between them, rising and
+  // fanning back. They do not touch each other, only the body.
+  const slates: [number, number, number, number][] = [
+    [-4, 26, 4, 0], [2, 30, 5, 1], [8, 32, 5, 2], [14, 30, 4, 1], [19, 26, 4, 0],
+  ];
+  for (const [dx, h, w, tone] of slates) {
+    const bx = 30;
+    poly(g, [[bx, cy - 2], [bx + dx, cy - 2 - h], [bx + dx + w, cy - 6 - h + 4], [bx + w - 2, cy + 2]], tone === 0 ? lighten(slate, 0.15) : slate);
+    thickLine(g, bx, cy - 2, bx + dx, cy - 2 - h, 1, edge);
+  }
+  // The small body on the front: 10 wide, with two eyes and two feet.
+  poly(g, [[22, cy + 8], [23, cy], [27, cy - 4], [34, cy - 4], [36, cy + 2], [34, cy + 8]], mid);
+  poly(g, [[25, cy + 2], [26, cy - 3], [33, cy - 3], [33, cy + 2], [26, cy + 5]], pale);
+  rect(g, 26, cy + 1, 2, 2, pale);
+  rect(g, 30, cy + 1, 2, 2, pale);
+  put(g, 27, cy + 2, '#ffffff');
+  put(g, 31, cy + 2, '#ffffff');
+  rect(g, 25, cy - 1, 4, 1, INK);
+  rect(g, 29, cy - 1, 4, 1, INK);
+  // Two feet, so the base rim and the body are one piece of ink.
+  rect(g, 25, cy + 7, 2, ground - cy - 7, mix(p.dark, mid, 0.3));
+  rect(g, 31, cy + 7, 2, ground - cy - 7, mix(p.dark, mid, 0.3));
+  rect(g, 20, ground - 1, 18, 1, edge);
+  void frame;
+  ctx.geo = { cx: 30, cy, rx: 12, ry: 12, hx: 30, hy: cy + 1, hr: 5, legTop: cy + 7, ground };
 }
 
 /** Gale, 0.76.41. Cliff-hunter line: Pipwing -> Swoopclaw -> Galecrest.
@@ -9378,7 +9824,6 @@ const SHAPE_BY_NAME: Record<string, Silhouette> = {
   Kindlet: { bulk: 2, stance: 1, neck: 1, lean: 2, back: 'ridge' },
   Joulet: { bulk: -2, stance: 3, neck: 2, lean: 3, back: 'hump' },
   Veilpup: { bulk: -3, stance: -2, neck: -2, back: 'none' },
-  Cloudpup: { bulk: 0, stance: 1, neck: 0, back: 'hump' },
   Voltmane: { bulk: 3, stance: 0, neck: 2, back: 'spikes' },
   Sablet: { bulk: 1, stance: -1, neck: 2, lean: 3, back: 'hump' },
   // ---- quad: the slag and ash lines ----
@@ -9392,7 +9837,6 @@ const SHAPE_BY_NAME: Record<string, Silhouette> = {
   Charco: { bulk: -2, stance: 2, neck: 1, back: 'none' },
   Sootling: { bulk: -3, stance: 3, neck: -2, back: 'none' },
   Quarrycub: { bulk: 2, stance: 1, neck: 1, back: 'shell' },
-  Cloudhound: { bulk: 2, stance: 3, neck: 3, back: 'hump' },
   Sootclaw: { bulk: -2, stance: 2, neck: 2, back: 'spikes' },
   Quarryclaw: { bulk: 2, stance: 0, neck: 0, back: 'shell' },
   // ---- biped: imps, golems, knights, hooded ----
@@ -9415,14 +9859,11 @@ const SHAPE_BY_NAME: Record<string, Silhouette> = {
   Basaltine: { bulk: -3, stance: -1, back: 'shell' },
   Depthlamp: { bulk: -2, stance: 1, neck: 0 },
   Dynamo: { bulk: 2, stance: -1, neck: 1 },
-  Breezlet: { bulk: 1, stance: 1 },
   Shadeling: { bulk: -3, stance: 3, back: 'spikes' },
   Umbrawraith: { bulk: 4, stance: -2, back: 'fin' },
   Mossip: { bulk: -1, stance: 1 },
   // ---- insect: moths ----
-  Mothlet: { bulk: -3, stance: 2, neck: 2 },
   Dimmoth: { bulk: 3, stance: 1, neck: -1 },
-  Veilmoth: { bulk: -2, stance: -1, neck: 2 },
   Gloomwing: { bulk: 1, stance: 1, neck: -2 },
   // ---- serpent: wyrms ----
   Cindertail: { bulk: -2, stance: 1, neck: 2, back: 'ridge' },
@@ -9430,11 +9871,7 @@ const SHAPE_BY_NAME: Record<string, Silhouette> = {
   Arcwyrm: { bulk: 3, stance: -2, neck: 3, back: 'fin' },
   // ---- avian: the repinned birds ----
   Battic: { bulk: -2, stance: -1, neck: 1 },
-  Kitewing: { bulk: -1, stance: 2, neck: 2 },
   Thundershrike: { bulk: 2, stance: -2, neck: -1 },
-  Talonstorm: { bulk: 3, stance: -2, back: 'ridge' },
-  Stormcrow: { bulk: 1, stance: 1, neck: -2 },
-  Swifttail: { bulk: -2, stance: 2, neck: 2 },
 };
 
 function shapeFor(name: string, lineName?: string): Silhouette {
@@ -10056,7 +10493,31 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     geo: {},
   };
   let generic = false;
-  if (species.name === 'Pipwing') {
+  if (species.name === 'Mothlet') {
+    mothletPanels(ctx);
+  } else if (species.name === 'Veilmoth') {
+    veilmothPanels(ctx);
+  } else if (species.name === 'Driftling') {
+    driftlingKite(ctx);
+  } else if (species.name === 'Driftwing') {
+    driftwingSail(ctx);
+  } else if (species.name === 'Swifttail') {
+    swifttailScythe(ctx);
+  } else if (species.name === 'Talonstorm') {
+    talonstormBlades(ctx);
+  } else if (species.name === 'Cloudpup') {
+    cloudpupCaps(ctx);
+  } else if (species.name === 'Cloudhound') {
+    cloudhoundMask(ctx);
+  } else if (species.name === 'Kitewing') {
+    kitewingChick(ctx);
+  } else if (species.name === 'Stormcrow') {
+    stormcrowHeavy(ctx);
+  } else if (species.name === 'Breezlet') {
+    breezletSpeck(ctx);
+  } else if (species.name === 'Aetherplume') {
+    aetherplumeSlates(ctx);
+  } else if (species.name === 'Pipwing') {
     pipwingChick(ctx);
   } else if (species.name === 'Swoopclaw') {
     swoopclawHover(ctx);

@@ -1,6 +1,40 @@
 # Handoff
 
-Updated 2026-12-09 (v0.76.41). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-09 (v0.76.42). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Current build: v0.76.42 - Gale is finished
+
+Done: every Route 1 line, the six stone figures, all of Tide, all of Frost, all of Verdant, and
+**all of Gale** (Pipwing/Swoopclaw/Galecrest, Mothlet/Veilmoth, Driftling/Driftwing,
+Swifttail/Talonstorm, Cloudpup/Cloudhound, Kitewing/Stormcrow, Breezlet, Aetherplume).
+
+Dup audit: **0 pairs >= 0.90, worst 0.871 `Dimmoth / Gloomwing`**, then `Glaciern / Monolith`
+0.868 and `Charhide / Cragjaw` / `Hollowling / Grimlet` 0.867. Motion: **0 ink separated**,
+6200 frames. Renders: `C:\work\wildsign-review\art-0.76.42\`.
+
+**Element order in the dex:** Verdant, Tide, Gale, Ember, Stone, Volt, Frost, Gloom. Verdant,
+Tide, Gale and Frost are done. **Ember is next.**
+
+**Gale rules (in `docs/creature-art.md`):** swept edges only, nothing round; the creature leans so
+the silhouette is asymmetric; the trailing edge is a stair of 2 px x 3 px barbs; three values with
+a dark line under every leading edge and overlap; growth adds barbs, a second feather tier and
+crest slate, never wing size; a carried weight must touch the body; a base rim must touch the body.
+
+**Gale ideas that must not be reused:** Pipwing's pebble, Swoopclaw's two stones, Galecrest's five
+crown shards, Mothlet's two panels, Driftling's open kite, Swifttail's two scythes, Cloudpup's cap
+row, Stormcrow's wide low back with no crown, Breezlet's single barb, Aetherplume's five slates.
+
+**Lessons from this pass:** `accent2` follows the second type, so a "slate" part on an Ember-typed
+creature comes out red - build grey from `belly` and `dark` instead. Rebuild the dup bundle before
+running the audit, or it reports the previous pass.
+
+**Next, Ember in dex order:** Emberling/Cinderpup/Pyrewolf (three stages), Coalit/Slagmaw/Magmafang,
+Wickling/Torchling/Pyrelord, Ashling/Ashwarden, Sootling/Sootclaw, Kindlet/Kindlemaw,
+Charco/Charhide, then Hearthbug, Scoria, Cindertail. After Ember: Stone, Volt, Gloom.
+
+**Tooling:** `scripts/_montage38.mjs <out.png> <cols> <files...>` lays game screenshots on one
+sheet. `art-shots` writes `creature-world-<species>.png` for the names in `WORLD_SPECIES`. Rebuild
+`node_modules/.cache/sheet.mjs` before every 8x sheet.
 
 ## Current build: v0.76.41 - Tide finished, Gale has started
 
