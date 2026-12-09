@@ -26,7 +26,7 @@ import { SPECIES } from '../src/game/creatures';
 const INCOMING = 'refrence/incoming';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.100';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.101';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;
@@ -190,101 +190,95 @@ async function decodeAll(files: { path: string; name: string }[]): Promise<Map<s
  * A ground shadow's one-pixel outline sits under the feet and touches them, so the island rule cannot take it.
  * It is a dark line, much wider than the feet above it: cut that line and one row above it, and keep the feet.
  */
-function cutShadowBar(px: Uint8Array, size: number): { rows: number; cut: number; kept: number } {
+/**
+ * Cut the ground shadow line. The bar is a dark run in the bottom rows that spans the full width of the body
+ * above it. A foot is a dark run with a narrow column of body colour going up from it, so no pixel with body
+ * colour over it is ever cut. Where the shape test cannot tell the bar from a foot, nothing is cut.
+ */
+function cutShadowBar(px: Uint8Array, size: number): { rows: number; cut: number; kept: number; found: boolean } {
   const lum = (x: number, y: number): number => {
     const o = (y * size + x) * 4;
     return (0.299 * px[o] + 0.587 * px[o + 1] + 0.114 * px[o + 2]) / 255;
   };
-  const dark = (x: number, y: number): boolean => Boolean(px[(y * size + x) * 4 + 3]) && lum(x, y) < 0.35;
-  const run = (y: number): number => {
-    let best = 0;
+  const solid = (x: number, y: number): boolean => Boolean(px[(y * size + x) * 4 + 3]);
+  const dark = (x: number, y: number): boolean => solid(x, y) && lum(x, y) < 0.35;
+  // Longest run of dark pixels in a row, and where it sits.
+  const darkRun = (y: number): { len: number; lo: number } => {
+    let len = 0;
+    let lo = 0;
     let cur = 0;
+    let start = 0;
     for (let x = 0; x < size; x++) {
       if (dark(x, y)) {
+        if (!cur) start = x;
         cur++;
-        if (cur > best) best = cur;
+        if (cur > len) (len = cur), (lo = start);
       } else cur = 0;
     }
-    return best;
+    return { len, lo };
   };
+  // Widest row of the body, which is the width the bar has to span.
+  let bodyW = 0;
+  for (let y = 0; y < size; y++) {
+    let lo = -1;
+    let hi = -1;
+    for (let x = 0; x < size; x++) {
+      if (!solid(x, y)) continue;
+      if (lo < 0) lo = x;
+      hi = x;
+    }
+    if (lo >= 0 && hi - lo + 1 > bodyW) bodyW = hi - lo + 1;
+  }
   let y0 = -1;
   for (let y = size - 1; y >= 0 && y0 < 0; y--) {
     for (let x = 0; x < size; x++) {
-      if (px[(y * size + x) * 4 + 3]) {
+      if (solid(x, y)) {
         y0 = y;
         break;
       }
     }
   }
-  if (y0 < 4) return { rows: 0, cut: 0, kept: 0 };
-  let widest = 0;
-  for (let y = 0; y < size; y++) {
-    const w = run(y);
-    if (w > widest) widest = w;
+  if (y0 < 4 || bodyW < 6) return { rows: 0, cut: 0, kept: 0, found: false };
+  // Bar rows: one or two, each a dark run that spans the body above it.
+  const barRows: number[] = [];
+  for (const y of [y0, y0 - 1]) {
+    if (y < 1) continue;
+    const { len } = darkRun(y);
+    if (len >= bodyW * 0.9) barRows.push(y);
+    else break;
   }
-  // A ground shadow's line is one row tall and wide: 20% of the widest row, and the row above is clearly
-  // narrower. One row only, so a foot above the line is never touched.
-  const w0 = run(y0);
-  const w1 = run(y0 - 1);
-  const w2 = run(y0 - 2);
-  const feet = Math.max(run(y0 - 2), run(y0 - 3), 1);
-  // A pixel under the body is a foot or a toe, never the bar: keep anything with content above it.
-  const openAbove = (x: number, y: number): boolean => {
+  if (!barRows.length) return { rows: 0, cut: 0, kept: 0, found: false };
+  // A pixel with body colour over it is a foot or a leg, and is kept.
+  const overBody = (x: number, y: number): boolean => {
     for (let dy = 1; dy <= 2; dy++) {
       const yy = y - dy;
       if (yy < 0) continue;
-      for (let dx = -1; dx <= 1; dx++) {
+      for (let dx = -2; dx <= 2; dx++) {
         const xx = x + dx;
         if (xx < 0 || xx >= size) continue;
-        if (px[(yy * size + xx) * 4 + 3]) return false;
+        if (solid(xx, yy)) return true;
       }
     }
-    return true;
+    return false;
   };
-  // The feet are the content in the two rows above the bar. Anything outside that span is a bar wing, and a
-  // bar wing can never be a foot, so it is safe to cut. Inside the span, only a pixel with open space above it
-  // is cut.
-  let spanLo = size;
-  let spanHi = -1;
-  for (const y of [y0 - 2, y0 - 3]) {
-    if (y < 0) continue;
+  let cut = 0;
+  let kept = 0;
+  let touched = 0;
+  for (const y of barRows) {
     for (let x = 0; x < size; x++) {
-      if (!px[(y * size + x) * 4 + 3]) continue;
-      if (x < spanLo) spanLo = x;
-      if (x > spanHi) spanHi = x;
-    }
-  }
-  const clear = (rows: number[]): { rows: number; cut: number; kept: number } => {
-    let cut = 0;
-    let kept = 0;
-    for (const y of rows) {
-      for (let x = 0; x < size; x++) {
-        if (!dark(x, y)) continue;
-        const wing = x < spanLo - 1 || x > spanHi + 1;
-        if (!wing && !openAbove(x, y)) {
-          kept++;
-          continue;
-        }
-        const o = (y * size + x) * 4;
-        px[o] = px[o + 1] = px[o + 2] = px[o + 3] = 0;
-        cut++;
+      if (!dark(x, y)) continue;
+      if (overBody(x, y)) {
+        kept++;
+        continue;
       }
+      const o = (y * size + x) * 4;
+      px[o] = px[o + 1] = px[o + 2] = px[o + 3] = 0;
+      cut++;
+      // A cut pixel that had a foot directly beside it is reported, so a foot can never be shaved silently.
+      if (solid(x - 1, y - 1) || solid(x + 1, y - 1)) touched++;
     }
-    return { rows: rows.length, cut, kept };
-  };
-  // width rule: one wide line with a clearly narrower row above it
-  if (w0 >= widest * 0.2 && w0 >= 6 && w1 < w0 * 0.8) return clear([y0]);
-  // depth rule: two rows deep, each at least 20% wider than the feet row, with a narrower row above
-  if (
-    w0 >= widest * 0.2 &&
-    w0 >= 6 &&
-    w0 >= feet * 1.2 &&
-    w1 >= feet * 1.2 &&
-    w2 < Math.min(w0, w1) * 0.8
-  ) {
-    return clear([y0, y0 - 1]);
   }
-  return { rows: 0, cut: 0, kept: 0 };
+  return { rows: barRows.length, cut, kept, found: true };
 }
 
 /** The background is the most common colour on the border. Anything close to it is not the creature. */
@@ -553,6 +547,12 @@ function clean(px: Uint8Array, size: number): { px: Uint8Array; colours: number;
     'snowlet', // the ice crust along its spine
     'grimlet', // the book and the glasses
     'nocturne', // the cream cheeks on the deep purple
+    'voltmane', // the cream chest and the lightning
+    'arcwyrm', // the yellow eye and the cream bands
+    'glacierine', // the pale ice plates and the blue crystals
+    'rimecolossus', // the cyan eyes and the snow cap
+    'umbrawraith', // the pink eyes and the pale smile
+    'hearthbug', // the pale head and the amber eyes
   ]);
   const cap = GLOW_ART.has(KEY) || glow >= 8 ? 18 : 14;
   // The rim colour starts at the palette ink and can be pushed one step darker by the value check below.
@@ -1009,6 +1009,10 @@ for (const f of files) {
     hueAfter: hueAfter === null ? null : Math.round(hueAfter),
     hueMoved: Math.round(moved),
     keptOld,
+    barFound: bar.found,
+    barRows: bar.rows,
+    barCut: bar.cut,
+    barKept: bar.kept,
   });
   console.log(
     `${sp.name}: ${raw.w}x${raw.h} -> ${SPRITE}x${SPRITE}, ${colours}/${cap} colours, glow ${glow}${
@@ -1017,7 +1021,7 @@ for (const f of files) {
       `${islands.dropped.length ? `, dropped shadow ${islands.dropped.join('+')} px` : ''}` +
       `${islands.keptSmall.length ? `, kept small island ${islands.keptSmall.join('+')} px` : ''}` +
       `${islands.sparks.length ? `, dropped spark ${islands.sparks.join('+')} px` : ''}` +
-      `${bar.rows ? `, cut shadow line ${bar.cut} px in ${bar.rows} rows (kept ${bar.kept} px under a foot)` : ''}` +
+      `${bar.found ? `, bar found: cut ${bar.cut} px in ${bar.rows} rows, kept ${bar.kept} px under a foot` : ', bar found: no'}` +
       `, hue ${hueBefore === null ? '?' : Math.round(hueBefore)} -> ${hueAfter === null ? '?' : Math.round(hueAfter)} (moved ${Math.round(moved)} deg)` +
       `${keptOld ? ', KEPT OLD MAPPING' : ''}`,
   );

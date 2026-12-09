@@ -1,3 +1,15 @@
+## [0.76.101] — The bar shape test and the last five drawings
+
+### Added
+- Voltmane, Arcwyrm, Glacierine, Rimecolossus and Umbrawraith drawings.
+- Hearthbug redraw, with the pale head and amber eyes checked at 1x and 4x.
+
+### Changed
+- The shadow bar cut uses a shape test: a full-width dark run is the bar, a narrow run under a narrow column is a
+  foot or a leg and is never cut.
+- Every sprite reports whether a bar was found and whether any pixel was kept back.
+- All 83 drawings checked against their field notes.
+
 ## [0.76.100] — Shadow cut after the revert, batch thirteen part one
 
 The hue guard used to revert a sprite by restoring its old rows, and that put the old shadow bar back. The order
