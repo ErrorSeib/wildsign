@@ -45,3 +45,18 @@ buffer, up from 66.
 Mossip reads as a frog with a face. Emberling's head reads and its body does not. Spriglet's face
 reads and the squirrel does not. There is still no pale rim light, because the renderer has no rim
 pass.
+
+### Entry 61 - 0.76.53: rim pass, mood faces, and bodies that are still the weak part
+
+The reference sheets this time were close-ups, so the rules were concrete: eye 6-8 px with a white, a
+pupil, a highlight and a brow; one outline; three tones; detail on the head only; clumps with gaps;
+diagonal poses.
+
+Three changes. Bodies got a shoulder, a waist and a hip, and the tail and legs became separate
+clumps. The renderer got a rim pass - one lighter pixel on the top-left, inside the contour, opt-in
+per species - and a cell compare of all 155 sprites proves only the three changed. Faces now read the
+mood: brow down for attack, eye half shut for hurt.
+
+The honest result: Mossip passes as a creature, Spriglet and Emberling do not, because their torsos
+are still slabs. The next pass should build the body from the animal's chest and shoulder first, the
+way the head was built here.

@@ -1,3 +1,15 @@
+## [0.76.53] — bodies, rim light and mood faces on the three study creatures
+
+Spriglet, Emberling and Mossip get a body with a shoulder, a waist and a hip, a tail or leg built
+from separate clumps, and a face that changes with mood: the brow comes down for an attack and the
+eye half shuts when hurt.
+
+The renderer gains a real rim pass: one 1 px line one step lighter than the body, on the top-left
+edge only, one pixel inside the ink contour. It is opt-in per species, and a cell-by-cell compare of
+the 155-species sheet shows only the three changed - the other 152 are byte-identical.
+
+Verdict: Mossip passes, Spriglet and Emberling do not. See `docs/releases/0.76.53.md`.
+
 ## [0.76.52] — study pass: three creatures with a face
 
 The owner said the creatures have no Pokemon or Coromon feel. This pass changes three only, and it

@@ -1,6 +1,29 @@
 # Handoff
 
-Updated 2026-12-09 (v0.76.52). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-09 (v0.76.53). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Current build: v0.76.53 - rim pass added, three creatures still the only face-first ones
+
+- **The renderer has a rim pass now.** `rimLight()` in `src/game/creatureArt.ts` runs after
+  `finish()` and puts one 1 px line one step lighter than the body on the top-left edge, one pixel
+  inside the ink contour. It is **opt-in per species** through `RIM_LEFT`; every other species keeps
+  the old flat finish. Proof: a cell-by-cell compare of the 155-species sheet shows 3 cells changed
+  and 152 byte-identical.
+- **Faces read the mood.** `heroEye(g, x, y, r, white, brow, mood)`: brow down for attack, eye half
+  shut for hurt, 1-2 px of change.
+- **The three:** Spriglet (squirrel sitting up), Emberling (badger cub crouched), Mossip (toad
+  squatting). Bodies now have a shoulder, a waist and a hip, and the tail, paw and hind leg are
+  separate clumps.
+- **Verdict:** Mossip passes. Spriglet and Emberling do not - their torsos are still slabs. The next
+  art job is to build the **chest and shoulder from the animal first**, then hang the head and limbs
+  on it, and only then convert more species.
+- Render: `C:\work\wildsign-review\art-0.76.53\sheet.html`.
+- Dup 0.872 worst, unchanged. Motion: no weak pose, no still species.
+
+## Open from earlier passes
+
+- 141 species still use the old parts method; 10 use the 0.76.50 real-animal plans; 3 use this pass.
+- Bundle contract: boot chunk about 646 kB against 600 kB - see `docs/releases/0.76.49.md`.
 
 ## Current build: v0.76.52 - STUDY PASS. Three creatures are face-first; the rest are not.
 

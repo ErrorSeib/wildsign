@@ -275,6 +275,36 @@ function palette(
 }
 
 /**
+ * The drawn rim light, for species that ask for it.
+ *
+ * `finish()` lights every top edge the same way, which is a flat band and not a rim: it follows
+ * every bump on the silhouette. This pass puts a single one-pixel line one step lighter than the
+ * body on the top-left edge only, and it stops where a limb covers the body, because that pixel has
+ * its own top edge. It is off for every species not in the set, so no old sprite changes.
+ */
+const RIM_LEFT = new Set(['Spriglet', 'Emberling', 'Mossip']);
+
+function rimLight(g: Grid): void {
+  const h = g.length;
+  const w = g[0].length;
+  const src = g.map((r) => r.slice());
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const c = src[y][x];
+      if (!c || c === INK) continue;
+      const up = y > 0 ? src[y - 1][x] : '';
+      const left = x > 0 ? src[y][x - 1] : '';
+      const upLeft = y > 0 && x > 0 ? src[y - 1][x - 1] : '';
+      // The outer edge is the ink contour, so the rim is the first body pixel inside it: the
+      // pixel above is ink, or empty where the contour has not reached this row yet.
+      const onRim = up === INK || !up || (left === INK && upLeft === INK);
+      if (!onRim) continue;
+      g[y][x] = lighten(c, 0.5);
+    }
+  }
+}
+
+/**
  * Cel finish: interior rim light at the top, rim shadow at the bottom, and a
  * hard one-pixel contour inside the silhouette so it reads on any ground.
  */
@@ -11814,10 +11844,33 @@ function shapeBody(ctx: Ctx): void {
   repairSeams(g);
 }
 
-/** A face eye at study scale: white sclera, dark pupil, one highlight, a brow above. */
-function heroEye(g: Grid, x: number, y: number, r: number, white: string, pupil: string, brow: string): void {
+/** A face eye at study scale, with a brow that reads the mood: down for attack, half shut for hurt. */
+function heroEye(
+  g: Grid,
+  x: number,
+  y: number,
+  r: number,
+  white: string,
+  brow: string,
+  mood: CreatureMood,
+): void {
   ellipse(g, x, y, r, r, white);
-  rect(g, x - 1, y - 1, 2, 3, pupil);
+  if (mood === 'hurt') {
+    // Half shut: the pupil sits low and a lid line covers the top half of the eye.
+    rect(g, x - 1, y + 1, 2, 2, INK);
+    thickLine(g, x - r, y, x + r, y, 1, INK);
+    put(g, x - 1, y + 1, lighten(white, 0.7));
+    thickLine(g, x - r, y - r, x + r, y - r + 2, 1, brow);
+    return;
+  }
+  if (mood === 'attack') {
+    // The pupil swells and the brow comes down level, so the face is angry, not worried.
+    rect(g, x - 1, y - 1, 2, 3, INK);
+    put(g, x - 1, y - 1, lighten(white, 0.7));
+    thickLine(g, x - r - 1, y - r + 1, x + r + 1, y - r + 3, 1, brow);
+    return;
+  }
+  rect(g, x - 1, y - 1, 2, 3, INK);
   put(g, x - 1, y - 1, lighten(white, 0.7));
   thickLine(g, x - r - 1, y - r, x + r + 1, y - r + 1, 1, brow);
 }
@@ -11841,9 +11894,9 @@ function realEye(g: Grid, x: number, y: number, w: number, glow: string): void {
   put(g, x + w - 1, y, glow);
 }
 
-/** Spriglet, study pass: a seed-squirrel sitting up, both eyes on the front, reaching with a paw. */
+/** Spriglet: a seed-squirrel sitting up, a waist under the shoulders, a tail of three clumps. */
 function sprigletHero(ctx: Ctx): void {
-  const { g, p, bob } = ctx;
+  const { g, p, bob, mood } = ctx;
   const ground = 60;
   const top = 4 + bob;
   const coat = mix(p.body, p.belly, 0.3);
@@ -11852,42 +11905,47 @@ function sprigletHero(ctx: Ctx): void {
   const white = lighten(p.belly, 0.62);
   const accent = lighten(p.accent, 0.2);
   const edge = INK;
-  // Body: a pear on its hind legs, shoulders joined to the head with no gap.
-  poly(g, [[17, ground - 1], [15, top + 32], [21, top + 22], [30, top + 18], [38, top + 22], [42, top + 32], [41, ground - 1]], coat);
-  // Tail: a thick curl up the left side, the biggest shape after the head.
-  poly(g, [[18, top + 44], [9, top + 42], [5, top + 28], [8, top + 14], [15, top + 10], [17, top + 20], [12, top + 28], [14, top + 38]], shade);
-  poly(g, [[12, top + 20], [10, top + 28], [14, top + 38], [16, top + 32]], low);
-  // Head: two fifths of the height, cheek wide, muzzle pushed out to the right.
+  // Body with a shoulder, a waist and a hip: three widths, not a slab.
+  poly(g, [[20, ground - 1], [18, top + 40], [20, top + 31], [24, top + 24], [31, top + 20], [38, top + 24], [41, top + 31], [40, top + 40], [39, ground - 1]], coat);
+  rect(g, 26, top + 33, 9, 3, low);
+  // Tail: three clumps with a one pixel gap between them, curling up and back.
+  ellipse(g, 22, top + 45, 5, 4, shade);
+  put(g, 19, top + 43, low);
+  ellipse(g, 17, top + 34, 5, 4, shade);
+  put(g, 14, top + 32, low);
+  ellipse(g, 22, top + 23, 5, 4, shade);
+  put(g, 19, top + 21, low);
+  // Head: two fifths of the height, cheek wide, muzzle out to the right.
   ellipse(g, 33, top + 12, 12, 11, coat);
   poly(g, [[39, top + 15], [48, top + 19], [46, top + 24], [38, top + 23]], coat);
   // Ear: a chunky triangle with an accent tip.
   poly(g, [[27, top + 3], [29, top - 4], [35, top + 4]], coat);
   poly(g, [[28, top - 2], [29, top - 4], [32, top + 1]], accent);
-  // Both eyes, a brow each, and a small mouth under the muzzle.
-  heroEye(g, 29, top + 12, 3, white, INK, shade);
-  heroEye(g, 38, top + 12, 3, white, INK, shade);
+  // The face: two eyes with sclera, a mood brow, a mouth.
+  heroEye(g, 29, top + 12, 3, white, shade, mood);
+  heroEye(g, 38, top + 12, 3, white, shade, mood);
   rect(g, 39, top + 20, 5, 1, INK);
   rect(g, 40, top + 21, 3, 1, low);
   put(g, 47, top + 18, INK);
-  // The seed husk V on the back, in the accent colour, and one tick at the shoulder.
+  // Husk V on the back, and one tick at the shoulder.
   poly(g, [[22, top + 32], [28, top + 23], [32, top + 31], [28, top + 35]], accent);
   poly(g, [[18, top + 40], [21, top + 35], [25, top + 39]], accent);
-  // A reaching forepaw held clear of the chest.
-  poly(g, [[40, top + 24], [49, top + 20], [50, top + 25], [42, top + 29]], coat);
+  // A separate forepaw claw, held clear of the chest.
+  poly(g, [[40, top + 24], [48, top + 20], [50, top + 23], [49, top + 26], [41, top + 28]], coat);
   put(g, 50, top + 21, edge);
   put(g, 50, top + 24, edge);
-  // Two hind legs with a gap between them, each with three toes on the ground line.
+  put(g, 49, top + 26, edge);
+  // Two hind legs with ink between them.
   poly(g, [[19, ground - 12], [27, ground - 12], [28, ground - 1], [17, ground - 1]], coat);
   poly(g, [[31, ground - 12], [39, ground - 12], [40, ground - 1], [30, ground - 1]], coat);
-  for (const x of [19, 22, 25, 32, 35, 38]) put(g, x, ground - 2, shade);
-  // The gap between the legs is ink, so the silhouette is two legs and not one slab.
   rect(g, 28, ground - 11, 2, 11, INK);
+  for (const x of [19, 22, 25, 32, 35, 38]) put(g, x, ground - 2, shade);
   rect(g, 16, ground - 1, 25, 1, edge);
 }
 
-/** Emberling, study pass: a coal badger cub, head joined to its shoulders, crouched to spring. */
+/** Emberling: a coal badger cub, a shoulder hump and a waist, one front leg stepping forward. */
 function emberlingHero(ctx: Ctx): void {
-  const { g, p, bob } = ctx;
+  const { g, p, bob, mood } = ctx;
   const ground = 60;
   const top = 6 + bob;
   const fur = mix(p.body, p.dark, 0.2);
@@ -11896,38 +11954,41 @@ function emberlingHero(ctx: Ctx): void {
   const white = lighten(p.belly, 0.62);
   const accent = lighten(p.accent, 0.2);
   const edge = INK;
-  // Body and head are one mass: rump high on the left, shoulder rising into the head, no gap.
-  poly(g, [[7, ground - 1], [8, top + 30], [15, top + 20], [28, top + 16], [36, top + 18], [40, top + 26], [41, ground - 1]], fur);
+  // Body: rump, waist dip, shoulder hump that carries the head.
+  poly(g, [[8, ground - 1], [9, top + 30], [14, top + 22], [20, top + 16], [28, top + 15], [34, top + 19], [37, top + 26], [40, top + 30], [41, ground - 1]], fur);
+  rect(g, 28, top + 30, 8, 3, shade);
   ellipse(g, 40, top + 12, 12, 11, fur);
   poly(g, [[46, top + 14], [57, top + 19], [55, top + 25], [44, top + 24]], fur);
-  // Ears: chunky triangles rooted in the crown, accent inside.
+  // Ears, accent inside.
   poly(g, [[29, top + 1], [32, top - 6], [37, top + 3]], fur);
   poly(g, [[42, top + 1], [47, top - 6], [51, top + 4]], fur);
   poly(g, [[31, top - 3], [32, top - 6], [35, top]], accent);
   poly(g, [[45, top - 3], [47, top - 6], [49, top]], accent);
-  // The badger mask: a pale stripe down the middle, two dark eye patches, each with an eye.
+  // Mask and pale stripe, with both eyes in the mask and a mood brow each.
   poly(g, [[35, top + 8], [41, top + 4], [48, top + 9], [56, top + 18], [53, top + 21], [45, top + 15], [37, top + 15]], pale);
   poly(g, [[31, top + 7], [36, top + 4], [38, top + 12], [32, top + 13]], shade);
   poly(g, [[43, top + 5], [48, top + 8], [48, top + 14], [42, top + 11]], shade);
-  heroEye(g, 35, top + 9, 3, white, INK, shade);
-  heroEye(g, 45, top + 10, 3, white, INK, shade);
-  // Muzzle: nose at the front, open mouth under it with one white tooth.
+  heroEye(g, 35, top + 9, 3, white, shade, mood);
+  heroEye(g, 45, top + 10, 3, white, shade, mood);
+  // Nose and open mouth with one tooth.
   rect(g, 55, top + 18, 4, 2, INK);
   rect(g, 48, top + 21, 7, 3, INK);
   put(g, 50, top + 21, pale);
   rect(g, 49, top + 24, 5, 1, pale);
-  // Coal seam on the flank with one ember; the accent is used twice, no more.
-  poly(g, [[24, top + 24], [25, top + 34], [28, top + 34], [27, top + 24]], accent);
-  // Front paw reaching forward, hind foot under the rump, a notch of ground between them.
-  poly(g, [[33, ground - 9], [42, ground - 7], [44, ground - 1], [34, ground - 1]], fur);
-  rect(g, 36, ground - 1, 8, 1, INK);
-  rect(g, 8, ground - 7, 8, 4, fur);
-  rect(g, 8, ground - 1, 8, 1, INK);
-  for (const x of [35, 38, 41]) put(g, x, ground - 2, shade);
-  // Ink under the chest and between the paws: the belly is lifted, the legs are separate.
-  rect(g, 16, ground - 3, 17, 2, INK);
-  rect(g, 20, ground - 6, 2, 4, INK);
-  rect(g, 7, ground - 1, 12, 1, edge);
+  // Coal seam on the flank: a dark crack with one ember inside it.
+  rect(g, 22, top + 24, 1, 10, INK);
+  rect(g, 23, top + 24, 1, 10, accent);
+  rect(g, 24, top + 24, 1, 10, INK);
+  put(g, 23, top + 29, lighten(accent, 0.45));
+  // Front leg stepping forward: a clump of its own, cut off the chest by a short angled line.
+  poly(g, [[38, top + 28], [45, top + 31], [47, ground - 1], [40, ground - 1]], mix(fur, p.dark, 0.18));
+  thickLine(g, 37, top + 29, 39, ground - 3, 1, shade);
+  put(g, 46, ground - 2, shade);
+  rect(g, 40, ground - 1, 7, 1, INK);
+  // Hind leg planted under the rump.
+  poly(g, [[9, ground - 9], [17, ground - 7], [18, ground - 1], [9, ground - 1]], fur);
+  rect(g, 9, ground - 1, 9, 1, INK);
+  rect(g, 8, ground - 1, 3, 1, edge);
 }
 
 /** Finlet: a minnow seen from the side, mouth forward, tail down to the floor. */
@@ -11991,9 +12052,9 @@ function coilitSnake(ctx: Ctx): void {
   rect(g, 7, ground - 1, 48, 1, edge);
 }
 
-/** Mossip, study pass: a toad squatting, head merged into the back, two big eyes with sclera. */
+/** Mossip: a toad with a curved back and one hind leg tucked, its knee a bump on the side. */
 function mossipHero(ctx: Ctx): void {
-  const { g, p, bob } = ctx;
+  const { g, p, bob, mood } = ctx;
   const ground = 60;
   const top = 10 + bob;
   const skin = mix(p.body, p.belly, 0.35);
@@ -12002,32 +12063,36 @@ function mossipHero(ctx: Ctx): void {
   const white = lighten(p.belly, 0.62);
   const accent = lighten(p.accent, 0.2);
   const edge = INK;
-  // One squat mass, the head merged into the front of the back.
-  poly(g, [[5, ground - 1], [4, top + 22], [11, top + 9], [25, top + 3], [40, top + 4], [53, top + 13], [58, top + 26], [56, ground - 1]], skin);
-  // Eyes: two domes on top of the head, each with a white eye and a brow.
+  // A back that curves down to the head, a hip, and a belly that does not touch the floor.
+  poly(g, [[6, ground - 2], [4, top + 22], [8, top + 13], [16, top + 6], [26, top + 1], [36, top + 2], [46, top + 8], [54, top + 17], [57, top + 27], [55, ground - 4], [50, ground - 2]], skin);
+  // Eyes: two domes, each with a white eye and a mood brow.
   ellipse(g, 20, top + 7, 7, 6, skin);
   ellipse(g, 43, top + 7, 7, 6, skin);
-  heroEye(g, 20, top + 6, 3, white, INK, shade);
-  heroEye(g, 43, top + 6, 3, white, INK, shade);
-  // Wide mouth, two lip corners, one lit lower lip.
+  heroEye(g, 20, top + 6, 3, white, shade, mood);
+  heroEye(g, 43, top + 6, 3, white, shade, mood);
+  // Wide mouth with two corners.
   rect(g, 17, top + 19, 29, 2, INK);
   rect(g, 19, top + 21, 25, 1, pale);
   put(g, 15, top + 18, INK);
   put(g, 46, top + 18, INK);
-  // Warts in the accent colour, three, on the shoulders only.
+  // Warts, three, on the shoulders.
   ellipse(g, 12, top + 16, 2, 2, accent);
   ellipse(g, 51, top + 16, 2, 2, accent);
   ellipse(g, 32, top + 5, 2, 2, accent);
-  // Front feet with toes and a clear gap between them, a hind leg tucked under the rump.
-  poly(g, [[10, ground - 8], [20, ground - 8], [21, ground - 1], [12, ground - 1]], skin);
-  poly(g, [[44, ground - 8], [54, ground - 8], [52, ground - 1], [43, ground - 1]], skin);
-  for (const x of [12, 15, 18, 45, 48, 51]) put(g, x, ground - 2, shade);
-  // Ink gaps at the ankles: four feet, not one block.
-  rect(g, 20, ground - 8, 2, 8, INK);
-  rect(g, 43, ground - 8, 2, 8, INK);
-  poly(g, [[22, ground - 10], [31, ground - 14], [35, ground - 1], [27, ground - 1]], shade);
-  rect(g, 10, ground - 1, 11, 1, edge);
-  rect(g, 43, ground - 1, 11, 1, edge);
+  // Front feet with toes and a gap between them.
+  poly(g, [[9, ground - 8], [19, ground - 8], [20, ground - 1], [10, ground - 1]], skin);
+  poly(g, [[43, ground - 8], [53, ground - 8], [52, ground - 1], [42, ground - 1]], skin);
+  for (const x of [11, 14, 17, 44, 47, 50]) put(g, x, ground - 2, shade);
+  rect(g, 19, ground - 8, 2, 8, INK);
+  rect(g, 42, ground - 8, 2, 8, INK);
+  // The tucked hind leg: thigh, a knee bump, and a shin back to the foot.
+  poly(g, [[23, ground - 13], [31, ground - 16], [36, ground - 11], [33, ground - 6], [26, ground - 6]], shade);
+  // The knee: a lit bump at the front of the thigh, with ink under it so it reads as a joint.
+  ellipse(g, 34, ground - 12, 2, 2, pale);
+  rect(g, 32, ground - 9, 4, 1, INK);
+  put(g, 35, ground - 13, lighten(pale, 0.3));
+  rect(g, 10, ground - 1, 10, 1, edge);
+  rect(g, 42, ground - 1, 11, 1, edge);
 }
 
 /** Pebblit: a tortoise walking, the shell as the whole mass, head out at the front. */
@@ -12608,6 +12673,8 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
   }
 
   finish(g);
+  // The three study creatures get the drawn rim light; everyone else keeps the flat finish.
+  if (RIM_LEFT.has(species.name)) rimLight(g);
   blinking = false;
   const out = scaleAbout(g, scale);
   // Pose after the scale, not before it: the scale resamples the drawing and can drop a one-pixel
