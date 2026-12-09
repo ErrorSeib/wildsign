@@ -147,3 +147,13 @@ eye family, so the rule is proved before it is spread over the other twenty.
 
 `battlerEye` is the reusable part: slit, round, dot and hollow, each with its own shut-eye. The next
 pass is fourteen hours of the same work, not a new idea.
+
+### Entry 69 - 0.76.61: the exe runs, and there is a console
+
+Priority is Windows until the packaged app works. The unpacked build was launched and its window
+captured with PowerShell: the app has never been started since it was built, and it starts fine.
+
+The console is the other half. It is one component, one command table and one key listener, so it costs
+almost nothing when it is closed, and it writes through the store rather than around it: the battle
+command goes through a named `debugBattle` door instead of making `beginBattle` public, and `speed`
+moves the real stride clock in `motion.ts`.

@@ -1504,6 +1504,14 @@ export class Game {
   }
 
   // --------------------------------------------------------------- battles
+  /**
+   * The console's door into a battle (0.76.61). `beginBattle` is private because nothing in the game
+   * may start one without a roamer or a trainer asking; the debug console is the one exception.
+   */
+  debugBattle(opts: Parameters<Game['beginBattle']>[0]): void {
+    this.beginBattle(opts);
+  }
+
   startWildBattle(): void {
     const zone = this.zone();
     if (!zone.encounters?.length) return;

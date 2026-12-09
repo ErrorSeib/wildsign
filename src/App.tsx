@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { DevConsole } from './ui/DevConsole';
 import type { CSSProperties } from 'react';
 import { ambience } from './game/ambience';
 import { music, themeForBattle, themeForZone } from './game/music';
@@ -227,6 +228,7 @@ export function App() {
           style={overlayStyle}
         >
           {game.screen === 'battle' ? <BattleView /> : null}
+          <DevConsole />
           {p.showFps ? <FpsMeter /> : null}
           {game.toast ? (
             <div className={`toast${game.screen === 'battle' ? ' in-battle' : ''}`}>{game.toast}</div>

@@ -1,3 +1,14 @@
+## [0.76.61] — Windows only: the packaged app launches, and there is a console
+
+The packaged Windows build was started on this machine for the first time and its window was captured
+with PowerShell: it opens at 1296x728, the icon is right, DevTools are off, the save lives in the
+Electron profile on the `app://game` origin, and it needs no dev server.
+
+New cheat and debug console: `~` or F9 opens it, Esc closes it, Up/Down walk the history, and it never
+fires while a text field has focus. Thirteen commands - give, fill, dex, item, money, level, heal,
+battle, warp, time, sigils, speed, help - all writing through the store, so a save after cheating is a
+real save. See `docs/releases/0.76.61.md`.
+
 ## [0.76.60] — style pass one: the Verdant battler set
 
 Four of the 24 Verdant species are redrawn to the battler target: Spriglet (crouched fox, slit eye),

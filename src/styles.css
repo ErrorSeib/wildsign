@@ -4856,3 +4856,27 @@ html.fx-lite .arena-rays {
     height: 128px;
   }
 }
+
+/* The cheat and debug console (0.76.61). Invisible until `~` or F9. */
+.devconsole {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 9999;
+  max-height: 46vh; display: flex; flex-direction: column;
+  background: rgba(6, 9, 13, 0.94); border-top: 1px solid #3a4354;
+  color: #cfd8e3; font: 13px/1.45 ui-monospace, Consolas, monospace;
+  padding: 8px 10px 10px;
+}
+.devconsole-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #7f8ca0;
+  padding-bottom: 6px;
+}
+.devconsole-hint { text-transform: none; letter-spacing: 0; }
+.devconsole-log { overflow-y: auto; padding-bottom: 6px; }
+.devconsole-line { white-space: pre-wrap; }
+.devconsole-line b { color: #e2b76f; font-weight: 600; }
+.devconsole-form { display: flex; align-items: center; gap: 8px; border-top: 1px solid #2a3240; padding-top: 7px; }
+.devconsole-prompt { color: #49a99c; }
+.devconsole-input {
+  flex: 1; background: transparent; border: 0; outline: none;
+  color: #eef4fb; font: inherit;
+}

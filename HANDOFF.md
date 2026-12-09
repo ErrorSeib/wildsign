@@ -1,6 +1,30 @@
 # Handoff
 
-Updated 2026-12-09 (v0.76.60). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-09 (v0.76.61). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Priority: Windows only until the packaged app works
+
+Art style, Android and console are parked.
+
+## Current build: v0.76.61 - packaged app launched, console added
+
+- **The packaged app launches.** `release/desktop/win-unpacked/Wildsign.exe` opens at 1296x728 with the
+  Wildsign icon, no DevTools, no menu bar, no dev server. Saves live in the Electron profile
+  (`%APPDATA%\Wildsign`) on the private `app://game` origin, so they are not browser storage.
+  Screenshots in `C:\work\wildsign-review\app\`.
+- **Review surface:** every pass now ends with the packaged app built and launched. Gates run headless
+  (`headless: true` in `playwright.config.ts`).
+- **Console:** `~` or F9 opens, Esc closes, Up/Down history, never fires from a text field. Commands:
+  `give <species> [level]`, `fill [level]`, `dex <species|all>`, `item <name> [count]`, `money <n>`,
+  `level <n>`, `heal`, `battle <species> [level]`, `warp <zone>`, `time <dawn|day|dusk|night>`,
+  `sigils`, `speed <0.5-3>`, `help`. Code: `src/game/console.ts`, `src/ui/DevConsole.tsx`.
+- **`Game.debugBattle()`** is the console's only door into a battle.
+- **`speed`** divides the real stride clock in `motion.ts`.
+
+## Parked
+
+- Art style pass two: the reference sheets. The owner will send downscaled copies.
+- 20 of 24 Verdant species still use the old build.
 
 ## Current build: v0.76.60 - style pass one, four Verdant battlers
 

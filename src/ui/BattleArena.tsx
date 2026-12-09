@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import { darken, lighten, mix } from '../game/pixel';
 import { hueGap, richScene, rotateHue } from '../game/palette';
+import { timeOfDayLift } from '../game/console';
 import type { Zone } from '../game/zones';
 import type { Weather } from '../game/weather';
 
@@ -291,7 +292,7 @@ export function BattleArena({ zone, accent, shade, weather, calm, trainer }: Pro
   // 0.76.60: turning the sky away from the foe separated it, but the zone sky is so dark that the top
   // of the frame lost its colour. Lift the lightness so the hue still reads, after the turn.
   const turnedSky = hueGap(skyBase, accent) < 45 ? rotateHue(skyBase, 150) : skyBase;
-  const sky = lighten(turnedSky, 0.24);
+  const sky = lighten(turnedSky, timeOfDayLift());
   const style = {
     '--arena-sky': sky,
     '--arena-accent': accent,
