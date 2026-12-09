@@ -923,3 +923,10 @@ the world screenshots, and the audit JSONs. Nothing in that folder is committed.
 Bump `package.json`, write `docs/releases/<version>.md`, commit on `main`;
 `release.yml` gates, packages and publishes a non-draft prerelease. Docs-only
 commits stay on the released version.
+
+## Known gap at closeout
+
+`wildsign-review/gallery.html` covers 143 of 151 species. Eight still have no battle capture
+(Icikle, Cobblet, Loamling, Mossheart, Stalkthorn, Creepcap, Skyswoop, Warblewing); they were never
+in the `SPECIES` list of `scripts/art-shots.mjs` and are added now. Run the capture script once with
+the dev server up, then `python scripts/review-page.py`, and the page is complete.

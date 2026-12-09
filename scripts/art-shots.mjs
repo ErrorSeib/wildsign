@@ -250,7 +250,8 @@ const SPECIES = [
   'Thistlevine', // the hoofed deer line, untouched by the pass
   // The control: no silhouette entry at all, so it must be pixel-identical to v0.61.0.
   'Pyrewolf',
-];
+
+  'Loamling', 'Mossheart', 'Stalkthorn', 'Creepcap', 'Skyswoop', 'Warblewing', 'Icikle'];
 
 const setup = async () => {
   await page.evaluate(async ([urls, names]) => {
