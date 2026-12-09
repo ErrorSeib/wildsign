@@ -1,3 +1,12 @@
+## [0.76.65] — the exes carry the new Spriglet, and all three starters are drawn
+
+Repacked in the fixed order so the installer and the portable exe carry the hand-drawn Spriglet, and
+proved it by launching the packaged app and photographing the creature in the world and in a battle.
+Emberling and Finlet are now drawn the same way as Spriglet, from shared `roundBody()` and `grow()`
+helpers: one polygon body grown a pixel for ink, four tones of one hue, a belly with its own cel edge,
+one big eye and a far eye, brows, a smile, feet or fins set off-centre, one contact shadow. No new
+palette colours. The other 151 species are untouched. See `docs/releases/0.76.65.md`.
+
 ## [0.76.64] — the portable exe runs, and the first hand-drawn Spriglet
 
 The portable copy was refused the single-instance lock by whichever copy was already running and quit a

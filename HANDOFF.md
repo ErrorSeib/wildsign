@@ -1,6 +1,26 @@
 # Handoff
 
-Updated 2026-12-09 (v0.76.64). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-09 (v0.76.65). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Current build: v0.76.65
+
+- **The exes now carry the hand-drawn Spriglet.** Repacked in the fixed order (close, delete
+  `win-unpacked`, bump, build, package, launch) and proved by launching the packaged app: the new
+  Spriglet sits in the world and fights in a battle. Frames in `wildsign-review/art-0.76.65/`.
+- **All three starters are hand drawn:** `sprigletHand()`, `emberlingHand()`, `finletHand()` in
+  `creatureArt.ts`, built on shared `roundBody()` and `grow()` so their weight cannot drift apart.
+  Emberling and Finlet were drawn after the build step, so they are in source and the web build but NOT
+  in the 0.76.65 exes; the next pack picks them up.
+- **Old art kept:** `setPaletteMode('old')` for the pre-0.76.64 bodies, `setPaletteMode('rich3')` for
+  the 0.76.60 battler.
+- **The owner has not answered yes or no.** Do not start the other 151 species until he does.
+- Review sheet: `C:\work\wildsign-reviewrt-0.76.65\sheet.html`.
+- Machine rule: one dev server on 3000, stopped at the end; no parallel build; port 3100 free.
+
+## Parked
+
+- The remaining 151 species still use the old builds; the owner rejected the battler set as "terrifying".
+- Reference sheets: the owner sends downscaled copies.
 
 ## Current build: v0.76.64
 

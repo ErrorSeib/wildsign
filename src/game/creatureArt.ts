@@ -12084,6 +12084,156 @@ function sprigletHero(ctx: Ctx): void {
 
 
 
+
+/**
+ * A round body from a centre and a radius, as a polygon, so it can be grown one pixel for the ink pass.
+ * Shared by the hand-drawn starters so the three have exactly the same construction.
+ */
+function roundBody(cx: number, cy: number, rx: number, ry: number, squash = 0): [number, number][] {
+  const pts: [number, number][] = [];
+  for (let a = 0; a < 40; a++) {
+    const th = (a / 40) * Math.PI * 2;
+    // A body, not a circle: a little wider and flatter at the base.
+    const x = cx + Math.cos(th) * (rx + Math.cos(th) * squash);
+    const y = cy + Math.sin(th) * (ry - Math.sin(th) * squash);
+    pts.push([Math.round(x), Math.round(y)]);
+  }
+  return pts;
+}
+
+/** The same outline grown outward by one pixel, painted in ink under the fill. */
+function grow(pts: [number, number][], cx: number, cy: number): [number, number][] {
+  return pts.map(([x, y]) => [x + Math.sign(x - cx), y + Math.sign(y - cy)] as [number, number]);
+}
+
+/**
+ * Emberling, hand drawn - 0.76.65.
+ *
+ * The same construction as Spriglet, so the starters read as one family: one round body grown a pixel
+ * for the ink outline, fill two pixels inside, four tones of one red with the shadow to the lower right,
+ * a warm cream belly with a cel edge, and one bright flame on the crown as the accent.
+ */
+function emberlingHand(ctx: Ctx): void {
+  const { g, p, bob, mood } = ctx;
+  const ground = 60;
+  const top = 12 + bob;
+  const t = heroTones(p, 'Emberling');
+  const red = t.base;
+  const shade = t.dark;
+  const deep = t.deep;
+  const pale = lighten(p.belly, 0.08);
+  const flame = t.hi;
+  const cx = 42;
+  const cy = top + 24;
+
+  const body = roundBody(cx, cy, 16, 17, 2);
+  poly(g, grow(body, cx, cy), INK);
+  poly(g, body, red);
+
+  // Four tones: shade crescent lower right, pale band upper left, deep base.
+  poly(g, [[cx + 3, cy + 5], [cx + 15, cy - 1], [cx + 15, cy + 10], [cx + 5, cy + 15]], shade);
+  poly(g, [[cx - 12, cy - 7], [cx - 4, cy - 14], [cx + 2, cy - 9], [cx - 8, cy - 3]], lighten(red, 0.2));
+  poly(g, [[cx - 12, cy + 13], [cx + 13, cy + 12], [cx + 10, cy + 16], [cx - 10, cy + 16]], deep);
+
+  // Belly: warm cream, one cel edge, and a single ember inside it.
+  ellipse(g, cx - 2, cy + 10, 10, 6, pale);
+  rect(g, cx - 11, cy + 10, 20, 1, mix(pale, '#7a5a3a', 0.4));
+  put(g, cx - 3, cy + 12, flame);
+  put(g, cx - 2, cy + 12, lighten(flame, 0.4));
+
+  // The flame crown: three tongues, the middle one tallest, the accent colour.
+  const tongue = (bx: number, by: number, w: number, h: number): void => {
+    poly(g, [[bx - w, by], [bx - w + 1, by - h * 0.55], [bx, by - h], [bx + w - 1, by - h * 0.5], [bx + w, by + 1]], flame);
+    thickLine(g, bx - w, by, bx, by - h, 1, INK);
+    thickLine(g, bx, by - h, bx + w, by + 1, 1, INK);
+    thickLine(g, bx, by - h, bx, by - 1, 1, lighten(flame, 0.45));
+  };
+  tongue(cx - 6, cy - 14, 4, 8);
+  tongue(cx + 1, cy - 15, 5, 13);
+  tongue(cx + 8, cy - 13, 3, 7);
+
+  // The face: big eye, smaller far eye, brows, smile.
+  const ex = cx - 5;
+  const ey = cy - 2;
+  battlerEye(g, ex, ey, 7, 'round', EYE_W, INK, mood);
+  battlerEye(g, ex + 12, ey + 1, 4, 'round', EYE_W, INK, mood);
+  thickLine(g, ex - 8, ey - 9, ex - 1, ey - 10, 1, INK);
+  thickLine(g, ex + 7, ey - 8, ex + 14, ey - 7, 1, INK);
+  put(g, ex + 2, ey + 10, INK);
+  put(g, ex + 3, ey + 11, INK);
+  put(g, ex + 4, ey + 10, INK);
+
+  // Feet: two stubs, offset, each with ink under it.
+  rect(g, cx - 12, ground - 4, 9, 4, shade);
+  rect(g, cx - 12, ground - 1, 9, 1, INK);
+  rect(g, cx + 3, ground - 3, 9, 3, shade);
+  rect(g, cx + 3, ground - 1, 9, 1, INK);
+  for (let x = cx - 22; x <= cx + 14; x++) put(g, x, ground, mix(INK, '#1a1410', 0.5));
+}
+
+/**
+ * Finlet, hand drawn - 0.76.65.
+ *
+ * Same construction again: one round blue body, grown a pixel for ink, four tones with the shadow lower
+ * right, a pale cream belly with a cel edge, and the accent on the one feature that carries the species
+ * - the fan tail and the dorsal fin.
+ */
+function finletHand(ctx: Ctx): void {
+  const { g, p, bob, mood } = ctx;
+  const ground = 60;
+  const top = 12 + bob;
+  const t = heroTones(p, 'Finlet');
+  const blue = t.base;
+  const shade = t.dark;
+  const deep = t.deep;
+  const pale = lighten(p.belly, 0.08);
+  const fin = t.hi;
+  const cx = 44;
+  const cy = top + 24;
+
+  // Tail first, so the body's ink overlaps it and they read as one shape.
+  poly(g, [[cx + 12, cy + 2], [cx + 26, cy - 8], [cx + 24, cy + 1], [cx + 27, cy + 8], [cx + 12, cy + 8]], fin);
+  thickLine(g, cx + 12, cy + 2, cx + 26, cy - 8, 1, INK);
+  thickLine(g, cx + 26, cy - 8, cx + 24, cy + 1, 1, INK);
+  thickLine(g, cx + 24, cy + 1, cx + 27, cy + 8, 1, INK);
+  thickLine(g, cx + 27, cy + 8, cx + 12, cy + 8, 1, INK);
+  // Dorsal fin, one accent wedge on the crown.
+  poly(g, [[cx - 6, cy - 15], [cx + 2, cy - 24], [cx + 8, cy - 14]], fin);
+  thickLine(g, cx - 6, cy - 15, cx + 2, cy - 24, 1, INK);
+  thickLine(g, cx + 2, cy - 24, cx + 8, cy - 14, 1, INK);
+
+  const body = roundBody(cx, cy, 15, 17, 3);
+  poly(g, grow(body, cx, cy), INK);
+  poly(g, body, blue);
+
+  poly(g, [[cx + 3, cy + 5], [cx + 14, cy - 1], [cx + 14, cy + 10], [cx + 4, cy + 15]], shade);
+  poly(g, [[cx - 11, cy - 8], [cx - 4, cy - 15], [cx + 2, cy - 10], [cx - 7, cy - 3]], lighten(blue, 0.2));
+  poly(g, [[cx - 11, cy + 13], [cx + 12, cy + 12], [cx + 9, cy + 16], [cx - 9, cy + 16]], deep);
+
+  ellipse(g, cx - 2, cy + 10, 10, 6, pale);
+  rect(g, cx - 11, cy + 10, 20, 1, mix(pale, '#4a6a7a', 0.35));
+  // Gill line, two short strokes, the species mark.
+  thickLine(g, cx - 11, cy - 2, cx - 8, cy + 4, 1, shade);
+  thickLine(g, cx - 9, cy + 1, cx - 6, cy + 7, 1, shade);
+
+  const ex = cx - 5;
+  const ey = cy - 2;
+  battlerEye(g, ex, ey, 6, 'round', EYE_W, INK, mood);
+  battlerEye(g, ex + 11, ey + 1, 4, 'round', EYE_W, INK, mood);
+  thickLine(g, ex - 7, ey - 9, ex - 1, ey - 10, 1, INK);
+  thickLine(g, ex + 6, ey - 8, ex + 13, ey - 7, 1, INK);
+  put(g, ex + 2, ey + 9, INK);
+  put(g, ex + 3, ey + 10, INK);
+  put(g, ex + 4, ey + 9, INK);
+
+  // Pectoral fins as the two lower shapes, offset so the pose is not symmetric.
+  poly(g, [[cx - 10, cy + 8], [cx - 3, cy + 16], [cx - 12, cy + 15]], fin);
+  thickLine(g, cx - 10, cy + 8, cx - 12, cy + 15, 1, INK);
+  poly(g, [[cx + 6, cy + 10], [cx + 12, cy + 15], [cx + 4, cy + 15]], fin);
+  thickLine(g, cx + 6, cy + 10, cx + 12, cy + 15, 1, INK);
+  for (let x = cx - 20; x <= cx + 12; x++) put(g, x, ground, mix(INK, '#101a22', 0.5));
+}
+
 /**
  * Spriglet, hand drawn - 0.76.64.
  *
@@ -12880,13 +13030,15 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     else if (activeMode() === 'rich3') sprigletBattler(ctx);
     else sprigletHand(ctx);
   } else if (species.name === 'Emberling') {
-    emberlingHero(ctx);
+    if (activeMode() === 'old') emberlingHero(ctx);
+    else emberlingHand(ctx);
   } else if (species.name === 'Thistlevine') {
     thistlevineHero(ctx);
   } else if (species.name === 'Briarwold') {
     briarwoldHero(ctx);
   } else if (species.name === 'Finlet') {
-    finletHero(ctx);
+    if (activeMode() === 'old') finletHero(ctx);
+    else finletHand(ctx);
   } else if (species.name === 'Coilit') {
     coilitSnake(ctx);
   } else if (species.name === 'Mossip') {
