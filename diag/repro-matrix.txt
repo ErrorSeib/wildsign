@@ -1,0 +1,4 @@
+﻿== launch matrix 2026-12-09T01:02:45.3029769-08:00
+unpacked, clean                    lived=15s procs_max=4 windows_max=1 exit=alive
+portable exe, clean                lived=1s procs_max=0 windows_max=0 exit=alive
+unpacked, second run               lived=14s procs_max=5 windows_max=1 exit=alive

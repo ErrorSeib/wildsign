@@ -9,6 +9,7 @@
 
 const { app, BrowserWindow, Menu, protocol, shell } = require('electron');
 const fs = require('node:fs/promises');
+const fsSync = require('node:fs');
 const path = require('node:path');
 
 const { adoptLegacyProfile } = require('./profile.cjs');
@@ -43,6 +44,38 @@ protocol.registerSchemesAsPrivileged([
 
 let mainWindow = null;
 
+/**
+ * A log that outlives the window, 0.76.63.
+ *
+ * The window closed itself twice with nothing on stdout to say why, so main-process output and every
+ * renderer failure now go to `diag/main-<time>.log` next to the app data, and an uncaught error is
+ * recorded instead of vanishing.
+ */
+const LOG_DIR = path.join(app.getPath('userData'), 'diag');
+const LOG_FILE = path.join(LOG_DIR, `main-${new Date().toISOString().replace(/[:.]/g, '-')}.log`);
+try {
+  fsSync.mkdirSync(LOG_DIR, { recursive: true });
+} catch {
+  /* a missing log is not worth crashing over */
+}
+function log(...parts) {
+  const line = `${new Date().toISOString()} ${parts.join(' ')}`;
+  try {
+    fsSync.appendFileSync(LOG_FILE, `${line}
+`);
+  } catch {
+    /* ignore */
+  }
+  console.log(line);
+}
+log('boot', `version=${app.getVersion()}`, `log=${LOG_FILE}`);
+process.on('uncaughtException', (error) => {
+  log('uncaughtException', error && error.stack ? error.stack : String(error));
+});
+process.on('unhandledRejection', (reason) => {
+  log('unhandledRejection', reason && reason.stack ? reason.stack : String(reason));
+});
+
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1280,
@@ -68,7 +101,20 @@ function createWindow() {
   });
 
   mainWindow.setMenuBarVisibility(false);
-  mainWindow.once('ready-to-show', () => mainWindow.show());
+  mainWindow.once('ready-to-show', () => {
+    log('window ready-to-show');
+    mainWindow.show();
+  });
+  mainWindow.on('closed', () => log('window closed'));
+  mainWindow.webContents.on('render-process-gone', (_event, details) => {
+    log('render-process-gone', JSON.stringify(details));
+  });
+  mainWindow.webContents.on('did-fail-load', (_event, code, desc, url) => {
+    log('did-fail-load', code, desc, url);
+  });
+  mainWindow.webContents.on('preload-error', (_event, file, error) => {
+    log('preload-error', file, String(error));
+  });
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     // Nothing in the game should open a second Electron window. A real web
@@ -99,6 +145,7 @@ function createWindow() {
 }
 
 if (!app.requestSingleInstanceLock()) {
+  log('single-instance-lock refused; another copy owns it');
   app.quit();
 } else {
   // Saves live in the Chromium profile inside userData, which Electron names
@@ -154,6 +201,9 @@ if (!app.requestSingleInstanceLock()) {
   });
 
   app.on('window-all-closed', () => {
+    log('window-all-closed');
     if (process.platform !== 'darwin') app.quit();
   });
+  app.on('before-quit', () => log('before-quit'));
+  app.on('child-process-gone', (_event, details) => log('child-process-gone', JSON.stringify(details)));
 }

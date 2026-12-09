@@ -1,16 +1,28 @@
 # Handoff
 
-Updated 2026-12-09 (v0.76.62). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-09 (v0.76.63). Read `AGENTS.md` first, then `ROADMAP.md`.
 
 ## Priority: Windows only until the packaged app works
 
-Art style, Android and console are parked.
+## Current build: v0.76.63 - the window stays up, and the three checks pass
 
-## Package order, every pass
+- **Cause of the vanishing window:** the only two runs that lost it were started while
+  electron-builder was still rewriting `win-unpacked`. Never launch during a package build. Order:
+  close, delete `win-unpacked`, build, package, launch.
+- **Logging:** `%APPDATA%\Wildsign\diag\main-<time>.log` records `uncaughtException`,
+  `unhandledRejection`, `render-process-gone`, `did-fail-load`, `preload-error`, `window closed`,
+  `before-quit`, `child-process-gone` and a refused single-instance lock. Read it first next time.
+- **Proven on the live window** (`C:\work\wildsign-review\app63\`): console opens on `~` and
+  `give Spriglet 20`, `money 5000`, `level 20` submit on Enter; F11 fullscreen and back;
+  save survives close and reopen (`Proof`, 5,000, Spriglet Lv20 still there).
+- **Open bug: the portable exe exits in about one second** with no window and no process. Not fixed.
+- **Item names that exist:** Salve, Poultice, Grand Elixir, Burn Balm, Wake Bell, Antidote.
+- Machine rule: one dev server, port 3000, stopped when the pass ends. No parallel build.
 
-**Close any running copy, delete `release\desktop\win-unpacked`, build, package, then launch.** If the
-app must stay open, skip packaging and say so in the notes. Launching first locks the directory and
-electron-builder fails with EBUSY.
+## Parked
+
+- Art style pass two: reference sheets (owner sends downscaled copies).
+- 20 of 24 Verdant species still use the old build.
 
 ## Current build: v0.76.62 - console proven inside the packaged app
 

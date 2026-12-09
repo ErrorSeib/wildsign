@@ -166,3 +166,12 @@ handles Enter in the capture phase and stops it there. That is the whole reason 
 of a screenshot of a dev server.
 
 Package order is now close, delete win-unpacked, build, package, launch.
+
+### Entry 71 - 0.76.63: the window was shot in the back during a repack
+
+Two launches lost their window. Both were started while electron-builder was rewriting win-unpacked,
+so the renderer was reading a bundle that was being replaced. Clean launches live: 22 s watched, and a
+full session of over twenty minutes with the console, F11 and a save across a restart.
+
+The app had no file log, which is why the first diagnosis was a guess. It has one now, and it records
+every way a window can die.

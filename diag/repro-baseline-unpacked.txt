@@ -1,0 +1,25 @@
+﻿== repro 2026-12-09T00:57:55.8225888-08:00 exe=C:\work\wildsign\release\desktop\win-unpacked\Wildsign.exe
+wildsign processes before launch: 0
+launched pid=7700 at 156ms
+t+  2s  procs=4  windows=0
+t+  3s  procs=4  windows=1
+t+  4s  procs=4  windows=1
+t+  5s  procs=4  windows=1
+t+  6s  procs=4  windows=1
+t+  7s  procs=4  windows=1
+t+  8s  procs=4  windows=1
+t+  9s  procs=4  windows=1
+t+ 10s  procs=4  windows=1
+t+ 11s  procs=4  windows=1
+t+ 12s  procs=4  windows=1
+t+ 13s  procs=4  windows=1
+t+ 14s  procs=4  windows=1
+t+ 15s  procs=4  windows=1
+t+ 16s  procs=4  windows=1
+t+ 17s  procs=4  windows=1
+t+ 18s  procs=4  windows=1
+t+ 19s  procs=4  windows=1
+t+ 20s  procs=4  windows=1
+t+ 21s  procs=4  windows=1
+t+ 22s  procs=4  windows=1
+STILL RUNNING after 22s procs=4 windows=1

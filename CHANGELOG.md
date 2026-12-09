@@ -1,3 +1,17 @@
+## [0.76.63] — the vanishing window
+
+The window only vanished in the two runs that were started while electron-builder was still rewriting
+`win-unpacked`: the renderer was loading files that were being replaced under it. Clean launches stay
+up - 22 s watched, and a twenty-minute work session.
+
+The app now writes a log that outlives the window (`%APPDATA%\Wildsign\diag\main-<time>.log`) with
+handlers for uncaught errors, a dead renderer, a failed load and a refused single-instance lock, so a
+future vanish is explained instead of guessed.
+
+Proven on the live window: `~` opens the console and `give`/`money`/`level` submit on Enter, F11 goes
+fullscreen and back, and a save survives closing and reopening the app. See
+`docs/releases/0.76.63.md`.
+
 ## [0.76.62] — the console works inside the packaged app
 
 The packaged exe was launched and driven with real key presses: `~` opens the console, it lists all 13
