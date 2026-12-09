@@ -1,3 +1,16 @@
+## [0.76.52] — study pass: three creatures with a face
+
+The owner said the creatures have no Pokemon or Coromon feel. This pass changes three only, and it
+starts from the reference boards rather than from the parts library: the face is built first, with a
+6 px white sclera, a 2 x 3 pupil, a highlight and a brow, and a mouth you can see.
+
+Spriglet (squirrel sitting up, reaching), Emberling (coal badger cub crouched to spring), Mossip
+(toad squatting). All three are drawn at 90 px of the 96 px sprite buffer, up from about 66, with the
+head at two fifths of the height.
+
+Mossip passes. Emberling's head passes and its body fails. Spriglet passes weakly. See
+`docs/releases/0.76.52.md`.
+
 ## [0.76.50] — method pass: ten creatures built from a real animal
 
 The owner said the shapes read as "AI pixel monsters", all one toy in different colours. That is a

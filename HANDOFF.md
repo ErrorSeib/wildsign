@@ -1,6 +1,27 @@
 # Handoff
 
-Updated 2026-12-09 (v0.76.50). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-09 (v0.76.52). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Current build: v0.76.52 - STUDY PASS. Three creatures are face-first; the rest are not.
+
+- **The method for these three:** face first, then body. Eye = 6 px white sclera, 2 x 3 pupil, one
+  highlight, 1 px brow. Head = two fifths of height. Legs cut apart with ink. Drawn height 90 px of
+  the 96 px sprite buffer (was about 66). Colours: one base, one shadow, one highlight, one accent
+  used three times, one ink outline.
+- **Done this way:** Spriglet (squirrel sitting up), Emberling (badger cub crouched to spring),
+  Mossip (toad squatting). New functions: `sprigletHero`, `emberlingHero`, `mossipHero`, plus
+  `heroEye`. The ten from 0.76.50 keep their older plans; the other 141 rows are untouched.
+- **Verdict:** Mossip passes. Emberling's head passes, body fails. Spriglet passes weakly.
+- **Not done:** the pale rim light on the top-left (the renderer inks one flat outline and has no rim
+  pass), mood-changing eyes, and the bodies are still plain blocks under good heads.
+- Render: `C:\work\wildsign-review\art-0.76.52\sheet.html`, with a reference crop beside each.
+- Motion: no weak pose change, no barely-breathing species. Dup worst pair still 0.872.
+
+## Open from earlier passes
+
+- 141 species still use the old parts method. The next art job is to convert more of them with this
+  face-first order, not to add material rules.
+- Bundle contract: boot chunk 646 kB against 600 kB - see `docs/releases/0.76.49.md`.
 
 ## Current build: v0.76.50 - THE METHOD FOR CREATURE ART CHANGED. Ten of 151 are done.
 

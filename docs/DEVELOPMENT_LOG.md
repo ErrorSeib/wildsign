@@ -30,3 +30,18 @@ and two ink tones checked at 1x.
 Ten of 151 are done. Emberling, Bubblit, Spriglet and Shadeling still read weakly - written up in
 docs/releases/0.76.50.md rather than talked up. Dup holds at 0.872 worst, none of the ten in the top
 eleven pairs.
+
+### Entry 60 - 0.76.52: the face-first study pass
+
+Three creatures, not 151. The boards show mostly environments; only the Sea of Stars coral creature,
+the Monster Sanctuary party line and the Cassette Beasts creature sit large enough to read, so those
+three carried the rules.
+
+What changed is the order of work: the face is drawn first and the body is built around it. Eyes are
+a 6 px white sclera with a 2 x 3 pupil, a highlight and a brow. Heads are two fifths of the body.
+Legs are cut apart with ink so the base is two legs, not a slab. Drawn height is 90 px of the 96 px
+buffer, up from 66.
+
+Mossip reads as a frog with a face. Emberling's head reads and its body does not. Spriglet's face
+reads and the squirrel does not. There is still no pale rim light, because the renderer has no rim
+pass.
