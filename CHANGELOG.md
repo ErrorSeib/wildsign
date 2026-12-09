@@ -1,3 +1,11 @@
+## [0.76.72] — Slagmoor Road complete
+
+The last five Slagmoor species are drawn, so all 20 on the road are hand drawn: Coalit, Gneissel, Sootling,
+Basaltine and Scoria. Basaltine drops the round stone body that scored 0.872 against Monolith and is a
+cluster of upright columns instead. Cobblet is now a dressed stone in a mortar bed, Flintlet a struck blade
+with a flat facet, and Sunbloom has a near-black disc in a pale ring. The full row was viewed at 1x, and the
+pairs that still read alike are named in `docs/releases/0.76.72.md`.
+
 ## [0.76.71] — Slagmoor Road opens
 
 The three look-alike sets are fixed: Fluffin is plump and ground-based, Chirpet slim and long-tailed, Pipwing

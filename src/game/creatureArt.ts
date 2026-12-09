@@ -12120,7 +12120,8 @@ type RouteKind = 'mound' | 'puff' | 'cap' | 'bird' | 'rock' | 'kit' | 'coil' | '
   'acorn' | 'crab' | 'sprout' | 'eel' | 'ray' | 'frond' | 'glob' | 'jelly' | 'gulper' |
   'puddle' | 'tinybird' | 'thorn' | 'vine' | 'fluff' | 'coral' |
   'stalk' | 'bloom' | 'lamp' | 'squid' | 'crest' | 'swirl' | 'bough' |
-  'grit' | 'cobble' | 'shard' | 'beetle' | 'helmet' | 'bat';
+  'grit' | 'cobble' | 'shard' | 'beetle' | 'helmet' | 'bat' |
+  'coal' | 'banded' | 'soot' | 'column' | 'porous';
 
 interface RouteHandSpec {
   kind: RouteKind;
@@ -12176,6 +12177,12 @@ const ROUTE_HAND: Record<string, RouteHandSpec> = {
   Marlbug: { kind: 'beetle', rx: 15, ry: 11, top: 34, mark: 'claws' },
   Quarrycub: { kind: 'helmet', rx: 14, ry: 12, top: 32, mark: 'crack' },
   Battic: { kind: 'bat', rx: 12, ry: 10, top: 30, mark: 'ruff' },
+  // 0.76.72: the last five of Slagmoor Road.
+  Coalit: { kind: 'coal', rx: 16, ry: 13, top: 32, mark: 'crack' },
+  Gneissel: { kind: 'banded', rx: 18, ry: 11, top: 36, mark: 'rings' },
+  Sootling: { kind: 'soot', rx: 14, ry: 12, top: 32, mark: 'ruff' },
+  Basaltine: { kind: 'column', rx: 16, ry: 16, top: 22, mark: 'claws' },
+  Scoria: { kind: 'porous', rx: 13, ry: 16, top: 28, mark: 'dots' },
 };
 
 /**
@@ -12573,13 +12580,14 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
     }
     const disc = roundBody(cx, cy, 10, 10, 0);
     poly(g, grow(disc, cx, cy), INK);
-    poly(g, disc, mix(t.deep, INK, 0.35));
-    poly(g, [[cx - 4, cy - 3], [cx + 1, cy - 5], [cx + 4, cy - 1], [cx - 2, cy + 2]], mix(t.deep, INK, 0.6));
-    for (const [sx, sy] of [[-3, -2], [2, -3], [3, 2], [-2, 3]] as [number, number][]) put(g, cx + sx, cy + sy, accent);
-    // A wide pale ring inside the disc, then the family face larger than the rest of the route's.
-    for (let a = 0; a < 20; a++) {
-      const th = (a / 20) * Math.PI * 2;
-      put(g, Math.round(cx + Math.cos(th) * 7), Math.round(cy + Math.sin(th) * 7), pale);
+    // Near-black disc, so the bright petals and the face separate from it at 1x.
+    poly(g, disc, mix(INK, t.deep, 0.25));
+    poly(g, [[cx - 5, cy - 4], [cx + 2, cy - 6], [cx + 5, cy - 1], [cx - 3, cy + 2]], mix(INK, t.deep, 0.45));
+    for (const [sx, sy] of [[-3, -2], [2, -3], [3, 2], [-2, 3]] as [number, number][]) put(g, cx + sx, cy + sy, mix(accent, '#ffffff', 0.3));
+    // A pale ring at the disc's edge: the value break that makes the disc read as a disc.
+    for (let a = 0; a < 24; a++) {
+      const th = (a / 24) * Math.PI * 2;
+      put(g, Math.round(cx + Math.cos(th) * 9), Math.round(cy + Math.sin(th) * 9), pale);
     }
     battlerEye(g, cx - 4, cy, 6, 'round', EYE_W, INK, mood);
     battlerEye(g, cx + 4, cy, 4, 'round', EYE_W, INK, mood);
@@ -12746,41 +12754,56 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
   }
 
   if (spec.kind === 'cobble') {
-    // A cobblestone: round-topped, set in a pale mortar bed, with one chipped corner.
-    const stone = roundBody(cx, cy + 2, spec.rx, spec.ry, 3);
-    poly(g, grow(stone, cx, cy + 2), INK);
-    poly(g, stone, t.base);
-    poly(g, [[cx - spec.rx + 3, cy - 2], [cx - 4, cy - spec.ry + 2], [cx + 2, cy - 1], [cx - 6, cy + 5]], lighten(t.base, 0.22));
-    poly(g, [[cx + 4, cy + 3], [cx + spec.rx - 1, cy], [cx + spec.rx - 2, cy + spec.ry], [cx + 4, cy + spec.ry]], t.dark);
-    // Mortar bed, pale, with a cel edge. It is the read that says dressed stone.
-    rect(g, cx - spec.rx - 1, cy + spec.ry + 1, spec.rx * 2 + 3, 4, pale);
-    rect(g, cx - spec.rx - 1, cy + spec.ry + 4, spec.rx * 2 + 3, 1, mix(pale, '#6a5a44', 0.4));
-    // One chipped corner, a notch bitten out on the near side.
-    rect(g, cx + spec.rx - 5, cy - 1, 4, 4, INK);
-    rect(g, cx + spec.rx - 4, cy, 3, 3, t.deep);
+    // A dressed stone: square, set on a pale bed with joints up both sides, one chiselled corner. The
+    // joints are the read, and they are nothing like Pebblit's chipped facets.
+    const w = spec.rx - 1;
+    const h = spec.ry - 1;
+    const block: [number, number][] = [
+      [cx - w, cy + h - 2], [cx - w + 2, cy - h], [cx + w - 2, cy - h + 1], [cx + w, cy + h - 3],
+    ];
+    // The bed first: a pale slab under the stone, and a joint up each side.
+    rect(g, cx - w - 3, cy + h, (w + 3) * 2, 4, pale);
+    rect(g, cx - w - 3, cy + h + 3, (w + 3) * 2, 1, mix(pale, '#6a5a44', 0.45));
+    rect(g, cx - w - 3, cy - h + 1, 3, h + 3, pale);
+    rect(g, cx + w, cy - h + 2, 3, h + 2, pale);
+    poly(g, grow(block, cx, cy), INK);
+    poly(g, block, t.base);
+    poly(g, [[cx - w + 3, cy - h + 2], [cx + w - 4, cy - h + 3], [cx + w - 5, cy - 1], [cx - w + 4, cy - 2]], lighten(t.base, 0.24));
+    poly(g, [[cx - w + 4, cy + 1], [cx + w - 5, cy], [cx + w - 4, cy + h - 4], [cx - w + 3, cy + h - 3]], t.dark);
+    // The chiselled corner: two hard cuts, not a bite.
+    thickLine(g, cx + w - 6, cy - h + 1, cx + w - 2, cy - h + 5, 1, INK);
+    thickLine(g, cx - w + 2, cy + h - 6, cx - w + 6, cy + h - 2, 1, INK);
     eyes(cx - 5, cy - 1, 6, 4);
-    for (let x = cx - spec.rx - 2; x <= cx + spec.rx + 2; x++) put(g, x, ground, mix(INK, '#120f0c', 0.5));
+    for (let x = cx - w - 4; x <= cx + w + 4; x++) put(g, x, ground, mix(INK, '#120f0c', 0.5));
     return;
   }
 
   if (spec.kind === 'shard') {
-    // Flint: a struck blade. Tall, angular, one sharp tip and a fresh flake face.
+    // Flint: a struck blade with a body in it. A broad base tapers hard to a sharp point; the near face
+    // is one unbroken flat facet, pale, and the far face is stepped with flake scars. The hard straight
+    // edge and the flat plane are what keep it off a leaf.
+    const tipY = cy - spec.ry + 1;
     const blade: [number, number][] = [
-      [cx - 7, ground - 2], [cx - 9, cy + 6], [cx - 2, cy - spec.ry], [cx + 5, cy + 2],
-      [cx + 8, cy + 9], [cx + 5, ground - 2],
+      [cx - 9, ground - 2], [cx - 7, cy + 4], [cx - 3, tipY + 6], [cx + 2, tipY],
+      [cx + 11, cy + 3], [cx + 12, ground - 2],
     ];
     poly(g, grow(blade, cx, cy + 6), INK);
     poly(g, blade, t.base);
-    // The flake face: one long pale facet down the near side, one dark facet behind.
-    poly(g, [[cx - 7, ground - 3], [cx - 8, cy + 6], [cx - 2, cy - spec.ry + 1], [cx + 1, cy + 2], [cx - 1, ground - 3]], lighten(t.base, 0.28));
-    poly(g, [[cx + 1, cy + 2], [cx + 5, cy + 2], [cx + 7, cy + 9], [cx + 4, ground - 3]], t.dark);
-    thickLine(g, cx - 1, cy - spec.ry + 4, cx + 1, cy + 2, 1, INK);
-    // Two flake scars across the face.
-    thickLine(g, cx - 6, cy + 5, cx + 2, cy + 8, 1, t.deep);
-    thickLine(g, cx - 5, cy + 10, cx + 1, cy + 12, 1, t.deep);
-    ellipse(g, cx, ground - 3, 5, 2, pale);
-    eyes(cx - 3, cy + 2, 5, 3);
-    for (let x = cx - 10; x <= cx + 9; x++) put(g, x, ground, mix(INK, '#120f0c', 0.5));
+    // The flat facet: one straight-edged plane down the near half, pale and unbroken.
+    poly(g, [[cx - 8, ground - 3], [cx - 6, cy + 4], [cx - 3, tipY + 7], [cx, tipY + 3], [cx - 1, cy + 6], [cx - 1, ground - 3]], lighten(t.base, 0.34));
+    thickLine(g, cx - 1, tipY + 3, cx - 1, ground - 3, 1, INK);
+    // The struck face: hard steps behind the facet.
+    poly(g, [[cx, tipY + 3], [cx + 11, cy + 3], [cx + 12, ground - 3], [cx - 1, ground - 3]], t.dark);
+    thickLine(g, cx + 1, cy + 8, cx + 11, cy + 6, 1, INK);
+    thickLine(g, cx + 1, cy + 15, cx + 12, cy + 14, 1, INK);
+    // Two conchoidal scars on the flat face, short and straight.
+    thickLine(g, cx - 6, cy + 12, cx - 3, cy + 15, 1, t.deep);
+    thickLine(g, cx - 5, cy + 19, cx - 2, cy + 21, 1, t.deep);
+    // The point: a pale run right up to the tip.
+    thickLine(g, cx + 1, tipY + 1, cx - 1, tipY + 5, 1, lighten(t.base, 0.55));
+    ellipse(g, cx + 2, ground - 3, 7, 2, pale);
+    eyes(cx - 1, cy + 2, 6, 4);
+    for (let x = cx - 12; x <= cx + 14; x++) put(g, x, ground, mix(INK, '#120f0c', 0.5));
     return;
   }
 
@@ -12863,6 +12886,140 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
     ellipse(g, cx, cy + 10, 4, 2, pale);
     eyes(cx - 3, cy + 1, 5, 3);
     for (let x = cx - 14; x <= cx + 14; x++) put(g, x, ground, mix(INK, '#101a22', 0.4));
+    return;
+  }
+
+  if (spec.kind === 'coal') {
+    // Coal: a near-black lump split by a bright crack network, with embers glowing at the base. The
+    // colour carries it, and no other route stone is dark.
+    const lump: [number, number][] = [
+      [cx - spec.rx, cy + 5], [cx - spec.rx + 4, cy - 5], [cx - 6, cy - spec.ry], [cx + 5, cy - spec.ry + 2],
+      [cx + spec.rx - 2, cy - 2], [cx + spec.rx, cy + 7], [cx + 6, cy + spec.ry], [cx - 8, cy + spec.ry - 2],
+    ];
+    poly(g, grow(lump, cx, cy), INK);
+    poly(g, lump, mix(INK, t.deep, 0.55));
+    poly(g, [[cx - spec.rx + 4, cy - 2], [cx - 5, cy - spec.ry + 1], [cx + 4, cy - spec.ry + 4], [cx - 2, cy - 3]], mix(INK, t.base, 0.35));
+    poly(g, [[cx + 3, cy + 4], [cx + spec.rx - 2, cy], [cx + spec.rx - 3, cy + 8], [cx + 4, cy + spec.ry - 2]], INK);
+    // The crack network: three bright branches off one seam.
+    const seam: [number, number][] = [[cx - 10, cy + 8], [cx - 3, cy + 2], [cx + 2, cy + 5], [cx + 10, cy - 1]];
+    for (let i = 0; i < seam.length - 1; i++) {
+      thickLine(g, seam[i][0], seam[i][1], seam[i + 1][0], seam[i + 1][1], 1, accent);
+    }
+    thickLine(g, cx - 3, cy + 2, cx - 6, cy - 4, 1, accent);
+    thickLine(g, cx + 2, cy + 5, cx + 6, cy + 9, 1, accent);
+    // Embers at the base, hot against the black.
+    for (const ex of [-8, -2, 5]) {
+      put(g, cx + ex, cy + spec.ry - 2, lighten(accent, 0.35));
+      put(g, cx + ex, cy + spec.ry - 1, accent);
+    }
+    eyes(cx - 5, cy - 2, 6, 4);
+    for (const lx of [-9, 4]) {
+      rect(g, cx + lx, cy + spec.ry - 1, 5, ground - cy - spec.ry + 1, INK);
+      rect(g, cx + lx + 1, cy + spec.ry - 1, 3, ground - cy - spec.ry, t.deep);
+    }
+    return;
+  }
+
+  if (spec.kind === 'banded') {
+    // Gneissel: a flat-topped slab of banded rock, stepped down at the sides. The flat top is the read:
+    // it cannot be taken for a mushroom cap or a round boulder.
+    const topY = cy - 10;
+    const slab: [number, number][] = [
+      [cx - 16, ground - 3], [cx - 15, topY + 3], [cx - 11, topY], [cx + 10, topY], [cx + 14, topY + 4],
+      [cx + 16, cy + 6], [cx + 12, ground - 3],
+    ];
+    poly(g, grow(slab, cx, cy), INK);
+    poly(g, slab, t.base);
+    // Bands: pale and dark layers cut straight across the slab, following its width.
+    for (const [y0, col] of [[-7, lighten(t.base, 0.4)], [-4, mix(INK, t.dark, 0.4)], [0, t.deep], [4, lighten(t.base, 0.22)]] as [number, string][]) {
+      for (let x = -14; x <= 14; x++) {
+        const yy = cy + y0 + Math.round(Math.sin((x + 6) / 5) * 1.2);
+        if (yy <= ground - 2 && Math.abs(x) <= 15 - (yy > cy + 2 ? Math.abs(x) > 12 ? 3 : 0 : 0)) put(g, cx + x, yy, col);
+      }
+    }
+    // The flat top: one pale plane, hard edged.
+    rect(g, cx - 10, topY + 1, 20, 2, lighten(t.base, 0.3));
+    thickLine(g, cx - 11, topY + 3, cx + 10, topY + 3, 1, INK);
+    // A stepped edge on the near side, so the slab reads as cut rock.
+    rect(g, cx + 11, cy + 6, 5, ground - cy - 9, t.dark);
+    rect(g, cx + 10, cy + 6, 1, ground - cy - 9, INK);
+    poly(g, [[cx - 14, cy - 1], [cx - 8, cy - 4], [cx - 1, cy - 1], [cx - 9, cy + 3]], lighten(t.base, 0.16));
+    ellipse(g, cx - 2, ground - 2, 9, 3, pale);
+    eyes(cx - 6, cy + 2, 5, 3);
+    for (let x = cx - 17; x <= cx + 18; x++) put(g, x, ground, mix(INK, '#120f0c', 0.5));
+    return;
+  }
+
+  if (spec.kind === 'soot') {
+    // Sootling: a soft grey puff that trails wisps. Soft edges and drifting flakes; no stone is soft.
+    const puff = roundBody(cx, cy + 2, spec.rx, spec.ry, 4);
+    poly(g, grow(puff, cx, cy + 2), INK);
+    poly(g, puff, mix(t.base, '#3a3a3e', 0.45));
+    poly(g, [[cx - spec.rx + 4, cy - 1], [cx - 4, cy - spec.ry + 2], [cx + 2, cy - 1], [cx - 7, cy + 5]], mix(t.base, '#6a6a70', 0.5));
+    poly(g, [[cx + 3, cy + 4], [cx + spec.rx - 1, cy + 1], [cx + spec.rx - 2, cy + spec.ry + 1], [cx + 3, cy + spec.ry + 1]], mix(INK, t.deep, 0.5));
+    // Wisps: two short trails of flakes drifting off the crown, the species read.
+    for (const [wx, wy] of [[-6, -spec.ry], [4, -spec.ry + 1]] as [number, number][]) {
+      for (let i = 0; i < 4; i++) {
+        put(g, cx + wx + i * 2, cy + wy - i * 2, i < 2 ? mix(t.base, '#8a8a90', 0.5) : INK);
+      }
+    }
+    // Soot flakes on the body, small and hard against the soft fill.
+    for (const [fx, fy] of [[-8, 2], [-1, 5], [6, 1], [2, -3]] as [number, number][]) put(g, cx + fx, cy + fy, mix(INK, t.deep, 0.4));
+    ellipse(g, cx - 1, cy + spec.ry - 2, 7, 3, mix(t.base, '#8a8a90', 0.55));
+    eyes(cx - 5, cy - 2, 6, 4);
+    for (let x = cx - spec.rx - 2; x <= cx + spec.rx + 2; x++) put(g, x, ground, mix(INK, '#101014', 0.4));
+    return;
+  }
+
+  if (spec.kind === 'column') {
+    // Basaltine: a cluster of hexagonal columns, tall in the middle and stepped down at the sides. It is
+    // the only upright stone on either route, which keeps it clear of Monolith in the duplicate audit.
+    const col = (bx: number, top: number, w: number, col2: string): void => {
+      const pts: [number, number][] = [
+        [bx - w, top + 4], [bx - w + 2, top], [bx + w - 2, top], [bx + w, top + 4], [bx + w, ground - 1], [bx - w, ground - 1],
+      ];
+      poly(g, grow(pts, bx, (top + ground) / 2), INK);
+      poly(g, pts, col2);
+      // Flat top with one lighter face, the hexagonal read.
+      poly(g, [[bx - w + 2, top + 1], [bx + w - 3, top + 1], [bx + w - 5, top + 5], [bx - w + 3, top + 5]], lighten(col2, 0.32));
+      thickLine(g, bx - w + 2, top + 5, bx + w - 3, top + 5, 1, INK);
+      // Two joint lines across the column.
+      thickLine(g, bx - w + 1, top + 12, bx + w - 1, top + 12, 1, INK);
+      thickLine(g, bx - w + 1, top + 19, bx + w - 1, top + 19, 1, INK);
+      // One shade edge down the far side.
+      rect(g, bx + w - 3, top + 6, 3, ground - top - 8, t.dark);
+    };
+    col(cx - 11, cy - 6, 6, t.base);
+    col(cx + 10, cy - 2, 6, t.base);
+    col(cx, cy - spec.ry, 7, lighten(t.base, 0.12));
+    // Moss at the foot, pale, so the cluster sits on the ground.
+    for (let x = cx - 18; x <= cx + 16; x++) put(g, x, ground, mix(INK, '#120f0c', 0.5));
+    eyes(cx - 4, cy + 2, 5, 3);
+    return;
+  }
+
+  if (spec.kind === 'porous') {
+    // Scoria: a bulbous rock full of holes. The pores are the read, and they are punched, not drawn as
+    // cracks, so it stays apart from Coalit and Pebblit.
+    const body = roundBody(cx, cy + 4, spec.rx, spec.ry, 5);
+    poly(g, grow(body, cx, cy + 4), INK);
+    poly(g, body, mix(t.base, t.deep, 0.25));
+    // A broken top edge: three hard chips, so a tall scoria lump is not a boulder with a lid.
+    for (const [bx2, by2] of [[-6, -spec.ry + 3], [1, -spec.ry + 4], [7, -spec.ry + 6]] as [number, number][]) {
+      put(g, cx + bx2, cy + 4 + by2, INK);
+      put(g, cx + bx2 + 1, cy + 5 + by2, t.dark);
+    }
+    poly(g, [[cx - spec.rx + 4, cy - 1], [cx - 5, cy - spec.ry + 3], [cx + 1, cy - 1], [cx - 7, cy + 6]], lighten(t.base, 0.2));
+    poly(g, [[cx + 4, cy + 5], [cx + spec.rx - 1, cy + 1], [cx + spec.rx - 3, cy + spec.ry + 2], [cx + 4, cy + spec.ry + 2]], mix(t.deep, INK, 0.35));
+    // Pores: inked holes of mixed size, each with one pale rim pixel so they read as holes.
+    const pores: [number, number, number][] = [[-9, -4, 3], [-2, -6, 2], [4, -5, 2], [9, 0, 3], [-7, 3, 3], [1, 2, 2], [8, 6, 3], [-12, 6, 2], [-2, 9, 3], [5, -1, 1]];
+    for (const [px2, py2, r] of pores) {
+      ellipse(g, cx + px2, cy + py2, r, r, INK);
+      put(g, cx + px2 - r + 1, cy + py2 - r, lighten(t.base, 0.3));
+    }
+    ellipse(g, cx - 1, cy + spec.ry + 2, 7, 3, pale);
+    eyes(cx - 5, cy - 1, 6, 4);
+    for (let x = cx - spec.rx - 2; x <= cx + spec.rx + 2; x++) put(g, x, ground, mix(INK, '#120f0c', 0.5));
     return;
   }
 
