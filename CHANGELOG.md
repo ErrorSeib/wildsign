@@ -1,3 +1,13 @@
+## [0.76.81] — Style test: Spriglet three ways
+
+A test pass, not production art. The owner rejected the current creature style, so the method is on trial
+instead of the roster. `scripts/style-test.ts` draws the same creature, Spriglet, three times at 64x64, in a
+new build order: pose first, silhouette first, curved ink with varied weight, cute proportions, a real eye
+with two iris tones and a highlight, an expression, hand-placed tones with a rim light and a contact shadow,
+and small details where the eye lands. The three are a cute chibi, a dynamic action pose and a storybook
+read. Nothing in the game changed: no zone, no dex, no species art. The review folder is
+`C:\work\wildsign-review\style-test-0.76.81`.
+
 ## [0.76.80] — Polish, pairs, and the Slagworks notes
 
 Drawing only, no pack. Dynamo gets a real crank handle with a grip and a copper terminal, Glacierine a tall
