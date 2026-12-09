@@ -1,3 +1,13 @@
+## [0.76.77] — The Foundry Yard complete
+
+The exes were packed first. Cindertail stands upright with a thick segmented ember tail, Kindlet is a twisted
+wick with a flame, Charhide has flat plates with dark corners and a bare head, and Loamling's sprout is its
+tallest shape. Monolith gets its own plan: one tall standing stone with a cut opening that holds the eye, a
+worn base and two worn bands, so it is not Basaltine's three columns. Eleven more species close the zone:
+Obsidrake, Capacitoad, Dynamo, Thundershrike, Voltmane, Arcwyrm, Glacierine, Rimecolossus, Umbrawraith and
+Nightwarden. The Foundry Yard is 22 of 22. The row was viewed at 1x and the weak sprites and look-alike pairs
+are named in `docs/releases/0.76.77.md`.
+
 ## [0.76.76] — eight fixes, Foundry Yard opens
 
 Ashling becomes a light with a warm centre and six big flakes, Flurrit gets a thick three-value coil with its
