@@ -1,3 +1,11 @@
+## [0.76.71] — Slagmoor Road opens
+
+The three look-alike sets are fixed: Fluffin is plump and ground-based, Chirpet slim and long-tailed, Pipwing
+small with a big head; Rootling is now bare so only Mossip wears a crown; Sunbloom has a wider disc and a
+larger face. `spritesheet.ts` no longer fails on long name lists (it hit the Windows path limit). Slagmoor
+Road, the next route, has its first six species on plans no Route 1 species uses. See
+`docs/releases/0.76.71.md`.
+
 ## [0.76.70] — the route, closed
 
 The last seven Millrace Path species are drawn on plans no other route species uses, including Boughbeast,

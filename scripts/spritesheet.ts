@@ -153,7 +153,14 @@ list.forEach((sp, i) => {
   }
 });
 
-const file = `shots/art/${group.replace(/[^a-z0-9]/gi, '-')}-x${scale}.png`;
+// Windows refuses a path over 260 characters, so a long list of names cannot be the file name. A group
+// bigger than a handful of species is named `first-to-last-<count>` instead of spelling out every one.
+const slug = group.replace(/[^a-z0-9]/gi, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
+const shortName =
+  slug.length <= 70
+    ? slug
+    : `${list[0].name.toLowerCase()}-to-${list[list.length - 1].name.toLowerCase()}-${list.length}`;
+const file = `shots/art/${shortName}-x${scale}.png`;
 writeFileSync(file, png(width, height, px));
 console.log(`${file}  ${width}x${height}  ${list.length} species`);
 for (let r = 0; r < rows; r++) {
