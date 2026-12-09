@@ -1,3 +1,13 @@
+## [0.76.76] — eight fixes, Foundry Yard opens
+
+Ashling becomes a light with a warm centre and six big flakes, Flurrit gets a thick three-value coil with its
+head clear of the body, Chillbug gets overlapping plates with dark edges and a rim inside the outline, and
+Thistlevine stands upright with a wider body and a bigger head. The five Cairn pairs are pulled apart by
+build: Mothlet's closed tent against Dimmoth's open V, Frostcub on four legs against Snowlet's crouch, and
+Hollowling reduced to a plain shell. The Foundry Yard opens with ten species, highest weight first: Slagmaw,
+Charhide, Cindertail, Ashwarden, Loamling, Wickling, Cinderpup, Kindlet, Charco and Hearthbug. The row was
+viewed at 1x and the weak sprites and look-alike pairs are named in `docs/releases/0.76.76.md`.
+
 ## [0.76.75] — Cairn Hollow complete
 
 The exes were packed first and carry the 0.76.74 Cairn art. Ashling gets a clear core with counted flakes
