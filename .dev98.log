@@ -1,0 +1,13 @@
+
+> wildsign@0.76.97 dev
+> vite
+
+
+  [32m[1mVITE[22m v5.4.10[39m  [2mready in [0m[1m755[22m[2m[0m ms[22m
+
+  [32m➜[39m  [1mLocal[22m:   [36mhttp://localhost:[1m3000[22m/[39m
+  [32m➜[39m  [1mNetwork[22m: [36mhttp://100.85.158.102:[1m3000[22m/[39m
+  [32m➜[39m  [1mNetwork[22m: [36mhttp://10.0.0.247:[1m3000[22m/[39m
+  [32m➜[39m  [1mNetwork[22m: [36mhttp://172.27.160.1:[1m3000[22m/[39m
+[2m2:16:22 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/ui/BattleArena.tsx, /src/ui/WorldView.tsx, /src/ui/sprites.tsx[22m
+[2m2:27:20 PM[22m [36m[1m[vite][22m[39m [32mhmr update [39m[2m/src/ui/sprites.tsx[22m

@@ -1,3 +1,26 @@
+## [0.76.98] — Palette slate, one-row shadow line, whole-set reproof
+
+No new art. Three fixes, and every one of the 70 sprites was rebuilt through them.
+
+**A slate blue is in the palette.** The table had mystic purple at #6658A6 and sky blue at #3FA9E8 and nothing
+between them, so every blue-grey body landed on the purple and came out violet. `slate: #6E7F96` joins the extra
+hues, with the same seven-step ramp as the others, so slate stays slate. This fixes the palette, not the art. Sixty-eight of the seventy sprites changed colour;
+twenty-eight moved hue by more than 8 degrees. The biggest movers: gritling +169 (tan to blue-grey), ashling
+-138, pebblit -120, charco -119, scoria -80.
+
+**The shadow-line test is tighter.** The old test wanted the dark foot line to be 50% wider than the feet and cut
+two rows. The new one wants a line that is 20% of the widest row, at least 6 px wide, with the row above clearly
+narrower than it, and it cuts exactly one row — so a foot above the line is never touched. It fired on
+18 sprites, and it now takes Cindertail. It still does not take Cobblet or Scoria: their bar is not one row, it
+is two, so the one-row test passes over them. No foot was touched on any sprite.
+
+**The spark rule** from 0.76.97 stays: a detached piece under 20 px of area is dropped, by size only. It fired on
+10 sprites this run.
+
+### Value gaps still under 100
+
+shadeling 43, krakenet 52, obsidrake 66, battic 68, boughbeast 68, hearthbug 77, sablet 81. That is 7 of 70.
+
 ## [0.76.97] — Batch twelve, part two
 
 Flintlet, Marlbug, Quarrycub, Gneissel and Capacitoad came in at 1024px, and Thistlewick came back redrawn with

@@ -207,6 +207,9 @@ export const EXTRA_HUES: Record<string, string> = {
   plum: '#8C3F86',
   sand: '#D9B36A',
   ice: '#9BE3F0',
+  // A blue-grey. Without this a slate body had no landing place between mystic purple and sky blue, so
+  // everything blue-grey came out violet. The ramp keeps the hue, so a slate stays a slate.
+  slate: '#6E7F96',
 };
 
 const RICH: string[] = [];

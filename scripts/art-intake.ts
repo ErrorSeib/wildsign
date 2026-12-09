@@ -26,7 +26,7 @@ import { SPECIES } from '../src/game/creatures';
 const INCOMING = 'refrence/incoming';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.97';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.98';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;
@@ -182,21 +182,20 @@ function cutShadowBar(px: Uint8Array, size: number): { rows: number; cut: number
     const w = run(y);
     if (w > widest) widest = w;
   }
+  // A ground shadow's line is one row tall and wide: 20% of the widest row, and the row above is clearly
+  // narrower. One row only, so a foot above the line is never touched.
   const w0 = run(y0);
-  let wUp = 0;
-  for (let y = y0 - 1; y >= y0 - 3; y--) wUp = Math.max(wUp, run(y));
-  const bar = w0 >= widest * 0.45 && w0 >= wUp * 1.5;
+  const w1 = run(y0 - 1);
+  const bar = w0 >= widest * 0.2 && w0 >= 6 && w1 < w0 * 0.8;
   if (!bar) return { rows: 0, cut: 0 };
   let cut = 0;
-  for (const y of [y0, y0 - 1]) {
-    for (let x = 0; x < size; x++) {
-      if (!dark(x, y)) continue;
-      const o = (y * size + x) * 4;
-      px[o] = px[o + 1] = px[o + 2] = px[o + 3] = 0;
-      cut++;
-    }
+  for (let x = 0; x < size; x++) {
+    if (!dark(x, y0)) continue;
+    const o = (y0 * size + x) * 4;
+    px[o] = px[o + 1] = px[o + 2] = px[o + 3] = 0;
+    cut++;
   }
-  return { rows: 2, cut };
+  return { rows: 1, cut };
 }
 
 /** The background is the most common colour on the border. Anything close to it is not the creature. */
