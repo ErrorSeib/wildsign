@@ -1,3 +1,17 @@
+## [0.76.50] — method pass: ten creatures built from a real animal
+
+The owner said the shapes read as "AI pixel monsters", all one toy in different colours. That is a
+method fault, so the method changes on ten species only: say which real animal it is, write the
+silhouette, build one body from that, and put the eye, the feet and the front where that animal has
+them. The parts helpers are now surfaces, not skeletons.
+
+Ten species: Spriglet (squirrel), Emberling (badger cub), Finlet (minnow), Coilit (grass snake),
+Mossip (toad), Pebblit (tortoise), Fluffin (sparrow), Bubblit (seal pup), Snowlet (arctic hare),
+Shadeling (cat in shadow). The other 141 are untouched.
+
+Renders: `C:\work\wildsign-reviewrt-0.76.50\`. Dup audit is unchanged, worst pair 0.872 and none
+of the ten in the top eleven. See `docs/releases/0.76.50.md`.
+
 ## [0.76.49] — BL-096: React replaced with Preact, boot chunk 129 kB smaller
 
 The boot chunk goes from 775.79 kB to **646.25 kB** (gzip 244.02 to 205.07) by aliasing React 18 to

@@ -1,6 +1,31 @@
 # Handoff
 
-Updated 2026-12-09 (v0.76.49). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-09 (v0.76.50). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Current build: v0.76.50 - THE METHOD FOR CREATURE ART CHANGED. Ten of 151 are done.
+
+- **The method is different from 0.76.49.** Every species used to be assembled from the same parts
+  (plate, spike, cap, glowing seam, wedge jaw), which is why all 151 read as "AI pixel monsters".
+  Each new species now starts from **a real animal named in one line**, then a written silhouette
+  (widest part, head position, feet on the ground, what it is doing), then **one closed body** with the
+  eye, feet and front where that animal has them. Parts helpers are surfaces only.
+- **Ten species are converted:** Spriglet (squirrel), Emberling (badger cub), Finlet (minnow),
+  Coilit (grass snake), Mossip (toad), Pebblit (tortoise), Fluffin (sparrow), Bubblit (seal pup),
+  Snowlet (arctic hare), Shadeling (cat in shadow). **The other 141 still use the old parts method** -
+  converting them is the next art job, and it must use the new method, not the old helpers.
+- New functions live in one block above `creatureGrid` in `src/game/creatureArt.ts` and are
+  dispatched by a name chain before the old branches. **No old species function was rewritten.**
+- **Weakest of the ten:** Emberling (face reads as a pale patch, not a badger), Bubblit (seal reads
+  as a whale with a snail's head), Spriglet (paw and seed husk too small at 1x), Shadeling (rim light
+  looks like a helmet). Read `docs/releases/0.76.50.md` before touching them.
+- Renders: `C:\work\wildsign-reviewrt-0.76.50\sheet.html` - both rows, captions, a battle and a
+  world frame per species.
+- Dup: worst pair **0.872 Basaltine / Monolith**, **0 pairs at 0.90 or above**, none of the ten in the
+  top eleven. Motion: one weak pose change, **Glacern**, not one of the ten.
+
+## Bundle contract is still open: boot chunk 646 kB against 600 kB
+
+See `docs/releases/0.76.49.md`. The options and their costs are a decision for the owner.
 
 ## Current build: v0.76.49 - BL-096 progress. The 600 kB contract is NOT met, by 46.25 kB.
 

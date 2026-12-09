@@ -14,3 +14,19 @@ chunk 775.79 to 646.25 kB (gzip -38.95 kB), startup 357 to 343 ms.
 
 The contract is still over by 46.25 kB. Cutting content or lazy-loading art would meet the number by
 trading something the player pays for, so it is a decision for the owner, written into HANDOFF.
+
+### Entry 59 - 0.76.50: the ten-species method pass
+
+The owner's words were "they feel like AI pixel monsters". Correct, and it was a method problem:
+every species was assembled from a plate, a spike, a cap, a glowing seam and a wedge jaw, so all 151
+read as one toy in different colours. More material rules cannot fix that.
+
+The method now starts with a real animal. Spriglet is a squirrel sitting up, Emberling a badger cub
+with its nose in the ash, Finlet a minnow, Coilit a grass snake, Mossip a toad, Pebblit a tortoise,
+Fluffin a sparrow, Bubblit a seal pup, Snowlet an arctic hare, Shadeling a cat in a doorway's shadow.
+Each gets one closed body, a head with the eye where that animal's eye sits, feet on the ground line,
+and two ink tones checked at 1x.
+
+Ten of 151 are done. Emberling, Bubblit, Spriglet and Shadeling still read weakly - written up in
+docs/releases/0.76.50.md rather than talked up. Dup holds at 0.872 worst, none of the ten in the top
+eleven pairs.

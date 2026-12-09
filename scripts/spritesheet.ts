@@ -90,7 +90,8 @@ else if (group === 'bespoke') list = SPECIES.filter((s) => bespoke.has(s.name));
 else if (group.includes(',')) list = group.split(',').map((n) => byName.get(n.trim())).filter(Boolean);
 else list = SPECIES.filter((s) => s.arch === group);
 
-const cols = group === 'all' ? 16 : 5;
+// A named list is one row: a sheet of ten reads as a line-up, not a grid.
+const cols = group === 'all' ? 16 : group.includes(',') ? list.length : 5;
 const rows = Math.ceil(list.length / cols);
 const cw = CREATURE_W * scale;
 const ch = CREATURE_H * scale;
