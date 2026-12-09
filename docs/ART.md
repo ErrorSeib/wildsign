@@ -22,6 +22,25 @@ computed by `creatureGrid()` in `src/game/creatureArt.ts` and encoded on demand.
 Colour was *derived*: `palette()` blends the type colour, `finish()` adds a rim
 light and shadow, and every detail call shades again — all by scaling RGB in place.
 
+## 1a. Base shapes (0.76.54)
+
+Six species are built on hand-drawn base sprites from **Willibab, Retromon (itch.io)**:
+
+| species | base sprite |
+| --- | --- |
+| Spriglet | Firefox |
+| Emberling | Firehound |
+| Mossip | Ghost |
+| Finlet | Fish |
+| Pebblit | Turtle |
+| Shadeling | Eel |
+
+**Credit: base shapes by Willibab (Retromon, itch.io).** Licence: use and modify in a commercial
+game, credit the author, never resell the sprites as assets, never claim them as your own. The base
+sprites are **not** in this repo and are not shipped: each one was read for its body plan and the
+species was redrawn in our palette, our ink outline and our three tones. The debt is recorded here
+and on the review sheet.
+
 ## 2. Palette
 
 | | 0.76.20 | final |

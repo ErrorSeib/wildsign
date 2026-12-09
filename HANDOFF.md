@@ -1,6 +1,25 @@
 # Handoff
 
-Updated 2026-12-09 (v0.76.53). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-09 (v0.76.54). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Current build: v0.76.54 - six species sit on hand-drawn base shapes
+
+- **The method changed again, by the owner's call.** Our own shapes were mediocre, so six species are
+  built on base sprites from **Willibab, Retromon (itch.io)**: Spriglet on Firefox, Emberling on
+  Firehound, Mossip on Ghost, Finlet on Fish, Pebblit on Turtle, Shadeling on Eel. The base is read
+  for its body plan (shoulder, hip, head join, ink gaps) and the species is **redrawn** in our
+  palette and outline - not recoloured. Credit and licence terms are in `docs/ART.md` section 1a.
+- **Verdicts:** Mossip, Finlet and Pebblit pass. Spriglet and Shadeling pass weakly. Emberling fails:
+  its torso is a rectangle with a straight bottom edge.
+- **The lesson for the next pass:** copy the base's **chest and belly curve**, not only its head. The
+  head has been the strong part since 0.76.52; the torso is what keeps failing.
+- Render: `C:\work\wildsign-review\art-0.76.54\sheet.html` (base 6x, ours 6x, battle, world).
+- Dup 0.872 worst, unchanged. Motion: no weak pose, no still species.
+
+## Open from earlier passes
+
+- 145 species still use the old parts method; 10 use the 0.76.50 real-animal plans; 6 use this pass.
+- Bundle contract: boot chunk about 654 kB against 600 kB - see `docs/releases/0.76.49.md`.
 
 ## Current build: v0.76.53 - rim pass added, three creatures still the only face-first ones
 

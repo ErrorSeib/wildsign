@@ -60,3 +60,17 @@ mood: brow down for attack, eye half shut for hurt.
 The honest result: Mossip passes as a creature, Spriglet and Emberling do not, because their torsos
 are still slabs. The next pass should build the body from the animal's chest and shoulder first, the
 way the head was built here.
+
+### Entry 62 - 0.76.54: hand-drawn base shapes under our species
+
+The owner's call: our shapes are mediocre, so start from real hand-drawn creature sprites and rebuild
+on them. Willibab's Retromon pack allows commercial use with credit, so six species now start from a
+base body: Firefox, Firehound, Ghost, Fish, Turtle, Eel.
+
+The rule that made this work: read the base's body plan by eye at the same scale - shoulder, hip,
+head join, ink gaps between limbs - then keep its proportions and pose and put our species on it. Not
+a recolour: our palette, our outline, our three tones, our rim.
+
+Mossip, Finlet and Pebblit pass. Spriglet and Shadeling pass weakly. Emberling fails on the torso,
+which is still a rectangle. The next pass should take the base's chest and belly curve, not just its
+head.

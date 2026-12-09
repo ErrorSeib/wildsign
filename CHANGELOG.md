@@ -1,3 +1,14 @@
+## [0.76.54] — six species rebuilt on Willibab base shapes
+
+Our own shapes were mediocre, so six species are now built on hand-drawn base sprites from Willibab's
+Retromon pack: Spriglet on Firefox, Emberling on Firehound, Mossip on Ghost, Finlet on Fish, Pebblit
+on Turtle, Shadeling on Eel. Each base was read for its body plan - shoulder, hip, head join, ink
+gaps - and our species was drawn on top in our palette and outline, not recoloured.
+
+Credit for the base shapes is in `docs/ART.md` and on the sheet. Verdicts: Mossip, Finlet and Pebblit
+pass; Spriglet and Shadeling pass weakly; Emberling does not, because its torso is still a rectangle.
+See `docs/releases/0.76.54.md`.
+
 ## [0.76.53] — bodies, rim light and mood faces on the three study creatures
 
 Spriglet, Emberling and Mossip get a body with a shoulder, a waist and a hip, a tail or leg built
