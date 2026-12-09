@@ -1,3 +1,24 @@
+## [0.76.89] — Batch five, and the shadow rule tells a shadow from a detail
+
+Pipwing, Mothlet, Driftling, Swifttail, Cloudpup and Breezlet came in at 192px and went through the intake.
+Twenty-seven species now have a generated sprite, all with the old drawn art still as the fallback.
+
+The colour cap follows the creature. 18 for Pipwing (the stone it carries), Driftling (jelly and its gloss),
+Cloudpup (the thunder in its chest) and Breezlet (the gloss on the wind). Mothlet and Swifttail are one plane,
+so they stay at 14.
+
+**The island rule got sharper.** Last pass it dropped every island not joined to the body, which was right for
+Depthlamp's shadow but wrong for a detail the artist meant: Driftling's water droplet and Cloudpup's puff are
+detached islands too. It now drops only what looks like a shadow, wide and flat and at least 60 px, and keeps a
+small island. Both lists print on every run. This pass it dropped Depthlamp's 198 px shadow and kept Cloudpup's
+31 px puff, Driftling's 29 px droplet and Breezlet's 7 px wisp.
+
+### Weak at 1x
+
+Cloudpup is the weakest: white on white, and the spark on its chest and the puff beside it flatten into the
+body. Mothlet's face and its two antennae nearly go. Swifttail's eye and beak thin out. Pipwing, Driftling and
+Breezlet hold up.
+
 ## [0.76.88] — Batch four, and the intake keeps the creature one piece
 
 Rayfin, Coralit, Puddlet, Depthlamp, Krakenet and Foamwright came in at 192px and went through the intake.

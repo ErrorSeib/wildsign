@@ -26,7 +26,7 @@ import { SPECIES } from '../src/game/creatures';
 const INCOMING = 'refrence/incoming';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.88';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.89';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;
@@ -353,6 +353,10 @@ function clean(px: Uint8Array, size: number): { px: Uint8Array; colours: number;
     'puddlet', // the glass cup and the pondwater in it
     'depthlamp', // the lantern and its light
     'foamwright', // wet foam and the star
+    'pipwing', // the stone it carries
+    'driftling', // jelly and its gloss
+    'cloudpup', // the thunder in its chest
+    'breezlet', // the gloss on the wind
   ]);
   const cap = GLOW_ART.has(KEY) || glow >= 8 ? 18 : 14;
 
@@ -506,24 +510,34 @@ const index: string[] = [];
  * Keep the creature one piece.
  *
  * A drop shadow under a creature is not part of it, and the game draws its own shadow, so a detached
- * island of ink is removed. Anything the artwork itself joins to the body is kept, however thin the join:
- * Depthlamp's lantern hangs off a one-pixel antenna, and that antenna is enough.
+ * island is removed when it looks like one: wide, flat and big enough not to be a detail. Anything the
+ * artwork joins to the body is kept, however thin the join -- Depthlamp's lantern hangs off a one-pixel
+ * antenna and that antenna is enough. So is a small detached detail the artist meant: Driftling's water
+ * droplet and Cloudpup's puff are both under 40 px and both stay.
  */
-function dropDetached(px: Uint8Array, size: number): { kept: number; dropped: number[] } {
+function dropDetached(px: Uint8Array, size: number): { dropped: number[]; keptSmall: number[] } {
   const ink = (x: number, y: number): boolean => Boolean(px[(y * size + x) * 4 + 3]);
   const seen = new Uint8Array(size * size);
-  const parts: { n: number; cells: number[] }[] = [];
+  const parts: { n: number; cells: number[]; w: number; h: number }[] = [];
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       if (seen[y * size + x] || !ink(x, y)) continue;
       const stack = [y * size + x];
       seen[y * size + x] = 1;
       const cells: number[] = [];
+      let lo = y;
+      let hi = y;
+      let lx = x;
+      let hx = x;
       while (stack.length) {
         const at = stack.pop()!;
         cells.push(at);
         const cy = Math.floor(at / size);
         const cx = at % size;
+        if (cy < lo) lo = cy;
+        if (cy > hi) hi = cy;
+        if (cx < lx) lx = cx;
+        if (cx > hx) hx = cx;
         for (let dy = -1; dy <= 1; dy++) {
           for (let dx = -1; dx <= 1; dx++) {
             const ny = cy + dy;
@@ -535,19 +549,26 @@ function dropDetached(px: Uint8Array, size: number): { kept: number; dropped: nu
           }
         }
       }
-      parts.push({ n: cells.length, cells });
+      parts.push({ n: cells.length, cells, w: hx - lx + 1, h: hi - lo + 1 });
     }
   }
-  if (parts.length <= 1) return { kept: parts[0]?.n ?? 0, dropped: [] };
+  if (parts.length <= 1) return { dropped: [], keptSmall: [] };
   parts.sort((a, b) => b.n - a.n);
-  const dropped = parts.slice(1).map((p) => p.n);
+  const dropped: number[] = [];
+  const keptSmall: number[] = [];
   for (const part of parts.slice(1)) {
+    const shadow = part.n >= 60 && part.w >= part.h * 1.5;
+    if (!shadow) {
+      keptSmall.push(part.n);
+      continue;
+    }
+    dropped.push(part.n);
     for (const at of part.cells) {
       const o = at * 4;
       px[o] = px[o + 1] = px[o + 2] = px[o + 3] = 0;
     }
   }
-  return { kept: parts[0].n, dropped };
+  return { dropped, keptSmall };
 }
 
 const report: { key: string; species: string; src: string; colours: number; box: string; cap: number; warm: string | null }[] = [];
@@ -596,7 +617,9 @@ for (const f of files) {
   report.push({ key, species: sp.name, src: `${raw.w}x${raw.h}`, colours, box: `${box.w}x${box.h}`, cap, warm });
   console.log(
     `${sp.name}: ${raw.w}x${raw.h} -> ${SPRITE}x${SPRITE}, ${colours}/${cap} colours, glow ${glow}${warm ? `, cheek ${warm}` : ''}${
-      islands.dropped.length ? `, dropped detached ${islands.dropped.join('+')} px` : ''
+      islands.dropped.length ? `, dropped shadow ${islands.dropped.join('+')} px` : ''}${
+      islands.keptSmall.length ? `, kept small island ${islands.keptSmall.join('+')} px` : ''
+    }
     }`,
   );
 }
