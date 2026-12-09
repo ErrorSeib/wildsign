@@ -1,3 +1,32 @@
+## [0.76.94] — Batch ten
+
+Vinesque, Petalpuff, Stalklet, Rootling, Sunbloom and Boughbeast came in at 1024px and went through the intake.
+Fifty-seven species now have a generated sprite; the drawn art is still the fallback for every one.
+
+**The mask had a fault and it is fixed.** A neutral background and a cream body can be within 30 of each other
+in every channel, so the flood fill walked into Petalpuff's cream puff and deleted it: the first run came out
+as a black ring with a face. The mask now also asks whether the pixel is neutral. A tinted pale body is the
+creature; only a neutral pale pixel is background. All 57 sprites were re-run through the fixed mask and the
+1x row was checked again.
+
+**The shadow rule.** Petalpuff's ground shadow is a separate island and the island rule dropped it, 181 px.
+Sunbloom's shadow touches its stem, so the island rule cannot see it; it was cut off the source before the
+intake, and the sprite is the flower, the stem and the leaves only.
+
+Colour counts: 18 for Petalpuff (the gold seed heads and the lilac shadow side), Stalklet (the wooden seam and
+the stilt legs), Rootling (the moss on its back), Sunbloom (the stem and the leaves) and Boughbeast (the canopy
+and the apples). 14 for Vinesque, which is one green.
+
+Value gaps this pass: vinesque 134, petalpuff 145, stalklet 101, rootling 121, sunbloom 187, boughbeast 214.
+The face step forced 389 px to ink on Vinesque, 185 on Petalpuff and 465 on Sunbloom, where the face disc is
+dark and the eyes are the only light thing on it.
+
+### Weak at 1x
+
+Vinesque is the one that fails, and the fault is the drawing, not the cut: a 4:1 tall thin vine in a square
+frame becomes a 2px line at 64px. Boughbeast's face is lost at 1x, though the tree reads. Stalklet's legs are
+1px. Petalpuff, Rootling and Sunbloom hold up.
+
 ## [0.76.93] — Batch nine, and pale creatures keep their faces
 
 Permafrost, Shadeling, Hollowling, Veilpup, Dimmoth and Sablet came in at 192px and went through the intake.

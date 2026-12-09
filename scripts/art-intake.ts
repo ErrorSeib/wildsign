@@ -26,7 +26,7 @@ import { SPECIES } from '../src/game/creatures';
 const INCOMING = 'refrence/incoming';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.93';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.94';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;
@@ -199,7 +199,16 @@ function backgroundMask(raw: Raw): Uint8Array {
     const r = raw.px[i];
     const g = raw.px[i + 1];
     const b = raw.px[i + 2];
-    if (Math.abs(r - bg[0]) < 30 && Math.abs(g - bg[1]) < 30 && Math.abs(b - bg[2]) < 30) return true;
+    if (Math.abs(r - bg[0]) < 30 && Math.abs(g - bg[1]) < 30 && Math.abs(b - bg[2]) < 30) {
+      // A neutral background and a cream body can be within 30 of each other. Only a pixel that is
+      // itself neutral is background then; a tinted pale body is the creature.
+      if (bgSat >= 0.12) return true;
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      const sat = max === 0 ? 0 : (max - min) / max;
+      if (sat < 0.07) return true;
+      if (Math.abs(r - bg[0]) < 10 && Math.abs(g - bg[1]) < 10 && Math.abs(b - bg[2]) < 10) return true;
+    }
     // the art carries a soft shadow on the flat background: a grey, or a darker grey, is still background
     if (bgSat < 0.12) {
       const max = Math.max(r, g, b);
@@ -378,6 +387,11 @@ function clean(px: Uint8Array, size: number): { px: Uint8Array; colours: number;
     'shadeling', // the lantern it carries
     'veilpup', // the fog in its fur
     'dimmoth', // the pale wing panels
+    'petalpuff', // the gold seed heads and the lilac shadow side
+    'stalklet', // the wooden seam and the stilt legs
+    'rootling', // the moss on its back
+    'sunbloom', // the stem and the leaves
+    'boughbeast', // the canopy and the apples
   ]);
   const cap = GLOW_ART.has(KEY) || glow >= 8 ? 18 : 14;
   // The rim colour starts at the palette ink and can be pushed one step darker by the value check below.

@@ -85,9 +85,18 @@ chest), Sootling (ember seams on its toes), Kindlet (the green flame), Charco (t
 Basaltine (the stone shell), Obsidrake (gloss on obsidian), Coilit (the sparkles), Staticub (the sparks),
 Battic (the copper fangs), Pylonlet (the live wire), Icikle (the boot), Chillbug (the ice shell),
 Frostcub (the ice disc), Rimecliff (frost and moss), Snowveil (the scarf), Permafrost (the ice plates),
-Shadeling (the lantern), Veilpup (the fog in its fur), Dimmoth (the pale wing panels).
+Shadeling (the lantern), Veilpup (the fog in its fur), Dimmoth (the pale wing panels),
+Petalpuff (the gold seed heads), Stalklet (the wooden seam), Rootling (the moss), Sunbloom (the stem and
+leaves), Boughbeast (the canopy and the apples).
 At 14: Spriglet, Fluffin, Chirpet, Creepcap, Fernick, Rayfin, Krakenet, Mothlet, Swifttail, Flurrit,
-Hollowling, Sablet.
+Hollowling, Sablet, Vinesque.
+
+## The mask
+
+The background is flooded in from the border, so an interior pale area is never background. A neutral
+background and a cream body can be within 30 of each other in every channel, so the mask also asks whether
+the pixel is neutral: a tinted pale body is the creature, a neutral pale pixel is background. Without that
+test a cream creature loses its whole body and comes out as a ring.
 
 ## Value
 
