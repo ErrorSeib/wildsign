@@ -48,7 +48,7 @@ const urls = await page.evaluate(() =>
 );
 
 // The families this review pass touched, plus one untouched control (Pyrewolf).
-const WORLD_SPECIES = ['Spriglet', 'Thistlevine', 'Briarwold', 'Fernick', 'Frondrake', 'Elderfrond', 'Snowlet', 'Frostail', 'Flurrit', 'Flurrend', 'Chillbug', 'Chillcarapace', 'Frostcub', 'Frostjaw', 'Glacierine', 'Glaciern', 'Permafrost', 'Snowveil'];
+const WORLD_SPECIES = ['Acorny', 'Oakenby', 'Timberlord', 'Vinesque', 'Vinewrithe', 'Petalpuff', 'Petalash', 'Stalklet', 'Rootling', 'Rootgrave', 'Sunbloom', 'Boughbeast', 'Spriglet', 'Thistlevine', 'Briarwold', 'Fernick', 'Frondrake', 'Elderfrond', 'Snowlet', 'Frostail', 'Flurrit', 'Flurrend', 'Chillbug', 'Chillcarapace', 'Frostcub', 'Frostjaw', 'Glacierine', 'Glaciern', 'Permafrost', 'Snowveil'];
 
 const SPECIES = [
   // One 1x capture per body-plan family, so the torso work is checked at play scale and not
@@ -65,6 +65,18 @@ const SPECIES = [
   // Frost family 1, both stages (0.76.37).
   'Snowlet',
   'Spriglet',
+  'Acorny',
+  'Oakenby',
+  'Timberlord',
+  'Vinesque',
+  'Vinewrithe',
+  'Petalpuff',
+  'Petalash',
+  'Stalklet',
+  'Rootling',
+  'Rootgrave',
+  'Sunbloom',
+  'Boughbeast',
   'Thistlevine',
   'Briarwold',
   'Fernick',

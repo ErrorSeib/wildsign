@@ -1,6 +1,37 @@
 # Handoff
 
-Updated 2026-12-09 (v0.76.39). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-09 (v0.76.40). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Current build: v0.76.40 - Verdant is finished
+
+Done: every Route 1 line, the six stone figures, every Tide family, **all of Frost**, and **all of
+Verdant** - the thorn line, the frond line, Acorny/Oakenby/Timberlord, Vinesque/Vinewrithe,
+Petalpuff/Petalash, Stalklet, Rootling/Rootgrave, Sunbloom and Boughbeast.
+
+Dup audit: **0 pairs >= 0.90, worst 0.871 `Dimmoth / Gloomwing`**, then `Glaciern / Monolith`
+0.868 and `Charhide / Cragjaw` / `Hollowling / Grimlet` 0.867. Motion: **0 ink separated**,
+6200 frames. Renders: `C:\work\wildsign-review\art-0.76.40\`.
+
+**Element order in the dex:** Verdant, Tide, Gale, Ember, Stone, Volt, Frost, Gloom. Verdant and
+Frost are done; Tide has three families left.
+
+**Verdant rules (in `docs/creature-art.md`):** blades not blobs; three values with the dark
+overlap line; a leaf is a wedge with a midrib, a frond is a stem with paired leaflets, a thorn is
+two straight segments and a family keeps one; roots and blades start 2-3 px inside; growth adds
+blades and tiers, never leaf size; no horizontal bar under a canopy (it reads as a plank); petal
+wedges need about 0.44 radians of span or they read as spikes.
+
+**Ideas that must not be reused:** Timberlord is an upright trunk with three blade tiers and a
+woodpecker; Boughbeast is a horizontal bough on four legs; Sunbloom a radial disc on a straight
+stem; Rootgrave a wide root mass with a well mouth.
+
+**Next, Tide leftovers in dex order:** Finlet/Shoalfin/Tidalisk (three stages), Krakenet,
+Foamwright. Then Gale: Pipwing/Swoopclaw/Galecrest, Mothlet/Veilmoth, Driftling/Driftwing,
+Swifttail/Talonstorm, Cloudpup/Cloudhound, Breezlet, Kitewing/Stormcrow, Aetherplume.
+
+**Tooling:** `scripts/_montage38.mjs <out.png> <cols> <files...>` lays game screenshots on one
+sheet. `art-shots` writes `creature-world-<species>.png` for the names in `WORLD_SPECIES`. Rebuild
+`node_modules/.cache/sheet.mjs` before every 8x sheet.
 
 ## Current build: v0.76.39 - Verdant has started
 

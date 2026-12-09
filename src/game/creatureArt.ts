@@ -4390,6 +4390,492 @@ function fishFamily(ctx: Ctx): void {
 /** The three names drawn as fish instead of the shared serpent plan. */
 const FISH_LINE = new Set(['Finlet', 'Shoalfin', 'Tidalisk']);
 
+/** Verdant, 0.76.40. Oak line: Acorny -> Oakenby -> Timberlord. Growth is trunk width and
+ *  canopy tiers, and the canopy is tiers of blades, never one mass. */
+function acornySapling(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 13 + bob;
+  const pale = p.belly;
+  const mid = p.body;
+  const edge = mix(p.dark, INK, 0.55);
+  const bark = mix(p.dark, mid, 0.3);
+  // Two legs of split root.
+  poly(g, [[26, cy + 6], [31, cy + 6], [29, ground - 1], [24, ground - 1]], bark);
+  poly(g, [[33, cy + 6], [38, cy + 6], [41, ground - 1], [36, ground - 1]], bark);
+  thickLine(g, 28, cy + 7, 26, ground - 2, 1, edge);
+  thickLine(g, 36, cy + 7, 39, ground - 2, 1, edge);
+  // The sapling trunk: a small straight barrel, 12 wide, with the hollow belly.
+  poly(g, [[25, cy + 7], [26, cy - 6], [30, cy - 10], [36, cy - 9], [39, cy - 4], [39, cy + 7]], mid);
+  poly(g, [[27, cy + 2], [28, cy - 5], [36, cy - 6], [37, cy + 2]], lighten(mid, 0.14));
+  thickLine(g, 27, cy + 2, 37, cy + 2, 1, edge);
+  // The hollow belly with the stolen acorn inside it: a dark recess and a pale nut.
+  poly(g, [[29, cy - 1], [37, cy - 3], [37, cy + 5], [29, cy + 6]], mix(p.dark, INK, 0.45));
+  poly(g, [[31, cy + 1], [35, cy], [36, cy + 4], [31, cy + 5]], mix(pale, p.accent2, 0.4));
+  thickLine(g, 31, cy + 1, 36, cy, 1, edge);
+  // Two crown leaves: a wedge each, with a midrib.
+  for (const [x, dx, dy] of [[30, -6, -8], [36, 7, -7]] as [number, number, number][]) {
+    poly(g, [[x, cy - 9], [x + dx, cy - 9 + dy], [x + dx * 0.6, cy - 6 + dy * 0.4], [x, cy - 6]], pale);
+    thickLine(g, x, cy - 8, x + dx, cy - 9 + dy, 1, edge);
+  }
+  // Face on the trunk, two eyes each under its own brow.
+  rect(g, 30, cy - 7, 2, 2, edge);
+  rect(g, 34, cy - 7, 2, 2, edge);
+  rect(g, 29, cy - 9, 4, 1, INK);
+  rect(g, 33, cy - 9, 4, 1, INK);
+  rect(g, 23, ground - 1, 19, 1, edge);
+  void frame;
+  ctx.geo = { cx: 32, cy, rx: 8, ry: 9, hx: 32, hy: cy - 7, hr: 6, legTop: cy + 6, ground };
+}
+
+/** Oakenby: taller than a person, belly become a burrow, two canopy tiers of blades.
+ *  Separated from Stalkthorn (a rounded thorned column) by a square trunk, bark seams,
+ *  two flat canopy tiers and no thorns at all. */
+function oakenbyTrunk(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const cy = ground - 30 + bob;
+  const mid = p.body;
+  const pale = p.belly;
+  const edge = mix(p.dark, INK, 0.55);
+  const bark = mix(p.dark, mid, 0.3);
+  // Two root legs, thick, with a gap between them.
+  for (const [x, d] of [[24, -1], [36, 1]] as [number, number][]) {
+    poly(g, [[x, cy + 18], [x + 8, cy + 18], [x + 8 + d, ground - 1], [x + 2 + d, ground - 1]], bark);
+    thickLine(g, x + 1, cy + 19, x + 3 + d, ground - 2, 1, edge);
+  }
+  // The trunk: straight sides, 16 wide, square shoulders. Bark seams are vertical lines.
+  poly(g, [[24, cy + 20], [25, cy - 6], [31, cy - 12], [40, cy - 12], [44, cy - 5], [44, cy + 20]], mid);
+  poly(g, [[27, cy + 10], [28, cy - 4], [40, cy - 4], [41, cy + 10], [28, cy + 14]], lighten(mid, 0.14));
+  for (const x of [30, 36, 40]) rect(g, x, cy - 2, 1, 20, edge);
+  thickLine(g, 28, cy + 14, 41, cy + 10, 1, edge);
+  // The belly burrow: a dark arch with a pale inner edge, and three stones carried.
+  poly(g, [[29, cy + 16], [29, cy + 4], [32, cy + 1], [38, cy + 2], [39, cy + 16]], mix(p.dark, INK, 0.5));
+  rect(g, 31, cy + 12, 6, 4, mix(pale, edge, 0.35));
+  for (const [x, y] of [[32, cy + 13], [35, cy + 13]] as [number, number][]) {
+    rect(g, x, y, 2, 2, mix(p.accent2, INK, 0.2));
+  }
+  // Two canopy tiers of blades, flat, five short wedges each.
+  for (const [tierY, spread, len] of [[cy - 14, 13, 9], [cy - 20, 8, 11]] as [number, number, number][]) {
+    for (let i = -2; i <= 2; i++) {
+      const rootX = 34 + Math.round(i * 2);
+      const tipX = 34 + i * Math.round(spread / 2);
+      poly(g, [[rootX - 2, tierY + 2], [tipX, tierY - len], [rootX + 2, tierY + 2]], i % 2 === 0 ? pale : mid);
+      thickLine(g, rootX, tierY + 2, tipX, tierY - len, 1, edge);
+    }
+  }
+  // One bough arm with a wedge leaf.
+  poly(g, [[43, cy + 2], [49, cy - 2], [50, cy + 1], [44, cy + 5]], bark);
+  poly(g, [[49, cy - 2], [55, cy - 6], [54, cy - 1]], pale);
+  thickLine(g, 49, cy - 2, 55, cy - 6, 1, edge);
+  // Face: two eyes low in the trunk, each under its own brow.
+  rect(g, 31, cy + 8, 2, 2, edge);
+  rect(g, 35, cy + 8, 2, 2, edge);
+  rect(g, 30, cy + 6, 4, 1, INK);
+  rect(g, 34, cy + 6, 4, 1, INK);
+  rect(g, 23, ground - 1, 23, 1, edge);
+  void frame;
+  ctx.geo = { cx: 34, cy, rx: 11, ry: 20, hx: 34, hy: cy + 8, hr: 7, legTop: cy + 18, ground };
+}
+
+/** Timberlord: the largest Verdant creature. A wide trunk on split roots, three canopy
+ *  tiers, bark coat, and a woodpecker. Not a hedge (no thorns, no layered slabs) and not a
+ *  block stack (the tiers are blades, the trunk is one width). */
+function timberlordOak(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const cy = ground - 38 + bob;
+  const mid = p.body;
+  const pale = p.belly;
+  const edge = mix(p.dark, INK, 0.55);
+  const bark = mix(p.dark, mid, 0.35);
+  // Split roots: four, going down and out.
+  for (const [x, d] of [[14, -3], [22, 1], [30, -1], [38, 3]] as [number, number][]) {
+    poly(g, [[x, cy + 26], [x + 9, cy + 26], [x + 9 + d, ground - 1], [x + 2 + d, ground - 1]], bark);
+    thickLine(g, x + 1, cy + 27, x + 3 + d, ground - 2, 1, edge);
+  }
+  // The trunk: 24 wide, straight, with a bark coat of vertical seams and a flared base.
+  poly(g, [[20, cy + 28], [21, cy - 8], [28, cy - 14], [42, cy - 14], [48, cy - 6], [48, cy + 28]], mid);
+  poly(g, [[24, cy + 14], [25, cy - 5], [43, cy - 5], [44, cy + 14]], lighten(mid, 0.13));
+  for (const x of [28, 33, 38, 43]) rect(g, x, cy - 3, 1, 30, edge);
+  rect(g, 22, cy + 12, 26, 1, edge);
+  rect(g, 21, cy + 2, 27, 1, edge);
+  // The coat: a bark lapel across the chest, two straight edges.
+  poly(g, [[24, cy + 6], [30, cy + 2], [34, cy + 16], [26, cy + 16]], bark);
+  thickLine(g, 30, cy + 2, 34, cy + 16, 1, edge);
+  // Three canopy tiers, each wider than the trunk and made of blades.
+  for (const [tierY, spread, len] of [[cy - 16, 20, 11], [cy - 25, 15, 13], [cy - 34, 9, 12]] as [number, number, number][]) {
+    for (let i = -3; i <= 3; i++) {
+      const rootX = 34 + Math.round(i * 1.2);
+      const tipX = 34 + i * Math.round(spread / 3);
+      poly(g, [[rootX - 2, tierY + 3], [tipX, tierY - len], [rootX + 2, tierY + 3]], i % 2 === 0 ? pale : lighten(mid, 0.1));
+      thickLine(g, rootX, tierY + 3, tipX, tierY - len, 1, edge);
+    }
+  }
+  // Bough arms, one each side, thick.
+  for (const [x, y, dx, dy] of [[47, cy + 4, 8, -6], [21, cy + 6, -7, -5]] as [number, number, number, number][]) {
+    poly(g, [[x, y], [x + dx, y + dy], [x + dx - 1, y + dy + 4], [x, y + 5]], bark);
+    poly(g, [[x + dx, y + dy], [x + dx + (dx > 0 ? 5 : -5), y + dy - 5], [x + dx - 1, y + dy + 1]], pale);
+  }
+  // The woodpecker: a 4 px bird on the trunk, touching it.
+  rect(g, 40, cy + 8, 2, 4, mix(p.accent, INK, 0.2));
+  rect(g, 40, cy + 6, 3, 2, mix(p.accent, p.dark, 0.3));
+  put(g, 43, cy + 7, mix(p.accent2, INK, 0.2));
+  // Face: two eyes set low, each under its own brow.
+  rect(g, 29, cy - 3, 3, 3, edge);
+  rect(g, 36, cy - 3, 3, 3, edge);
+  rect(g, 28, cy - 6, 5, 1, INK);
+  rect(g, 35, cy - 6, 5, 1, INK);
+  rect(g, 13, ground - 1, 36, 1, edge);
+  void frame;
+  ctx.geo = { cx: 34, cy, rx: 17, ry: 26, hx: 34, hy: cy - 2, hr: 8, legTop: cy + 26, ground };
+}
+
+/** Vinesque: a rope of vine that hangs out of the hedge. Outline is loops with angled
+ *  corners, not blades: two turns, a dark line on the inner side of each. */
+function vinesqueRope(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 4 + bob;
+  const mid = p.body;
+  const pale = p.belly;
+  const edge = mix(p.dark, INK, 0.55);
+  // The rope: two hard turns. Straight segments, 4 px thick, corners cut at 45 degrees.
+  const pts: [number, number][] = [[18, cy - 2], [30, cy - 14], [42, cy - 2], [30, cy + 8], [20, cy - 2]];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x1, y1] = pts[i];
+    const [x2, y2] = pts[i + 1];
+    thickLine(g, x1, y1, x2, y2, 4, mid);
+    thickLine(g, x1, y1, x2, y2, 1, i % 2 === 0 ? edge : pale);
+    put(g, x2, y2, edge);
+  }
+  // Hanging tail, straight down, with two leaf plates folded flat.
+  poly(g, [[17, cy - 3], [20, cy - 2], [20, cy + 6], [17, cy + 6]], mix(mid, edge, 0.3));
+  for (const [x, y] of [[22, cy - 8], [34, cy - 5]] as [number, number][]) {
+    poly(g, [[x, y], [x + 6, y - 3], [x + 5, y + 2], [x, y + 2]], pale);
+    thickLine(g, x, y + 1, x + 6, y - 2, 1, edge);
+  }
+  // Face on the front turn: two eyes under one brow each.
+  rect(g, 28, cy - 10, 2, 2, edge);
+  rect(g, 32, cy - 10, 2, 2, edge);
+  rect(g, 27, cy - 12, 4, 1, INK);
+  rect(g, 31, cy - 12, 4, 1, INK);
+  rect(g, 16, ground - 1, 28, 1, edge);
+  void frame;
+  ctx.geo = { cx: 30, cy, rx: 13, ry: 9, hx: 30, hy: cy - 10, hr: 5, legTop: cy + 4, ground };
+}
+
+/** Vinewrithe: long enough to reach across the lane. Four loops, the same segment joints,
+ *  leaves that flatten into plates. Growth is loop count, not thickness. */
+function vinewritheCoil(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const cy = ground - 6 + bob;
+  const mid = p.body;
+  const pale = p.belly;
+  const edge = mix(p.dark, INK, 0.55);
+  const pts: [number, number][] = [[10, cy - 2], [20, cy - 16], [32, cy - 2], [22, cy + 10], [34, cy + 12], [46, cy - 2], [56, cy - 14]];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x1, y1] = pts[i];
+    const [x2, y2] = pts[i + 1];
+    thickLine(g, x1, y1, x2, y2, 4, mid);
+    thickLine(g, x1, y1, x2, y2, 1, i % 2 === 0 ? edge : pale);
+    put(g, x2, y2, edge);
+  }
+  // Flat leaf plates along the length: a wedge each, folded against the rope.
+  for (const [x, y, dx] of [[14, cy - 8, -5], [26, cy - 8, 0], [28, cy + 6, 3], [40, cy + 4, 6], [48, cy - 8, 4]] as [number, number, number][]) {
+    poly(g, [[x, y], [x + dx, y - 5], [x + dx + 3, y - 1], [x + 1, y + 3]], pale);
+    thickLine(g, x, y + 1, x + dx, y - 4, 1, edge);
+  }
+  // Face near the front loop, two eyes under their own brows.
+  rect(g, 18, cy - 3, 2, 2, edge);
+  rect(g, 22, cy - 3, 2, 2, edge);
+  rect(g, 17, cy - 5, 4, 1, INK);
+  rect(g, 21, cy - 5, 4, 1, INK);
+  rect(g, 9, ground - 1, 49, 1, edge);
+  void frame;
+  ctx.geo = { cx: 30, cy, rx: 22, ry: 10, hx: 20, hy: cy - 3, hr: 5, legTop: cy + 6, ground };
+}
+
+/** Petalpuff: a dandelion head with no stalk. The circle is eight identical wedges, each
+ *  separated from the next by a dark gap, never one round petal. */
+function petalpuffHead(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const cy = ground - 11 + bob;
+  const mid = p.body;
+  const pale = p.belly;
+  const edge = mix(p.dark, INK, 0.55);
+  // Eight wedges around a small core. Each is the same shape; the gaps are the dark line.
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2 - Math.PI / 2;
+    const tipX = 30 + Math.round(Math.cos(a) * 11);
+    const tipY = cy + Math.round(Math.sin(a) * 9);
+    const leftX = 30 + Math.round(Math.cos(a - 0.44) * 6);
+    const leftY = cy + Math.round(Math.sin(a - 0.44) * 5);
+    const rightX = 30 + Math.round(Math.cos(a + 0.44) * 6);
+    const rightY = cy + Math.round(Math.sin(a + 0.44) * 5);
+    poly(g, [[leftX, leftY], [tipX, tipY], [rightX, rightY]], i % 2 === 0 ? pale : mid);
+    thickLine(g, leftX, leftY, tipX, tipY, 1, edge);
+  }
+  // The core and the seed fringe under the head.
+  rect(g, 27, cy - 2, 6, 5, mix(mid, edge, 0.3));
+  for (const [x, d] of [[24, 3], [30, 5], [36, 3]] as [number, number][]) {
+    poly(g, [[x, cy + 6], [x + 2, cy + 6], [x + 1, cy + 6 + d]], pale);
+  }
+  // Two eyes on the core, each under its own brow.
+  rect(g, 28, cy, 1, 2, edge);
+  rect(g, 31, cy, 1, 2, edge);
+  rect(g, 27, cy - 2, 3, 1, INK);
+  rect(g, 31, cy - 2, 3, 1, INK);
+  rect(g, 23, ground - 1, 15, 1, edge);
+  ctx.geo = { cx: 30, cy, rx: 11, ry: 10, hx: 30, hy: cy, hr: 4, legTop: cy + 8, ground };
+}
+
+/** Petalash: eleven wedges, grey-edged, on a straight stem, with three petals leaving. */
+function petalashCrown(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const cy = ground - 26 + bob;
+  const mid = p.body;
+  const pale = p.belly;
+  const grey = mix(p.accent2, INK, 0.2);
+  const edge = mix(p.dark, INK, 0.55);
+  // The stem: straight, with two leaves and two root feet.
+  rect(g, 28, cy + 2, 4, ground - cy - 2, mix(p.dark, mid, 0.3));
+  thickLine(g, 28, cy + 3, 28, ground - 3, 1, edge);
+  for (const [x, dir] of [[28, -1], [32, 1]] as [number, number][]) {
+    poly(g, [[x, cy + 12], [x + dir * 8, cy + 7], [x + dir * 7, cy + 12], [x, cy + 15]], pale);
+    thickLine(g, x, cy + 13, x + dir * 8, cy + 7, 1, edge);
+  }
+  // Eleven wedges, each with a grey outer edge and a dark gap on both sides.
+  for (let i = 0; i < 11; i++) {
+    const a = (i / 11) * Math.PI * 2 - Math.PI / 2;
+    const tipX = 30 + Math.round(Math.cos(a) * 13);
+    const tipY = cy + Math.round(Math.sin(a) * 11);
+    const lx = 30 + Math.round(Math.cos(a - 0.34) * 6);
+    const ly = cy + Math.round(Math.sin(a - 0.34) * 5);
+    const rx = 30 + Math.round(Math.cos(a + 0.34) * 6);
+    const ry = cy + Math.round(Math.sin(a + 0.34) * 5);
+    poly(g, [[lx, ly], [tipX, tipY], [rx, ry]], i % 2 === 0 ? pale : mid);
+    thickLine(g, lx, ly, tipX, tipY, 1, edge);
+    put(g, tipX - 1, tipY, grey);
+  }
+  rect(g, 26, cy - 2, 8, 6, mix(mid, grey, 0.35));
+  // Three petals leaving the crown: detached is the idea, so they sit off the head with a
+  // dark line of their own, and the motion check is the guard on them.
+  for (const [x, y] of [[12, cy - 12], [46, cy - 8], [44, cy + 8]] as [number, number][]) {
+    poly(g, [[x, y], [x + 4, y - 3], [x + 5, y + 1], [x + 1, y + 3]], pale);
+    thickLine(g, x, y, x + 4, y - 3, 1, edge);
+  }
+  // Face on the core.
+  rect(g, 27, cy, 2, 2, edge);
+  rect(g, 31, cy, 2, 2, edge);
+  rect(g, 26, cy - 2, 4, 1, INK);
+  rect(g, 30, cy - 2, 4, 1, INK);
+  rect(g, 20, ground - 1, 20, 1, edge);
+  void frame;
+  ctx.geo = { cx: 30, cy, rx: 13, ry: 12, hx: 30, hy: cy, hr: 5, legTop: cy + 12, ground };
+}
+
+/** Stalklet: the same stack and the same two stilt roots as Stalkthorn, with a closed pod
+ *  instead of a thorn jaw. The stem is shared, so the two read as one family. */
+function stalkletPod(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 61;
+  const cy = ground - 14 + bob;
+  const mid = p.body;
+  const pale = p.belly;
+  const edge = mix(p.dark, INK, 0.55);
+  // Two stilt roots, splayed, with a gap you can see through - the shared stem.
+  poly(g, [[24, cy + 8], [28, cy + 8], [26, ground - 1], [21, ground - 1]], p.dark);
+  poly(g, [[33, cy + 8], [37, cy + 8], [41, ground - 1], [36, ground - 1]], p.dark);
+  thickLine(g, 26, cy + 9, 23, ground - 2, 1, edge);
+  thickLine(g, 35, cy + 9, 39, ground - 2, 1, edge);
+  // The pod: stacked pads above the stilts, each narrower than the one below.
+  poly(g, [[23, cy + 8], [24, cy + 1], [29, cy - 3], [36, cy - 2], [38, cy + 4], [35, cy + 9]], mid);
+  poly(g, [[26, cy + 4], [27, cy], [34, cy], [35, cy + 5], [27, cy + 7]], pale);
+  thickLine(g, 26, cy + 4, 35, cy + 4, 1, edge);
+  rect(g, 27, cy - 2, 8, 1, edge);
+  // The pod's seam: one vertical split, dark, and two seeds showing pale in it.
+  rect(g, 31, cy - 1, 1, 7, edge);
+  put(g, 30, cy + 2, lighten(pale, 0.2));
+  put(g, 32, cy + 4, lighten(pale, 0.2));
+  // Two thin leaf blades off the shoulder.
+  for (const [x, dx, dy] of [[37, 7, -6], [22, -6, -5]] as [number, number, number][]) {
+    poly(g, [[x, cy + 1], [x + dx, cy + dy], [x + dx * 0.6, cy + dy + 5], [x, cy + 5]], pale);
+    thickLine(g, x, cy + 2, x + dx, cy + dy, 1, edge);
+  }
+  // Face on the pod, two eyes each under its own brow.
+  rect(g, 27, cy + 2, 2, 2, edge);
+  rect(g, 35, cy + 2, 2, 2, edge);
+  rect(g, 26, cy, 4, 1, INK);
+  rect(g, 34, cy, 4, 1, INK);
+  rect(g, 20, ground - 1, 22, 1, edge);
+  void frame;
+  ctx.geo = { cx: 31, cy, rx: 8, ry: 9, hx: 31, hy: cy + 2, hr: 6, legTop: cy + 8, ground };
+}
+
+/** Rootling: a lump of root that digs with its face. Widest and lowest Verdant shape at
+ *  stage 1, with five roots going down and out, all inside the base. */
+function rootlingLump(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 9 + bob;
+  const mid = p.body;
+  const pale = p.belly;
+  const edge = mix(p.dark, INK, 0.55);
+  // The lump: low, 26 wide, flat topped with two steps.
+  poly(g, [[17, cy + 4], [19, cy - 4], [28, cy - 6], [40, cy - 4], [44, cy + 2], [41, cy + 6], [19, cy + 6]], mid);
+  poly(g, [[21, cy], [28, cy - 5], [39, cy - 3], [38, cy + 2], [22, cy + 3]], pale);
+  thickLine(g, 22, cy + 2, 38, cy + 2, 1, edge);
+  // Five roots going down and out. Each starts 3 px inside the lump.
+  for (const [x, dx, d] of [[20, -4, 6], [25, -2, 8], [31, 1, 8], [36, 3, 6], [41, 5, 4]] as [number, number, number][]) {
+    poly(g, [[x, cy + 2], [x + 4, cy + 2], [x + 4 + dx, cy + 2 + d], [x + dx, cy + 2 + d]], mix(p.dark, mid, 0.3));
+    thickLine(g, x + 1, cy + 2, x + 2 + dx, cy + 1 + d, 1, edge);
+  }
+  // Two leaf blades on top, rooted in the lump.
+  for (const [x, dx] of [[26, -7], [35, 8]] as [number, number][]) {
+    poly(g, [[x, cy - 5], [x + dx, cy - 12], [x + dx * 0.5, cy - 6]], pale);
+    thickLine(g, x, cy - 5, x + dx, cy - 12, 1, edge);
+  }
+  // Face: two eyes low on the front, each under its own brow.
+  rect(g, 27, cy - 2, 3, 3, edge);
+  rect(g, 33, cy - 2, 3, 3, edge);
+  rect(g, 26, cy - 4, 5, 1, INK);
+  rect(g, 32, cy - 4, 5, 1, INK);
+  rect(g, 16, ground - 1, 29, 1, edge);
+  void frame;
+  ctx.geo = { cx: 30, cy, rx: 14, ry: 7, hx: 30, hy: cy - 2, hr: 8, legTop: cy + 4, ground };
+}
+
+/** Rootgrave: a root mass the size of a well mouth, ringed with the boots it kept. */
+function rootgraveMouth(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const cy = ground - 15 + bob;
+  const mid = p.body;
+  const pale = p.belly;
+  const edge = mix(p.dark, INK, 0.55);
+  const boot = mix(p.accent2, INK, 0.35);
+  // The mass: 40 wide, low, with the well mouth as a dark ring sunk into the top.
+  poly(g, [[10, cy + 8], [13, cy - 6], [24, cy - 10], [40, cy - 9], [51, cy - 2], [52, cy + 7], [14, cy + 10]], mid);
+  poly(g, [[16, cy], [25, cy - 9], [39, cy - 8], [47, cy - 1], [18, cy + 6]], pale);
+  thickLine(g, 18, cy + 5, 47, cy - 1, 1, edge);
+  // The well mouth: a dark opening with a hard pale rim, not a hole through the sprite.
+  poly(g, [[24, cy - 2], [34, cy - 4], [40, cy + 1], [30, cy + 5]], mix(p.dark, INK, 0.55));
+  poly(g, [[25, cy - 1], [34, cy - 3], [38, cy], [29, cy + 3]], mix(p.dark, INK, 0.75));
+  thickLine(g, 24, cy - 2, 40, cy + 1, 1, edge);
+  // Eight roots going down, alternating out and in, all rooted inside the mass.
+  for (const [x, dx, d] of [[13, -5, 6], [18, -3, 9], [24, -1, 10], [31, 1, 10], [38, 3, 9], [45, 5, 7], [50, 6, 4], [21, 2, 7]] as [number, number, number][]) {
+    poly(g, [[x, cy + 6], [x + 4, cy + 6], [x + 4 + dx, cy + 6 + d], [x + dx, cy + 6 + d]], mix(p.dark, mid, 0.3));
+    thickLine(g, x + 1, cy + 6, x + 2 + dx, cy + 5 + d, 1, edge);
+  }
+  // The boots it kept: four dark blocks standing at the rim.
+  for (const [x, h] of [[18, 4], [42, 3], [46, 4]] as [number, number][]) {
+    rect(g, x, cy + 1 - h, 4, h, boot);
+    rect(g, x - 1, cy, 6, 1, mix(boot, INK, 0.4));
+  }
+  // Face: two eyes on the rim above the mouth, each under its own brow.
+  rect(g, 27, cy - 7, 3, 3, edge);
+  rect(g, 34, cy - 7, 3, 3, edge);
+  rect(g, 26, cy - 9, 5, 1, INK);
+  rect(g, 33, cy - 9, 5, 1, INK);
+  rect(g, 9, ground - 1, 45, 1, edge);
+  void frame;
+  ctx.geo = { cx: 31, cy, rx: 21, ry: 10, hx: 31, hy: cy - 6, hr: 8, legTop: cy + 6, ground };
+}
+
+/** Sunbloom: one big radial head on a straight stem. Twelve wedges in a flat disc with a
+ *  dark rim ring, and a ring of seed pits in the middle - not a Petalpuff with more petals. */
+function sunbloomDisc(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const cy = ground - 30 + bob;
+  const mid = p.body;
+  const pale = p.belly;
+  const bright = lighten(p.accent, 0.15);
+  const edge = mix(p.dark, INK, 0.55);
+  // Straight stem with two root feet and a leaf.
+  rect(g, 29, cy + 4, 4, ground - cy - 4, mix(p.dark, mid, 0.25));
+  thickLine(g, 29, cy + 5, 29, ground - 3, 1, edge);
+  poly(g, [[29, cy + 16], [21, cy + 11], [22, cy + 16], [29, cy + 19]], pale);
+  thickLine(g, 29, cy + 17, 22, cy + 12, 1, edge);
+  poly(g, [[33, ground - 4], [27, ground - 4], [26, ground - 1], [34, ground - 1]], mix(p.dark, mid, 0.25));
+  // The disc: twelve identical wedges, dark gaps between, all flat in one plane.
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2 - Math.PI / 2;
+    const tipX = 31 + Math.round(Math.cos(a) * 15);
+    const tipY = cy + Math.round(Math.sin(a) * 8);
+    const lx = 31 + Math.round(Math.cos(a - 0.3) * 5);
+    const ly = cy + Math.round(Math.sin(a - 0.3) * 4);
+    const rx = 31 + Math.round(Math.cos(a + 0.3) * 5);
+    const ry = cy + Math.round(Math.sin(a + 0.3) * 4);
+    poly(g, [[lx, ly], [tipX, tipY], [rx, ry]], i % 2 === 0 ? bright : pale);
+    thickLine(g, lx, ly, tipX, tipY, 1, edge);
+  }
+  // The rim ring and the seed pit ring: what makes it a bloom and not a puff.
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
+    put(g, 31 + Math.round(Math.cos(a) * 9), cy + Math.round(Math.sin(a) * 5), edge);
+    put(g, 31 + Math.round(Math.cos(a) * 12), cy + Math.round(Math.sin(a) * 6.5), mix(edge, p.accent, 0.4));
+  }
+  // Face in the seed head.
+  rect(g, 29, cy - 1, 2, 2, edge);
+  rect(g, 33, cy - 1, 2, 2, edge);
+  rect(g, 28, cy - 3, 4, 1, INK);
+  rect(g, 32, cy - 3, 4, 1, INK);
+  rect(g, 18, ground - 1, 27, 1, edge);
+  void frame;
+  ctx.geo = { cx: 31, cy, rx: 15, ry: 12, hx: 31, hy: cy - 1, hr: 6, legTop: cy + 16, ground };
+}
+
+/** Boughbeast: an old orchard grown legs. A thick horizontal bough body on four legs with
+ *  fruit on it - not Timberlord standing up, so the trunk runs along, not up. */
+function boughbeastOrchard(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const cy = ground - 18 + bob;
+  const mid = p.body;
+  const pale = p.belly;
+  const edge = mix(p.dark, INK, 0.55);
+  const bark = mix(p.dark, mid, 0.35);
+  const fruit = lighten(p.accent, 0.1);
+  // Four thick bough legs with elbow joints.
+  for (const [x, k] of [[17, -2], [24, 2], [36, -2], [43, 2]] as [number, number][]) {
+    poly(g, [[x, cy + 8], [x + 6, cy + 8], [x + 6 + k, cy + 14], [x + 6 + k, ground - 1], [x + 1 + k, ground - 1]], bark);
+    put(g, x + 4, cy + 14, edge);
+  }
+  // The body: a horizontal bough, 32 long, 14 thick, with knot seams.
+  poly(g, [[12, cy + 8], [14, cy - 3], [24, cy - 8], [40, cy - 7], [47, cy - 1], [45, cy + 9], [18, cy + 11]], mid);
+  poly(g, [[17, cy], [25, cy - 7], [39, cy - 6], [41, cy + 1], [19, cy + 4]], lighten(mid, 0.13));
+  thickLine(g, 19, cy + 4, 41, cy + 1, 1, edge);
+  for (const x of [26, 33]) rect(g, x, cy - 5, 1, 9, edge);
+  // Head: a low bough end with a blunt muzzle, so it is not an upright trunk.
+  poly(g, [[45, cy - 6], [53, cy - 4], [53, cy + 3], [46, cy + 5]], bark);
+  rect(g, 52, cy - 1, 3, 4, pale);
+  rect(g, 52, cy + 2, 3, 1, edge);
+  // Two crown blades over the shoulders, rooted in the bark.
+  for (const [x, dx] of [[22, -7], [30, 4]] as [number, number][]) {
+    poly(g, [[x, cy - 7], [x + dx, cy - 15], [x + dx * 0.5, cy - 6]], pale);
+    thickLine(g, x, cy - 7, x + dx, cy - 14, 1, edge);
+  }
+  // Fruit hanging under the bough: three, each touching the bark.
+  for (const [x, d] of [[21, 4], [29, 5], [37, 4]] as [number, number][]) {
+    rect(g, x, cy + 6, 1, 1, edge);
+    poly(g, [[x - 1, cy + 7], [x + 2, cy + 7], [x + 2, cy + 7 + d], [x - 1, cy + 7 + d]], fruit);
+    put(g, x, cy + 7 + d, edge);
+  }
+  // Face: two eyes, each under its own brow.
+  rect(g, 47, cy - 4, 2, 2, edge);
+  rect(g, 50, cy - 4, 2, 2, edge);
+  rect(g, 46, cy - 6, 4, 1, INK);
+  rect(g, 49, cy - 6, 4, 1, INK);
+  rect(g, 11, ground - 1, 35, 1, edge);
+  void frame;
+  ctx.geo = { cx: 30, cy, rx: 18, ry: 11, hx: 49, hy: cy - 3, hr: 6, legTop: cy + 8, ground };
+}
+
 /** Verdant, 0.76.39. Frond family, second cut: the fronds are the mass and the head is small.
  *  The first cut read as a long-necked dinosaur, so the neck is gone and the frond is big. */
 function frondLeaf(g: Ctx['g'], x: number, y: number, len: number, up: boolean, tip: string, body: string, edge: string): void {
@@ -8665,12 +9151,10 @@ const SHAPE_BY_NAME: Record<string, Silhouette> = {
   Charco: { bulk: -2, stance: 2, neck: 1, back: 'none' },
   Sootling: { bulk: -3, stance: 3, neck: -2, back: 'none' },
   Quarrycub: { bulk: 2, stance: 1, neck: 1, back: 'shell' },
-  Boughbeast: { bulk: 3, stance: -2, neck: -2, back: 'fin' },
   Cloudhound: { bulk: 2, stance: 3, neck: 3, back: 'hump' },
   Sootclaw: { bulk: -2, stance: 2, neck: 2, back: 'spikes' },
   Quarryclaw: { bulk: 2, stance: 0, neck: 0, back: 'shell' },
   // ---- biped: imps, golems, knights, hooded ----
-  Oakenby: { bulk: -1, stance: 0, neck: 1 },
   Torchling: { bulk: 1, stance: 2, neck: -1 },
   Stalkthorn: { bulk: 2, stance: -1, neck: 2, back: 'spikes' },
   Gritling: { bulk: -2, stance: 2, back: 'none' },
@@ -8693,8 +9177,6 @@ const SHAPE_BY_NAME: Record<string, Silhouette> = {
   Breezlet: { bulk: 1, stance: 1 },
   Shadeling: { bulk: -3, stance: 3, back: 'spikes' },
   Umbrawraith: { bulk: 4, stance: -2, back: 'fin' },
-  Petalpuff: { bulk: 2, stance: 1 },
-  Sunbloom: { bulk: -2, stance: -1 },
   Mossip: { bulk: -1, stance: 1 },
   // ---- insect: moths ----
   Mothlet: { bulk: -3, stance: 2, neck: 2 },
@@ -9333,7 +9815,31 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     geo: {},
   };
   let generic = false;
-  if (species.name === 'Fernick') {
+  if (species.name === 'Acorny') {
+    acornySapling(ctx);
+  } else if (species.name === 'Oakenby') {
+    oakenbyTrunk(ctx);
+  } else if (species.name === 'Timberlord') {
+    timberlordOak(ctx);
+  } else if (species.name === 'Vinesque') {
+    vinesqueRope(ctx);
+  } else if (species.name === 'Vinewrithe') {
+    vinewritheCoil(ctx);
+  } else if (species.name === 'Petalpuff') {
+    petalpuffHead(ctx);
+  } else if (species.name === 'Petalash') {
+    petalashCrown(ctx);
+  } else if (species.name === 'Stalklet') {
+    stalkletPod(ctx);
+  } else if (species.name === 'Rootling') {
+    rootlingLump(ctx);
+  } else if (species.name === 'Rootgrave') {
+    rootgraveMouth(ctx);
+  } else if (species.name === 'Sunbloom') {
+    sunbloomDisc(ctx);
+  } else if (species.name === 'Boughbeast') {
+    boughbeastOrchard(ctx);
+  } else if (species.name === 'Fernick') {
     fernickKit(ctx);
   } else if (species.name === 'Frondrake') {
     frondDrake(ctx);

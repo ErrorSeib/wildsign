@@ -1,3 +1,13 @@
+## [0.76.40] — Verdant finished: oak, vine, flower, root, two singletons
+
+Acorny to Timberlord grows by trunk width and canopy tiers; Vinesque to Vinewrithe by loop count
+with 45-degree corners; Petalpuff to Petalash by wedge count and a stem. Stalklet shares
+Stalkthorn's stem. Rootling and Rootgrave are the widest, lowest Verdant shapes. Sunbloom is a
+radial disc on a stem and Boughbeast a bough animal that runs along.
+
+Dup 0 pairs >= 0.90, worst 0.871 Dimmoth/Gloomwing. Motion 0 separated over 6200 frames.
+See `docs/releases/0.76.40.md`.
+
 ## [0.76.39] — Verdant starts: the thorn line and the frond line
 
 The Verdant rule went in first: an outline made of blades, three values with the dark overlap
