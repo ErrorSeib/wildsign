@@ -58,3 +58,36 @@ family carries a dark base rim under the feet.
 
 **Check the nearest finished Verdant creature in the same frame before commit,** the way
 Chillcarapace was checked against the crab.
+
+# Gale: swept edges and stepped barbs (0.76.41)
+
+**THE FIRST RULE: a Gale outline is swept. Nothing round.** The leading edge is one long straight
+line and the trailing edge is a stair of straight barbs. Wind has a direction, so a Gale creature
+**leans**: the leading side is longer than the trailing side and the silhouette is asymmetric on
+purpose. If a first cut is symmetrical, it is a static bird, not a Gale creature.
+
+**Three values, and the dark line is the leading edge and every overlap.** A pale underside
+(`belly`), a mid upper surface (`body`), and a dark meeting line under the leading edge of every
+wing and under every feather that sits on another (`mix(dark, INK, 0.55)`). Without it the swept
+wing reads as a paper plane.
+
+**A feather is a barb: 2 px out and 3 px back, a straight stair.** Never a rounded plume. The
+count of barbs along a wing is the count of the creature's age, so a wing is legible at 8x and at
+1x.
+
+**Stage growth adds barbs, a second tier of feathers, and crest slate - never wing size.**
+Pipwing has one row of three barbs and a pebble; Galecrest has two rows per wing, five upright
+slate shards on the crown, and stones at its feet.
+
+**A carried weight must touch the body.** Pipwing's pebble is bigger than its head and sits
+against the chest with the dark line where they meet, or it is a second mass and the motion audit
+will say so.
+
+**Do not let it read as a cloud, a paper plane, or a closed-wing static bird.** If it does,
+change the sweep, not the colour.
+
+**One tone per family.** `accent2` follows the second type (Stone here), so it tints the pebble,
+the beak or the crest slate - never the body.
+
+**Check the nearest finished Gale family in the same frame before commit,** the way Verdant was
+checked against Mossip and Creepcap.

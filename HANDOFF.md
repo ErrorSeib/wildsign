@@ -1,6 +1,38 @@
 # Handoff
 
-Updated 2026-12-09 (v0.76.40). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-09 (v0.76.41). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Current build: v0.76.41 - Tide finished, Gale has started
+
+Done: every Route 1 line, the six stone figures, **all of Tide** (the Finlet ribbon family was
+checked and left alone), all of Frost, all of Verdant, and the first Gale family
+Pipwing/Swoopclaw/Galecrest.
+
+Dup audit: **0 pairs >= 0.90, worst 0.871 `Dimmoth / Gloomwing`**, then `Glaciern / Monolith`
+0.868 and `Charhide / Cragjaw` / `Hollowling / Grimlet` 0.867. Motion: **0 ink separated**,
+6200 frames. Renders: `C:\work\wildsign-review\art-0.76.41\`.
+
+**Element order in the dex:** Verdant, Tide, Gale, Ember, Stone, Volt, Frost, Gloom. Verdant,
+Tide and Frost are done; Gale is in progress.
+
+**Gale rules (in `docs/creature-art.md`):** swept edges only, nothing round; the creature leans so
+the silhouette is asymmetric; the trailing edge is a stair of 2 px x 3 px barbs; three values with
+a dark line under every leading edge and overlap; growth adds barbs, a second feather tier and
+crest slate, never wing size; a carried weight must touch the body.
+
+**Ideas that must not be reused:** Pipwing carries a pebble bigger than its head; Swoopclaw hovers
+with a stone in each talon; Galecrest has five upright slate shards on the crown.
+
+**A lesson from this pass:** a 1 px dark base rim that does not touch the body counts as a second
+mass on the hurt warp. Draw the drips or legs all the way to the ground line.
+
+**Next, Gale in dex order:** Mothlet/Veilmoth, Driftling/Driftwing, Swifttail/Talonstorm,
+Cloudpup/Cloudhound, Kitewing/Stormcrow, then Breezlet and Aetherplume. After Gale: Ember, Stone,
+Volt, Gloom.
+
+**Tooling:** `scripts/_montage38.mjs <out.png> <cols> <files...>` lays game screenshots on one
+sheet. `art-shots` writes `creature-world-<species>.png` for the names in `WORLD_SPECIES`. Rebuild
+`node_modules/.cache/sheet.mjs` before every 8x sheet.
 
 ## Current build: v0.76.40 - Verdant is finished
 

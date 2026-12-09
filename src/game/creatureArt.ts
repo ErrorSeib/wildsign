@@ -4390,6 +4390,247 @@ function fishFamily(ctx: Ctx): void {
 /** The three names drawn as fish instead of the shared serpent plan. */
 const FISH_LINE = new Set(['Finlet', 'Shoalfin', 'Tidalisk']);
 
+/** Krakenet (Tide), 0.76.41. The legs are the shape: a hard-edged mantle with a clear rim,
+ *  and eight arms counted and evenly spaced, each with a visible joint. The dex flavour says
+ *  "nine arms"; the element rule caps the count at eight so the arms can be counted at 1x. */
+function krakenetArms(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 20 + bob;
+  const mid = p.body;
+  const pale = p.belly;
+  const dark = p.dark;
+  const edge = mix(dark, INK, 0.55);
+  const rim = lighten(pale, 0.2);
+  const wave = Math.round(Math.sin((frame / 8) * Math.PI * 2) * 1);
+  // Eight arms, evenly spaced, each two straight segments with a joint bead. Arms start
+  // 3 px inside the mantle so they cannot come free on the hurt warp.
+  const arms: [number, number][] = [
+    [-20, 14], [-15, 18], [-7, 20], [0, 21], [7, 20], [15, 18], [20, 14], [-22, 8],
+  ];
+  for (let i = 0; i < arms.length; i++) {
+    const [dx, dy] = arms[i];
+    const sx = 32 + Math.round(dx * 0.25);
+    const sy = cy + 7;
+    const kx = 32 + Math.round(dx * 0.62);
+    const ky = sy + Math.round(dy * 0.5);
+    const tx = 32 + dx;
+    const ty = sy + dy + wave;
+    thickLine(g, sx, sy, kx, ky, 4, mid);
+    thickLine(g, kx, ky, tx, ty, 2, mid);
+    // The joint: one pale bead and one dark pixel, so every arm has a kink you can count.
+    rect(g, kx - 1, ky - 1, 2, 2, rim);
+    put(g, kx + 1, ky + 1, edge);
+    put(g, tx, ty, edge);
+    if (i < 7) put(g, tx, ty - 1, rim);
+  }
+  // The mantle: a hard hexagon, wider than the head, with a clear rim band on top.
+  poly(g, [[20, cy + 8], [22, cy - 6], [30, cy - 12], [40, cy - 11], [46, cy - 4], [44, cy + 8], [32, cy + 12]], mid);
+  poly(g, [[23, cy - 4], [30, cy - 10], [40, cy - 9], [43, cy - 3], [25, cy + 2]], lighten(mid, 0.16));
+  // The rim: a pale band along the top edge, and the dark meeting line under it.
+  rect(g, 24, cy - 10, 14, 2, rim);
+  thickLine(g, 22, cy - 8, 44, cy - 6, 1, edge);
+  thickLine(g, 25, cy + 2, 43, cy - 3, 1, edge);
+  // Two eyes low on the mantle, each under its own lid.
+  rect(g, 28, cy - 2, 2, 2, pale);
+  rect(g, 36, cy - 2, 2, 2, pale);
+  put(g, 29, cy - 1, '#ffffff');
+  put(g, 37, cy - 1, '#ffffff');
+  rect(g, 27, cy - 3, 4, 1, INK);
+  rect(g, 35, cy - 3, 4, 1, INK);
+  // Three suckers on the front arms: pale beads, so the arms read as arms.
+  for (const [x, y] of [[22, cy + 14], [32, cy + 16], [42, cy + 14]] as [number, number][]) {
+    put(g, x, y, rim);
+  }
+  rect(g, 10, ground - 1, 44, 1, edge);
+  ctx.geo = { cx: 32, cy, rx: 13, ry: 10, hx: 32, hy: cy - 2, hr: 6, legTop: cy + 7, ground };
+}
+
+/** Foamwright (Tide). Foam is round, so the foam is a row of round caps on a straight line,
+ *  each cap with the dark line under it, and the row is dead level. */
+function foamwrightCaps(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 12 + bob;
+  const mid = p.body;
+  const pale = p.belly;
+  const edge = mix(p.dark, INK, 0.55);
+  const rim = lighten(pale, 0.25);
+  // Four caps in a row along one straight line: each a circle, each overlapping the last,
+  // with the dark line under every cap where it meets the one below.
+  const caps: [number, number, number][] = [[19, cy, 7], [28, cy - 2, 8], [37, cy, 7], [44, cy + 2, 5]];
+  for (const [x, y, r] of caps) {
+    ellipse(g, x, y, r, r, mid);
+    ellipse(g, x - 1, y - 1, r - 2, r - 2, rim);
+    // The dark line under the cap: what separates one bubble from the next at 1x.
+    thickLine(g, x - r + 1, y + r - 1, x + r - 1, y + r - 1, 1, edge);
+  }
+  // The shape it made: a hard arch of foam grown out of the last cap, not standing beside the
+  // row. It shares three pixels with cap four, so the hurt warp cannot pull it free.
+  poly(g, [[39, cy + 4], [40, cy - 3], [44, cy - 7], [48, cy - 3], [49, cy + 4]], lighten(pale, 0.1));
+  thickLine(g, 40, cy - 3, 44, cy - 7, 1, edge);
+  thickLine(g, 44, cy - 7, 48, cy - 3, 1, edge);
+  rect(g, 42, cy + 1, 5, 1, edge);
+  // Two eyes on the second cap, each under its own wet lid.
+  rect(g, 26, cy - 3, 2, 2, pale);
+  rect(g, 30, cy - 3, 2, 2, pale);
+  put(g, 27, cy - 2, '#ffffff');
+  put(g, 31, cy - 2, '#ffffff');
+  rect(g, 25, cy - 4, 4, 1, INK);
+  rect(g, 29, cy - 4, 4, 1, INK);
+  // Drips under the caps. Two of them run all the way to the ground line, so the foam and the
+  // dark base rim are one piece of ink - a 1 px rim floating under the row counted as a second
+  // mass on the hurt warp.
+  for (const [x, d] of [[22, 3], [27, ground - 1 - (cy + 6)], [33, 4], [38, ground - 1 - (cy + 6)]] as [number, number][]) {
+    rect(g, x, cy + 6, 1, d, rim);
+  }
+  rect(g, 12, ground - 1, 47, 1, edge);
+  void frame;
+  ctx.geo = { cx: 31, cy, rx: 16, ry: 9, hx: 29, hy: cy - 2, hr: 6, legTop: cy + 5, ground };
+}
+
+/** Gale, 0.76.41. Cliff-hunter line: Pipwing -> Swoopclaw -> Galecrest.
+ *  The rule: a Gale outline is swept edges and stepped barbs. Nothing round, and the
+ *  creature leans into one direction of wind. Growth adds feathers and crest slate. */
+function barbEdge(
+  g: Ctx['g'],
+  x: number,
+  y: number,
+  dx: number,
+  dy: number,
+  steps: number,
+  col: string,
+  edge: string,
+): void {
+  // A trailing edge made of straight steps: each barb is a 2 px step out and 3 px back.
+  for (let i = 1; i <= steps; i++) {
+    const t = i / steps;
+    const px = Math.round(x + dx * t);
+    const py = Math.round(y + dy * t);
+    poly(g, [[px, py], [px + 3, py + 1], [px + 2, py + 4]], col);
+    thickLine(g, px, py, px + 3, py + 1, 1, edge);
+  }
+}
+
+/** Pipwing: a downy chick carrying a pebble bigger than its head. */
+function pipwingChick(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 60;
+  const cy = ground - 12 + bob;
+  const mid = p.body;
+  const pale = p.belly;
+  const slate = mix(p.accent2, INK, 0.2);
+  const edge = mix(p.dark, INK, 0.55);
+  // Two short legs and the stepped tail behind it.
+  for (const x of [26, 31]) rect(g, x, cy + 5, 2, ground - cy - 5, mix(p.dark, mid, 0.3));
+  barbEdge(g, 22, cy - 1, -9, 3, 3, pale, edge);
+  // The body: a swept teardrop made of straight edges, leaning forward.
+  poly(g, [[23, cy + 6], [24, cy - 3], [29, cy - 8], [37, cy - 7], [40, cy], [36, cy + 6]], mid);
+  poly(g, [[26, cy], [30, cy - 7], [37, cy - 5], [36, cy + 2], [27, cy + 4]], pale);
+  thickLine(g, 27, cy + 3, 36, cy + 2, 1, edge);
+  // Down: two stepped rows on the back, so the chick is fluff made of barbs.
+  barbEdge(g, 30, cy - 7, 8, 1, 3, lighten(mid, 0.15), edge);
+  // Head and beak.
+  poly(g, [[36, cy - 8], [42, cy - 9], [43, cy - 4], [37, cy - 2]], mid);
+  poly(g, [[42, cy - 7], [46, cy - 5], [42, cy - 4]], mix(p.accent, INK, 0.15));
+  rect(g, 38, cy - 7, 2, 2, pale);
+  put(g, 39, cy - 6, '#ffffff');
+  rect(g, 37, cy - 9, 4, 1, INK);
+  // The pebble, bigger than its head, held against the chest.
+  poly(g, [[44, cy + 5], [45, cy - 2], [50, cy - 5], [55, cy - 1], [55, cy + 5], [49, cy + 7]], slate);
+  poly(g, [[46, cy], [50, cy - 4], [54, cy - 1], [48, cy + 3]], lighten(slate, 0.15));
+  thickLine(g, 46, cy, 54, cy - 1, 1, edge);
+  // The pebble touches the chest: one dark line where they meet, so it is not a second mass.
+  thickLine(g, 40, cy + 1, 45, cy + 2, 1, edge);
+  rect(g, 22, ground - 1, 20, 1, edge);
+  void frame;
+  ctx.geo = { cx: 31, cy, rx: 10, ry: 8, hx: 39, hy: cy - 6, hr: 6, legTop: cy + 5, ground };
+}
+
+/** Swoopclaw: hovering with a stone in each foot, hooked talons, flat grey face. */
+function swoopclawHover(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const cy = ground - 22 + bob;
+  const mid = p.body;
+  const pale = p.belly;
+  const slate = mix(p.accent2, INK, 0.2);
+  const edge = mix(p.dark, INK, 0.55);
+  // Wings up in a V, each made of a leading edge and four stepped barbs.
+  for (const dir of [-1, 1] as number[]) {
+    const bx = 32 + dir * 6;
+    poly(g, [[bx, cy - 2], [bx + dir * 18, cy - 16], [bx + dir * 19, cy - 9], [bx + dir * 5, cy + 5]], mid);
+    thickLine(g, bx, cy - 2, bx + dir * 18, cy - 16, 1, edge);
+    barbEdge(g, bx + dir * 10, cy - 7, dir * 9, -9, 3, pale, edge);
+  }
+  // Body: a wedge, narrow at the tail, wide at the shoulders.
+  poly(g, [[24, cy + 4], [27, cy - 6], [34, cy - 9], [40, cy - 5], [41, cy + 5], [30, cy + 9]], mid);
+  poly(g, [[28, cy - 3], [31, cy - 8], [39, cy - 4], [38, cy + 2], [30, cy + 4]], pale);
+  thickLine(g, 29, cy + 3, 38, cy + 2, 1, edge);
+  // Tail: three barbs hanging behind.
+  barbEdge(g, 25, cy + 5, -8, 4, 3, pale, edge);
+  // Flat grey face plate with a hooked beak.
+  poly(g, [[40, cy - 6], [46, cy - 8], [47, cy - 2], [41, cy + 1]], mix(pale, slate, 0.4));
+  poly(g, [[46, cy - 6], [50, cy - 3], [48, cy + 1], [46, cy - 1]], mix(p.accent2, INK, 0.3));
+  rect(g, 42, cy - 6, 2, 2, edge);
+  rect(g, 42, cy - 9, 5, 1, INK);
+  // Two talons, each a hook of two straight segments, and a stone in each foot.
+  for (const [x, sx] of [[29, 26], [37, 39]] as [number, number][]) {
+    thickLine(g, x, cy + 8, x, cy + 12, 2, mix(p.dark, mid, 0.3));
+    poly(g, [[x - 1, cy + 12], [x + 3, cy + 12], [x + 2, cy + 15], [x - 2, cy + 15]], mix(p.dark, mid, 0.35));
+    poly(g, [[sx, cy + 16], [sx + 1, cy + 12], [sx + 5, cy + 11], [sx + 6, cy + 15], [sx + 3, cy + 17]], slate);
+    thickLine(g, sx + 1, cy + 12, sx + 5, cy + 12, 1, edge);
+  }
+  rect(g, 21, ground - 1, 27, 1, edge);
+  void frame;
+  ctx.geo = { cx: 32, cy, rx: 15, ry: 12, hx: 44, hy: cy - 5, hr: 6, legTop: cy + 8, ground };
+}
+
+/** Galecrest: cliff shoulders, a crest of five upright slate shards, the moor weight. */
+function galecrestCliff(ctx: Ctx): void {
+  const { g, p, bob, frame } = ctx;
+  const ground = 62;
+  const cy = ground - 24 + bob;
+  const mid = p.body;
+  const pale = p.belly;
+  const slate = mix(p.accent2, INK, 0.25);
+  const edge = mix(p.dark, INK, 0.55);
+  // Two heavy legs with hooked talons.
+  for (const [x, k] of [[22, -2], [33, 2]] as [number, number][]) {
+    poly(g, [[x, cy + 8], [x + 5, cy + 8], [x + 5 + k, cy + 14], [x + 4 + k, ground - 1], [x + k, ground - 1]], mix(p.dark, mid, 0.3));
+    poly(g, [[x + k, ground - 4], [x + 2 + k, ground - 1], [x + 1 + k, ground - 3]], pale);
+  }
+  // The body: 30 wide, square shoulders, low at the tail.
+  poly(g, [[16, cy + 6], [18, cy - 6], [27, cy - 12], [40, cy - 10], [47, cy - 3], [45, cy + 7], [24, cy + 11]], mid);
+  poly(g, [[20, cy - 3], [27, cy - 11], [40, cy - 9], [42, cy - 2], [24, cy + 4]], pale);
+  thickLine(g, 23, cy + 4, 42, cy - 2, 1, edge);
+  // Wings: swept, one each side, with a stepped trailing edge.
+  for (const dir of [-1, 1] as number[]) {
+    const bx = 32 + dir * 8;
+    poly(g, [[bx, cy - 4], [bx + dir * 20, cy - 6], [bx + dir * 18, cy + 6], [bx + dir * 4, cy + 4]], mix(mid, p.dark, 0.2));
+    thickLine(g, bx, cy - 4, bx + dir * 20, cy - 6, 1, edge);
+    barbEdge(g, bx + dir * 12, cy + 2, dir * 6, 4, 3, pale, edge);
+  }
+  // The crest: five upright slate shards on the crown, all rooted in the skull.
+  for (const [x, h, w] of [[29, 9, 3], [33, 12, 3], [37, 10, 3], [41, 7, 3], [25, 6, 2]] as [number, number, number][]) {
+    poly(g, [[x, cy - 10], [x + Math.floor(w / 2), cy - 10 - h], [x + w, cy - 9]], slate);
+    thickLine(g, x, cy - 9, x + Math.floor(w / 2), cy - 10 - h, 1, edge);
+  }
+  // Head: a hooked beak and a flat grey face, both under the crest.
+  poly(g, [[44, cy - 10], [50, cy - 8], [49, cy - 1], [43, cy + 1]], mix(pale, slate, 0.35));
+  poly(g, [[49, cy - 7], [55, cy - 3], [51, cy + 1], [48, cy]], mix(p.accent2, INK, 0.3));
+  rect(g, 45, cy - 6, 2, 2, edge);
+  rect(g, 44, cy - 9, 5, 1, INK);
+  // Two dropped stones at its feet: the moor weight.
+  for (const [x, r] of [[20, 4], [41, 3]] as [number, number][]) {
+    poly(g, [[x, cy + 16], [x + r, cy + 13], [x + r * 2, cy + 16], [x + r, cy + 19]], slate);
+    thickLine(g, x, cy + 16, x + r, cy + 13, 1, edge);
+  }
+  rect(g, 15, ground - 1, 34, 1, edge);
+  void frame;
+  ctx.geo = { cx: 32, cy, rx: 17, ry: 13, hx: 50, hy: cy - 8, hr: 6, legTop: cy + 8, ground };
+}
+
 /** Verdant, 0.76.40. Oak line: Acorny -> Oakenby -> Timberlord. Growth is trunk width and
  *  canopy tiers, and the canopy is tiers of blades, never one mass. */
 function acornySapling(ctx: Ctx): void {
@@ -9815,7 +10056,17 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     geo: {},
   };
   let generic = false;
-  if (species.name === 'Acorny') {
+  if (species.name === 'Pipwing') {
+    pipwingChick(ctx);
+  } else if (species.name === 'Swoopclaw') {
+    swoopclawHover(ctx);
+  } else if (species.name === 'Galecrest') {
+    galecrestCliff(ctx);
+  } else if (species.name === 'Krakenet') {
+    krakenetArms(ctx);
+  } else if (species.name === 'Foamwright') {
+    foamwrightCaps(ctx);
+  } else if (species.name === 'Acorny') {
     acornySapling(ctx);
   } else if (species.name === 'Oakenby') {
     oakenbyTrunk(ctx);

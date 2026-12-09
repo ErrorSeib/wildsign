@@ -1,3 +1,16 @@
+## [0.76.41] — Tide singletons and the start of Gale
+
+The Finlet ribbon family was checked and left alone: every stage reads and was not redrawn.
+Krakenet is a hard mantle with eight counted arms; Foamwright is a row of round caps on a straight
+line. The Gale rule went in, and Pipwing to Galecrest grows by barbs, a second feather tier and
+crest slate.
+
+A motion fault was found and fixed: Foamwright's base rim floated free of the foam on the hurt
+warp, so two drips now reach the ground.
+
+Dup 0 pairs >= 0.90, worst 0.871 Dimmoth/Gloomwing. Motion 0 separated over 6200 frames.
+See `docs/releases/0.76.41.md`.
+
 ## [0.76.40] — Verdant finished: oak, vine, flower, root, two singletons
 
 Acorny to Timberlord grows by trunk width and canopy tiers; Vinesque to Vinewrithe by loop count

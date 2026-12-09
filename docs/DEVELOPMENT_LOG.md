@@ -1,13 +1,12 @@
 
-### Entry 49 - 0.76.40: Verdant finished, twelve species
+### Entry 50 - 0.76.41: Tide singletons, Gale begins
 
-Oak line by trunk width and canopy tiers, vine line by loop count with hard corners, flower line
-by wedge count, Stalklet on Stalkthorn's stem, root line as the widest and lowest shapes, plus
-Sunbloom and Boughbeast.
+Finlet/Shoalfin/Tidalisk were checked frame by frame and left as they were; their ribbon plan
+reads at 1x and 8x. Krakenet got a hard rim mantle and eight counted arms. Foamwright is a row of
+round caps with a dark line under each and a shape grown out of the last cap.
 
-Two faults were caught in the sheets: the canopy tiers of Oakenby and Timberlord stood on a
-horizontal bar that read as a plank, and the petal wedges were 0.3 radians wide and read as
-spikes. Bars removed, wedges widened to 0.44.
+The motion audit caught the Foamwright base rim as a second mass on the hurt warp; two drips now
+reach the ground and it reads 0 again.
 
-Dup worst unchanged at 0.871 Dimmoth/Gloomwing, no Verdant pair in the top four; motion 0
-separated over 6200 frames.
+The Gale rule is in `docs/creature-art.md` (swept edges, forward lean, barbed trailing edge, growth
+by barbs and crest slate), and Pipwing/Swoopclaw/Galecrest are the first family under it.
