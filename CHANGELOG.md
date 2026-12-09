@@ -1,3 +1,18 @@
+## [0.76.82] — Style proof: ten creatures in the new style
+
+The owner chose the direction: build the roster on A (cute chibi) and take B's pose vocabulary for anything
+that moves. This pass writes that down and proves it on ten creatures.
+
+`docs/art/style.md` is the contract: build order, A's proportions, B's pose rules, ink rules, light rules,
+eye rules, the game-size check, and the ten faults as a checklist. The ink now varies 1 to 2px with the
+light, and the shading follows one upper-left source in four tones plus a rim instead of crossing the body in
+bands. `scripts/style-roster.ts` draws the three starters and the seven heaviest Route 1 species at 64x64,
+each with a tilt, a step or a turn, a real eye and a mouth. `refrence/` now holds the owner's six sheets.
+
+Chirpet, Pebblit, Creepcap and Emberling still go to mush at 1x; they are the first to fix. No game data
+changed: no zone, no dex, no species art. The review folder is
+`C:\\work\\wildsign-review\\style-0.76.82`.
+
 ## [0.76.81] — Style test: Spriglet three ways
 
 A test pass, not production art. The owner rejected the current creature style, so the method is on trial
