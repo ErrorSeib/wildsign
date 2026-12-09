@@ -26,7 +26,7 @@ import { SPECIES } from '../src/game/creatures';
 const INCOMING = 'refrence/incoming';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.95';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.96';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;
@@ -394,6 +394,12 @@ function clean(px: Uint8Array, size: number): { px: Uint8Array; colours: number;
     'boughbeast', // the canopy and the apples
     'thistlewick', // the purple flower on its shoulder
     'kitewing', // the blue kite wings
+    'aetherplume', // the slate plume fan against the pale body
+    'hearthbug', // the glow in the shell seams
+    'scoria', // the lava in its chest
+    'cindertail', // the flame in its tail
+    'gritling', // the clay fists and feet on stone
+    'cobblet', // the moss between the stones
   ]);
   const cap = GLOW_ART.has(KEY) || glow >= 8 ? 18 : 14;
   // The rim colour starts at the palette ink and can be pushed one step darker by the value check below.

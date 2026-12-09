@@ -1,3 +1,28 @@
+## [0.76.96] — Batch twelve, part one
+
+Aetherplume, Hearthbug, Scoria, Cindertail, Gritling and Cobblet came in at 1024px and went through the intake.
+Sixty-five species now have a generated sprite. Part two of the batch (Flintlet, Marlbug, Quarrycub, Gneissel,
+Capacitoad and the Thistlewick redraw) is the next pass.
+
+Colour counts: 18 for all six, each for a named second plane — Aetherplume (the slate plume fan against the pale
+body), Hearthbug (the glow in the shell seams), Scoria (the lava in its chest), Cindertail (the flame in its
+tail), Gritling (clay fists and feet on stone), Cobblet (the moss between the stones).
+
+Value gaps: aetherplume 204/255, gritling 154, scoria 144, cobblet 144, cindertail 133, hearthbug 77. Gritling's
+face step forced 547 px to ink, which is why its brow and teeth read on a pale body.
+
+**A shadow remnant to fix.** Five of the six stand on a flat grey shadow. The mask removes the shadow itself,
+because a neutral grey that close to the background is background. But the shadow has a one-pixel dark outline,
+that outline touches the feet, so the island rule keeps it: Cobblet gets a bar at the base, Scoria a pale wedge,
+Cindertail a wide base. The correct fix is a rule that drops the outline of a shadow, or a cut in the source
+that does not take the toes. It is not fixed in this pass.
+
+### Weak at 1x
+
+Hearthbug is the weakest: a dark brown shell on a dark background, an orange seam that reads, and a face that
+does not. The art gives its head, eyes and smile almost the same value as the shell. Cindertail's sparkles stay
+as separate islands, so at 1x the fox is ringed by noise. Aetherplume, Scoria, Gritling and Cobblet hold up.
+
 ## [0.76.95] — Batch eleven
 
 Four redraws went in as answers to the last pass, and two new species. Fifty-nine species now have a generated
