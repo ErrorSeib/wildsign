@@ -1,6 +1,32 @@
 # Handoff
 
-Updated 2026-12-09 (v0.76.66). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-09 (v0.76.67). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Current build: v0.76.67
+
+- **Millrace Path: 16 of 29 species hand drawn.** The first eight in 0.76.66 (Mossip, Fluffin, Creepcap,
+  Chirpet, Pebblit, Zaplet, Coilit, Petalpuff), the next eight in 0.76.67 (Bubblit, Fernick, Acorny,
+  Crabble, Rootling, Eelip, Gulpip, Rayfin). All go through `ROUTE_HAND` + `routeOne()` in
+  `creatureArt.ts`. Thirteen species still use the older builds: Puddlet(4), Pipwing(4), Gulpip done,
+  Thistlewick(3), Vinesque(3), Driftling(3), Coralit(3), Sunbloom(2), Depthlamp(2), Krakenet(2),
+  Foamwright(2), Breezlet(2), Boughbeast(roamer).
+- **Weak three:** Bubblit and Gulpip share a body plan and read alike; Crabble reads mostly as a shell at
+  1x. Give them another pass before calling them finished.
+- **Exes:** `Wildsign-0.76.66-Windows-Setup.exe` (122,631,270 bytes) and
+  `Wildsign-0.76.66-Windows-Portable.exe` (111,660,949 bytes). They were built after the first eight, from
+  source that also held the second eight.
+- **Open proof:** no packaged frame yet with three route species in one view. The PowerShell driver types
+  into the console but a submitted line does not run; find out why before relying on it again. The
+  browser harness is the known-good path.
+- **Capture bug, fixed in knowledge, not yet used:** the store's zone field is `zoneId`; setting `zone`
+  does nothing (that is why the 0.76.66 in-world frame was Alder Hollow).
+- Machine rule: one dev server on 3000, stopped at the end; no parallel build or render; eight of eight
+  gates in one run with a 200 from 127.0.0.1:3000 before `test:text`.
+
+## Parked
+
+- The other species on the route and the wider dex still use the old builds; the owner has not answered
+  yes or no.
 
 ## Current build: v0.76.66
 

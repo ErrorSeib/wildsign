@@ -1,3 +1,10 @@
+## [0.76.67] — Millrace Path, the next eight
+
+Eight more of the first route's grass species are hand drawn, highest weight first: Bubblit, Fernick,
+Acorny, Crabble, Rootling, Eelip, Gulpip and Rayfin, across seven body plans. That makes 16 of the 29
+Millrace Path species hand drawn. The 0.76.66 installer and portable were built first, from the source that
+carried the first eight. See `docs/releases/0.76.67.md`.
+
 ## [0.76.66] — Route 1, drawn by hand
 
 Millrace Path is the first route, so its grass table is the first content call. Eight of its species are
