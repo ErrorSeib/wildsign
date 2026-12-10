@@ -1,3 +1,11 @@
+## [0.76.114] — Two flat sprites redrawn, and four new ones
+
+### Changed
+- Coalit redrawn with pale grey-cream lit planes over mid charcoal and a bright yellow ember throat.
+- Sablet redrawn with a periwinkle hood and shoulder, indigo middle, navy right side and a cyan rim light.
+- Mossip, stalklet, gneissel and staticub redrawn; mossip and stalklet join the redraw list.
+- Pylonlet and staticub now keep their loose sparks, on the same 1 px floor as cindertail.
+
 ## [0.76.113] — Four more lit planes, and a coat that reads in the dark
 
 ### Changed
