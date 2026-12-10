@@ -1,3 +1,12 @@
+## [0.76.129] — Mid tones from the sprite's own colours: a gold drip edge, a grey band, an orange core ring and a mid blue
+
+### Changed
+- The mid band now takes its tone from a colour the sprite already holds, so it cannot spend a colour slot or drift
+  off the creature's hue.
+- Wickling takes a mid tone at the wax drip edges, gritling a pale grey band under the sand cap, coalit a mid orange
+  band round the ember core, and rimecolossus one mid blue between the body and the ice sheet.
+- No pack this pass; the last pack was 0.76.128.
+
 ## [0.76.128] — A knocked-corner pebble, ice over the belly, a lit disc, two pale sacs, and mid tones in code, plus a pack
 
 ### Changed

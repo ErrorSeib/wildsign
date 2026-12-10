@@ -28,7 +28,7 @@ const INCOMING = process.env.INTAKE_INCOMING ?? 'refrence/incoming';
 const BG_CHECK_ONLY = process.env.INTAKE_BGCHECK_ONLY === '1';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.128';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.129';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;
@@ -829,7 +829,7 @@ const UNDERSIDE_KEYS = new Set<string>(['krakenet']);
  * leaves out. One mid palette tone in two rows along the underside of the white mass gives the gap a light
  * body tone of its own, and leaves the white and the ink exactly where they were.
  */
-const MID_BAND = new Set<string>(['fernick', 'gritling', 'wickling']);
+const MID_BAND = new Set<string>(['fernick', 'gritling', 'wickling', 'coalit', 'rimecolossus']);
 
 /** One mid tone in the sprite's own hue, painted two rows up from the bottom edge of its white mass. */
 function midBand(px: Uint8Array, size: number): { px: Uint8Array; tone: string; count: number } {
@@ -851,16 +851,30 @@ function midBand(px: Uint8Array, size: number): { px: Uint8Array; tone: string; 
   }
   if (!n) return { px, tone: '', count: 0 };
   const meanHue = hueOf(sr / n, sg / n, sb / n);
-  const candidates = PAL.filter((p) => {
-    const [r, g, b] = toRgb(p.hex);
-    if (Math.abs(((hueOf(r, g, b) - meanHue + 540) % 360) - 180) > 45) return false;
-    return p.lum >= 0.55 && p.lum <= 0.78;
+  // The tone comes from a colour the sprite already holds, so the band can never spend a colour slot and can
+  // never drift off the creature's own hue. The palette at large is not consulted: a pick from it once put a
+  // yellow-green on a gold candle.
+  const own = new Map<string, number>();
+  for (let i = 0; i < size * size; i++) {
+    const o = i * 4;
+    if (!px[o + 3]) continue;
+    const hex = `#${((px[o] << 16) | (px[o + 1] << 8) | px[o + 2]).toString(16).padStart(6, '0')}`;
+    own.set(hex, (own.get(hex) ?? 0) + 1);
+  }
+  const lumOf = (hex: string): number => {
+    const [r, g, b] = toRgb(hex);
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  };
+  const usable = [...own.keys()].filter((hex) => hex !== INK && hex !== WHITE);
+  const inHue = usable.filter((hex) => {
+    const [r, g, b] = toRgb(hex);
+    return Math.abs(((hueOf(r, g, b) - meanHue + 540) % 360) - 180) <= 60;
   });
-  const pick =
-    candidates.sort((a, b) => Math.abs(a.lum - 0.66) - Math.abs(b.lum - 0.66))[0] ??
-    PAL.filter((p) => p.lum >= 0.5 && p.lum <= 0.8)[0];
-  if (!pick) return { px, tone: '', count: 0 };
-  const [tr, tg, tb] = toRgb(pick.hex);
+  const byLum = (list: string[]) =>
+    list.sort((a, b) => Math.abs(lumOf(a) - 0.66) - Math.abs(lumOf(b) - 0.66))[0];
+  const tone = byLum(inHue.filter((hex) => lumOf(hex) >= 0.45 && lumOf(hex) <= 0.85)) ?? byLum(usable);
+  if (!tone) return { px, tone: '', count: 0 };
+  const [tr, tg, tb] = toRgb(tone);
   const out = Uint8Array.from(px);
   const isWhite = (o: number) => px[o] === whiteRgb[0] && px[o + 1] === whiteRgb[1] && px[o + 2] === whiteRgb[2];
   let count = 0;
@@ -884,7 +898,7 @@ function midBand(px: Uint8Array, size: number): { px: Uint8Array; tone: string; 
       }
     }
   }
-  return { px: out, tone: pick.hex, count };
+  return { px: out, tone, count };
 }
 
 /** The intake's value gap, measured on a cut: the lightest body tone minus the darkest, white and ink left out. */
