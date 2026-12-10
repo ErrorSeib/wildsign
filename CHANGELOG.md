@@ -1,3 +1,13 @@
+## [0.76.103] — Six redraws, slate flint and the pale Hearthbug head
+
+### Changed
+- Flintlet redrawn in slate blue-grey with two big eyes, a chipped tooth and a gold spark.
+- Basaltine redrawn as a squat basalt lump with moss shoulders and sleepy eyes.
+- Hearthbug redrawn with a pale cream head over a red-brown shell and orange seams.
+- Emberling redrawn as a coal with orange seams, a fire tail and a grin.
+- Spriglet redrawn as a seed pod with a green crown and two bud horns.
+- Mothlet redrawn with wings folded like an unopened letter.
+
 ## [0.76.102] — All 83 base creatures drawn, and the bar cut by the feet row
 
 ### Added

@@ -26,7 +26,7 @@ import { SPECIES } from '../src/game/creatures';
 const INCOMING = 'refrence/incoming';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.102';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.103';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;
@@ -564,6 +564,10 @@ function clean(px: Uint8Array, size: number): { px: Uint8Array; colours: number;
     'nightwarden', // the pale eyes and the violet rim
     'nocturne', // the pale throat glow and the violet rim
     'flintlet', // the cream tooth and the gold spark
+    'basaltine', // the moss on the shoulders
+    'emberling', // the orange seams and the fire tail
+    'spriglet', // the green crown and pale bud horns
+    'mothlet', // the pale wing bars
   ]);
   const cap = GLOW_ART.has(KEY) || glow >= 8 ? 18 : 14;
   // The rim colour starts at the palette ink and can be pushed one step darker by the value check below.
