@@ -1,3 +1,13 @@
+## [0.76.124] — A moss with ears and a flat base, an amber shoulder, a copper squirrel, an ice crown and a chipped flint, plus a pack
+
+### Changed
+- Mossip redrawn off the ball: flat base, torn top edge, two moss tufts standing up like ears.
+- Shadeling redrawn with the amber as one solid block on the shoulder and front flank, and two eyes with a gap.
+- Joulet redrawn with a copper back, near-black belly, white front tooth and a sparking tail; it joins the redraw list.
+- Permafrost redrawn with a solid pale crown over the top third and a deep blue body.
+- Flintlet redrawn with a near-black chipped body, a pale face plate, a broken tooth and a falling spark.
+- Setup, Portable and zip built from `release/desktop`; the portable was opened once.
+
 ## [0.76.123] — Ice over the whole shoulders, a lit moss, an amber flank and a charged eel, plus a pack
 
 ### Changed
