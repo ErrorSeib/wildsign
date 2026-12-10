@@ -1,3 +1,12 @@
+## [0.76.106] — Five redraws for 1x, and two field-note fixes
+
+### Changed
+- Boughbeast redrawn as a bark-brown bear under a lit canopy with orange fruit.
+- Sablet redrawn with a lit chestnut panel, a silver chest wedge and a pale tail tip.
+- Obsidrake redrawn with large pale facet planes and a pale plated chest.
+- Battic redrawn as a chick hanging upside down, with copper fangs and no perch.
+- Krakenet redrawn with nine arms curled inward.
+
 ## [0.76.105] — Six redraws with lighter planes
 
 ### Changed
