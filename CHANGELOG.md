@@ -1,3 +1,9 @@
+## [0.76.109] — Five more shadows removed and gneissel out of the coil
+
+### Changed
+- Frostcub, pylonlet, quarrycub, rimecliff and scoria redrawn with no ground shadow, on the redraw list.
+- Gneissel redrawn as a wide S-wave with the head left and the tail tip right, so it no longer matches nocturne ring.
+
 ## [0.76.108] — The old-mapping group starts: six shadows removed
 
 ### Changed
