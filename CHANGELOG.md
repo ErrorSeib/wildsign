@@ -1,3 +1,10 @@
+## [0.76.110] — The last two shadows, and light put back into three dark sprites
+
+### Changed
+- Charco, coalit and scoria redrawn with lit top planes, no ground shadow, on the redraw list.
+- Staticub and veilpup lose their ground shadow and pawprints; the old-mapping group is empty.
+- Gneissel scaled to 0.83 and centred so the head sits inside the canvas.
+
 ## [0.76.109] — Five more shadows removed and gneissel out of the coil
 
 ### Changed
