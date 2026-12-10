@@ -26,7 +26,7 @@ import { SPECIES } from '../src/game/creatures';
 const INCOMING = 'refrence/incoming';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.115';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.116';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;
@@ -812,6 +812,7 @@ const SPARK_FLOOR = new Map<string, number>([
   ['pylonlet', 1],
   ['staticub', 1],
   ['quarrycub', 1],
+  ['breezlet', 1],
 ]);
 const OLD_INDEX_PATH = 'C:/work/wildsign-review/intake-0.76.98/old-index.ts';
 const OLD_ROWS = (() => {

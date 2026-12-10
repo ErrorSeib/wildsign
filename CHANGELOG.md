@@ -1,3 +1,11 @@
+## [0.76.116] — Rootling lifts, three new ones, and the portable exe opens
+
+### Changed
+- Rootling redrawn with a pale tan lit plane so its grin and eyes read at 1x.
+- Snowlet, coralit and sootling redrawn; all three join the redraw list.
+- Breezlet keeps its loose wisp on the 1 px floor.
+- The 0.76.115 portable exe was launched: title screen up, no error dialog, closed cleanly.
+
 ## [0.76.115] — The next four, pinprick eyes, and a pack at last
 
 ### Changed
