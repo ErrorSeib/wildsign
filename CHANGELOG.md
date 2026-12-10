@@ -1,3 +1,14 @@
+## [0.76.125] — Copper over the whole squirrel, a lit leaf crown, a white-hot core, a hard split, and shadeling's eyes split, plus a pack
+
+### Changed
+- Joulet redrawn with copper over the chest, both arms and the tail, and cream only on the face and a narrow belly.
+- Acorny redrawn with the leaf crown as the widest lit mass, a near-black belly and one pale acorn block.
+- Dynamo redrawn with the white-hot core at the centre of the cut and a blue rim on dark slate; it joins the redraw list.
+- Flurrit joins the redraw list, but its new drawing cut as a ball and matched snowveil's silhouette at 0.933, so the
+  0.76.124 art is kept and the redraw waits for a shape that is not a circle.
+- Shadeling's dark eye gap widened to 3 px at 64 so the two slits read as two eyes.
+- Setup, Portable and zip built from `release/desktop`; the portable was opened once.
+
 ## [0.76.124] — A moss with ears and a flat base, an amber shoulder, a copper squirrel, an ice crown and a chipped flint, plus a pack
 
 ### Changed
