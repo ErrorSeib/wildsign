@@ -1,3 +1,11 @@
+## [0.76.113] — Four more lit planes, and a coat that reads in the dark
+
+### Changed
+- Pylonlet redrawn as a slate post with a copper live wire and sparks.
+- Cobblet redrawn with pale lit stone tops, moss between the stones and a near-black shadow side.
+- Coalit redrawn with a lit brown top plane, glowing cracks and a bright ember throat.
+- Sablet redrawn with a blue rim light on one edge and a violet edge on the other, so it reads on light ground.
+
 ## [0.76.112] — The thinnest four, and sparks that survive the cut
 
 ### Changed
