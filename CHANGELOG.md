@@ -1,3 +1,12 @@
+## [0.76.102] — All 83 base creatures drawn, and the bar cut by the feet row
+
+### Added
+- Monolith and Nightwarden drawings: every base creature has art.
+- Nocturne redrawn as a Gloom serpent, Flintlet as blue-grey flint with a chipped tooth.
+
+### Changed
+- The bar is a dark run wider than the feet row; a pixel with body colour over it is a foot or a leg and is kept.
+
 ## [0.76.101] — The bar shape test and the last five drawings
 
 ### Added

@@ -26,7 +26,7 @@ import { SPECIES } from '../src/game/creatures';
 const INCOMING = 'refrence/incoming';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.101';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.102';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;
@@ -195,7 +195,10 @@ async function decodeAll(files: { path: string; name: string }[]): Promise<Map<s
  * above it. A foot is a dark run with a narrow column of body colour going up from it, so no pixel with body
  * colour over it is ever cut. Where the shape test cannot tell the bar from a foot, nothing is cut.
  */
-function cutShadowBar(px: Uint8Array, size: number): { rows: number; cut: number; kept: number; found: boolean } {
+function cutShadowBar(
+  px: Uint8Array,
+  size: number,
+): { rows: number; cut: number; kept: number; found: boolean; feetW: number; barW: number } {
   const lum = (x: number, y: number): number => {
     const o = (y * size + x) * 4;
     return (0.299 * px[o] + 0.587 * px[o + 1] + 0.114 * px[o + 2]) / 255;
@@ -217,18 +220,6 @@ function cutShadowBar(px: Uint8Array, size: number): { rows: number; cut: number
     }
     return { len, lo };
   };
-  // Widest row of the body, which is the width the bar has to span.
-  let bodyW = 0;
-  for (let y = 0; y < size; y++) {
-    let lo = -1;
-    let hi = -1;
-    for (let x = 0; x < size; x++) {
-      if (!solid(x, y)) continue;
-      if (lo < 0) lo = x;
-      hi = x;
-    }
-    if (lo >= 0 && hi - lo + 1 > bodyW) bodyW = hi - lo + 1;
-  }
   let y0 = -1;
   for (let y = size - 1; y >= 0 && y0 < 0; y--) {
     for (let x = 0; x < size; x++) {
@@ -238,16 +229,32 @@ function cutShadowBar(px: Uint8Array, size: number): { rows: number; cut: number
       }
     }
   }
-  if (y0 < 4 || bodyW < 6) return { rows: 0, cut: 0, kept: 0, found: false };
-  // Bar rows: one or two, each a dark run that spans the body above it.
+  if (y0 < 4) return { rows: 0, cut: 0, kept: 0, found: false, feetW: 0, barW: 0 };
+  // The feet row: the widest solid run in the two rows over the bottom line. The bar has to be wider than this.
+  const solidRun = (y: number): number => {
+    let len = 0;
+    let cur = 0;
+    for (let x = 0; x < size; x++) {
+      if (solid(x, y)) {
+        cur++;
+        if (cur > len) len = cur;
+      } else cur = 0;
+    }
+    return len;
+  };
+  const feetW = Math.max(solidRun(y0 - 2), solidRun(y0 - 3), 1);
+  // Bar rows: one or two, each a dark run wider than the feet row.
   const barRows: number[] = [];
+  let barW = 0;
   for (const y of [y0, y0 - 1]) {
-    if (y < 1) continue;
+    if (y < 1) break;
     const { len } = darkRun(y);
-    if (len >= bodyW * 0.9) barRows.push(y);
-    else break;
+    if (len > feetW && len >= 6) {
+      barRows.push(y);
+      if (len > barW) barW = len;
+    } else break;
   }
-  if (!barRows.length) return { rows: 0, cut: 0, kept: 0, found: false };
+  if (!barRows.length) return { rows: 0, cut: 0, kept: 0, found: false, feetW, barW };
   // A pixel with body colour over it is a foot or a leg, and is kept.
   const overBody = (x: number, y: number): boolean => {
     for (let dy = 1; dy <= 2; dy++) {
@@ -278,7 +285,7 @@ function cutShadowBar(px: Uint8Array, size: number): { rows: number; cut: number
       if (solid(x - 1, y - 1) || solid(x + 1, y - 1)) touched++;
     }
   }
-  return { rows: barRows.length, cut, kept, found: true };
+  return { rows: barRows.length, cut, kept, found: true, feetW, barW };
 }
 
 /** The background is the most common colour on the border. Anything close to it is not the creature. */
@@ -553,6 +560,10 @@ function clean(px: Uint8Array, size: number): { px: Uint8Array; colours: number;
     'rimecolossus', // the cyan eyes and the snow cap
     'umbrawraith', // the pink eyes and the pale smile
     'hearthbug', // the pale head and the amber eyes
+    'monolith', // the quarry rings and the moss tuft
+    'nightwarden', // the pale eyes and the violet rim
+    'nocturne', // the pale throat glow and the violet rim
+    'flintlet', // the cream tooth and the gold spark
   ]);
   const cap = GLOW_ART.has(KEY) || glow >= 8 ? 18 : 14;
   // The rim colour starts at the palette ink and can be pushed one step darker by the value check below.
@@ -1013,6 +1024,8 @@ for (const f of files) {
     barRows: bar.rows,
     barCut: bar.cut,
     barKept: bar.kept,
+    feetW: bar.feetW,
+    barW: bar.barW,
   });
   console.log(
     `${sp.name}: ${raw.w}x${raw.h} -> ${SPRITE}x${SPRITE}, ${colours}/${cap} colours, glow ${glow}${
