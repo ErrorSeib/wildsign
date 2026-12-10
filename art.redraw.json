@@ -1,0 +1,16 @@
+{
+  "about": "Species whose art is a full redraw. For these keys the intake takes the new drawing own base hue: the 15 degree move limit and the keep-old revert do not apply. Do not add a key without a new drawing behind it.",
+  "keys": [
+    "flintlet",
+    "hearthbug",
+    "basaltine",
+    "emberling",
+    "spriglet",
+    "mothlet",
+    "permafrost",
+    "kindlet",
+    "nocturne",
+    "monolith",
+    "nightwarden"
+  ]
+}

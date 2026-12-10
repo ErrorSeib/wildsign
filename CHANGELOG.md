@@ -1,3 +1,14 @@
+## [0.76.104] — The redraw list, permafrost and kindlet
+
+### Added
+- `art.redraw.json`: keys whose art is a full redraw take the new drawing own base hue, with no 15 degree limit and
+  no keep-old revert.
+- Permafrost redrawn as a low ice slab on four legs, with back spikes and pale eyes.
+- Kindlet redrawn with a cream chest, a green flame tipped tail and a green fire bell.
+
+### Changed
+- Basaltine, emberling, spriglet and mothlet take the drawings that the stale small sources blocked.
+
 ## [0.76.103] — Six redraws, slate flint and the pale Hearthbug head
 
 ### Changed

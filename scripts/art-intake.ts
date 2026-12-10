@@ -26,7 +26,7 @@ import { SPECIES } from '../src/game/creatures';
 const INCOMING = 'refrence/incoming';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.103';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.104';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;
@@ -568,6 +568,8 @@ function clean(px: Uint8Array, size: number): { px: Uint8Array; colours: number;
     'emberling', // the orange seams and the fire tail
     'spriglet', // the green crown and pale bud horns
     'mothlet', // the pale wing bars
+    'permafrost', // the pale eyes and the ice teeth
+    'kindlet', // the green flame and the fire bell
   ]);
   const cap = GLOW_ART.has(KEY) || glow >= 8 ? 18 : 14;
   // The rim colour starts at the palette ink and can be pushed one step darker by the value check below.
@@ -793,6 +795,9 @@ function scale(px: Uint8Array, size: number, k: number): Uint8Array {
  * sprite's mean hue moves more than 15 degrees against its old self, that sprite keeps the old mapping. Without
  * it the slate can quietly re-hue a whole creature, and the numbers showed it did: 68 of 70 changed.
  */
+const REDRAW = new Set<string>(
+  (JSON.parse(readFileSync('C:/work/wildsign/art.redraw.json', 'utf8')) as { keys: string[] }).keys,
+);
 const OLD_INDEX_PATH = 'C:/work/wildsign-review/intake-0.76.98/old-index.ts';
 const OLD_ROWS = (() => {
   const out = new Map<string, string[]>();
@@ -983,7 +988,8 @@ for (const f of files) {
   let hueAfter = meanHueRows(rows);
   let moved = 0;
   let keptOld = false;
-  if (hueBefore !== null && hueAfter !== null) {
+  const redraw = REDRAW.has(key);
+  if (!redraw && hueBefore !== null && hueAfter !== null) {
     moved = Math.abs(((hueAfter - hueBefore + 540) % 360) - 180);
     if (moved > 15) {
       keptOld = true;
@@ -1040,7 +1046,7 @@ for (const f of files) {
       `${islands.sparks.length ? `, dropped spark ${islands.sparks.join('+')} px` : ''}` +
       `${bar.found ? `, bar found: cut ${bar.cut} px in ${bar.rows} rows, kept ${bar.kept} px under a foot` : ', bar found: no'}` +
       `, hue ${hueBefore === null ? '?' : Math.round(hueBefore)} -> ${hueAfter === null ? '?' : Math.round(hueAfter)} (moved ${Math.round(moved)} deg)` +
-      `${keptOld ? ', KEPT OLD MAPPING' : ''}`,
+      `${keptOld ? ', KEPT OLD MAPPING' : ''}${redraw ? ', redraw: new hue taken' : ''}`,
   );
 }
 
