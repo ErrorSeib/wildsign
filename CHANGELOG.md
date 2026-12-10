@@ -1,3 +1,12 @@
+## [0.76.121] — Three glass slabs, a lit coat panel, a bright ice crown and a foam top, plus a pack
+
+### Changed
+- Crabble redrawn with three thick pale mint glass slabs across the back and a solid lit top face on each claw.
+- Nightwarden redrawn with one wide amber band on the hood and shoulder and one lit front panel; both thin rims are gone.
+- Rimecolossus redrawn with a white ice crown and white lit tops on both shoulders and arms over a cobalt body.
+- Foamwright redrawn with a solid white foam top half and a deep teal lower half; it joins the redraw list.
+- Setup, Portable and zip built from `release/desktop`; the portable was opened once.
+
 ## [0.76.120] — Dimmoth's three steps, sootling's wide plane, a lamplit warden and a glass-backed crab
 
 ### Changed
