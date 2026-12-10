@@ -1,3 +1,11 @@
+## [0.76.115] — The next four, pinprick eyes, and a pack at last
+
+### Changed
+- Rootling, quarrycub, breezlet and rimecolossus redrawn; rootling, breezlet and rimecolossus join the redraw list.
+- Mossip redrawn with two pinprick eyes, which matches its field note.
+- Quarrycub keeps its loose gravel chips on the same 1 px floor as cindertail, pylonlet and staticub.
+- Windows installer and portable exe built in `release/desktop`, the first pack since 0.76.79.
+
 ## [0.76.114] — Two flat sprites redrawn, and four new ones
 
 ### Changed
