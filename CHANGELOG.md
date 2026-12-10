@@ -1,3 +1,12 @@
+## [0.76.123] — Ice over the whole shoulders, a lit moss, an amber flank and a charged eel, plus a pack
+
+### Changed
+- Rimecolossus redrawn with a white snow mass over the upper third, white forearm plates and a pale cairn stone.
+- Mossip redrawn with one lit top plane, a dark damp underside and two pinprick eyes on the lit plane.
+- Shadeling redrawn with an amber block down the light flank and two pale eye slits; it joins the redraw list.
+- Eelip redrawn with a cream belly, an olive back, a bright spine band and a dark iron pipe; it joins the redraw list.
+- Setup, Portable and zip built from `release/desktop`; the portable was opened once.
+
 ## [0.76.122] — Crabble cuts again, a wider amber panel, thick ice, a two-tone snowveil
 
 ### Added
