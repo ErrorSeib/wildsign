@@ -1,3 +1,13 @@
+## [0.76.105] — Six redraws with lighter planes
+
+### Changed
+- Umbrawraith redrawn as a low puddle with a hood fold, lavender top and pale eyes.
+- Nightwarden redrawn in indigo with a lilac hood rim and clear shoulder and chest planes.
+- Nocturne redrawn with a flat coil, a yawning mouth and a cream throat.
+- Krakenet redrawn as a teal octopus with yellow eyes, cream undersides and an orange beak.
+- Obsidrake redrawn with pale facet planes and a magenta eye.
+- Battic redrawn as a warm brown bat with a cream belly and pale wings.
+
 ## [0.76.104] — The redraw list, permafrost and kindlet
 
 ### Added

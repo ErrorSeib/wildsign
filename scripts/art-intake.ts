@@ -26,7 +26,7 @@ import { SPECIES } from '../src/game/creatures';
 const INCOMING = 'refrence/incoming';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.104';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.105';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;
@@ -570,6 +570,9 @@ function clean(px: Uint8Array, size: number): { px: Uint8Array; colours: number;
     'mothlet', // the pale wing bars
     'permafrost', // the pale eyes and the ice teeth
     'kindlet', // the green flame and the fire bell
+    'krakenet', // the yellow eyes and the orange beak
+    'obsidrake', // the pale facet planes and the magenta eye
+    'battic', // the cream belly and pale wing membrane
   ]);
   const cap = GLOW_ART.has(KEY) || glow >= 8 ? 18 : 14;
   // The rim colour starts at the palette ink and can be pushed one step darker by the value check below.
