@@ -23,10 +23,12 @@ import { chromium } from 'playwright';
 import { SPRITE_SLOTS } from '../src/game/palette';
 import { SPECIES } from '../src/game/creatures';
 
-const INCOMING = 'refrence/incoming';
+const INCOMING = process.env.INTAKE_INCOMING ?? 'refrence/incoming';
+/** Set to 1 to run the background check alone, after the decode, without writing a sprite. */
+const BG_CHECK_ONLY = process.env.INTAKE_BGCHECK_ONLY === '1';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.121';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.122';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;
@@ -1059,6 +1061,104 @@ function dropDetached(px: Uint8Array, size: number): { dropped: number[]; keptSm
     }
   }
   return { dropped, keptSmall, sparks };
+}
+
+/**
+ * A drawing whose main mass is painted the background colour cannot be cut: the mask takes the body with the
+ * background and only the bright details survive. 0.76.121's crabble had its shell at #909398 on a #909398
+ * background, and the cut came out as 209 pixels of glass and claw with no body at all. The check runs on the
+ * full-size art before anything is reduced: it finds the largest island inside the creature, takes the colour that
+ * covers most of it, and stops the run when that colour is the background's own. INTAKE_BGCHECK_ONLY=1 runs the
+ * check alone, after the decode, and writes nothing.
+ */
+function mainMassColour(raw: Raw, mask: Uint8Array): { colour: RGB; share: number; cells: number } {
+  const seen = new Uint8Array(raw.w * raw.h);
+  const stack: number[] = [];
+  let best: number[] = [];
+  for (let i = 0; i < raw.w * raw.h; i++) {
+    if (mask[i] || seen[i]) continue;
+    stack.length = 0;
+    stack.push(i);
+    seen[i] = 1;
+    const cells: number[] = [];
+    while (stack.length) {
+      const j = stack.pop()!;
+      cells.push(j);
+      const x = j % raw.w;
+      const y = (j / raw.w) | 0;
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const nx = x + dx;
+          const ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= raw.w || ny >= raw.h) continue;
+          const k = ny * raw.w + nx;
+          if (mask[k] || seen[k]) continue;
+          seen[k] = 1;
+          stack.push(k);
+        }
+      }
+    }
+    if (cells.length > best.length) best = cells;
+  }
+  const counts = new Map<string, number>();
+  for (const j of best) {
+    const o = j * 4;
+    const k = `${raw.px[o] >> 3},${raw.px[o + 1] >> 3},${raw.px[o + 2] >> 3}`;
+    counts.set(k, (counts.get(k) ?? 0) + 1);
+  }
+  let key = '0,0,0';
+  let n = -1;
+  for (const [k, c] of counts) if (c > n) (key = k), (n = c);
+  const [r, g, b] = key.split(',').map((v) => Number(v) * 8 + 4);
+  return { colour: [r, g, b], share: best.length ? n / best.length : 0, cells: best.length };
+}
+
+const hex = (c: RGB): string => `#${c.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
+const bgProblems: { name: string; mass: string; bg: string; body: number; fore: number }[] = [];
+for (const f of files) {
+  const raw = raws.get(f.name)!;
+  const mask = backgroundMask(raw);
+  const bg = backgroundOf(raw);
+  const fore = mask.reduce((n, v) => n + (v ? 0 : 1), 0);
+  const { colour, share, cells } = mainMassColour(raw, mask);
+  const diff = Math.max(...colour.map((c, i) => Math.abs(c - bg[i])));
+  const body = fore ? cells / fore : 0;
+  if (BG_CHECK_ONLY) {
+    console.log(
+      `  ${f.name.padEnd(14)} foreground ${Math.round((fore / (raw.w * raw.h)) * 100)}% of frame, ` +
+        `largest piece ${Math.round(body * 100)}% of it, ${hex(colour)} on ${hex(bg)}`,
+    );
+  }
+  // Three signals, any one of them stops the run:
+  //   the largest piece is the background colour itself,
+  //   the largest piece is a small share of the drawing, or
+  //   the mask found almost nothing: every healthy drawing fills 20% or more of its frame, and the 0.76.121
+  //   crabble, whose shell was the background grey, filled 5%.
+  const fill = fore / (raw.w * raw.h);
+  if ((diff <= 10 && share >= 0.25) || body < 0.45 || fill < 0.12) {
+    bgProblems.push({
+      name: f.name,
+      mass: hex(colour),
+      bg: hex(bg),
+      body: Math.round(body * 100),
+      fore: Math.round((fore / (raw.w * raw.h)) * 100),
+    });
+  }
+}
+if (bgProblems.length) {
+  for (const p of bgProblems) {
+    console.log(
+      `STOP ${p.name}: the body is missing from the mask. The drawing's foreground is only ${p.fore}% of the ` +
+        `frame, its largest piece covers ${p.body}% of that foreground, and that piece is ${p.mass} against a ` +
+        `background of ${p.bg}. A body painted the background colour comes out like this. Redraw the body in a ` +
+        'colour unlike the background, then run the intake again.',
+    );
+  }
+  process.exit(1);
+}
+if (BG_CHECK_ONLY) {
+  console.log(`background check: ${files.length} drawings, no main mass on the background colour`);
+  process.exit(0);
 }
 
 const report: { key: string; species: string; src: string; colours: number; box: string; cap: number; warm: string | null; valueGap: number; faceForced: number }[] = [];

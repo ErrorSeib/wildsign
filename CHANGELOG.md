@@ -1,3 +1,15 @@
+## [0.76.122] — Crabble cuts again, a wider amber panel, thick ice, a two-tone snowveil
+
+### Added
+- The intake stops and names any drawing whose body the background mask would eat, before the cut runs
+  (`INTAKE_BGCHECK_ONLY=1` runs the check alone).
+
+### Changed
+- Crabble redrawn with a dark maroon shell, so the mask finds the body.
+- Nightwarden redrawn with the amber panel over half the coat front and a hood band joined to the shoulder.
+- Rimecolossus redrawn with a thicker ice cap, a white shoulder ridge and a white plane on each fist.
+- Snowveil redrawn with one bright mass and one deep indigo hollow and a hard edge between them.
+
 ## [0.76.121] — Three glass slabs, a lit coat panel, a bright ice crown and a foam top, plus a pack
 
 ### Changed
