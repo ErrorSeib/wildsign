@@ -1,3 +1,9 @@
+## [0.76.107] — Nine arms and a lit coat
+
+### Changed
+- Krakenet redrawn with nine separate arms, each curled inward, which matches its field note.
+- Sablet redrawn with a wide light tan coat panel, a bright cream chest and a pale tail tip.
+
 ## [0.76.106] — Five redraws for 1x, and two field-note fixes
 
 ### Changed
