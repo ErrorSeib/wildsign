@@ -1,3 +1,12 @@
+## [0.76.111] — A serpent, a stack, and the fog caught in the fur
+
+### Changed
+- Cindertail redrawn as a banded serpent with a forked tongue and an ember tail, as its field note says.
+- Cobblet redrawn as a stack of four river stones, the smallest on top with the eyes.
+- Kitewing redrawn with a navy back, bright cyan wing panels and orange beak and feet; now on the redraw list.
+- Thistlewick redrawn with a brighter flower head and a lit green body, floor shadow removed; now on the redraw list.
+- Veilpup gains pale fog wisps in the fur, inside the body outline; no floating marks.
+
 ## [0.76.110] — The last two shadows, and light put back into three dark sprites
 
 ### Changed
