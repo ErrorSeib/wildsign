@@ -1,3 +1,9 @@
+## [0.76.108] — The old-mapping group starts: six shadows removed
+
+### Changed
+- Charco, cindertail, coalit, cobblet, gneissel and pebblit redrawn with no ground shadow, on the redraw list, so
+  each takes its own drawing hue instead of the old mapping.
+
 ## [0.76.107] — Nine arms and a lit coat
 
 ### Changed
