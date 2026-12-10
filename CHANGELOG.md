@@ -1,3 +1,13 @@
+## [0.76.126] — An open leaf face, a slush runnel, an ash chest and a stack of four stones, plus a pack
+
+### Changed
+- Acorny redrawn with the leaf wreath around a wide open pale face and two big eyes, and a smaller knothole.
+- Flurrit redrawn off the circle: a tipped head and a base that melts sideways into a slush runnel, white over mid blue.
+- Ashling redrawn with a pale ash chest and face, ember dots and a pointing finger; it joins the redraw list. Its
+  leftover cast-shadow rim is painted to the flat background.
+- Cobblet redrawn as four separate stones in four values on two stone feet.
+- Setup, Portable and zip built from `release/desktop`; the portable was opened once.
+
 ## [0.76.125] — Copper over the whole squirrel, a lit leaf crown, a white-hot core, a hard split, and shadeling's eyes split, plus a pack
 
 ### Changed
