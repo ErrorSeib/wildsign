@@ -1,3 +1,15 @@
+## [0.76.127] — A fiddlehead kit, a sand-topped grit, an ember crack, a lit candle, four stones and two eyes, plus a pack
+
+### Changed
+- Fernick redrawn with leaf-blade fur, a pale fiddlehead curl and a pale muzzle; it joins the redraw list.
+- Gritling redrawn with a pale sand top and two thin arms held clear of the body; it joins the redraw list.
+- Coalit redrawn with one smooth pebble and a wide white-hot ember crack with two branches.
+- Wickling redrawn with a white wax column and one yellow flame under the frame edge; it joins the redraw list, and its
+  leftover cast-shadow rim is painted to the flat background.
+- Cobblet's third stone is now lighter than the bottom stone, so the stack reads as four stones.
+- Flurrit redrawn with both eyes large, equal and well apart.
+- Setup, Portable and zip built from `release/desktop`; the portable was opened once.
+
 ## [0.76.126] — An open leaf face, a slush runnel, an ash chest and a stack of four stones, plus a pack
 
 ### Changed
