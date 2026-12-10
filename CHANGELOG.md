@@ -1,3 +1,12 @@
+## [0.76.120] — Dimmoth's three steps, sootling's wide plane, a lamplit warden and a glass-backed crab
+
+### Changed
+- Dimmoth redrawn with the pale wing plane over the upper two thirds and a cream chest band under the wick.
+- Sootling redrawn with one continuous pale plane over the back, sides and front leg.
+- Nightwarden redrawn with a warm lamplight edge on the left and a cool violet edge on the right.
+- Crabble redrawn with big pale glass shards on a near-black maroon shell; it joins the redraw list.
+- Krakenet is unchanged: the crown curl is part of the head, so the nine arms already count.
+
 ## [0.76.119] — Six redraws, krakenet's arms apart, and a pack
 
 ### Changed
