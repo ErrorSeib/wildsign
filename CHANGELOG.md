@@ -1,3 +1,9 @@
+## [0.76.118] — The four thinnest, and krakenet's arms get their own undersides
+
+### Changed
+- Monolith, glacierine, cloudpup and dimmoth redrawn; glacierine, cloudpup and dimmoth join the redraw list.
+- Krakenet's cut puts one dark palette tone on every lower edge, so each arm tip has a step of its own.
+
 ## [0.76.117] — Sootling's seams lift, rootling widens, a cable snake, and a pack
 
 ### Changed

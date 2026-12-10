@@ -26,7 +26,7 @@ import { SPECIES } from '../src/game/creatures';
 const INCOMING = 'refrence/incoming';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.117';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.118';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;
@@ -814,6 +814,13 @@ const SPARK_FLOOR = new Map<string, number>([
   ['quarrycub', 1],
   ['breezlet', 1],
 ]);
+/**
+ * Keys whose loose detail has to read as separate marks, so each lower edge gets its own dark step.
+ * Krakenet holds nine of its eighteen colours, and at 64 px its nine arms join into one fringe: the count does
+ * not read. One palette tone, one row tall, on every downward-facing edge gives each arm tip a dark underside
+ * of its own, and the step costs only one of the nine colours it has spare.
+ */
+const UNDERSIDE_KEYS = new Set<string>(['krakenet']);
 const OLD_INDEX_PATH = 'C:/work/wildsign-review/intake-0.76.98/old-index.ts';
 const OLD_ROWS = (() => {
   const out = new Map<string, string[]>();
@@ -836,6 +843,48 @@ const OLD_ROWS = (() => {
   }
   return out;
 })();
+
+/**
+ * Puts one dark palette tone on every downward-facing edge, so each lower tip of the silhouette gets a step of
+ * its own. The tone comes from the sprite's own mean colour, darkened, so it keeps the creature's hue.
+ */
+function darkUnderside(px: Uint8Array, size: number): { px: Uint8Array; tone: string; count: number } {
+  let sr = 0;
+  let sg = 0;
+  let sb = 0;
+  let n = 0;
+  for (let i = 0; i < size * size; i++) {
+    const o = i * 4;
+    if (!px[o + 3]) continue;
+    sr += px[o];
+    sg += px[o + 1];
+    sb += px[o + 2];
+    n++;
+  }
+  if (!n) return { px, tone: '', count: 0 };
+  const tone = nearest(
+    Math.round((sr / n) * 0.42),
+    Math.round((sg / n) * 0.42),
+    Math.round((sb / n) * 0.42),
+  );
+  const [tr, tg, tb] = hexToRgb(tone);
+  const out = Uint8Array.from(px);
+  let count = 0;
+  for (let y = 0; y < size - 1; y++) {
+    for (let x = 0; x < size; x++) {
+      const o = (y * size + x) * 4;
+      if (!px[o + 3]) continue;
+      const below = ((y + 1) * size + x) * 4;
+      if (px[below + 3]) continue; // the pixel below is body: this is not a lower edge
+      if (px[o] === tr && px[o + 1] === tg && px[o + 2] === tb) continue;
+      out[o] = tr;
+      out[o + 1] = tg;
+      out[o + 2] = tb;
+      count++;
+    }
+  }
+  return { px: out, tone, count };
+}
 
 function rowsOf(px: Uint8Array, size: number): string[] {
   const rows: string[] = [];
@@ -1020,6 +1069,19 @@ for (const f of files) {
     }
   }
   const islands = dropDetached(px, SPRITE);
+  let underTone: string | null = null;
+  let underCount = 0;
+  if (UNDERSIDE_KEYS.has(key)) {
+    const u = darkUnderside(px, SPRITE);
+    px = u.px;
+    underTone = u.tone;
+    underCount = u.count;
+    rows = rowsOf(px, SPRITE);
+    colours = new Set(rows.join(' ').split(' ').filter((t) => t.startsWith('#'))).size;
+    if (colours > cap) {
+      console.log(`UNDERSIDE STEP on ${key} pushed colours to ${colours}/${cap}`);
+    }
+  }
   const bar = cutShadowBar(px, SPRITE);
   if (islands.dropped.length || islands.sparks.length || bar.cut) rows = rowsOf(px, SPRITE);
   writeFileSync(`${OUT_ART}/${key}.png`, png(SPRITE, SPRITE, px));
@@ -1065,6 +1127,7 @@ for (const f of files) {
       `${islands.dropped.length ? `, dropped shadow ${islands.dropped.join('+')} px` : ''}` +
       `${islands.keptSmall.length ? `, kept small island ${islands.keptSmall.join('+')} px` : ''}` +
       `${islands.sparks.length ? `, dropped spark ${islands.sparks.join('+')} px` : ''}` +
+      `${underTone ? `, underside step ${underTone} on ${underCount} px` : ''}` +
       `${bar.found ? `, bar found: cut ${bar.cut} px in ${bar.rows} rows, kept ${bar.kept} px under a foot` : ', bar found: no'}` +
       `, hue ${hueBefore === null ? '?' : Math.round(hueBefore)} -> ${hueAfter === null ? '?' : Math.round(hueAfter)} (moved ${Math.round(moved)} deg)` +
       `${keptOld ? ', KEPT OLD MAPPING' : ''}${redraw ? ', redraw: new hue taken' : ''}`,
