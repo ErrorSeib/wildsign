@@ -1,3 +1,12 @@
+## [0.76.119] — Six redraws, krakenet's arms apart, and a pack
+
+### Changed
+- Dimmoth, sootling, monolith, cindertail, krakenet and cloudpup redrawn in one pass.
+- Krakenet's new drawing has nine arms with gaps between them; its underside step now takes the sprite's own
+  darkest tone of the same hue, so it spends no colour.
+- Cloudpup's muzzle and eyes are light, so the face reads at 1x.
+- Setup, Portable and zip built from `release/desktop`; the portable was opened once.
+
 ## [0.76.118] — The four thinnest, and krakenet's arms get their own undersides
 
 ### Changed

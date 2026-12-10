@@ -26,7 +26,7 @@ import { SPECIES } from '../src/game/creatures';
 const INCOMING = 'refrence/incoming';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.118';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.119';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;
@@ -862,11 +862,38 @@ function darkUnderside(px: Uint8Array, size: number): { px: Uint8Array; tone: st
     n++;
   }
   if (!n) return { px, tone: '', count: 0 };
-  const tone = nearest(
-    Math.round((sr / n) * 0.42),
-    Math.round((sg / n) * 0.42),
-    Math.round((sb / n) * 0.42),
-  );
+  // The step takes the sprite's own darkest tone of the same hue where it has one: no hue drift, and no colour
+  // spent, because the tone is already in the sprite. Only a sprite with no dark tone of its own falls back to
+  // its mean colour darkened. Ink is never chosen: the step must read as a shade, not as a second outline.
+  const meanHue = hueOf(sr / n, sg / n, sb / n);
+  const inkLower = INK.toLowerCase();
+  let tone = '';
+  let toneValue = Infinity;
+  const seenColour = new Set<number>();
+  for (let i = 0; i < size * size; i++) {
+    const o = i * 4;
+    if (!px[o + 3]) continue;
+    const packed = (px[o] << 16) | (px[o + 1] << 8) | px[o + 2];
+    if (seenColour.has(packed)) continue;
+    seenColour.add(packed);
+    const hex = `#${packed.toString(16).padStart(6, '0')}`;
+    if (hex === inkLower) continue;
+    const h = hueOf(px[o], px[o + 1], px[o + 2]);
+    if (Math.abs(((h - meanHue + 540) % 360) - 180) > 45) continue;
+    const v = Math.max(px[o], px[o + 1], px[o + 2]);
+    if (v < 40) continue; // near black is an outline, not a shade
+    if (v < toneValue) {
+      toneValue = v;
+      tone = hex;
+    }
+  }
+  if (!tone) {
+    tone = nearest(
+      Math.round((sr / n) * 0.42),
+      Math.round((sg / n) * 0.42),
+      Math.round((sb / n) * 0.42),
+    );
+  }
   const [tr, tg, tb] = hexToRgb(tone);
   const out = Uint8Array.from(px);
   let count = 0;
