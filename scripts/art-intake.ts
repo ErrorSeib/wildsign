@@ -28,7 +28,7 @@ const INCOMING = process.env.INTAKE_INCOMING ?? 'refrence/incoming';
 const BG_CHECK_ONLY = process.env.INTAKE_BGCHECK_ONLY === '1';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.127';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.128';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;
@@ -823,6 +823,91 @@ const SPARK_FLOOR = new Map<string, number>([
  * of its own, and the step costs only one of the nine colours it has spare.
  */
 const UNDERSIDE_KEYS = new Set<string>(['krakenet']);
+/**
+ * Keys whose light end is pure white, so the value gap (body tones only) has nothing light to measure.
+ * Fernick's pale curl, gritling's sand cap and wickling's wax column are all the white slot, which the gap
+ * leaves out. One mid palette tone in two rows along the underside of the white mass gives the gap a light
+ * body tone of its own, and leaves the white and the ink exactly where they were.
+ */
+const MID_BAND = new Set<string>(['fernick', 'gritling', 'wickling']);
+
+/** One mid tone in the sprite's own hue, painted two rows up from the bottom edge of its white mass. */
+function midBand(px: Uint8Array, size: number): { px: Uint8Array; tone: string; count: number } {
+  let sr = 0;
+  let sg = 0;
+  let sb = 0;
+  let n = 0;
+  const whiteRgb = toRgb(WHITE);
+  const inkRgb = toRgb(INK);
+  for (let i = 0; i < size * size; i++) {
+    const o = i * 4;
+    if (!px[o + 3]) continue;
+    if (px[o] === whiteRgb[0] && px[o + 1] === whiteRgb[1] && px[o + 2] === whiteRgb[2]) continue;
+    if (px[o] === inkRgb[0] && px[o + 1] === inkRgb[1] && px[o + 2] === inkRgb[2]) continue;
+    sr += px[o];
+    sg += px[o + 1];
+    sb += px[o + 2];
+    n++;
+  }
+  if (!n) return { px, tone: '', count: 0 };
+  const meanHue = hueOf(sr / n, sg / n, sb / n);
+  const candidates = PAL.filter((p) => {
+    const [r, g, b] = toRgb(p.hex);
+    if (Math.abs(((hueOf(r, g, b) - meanHue + 540) % 360) - 180) > 45) return false;
+    return p.lum >= 0.55 && p.lum <= 0.78;
+  });
+  const pick =
+    candidates.sort((a, b) => Math.abs(a.lum - 0.66) - Math.abs(b.lum - 0.66))[0] ??
+    PAL.filter((p) => p.lum >= 0.5 && p.lum <= 0.8)[0];
+  if (!pick) return { px, tone: '', count: 0 };
+  const [tr, tg, tb] = toRgb(pick.hex);
+  const out = Uint8Array.from(px);
+  const isWhite = (o: number) => px[o] === whiteRgb[0] && px[o + 1] === whiteRgb[1] && px[o + 2] === whiteRgb[2];
+  let count = 0;
+  for (let pass = 0; pass < 2; pass++) {
+    for (let y = 0; y < size - 1; y++) {
+      for (let x = 0; x < size; x++) {
+        const o = (y * size + x) * 4;
+        if (!out[o + 3] || !isWhite(o)) continue;
+        let body = false;
+        for (const dx of [-1, 0, 1]) {
+          const nx = x + dx;
+          if (nx < 0 || nx >= size) continue;
+          const b = ((y + 1) * size + nx) * 4;
+          if (out[b + 3] && !isWhite(b)) body = true;
+        }
+        if (!body) continue;
+        out[o] = tr;
+        out[o + 1] = tg;
+        out[o + 2] = tb;
+        count++;
+      }
+    }
+  }
+  return { px: out, tone: pick.hex, count };
+}
+
+/** The intake's value gap, measured on a cut: the lightest body tone minus the darkest, white and ink left out. */
+function gapOfPx(px: Uint8Array, size: number, warm: string | null): number {
+  const counts = new Map<string, number>();
+  let total = 0;
+  for (let i = 0; i < size * size; i++) {
+    const o = i * 4;
+    if (!px[o + 3]) continue;
+    const hex = `#${((px[o] << 16) | (px[o + 1] << 8) | px[o + 2]).toString(16).padStart(6, '0')}`;
+    counts.set(hex, (counts.get(hex) ?? 0) + 1);
+    total++;
+  }
+  const lum = (hex: string) => {
+    const [r, g, b] = toRgb(hex);
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  };
+  const body = [...counts.entries()]
+    .filter(([hex, c]) => hex !== INK && hex !== WHITE && hex !== warm && c >= total * 0.02)
+    .map(([hex]) => hex);
+  if (body.length < 2) return 0;
+  return Math.max(...body.map(lum)) - Math.min(...body.map(lum));
+}
 const OLD_INDEX_PATH = 'C:/work/wildsign-review/intake-0.76.98/old-index.ts';
 const OLD_ROWS = (() => {
   const out = new Map<string, string[]>();
@@ -904,7 +989,12 @@ function darkUnderside(px: Uint8Array, size: number): { px: Uint8Array; tone: st
       const o = (y * size + x) * 4;
       if (!px[o + 3]) continue;
       const below = ((y + 1) * size + x) * 4;
-      if (px[below + 3]) continue; // the pixel below is body: this is not a lower edge
+      // a lower edge is any edge pixel the body does not sit under: straight down, or down one side, so the
+      // tone wraps round the sloping tips too, not just the flat base
+      const under = px[below + 3] !== 0;
+      const downLeft = x > 0 && px[((y + 1) * size + (x - 1)) * 4 + 3] !== 0;
+      const downRight = x < size - 1 && px[((y + 1) * size + (x + 1)) * 4 + 3] !== 0;
+      if (under && downLeft && downRight) continue;
       if (px[o] === tr && px[o + 1] === tg && px[o + 2] === tb) continue;
       out[o] = tr;
       out[o + 1] = tg;
@@ -1195,6 +1285,16 @@ for (const f of files) {
       hueAfter = hueBefore;
     }
   }
+  let bandTone: string | null = null;
+  let bandCount = 0;
+  if (MID_BAND.has(key)) {
+    const b = midBand(px, SPRITE);
+    px = b.px;
+    bandTone = b.tone;
+    bandCount = b.count;
+    gap = gapOfPx(px, SPRITE, warm);
+    rows = rowsOf(px, SPRITE);
+  }
   const islands = dropDetached(px, SPRITE);
   let underTone: string | null = null;
   let underCount = 0;
@@ -1255,6 +1355,7 @@ for (const f of files) {
       `${islands.keptSmall.length ? `, kept small island ${islands.keptSmall.join('+')} px` : ''}` +
       `${islands.sparks.length ? `, dropped spark ${islands.sparks.join('+')} px` : ''}` +
       `${underTone ? `, underside step ${underTone} on ${underCount} px` : ''}` +
+      `${bandTone ? `, mid band ${bandTone} on ${bandCount} px` : ''}` +
       `${bar.found ? `, bar found: cut ${bar.cut} px in ${bar.rows} rows, kept ${bar.kept} px under a foot` : ', bar found: no'}` +
       `, hue ${hueBefore === null ? '?' : Math.round(hueBefore)} -> ${hueAfter === null ? '?' : Math.round(hueAfter)} (moved ${Math.round(moved)} deg)` +
       `${keptOld ? ', KEPT OLD MAPPING' : ''}${redraw ? ', redraw: new hue taken' : ''}`,

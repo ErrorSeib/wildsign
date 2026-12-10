@@ -1,3 +1,14 @@
+## [0.76.128] — A knocked-corner pebble, ice over the belly, a lit disc, two pale sacs, and mid tones in code, plus a pack
+
+### Changed
+- Coalit redrawn as one lump with a flat top and two hard steps on the left corner.
+- Rimecolossus redrawn with the white ice sheet over the belly and hips and icicles off its edge.
+- Sunbloom redrawn with a bright yellow face disc on a near-black stem and leaves; it joins the redraw list.
+- Capacitoad redrawn with flat pale cheek sacs as the brightest part; it joins the redraw list.
+- Krakenet's dark underside tone now wraps round the sloping lower edges, not just the flat base.
+- Fernick, gritling and wickling take a two-row mid tone along the underside of their white mass.
+- Setup, Portable and zip built from `release/desktop`; the portable was opened once.
+
 ## [0.76.127] — A fiddlehead kit, a sand-topped grit, an ember crack, a lit candle, four stones and two eyes, plus a pack
 
 ### Changed
