@@ -1,3 +1,12 @@
+## [0.76.117] — Sootling's seams lift, rootling widens, a cable snake, and a pack
+
+### Changed
+- Sootling redrawn with the ember seams on top of the paws and a pale ash-grey muzzle and chest.
+- Rootling redrawn with the pale plane over the whole crown and down the back.
+- Coilit redrawn as a thin two-loop cable snake; it joins the redraw list.
+- Krakenet redrawn with nine sunlit arms and two amber eyes.
+- Setup, Portable and zip built from `release/desktop`.
+
 ## [0.76.116] — Rootling lifts, three new ones, and the portable exe opens
 
 ### Changed
