@@ -26,7 +26,7 @@ import { SPECIES } from '../src/game/creatures';
 const INCOMING = 'refrence/incoming';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.111';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.112';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;
@@ -801,6 +801,13 @@ function scale(px: Uint8Array, size: number, k: number): Uint8Array {
 const REDRAW = new Set<string>(
   (JSON.parse(readFileSync('C:/work/wildsign/art.redraw.json', 'utf8')) as { keys: string[] }).keys,
 );
+/**
+ * Keys whose drawing has detached detail that has to be seen: loose pieces stay down to this area.
+ * Cindertail "writes with sparks in the air at dusk". Its sparks land at 1 to 5 px once the art is cut to 64,
+ * so a 6 px floor would still delete every one of them: the floor is 1, and every loose piece it drew stays.
+ * Every other key keeps the 20 px floor, where a loose piece is dust or a dropped shadow, not the creature.
+ */
+const SPARK_FLOOR = new Map<string, number>([['cindertail', 1]]);
 const OLD_INDEX_PATH = 'C:/work/wildsign-review/intake-0.76.98/old-index.ts';
 const OLD_ROWS = (() => {
   const out = new Map<string, string[]>();
@@ -899,6 +906,9 @@ const index: string[] = [];
  * artwork joins to the body is kept, however thin the join -- Depthlamp's lantern hangs off a one-pixel
  * antenna and that antenna is enough. So is a small detached detail the artist meant: Driftling's water
  * droplet and Cloudpup's puff are both under 40 px and both stay.
+ *
+ * A loose piece under 20 px is a spark or dust and goes, unless the key is in SPARK_FLOOR: then the floor
+ * for that key applies instead, so a creature that writes with sparks keeps them.
  */
 function dropDetached(px: Uint8Array, size: number): { dropped: number[]; keptSmall: number[]; sparks: number[] } {
   const ink = (x: number, y: number): boolean => Boolean(px[(y * size + x) * 4 + 3]);
@@ -942,10 +952,12 @@ function dropDetached(px: Uint8Array, size: number): { dropped: number[]; keptSm
   const dropped: number[] = [];
   const keptSmall: number[] = [];
   const sparks: number[] = [];
+  const sparkFloor = SPARK_FLOOR.get(KEY) ?? 20;
   for (const part of parts.slice(1)) {
-    // A spark is a detached piece under 20 px of area. The cut is by size only, never by shape, so a tail
-    // flame or a plume that is part of the animal always survives.
-    if (part.n < 20) {
+    // A spark is a detached piece under 20 px of area, or under the key's own floor where the drawing has
+    // detail that must be seen. The cut is by size only, never by shape, so a tail flame or a plume that is
+    // part of the animal always survives.
+    if (part.n < sparkFloor) {
       sparks.push(part.n);
       for (const at of part.cells) {
         const o = at * 4;

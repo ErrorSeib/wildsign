@@ -1,3 +1,10 @@
+## [0.76.112] — The thinnest four, and sparks that survive the cut
+
+### Changed
+- Snowveil, acorny, basaltine and thistlewick redrawn with a hard lit plane and a deep shadow plane, no ground shadow.
+- Thistlewick is now a grey dusted thistle on a dark green body, which matches its field note.
+- Loose pieces under 20 px still go, but cindertail keeps its sparks: it keeps every loose piece, every other key keeps the 20 px rule.
+
 ## [0.76.111] — A serpent, a stack, and the fog caught in the fur
 
 ### Changed
