@@ -1,3 +1,13 @@
+## [0.76.135] — Four pale sprites find their step
+
+### Changed
+- Flurrit redrawn: blue-tinted white head with an ice-blue light plane and slate-blue shadow side, steel blue into navy
+  below, silhouette kept as a melt with drips and one long tendril.
+- Rayfin redrawn and added to `art.redraw.json`, so its own hue is taken.
+- Snowveil keeps its 0.76.134 cell: the new cell collided with Gulpip at 0.902 in the idle frames, past the 0.9 line.
+- Kitewing redrawn: a thick dark navy edge along the full wing root.
+- No pack this pass; the last pack was 0.76.128.
+
 ## [0.76.134] — Two pale cubs find their middle tone
 
 ### Changed
