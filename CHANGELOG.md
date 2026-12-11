@@ -1,3 +1,23 @@
+## [0.76.157] — The plane follows the form
+
+### Added
+- A plane built from the silhouette instead of the sprite box, for the near-black, slate and white bodies. Every body
+  pixel gets a depth reading (distance from an empty pixel, four-way, capped at six) and a height, and the lit plane
+  starts at the top of the shape and on the top-left rim. Shadow falls on the bottom third and only where no mark is
+  next to it. A thin part holds one tone, so a leg, tail or coil cannot carry a band.
+- Light stops at a mark: an eye, an eye white, a chest mark, a leaf crown, a band, a cap or a muzzle keeps its exact
+  colour, and the two pixels around it are skipped. A face is never put in shadow.
+- A step is written only when it stays in the body's material (same hue family, no more than 12 points more saturated,
+  at least 8 luma away); otherwise the pixel keeps the body tone.
+
+### Changed
+- Vinesque (21% → 14% owned, 10 → 14 tone bands) and Monolith (19% → 19%, 10 → 11) now take the light pass.
+- Rootling, Cloudpup, Coalit, Basaltine and Veilpup stay exactly as drawn: a cap rim band, no gain, a grey plane on a
+  black shell, a grey wedge in the lid cream, and a cream chest mark turned white. Each is recorded with its sheet.
+- The plane is chosen by a sprite set, `FORM`, so the 39 sprites that were already lit keep their exact numbers,
+  masks and colour count.
+- No stat, pose, prop, person, room, tile or palette entry changed. No pack.
+
 ## [0.76.156] — The light pass learns to step a neutral body
 
 ### Added

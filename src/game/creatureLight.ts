@@ -72,6 +72,9 @@ export const LIGHT_PASS: ReadonlySet<string> = new Set([
   'Battic',
   'Thundershrike',
   'Hearthbug',
+  // 0.76.157: the two of the seven that the form-following plane could shade without losing a mark.
+  'Vinesque',
+  'Monolith',
 ]);
 
 const INK = '#0a0c11';
@@ -187,6 +190,12 @@ export const GENTLE: ReadonlySet<string> = new Set(['Umbrawraith', 'Sunbloom', '
  */
 export const NEUTRAL: ReadonlySet<string> = new Set<string>([]);
 
+/**
+ * Sprites that take the plane that follows the form, 0.76.157. These are the seven whose bodies are
+ * near-black, slate or white, where a diagonal across the box ran over the face or the chest.
+ */
+export const FORM: ReadonlySet<string> = new Set(['Vinesque', 'Monolith']);
+
 /** Hue distance in degrees, 0 to 180. */
 function hueGap(a: number, b: number): number {
   const d = Math.abs(a - b) % 360;
@@ -244,7 +253,7 @@ function ownedShare(grid: Grid): number {
 }
 
 /** Grid in, grid out, same size, same silhouette. */
-export function lightPass(grid: Grid, gentle = false, neutralWanted = false): Grid {
+export function lightPass(grid: Grid, gentle = false, neutralWanted = false, formWanted = false): Grid {
   const h = grid.length;
   const w = grid[0].length;
   let minX = w;
@@ -293,8 +302,8 @@ export function lightPass(grid: Grid, gentle = false, neutralWanted = false): Gr
 
   /* A mark stays as drawn: a colour that covers a little of the body and sits far from the body's own
    * value is a feature, not a plane — an eye white, a chest mark, a leaf crown, a face. 0.76.156. */
-  const featureMax = Math.max(18, Math.round(body.length * 0.07));
-  const isFeature = (c: string): boolean => (counts.get(c) ?? 0) <= featureMax && Math.abs(luma(c) - domLuma) >= 65;
+  const featureMax = Math.max(24, Math.round(body.length * 0.1));
+  const isFeature = (c: string): boolean => (counts.get(c) ?? 0) <= featureMax && Math.abs(luma(c) - domLuma) >= 45;
 
   const run = (useFeatures: boolean, neutralBody: boolean): Grid => {
     const holdMarks = useFeatures && neutralBody;
@@ -382,12 +391,114 @@ export function lightPass(grid: Grid, gentle = false, neutralWanted = false): Gr
     const bands = new Set(px.map((v) => Math.round(v / 10)));
     return { owned: ownedShare(g), tones: bands.size, gap: q(0.9) - q(0.1) };
   };
+
+  /*
+   * A plane that follows the form, 0.76.157.
+   *
+   * The diagonal across the bounding box was the reason seven sprites never shipped: on a body whose
+   * face sits in the middle of the box, the band ran over the face. This plane is built from the
+   * silhouette instead. Every body pixel is given a depth reading — how far it is from an empty pixel —
+   * and its height in the shape. Light starts at the top of the shape and on the top-left rim, and it
+   * stops at a mark: an eye, an eye white, a chest mark, a leaf crown, a cap or a muzzle. A part only
+   * one pixel thick (a leg, a tail, an ear) gets one tone on its lit side and nothing else, so no band
+   * can run along it. A face is never put in shadow.
+   *
+   * A step is only written when it stays in the body's own material. When the only step available
+   * would turn the pixel into another family, the pixel keeps the body tone.
+   */
+  const formRun = (): Grid => {
+    const out = grid.map((row) => row.slice());
+    const at = (x: number, y: number): number => y * w + x;
+    const isBody = (x: number, y: number): boolean => y >= 0 && y < h && x >= 0 && x < w && Boolean(grid[y][x]);
+    const depth = new Array<number>(w * h).fill(255);
+    const queue: number[] = [];
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        if (!isBody(x, y)) continue;
+        if (!isBody(x - 1, y) || !isBody(x + 1, y) || !isBody(x, y - 1) || !isBody(x, y + 1)) {
+          depth[at(x, y)] = 0;
+          queue.push(at(x, y));
+        }
+      }
+    }
+    for (let i = 0; i < queue.length; i++) {
+      const k = queue[i];
+      const x = k % w;
+      const y = (k - x) / w;
+      const next = depth[k] + 1;
+      if (next > 6) continue;
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (!isBody(nx, ny)) continue;
+        const nk = at(nx, ny);
+        if (depth[nk] > next) {
+          depth[nk] = next;
+          queue.push(nk);
+        }
+      }
+    }
+    const eyes = body.filter((p) => isEye(p.c));
+    const nearEye = (x: number, y: number): boolean =>
+      eyes.some((e) => Math.abs(e.x - x) <= 2 && Math.abs(e.y - y) <= 2);
+    const nearMark = (x: number, y: number): boolean => {
+      for (let dy = -1; dy <= 1; dy++) {
+        for (let dx = -1; dx <= 1; dx++) {
+          const c = grid[y + dy]?.[x + dx];
+          if (c && isFeature(c)) return true;
+        }
+      }
+      return false;
+    };
+    const heights = body.map((p) => p.y - minY).sort((a, b) => a - b);
+    const qh = (f: number): number => heights[Math.min(heights.length - 1, Math.floor(heights.length * f))];
+    const topCut = qh(0.3);
+    const botCut = qh(0.66);
+    // A step that leaves the body's family is not a shadow, it is another material.
+    const fits = (cand: string, own: number, hue: number, sat0: number, dir: 1 | -1): boolean => {
+      const h2 = hueOf(cand);
+      if (h2 >= 0 && hue >= 0 && hueGap(hue, h2) > 26) return false;
+      if (satOf(cand) > sat0 + 0.12) return false;
+      const step = luma(cand) - own;
+      return dir > 0 ? step >= 8 : step <= -8;
+    };
+    for (const p of body) {
+      if (isEye(p.c)) continue;
+      if (isFeature(p.c) || nearEye(p.x, p.y)) continue;
+      const base = p.c;
+      const own = luma(base);
+      const hue = hueOf(base);
+      const sat0 = own < 30 ? 0 : satOf(base);
+      const dd = depth[at(p.x, p.y)];
+      const slim = dd <= 0;
+      const topRim = !isBody(p.x, p.y - 1) || !isBody(p.x - 1, p.y);
+      const row = p.y - minY;
+      let cand = '';
+      if (slim) {
+        if (topRim) cand = slot(mix(base, LIT, 0.2), own, 1, 10, 44, hue, sat0);
+      } else if (row <= topCut) {
+        cand = slot(mix(base, LIT, 0.28), own, 1, 10, 44, hue, sat0);
+      } else if (row >= botCut && !nearMark(p.x, p.y) && !nearEye(p.x, p.y)) {
+        cand = slot(mix(base, SHADE, 0.22), own, -1, 8, 30, hue, sat0);
+      }
+      if (cand && fits(cand, own, hue, sat0, row >= botCut ? -1 : 1)) out[p.y][p.x] = cand;
+    }
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const c = grid[y][x];
+        if (c && c.toLowerCase() === INK) out[y][x] = NAVY;
+      }
+    }
+    return budget(out, 18, isEye);
+  };
+
   const attempt = (neutral: boolean): Grid => {
     const held = run(true, neutral);
     if (ownedShare(held) <= 0.32) return held;
     const plain = run(false, neutral);
     return ownedShare(plain) < ownedShare(held) ? plain : held;
   };
+  if (formWanted) return formRun();
   const classic = attempt(false);
   if (!neutralWanted || !canBeNeutral) return classic;
   const neutral = attempt(true);
