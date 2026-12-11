@@ -3169,10 +3169,10 @@ img.pixel,
  */
 @keyframes calm-settle {
   0% {
-    transform: translateY(-6px);
+    transform: translateY(-10px);
   }
   55% {
-    transform: translateY(2px);
+    transform: translateY(3px);
   }
   100% {
     transform: translateY(0);
