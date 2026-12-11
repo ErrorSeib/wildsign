@@ -442,7 +442,12 @@ const round1 = (n) => +n.toFixed(1);
     await cdp.detach();
     const windowHot = topProfile(windowProfile.profile, 8);
 
+    // The sustained rate of the window, from the frames themselves. The HUD counter is a single 500 ms sample read
+    // once at the end of the scenario, so one slow frame inside that one sample can print 34 FPS for a window whose
+    // median frame is 17.5 ms (57 FPS). That column used to be the HUD sample alone, and it caused a false alarm; the
+    // rate now comes from the window and the HUD sample is printed beside it.
     const stats = summarise(frames);
+    const fpsSustained = Math.round(1000 / stats.median);
     const open = summarise(openFrames);
     const trace = summariseTrace(events);
     const perFrame = {};
@@ -478,6 +483,7 @@ const round1 = (n) => +n.toFixed(1);
       windowHot,
       perFrame,
       traceFrames: trace.mainFrames,
+      fpsSustained,
       fpsReadout,
       zoneAfterWalk: during,
       laterBattles: Array.isArray(during) ? during : null,
@@ -500,12 +506,12 @@ const round1 = (n) => +n.toFixed(1);
     `renderer: ${env.renderer?.renderer} (cores ${env.renderer?.cores}, dpr ${env.renderer?.dpr})`,
   );
   console.log(
-    'scenario                   open   med   p95   p99   max  >20  script style layout paint comp   fps',
+    'scenario                   open   med   p95   p99   max  >20  script style layout paint comp  fps  (meter = one HUD sample)',
   );
   for (const r of results) {
     const p = r.perFrame;
     console.log(
-      `${r.scenario.padEnd(26)}${String(r.open.max).padStart(5)} ${String(r.median).padStart(5)} ${String(r.p95).padStart(5)} ${String(r.p99).padStart(5)} ${String(r.max).padStart(5)} ${String(r.over20).padStart(4)} ${String(p.script).padStart(6)} ${String(p.style).padStart(5)} ${String(p.layout).padStart(6)} ${String(p.paint).padStart(5)} ${String(p.composite).padStart(4)}  ${r.fpsReadout ?? '-'}${r.laterBattles ? `  then ${r.laterBattles.join(' / ')}` : ''}`,
+      `${r.scenario.padEnd(26)}${String(r.open.max).padStart(5)} ${String(r.median).padStart(5)} ${String(r.p95).padStart(5)} ${String(r.p99).padStart(5)} ${String(r.max).padStart(5)} ${String(r.over20).padStart(4)} ${String(p.script).padStart(6)} ${String(p.style).padStart(5)} ${String(p.layout).padStart(6)} ${String(p.paint).padStart(5)} ${String(p.composite).padStart(4)}  ${String(r.fpsSustained).padStart(3)} FPS${r.fpsReadout ? `  meter ${r.fpsReadout}` : ''}${r.laterBattles ? `  then ${r.laterBattles.join(' / ')}` : ''}`,
     );
   }
   console.log('\nwindow: what the trace says the screen spent while in use');

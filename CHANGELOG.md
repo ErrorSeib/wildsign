@@ -1,3 +1,21 @@
+## [0.76.148] — The fps column measures the frame window, and Highfen, Thornhollow and Vesper Keep take their ground
+
+### Fixed
+- `perf:budget` printed the `fps` column from one 500 ms HUD sample read once at the end of a scenario, so one slow
+  first frame printed 34 FPS for a window whose median frame was 17.5 ms. The column is now `1000 / median` from the
+  window's own frames, and the HUD sample is printed beside it as `meter`. No frame rate changed: a 10 s walk sampled
+  every 200 ms read 52-57 FPS throughout.
+
+### Changed
+- Highfen takes a fen-teal wash `#7fb3b0` at 40% and a wet pale fog `#dbe6e4`: bluer and wetter than Coppervale's dry
+  verdigris.
+- Thornhollow takes a deep pine wash `#30553c` at 46% and a pale moss fog `#dee3d4`: the darkest ground of the walk,
+  with the path mossy under the same tint.
+- Vesper Keep takes a grey-lilac wash `#8a86a8` at 40% and a dusk fog `#dcdbe8`: the one zone of the walk that is not
+  green, and its grass goes with the stone.
+- Every earlier zone keeps its tint and mix.
+- No pack.
+
 ## [0.76.147] — World art stage 3: Bellwether, Saltmarch and Coppervale take the cold out of the foundry
 
 ### Changed

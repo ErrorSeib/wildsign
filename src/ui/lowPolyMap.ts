@@ -132,6 +132,14 @@ function quad(
  *   mix over the town's own warm walls leaves a little heat in the ground, so the cold has not closed in yet.
  * - saltmarch `#d9e6e8` at 42%: salt light. Fully cold and fully bright: the mix both cools and lifts the pale
  *   palette, so the town reads white and dry-cold, one step harder than bellwether in every direction.
+ * - highfen `#7fb3b0` at 40%: fen water. A bluer, wetter green than the vale's dry verdigris, which is what the fen
+ *   palette's own water and reeds ask for, so the two greens are never mistaken for each other.
+ * - thornhollow `#30553c` at 46%: thorn green. The darkest ground of the walk: a strong mix of a deep pine. A mid
+ *   green tint left the town as bright as the fen, because this palette's ground is already green, so the tint has to
+ *   sit well under it for the hollow to read dark. The path goes mossy with it, which is the point of the place.
+ * - vesper_keep `#8a86a8` at 40%: dusk on stone. The one zone in the walk that is not green: its palette is already
+ *   grey stone, and the tint takes it to a grey-lilac, with the grass going with it, because nothing here is alive
+ *   any more.
  * - coppervale `#8fc39f` at 44%: verdigris. The green comes back, and it comes back as the green of copper left out in
  *   weather, so the vale keeps its name while the ground stops being rust. The mix has to be over 40%, because copper
  *   brown under a light green still measures as khaki.
@@ -147,6 +155,9 @@ export const GROUND_TINT = new Map<string, string>([
   ['bellwether', '#b3bbc9'],
   ['saltmarch', '#d9e6e8'],
   ['coppervale', '#8fc39f'],
+  ['highfen', '#7fb3b0'],
+  ['thornhollow', '#30553c'],
+  ['vesper_keep', '#8a86a8'],
 ]);
 
 /**
@@ -161,6 +172,9 @@ export const GROUND_MIX = new Map<string, number>([
   ['bellwether', 0.34],
   ['saltmarch', 0.42],
   ['coppervale', 0.44],
+  ['highfen', 0.4],
+  ['thornhollow', 0.46],
+  ['vesper_keep', 0.4],
 ]);
 
 /** The zones this stage washes. */
@@ -183,6 +197,9 @@ export function zoneFog(zoneId: string): string | null {
   if (zoneId === 'bellwether') return '#dde2ea';
   if (zoneId === 'saltmarch') return '#eef4f4';
   if (zoneId === 'coppervale') return '#e4ecdf';
+  if (zoneId === 'highfen') return '#dbe6e4';
+  if (zoneId === 'thornhollow') return '#dee3d4';
+  if (zoneId === 'vesper_keep') return '#dcdbe8';
   return null;
 }
 
