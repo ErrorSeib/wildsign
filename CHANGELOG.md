@@ -1,3 +1,15 @@
+## [0.76.134] — Two pale cubs find their middle tone
+
+### Changed
+- Frostcub redrawn: white top, ice-blue grey back and flanks, slate blue belly shadow, pink inner ears. Gap 1 to 137.
+- Flurrit keeps its 0.76.133 cell: the new drawing had a white body on a white background, and the intake's
+  background check stopped on it.
+- Driftling redrawn: pale lilac top, violet sides and tendril undersides, deep purple at the tendril roots, plum outline.
+  Gap 65 to 127.
+- Rayfin keeps its 0.76.133 cell: the drawing moved the mean hue 20 degrees against a 15 degree limit, and the key is
+  not in `art.redraw.json`.
+- No pack this pass; the last pack was 0.76.128.
+
 ## [0.76.133] — The tone work closes, and a second gap number for reading
 
 ### Changed
