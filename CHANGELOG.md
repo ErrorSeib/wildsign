@@ -1,3 +1,12 @@
+## [0.76.131] — A mist band above the fur line, a copper belly, and two more bands in code
+
+### Changed
+- Veilpup redrawn with the mist band above the dark fur line on the shoulders and back, silver-blue over cream.
+- Coilit redrawn with a warm copper body, a cream-copper belly band and green only as a back sheen.
+- Eelip takes a band along the underside of its cream belly, from its own colours.
+- Charco takes a band along the underside of its warm grit belly, from its own colours.
+- No pack this pass; the last pack was 0.76.128.
+
 ## [0.76.130] — A grey-beige wax band, a deeper krakenet shade, a mist band and a copper belly
 
 ### Changed

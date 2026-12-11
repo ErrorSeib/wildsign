@@ -28,7 +28,7 @@ const INCOMING = process.env.INTAKE_INCOMING ?? 'refrence/incoming';
 const BG_CHECK_ONLY = process.env.INTAKE_BGCHECK_ONLY === '1';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.130';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.131';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;
@@ -834,7 +834,7 @@ const MID_BAND = new Set<string>(['fernick', 'gritling', 'wickling', 'coalit', '
  * Keys whose light mass is a pale colour that is not the white slot: the mist on a veilpup, the copper on a
  * coilit. Their band runs along the underside of that light colour, with a tone from the sprite's own colours.
  */
-const MID_BAND_LIGHT = new Set<string>(['veilpup', 'coilit']);
+const MID_BAND_LIGHT = new Set<string>(['veilpup', 'coilit', 'eelip', 'charco']);
 
 /** One mid tone in the sprite's own hue, painted two rows up from the bottom edge of its white mass. */
 function midBand(px: Uint8Array, size: number, lightHex?: string): { px: Uint8Array; tone: string; count: number } {
