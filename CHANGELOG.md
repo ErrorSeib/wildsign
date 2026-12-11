@@ -1,3 +1,14 @@
+## [0.76.142] — World art stage 1: the player and every NPC take one light, three steps and a navy outline
+
+### Changed
+- Every person sprite (`personCell`) now files each pixel under its material, then lights it once: warm plane on the
+  top-left, mid band across the middle, cool plane on the bottom-right, with the 2x2 dither on the mid-to-shadow step of
+  any surface over 8 px.
+- People get a single 1 px navy `#1a1a2e` outline outside the silhouette. No person edge is black or grey any more.
+- Every person carries a second cloth colour (belt and cuffs), and the glasses and eye rims take the navy instead of
+  their old grey.
+- No pack this stage.
+
 ## [0.76.141] — Kitewing's teal and cyan planes, and coralit's light end lifted
 
 ### Changed

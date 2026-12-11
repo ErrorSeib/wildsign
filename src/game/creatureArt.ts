@@ -16465,6 +16465,99 @@ export function personSheet(look: Look): Grid {
 }
 
 
+/* ---- people: one navy outline, one light, three steps ------------------------------- */
+
+/**
+ * The outline for world people. Creature sprites ink their contour with `INK`, a near-black with a violet cast;
+ * people take a dark navy instead, so no person edge is ever black or grey, and it still sits in the same family.
+ */
+const PERSON_INK = '#1a1a2e';
+
+/** The two ends every person material is lit between: warm light, cool shadow. */
+const PERSON_LIGHT = '#ffe3bd';
+const PERSON_SHADOW = '#2e3a5c';
+
+/** The second cloth colour a person carries, so a shirt is never one hue. The same rule the creatures got. */
+const ACCENT_TONES = ['#d9b23a', '#c96a3f', '#5aa2b8', '#8f5aa8', '#a8c96a'];
+
+/** The three steps of one material: lit plane, mid, shadow plane. */
+interface PersonTone {
+  lit: string;
+  mid: string;
+  shadow: string;
+}
+
+/**
+ * One material's three steps. `strength` shrinks the ladder for skin, which has to stay natural: a face lit
+ * like a cloth plane reads as a mask.
+ */
+function personTone(base: string, strength = 1): PersonTone {
+  return {
+    lit: mix(lighten(base, 0.14 * strength), PERSON_LIGHT, 0.14 * strength),
+    mid: snap(base),
+    shadow: mix(darken(base, 0.2 * strength), PERSON_SHADOW, 0.16 * strength),
+  };
+}
+
+/**
+ * One light for every person. The drawer files each pixel under the material it is made of, so a surface is lit
+ * by what it is, not by the colour it happened to land on. Within a material, the warm plane takes the top-left,
+ * the mid band runs across the middle and the cool plane takes the bottom-right, with the 2x2 dither on the
+ * mid-to-shadow step of any surface over 8 px.
+ */
+function lightPeople(g: Grid, matOf: Map<string, string>, tones: Map<string, PersonTone>): void {
+  const h = g.length;
+  const w = g[0].length;
+  const boxes = new Map<string, { x0: number; y0: number; x1: number; y1: number; n: number }>();
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const c = g[y][x];
+      const m = c ? matOf.get(c.toLowerCase()) : undefined;
+      if (!m || !tones.has(m)) continue;
+      const b = boxes.get(m);
+      if (!b) boxes.set(m, { x0: x, y0: y, x1: x, y1: y, n: 1 });
+      else {
+        if (x < b.x0) b.x0 = x;
+        if (y < b.y0) b.y0 = y;
+        if (x > b.x1) b.x1 = x;
+        if (y > b.y1) b.y1 = y;
+        b.n++;
+      }
+    }
+  }
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const c = g[y][x];
+      const m = c ? matOf.get(c.toLowerCase()) : undefined;
+      if (!m) continue;
+      const tone = tones.get(m);
+      const b = boxes.get(m);
+      if (!tone || !b) continue;
+      const u = b.x1 > b.x0 ? (x - b.x0) / (b.x1 - b.x0) : 0;
+      const v = b.y1 > b.y0 ? (y - b.y0) / (b.y1 - b.y0) : 0;
+      const t = 0.45 * u + 0.55 * v;
+      let out: string = t < 0.3 ? tone.lit : t < 0.62 ? tone.mid : tone.shadow;
+      // The 2x2 dither sits only on the step itself, one pixel wide, on any surface over 8 px.
+      if (b.n > 8 && t >= 0.54 && t < 0.62) out = (x + y) & 1 ? tone.shadow : tone.mid;
+      g[y][x] = out;
+    }
+  }
+}
+
+/** One pixel of navy outside the whole silhouette, and no line inside it. */
+function outlinePeople(g: Grid): void {
+  const h = g.length;
+  const w = g[0].length;
+  const solid = g.map((r) => r.map((c) => (c ? 1 : 0)));
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (solid[y][x]) continue;
+      const near = solid[y - 1]?.[x] || solid[y + 1]?.[x] || solid[y][x - 1] || solid[y][x + 1];
+      if (near) g[y][x] = PERSON_INK;
+    }
+  }
+}
+
 const PANTS_TONES = ['#39445c', '#4a3d32', '#2f3d3b', '#4b3e54'];
 
 function personHash(text: string): number {
@@ -16496,7 +16589,55 @@ function personCell(look: Look, dir: PersonDir, frame: number): Grid {
   const pants = PANTS_TONES[(hash >>> 5) % PANTS_TONES.length];
   const pantsDark = darken(pants, 0.3);
   const boot = darken(pants, 0.55);
-  const cloth = style === 1 ? '#e8dfcb' : lighten(shirt, 0.38);
+  const accent = ACCENT_TONES[(hash >>> 9) % ACCENT_TONES.length];
+  const cloth = style === 1 ? '#e8dfcb' : accent;
+
+  // Every pixel the drawer puts down is filed under its material, so the light pass knows what each surface is
+  // made of. A tone that is not filed keeps its own colour and takes no shading.
+  const matOf = new Map<string, string>();
+  const mat = (name: string, ...cs: (string | undefined | null)[]): void => {
+    for (const c of cs) if (c) matOf.set(c.toLowerCase(), name);
+  };
+  mat('shirt', shirt, shirtDark, shirtLight, lighten(shirt, 0.32), lighten(shirt, 0.45));
+  mat('skin', skin, skinDark, skinLight);
+  mat('hair', hair, hairDark, hairLight);
+  mat('pants', pants, pantsDark);
+  mat('boot', boot);
+  mat('cloth', cloth, darken(cloth, 0.16));
+  mat('accent', accent);
+  mat('leather', '#6b4a2a', '#b28a5a');
+  mat('frame', '#2a2d33');
+  mat('eye', INK);
+  if (hat) {
+    mat(
+      'hat',
+      hat,
+      lighten(hat, 0.22),
+      lighten(hat, 0.24),
+      lighten(hat, 0.32),
+      darken(hat, 0.12),
+      darken(hat, 0.16),
+      darken(hat, 0.18),
+      darken(hat, 0.25),
+      darken(hat, 0.3),
+      darken(hat, 0.35),
+    );
+  }
+  const tones = new Map<string, PersonTone>([
+    ['shirt', personTone(shirt)],
+    // Skin takes a shorter ladder than cloth: a face shaded like a shirt reads as a mask.
+    ['skin', personTone(skin, 0.6)],
+    ['hair', personTone(hair)],
+    ['pants', personTone(pants)],
+    ['boot', personTone(boot)],
+    ['cloth', personTone(cloth)],
+    ['accent', personTone(accent)],
+    ['leather', personTone('#6b4a2a')],
+    // Glasses and eye rims: navy through to ink, never the grey they were drawn in.
+    ['frame', { lit: '#34344e', mid: '#262640', shadow: PERSON_INK }],
+    ['eye', { lit: PERSON_INK, mid: PERSON_INK, shadow: PERSON_INK }],
+  ]);
+  if (hat) tones.set('hat', personTone(hat));
 
   const swing = frame === 1 ? 1 : frame === 2 ? -1 : 0;
 
@@ -16525,6 +16666,7 @@ function personCell(look: Look, dir: PersonDir, frame: number): Grid {
   rect(g, 6, 16, 5, 7, shirtLight);
   rect(g, 5, 15, 6, 1, shirtLight);
   rect(g, 4, 23, 9, 1, pantsDark);
+  rect(g, 4, 23, 9, 1, accent);
   put(g, 8, 23, '#d9b23a');
   for (const y of [17, 19, 21]) put(g, 8, y, lighten(shirt, 0.32));
 
@@ -16566,8 +16708,8 @@ function personCell(look: Look, dir: PersonDir, frame: number): Grid {
     rect(g, 12, ra + 8, 2, 2, skin);
     put(g, 2, la + 8, skinLight);
     put(g, 13, ra + 8, skinLight);
-    rect(g, 2, la + 6, 2, 1, shirtDark);
-    rect(g, 12, ra + 6, 2, 1, shirtDark);
+    rect(g, 2, la + 6, 2, 1, accent);
+    rect(g, 12, ra + 6, 2, 1, accent);
   }
 
   // head: skin, a shaped hairline and a little face, not just a colour block.
@@ -16649,7 +16791,8 @@ function personCell(look: Look, dir: PersonDir, frame: number): Grid {
     }
   }
 
-  finish(g);
+  lightPeople(g, matOf, tones);
+  outlinePeople(g);
   return g;
 }/** The rim that holds a shadow: one 1 px line, lighter than the fill, on the upper edge only. */
 function shadowRim(g: Grid, pts: [number, number][], rim: string): void {
