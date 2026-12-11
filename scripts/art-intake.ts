@@ -28,7 +28,7 @@ const INCOMING = process.env.INTAKE_INCOMING ?? 'refrence/incoming';
 const BG_CHECK_ONLY = process.env.INTAKE_BGCHECK_ONLY === '1';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.132';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.133';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;
@@ -952,6 +952,33 @@ function gapOfPx(px: Uint8Array, size: number, warm: string | null): number {
   if (body.length < 2) return 0;
   return Math.max(...body.map(lum)) - Math.min(...body.map(lum));
 }
+/**
+ * The same spread with the warm accents left in, so a rust or amber depth block counts. This is a reading only: no
+ * gate fails on it and no cell is kept or rolled back because of it.
+ */
+function gapWithWarmOfPx(px: Uint8Array, size: number): number {
+  const counts = new Map<string, number>();
+  let total = 0;
+  const inkLower = INK.toLowerCase();
+  const whiteLower = WHITE.toLowerCase();
+  for (let i = 0; i < size * size; i++) {
+    const o = i * 4;
+    if (!px[o + 3]) continue;
+    const hex = `#${((px[o] << 16) | (px[o + 1] << 8) | px[o + 2]).toString(16).padStart(6, '0')}`;
+    counts.set(hex, (counts.get(hex) ?? 0) + 1);
+    total++;
+  }
+  const lum = (hex: string) => {
+    const [r, g, b] = toRgb(hex);
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  };
+  const body = [...counts.entries()]
+    .filter(([hex, c]) => hex !== inkLower && hex !== whiteLower && c >= total * 0.02)
+    .map(([hex]) => hex);
+  if (body.length < 2) return 0;
+  return Math.max(...body.map(lum)) - Math.min(...body.map(lum));
+}
+
 const OLD_INDEX_PATH = 'C:/work/wildsign-review/intake-0.76.98/old-index.ts';
 const OLD_ROWS = (() => {
   const out = new Map<string, string[]>();
@@ -1396,7 +1423,8 @@ for (const f of files) {
     box: `${box.w}x${box.h}`,
     cap,
     warm,
-    valueGap: Math.round(gap * 255),
+    valueGap: Math.round(gapOfPx(px, SPRITE, warm) * 255),
+    valueGapWarm: Math.round(gapWithWarmOfPx(px, SPRITE) * 255),
     faceForced: forced,
     hueBefore: hueBefore === null ? null : Math.round(hueBefore),
     hueAfter: hueAfter === null ? null : Math.round(hueAfter),
@@ -1412,7 +1440,7 @@ for (const f of files) {
   console.log(
     `${sp.name}: ${raw.w}x${raw.h} -> ${SPRITE}x${SPRITE}, ${colours}/${cap} colours, glow ${glow}${
       warm ? `, cheek ${warm}` : ''
-    }, value gap ${Math.round(gap * 255)}/255${pushed ? ` THIN -> shade and rim one step down, rim ${rimHex}` : ''}${forced ? `, face forced to ink ${forced} px` : ''}` +
+    }, value gap ${Math.round(gapOfPx(px, SPRITE, warm) * 255)}/255, gap+warm ${Math.round(gapWithWarmOfPx(px, SPRITE) * 255)}/255${pushed ? ` THIN -> shade and rim one step down, rim ${rimHex}` : ''}${forced ? `, face forced to ink ${forced} px` : ''}` +
       `${islands.dropped.length ? `, dropped shadow ${islands.dropped.join('+')} px` : ''}` +
       `${islands.keptSmall.length ? `, kept small island ${islands.keptSmall.join('+')} px` : ''}` +
       `${islands.sparks.length ? `, dropped spark ${islands.sparks.join('+')} px` : ''}` +

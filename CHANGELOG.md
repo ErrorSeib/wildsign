@@ -1,3 +1,13 @@
+## [0.76.133] — The tone work closes, and a second gap number for reading
+
+### Changed
+- The intake prints a second value gap with the warm accents counted. It is a reading only: no gate fails on it and no
+  cell is kept or rolled back because of it. The two numbers come out equal on all 83 sprites.
+- Both gap numbers now measure the shipped cell. Sprites the intake pushes down for being thin read lower than before.
+- The 0.76.132 step code stays out. Band reuse of a sprite's own colours is the only tone work.
+- Charco stays at 114 with its rust belly block.
+- No pack this pass; the last pack was 0.76.128.
+
 ## [0.76.132] — A rust grit belly block for charco
 
 ### Changed
