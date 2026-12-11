@@ -114,7 +114,12 @@ export type DecorKind =
   | 'cider_casks'
   | 'graft_table'
   | 'press_screw'
-  | 'ossuary_niche';
+  | 'ossuary_niche'
+  // Dreamcore dressing, stage 2 of the world art pass (0.76.143): props drawn too big for their tile, or with
+  // no reason to be there. Kinds only - no map places them yet, and they change no footprint or rule.
+  | 'odd_armchair'
+  | 'odd_door'
+  | 'odd_chair';
 
 export interface DecorDef {
   id: string;

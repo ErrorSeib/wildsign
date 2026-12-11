@@ -1,7 +1,26 @@
-import { ellipse, grid, put, rect, type Grid } from '../game/pixel';
+import { darken, ellipse, grid, lighten, mix, put, rect, type Grid } from '../game/pixel';
 import type { DecorKind } from '../game/zones';
 
 export const PROP_SIZE = 16;
+
+/** The outline for world props, the same navy the people take. */
+const PROP_INK = '#1a1a2e';
+/** The two ends every prop surface is lit between: warm light, cool shadow. */
+const PROP_LIGHT = '#ffe3bd';
+const PROP_SHADOW = '#2e3a5c';
+
+function rgbOf(hex: string): [number, number, number] {
+  return [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+}
+
+/**
+ * The contact shadow under a prop is not a surface. It takes no light, it gets no outline, and it is the one
+ * thing on the tile allowed to be near-black.
+ */
+function isContactShadow(hex: string): boolean {
+  const [r, g, b] = rgbOf(hex);
+  return 0.299 * r + 0.587 * g + 0.114 * b < 32;
+}
 
 /**
  * Small, readable street furniture. These are scenery only; they never enter
@@ -147,6 +166,8 @@ export function propGrid(kind: DecorKind): Grid {
       rect(g, 13, 2, 2, 12, '#5a3a22');
       rect(g, 1, 2, 14, 2, '#8a5a32');
       rect(g, 1, 4, 14, 1, '#c49a62');
+      // The warp runs over a woven backing, so the gap between threads is cloth, not ink.
+      rect(g, 2, 5, 12, 6, '#6b5a49');
       for (let x = 3; x < 14; x += 2) rect(g, x, 4, 1, 8, '#d8cfb6');
       rect(g, 2, 11, 12, 3, '#7a4a5a');
       rect(g, 2, 11, 12, 1, '#a87086');
@@ -158,6 +179,8 @@ export function propGrid(kind: DecorKind): Grid {
       rect(g, 1, 2, 1, 12, '#5a3a22');
       rect(g, 14, 2, 1, 12, '#5a3a22');
       rect(g, 1, 2, 14, 1, '#c9b99a');
+      // The net hangs on a dark canvas, so the outline wraps the rack and not every knot.
+      rect(g, 2, 3, 12, 10, '#2e3b38');
       for (let y = 4; y < 13; y += 2) {
         for (let x = 3; x < 14; x += 3) {
           put(g, x + (y % 4 === 0 ? 1 : 0), y, '#8fa8a0');
@@ -187,7 +210,7 @@ export function propGrid(kind: DecorKind): Grid {
       shadow(8, 15, 6, 1);
       rect(g, 7, 8, 2, 6, '#6b5a49');
       rect(g, 4, 13, 8, 1, '#4a3b33');
-      rect(g, 2, 5, 12, 1, '#b8964c');
+      rect(g, 2, 5, 12, 2, '#b8964c');
       rect(g, 7, 3, 2, 3, '#d3a162');
       rect(g, 2, 6, 1, 3, '#c9b99a');
       rect(g, 13, 6, 1, 3, '#c9b99a');
@@ -229,6 +252,8 @@ export function propGrid(kind: DecorKind): Grid {
       rect(g, 2, 2, 12, 1, '#6b4a2a');
       rect(g, 2, 2, 1, 10, '#6b4a2a');
       rect(g, 13, 2, 1, 10, '#6b4a2a');
+      // A cloth back behind the bunches, so the gaps between them are cloth and not outline.
+      rect(g, 3, 3, 10, 9, '#c9b99a');
       for (let x = 4; x < 13; x += 3) {
         rect(g, x, 3, 1, 4, '#4c7a3d');
         put(g, x - 1, 5, '#7dbb5b');
@@ -304,6 +329,54 @@ export function propGrid(kind: DecorKind): Grid {
       put(g, 9, 8, '#b8964c');
       break;
     }
+    // Dreamcore dressing: three props drawn too big for their tile, or with no reason to be there. They are
+    // kinds only. Nothing in any map places them yet, and they change no footprint, no collision and no rule.
+    case 'odd_armchair': {
+      shadow(8, 15, 7, 1);
+      // One wingback chair, filling the whole tile so it reads as too large for the room it is in.
+      rect(g, 1, 0, 14, 10, '#7a4a5a');
+      rect(g, 1, 0, 14, 1, '#a87086');
+      rect(g, 1, 0, 3, 12, '#8a5a6a');
+      rect(g, 12, 0, 3, 12, '#5e3646');
+      rect(g, 4, 8, 8, 2, '#b35a75');
+      rect(g, 4, 10, 8, 3, '#9c5a70');
+      rect(g, 4, 12, 8, 1, '#5e3646');
+      rect(g, 0, 9, 3, 4, '#a87086');
+      rect(g, 13, 9, 3, 4, '#5e3646');
+      rect(g, 2, 13, 2, 2, '#4a3120');
+      rect(g, 12, 13, 2, 2, '#4a3120');
+      put(g, 7, 3, '#d8cfb6');
+      break;
+    }
+    case 'odd_door': {
+      shadow(8, 15, 6, 1);
+      // A door standing in the open, frame and all, with nothing behind it.
+      rect(g, 2, 0, 12, 15, '#6b4a2a');
+      rect(g, 2, 0, 12, 1, '#8a6238');
+      rect(g, 2, 0, 1, 15, '#8a6238');
+      rect(g, 13, 0, 1, 15, '#4a3120');
+      rect(g, 4, 2, 8, 13, '#9c6a3d');
+      rect(g, 5, 4, 6, 4, '#7c5a38');
+      rect(g, 5, 9, 6, 4, '#7c5a38');
+      rect(g, 5, 4, 6, 1, '#b28a5a');
+      put(g, 10, 8, '#d9b23a');
+      rect(g, 1, 14, 14, 1, '#5d5a52');
+      break;
+    }
+    case 'odd_chair': {
+      shadow(8, 15, 5, 1);
+      // A single chair with no table, set apart and facing nothing.
+      rect(g, 4, 3, 8, 7, '#8a5a32');
+      rect(g, 4, 3, 8, 1, '#b28a5a');
+      rect(g, 4, 3, 2, 7, '#9c6a3d');
+      rect(g, 10, 3, 2, 7, '#6b4326');
+      rect(g, 3, 10, 10, 2, '#9c6a3d');
+      rect(g, 3, 10, 10, 1, '#c49a62');
+      rect(g, 4, 12, 1, 3, '#5a3a22');
+      rect(g, 11, 12, 1, 3, '#5a3a22');
+      put(g, 8, 5, '#d8cfb6');
+      break;
+    }
     case 'well': {
       shadow(8, 14, 7, 1);
       ellipse(g, 8, 11, 6, 3, '#77736a');
@@ -323,5 +396,104 @@ export function propGrid(kind: DecorKind): Grid {
     }
   }
 
+  lightProp(g);
+  outlineProp(g);
   return g;
+}
+
+/**
+ * One light for every prop. Each patch of one colour is lit as its own material: the warm plane takes the
+ * top-left of the patch, the cool plane the bottom-right, and the 2x2 dither sits on the step between mid and
+ * shadow on any patch over 8 px. The hand-drawn tones stay where they are, so a prop keeps its own shading and
+ * only gains the one light on top of it.
+ */
+function lightProp(g: Grid): void {
+  const h = g.length;
+  const w = g[0].length;
+  const seen = g.map((r) => r.map(() => false));
+  for (let y0 = 0; y0 < h; y0++) {
+    for (let x0 = 0; x0 < w; x0++) {
+      const first = g[y0][x0];
+      if (!first || seen[y0][x0] || isContactShadow(first)) continue;
+      const colour = first.toLowerCase();
+      const cells: [number, number][] = [];
+      const stack: [number, number][] = [[x0, y0]];
+      seen[y0][x0] = true;
+      let minX = x0;
+      let maxX = x0;
+      let minY = y0;
+      let maxY = y0;
+      while (stack.length) {
+        const [x, y] = stack.pop() as [number, number];
+        cells.push([x, y]);
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+        for (const [nx, ny] of [[x - 1, y], [x + 1, y], [x, y - 1], [x, y + 1]] as [number, number][]) {
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h || seen[ny][nx]) continue;
+          const c = g[ny][nx];
+          if (!c || c.toLowerCase() !== colour) continue;
+          seen[ny][nx] = true;
+          stack.push([nx, ny]);
+        }
+      }
+      // A patch under 12 px is a detail - a stave, a candle, a knob, a buckle - and keeps its own colour, so
+      // the one light never eats the marks that make the prop readable at 1x.
+      if (cells.length < 12) continue;
+      const lit = mix(lighten(colour, 0.1), PROP_LIGHT, 0.1);
+      const shade = mix(darken(colour, 0.14), PROP_SHADOW, 0.1);
+      const spanX = maxX - minX;
+      const spanY = maxY - minY;
+      for (const [x, y] of cells) {
+        const u = spanX ? (x - minX) / spanX : 0;
+        const v = spanY ? (y - minY) / spanY : 0;
+        const t = 0.45 * u + 0.55 * v;
+        let out = colour;
+        if (t < 0.26) out = lit;
+        else if (t >= 0.66) out = shade;
+        else if (t >= 0.58) out = (x + y) & 1 ? shade : colour;
+        g[y][x] = out;
+      }
+    }
+  }
+}
+
+/**
+ * One pixel of navy around the outside of the prop, and no line inside it. Only the space open to the edge of the
+ * tile is outlined, so an opening through a prop (a rack's hollow, a niche) stays open instead of filling with ink.
+ */
+function outlineProp(g: Grid): void {
+  const h = g.length;
+  const w = g[0].length;
+  const solid = g.map((r) => r.map((c) => (c && !isContactShadow(c) ? 1 : 0)));
+  const outside = g.map((r) => r.map(() => false));
+  const stack: [number, number][] = [];
+  const seed = (x: number, y: number): void => {
+    if (x < 0 || y < 0 || x >= w || y >= h || solid[y][x] || outside[y][x]) return;
+    outside[y][x] = true;
+    stack.push([x, y]);
+  };
+  for (let x = 0; x < w; x++) {
+    seed(x, 0);
+    seed(x, h - 1);
+  }
+  for (let y = 0; y < h; y++) {
+    seed(0, y);
+    seed(w - 1, y);
+  }
+  while (stack.length) {
+    const [x, y] = stack.pop() as [number, number];
+    seed(x - 1, y);
+    seed(x + 1, y);
+    seed(x, y - 1);
+    seed(x, y + 1);
+  }
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      if (!outside[y][x]) continue;
+      const near = solid[y - 1]?.[x] || solid[y + 1]?.[x] || solid[y][x - 1] || solid[y][x + 1];
+      if (near) g[y][x] = PROP_INK;
+    }
+  }
 }

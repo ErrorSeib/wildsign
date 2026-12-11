@@ -1,3 +1,15 @@
+## [0.76.143] — World art stage 2: every prop takes the same light, and three odd pieces join the set
+
+### Changed
+- Every prop in `propArt.ts` now takes one light: warm plane top-left, mid band, cool plane bottom-right, with the 2x2
+  dither on the mid-to-shadow step of any patch over 8 px. Patches under 12 px keep their own colour, so staves, candles
+  and knobs survive.
+- Every prop gets a single 1 px navy `#1a1a2e` outline around its outside. Openings the prop has are left open.
+- The net rack, the loom and the herb drier take a backing panel, so the outline wraps the prop and not every thread.
+  The assay scale's beam goes from 1 px to 2 px so it survives its own outline.
+- Three new dreamcore kinds, drawn but placed nowhere: `odd_armchair`, `odd_door`, `odd_chair`.
+- No pack this stage.
+
 ## [0.76.142] — World art stage 1: the player and every NPC take one light, three steps and a navy outline
 
 ### Changed
