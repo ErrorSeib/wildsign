@@ -109,6 +109,40 @@ function quad(
   ctx.fill();
 }
 
+/* ---- stage 3 of the world art pass (0.76.144): the first zone and its town ------- */
+
+/** The zones this stage washes: the starter route and the starter town's ground. */
+export const STARTER_GROUND = new Set(['millrace_path', 'alder_hollow']);
+
+/**
+ * The ground wash: the starter ground takes a pale mint tint so it sits one step behind the sprites. The tint is
+ * picked from the route's mood (a damp millrace valley, `#a8d4e0`), pulled toward green so the grass stays green.
+ */
+const GROUND_WASH = '#cfeadd';
+/** The two ends of the ground light, so the ground takes the same light as the people and the props. */
+const GROUND_LIT = '#fff0d2';
+const GROUND_SHADE = '#2e3a5c';
+/** One navy edge where two different surface kinds meet, the same navy the people and the props take. */
+const GROUND_EDGE = '#1a1a2e';
+
+/** One fog colour per zone that has it, low contrast and no texture. */
+export function zoneFog(zoneId: string): string | null {
+  if (zoneId === 'millrace_path') return '#dcefe8';
+  if (zoneId === 'alder_hollow') return '#e6efe4';
+  return null;
+}
+
+/**
+ * What a tile is made of, for the one edge the ground is allowed: water, path and ground. Everything else -
+ * trees, rocks, buildings, fences and the void - is not a surface you see from above, so it takes no edge.
+ */
+function surfaceClass(ch: string): number {
+  if (ch === 'w') return 3;
+  if (ch === '.' || ch === '~') return 2;
+  if (ch === ',' || ch === 'g' || ch === 'f' || ch === 's') return 1;
+  return -1;
+}
+
 function topColor(
   ch: string,
   pal: ZonePalette,
@@ -116,6 +150,7 @@ function topColor(
   level: number,
   gx: number,
   gy: number,
+  wash?: string,
 ): string {
   const base =
     ch === 'w'
@@ -135,7 +170,8 @@ function topColor(
   const tone = broad * 0.05 + grain;
   const varied = tone >= 0 ? lighten(base, tone) : darken(base, -tone);
   // High terraces catch more light; low ground settles into the valley shade.
-  return level >= 2 ? lighten(varied, 0.018 * (level - 1)) : varied;
+  const toned = level >= 2 ? lighten(varied, 0.018 * (level - 1)) : varied;
+  return wash ? mix(toned, wash, 0.2) : toned;
 }
 
 /** One shared pitched-roof tone for every building in a palette. */
@@ -385,21 +421,75 @@ export function terrainHeight(zone: Zone, x: number, y: number): number {
   return levelField(beyond)[ly * beyond.tiles[0].length + lx] * TERRACE;
 }
 
-function drawGround(ctx: Ctx2, X: number, Y: number, h: number, color: string): void {
+function drawGround(ctx: Ctx2, X: number, Y: number, h: number, color: string, facet = false): void {
   const x0 = X - h * KX;
   const y = Y - h;
   const a: [number, number] = [x0, y];
   const b: [number, number] = [x0 + TILE, y];
   const c: [number, number] = [x0 + TILE, y + TILE];
   const d: [number, number] = [x0, y + TILE];
+  quad(ctx, a, b, c, d, color);
+  if (facet) {
+    // The washed ground takes the same one light as the people and the props: a warm lit corner on the upper
+    // left, the mid plane across the cell, a cool shaded corner on the lower right, and the 2x2 dither on the
+    // mid-to-shadow step. Kept soft, because 64 ground cells sharing one facet would read as a lattice.
+    const lit = mix(color, GROUND_LIT, 0.055);
+    const shade = mix(color, GROUND_SHADE, 0.075);
+    tri(ctx, a, [x0 + TILE * 0.5, y], [x0, y + TILE * 0.5], lit);
+    const sx = x0 + TILE * 0.52;
+    const sy = y + TILE * 0.52;
+    tri(ctx, b, c, [x0 + TILE * 0.5, y + TILE], shade);
+    tri(ctx, b, [x0 + TILE, y + TILE * 0.5], [sx, sy], shade);
+    // The dither walks the edge of the shade, one 2x2 checker wide.
+    for (let i = 0; i < TILE * 0.48; i += 2) {
+      ctx.fillStyle = i % 4 === 0 ? shade : color;
+      ctx.fillRect(x0 + TILE - 2 - i, y + TILE * 0.52 + i, 2, 2);
+      ctx.fillStyle = i % 4 === 0 ? color : shade;
+      ctx.fillRect(x0 + TILE * 0.52 + i, y + TILE - 2 - i, 2, 2);
+    }
+    return;
+  }
   // A broad, quiet surface. The old strong two-triangle split made every tile
   // a visible square; relief and cliff shadows now do the depth work instead.
-  quad(ctx, a, b, c, d, color);
   // Keep one fixed diagonal so the facets read as a single ground plane under
   // one light source. Alternating the split per tile produced visible noise
   // that competed with paths and props.
   tri(ctx, a, b, c, mix(color, '#ffffff', 0.012));
   tri(ctx, a, c, d, mix(color, '#05090b', 0.014));
+}
+
+/**
+ * The one edge the ground is allowed: a 1 px navy line where two different surface kinds meet on flat ground.
+ * Only the higher kind draws it, so a seam is one pixel and never two, and two tiles of the same kind never
+ * draw anything - there is no grid line anywhere.
+ */
+function drawSurfaceEdges(ctx: Ctx2, zone: Zone): void {
+  const rows = zone.tiles.length;
+  const cols = zone.tiles[0].length;
+  ctx.fillStyle = GROUND_EDGE;
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const mine = surfaceClass(zone.tiles[y][x]);
+      if (mine < 0) continue;
+      const h = terrainHeight(zone, x, y);
+      const x0 = x * TILE - h * KX;
+      const y0 = y * TILE - h;
+      const side = (nx: number, ny: number): number => {
+        if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) return -1;
+        return surfaceClass(zone.tiles[ny][nx]);
+      };
+      const sameHeight = (nx: number, ny: number): boolean =>
+        nx >= 0 && ny >= 0 && nx < cols && ny < rows && terrainHeight(zone, nx, ny) === h;
+      const up = side(x, y - 1);
+      if (up >= 0 && up !== mine && up < mine && sameHeight(x, y - 1)) ctx.fillRect(x0, y0, TILE, 1);
+      const down = side(x, y + 1);
+      if (down >= 0 && down !== mine && down < mine && sameHeight(x, y + 1)) ctx.fillRect(x0, y0 + TILE - 1, TILE, 1);
+      const left = side(x - 1, y);
+      if (left >= 0 && left !== mine && left < mine && sameHeight(x - 1, y)) ctx.fillRect(x0, y0, 1, TILE);
+      const right = side(x + 1, y);
+      if (right >= 0 && right !== mine && right < mine && sameHeight(x + 1, y)) ctx.fillRect(x0 + TILE - 1, y0, 1, TILE);
+    }
+  }
 }
 
 /**
@@ -1436,8 +1526,9 @@ function drawGroundTile(ctx: Ctx2, zone: Zone, x: number, y: number, rnd: () => 
   const hWest = terrainHeight(zone, x - 1, y);
   const gx = zone.world ? zone.world.x + x : x;
   const gy = zone.world ? zone.world.y + y : y;
+  const washed = STARTER_GROUND.has(zone.id);
   drawCliff(ctx, X, Y, h, hSouth, hEast, pal, ch);
-  drawGround(ctx, X, Y, h, topColor(ch, pal, rnd, h / TERRACE, gx, gy));
+  drawGround(ctx, X, Y, h, topColor(ch, pal, rnd, h / TERRACE, gx, gy, washed ? GROUND_WASH : undefined), washed);
   drawTerraceShade(ctx, X, Y, h, hNorth, hWest);
   const top = Y - h;
   const topX = X - h * KX;
@@ -1624,6 +1715,7 @@ export function lowPolyZoneImage(zone: Zone): string {
       ctx.restore();
     }
   }
+  if (STARTER_GROUND.has(zone.id)) drawSurfaceEdges(ctx, zone);
   const image = canvas.toDataURL('image/png');
   mapCache.set(zone.id, image);
   return image;

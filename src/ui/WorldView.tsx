@@ -25,6 +25,7 @@ import {
   WORLD_SHEAR,
   WORLD_TALL_PAD,
   WORLD_TALL_TOP,
+  zoneFog,
 } from './lowPolyMap';
 import { WORLD_ZOOM, WORLD_ZONES, cameraFor, worldViewFor } from './camera';
 import { STAGE_H, STAGE_W } from './layout';
@@ -250,6 +251,9 @@ export function WorldView({
           const cols = layer.tiles[0].length;
           const rows = layer.tiles.length;
           const here = layer.id === zone.id;
+          // Stage 3 of the world art pass: the fog that keeps a zone's edge from showing. It sits under every
+          // actor, so a sprite is never washed, and it is one static element, so it costs no frame time.
+          const fog = layer.world ? zoneFog(layer.id) : null;
           const ox = (layer.world?.x ?? 0) - camX;
           const oy = (layer.world?.y ?? 0) - camY;
           const padX = layer.world ? 0 : Math.max(0, (viewW - cols) * TILE) / 2;
@@ -270,6 +274,13 @@ export function WorldView({
                 transform: `scale(${zoom}, ${zoom * (layer.world ? GROUND_DEPTH : 1)}) translate3d(${padX + ox * TILE}px, ${padY + oy * TILE}px, 0)`,
               }}
             >
+              {fog ? (
+                <div
+                  className="zone-fog"
+                  aria-hidden="true"
+                  style={{ background: `radial-gradient(ellipse at 50% 48%, transparent 40%, ${fog} 112%)` }}
+                />
+              ) : null}
               {layer.world
                 ? lowPolyTallRows(layer).map((row) => (
                     <img

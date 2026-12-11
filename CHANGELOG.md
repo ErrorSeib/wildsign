@@ -1,3 +1,16 @@
+## [0.76.144] — World art stage 3: the starter ground takes one light, a mint wash, one navy seam and a border fog
+
+### Changed
+- The starter route and the starter town's ground take a pale mint wash (`#cfeadd`, from the route's mood tint), so
+  the ground sits one step behind the sprites.
+- Every ground cell gets the same light as the people and the props: a warm lit corner on the upper left, the mid
+  plane, a cool shaded corner on the lower right, and the 2x2 dither on the mid-to-shadow step.
+- One 1 px navy `#1a1a2e` line where two different surface kinds meet on flat ground, and nowhere else: two tiles of
+  one kind never draw a line, so there is no grid.
+- A per-zone fog fades the map edge into a pale wash (`#dcefe8` on the route, `#e6efe4` in the town). It sits on the
+  ground layer, under every actor, and it is one static element, so it costs no frame time.
+- No pack this stage.
+
 ## [0.76.143] — World art stage 2: every prop takes the same light, and three odd pieces join the set
 
 ### Changed
