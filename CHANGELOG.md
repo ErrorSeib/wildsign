@@ -1,3 +1,21 @@
+## [0.76.159] — The battle answers the press
+
+### Added
+- Four kinds of damaging move, read from the move's own power so nothing is stored and no save changes:
+  **Plain** (40 power) resolves on the press with no meter, **Charge** (55) holds to build and pays ×1.65 in a gold
+  band, **Risk** (65) is one coin at the odds printed on the card (×1.9 or ×0.7), and **Timing** stays the strike bar
+  for the heavy moves. The kind is printed on the move row before the move is picked.
+- The ACT panel shows the calm it is building, with the same pips as the Mercy panel, and a calmed creature settles
+  once on each accepted act and loses colour as it does. A spareable creature carries a CALM chip beside its type.
+
+### Changed
+- The first battle line now lands on the frame of the action (7-9 ms measured, was about 650 ms), and the panel comes
+  back 220 ms after the last line instead of waiting a full beat. The beat between lines is unchanged.
+- A damaging move leans in for 150 ms before the store resolves it, so the pose leads the hit instead of arriving with
+  it, and the attacker settles afterwards instead of holding the attack pose for a beat.
+- A strike paid above ×1.65 prints its multiplier under the damage number, so the coin's number and the damage agree.
+- No creature art, sprite, palette, prop, room, tile or map changed. No stat or balance number changed. No pack.
+
 ## [0.76.158] — The flat-creature line closes
 
 ### Added
