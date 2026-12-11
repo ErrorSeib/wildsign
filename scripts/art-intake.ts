@@ -28,7 +28,7 @@ const INCOMING = process.env.INTAKE_INCOMING ?? 'refrence/incoming';
 const BG_CHECK_ONLY = process.env.INTAKE_BGCHECK_ONLY === '1';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.137';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.138';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;
@@ -822,7 +822,11 @@ const SPARK_FLOOR = new Map<string, number>([
  * not read. One palette tone, one row tall, on every downward-facing edge gives each arm tip a dark underside
  * of its own, and the step costs only one of the nine colours it has spare.
  */
-const UNDERSIDE_KEYS = new Set<string>(['krakenet']);
+/**
+ * 0.76.138: krakenet is off this list. Its 0.76.137 drawing puts the deep-mid teal on the arm tops itself, so the
+ * step is measured once without it; the name and the function stay, so putting it back is one word.
+ */
+const UNDERSIDE_KEYS = new Set<string>([]);
 /**
  * Keys whose light end is pure white, so the value gap (body tones only) has nothing light to measure.
  * Fernick's pale curl, gritling's sand cap and wickling's wax column are all the white slot, which the gap

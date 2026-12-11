@@ -1,3 +1,10 @@
+## [0.76.138] — Krakenet's tone step comes off, and the nine arms are measured on the drawing alone
+
+### Changed
+- The `darkUnderside` step is off krakenet: its 0.76.137 drawing puts a deep-mid teal on the arm tops itself, so the
+  step is measured once without it. It goes back the same way if the arms stop reading.
+- No pack this pass.
+
 ## [0.76.137] — Kitewing, krakenet and charco land; snowveil is held again
 
 ### Changed
