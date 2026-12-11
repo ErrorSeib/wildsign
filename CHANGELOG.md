@@ -1,3 +1,14 @@
+## [0.76.140] — Cobblet's slate stones, coralit's berry planes, and snowveil's brow back in ink
+
+### Changed
+- Cobblet repainted by exact colour: the four stones are slate (`#4d5a80`, `#58658c`, `#67759e`, `#8698a6`) with the
+  pale top stone kept cream, so the dark end of the body no longer sits under the ink slot.
+- Coralit repainted by exact colour: a deep berry shadow `#a03a6b` under `#c94799` and `#d77eaa`, with `#e8a8c0` as
+  the highlight. The face and the eyes are untouched.
+- Snowveil: the brow and the eye go back to ink. One-key code change, `FACE_INK`, and no other key runs it. None of its
+  planes are lightened.
+- No pack this pass.
+
 ## [0.76.139] — Snowveil's purple half and monolith's slate bottom, both repainted by exact colour
 
 ### Changed

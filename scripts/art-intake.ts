@@ -28,7 +28,7 @@ const INCOMING = process.env.INTAKE_INCOMING ?? 'refrence/incoming';
 const BG_CHECK_ONLY = process.env.INTAKE_BGCHECK_ONLY === '1';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.139';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.140';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;
@@ -709,6 +709,33 @@ function clean(px: Uint8Array, size: number): { px: Uint8Array; colours: number;
       if (inkDarker) rimHex = inkDarker.hex;
       pushed = true;
       gap = lumOfHex(lightest) - lumOfHex(darker.hex);
+    }
+  }
+
+  // ---- face ink, for the keys whose face tone is the same slot as their own outline
+  //
+  // Snowveil's 0.76.139 art draws the brow and the pupil between v82 and v95, and its outline is the same tone, so the
+  // quantise lands both on one slot and the face stops reading at 64 px. For these keys only, a dark pixel that is not
+  // on the silhouette edge goes to ink: the brow and the eye come back, and the outline keeps its own colour, so the
+  // body keeps the dark end the gap measures. Nothing else is touched, and no other key runs this.
+  const FACE_INK = new Set<string>(['snowveil']);
+  if (FACE_INK.has(KEY)) {
+    const inkRgb2 = toRgb(INK);
+    const on = (x: number, y: number): boolean =>
+      x >= 0 && y >= 0 && x < size && y < size && out[(y * size + x) * 4 + 3] > 0;
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
+        const o = (y * size + x) * 4;
+        if (!out[o + 3]) continue;
+        const l = (0.299 * out[o] + 0.587 * out[o + 1] + 0.114 * out[o + 2]) / 255;
+        if (l > 0.39) continue;
+        if (!(on(x - 1, y) && on(x + 1, y) && on(x, y - 1) && on(x, y + 1))) continue;
+        if (out[o] === inkRgb2[0] && out[o + 1] === inkRgb2[1] && out[o + 2] === inkRgb2[2]) continue;
+        out[o] = inkRgb2[0];
+        out[o + 1] = inkRgb2[1];
+        out[o + 2] = inkRgb2[2];
+        forced++;
+      }
     }
   }
 
