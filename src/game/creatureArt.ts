@@ -11,7 +11,7 @@ import {
 } from './pixel';
 import { activeMode, blend, lift, luminance, paletteModeFor, rampOf, richBaseFor, secondHues, setActiveMode, sink, snap } from './palette';
 import { generatedGrid } from './generatedArt';
-import { GENTLE, LIGHT_PASS, lightPass } from './creatureLight';
+import { GENTLE, LIGHT_PASS, NEUTRAL, lightPass } from './creatureLight';
 
 /*
  * Shading goes through the shared palette (see `palette.ts`).
@@ -15917,7 +15917,9 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
   const generated = generatedGrid(species.name, frame, mood);
   if (generated) {
     // A few sprites came in flat; they take one code light pass on the way out (0.76.152).
-    return LIGHT_PASS.has(species.name) ? lightPass(generated, GENTLE.has(species.name)) : generated;
+    return LIGHT_PASS.has(species.name)
+    ? lightPass(generated, GENTLE.has(species.name), NEUTRAL.has(species.name))
+    : generated;
   }
   drawScale = CREATURE_SCALE;
   // The three study species snap to the rich table; every other species keeps the old one.

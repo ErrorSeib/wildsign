@@ -1,3 +1,24 @@
+## [0.76.156] — The light pass learns to step a neutral body
+
+### Added
+- A neutral step for a body with under a quarter saturation. The step is built from the body's own channels
+  (a shadow multiplies them, a lit plane lifts them toward white) instead of being looked up in the palette, so an
+  olive stays olive and a slate stays cool. A near-black body gets lit planes only.
+- 27 palette entries for that step, in eight sets with the body's own cast: Rootling olive, Coalit black and
+  violet-black, Cloudpup slate, the Basaltine pot and Monolith belly slate, the Veilpup flank, the cool white, and
+  the Monolith ochre band. A body above a quarter saturation cannot take them.
+- A family guard (a plane may not be more colourful than the body it sits on) and a mark guard (a rare colour far
+  from the body's own value in luma is a mark and is left as drawn), each tried with the marks held and without.
+
+### Changed
+- The neutral step is selected by a sprite set, `NEUTRAL`, which is empty in this release. All seven sprites it was
+  built for — Vinesque, Rootling, Cloudpup, Coalit, Basaltine, Veilpup, Monolith — were retried at 1x and 4x and
+  every one still loses a face or a mark to the plane, so all seven stay exactly as drawn. The face on these bodies
+  sits in the middle of the diagonal, which is a question of plane shape, not of the step.
+- None of the 39 lit sprites moved: every one keeps its 0.76.155 numbers, identical silhouette mask, and 18 colours
+  or fewer. The neutral entries are kept out of the table the drawing samples.
+- No sprite, stat, pose, prop, person, room or tile changed. No pack.
+
 ## [0.76.155] — The lit art in every view, and the rest of the roster measured
 
 ### Changed

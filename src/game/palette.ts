@@ -261,23 +261,77 @@ const LIGHT_STEP_BODIES: readonly { body: string; hue: number; sat: number }[] =
   { body: '#4f0e12', hue: 356, sat: 70 }, // Hearthbug, the hearth red
 ];
 
+/**
+ * The bodies that are nearly grey, 0.76.156.
+ *
+ * Seven sprites could not take the pass because their body carries almost no colour: near-black rock,
+ * slate, cool white. For those the nearest palette neighbour inside the hue window sat in another
+ * family — grey for black, violet for slate — so the pass painted a second material instead of a
+ * shadow.
+ *
+ * These rows do not ask HSL for a colour, because at this little saturation that returns plain grey.
+ * Each step is built from the body's own channels: a shadow multiplies them, a lit plane lifts them
+ * toward white. The cast the body has, the step keeps — an olive stays olive, a slate stays cool, a
+ * cream stays warm.
+ *
+ * `up` is for a near-black body: it has nowhere darker to go, so only the lit planes are added. The
+ * other rows step down tightly (6%, 14%, 22% of the way to black) and one step up, so a slate keeps
+ * its narrow range instead of jumping to grey.
+ */
+const NEUTRAL_STEP_BODIES: readonly { body: string; up: boolean }[] = [
+  { body: '#3f3b28', up: true }, // Rootling, dark olive
+  { body: '#050408', up: true }, // Coalit, rock black
+  { body: '#171324', up: true }, // Coalit, the violet-black beside it
+  { body: '#9eaeb6', up: false }, // Cloudpup, cool muzzle slate
+  { body: '#576179', up: false }, // Basaltine pot, Monolith belly
+  { body: '#6e7f96', up: false }, // Veilpup flank
+  { body: '#ffffff', up: false }, // Monolith and Cloudpup white, cool cast
+  { body: '#d4a466', up: false }, // Monolith ochre band
+];
+
+/** The neutral-step entries, so the pass can offer them only to a nearly grey body. */
+export const NEUTRAL_STEPS: readonly string[] = [];
+
 (function addLightSteps() {
   const seen = new Set(RICH.map((c) => c.toLowerCase()));
-  const push = (hex: string) => {
+  const neutral: string[] = [];
+  const push = (hex: string): string => {
     const key = hex.toLowerCase();
     if (!seen.has(key)) {
       seen.add(key);
       RICH.push(key);
     }
+    return key;
   };
   for (const { body, hue, sat } of LIGHT_STEP_BODIES) {
     const [, , l] = rgbToHsl(parseHex(body));
     for (const f of [0.86, 0.72, 0.58]) push(toHex(hslToRgb(hue, Math.min(1, sat / 100), l * f)));
     if (l < 0.92) push(toHex(hslToRgb(hue, Math.min(1, (sat / 100) * 0.9), l + (1 - l) * 0.42)));
   }
+  for (const { body, up } of NEUTRAL_STEP_BODIES) {
+    const [r, g, b] = parseHex(body);
+    const shade = (f: number) => toHex([r * f, g * f, b * f] as [number, number, number]);
+    const lit = (f: number) =>
+      toHex([r + (255 - r) * f, g + (255 - g) * f, b + (255 - b) * f] as [number, number, number]);
+    /* Only a colour these rows create is neutral-only. A step that already exists (white is one) stays
+     * open to every body, or the sprites that already use it would change. 0.76.156. */
+    const own = (hex: string) => {
+      const key = hex.toLowerCase();
+      if (seen.has(key)) return;
+      seen.add(key);
+      neutral.push(key);
+    };
+    if (up) {
+      for (const f of [0.2, 0.34, 0.5]) own(lit(f));
+    } else {
+      for (const f of [0.94, 0.86, 0.78]) own(shade(f));
+      own(lit(0.32));
+    }
+  }
+  (NEUTRAL_STEPS as string[]).push(...neutral);
 })();
 
-/** The rich table: 23 ramps of 7 steps, three neutrals, and the light-pass steps added in 0.76.154. */
+
 export const RICH_PALETTE: readonly string[] = RICH;
 
 /** How a creature is shaded. `old` is the flat table the rest of the dex still uses. */
@@ -401,6 +455,7 @@ export function rotateHue(hex: string, deg: number): string {
  */
 export const SPRITE_SLOTS: readonly string[] = (() => {
   const out = new Set<string>(RICH_PALETTE.map((c) => c.toLowerCase()));
+  for (const n of NEUTRAL_STEPS) out.add(n.toLowerCase());
   for (const base of RICH_PALETTE) {
     const { belly, accent } = secondHues(base);
     out.add(belly.toLowerCase());
@@ -409,6 +464,12 @@ export const SPRITE_SLOTS: readonly string[] = (() => {
   return [...out].sort();
 })();
 
+/**
+ * The slots that exist only because of the neutral-step rows, 0.76.156.
+ *
+ * Built by difference: the same table made without the neutral rows, subtracted from the real one. That
+ * catches the belly and accent colours those rows generate too, which a saturated body must not take.
+ */
 /** Called by the renderer before a sprite is drawn, so `snap` knows which table to use. */
 export function setActiveMode(m: PaletteMode): void {
   active = m;
