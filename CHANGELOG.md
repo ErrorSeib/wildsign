@@ -1,3 +1,25 @@
+## [0.76.154] — The eighteen that were left alone now light
+
+### Added
+- 65 palette entries, each a real step of value in a body colour's own hue: three steps down and one up for each of the
+  eighteen bodies the light pass had no neighbour for. Nothing existing changed; the shared palette gained only what
+  was needed.
+- The 18 sprites 0.76.153 skipped now take the pass: Rayfin, Breezlet, Snowlet, Driftling, Flurrit, Petalpuff, Bubblit,
+  Frostcub, Foamwright, Pipwing, Umbrawraith, Sunbloom, Nightwarden, Gritling, Fernick, Battic, Thundershrike, Hearthbug.
+  All 39 lit base sprites are now at or below 32% owned by one colour.
+
+### Changed
+- An eye or a highlight now means bright *and* small. The old rule protected every pixel above luma 205, which on a
+  white-bodied sprite is the whole creature; that alone is why eight of the ten were flat.
+- The light bands are cut on each body's own quantiles (30th, 55th, 72nd, 80th percentile of the diagonal) instead of
+  fixed positions, so no band can hold more than 30% of the body.
+- A step now keeps the material's hue: a palette entry more than 26 degrees away is refused. This removes the violet
+  speckle on the Battic wing and the Thundershrike feathers, and keeps the Hearthbug red and the Fernick leaf green.
+- The colour budget folds the rarest colour into its nearest surviving neighbour and follows the chain, so it cannot
+  stall at 19 colours and it never folds an eye unless the sprite cannot fit otherwise.
+- Four sprites take the pass gently (smaller step, no extra band): Umbrawraith, Sunbloom, Nightwarden, Gritling.
+- No stats, poses, props, people, rooms, tiles or gameplay values changed. No pack.
+
 ## [0.76.153] — The light pass across the flat half of the roster
 
 ### Added

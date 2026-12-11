@@ -53,6 +53,25 @@ export const LIGHT_PASS: ReadonlySet<string> = new Set([
   'Eelip',
   'Nocturne',
   'Voltmane',
+  // 0.76.154: the eighteen that were left alone in 0.76.153, now that the palette has their steps.
+  'Rayfin',
+  'Breezlet',
+  'Snowlet',
+  'Driftling',
+  'Flurrit',
+  'Petalpuff',
+  'Bubblit',
+  'Frostcub',
+  'Foamwright',
+  'Pipwing',
+  'Umbrawraith',
+  'Sunbloom',
+  'Nightwarden',
+  'Gritling',
+  'Fernick',
+  'Battic',
+  'Thundershrike',
+  'Hearthbug',
 ]);
 
 const INK = '#0a0c11';
@@ -114,7 +133,7 @@ function snapNear(c: string): string {
  * The palette entry nearest to `c` among entries a real step of value away from `from`, on the side we
  * want: lighter for a lit plane, darker for a shadow plane.
  */
-function slot(c: string, from: number, dir: 1 | -1, lo = 10, hi = 34): string {
+function slot(c: string, from: number, dir: 1 | -1, lo = 10, hi = 34, hue = -1): string {
   const [r, g, b] = parse(c);
   let best = '';
   let bestD = Infinity;
@@ -123,6 +142,11 @@ function slot(c: string, from: number, dir: 1 | -1, lo = 10, hi = 34): string {
     const l = 0.2126 * r2 + 0.7152 * g2 + 0.0722 * b2;
     const step = dir > 0 ? l - from : from - l;
     if (step < lo || step > hi) continue;
+    // Keep the material's hue: a violet neighbour on a rust wing is noise, not light.
+    if (hue >= 0) {
+      const h2 = hueOf(SLOT_HEX[i]);
+      if (h2 >= 0 && hueGap(hue, h2) > 26) continue;
+    }
     const dr = r - r2;
     const dg = g - g2;
     const db = b - b2;
@@ -134,12 +158,39 @@ function slot(c: string, from: number, dir: 1 | -1, lo = 10, hi = 34): string {
   }
   // A saturated mid tone can have no palette neighbour in a narrow window; open it before giving up,
   // because giving up means the plane does not exist and the sprite stays as flat as it was.
-  if (!best && (lo !== 6 || hi !== 60)) return slot(c, from, dir, 6, 60);
+  if (!best && (lo !== 6 || hi !== 60)) return slot(c, from, dir, 6, 60, hue);
   return best || snapNear(c);
 }
 
+/**
+ * Sprites that take the pass gently, 0.76.154: a smaller step and a narrower split. On these the full
+ * pass dropped the owned share but turned the drawing muddy, because their body already carries detail
+ * that a wide shadow plane swallows.
+ */
+export const GENTLE: ReadonlySet<string> = new Set(['Umbrawraith', 'Sunbloom', 'Nightwarden', 'Gritling']);
+
+/** Hue distance in degrees, 0 to 180. */
+function hueGap(a: number, b: number): number {
+  const d = Math.abs(a - b) % 360;
+  return d > 180 ? 360 - d : d;
+}
+
+/** Hue of a colour, or -1 for a grey where the question does not apply. */
+function hueOf(h: string): number {
+  const [r, g, b] = parse(h).map((v) => v / 255);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  if (max - min < 0.02) return -1;
+  const d = max - min;
+  let hh: number;
+  if (max === r) hh = ((g - b) / d) % 6;
+  else if (max === g) hh = (b - r) / d + 2;
+  else hh = (r - g) / d + 4;
+  return (hh * 60 + 360) % 360;
+}
+
 /** Grid in, grid out, same size, same silhouette. */
-export function lightPass(grid: Grid): Grid {
+export function lightPass(grid: Grid, gentle = false): Grid {
   const h = grid.length;
   const w = grid[0].length;
   const out = grid.map((row) => row.slice());
@@ -166,18 +217,49 @@ export function lightPass(grid: Grid): Grid {
   const spanY = Math.max(1, maxY - minY);
   const solid = (x: number, y: number): boolean => y >= 0 && y < h && x >= 0 && x < w && Boolean(grid[y][x]);
 
+  /*
+   * Eyes and highlights stay exactly as drawn. "Bright" alone is not the test: eight of the sprites that
+   * failed in 0.76.153 are white-bodied, so a luma cut-off protected the whole creature and the pass did
+   * nothing. An eye or a glint is bright AND small; a colour that covers more than a fortieth of the body
+   * is the body. 0.76.154.
+   */
+  const counts = new Map<string, number>();
+  for (const p of body) counts.set(p.c, (counts.get(p.c) ?? 0) + 1);
+  const rare = Math.max(16, Math.round(body.length / 120));
+  const isEye = (c: string): boolean => luma(c) > BRIGHT && (counts.get(c) ?? 0) <= rare;
+  // Where the body's own light falls: the diagonal position of every pixel, cut at four quantiles.
+  const ts = body.filter((p) => !isEye(p.c)).map((p) => (p.x - minX) / spanX + (p.y - minY) / spanY).sort((a, b) => a - b);
+  const q = (f: number): number => ts.length ? ts[Math.min(ts.length - 1, Math.floor(ts.length * f))] : 0;
+  const q30 = q(0.3), q55 = q(0.55), q72 = q(0.72), q80 = q(0.8);
+
   for (const p of body) {
-    // Eyes and highlights stay exactly as drawn.
-    if (luma(p.c) > BRIGHT) continue;
+    if (isEye(p.c)) continue;
     let base = p.c;
     if (luma(base) < 45) base = mix(base, DARK_LIFT, 0.45);
     const t = (p.x - minX) / spanX + (p.y - minY) / spanY; // 0 at top-left, 2 at bottom-right
     const own = luma(base);
-    let c = snapNear(base);
-    if (t < 0.72) c = slot(mix(base, LIT, 0.3), own, 1);
-    else if (t > 1.42) c = slot(mix(base, SHADE, 0.28), own, -1);
-    else if (t > 1.26 && (((p.x >> 1) + (p.y >> 1)) & 1) === 0) c = slot(mix(base, SHADE, 0.14), own, -1);
-    if (!solid(p.x - 1, p.y) || !solid(p.x, p.y - 1)) c = slot(mix(c, LIT, 0.16), luma(c), 1, 8);
+    const hue = hueOf(base);
+    // The middle band keeps the pixel's own colour: snapping it pulled many close tones into one entry,
+    // which raised the owned share instead of lowering it. A lifted base is not a palette entry, so it
+    // is snapped; every colour written has to be one.
+    const lifted = base !== p.c;
+    let c = lifted ? snapNear(base) : base;
+    // A gentle pass keeps the step small and the split near the middle, so a detailed body keeps its
+    // detail: the light moves the value, it does not paint a band over the drawing.
+    const litT = gentle ? 0.18 : 0.3;
+    const shadeT = gentle ? 0.18 : 0.28;
+    // A body already at the top of the value range has nowhere lighter to go: the owner's white is the
+    // lit plane, and the middle takes the first small step down instead. White bodies need this or the
+    // lit and middle planes are the same colour and the body stays flat (0.76.154).
+    const topOut = own > 240;
+    // Four planes on quantile edges, not fixed ones: the bands are cut so that no single band holds more
+    // than 30% of the body, which is what keeps any one colour under a third of it. Fixed thresholds did
+    // not do that, because a body's pixels bunch in the middle of the diagonal.
+    if (t < q30) c = topOut ? c : slot(mix(base, LIT, litT), own, 1, 10, 34, hue);
+    else if (t < q55) c = slot(mix(base, SHADE, shadeT * 0.4), own, -1, 6, 18, hue);
+    else if (t < q80) c = (((p.x >> 1) + (p.y >> 1)) & 1) === 0 && t > q72 ? slot(mix(base, SHADE, shadeT * 0.2), own, -1, 6, 14, hue) : c;
+    else c = slot(mix(base, SHADE, shadeT), own, -1, 10, 34, hue);
+    if (!solid(p.x - 1, p.y) || !solid(p.x, p.y - 1)) c = slot(mix(c, LIT, gentle ? 0.1 : 0.16), luma(c), 1, 8, 34, hue);
     out[p.y][p.x] = c;
   }
 
@@ -188,7 +270,7 @@ export function lightPass(grid: Grid): Grid {
       if (c && c.toLowerCase() === INK) out[y][x] = NAVY;
     }
   }
-  return budget(out, 18);
+  return budget(out, 18, isEye);
 }
 
 /**
@@ -196,14 +278,14 @@ export function lightPass(grid: Grid): Grid {
  * few dither and edge tones, so the rarest colour folds into the nearest colour still in use. Eyes and
  * highlights are kept as long as the budget allows, and fold last, so the face always reads.
  */
-function budget(grid: Grid, max: number): Grid {
+function budget(grid: Grid, max: number, isEye: (c: string) => boolean): Grid {
   const count = new Map<string, number>();
   for (const row of grid) for (const c of row) if (c && c[0] === '#') count.set(c, (count.get(c) ?? 0) + 1);
   if (count.size <= max) return grid;
   const order = [...count.entries()].sort((a, b) => a[1] - b[1]);
   const fold = new Map<string, string>();
-  const kept = new Set<string>();
-  const foldInto = (c: string): void => {
+  const total = () => count.size - fold.size;
+  const foldOne = (c: string): void => {
     let best = '';
     let bestD = Infinity;
     for (const k of count.keys()) {
@@ -216,21 +298,25 @@ function budget(grid: Grid, max: number): Grid {
         best = k;
       }
     }
-    kept.add(best);
-    fold.set(c, best);
+    if (best) fold.set(c, best);
   };
-  const total = () => count.size - fold.size;
-  // First pass: everything that is not an eye or a highlight.
+  // First pass: every colour that is not an eye or a highlight folds into its nearest neighbour.
   for (const [c] of order) {
     if (total() <= max) break;
-    if (kept.has(c) || fold.has(c) || luma(c) > BRIGHT) continue;
-    foldInto(c);
+    if (fold.has(c) || isEye(c)) continue;
+    foldOne(c);
   }
-  // Second pass: only if the eyes alone would break the limit.
+  // Second pass: only if the eyes and highlights alone would break the limit.
   for (const [c] of order) {
     if (total() <= max) break;
-    if (kept.has(c) || fold.has(c)) continue;
-    foldInto(c);
+    if (fold.has(c)) continue;
+    foldOne(c);
   }
-  return grid.map((row) => row.map((c) => (c && fold.has(c) ? fold.get(c)! : c)));
+  // Follow a chain to the colour that actually survives.
+  const resolve = (c: string): string => {
+    let at = c;
+    for (let i = 0; i < 8 && fold.has(at); i++) at = fold.get(at)!;
+    return at;
+  };
+  return grid.map((row) => row.map((c) => (c && fold.has(c) ? resolve(c) : c)));
 }

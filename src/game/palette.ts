@@ -228,7 +228,56 @@ const RICH: string[] = [];
   }
 })();
 
-/** The rich table: 23 ramps of 7 steps plus three neutrals. */
+/**
+ * The bodies the light pass had no step for, 0.76.154.
+ *
+ * Eighteen sprites failed the pass for one reason: their body colour sat on a ramp with no neighbour a
+ * real step of value away in the *same hue*, so the pass either found nothing (and left the sprite flat)
+ * or found a neighbour in another hue (and turned a wing violet). Most of them are white or near-white
+ * bodies, where the ramp runs out above and below.
+ *
+ * Each entry adds four tones in that body's own hue: three steps down and one up, at 14%, 28%, 42% and
+ * 18% of the way to black or white. Nothing existing is changed and nothing is pushed toward grey: the
+ * saturation is the body's own, lifted for the pale bodies so the step has a hue to read.
+ */
+const LIGHT_STEP_BODIES: readonly { body: string; hue: number; sat: number }[] = [
+  { body: '#ffffff', hue: 42, sat: 30 }, // Rayfin, a pale ray with tan edges
+  { body: '#ffffff', hue: 249, sat: 26 }, // Breezlet, white with a violet underside
+  { body: '#ffffff', hue: 215, sat: 30 }, // Snowlet, white with blue
+  { body: '#ecd4e0', hue: 330, sat: 44 }, // Driftling, a pink-lavender jelly
+  { body: '#bef2ed', hue: 174, sat: 58 }, // Flurrit, a mint jelly
+  { body: '#ffffff', hue: 352, sat: 30 }, // Petalpuff, white with a pink rim
+  { body: '#adeff1', hue: 182, sat: 62 }, // Bubblit, a cyan bubble
+  { body: '#ffffff', hue: 200, sat: 24 }, // Frostcub, white with blue-grey
+  { body: '#ffffff', hue: 160, sat: 30 }, // Foamwright, white with a mint waist
+  { body: '#ffffff', hue: 42, sat: 34 }, // Pipwing, white with gold
+  { body: '#2e2643', hue: 257, sat: 30 }, // Umbrawraith, a dark violet wraith
+  { body: '#e0b526', hue: 46, sat: 76 }, // Sunbloom, gold petals
+  { body: '#110d19', hue: 260, sat: 34 }, // Nightwarden, near-black violet
+  { body: '#3f3b28', hue: 50, sat: 26 }, // Gritling, a dark olive rock
+  { body: '#1e431a', hue: 114, sat: 46 }, // Fernick, leaf-fur
+  { body: '#b4552a', hue: 19, sat: 64 }, // Battic, a rust wing
+  { body: '#7e8ea5', hue: 215, sat: 24 }, // Thundershrike, slate feathers
+  { body: '#4f0e12', hue: 356, sat: 70 }, // Hearthbug, the hearth red
+];
+
+(function addLightSteps() {
+  const seen = new Set(RICH.map((c) => c.toLowerCase()));
+  const push = (hex: string) => {
+    const key = hex.toLowerCase();
+    if (!seen.has(key)) {
+      seen.add(key);
+      RICH.push(key);
+    }
+  };
+  for (const { body, hue, sat } of LIGHT_STEP_BODIES) {
+    const [, , l] = rgbToHsl(parseHex(body));
+    for (const f of [0.86, 0.72, 0.58]) push(toHex(hslToRgb(hue, Math.min(1, sat / 100), l * f)));
+    if (l < 0.92) push(toHex(hslToRgb(hue, Math.min(1, (sat / 100) * 0.9), l + (1 - l) * 0.42)));
+  }
+})();
+
+/** The rich table: 23 ramps of 7 steps, three neutrals, and the light-pass steps added in 0.76.154. */
 export const RICH_PALETTE: readonly string[] = RICH;
 
 /** How a creature is shaded. `old` is the flat table the rest of the dex still uses. */
