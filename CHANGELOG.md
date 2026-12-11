@@ -1,3 +1,17 @@
+## [0.76.155] — The lit art in every view, and the rest of the roster measured
+
+### Changed
+- Checked every view that draws a creature at 1x: wild encounter, trainer battle, party, box list, field guide and the
+  world roamer. All of them draw the lit picture; the measured share of the commonest colour in each view matches the
+  pass, not the flat original. No wiring changed.
+- Measured the other 44 base sprites on the same rule as 0.76.154 (owned share above 26%, or ten tone bands or fewer).
+  37 of them already read with real shading and stay untouched.
+- 7 were candidates: Vinesque, Rootling, Cloudpup, Coalit, Basaltine, Veilpup, Monolith. Each took the pass at the normal
+  and the gentle setting, and each came out worse — the step crossed from rock, slate or white into grey or violet, so it
+  read as a second material rather than a shadow. All 7 stay exactly as drawn, and are the set to revisit when the pass
+  learns to step a low-saturation body.
+- No sprite, palette entry, stat, pose, prop, person, room or tile changed. No pack.
+
 ## [0.76.154] — The eighteen that were left alone now light
 
 ### Added
