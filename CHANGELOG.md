@@ -1,3 +1,17 @@
+## [0.76.158] — The flat-creature line closes
+
+### Added
+- Per-sprite settings for the form plane (`FORM_TUNE`): which planes a sprite may have, how far down the lit plane
+  reaches, where the shadow starts, a height no plane may pass, how strong each step is, and how wide a mark is held.
+
+### Changed
+- Rootling (29% → 21% owned, no lit plane), Cloudpup (20% → 19%, stronger shadow) and Basaltine (30% → 19%, no plane
+  above the cream lid) now take the light pass. Coalit and Veilpup stay exactly as drawn: with the grey kept out the
+  shell only darkens, and the cream ruff turns white and the face washes out. Both are recorded with their sheets.
+- The line is closed: 44 of the 83 base sprites are lit, 37 were measured as already shaded and left alone, and 2 stay
+  as the owner drew them. 44 + 37 + 2 = 83, with a row for each in `measures.json`.
+- No stat, pose, prop, person, room, tile or palette entry changed. No pack.
+
 ## [0.76.157] — The plane follows the form
 
 ### Added

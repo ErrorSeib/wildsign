@@ -75,6 +75,10 @@ export const LIGHT_PASS: ReadonlySet<string> = new Set([
   // 0.76.157: the two of the seven that the form-following plane could shade without losing a mark.
   'Vinesque',
   'Monolith',
+  // 0.76.158: the three of the five that their own settings could win.
+  'Rootling',
+  'Cloudpup',
+  'Basaltine',
 ]);
 
 const INK = '#0a0c11';
@@ -196,6 +200,48 @@ export const NEUTRAL: ReadonlySet<string> = new Set<string>([]);
  */
 export const FORM: ReadonlySet<string> = new Set(['Vinesque', 'Monolith']);
 
+/**
+ * Per-sprite settings for the plane that follows the form, 0.76.158.
+ *
+ * One shared rule could not fit the five bodies that were left: each failed in its own way, and the fix
+ * for one is a fault in another. So each gets its own line.
+ *
+ *   lit / shade     which planes a body may have at all
+ *   lightCut        how far down the shape the lit plane reaches, as a share of the height
+ *   shadeCut        where the shadow starts, as a share of the height
+ *   holdAbove       no plane above this share of the height (a cap, a lid)
+ *   litStep         how strong the lit step is; a weaker one keeps a black shell black
+ *   shadeStep       how strong the shadow is
+ *   markShare       how much of the body a mark may cover and still be held
+ *   markDelta       how far from the body's own value in luma a mark may sit and still be held
+ */
+export type FormTune = {
+  lit?: boolean;
+  shade?: boolean;
+  lightCut?: number;
+  shadeCut?: number;
+  holdAbove?: number;
+  litStep?: number;
+  shadeStep?: number;
+  markShare?: number;
+  markDelta?: number;
+};
+
+export const FORM_TUNE: Readonly<Record<string, FormTune>> = {
+  // The cap's rim band must not be recoloured: no lit plane at all, and the shadow starts low.
+  Rootling: { lit: false, shadeCut: 0.72 },
+  // Rejected 0.76.158: with the grey kept out, the plane only darkens, so the shell loses its lit side
+  // and reads flatter than the owner's drawing. Kept here as the record of the attempt.
+  Coalit: { litStep: 0.07, shadeStep: 0.3, shadeCut: 0.62 },
+  // The cream lid must stay whole: no plane above 42% of the height.
+  Basaltine: { holdAbove: 0.42, lightCut: 0.46 },
+  // Rejected 0.76.158: holding the mark wider turns the cream ruff white and washes the face. Kept here
+  // as the record of the attempt.
+  Veilpup: { markShare: 0.2, markDelta: 30, shadeStep: 0.26 },
+  // It must gain something or be left alone: a stronger shadow low on the body, no lit plane.
+  Cloudpup: { lit: false, shadeStep: 0.3, shadeCut: 0.6 },
+};
+
 /** Hue distance in degrees, 0 to 180. */
 function hueGap(a: number, b: number): number {
   const d = Math.abs(a - b) % 360;
@@ -253,7 +299,7 @@ function ownedShare(grid: Grid): number {
 }
 
 /** Grid in, grid out, same size, same silhouette. */
-export function lightPass(grid: Grid, gentle = false, neutralWanted = false, formWanted = false): Grid {
+export function lightPass(grid: Grid, gentle = false, neutralWanted = false, tune?: FormTune): Grid {
   const h = grid.length;
   const w = grid[0].length;
   let minX = w;
@@ -406,7 +452,7 @@ export function lightPass(grid: Grid, gentle = false, neutralWanted = false, for
    * A step is only written when it stays in the body's own material. When the only step available
    * would turn the pixel into another family, the pixel keeps the body tone.
    */
-  const formRun = (): Grid => {
+  const formRun = (tune: FormTune): Grid => {
     const out = grid.map((row) => row.slice());
     const at = (x: number, y: number): number => y * w + x;
     const isBody = (x: number, y: number): boolean => y >= 0 && y < h && x >= 0 && x < w && Boolean(grid[y][x]);
@@ -438,6 +484,9 @@ export function lightPass(grid: Grid, gentle = false, neutralWanted = false, for
         }
       }
     }
+    const markMax = tune.markShare === undefined ? featureMax : Math.max(24, Math.round(body.length * tune.markShare));
+    const markDelta = tune.markDelta ?? 45;
+    const isMark = (c: string): boolean => (counts.get(c) ?? 0) <= markMax && Math.abs(luma(c) - domLuma) >= markDelta;
     const eyes = body.filter((p) => isEye(p.c));
     const nearEye = (x: number, y: number): boolean =>
       eyes.some((e) => Math.abs(e.x - x) <= 2 && Math.abs(e.y - y) <= 2);
@@ -445,15 +494,19 @@ export function lightPass(grid: Grid, gentle = false, neutralWanted = false, for
       for (let dy = -1; dy <= 1; dy++) {
         for (let dx = -1; dx <= 1; dx++) {
           const c = grid[y + dy]?.[x + dx];
-          if (c && isFeature(c)) return true;
+          if (c && isMark(c)) return true;
         }
       }
       return false;
     };
     const heights = body.map((p) => p.y - minY).sort((a, b) => a - b);
     const qh = (f: number): number => heights[Math.min(heights.length - 1, Math.floor(heights.length * f))];
-    const topCut = qh(0.3);
-    const botCut = qh(0.66);
+    const topCut = qh(tune.lightCut ?? 0.3);
+    const botCut = qh(tune.shadeCut ?? 0.66);
+    const holdAbove = tune.holdAbove === undefined ? -1 : qh(tune.holdAbove);
+    const litStep = tune.litStep ?? 0.28;
+    const slimStep = tune.litStep === undefined ? 0.2 : tune.litStep * 0.7;
+    const shadeStep = tune.shadeStep ?? 0.22;
     // A step that leaves the body's family is not a shadow, it is another material.
     const fits = (cand: string, own: number, hue: number, sat0: number, dir: 1 | -1): boolean => {
       const h2 = hueOf(cand);
@@ -464,7 +517,7 @@ export function lightPass(grid: Grid, gentle = false, neutralWanted = false, for
     };
     for (const p of body) {
       if (isEye(p.c)) continue;
-      if (isFeature(p.c) || nearEye(p.x, p.y)) continue;
+      if (isMark(p.c) || nearEye(p.x, p.y)) continue;
       const base = p.c;
       const own = luma(base);
       const hue = hueOf(base);
@@ -474,12 +527,16 @@ export function lightPass(grid: Grid, gentle = false, neutralWanted = false, for
       const topRim = !isBody(p.x, p.y - 1) || !isBody(p.x - 1, p.y);
       const row = p.y - minY;
       let cand = '';
-      if (slim) {
-        if (topRim) cand = slot(mix(base, LIT, 0.2), own, 1, 10, 44, hue, sat0);
-      } else if (row <= topCut) {
-        cand = slot(mix(base, LIT, 0.28), own, 1, 10, 44, hue, sat0);
-      } else if (row >= botCut && !nearMark(p.x, p.y) && !nearEye(p.x, p.y)) {
-        cand = slot(mix(base, SHADE, 0.22), own, -1, 8, 30, hue, sat0);
+      if (row <= holdAbove) continue;
+      if (tune.lit !== false) {
+        if (slim) {
+          if (topRim) cand = slot(mix(base, LIT, slimStep), own, 1, 10, 44, hue, sat0);
+        } else if (row <= topCut) {
+          cand = slot(mix(base, LIT, litStep), own, 1, 10, 44, hue, sat0);
+        }
+      }
+      if (!cand && !slim && tune.shade !== false && row >= botCut && !nearMark(p.x, p.y) && !nearEye(p.x, p.y)) {
+        cand = slot(mix(base, SHADE, shadeStep), own, -1, 8, 30, hue, sat0);
       }
       if (cand && fits(cand, own, hue, sat0, row >= botCut ? -1 : 1)) out[p.y][p.x] = cand;
     }
@@ -498,7 +555,7 @@ export function lightPass(grid: Grid, gentle = false, neutralWanted = false, for
     const plain = run(false, neutral);
     return ownedShare(plain) < ownedShare(held) ? plain : held;
   };
-  if (formWanted) return formRun();
+  if (tune) return formRun(tune);
   const classic = attempt(false);
   if (!neutralWanted || !canBeNeutral) return classic;
   const neutral = attempt(true);

@@ -11,7 +11,7 @@ import {
 } from './pixel';
 import { activeMode, blend, lift, luminance, paletteModeFor, rampOf, richBaseFor, secondHues, setActiveMode, sink, snap } from './palette';
 import { generatedGrid } from './generatedArt';
-import { FORM, GENTLE, LIGHT_PASS, NEUTRAL, lightPass } from './creatureLight';
+import { FORM, FORM_TUNE, GENTLE, LIGHT_PASS, NEUTRAL, lightPass } from './creatureLight';
 
 /*
  * Shading goes through the shared palette (see `palette.ts`).
@@ -15918,7 +15918,12 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
   if (generated) {
     // A few sprites came in flat; they take one code light pass on the way out (0.76.152).
     return LIGHT_PASS.has(species.name)
-    ? lightPass(generated, GENTLE.has(species.name), NEUTRAL.has(species.name), FORM.has(species.name))
+    ? lightPass(
+        generated,
+        GENTLE.has(species.name),
+        NEUTRAL.has(species.name),
+        FORM_TUNE[species.name] ?? (FORM.has(species.name) ? {} : undefined),
+      )
     : generated;
   }
   drawScale = CREATURE_SCALE;
