@@ -1,3 +1,20 @@
+## [0.76.152] — Flat creatures: a pilot, and three sprites lit
+
+### Added
+- `src/game/creatureLight.ts`: one code light pass for a finished creature sprite. It keeps every pixel where
+  it is, splits the body into up to three materials by hue, gives each a warm lit plane top-left, its own tone in the
+  middle and a cool shadow plane bottom-right, dithers the mid-to-shadow step in 2x2, lights the top-left silhouette edge,
+  and turns the existing outline ring navy `#1a1a2e`. Eyes and highlights stay as drawn. A near-black material is lifted
+  before the split, so a one-tone body can still take a plane.
+- The pass is on for three sprites only: Dimmoth, Shadeling and Mossip, which measured flattest of the 83 base sprites.
+
+### Changed
+- The same three were redrawn from their field notes through the intake as the other half of the pilot. The redraw is
+  not shipped: it lost the legs and antennae of the Dimmoth and the moss fringe of the Mossip, and on the Mossip it came
+  back with the same colour count, tone count and value gap as the flat original.
+- No single colour owns the body of the three any more: 57% to 34%, 64% to 38%, 50% to 26%.
+- No other creature changed. No prop, person, room or outdoor tile, and no gameplay value. No pack.
+
 ## [0.76.151] — The last sixteen interiors, and the whole set checked for rooms that look alike
 
 ### Added
