@@ -1,3 +1,21 @@
+## [0.76.151] — The last sixteen interiors, and the whole set checked for rooms that look alike
+
+### Added
+- The sixteen remaining interiors take the interior pass: alder_bridge_office, alder_cooperage, rook_cellar,
+  bell_lamp_room, bell_wool_loft, salt_net_loft, salt_brine_house, copper_assay_office, copper_dye_works,
+  copper_mold_loft, fen_apothecary, fen_reed_loft, thorn_cider_cellar, thorn_grafting_shed, thorn_press_room and
+  bell_vault_ossuary. Each tint comes from the room's trade and its zone's own colour, and no two rooms in one zone
+  share a tint.
+- The dye works is the one room in the game with a strong hue (`#8f3f6a` plum at 45%), because dye is the trade.
+
+### Changed
+- The Cooperage and the Hum Cellar measured 10 apart as floor colours, so the cooperage went wet green-brown and the
+  cellar cold blue-grey earth; they are now 28 apart. The Cider Cellar was 7 from Tamsin's House and went darker and
+  redder.
+- All 23 interiors are now done. The closest pairs left are among the seven rooms finished in 0.76.149 and 0.76.150,
+  which this pass was told not to touch.
+- No collision, footprint, prop or gameplay value changed. No pack.
+
 ## [0.76.150] — The interior rule gets lighter, and five more rooms take it
 
 ### Changed

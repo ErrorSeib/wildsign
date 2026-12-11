@@ -75,6 +75,32 @@ export const ROOM_WASH = new Map<string, { tint: string; mix: number }>([
   // The drowned shift is under the water table: the wettest, strangest room in the game, so it takes the strongest
   // wash of any interior and the one with the most blue in it.
   ['drowned_shift', { tint: '#3f7f86', mix: 0.3 }],
+
+  // 0.76.151: the rest of the rooms. Each tint comes from the room's trade and its zone's own colour, and no two rooms
+  // in one zone share a tint, so a room can be told from its neighbour by its light alone.
+  // Alder Hollow, the vale: green and warm outside, so the rooms are told apart by how much daylight they get.
+  ['alder_bridge_office', { tint: '#9aa4a8', mix: 0.52 }],
+  ['alder_cooperage', { tint: '#3f4a2e', mix: 0.55 }],
+  ['rook_cellar', { tint: '#4a5560', mix: 0.5 }],
+  // Bellwether, the bell town: warm cream stone, so the rooms run gold, wool and cold stone.
+  ['bell_lamp_room', { tint: '#c99a4e', mix: 0.34 }],
+  ['bell_wool_loft', { tint: '#c9bda6', mix: 0.36 }],
+  ['bell_vault_ossuary', { tint: '#7a7a86', mix: 0.38 }],
+  // Saltmarch: salt and cold, so both rooms are cold and the difference is how wet they are.
+  ['salt_net_loft', { tint: '#7f9aa6', mix: 0.42 }],
+  ['salt_brine_house', { tint: '#9fb8b8', mix: 0.46 }],
+  // Coppervale: copper, so the assay is dust, the mold loft is heat, and the dye works is the one room in the game
+  // allowed a strong hue, because dye is the trade.
+  ['copper_assay_office', { tint: '#8a6a4e', mix: 0.38 }],
+  ['copper_dye_works', { tint: '#8f3f6a', mix: 0.45 }],
+  ['copper_mold_loft', { tint: '#a05a3a', mix: 0.4 }],
+  // Highfen: fen green, so the apothecary is green and the reed loft is dry reed.
+  ['fen_apothecary', { tint: '#5f8a6a', mix: 0.42 }],
+  ['fen_reed_loft', { tint: '#8a8a5f', mix: 0.4 }],
+  // Thornhollow: dark pine, so the cellar is dark amber, the shed is fresh cut wood and the press is green fruit.
+  ['thorn_cider_cellar', { tint: '#5e2f18', mix: 0.55 }],
+  ['thorn_grafting_shed', { tint: '#b08a58', mix: 0.46 }],
+  ['thorn_press_room', { tint: '#5f7a34', mix: 0.5 }],
 ]);
 
 /** What a tile needs to know about its room. `near` is which sides touch a wall: 1 up, 2 right, 4 down, 8 left. */
