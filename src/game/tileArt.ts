@@ -1,4 +1,4 @@
-import { ellipse, grid, mix, put, rect, type Grid } from './pixel';
+import { ellipse, get, grid, mix, put, rect, type Grid } from './pixel';
 // Tiles keep their authored colours but share the creature lighting rule: warm
 // highlights, cool shadows. See `hueLift`/`hueSink` in `palette.ts`.
 import { hueLift as lighten, hueSink as darken } from './palette';
@@ -38,19 +38,21 @@ export const EDGE_LEFT = 8;
  *   room may override the tint and the strength by id in `ROOM_WASH`. Kept low: a room is dim, not hazy.
  * - Light: one diagonal from the top-left corner of each tile to the bottom-right. `x + y <= 6` is the lit corner,
  *   mixed 5% toward `#fff0d2`. The mid plane is untouched. `x + y >= 21` is the shaded corner, mixed 8% toward
- *   `#2e3a5c`. The step between mid and shade is dithered: on `x + y` 19 and 20, every other 2x2 block gets that
- *   shade at half strength, 4%. Nothing is a flat fill.
+ *   `#2e3a5c`. Nothing is a flat fill.
+ * - No dither indoors (0.76.150). A 12x9 room is stretched to about 1193x668 px on the stage, so one source pixel is
+ *   about 5 screen px and a 2x2 block was about 10: the checker read as a pattern, not a soft step. The three light
+ *   bands carry it instead.
  * - Enclosure: a tile that touches a wall is darkened toward `#12131c` in a four-pixel ramp off that side, 10%, 7%,
  *   4%, 2%, so the light falls off toward the walls and the room does not float.
- * - Seam: one pixel of `#1a1a2e` between a wall tile and a floor tile, drawn by the wall, never between two tiles of
- *   the same kind. It is the thinnest line this renderer can draw; see the 0.76.149 release note for what that costs
- *   on screen at 4x.
+ * - Seam: one pixel between a wall tile and a floor tile, drawn by the wall, never between two tiles of the same kind.
+ *   It is `#1a1a2e` at half strength: mixed 50% into the pixel already there, so the line carries half the ink of the
+ *   1 px outdoor seam, because here the thinnest line the renderer has is already about 5 screen px wide.
  */
 const ROOM_LIT = '#fff0d2';
 const ROOM_LIT_MIX = 0.05;
 const ROOM_SHADE = '#2e3a5c';
 const ROOM_SHADE_MIX = 0.08;
-const ROOM_DITHER_MIX = 0.04;
+const ROOM_SEAM_MIX = 0.5;
 const ROOM_WALL = '#12131c';
 const ROOM_WALL_RAMP = [0.1, 0.07, 0.04, 0.02];
 export const ROOM_SEAM = '#1a1a2e';
@@ -62,6 +64,17 @@ export const ROOM_WASH = new Map<string, { tint: string; mix: number }>([
   // The vault is the exception: its floor is dark brown, and a low wash over that stays brown, so this room takes a
   // cold blue at 34% before the stone reads blue at all.
   ['bell_vault', { tint: '#3f5375', mix: 0.34 }],
+  // The village houses are lived in: warm, and only a little of the fire is missing.
+  ['brann_house', { tint: '#b8804a', mix: 0.14 }],
+  ['tamsin_house', { tint: '#c09360', mix: 0.13 }],
+  // The office and the counting room are worked in, not lived in: cold and dry, with no warmth in the stone at all.
+  // Both floors are a warm brown under the boards, so a light cool wash only makes them grey-brown: these two rooms
+  // need about half the floor replaced before the stone reads cold, and they take different casts so they stay apart.
+  ['quarry_office', { tint: '#5f6f8a', mix: 0.48 }],
+  ['counting_room', { tint: '#6f8a80', mix: 0.46 }],
+  // The drowned shift is under the water table: the wettest, strangest room in the game, so it takes the strongest
+  // wash of any interior and the one with the most blue in it.
+  ['drowned_shift', { tint: '#3f7f86', mix: 0.3 }],
 ]);
 
 /** What a tile needs to know about its room. `near` is which sides touch a wall: 1 up, 2 right, 4 down, 8 left. */
@@ -82,7 +95,6 @@ function roomPass(g: Grid, room: RoomLook): void {
       const d = x + y;
       if (d <= 6) c = mix(c, ROOM_LIT, ROOM_LIT_MIX);
       else if (d >= 21) c = mix(c, ROOM_SHADE, ROOM_SHADE_MIX);
-      else if (d >= 19 && (((x >> 1) + (y >> 1)) & 1) === 0) c = mix(c, ROOM_SHADE, ROOM_DITHER_MIX);
       let wall = -1;
       if (room.near & EDGE_UP) wall = Math.max(wall, y);
       if (room.near & EDGE_LEFT) wall = Math.max(wall, x);
@@ -113,11 +125,17 @@ export function roomSeams(map: Grid, tiles: string[]): void {
         if (ny < 0 || ny >= rows || nx < 0 || nx >= cols) return false;
         return roomSurface(tiles[ny][nx]) < here;
       };
+      // Half ink: the pixel that is already there, mixed halfway to navy, so the line reads as a soft edge at the
+      // wall base instead of a five-screen-pixel bar.
+      const edge = (px: number, py: number): void => {
+        const under = get(map, px, py);
+        if (under && under[0] === '#') put(map, px, py, mix(under, ROOM_SEAM, ROOM_SEAM_MIX));
+      };
       for (let i = 0; i < TILE; i++) {
-        if (side(0, -1)) put(map, x * TILE + i, y * TILE, ROOM_SEAM);
-        if (side(0, 1)) put(map, x * TILE + i, y * TILE + TILE - 1, ROOM_SEAM);
-        if (side(-1, 0)) put(map, x * TILE, y * TILE + i, ROOM_SEAM);
-        if (side(1, 0)) put(map, x * TILE + TILE - 1, y * TILE + i, ROOM_SEAM);
+        if (side(0, -1)) edge(x * TILE + i, y * TILE);
+        if (side(0, 1)) edge(x * TILE + i, y * TILE + TILE - 1);
+        if (side(-1, 0)) edge(x * TILE, y * TILE + i);
+        if (side(1, 0)) edge(x * TILE + TILE - 1, y * TILE + i);
       }
     }
   }

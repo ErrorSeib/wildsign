@@ -1,3 +1,21 @@
+## [0.76.150] — The interior rule gets lighter, and five more rooms take it
+
+### Changed
+- The interior seam is now `#1a1a2e` at half strength (mixed 50% into the pixel under it), and the 2x2 dither is gone
+  indoors. A room is stretched to the viewport, so one source pixel is about 5 screen px: the old seam was a 5 px bar
+  and the dither about 10 px, against 1 px and 2 px outdoors. The workshop and the vault were re-baked with the rule,
+  so all seven rooms match; their tints did not change.
+- Brann's House takes a warm wash `#b8804a` at 14% and Tamsin's House `#c09360` at 13%: lived-in, the fire still in
+  the boards, and the two are told apart by a softer, lighter warmth.
+- The Quarry Office takes a cold blue-grey wash `#5f6f8a` at 48% and The Counting Room a dry green-grey `#6f8a80` at
+  46%: worked in, not lived in. Both floors are warm brown under the boards, so these two need about half the floor
+  replaced before the stone reads cold, and they take different casts so they stay apart.
+- The Drowned Shift takes a deep teal wash `#3f7f86` at 30%: the wettest, strangest room in the game, and the only
+  interior with blue-green in it. Its water tile keeps its own blue.
+- No room needs an animated tile: `tileStrip` and `tileImage` are called nowhere, so every room is baked statically
+  with the wash included.
+- No collision, footprint, prop or gameplay value changed. No pack.
+
 ## [0.76.149] — The interior pass gets its method: Rook's Workshop and The Bell Vault
 
 ### Added
