@@ -1,3 +1,10 @@
+## [0.76.132] — A rust grit belly block for charco
+
+### Changed
+- Charco redrawn with the warm grit belly as one solid rust-orange block, a cracked charcoal crust and ember dots.
+- Wickling, coilit and krakenet kept their 0.76.131 cells: their tone steps did not lift the value gap.
+- No pack this pass; the last pack was 0.76.128.
+
 ## [0.76.131] — A mist band above the fur line, a copper belly, and two more bands in code
 
 ### Changed
