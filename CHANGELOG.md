@@ -1,3 +1,12 @@
+## [0.76.130] — A grey-beige wax band, a deeper krakenet shade, a mist band and a copper belly
+
+### Changed
+- Wickling redrawn with a grey-beige band over the lower wax and through the drip blobs.
+- Krakenet's underside tone runs two rows deep along the lowest arms, without bridging a gap between arms.
+- Veilpup takes a mid grey band under the chest mist, from its own colours.
+- Coilit takes a mid copper band along its belly, from its own colours.
+- No pack this pass; the last pack was 0.76.128.
+
 ## [0.76.129] — Mid tones from the sprite's own colours: a gold drip edge, a grey band, an orange core ring and a mid blue
 
 ### Changed

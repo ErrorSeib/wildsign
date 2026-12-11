@@ -28,7 +28,7 @@ const INCOMING = process.env.INTAKE_INCOMING ?? 'refrence/incoming';
 const BG_CHECK_ONLY = process.env.INTAKE_BGCHECK_ONLY === '1';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.129';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.130';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;
@@ -830,9 +830,14 @@ const UNDERSIDE_KEYS = new Set<string>(['krakenet']);
  * body tone of its own, and leaves the white and the ink exactly where they were.
  */
 const MID_BAND = new Set<string>(['fernick', 'gritling', 'wickling', 'coalit', 'rimecolossus']);
+/**
+ * Keys whose light mass is a pale colour that is not the white slot: the mist on a veilpup, the copper on a
+ * coilit. Their band runs along the underside of that light colour, with a tone from the sprite's own colours.
+ */
+const MID_BAND_LIGHT = new Set<string>(['veilpup', 'coilit']);
 
 /** One mid tone in the sprite's own hue, painted two rows up from the bottom edge of its white mass. */
-function midBand(px: Uint8Array, size: number): { px: Uint8Array; tone: string; count: number } {
+function midBand(px: Uint8Array, size: number, lightHex?: string): { px: Uint8Array; tone: string; count: number } {
   let sr = 0;
   let sg = 0;
   let sb = 0;
@@ -876,7 +881,9 @@ function midBand(px: Uint8Array, size: number): { px: Uint8Array; tone: string; 
   if (!tone) return { px, tone: '', count: 0 };
   const [tr, tg, tb] = toRgb(tone);
   const out = Uint8Array.from(px);
-  const isWhite = (o: number) => px[o] === whiteRgb[0] && px[o + 1] === whiteRgb[1] && px[o + 2] === whiteRgb[2];
+  const lightRgb = lightHex ? toRgb(lightHex) : whiteRgb;
+  const isWhite = (o: number) =>
+    px[o] === lightRgb[0] && px[o + 1] === lightRgb[1] && px[o + 2] === lightRgb[2];
   let count = 0;
   for (let pass = 0; pass < 2; pass++) {
     for (let y = 0; y < size - 1; y++) {
@@ -899,6 +906,29 @@ function midBand(px: Uint8Array, size: number): { px: Uint8Array; tone: string; 
     }
   }
   return { px: out, tone, count };
+}
+
+/** The sprite's brightest colour that covers a real share of it, so a band can run along its underside. */
+function lightestColourOf(px: Uint8Array, size: number): string | undefined {
+  const counts = new Map<string, number>();
+  let total = 0;
+  const inkRgb = toRgb(INK);
+  for (let i = 0; i < size * size; i++) {
+    const o = i * 4;
+    if (!px[o + 3]) continue;
+    total++;
+    if (px[o] === inkRgb[0] && px[o + 1] === inkRgb[1] && px[o + 2] === inkRgb[2]) continue;
+    const hex = `#${((px[o] << 16) | (px[o + 1] << 8) | px[o + 2]).toString(16).padStart(6, '0')}`;
+    counts.set(hex, (counts.get(hex) ?? 0) + 1);
+  }
+  const lum = (hex: string) => {
+    const [r, g, b] = toRgb(hex);
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  };
+  return [...counts.entries()]
+    .filter(([, c]) => c >= total * 0.005)
+    .map(([hex]) => hex)
+    .sort((a, b) => lum(b) - lum(a))[0];
 }
 
 /** The intake's value gap, measured on a cut: the lightest body tone minus the darkest, white and ink left out. */
@@ -1010,6 +1040,23 @@ function darkUnderside(px: Uint8Array, size: number): { px: Uint8Array; tone: st
       const downRight = x < size - 1 && px[((y + 1) * size + (x + 1)) * 4 + 3] !== 0;
       if (under && downLeft && downRight) continue;
       if (px[o] === tr && px[o + 1] === tg && px[o + 2] === tb) continue;
+      out[o] = tr;
+      out[o + 1] = tg;
+      out[o + 2] = tb;
+      count++;
+    }
+  }
+  // Second row: the shade goes two deep on the lowest arms, so it covers more of the cut and each tip has a
+  // wider dark underside of its own. A pixel joins only when the tone sits directly under it, so the band can
+  // never cross a gap and the arm count is unchanged.
+  for (let y = 0; y < size - 1; y++) {
+    for (let x = 0; x < size; x++) {
+      const o = (y * size + x) * 4;
+      if (!out[o + 3]) continue;
+      if (out[o] === tr && out[o + 1] === tg && out[o + 2] === tb) continue;
+      const below = ((y + 1) * size + x) * 4;
+      if (!out[below + 3]) continue;
+      if (!(out[below] === tr && out[below + 1] === tg && out[below + 2] === tb)) continue;
       out[o] = tr;
       out[o + 1] = tg;
       out[o + 2] = tb;
@@ -1301,8 +1348,9 @@ for (const f of files) {
   }
   let bandTone: string | null = null;
   let bandCount = 0;
-  if (MID_BAND.has(key)) {
-    const b = midBand(px, SPRITE);
+  const bandLight = MID_BAND_LIGHT.has(key) ? lightestColourOf(px, SPRITE) : undefined;
+  if (MID_BAND.has(key) || bandLight) {
+    const b = midBand(px, SPRITE, bandLight);
     px = b.px;
     bandTone = b.tone;
     bandCount = b.count;
