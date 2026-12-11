@@ -28,7 +28,7 @@ const INCOMING = process.env.INTAKE_INCOMING ?? 'refrence/incoming';
 const BG_CHECK_ONLY = process.env.INTAKE_BGCHECK_ONLY === '1';
 const OUT_ART = 'src/game/art/generated';
 const OUT_INDEX = 'src/game/art/generated/index.ts';
-const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.138';
+const OUT_REVIEW = 'C:/work/wildsign-review/intake-0.76.139';
 
 /** The size the game draws a creature in the world. Measured, not guessed: see the README. */
 const SPRITE = 64;

@@ -1,3 +1,13 @@
+## [0.76.139] — Snowveil's purple half and monolith's slate bottom, both repainted by exact colour
+
+### Changed
+- Snowveil redrawn by exact colour: the purple half is `#6a63b0` with `#8b80d8` and `#b0a0f0` above and `#594586`
+  below it, and the white half is untouched.
+- Monolith repainted: the navy bottom half is slate `#4d5a80` and `#67759e`, with the cream crown and the orange band
+  left alone.
+- The krakenet `darkUnderside` step stays off.
+- No pack this pass.
+
 ## [0.76.138] — Krakenet's tone step comes off, and the nine arms are measured on the drawing alone
 
 ### Changed
