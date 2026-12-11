@@ -1,3 +1,13 @@
+## [0.76.136] — Sunbloom's amber roots land; snowveil, kitewing and krakenet are held
+
+### Changed
+- Sunbloom redrawn: lemon petals with a highlight, an amber-orange band at the petal roots and a darker gold face disc.
+  Gap 94 to 122.
+- Snowveil keeps its 0.76.135 cell: the palette mapping took its indigo half to near black (9 colours, gap 36).
+- Kitewing keeps its 0.76.135 cell: its tipped wings mapped as a dark mass and the body went near black (gap 21).
+- Krakenet keeps its 0.76.135 cell: the top-edge band found no pixel, because every arm top is the ink outline.
+- No pack this pass; the last pack was 0.76.128.
+
 ## [0.76.135] — Four pale sprites find their step
 
 ### Changed
