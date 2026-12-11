@@ -265,8 +265,12 @@ export function WorldView({
               style={{
                 width: cols * TILE + (layer.world ? WORLD_BLEED : 0),
                 height: rows * TILE + (layer.world ? WORLD_BLEED_Y : 0),
-                backgroundImage: `url(${layer.kind === 'interior' ? zoneMapImage(layer) : lowPolyZoneImage(layer)})`,
-                backgroundSize: '100% 100%',
+                // The zone fog is a second background layer on the map itself: one paint, no extra element and no
+                // extra compositing layer, so a camera pan costs exactly what it cost before.
+                backgroundImage: fog
+                  ? `radial-gradient(ellipse at 50% 48%, transparent 52%, ${fog}b0 100%), url(${layer.kind === 'interior' ? zoneMapImage(layer) : lowPolyZoneImage(layer)})`
+                  : `url(${layer.kind === 'interior' ? zoneMapImage(layer) : lowPolyZoneImage(layer)})`,
+                backgroundSize: fog ? '100% 100%, 100% 100%' : '100% 100%',
                 backgroundRepeat: 'no-repeat',
                 imageRendering: layer.kind === 'interior' ? 'pixelated' : undefined,
                 transformOrigin: 'top left',
@@ -274,13 +278,7 @@ export function WorldView({
                 transform: `scale(${zoom}, ${zoom * (layer.world ? GROUND_DEPTH : 1)}) translate3d(${padX + ox * TILE}px, ${padY + oy * TILE}px, 0)`,
               }}
             >
-              {fog ? (
-                <div
-                  className="zone-fog"
-                  aria-hidden="true"
-                  style={{ background: `radial-gradient(ellipse at 50% 48%, transparent 40%, ${fog} 112%)` }}
-                />
-              ) : null}
+
               {layer.world
                 ? lowPolyTallRows(layer).map((row) => (
                     <img

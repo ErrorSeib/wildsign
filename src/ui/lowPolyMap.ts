@@ -111,14 +111,26 @@ function quad(
 
 /* ---- stage 3 of the world art pass (0.76.144): the first zone and its town ------- */
 
-/** The zones this stage washes: the starter route and the starter town's ground. */
-export const STARTER_GROUND = new Set(['millrace_path', 'alder_hollow']);
-
 /**
- * The ground wash: the starter ground takes a pale mint tint so it sits one step behind the sprites. The tint is
- * picked from the route's mood (a damp millrace valley, `#a8d4e0`), pulled toward green so the grass stays green.
+ * The ground wash, one tint per zone that has taken this pass. Each tint comes from the zone's own mood and is
+ * pulled so the zone's signature colours still read.
+ *
+ * - millrace_path / alder_hollow `#cfeadd`: pale mint, from the damp valley mood, pulled toward green so the grass
+ *   stays green and the water stays blue.
+ * - slagmoor_road `#b4c2c9`: rain slate, from the cold grey-blue mood, pulled toward blue so the road reads rained
+ *   on and the moor ahead does not.
+ * - slagmoor `#c3b7ab`: ash dust, from the warm grey mood, pulled toward tan so the olive grass and the pale path
+ *   keep their own colours while the air reads thicker than the road's.
  */
-const GROUND_WASH = '#cfeadd';
+export const GROUND_TINT = new Map<string, string>([
+  ['millrace_path', '#cfeadd'],
+  ['alder_hollow', '#cfeadd'],
+  ['slagmoor_road', '#b4c2c9'],
+  ['slagmoor', '#c3b7ab'],
+]);
+
+/** The zones this stage washes. */
+export const STARTER_GROUND = new Set(GROUND_TINT.keys());
 /** The two ends of the ground light, so the ground takes the same light as the people and the props. */
 const GROUND_LIT = '#fff0d2';
 const GROUND_SHADE = '#2e3a5c';
@@ -129,6 +141,8 @@ const GROUND_EDGE = '#1a1a2e';
 export function zoneFog(zoneId: string): string | null {
   if (zoneId === 'millrace_path') return '#dcefe8';
   if (zoneId === 'alder_hollow') return '#e6efe4';
+  if (zoneId === 'slagmoor_road') return '#d3dbe2';
+  if (zoneId === 'slagmoor') return '#ded5cc';
   return null;
 }
 
@@ -1526,9 +1540,10 @@ function drawGroundTile(ctx: Ctx2, zone: Zone, x: number, y: number, rnd: () => 
   const hWest = terrainHeight(zone, x - 1, y);
   const gx = zone.world ? zone.world.x + x : x;
   const gy = zone.world ? zone.world.y + y : y;
-  const washed = STARTER_GROUND.has(zone.id);
+  const tint = GROUND_TINT.get(zone.id);
+  const washed = tint !== undefined;
   drawCliff(ctx, X, Y, h, hSouth, hEast, pal, ch);
-  drawGround(ctx, X, Y, h, topColor(ch, pal, rnd, h / TERRACE, gx, gy, washed ? GROUND_WASH : undefined), washed);
+  drawGround(ctx, X, Y, h, topColor(ch, pal, rnd, h / TERRACE, gx, gy, tint), washed);
   drawTerraceShade(ctx, X, Y, h, hNorth, hWest);
   const top = Y - h;
   const topX = X - h * KX;

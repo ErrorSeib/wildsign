@@ -1,3 +1,16 @@
+## [0.76.145] — World art stage 3: Slagmoor Road and Slagmoor take their own ground light, wash and fog
+
+### Changed
+- Slagmoor Road takes a rain-slate wash `#b4c2c9` and a cold fog `#d3dbe2`, so its ground reads colder and wetter
+  than the valley it leaves.
+- Slagmoor takes an ash-dust wash `#c3b7ab` and a warm fog `#ded5cc`, so the town air reads thicker and drier than
+  the road that leads to it.
+- Both zones get the stage-3 ground pass: warm lit corner top-left, mid plane, cool shaded corner bottom-right, 2x2
+  dither on the mid-to-shadow edge, and the 1 px navy `#1a1a2e` seam only where two surface kinds meet.
+- The per-zone fog is now a second background layer on the map element itself: one paint, no extra element, no extra
+  compositing layer.
+- No pack.
+
 ## [0.76.144] — World art stage 3: the starter ground takes one light, a mint wash, one navy seam and a border fog
 
 ### Changed

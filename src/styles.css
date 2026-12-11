@@ -460,14 +460,6 @@ img.pixel,
   mix-blend-mode: screen;
 }
 
-/* The per-zone fog (0.76.144): a pale wash at the map edge so no hard border shows. It sits under the actors -
-   their depth bands start at 100 - so the fog never covers the player or a sprite. */
-.zone-fog {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-}
 
 /* One transparent strip per map row. It carries trees and buildings at the
    same depth as actors, so a character can pass behind a trunk or roof edge. */
