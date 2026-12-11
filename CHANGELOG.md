@@ -1,3 +1,16 @@
+## [0.76.147] — World art stage 3: Bellwether, Saltmarch and Coppervale take the cold out of the foundry
+
+### Changed
+- Bellwether takes a cool stone wash `#b3bbc9` at 34% and a pale night fog `#dde2ea`: the first cold breath after the
+  foundry, cool and pale but with the town's own warmth still under it.
+- Saltmarch takes a salt wash `#d9e6e8` at 42% and a salt-white fog `#eef4f4`: colder and brighter than bellwether, so
+  the step is felt twice.
+- Coppervale takes a verdigris wash `#8fc39f` at 44% and a green-white fog `#e4ecdf`: the green comes back, as the
+  green of weathered copper.
+- Flowers, water and bridges keep their own colours under the wash; the navy seam and the ground light are the same
+  rules as 0.76.144 to 0.76.146.
+- No pack.
+
 ## [0.76.146] — World art stage 3: Cairn Hollow breaks the grey, then the Ashgate and the Foundry Yard turn to fire
 
 ### Changed

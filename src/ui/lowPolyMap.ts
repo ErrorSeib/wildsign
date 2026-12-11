@@ -128,6 +128,13 @@ function quad(
  *   reads baked earth with a green cast, and the green sitting inside the red keeps it apart from the foundry.
  * - foundry_yard `#e8804a` at 45%: hot rust, from the yard's own orange mood `#e08a52`. Its palette is dark, so a
  *   strong orange mix burns the browns to rust; the same lightness as ashgate but with no green left in it.
+ * - bellwether `#b3bbc9` at 34%: stone at night. The first cold breath after the foundry: cool and pale, but a light
+ *   mix over the town's own warm walls leaves a little heat in the ground, so the cold has not closed in yet.
+ * - saltmarch `#d9e6e8` at 42%: salt light. Fully cold and fully bright: the mix both cools and lifts the pale
+ *   palette, so the town reads white and dry-cold, one step harder than bellwether in every direction.
+ * - coppervale `#8fc39f` at 44%: verdigris. The green comes back, and it comes back as the green of copper left out in
+ *   weather, so the vale keeps its name while the ground stops being rust. The mix has to be over 40%, because copper
+ *   brown under a light green still measures as khaki.
  */
 export const GROUND_TINT = new Map<string, string>([
   ['millrace_path', '#cfeadd'],
@@ -137,6 +144,9 @@ export const GROUND_TINT = new Map<string, string>([
   ['cairn_hollow', '#a98ad8'],
   ['ashgate', '#c9774f'],
   ['foundry_yard', '#e8804a'],
+  ['bellwether', '#b3bbc9'],
+  ['saltmarch', '#d9e6e8'],
+  ['coppervale', '#8fc39f'],
 ]);
 
 /**
@@ -148,6 +158,9 @@ export const GROUND_MIX = new Map<string, number>([
   ['cairn_hollow', 0.45],
   ['ashgate', 0.4],
   ['foundry_yard', 0.45],
+  ['bellwether', 0.34],
+  ['saltmarch', 0.42],
+  ['coppervale', 0.44],
 ]);
 
 /** The zones this stage washes. */
@@ -167,6 +180,9 @@ export function zoneFog(zoneId: string): string | null {
   if (zoneId === 'cairn_hollow') return '#e4e6f4';
   if (zoneId === 'ashgate') return '#e6c2a6';
   if (zoneId === 'foundry_yard') return '#eec1a0';
+  if (zoneId === 'bellwether') return '#dde2ea';
+  if (zoneId === 'saltmarch') return '#eef4f4';
+  if (zoneId === 'coppervale') return '#e4ecdf';
   return null;
 }
 
