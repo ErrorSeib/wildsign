@@ -1,3 +1,14 @@
+## [0.76.137] — Kitewing, krakenet and charco land; snowveil is held again
+
+### Changed
+- Snowveil is held: its lower indigo plane landed on the ink slot, so the lower right half of the cut is near black. It
+  keeps its 0.76.136 sprite and its gap of 36.
+- Kitewing redrawn: mid blue-teal tips and wing edges (`#2480a0`), a `#2262b0` lower-wing band and a `#2b6b62` body.
+- Krakenet redrawn: a deep-mid teal `#0f8f7c` top band along every arm, with the pale mint underside kept.
+- Charco redrawn: ash-grey crust on the head and the back edge, with no white pixels in it.
+- Cobblet stays at 114 until a four-stone version holds.
+- No pack this pass; the last pack was 0.76.128.
+
 ## [0.76.136] — Sunbloom's amber roots land; snowveil, kitewing and krakenet are held
 
 ### Changed
