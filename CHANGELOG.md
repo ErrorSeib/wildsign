@@ -1,3 +1,25 @@
+## [0.76.153] — The light pass across the flat half of the roster
+
+### Added
+- Eighteen more base sprites take the light pass: Coralit, Flintlet, Wickling, Dynamo, Zaplet, Permafrost, Cindertail,
+  Acorny, Kitewing, Hollowling, Gulpip, Fluffin, Joulet, Ashling, Stalklet, Eelip, Nocturne and Voltmane. With Dimmoth,
+  Shadeling and Mossip from 0.76.152, 21 of the 83 base sprites are lit.
+- The 23 were picked from the measured flat list written in 0.76.152, not from a new guess: one colour owning at
+  least a third of the body, or a small palette with few tone bands.
+
+### Changed
+- The pass keeps each pixel's own tone as its base instead of the average of its material. Averaging replaced detail
+  the owner drew and made busy sprites more one-colour, not less.
+- Eyes and highlights are protected from the 18-colour budget and fold last, so the face never changes; every sprite
+  lands on 17 or 18 palette colours.
+- The outline is the palette's own navy, `#202039`, not `#1a1a2e`, which was not a palette entry.
+- No sprite keeps one colour on most of its body. The silhouette mask is identical before and after on all 21, checked
+  pixel by pixel, and every eye pixel keeps its exact colour.
+- Eighteen sprites were tried and left unchanged, with reasons: Rayfin, Breezlet, Snowlet, Driftling, Flurrit,
+  Petalpuff, Bubblit, Frostcub, Foamwright, Pipwing, Umbrawraith, Sunbloom, Nightwarden, Gritling, Fernick, Battic,
+  Thundershrike, Hearthbug.
+- No stats, poses, props, people, rooms, tiles or gameplay values changed. No pack.
+
 ## [0.76.152] — Flat creatures: a pilot, and three sprites lit
 
 ### Added

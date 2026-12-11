@@ -4,29 +4,63 @@
  * The drawing stays exactly as it arrived: every pixel keeps its place, and nothing is added to the
  * silhouette. What changes is the colour of each body pixel:
  *
- *   - the body is split into its own materials by hue (up to three, the biggest groups win);
- *   - each material gets a warm lit plane top-left, its own tone in the middle, and a cool shadow
- *     plane bottom-right, split on one diagonal across the creature's bounding box;
- *   - the step from mid to shadow carries a 2x2 dither so the two planes meet instead of banding;
+ *   - every body pixel keeps its own tone as its base, so the detail the owner drew is not averaged
+ *     away (averaging a whole material into one tone was the pilot's first version, and it made busy
+ *     sprites more concentrated, not less);
+ *   - each pixel is placed in a warm lit band top-left, its own tone in the middle, or a cool shadow
+ *     band bottom-right, split on one diagonal across the creature's box;
+ *   - the step from mid to shadow carries a 2x2 dither so the two bands meet instead of shelving;
  *   - the top-left edge of the silhouette catches the most light;
- *   - the outline ring that is already there becomes one navy `#1a1a2e`;
- *   - eyes and highlights (anything very bright) are left alone, so the face still reads.
+ *   - the outline ring that is already there becomes one navy `#202039`, the palette's own navy;
+ *   - eyes and highlights (anything above luma 205) are left exactly as drawn, and are never folded
+ *     away by the colour budget.
  *
- * A body drawn in one near-black tone is lifted toward `#46506a` before the planes are split: a plane
+ * A body drawn in one near-black tone is lifted toward `#46506a` before the bands are split: a plane
  * cannot catch the light if there is nothing there to catch it. This is the difference between the
  * light pass and a repaint — it does not need a second tone to exist before it can make one.
+ *
+ * Every colour written is a palette entry, taken as a real step of value (about 10 to 34 luma) from
+ * that pixel's own tone. Snapping to the nearest entry alone was tried and collapsed the bands back
+ * into one colour on a dark sprite.
  */
 import type { Grid } from './pixel';
 import { SPRITE_SLOTS } from './palette';
 
-/** Sprites that take the pass. Base stages only; see docs/releases/0.76.152.md. */
-export const LIGHT_PASS: ReadonlySet<string> = new Set(['Dimmoth', 'Shadeling', 'Mossip']);
+/**
+ * Sprites that take the pass: the flat half of the base roster. Base stages only, chosen from the
+ * measured flat list (one colour owning a third or more of the body, or a small palette with few
+ * tones). See docs/releases/0.76.152.md and docs/releases/0.76.153.md.
+ */
+export const LIGHT_PASS: ReadonlySet<string> = new Set([
+  'Dimmoth',
+  'Shadeling',
+  'Mossip',
+  'Coralit',
+  'Flintlet',
+  'Wickling',
+  'Dynamo',
+  'Zaplet',
+  'Permafrost',
+  'Cindertail',
+  'Acorny',
+  'Kitewing',
+  'Hollowling',
+  'Gulpip',
+  'Fluffin',
+  'Joulet',
+  'Ashling',
+  'Stalklet',
+  'Eelip',
+  'Nocturne',
+  'Voltmane',
+]);
 
 const INK = '#0a0c11';
-const NAVY = '#1a1a2e';
+const NAVY = '#202039'; // the palette's navy, so the outline stays inside the shared palette
 const LIT = '#fff0d2';
 const SHADE = '#2e3a5c';
 const DARK_LIFT = '#46506a';
+const BRIGHT = 205;
 
 function parse(h: string): [number, number, number] {
   const s = h.replace('#', '');
@@ -53,53 +87,10 @@ function luma(h: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
-/** -1 for a grey or a near-grey, so greys stay one material. */
-function hueOf(h: string): number {
-  const [r, g, b] = parse(h).map((v) => v / 255);
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  if (max === min) return -1;
-  const d = max - min;
-  let hh: number;
-  if (max === r) hh = ((g - b) / d) % 6;
-  else if (max === g) hh = (b - r) / d + 2;
-  else hh = (r - g) / d + 4;
-  return (hh * 60 + 360) % 360;
-}
-
-/* Every colour the pass writes is snapped to the shared palette, the same way the intake does it: a
- * light pass that leaves the palette would break the art audit, and a palette entry is what the rest
- * of the game is drawn from. */
-const SLOT_RGB: [number, number, number][] = SPRITE_SLOTS.map((s) => parse(s));
+const SLOT_RGB: [number, number, number][] =
+  // The shared palette, as numbers, once.
+  SPRITE_SLOTS.map((s) => parse(s));
 const SLOT_HEX: string[] = SPRITE_SLOTS.map((s) => s.toLowerCase());
-
-/**
- * The palette entry nearest to `c`, but only among entries at least `step` luma away from `from` and
- * on the side we want: lighter for a lit plane, darker for a shadow plane. Snapping a mixed colour to
- * the nearest entry alone collapses the three planes back into one on a dark sprite, which is the
- * whole failure this pass exists to fix.
- */
-function slot(c: string, from: number, dir: 1 | -1, lo = 10, hi = 34): string {
-  const [r, g, b] = parse(c);
-  let best = '';
-  let bestD = Infinity;
-  for (let i = 0; i < SLOT_RGB.length; i++) {
-    const [r2, g2, b2] = SLOT_RGB[i];
-    const l = 0.2126 * r2 + 0.7152 * g2 + 0.0722 * b2;
-    // A plane is a step of value, not a jump: an entry two shades away, never the brightest in the box.
-    const step = dir > 0 ? l - from : from - l;
-    if (step < lo || step > hi) continue;
-    const dr = r - r2;
-    const dg = g - g2;
-    const db = b - b2;
-    const d = dr * dr * 0.3 + dg * dg * 0.59 + db * db * 0.11;
-    if (d < bestD) {
-      bestD = d;
-      best = SLOT_HEX[i];
-    }
-  }
-  return best || snapNear(c);
-}
 
 function snapNear(c: string): string {
   const [r, g, b] = parse(c);
@@ -117,6 +108,34 @@ function snapNear(c: string): string {
     }
   }
   return SLOT_HEX[best];
+}
+
+/**
+ * The palette entry nearest to `c` among entries a real step of value away from `from`, on the side we
+ * want: lighter for a lit plane, darker for a shadow plane.
+ */
+function slot(c: string, from: number, dir: 1 | -1, lo = 10, hi = 34): string {
+  const [r, g, b] = parse(c);
+  let best = '';
+  let bestD = Infinity;
+  for (let i = 0; i < SLOT_RGB.length; i++) {
+    const [r2, g2, b2] = SLOT_RGB[i];
+    const l = 0.2126 * r2 + 0.7152 * g2 + 0.0722 * b2;
+    const step = dir > 0 ? l - from : from - l;
+    if (step < lo || step > hi) continue;
+    const dr = r - r2;
+    const dg = g - g2;
+    const db = b - b2;
+    const d = dr * dr * 0.3 + dg * dg * 0.59 + db * db * 0.11;
+    if (d < bestD) {
+      bestD = d;
+      best = SLOT_HEX[i];
+    }
+  }
+  // A saturated mid tone can have no palette neighbour in a narrow window; open it before giving up,
+  // because giving up means the plane does not exist and the sprite stays as flat as it was.
+  if (!best && (lo !== 6 || hi !== 60)) return slot(c, from, dir, 6, 60);
+  return best || snapNear(c);
 }
 
 /** Grid in, grid out, same size, same silhouette. */
@@ -143,48 +162,21 @@ export function lightPass(grid: Grid): Grid {
   }
   if (!body.length) return grid;
 
-  // Materials: the body grouped by hue, the three biggest groups kept. Their mean colour is the
-  // material's own tone, so a shell and a belly light as two things, not as one.
-  const groups = new Map<number, { n: number; r: number; g: number; b: number }>();
-  for (const p of body) {
-    const hue = hueOf(p.c);
-    const key = hue < 0 ? -1 : Math.round(hue / 30) * 30;
-    const g = groups.get(key) ?? { n: 0, r: 0, g: 0, b: 0 };
-    const [r, gg, b] = parse(p.c);
-    g.n++;
-    g.r += r;
-    g.g += gg;
-    g.b += b;
-    groups.set(key, g);
-  }
-  const kept = [...groups.entries()]
-    .sort((a, b) => b[1].n - a[1].n)
-    .slice(0, 3)
-    .map(([key]) => key);
-  const material = (c: string): string => {
-    const hue = hueOf(c);
-    const key = hue < 0 ? -1 : Math.round(hue / 30) * 30;
-    if (!kept.includes(key)) return c;
-    const g = groups.get(key)!;
-    return hex(g.r / g.n, g.g / g.n, g.b / g.n);
-  };
-
   const spanX = Math.max(1, maxX - minX);
   const spanY = Math.max(1, maxY - minY);
   const solid = (x: number, y: number): boolean => y >= 0 && y < h && x >= 0 && x < w && Boolean(grid[y][x]);
 
   for (const p of body) {
     // Eyes and highlights stay exactly as drawn.
-    if (luma(p.c) > 205) continue;
-    let base = material(p.c);
+    if (luma(p.c) > BRIGHT) continue;
+    let base = p.c;
     if (luma(base) < 45) base = mix(base, DARK_LIFT, 0.45);
     const t = (p.x - minX) / spanX + (p.y - minY) / spanY; // 0 at top-left, 2 at bottom-right
-    const midL = luma(base);
-    const mid = snapNear(base);
-    let c = mid;
-    if (t < 0.72) c = slot(mix(base, LIT, 0.3), midL, 1);
-    else if (t > 1.42) c = slot(mix(base, SHADE, 0.28), midL, -1);
-    else if (t > 1.26 && (((p.x >> 1) + (p.y >> 1)) & 1) === 0) c = slot(mix(base, SHADE, 0.14), midL, -1);
+    const own = luma(base);
+    let c = snapNear(base);
+    if (t < 0.72) c = slot(mix(base, LIT, 0.3), own, 1);
+    else if (t > 1.42) c = slot(mix(base, SHADE, 0.28), own, -1);
+    else if (t > 1.26 && (((p.x >> 1) + (p.y >> 1)) & 1) === 0) c = slot(mix(base, SHADE, 0.14), own, -1);
     if (!solid(p.x - 1, p.y) || !solid(p.x, p.y - 1)) c = slot(mix(c, LIT, 0.16), luma(c), 1, 8);
     out[p.y][p.x] = c;
   }
@@ -201,21 +193,21 @@ export function lightPass(grid: Grid): Grid {
 
 /**
  * The sprite colour limit is 18 and the smoke test enforces it. The pass can push a sprite over by a
- * few dither and edge tones, so the rarest colour folds into the nearest colour still in use. The
- * planes are the most-used colours and always survive; it is the walk between them that is trimmed.
+ * few dither and edge tones, so the rarest colour folds into the nearest colour still in use. Eyes and
+ * highlights are kept as long as the budget allows, and fold last, so the face always reads.
  */
 function budget(grid: Grid, max: number): Grid {
   const count = new Map<string, number>();
   for (const row of grid) for (const c of row) if (c && c[0] === '#') count.set(c, (count.get(c) ?? 0) + 1);
   if (count.size <= max) return grid;
   const order = [...count.entries()].sort((a, b) => a[1] - b[1]);
-  const kept = new Set(order.slice(order.length - max).map(([c]) => c));
   const fold = new Map<string, string>();
-  for (const [c] of order) {
-    if (kept.has(c)) continue;
-    let best = c;
+  const kept = new Set<string>();
+  const foldInto = (c: string): void => {
+    let best = '';
     let bestD = Infinity;
-    for (const k of kept) {
+    for (const k of count.keys()) {
+      if (k === c || fold.has(k)) continue;
       const [r1, g1, b1] = parse(c);
       const [r2, g2, b2] = parse(k);
       const d = (r1 - r2) ** 2 * 0.3 + (g1 - g2) ** 2 * 0.59 + (b1 - b2) ** 2 * 0.11;
@@ -224,7 +216,21 @@ function budget(grid: Grid, max: number): Grid {
         best = k;
       }
     }
+    kept.add(best);
     fold.set(c, best);
+  };
+  const total = () => count.size - fold.size;
+  // First pass: everything that is not an eye or a highlight.
+  for (const [c] of order) {
+    if (total() <= max) break;
+    if (kept.has(c) || fold.has(c) || luma(c) > BRIGHT) continue;
+    foldInto(c);
+  }
+  // Second pass: only if the eyes alone would break the limit.
+  for (const [c] of order) {
+    if (total() <= max) break;
+    if (kept.has(c) || fold.has(c)) continue;
+    foldInto(c);
   }
   return grid.map((row) => row.map((c) => (c && fold.has(c) ? fold.get(c)! : c)));
 }
