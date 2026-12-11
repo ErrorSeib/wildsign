@@ -3,7 +3,8 @@
 ### Changed
 - Kitewing repainted by exact colour: teal and cyan wing planes (`#125961`, `#1f7a86`, `#2fa8bb`, `#47cfe0`,
   `#7ceaf5`) with the cream belly kept light and the beak and feet kept orange.
-- Coralit repainted by exact colour a second time: the same deep berry shadow, with the light end lifted to `#f9d8e5`.
+- Coralit was repainted by exact colour a second time, with the light end lifted to `#f9d8e5`. The cell came out paler
+  at 1x and its gap fell from 112 to 101, so it was rolled back: the shipped coralit cell is unchanged from 0.76.140.
 - No pack this pass.
 
 ## [0.76.140] — Cobblet's slate stones, coralit's berry planes, and snowveil's brow back in ink
