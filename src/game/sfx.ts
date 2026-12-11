@@ -96,6 +96,16 @@ export const sfx = {
     tone({ hz: 190, to: 95, ms: 100, type: 'sawtooth', vol: 0.045 });
   },
 
+  /**
+   * The swing itself, on the frame the creature leans in. It is deliberately
+   * quiet and short: the hit is the loud one, and a wind-up that competes with
+   * it makes the impact smaller.
+   */
+  swing(): void {
+    noise(45, 0.028);
+    tone({ hz: 520, to: 240, ms: 90, type: 'triangle', vol: 0.02 });
+  },
+
   /** A miss: short, dull, and obviously not the hit sound. */
   miss(): void {
     tone({ hz: 300, to: 150, ms: 130, type: 'sine', vol: 0.03 });

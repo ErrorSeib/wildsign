@@ -95,6 +95,12 @@ export interface Settings {
 export const DEFAULT_SETTINGS: Settings = { textSpeed: 1, reducedMotion: false };
 /** Milliseconds per two characters, indexed by text speed. */
 export const TEXT_SPEED_MS = [36, 18, 8, 0];
+/**
+ * From the last battle line to a usable panel. It is one damage number's rise:
+ * with the queue empty there is nothing left to read, so the whole beat of a
+ * blinking "…" was a wait for the clock.
+ */
+const BATTLE_HANDOFF_MS = 220;
 
 export interface SaveData {
   version: 1;
@@ -1704,24 +1710,55 @@ export class Game {
     this.startFlush();
   }
 
+  /**
+   * The first line lands on the frame of the action, and the panel comes back
+   * one short beat after the last line.
+   *
+   * The queue used to wait a whole beat before its first line, so the picture
+   * answered the press (number, shake, sound) and the words that explain it
+   * arrived 620 ms later: the player read the exchange backwards. The cadence
+   * between lines is untouched - it is the same 620 / battleSpeed beat - and
+   * the hand-back is the length of the damage number's rise, not a full beat of
+   * an empty queue.
+   */
   private startFlush(): void {
     if (this.flushTimer !== null) return;
+    const b = this.battle;
+    if (!b) return;
     if (prefs.get().battleSpeed === 4) {
       this.drainFlush();
       return;
     }
+    if (b.queue.length) {
+      this.pushLine(b.queue.shift()!);
+      this.touch();
+    }
+    this.scheduleFlush();
+  }
+
+  /**
+   * The next line after one beat, or the hand-back after a short one.
+   *
+   * It stays a one-shot `setInterval` rather than a `setTimeout` for one reason:
+   * the headless playthrough stubs `setInterval` to drain the log on the next
+   * tick, and a gate that suddenly waits 620 ms a line is a gate that times out.
+   * The interval clears itself on its first tick, so it behaves as a one-shot.
+   */
+  private scheduleFlush(): void {
+    const beat = Math.round(620 / prefs.get().battleSpeed);
+    const waiting = !!this.battle?.queue.length;
     this.flushTimer = window.setInterval(() => {
-      if (!this.battle) {
-        this.stopFlush();
-        return;
-      }
-      if (this.battle.queue.length) {
-        this.pushLine(this.battle.queue.shift()!);
+      this.stopFlush();
+      const b = this.battle;
+      if (!b) return;
+      if (b.queue.length) {
+        this.pushLine(b.queue.shift()!);
         this.touch();
+        this.scheduleFlush();
         return;
       }
       this.finishFlush();
-    }, Math.round(620 / prefs.get().battleSpeed));
+    }, waiting ? beat : BATTLE_HANDOFF_MS);
   }
 
   /** "Instant" means the whole exchange lands in one frame, not a fast timer. */
@@ -1748,7 +1785,8 @@ export class Game {
     if (b.queue.length) {
       this.pushLine(b.queue.shift()!);
       this.stopFlush();
-      this.startFlush();
+      // The line just written was this press; the next one is a beat away.
+      this.scheduleFlush();
       this.touch();
       return;
     }

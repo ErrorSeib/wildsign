@@ -12,6 +12,11 @@ import { HpBar, StatusChip, TypeChips, XpBar } from './bits';
 import { CreatureSprite } from './sprites';
 import { BattleArena } from './BattleArena';
 import { StrikeMeter } from './StrikeMeter';
+import { ChargeMeter } from './ChargeMeter';
+import { RiskRoll } from './RiskRoll';
+import { KIND_LABEL, kindHint, strikeKindOf } from '../game/strike';
+import type { StrikeKind } from '../game/strike';
+import { spareReady as calmEnough } from '../game/act';
 
 type Panel = 'main' | 'moves' | 'act' | 'bag' | 'party' | 'mercy';
 
@@ -21,6 +26,8 @@ interface Pop {
   side: 'foe' | 'me';
   amount: number;
   heal: boolean;
+  /** The multiplier the strike was paid at, printed beside the number. */
+  mult?: number;
 }
 
 const CUE_SOUND: Record<BattleEvent, () => void> = {
@@ -40,6 +47,18 @@ const CUE_SOUND: Record<BattleEvent, () => void> = {
 const HITSTOP_MS = 55;
 /** One dodge, matching the 0.32 s keyframe in `styles.css`. */
 const DODGE_MS = 320;
+/**
+ * The lean in before the hit lands.
+ *
+ * Every damaging move used to resolve on the same frame as the press, so the
+ * attack pose, the number and the shake all arrived together and the swing had
+ * no beginning. The pose now starts first and the store is called a beat later:
+ * the player sees the creature commit, then the hit, then the recoil. It is
+ * short enough to sit inside the log's own first beat.
+ */
+const WINDUP_MS = 150;
+/** The attacker comes out of the strike and settles, instead of posing for a beat. */
+const RECOIL_MS = 220;
 
 /** Keep long foe names inside the card without letting them crowd the level. */
 function infoNameClass(name: string): string {
@@ -98,7 +117,20 @@ export function BattleView() {
     };
   }, [trainerIntro]);
   const [bagTab, setBagTab] = useState<'items' | 'devices'>('items');
-  const [strike, setStrike] = useState<{ index: number; name: string } | null>(null);
+  const [strike, setStrike] = useState<{
+    index: number;
+    name: string;
+    kind: StrikeKind;
+    power: number;
+  } | null>(null);
+  // Set from the meter's answer until the damage lands, so the number can show
+  // what the choice was worth.
+  const lastResolve = useRef<{ mult: number } | null>(null);
+  const [striking, setStriking] = useState(false);
+  // A one-shot settle on the foe when an act is accepted, so the calm is seen
+  // on the creature, not only on the pips.
+  const [calmSettle, setCalmSettle] = useState(false);
+  const seenCalm = useRef(b.calm);
   // The lunge outlives the timing meter: while the move resolves, the player's creature is posed into
   // its attack stance instead of standing in its idle loop behind the panel.
   const [lunge, setLunge] = useState(false);
@@ -148,7 +180,15 @@ export function BattleView() {
     const fresh: Pop[] = [];
     if (prev.foe === b.foe.uid && prev.foeHp !== b.foe.hp) {
       const delta = b.foe.hp - prev.foeHp;
-      fresh.push({ id: (popId.current += 1), side: 'foe', amount: Math.abs(delta), heal: delta > 0 });
+      const mult = delta < 0 ? lastResolve.current?.mult : undefined;
+      fresh.push({
+        id: (popId.current += 1),
+        side: 'foe',
+        amount: Math.abs(delta),
+        heal: delta > 0,
+        mult,
+      });
+      lastResolve.current = null;
     }
     if (prev.me === active.uid && prev.meHp !== active.hp) {
       const delta = active.hp - prev.meHp;
@@ -176,6 +216,18 @@ export function BattleView() {
       me: fresh.find((x) => x.side === 'me') ?? p.me,
     }));
   }, [b.foe.uid, b.foe.hp, active.uid, active.hp]);
+
+  useEffect(() => {
+    if (b.calm <= seenCalm.current) {
+      seenCalm.current = b.calm;
+      return;
+    }
+    seenCalm.current = b.calm;
+    if (game.s.settings.reducedMotion) return;
+    setCalmSettle(true);
+    const t = window.setTimeout(() => setCalmSettle(false), 560);
+    return () => window.clearTimeout(t);
+  }, [b.calm]);
 
   // One sweep clears every number together; a new hit restarts it.
   useEffect(() => {
@@ -242,10 +294,49 @@ export function BattleView() {
   const moves = game.usableMoves(active);
   const outOfPp = moves.every((m) => game.movePp(active, m.id) <= 0);
 
-  // The move panel keeps its old 1-4 promise; damaging picks now open the
-  // timing bar instead of resolving instantly.
+  /**
+   * A picked move, from the press to the store.
+   *
+   * The lean in runs first and the turn is called when it lands, so the pose is
+   * not decoration on top of a hit that already happened. Reduced motion skips
+   * the lean and resolves at once, as it skips every other strike animation.
+   */
+  const resolveMove = (index: number, mult: number) => {
+    lastResolve.current = { mult };
+    setStrike(null);
+    if (game.s.settings.reducedMotion) {
+      game.useBattleMove(index, mult);
+      return;
+    }
+    setStriking(true);
+    setLunge(true);
+    sfx.swing();
+    impacts.current.push(
+      window.setTimeout(() => {
+        game.useBattleMove(index, mult);
+        impacts.current.push(
+          window.setTimeout(() => {
+            setLunge(false);
+            setStriking(false);
+          }, RECOIL_MS),
+        );
+      }, WINDUP_MS),
+    );
+  };
+
+  const pickMove = (index: number) => {
+    const move = moves[index];
+    if (!move) return;
+    const kind = strikeKindOf(move);
+    if (kind && kind !== 'plain') setStrike({ index, name: move.name, kind, power: move.power });
+    else if (kind === 'plain') resolveMove(index, 1);
+    else game.useBattleMove(index);
+  };
+
+  // The move panel keeps its old 1-4 promise; the kind decides what opens.
   useEffect(() => {
-    if (b.phase !== 'choose' || (panel !== 'main' && panel !== 'moves') || strike) return;
+    if (b.phase !== 'choose' || (panel !== 'main' && panel !== 'moves') || strike || striking)
+      return;
     const onKey = (e: KeyboardEvent) => {
       if (e.repeat || !/^[1-4]$/.test(e.key)) return;
       const index = Number(e.key) - 1;
@@ -253,15 +344,14 @@ export function BattleView() {
       if (!move || game.movePp(active, move.id) <= 0) return;
       e.preventDefault();
       // The global 1–4 battle shortcut must not resolve the move behind the
-      // timing bar; this listener owns the digit while the move panel is open.
+      // meter; this listener owns the digit while the move panel is open.
       e.stopPropagation();
-      if (move.kind === 'damage') setStrike({ index, name: move.name });
-      else game.useBattleMove(index);
+      pickMove(index);
     };
     window.addEventListener('keydown', onKey, true);
     return () => window.removeEventListener('keydown', onKey, true);
-  }, [b.phase, panel, strike, moves, active]);
-  const spareReady = b.kind === 'wild' && b.calm >= MERCY_CALM;
+  }, [b.phase, panel, strike, striking, moves, active]);
+  const spareReady = b.kind === 'wild' && calmEnough(b.calm, b.open);
   const foeStyle = TYPE_STYLE[foeSpecies.types[0]];
   const weather = game.zone().mood?.weather;
   const boostedTypes = weather ? WEATHER_BOOST[weather] : [];
@@ -319,13 +409,18 @@ export function BattleView() {
         <div className="info-types">
           <TypeChips types={foeSpecies.types} small />
           <StatusChip status={b.foe.status} />
+          {spareReady ? (
+            <span className="calm-chip" title="Calm enough to spare">
+              CALM
+            </span>
+          ) : null}
         </div>
         <HpBar hp={b.foe.hp} max={foeStats.maxHp} />
       </div>
 
       <div
         key={b.foe.uid}
-        className={`battle-foe ${pops.foe && !pops.foe.heal ? 'struck' : ''} ${dodge.foe ? 'dodged' : ''} ${b.foe.hp <= 0 ? 'fainted' : ''}`}
+        className={`battle-foe ${pops.foe && !pops.foe.heal ? 'struck' : ''} ${dodge.foe ? 'dodged' : ''} ${b.foe.hp <= 0 ? 'fainted' : ''}${spareReady ? ' calmed' : ''}${calmSettle ? ' settle' : ''}`}
       >
         <CreatureSprite
           species={foeSpecies}
@@ -333,9 +428,16 @@ export function BattleView() {
           mood={b.foe.hp <= 0 ? 'faint' : pops.foe && !pops.foe.heal ? 'hurt' : 'idle'}
         />
         {pops.foe ? (
-          <span className={`dmg-pop${pops.foe.heal ? ' heal' : ''}`}>
+          <span
+            className={`dmg-pop${pops.foe.heal ? ' heal' : ''}${
+              pops.foe.mult && pops.foe.mult >= 1.65 ? ' big' : ''
+            }`}
+          >
             {pops.foe.heal ? '+' : '−'}
             {pops.foe.amount}
+            {pops.foe.mult && pops.foe.mult !== 1 ? (
+              <span className="dmg-mult">×{pops.foe.mult}</span>
+            ) : null}
           </span>
         ) : null}
       </div>
@@ -451,11 +553,8 @@ export function BattleView() {
                   <button
                     key={m.id}
                     className={`move-btn ${spent ? 'spent' : ''}${boosted ? ' boosted' : ''}`}
-                    disabled={spent}
-                    onClick={() => {
-                      if (m.kind === 'damage') setStrike({ index: i, name: m.name });
-                      else game.useBattleMove(i);
-                    }}
+                    disabled={spent || striking}
+                    onClick={() => pickMove(i)}
                   >
                     <span className="move-key" aria-hidden="true">
                       {i + 1}
@@ -468,6 +567,14 @@ export function BattleView() {
                         {boosted ? <span className="move-boost"> · ×1.5 boosted</span> : null}
                       </span>
                     </span>
+                    {(() => {
+                      const kind = strikeKindOf(m);
+                      return kind ? (
+                        <span className={`move-kind k-${kind}`} title={kindHint(kind, m.power)}>
+                          {KIND_LABEL[kind]}
+                        </span>
+                      ) : null;
+                    })()}
                     <span className="move-pp">
                       {pp}/{m.pp}
                     </span>
@@ -503,6 +610,23 @@ export function BattleView() {
               Look closer, offer a hand, or make a terrible joke. Wild Undermon can be calmed by
               attention; a trainer's team will simply take the opening.
             </p>
+            {b.kind === 'wild' ? (
+              <div className="act-calm" aria-label={`${b.calm} of ${b.open ? MERCY_CALM - 1 : MERCY_CALM} calm`}>
+                <span className="act-calm-label">
+                  {spareReady ? 'Ready to spare' : `Calm ${b.calm}/${b.open ? MERCY_CALM - 1 : MERCY_CALM}`}
+                </span>
+                <div className="mercy-pips">
+                  {Array.from({ length: b.open ? MERCY_CALM - 1 : MERCY_CALM }, (_, i) => (
+                    <span key={i} className={`pip${i < b.calm ? ' on' : ''}`} />
+                  ))}
+                </div>
+                <span className="act-calm-note">
+                  {spareReady
+                    ? `${foeSpecies.name} has lowered its guard.`
+                    : 'Each act it accepts brings it closer to leaving.'}
+                </span>
+              </div>
+            ) : null}
             <div className="act-grid">
               {game.actOptions().map((option) => (
                 <button
@@ -703,16 +827,25 @@ export function BattleView() {
         </div>
       ) : null}
 
-      {strike ? (
+      {strike?.kind === 'timing' ? (
         <StrikeMeter
           moveName={strike.name}
-          onResolve={(multiplier) => {
-            const chosen = strike;
-            setStrike(null);
-            setLunge(true);
-            setTimeout(() => setLunge(false), 620);
-            game.useBattleMove(chosen.index, multiplier);
-          }}
+          onResolve={(multiplier) => resolveMove(strike.index, multiplier)}
+          onCancel={() => setStrike(null)}
+        />
+      ) : null}
+      {strike?.kind === 'charge' ? (
+        <ChargeMeter
+          moveName={strike.name}
+          onResolve={(multiplier) => resolveMove(strike.index, multiplier)}
+          onCancel={() => setStrike(null)}
+        />
+      ) : null}
+      {strike?.kind === 'risk' ? (
+        <RiskRoll
+          moveName={strike.name}
+          power={strike.power}
+          onResolve={(multiplier) => resolveMove(strike.index, multiplier)}
           onCancel={() => setStrike(null)}
         />
       ) : null}

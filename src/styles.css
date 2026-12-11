@@ -1475,6 +1475,29 @@ img.pixel,
   line-height: 1.45;
   color: #9fb0c0;
 }
+/* The ACT panel used to be the one place calm was invisible: you could act
+   three times and only learn where you stood in the Mercy panel. */
+.act-calm {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  background: var(--panel-2);
+  border-left: 4px solid var(--gold-edge);
+}
+.act-calm-label {
+  font-family: var(--pixel);
+  font-size: var(--l-xs);
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.act-calm-note {
+  font-size: var(--t-xs);
+  color: var(--muted);
+}
 .act-grid {
   display: grid;
   gap: 8px;
@@ -1586,9 +1609,133 @@ img.pixel,
   font-size: calc(10px * var(--text-scale));
   color: #74849a;
 }
+
+/* ---------- charge ---------- */
+/* The gold band is drawn from 55% to 85%, the exact window `chargeBand`
+   scores as clean. The last 15% is dull red on purpose: holding past the gold
+   is the mistake the bar is asking you not to make. */
+.charge-track {
+  position: relative;
+  height: 34px;
+  margin: 0 0 12px;
+  background: var(--deep);
+  border: 3px solid var(--seam);
+  cursor: pointer;
+  touch-action: none;
+}
+.charge-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 55%;
+  width: 30%;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(232, 196, 77, 0.34) 0 6px,
+    rgba(232, 196, 77, 0.16) 6px 12px
+  );
+  border-left: 2px solid var(--gold);
+  border-right: 2px solid var(--gold);
+}
+.charge-over {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  width: 15%;
+  background: rgba(180, 64, 54, 0.28);
+}
+.charge-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: rgba(92, 196, 206, 0.55);
+  pointer-events: none;
+}
+.charge-head {
+  position: absolute;
+  top: -6px;
+  width: 4px;
+  height: 46px;
+  transform: translateX(-2px);
+  background: #f7f1e3;
+  pointer-events: none;
+}
+.charge-read {
+  margin: 0 0 16px;
+  font-family: var(--pixel);
+  font-size: var(--l-xs);
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+.charge-read.good {
+  color: var(--gold);
+}
+
+/* ---------- risk ---------- */
+.risk-face {
+  display: grid;
+  place-items: center;
+  gap: 2px;
+  width: 200px;
+  height: 116px;
+  margin: 0 auto 18px;
+  background: var(--deep);
+  border: 4px solid var(--line);
+}
+.risk-face.rolling {
+  border-color: var(--edge);
+  animation: risk-pulse 160ms steps(2) infinite;
+}
+.risk-face.win {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 4px rgba(232, 196, 77, 0.16);
+}
+.risk-face.lose {
+  border-color: #8d4038;
+  opacity: 0.86;
+}
+.risk-word {
+  font-family: var(--pixel);
+  font-size: var(--l-lg);
+  letter-spacing: 0.08em;
+  color: #f7f1e3;
+}
+.risk-face.win .risk-word,
+.risk-face.win .risk-mult {
+  color: var(--gold);
+}
+.risk-face.lose .risk-word,
+.risk-face.lose .risk-mult {
+  color: #c9796f;
+}
+.risk-mult {
+  font-family: var(--pixel);
+  font-size: var(--l-md);
+  color: var(--muted);
+}
+@keyframes risk-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.015);
+  }
+}
 .battle-btn.mercy-ready {
   color: var(--gold);
   border-color: var(--gold-edge);
+}
+.calm-chip {
+  padding: 3px 8px 2px;
+  font-family: var(--pixel);
+  font-size: calc(12px * var(--text-scale));
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  border: 2px solid var(--gold-edge);
+  background: rgba(232, 196, 77, 0.12);
 }
 
 .moves-grid {
@@ -1598,7 +1745,7 @@ img.pixel,
 }
 .move-btn {
   display: grid;
-  grid-template-columns: 24px 10px 1fr auto;
+  grid-template-columns: 24px 10px 1fr auto auto;
   align-items: center;
   gap: 10px;
   padding: 12px 16px;
@@ -1649,6 +1796,35 @@ img.pixel,
 .move-pp {
   font-size: var(--l-md);
   color: var(--text-dim);
+}
+/* The kind is on the row before the move is picked, so the choice is read and
+   not discovered when a meter opens. Four colours, one per contract. */
+.move-kind {
+  align-self: start;
+  padding: 3px 6px 2px;
+  font-family: var(--pixel);
+  font-size: calc(10px * var(--text-scale));
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  text-transform: uppercase;
+  border: 2px solid var(--seam);
+  background: var(--panel-4);
+  color: var(--text-dim);
+}
+.move-kind.k-plain {
+  color: #9fb0c0;
+}
+.move-kind.k-timing {
+  color: #6fd0cf;
+  border-color: #2a5c60;
+}
+.move-kind.k-charge {
+  color: var(--gold);
+  border-color: var(--gold-edge);
+}
+.move-kind.k-risk {
+  color: #e08a7f;
+  border-color: #6b3a33;
 }
 
 .bag-tabs {
@@ -2985,6 +3161,29 @@ img.pixel,
 .battle-foe.dodged .battle-sprite {
   animation: miss-hop 0.32s steps(3);
 }
+
+/*
+ * A creature that has been calmed looks calmed: the colour goes out of it a
+ * little, and every accepted act lets it settle once, in place, like a held
+ * breath going out. Both are skipped under Reduced animation.
+ */
+@keyframes calm-settle {
+  0% {
+    transform: translateY(-10px);
+  }
+  55% {
+    transform: translateY(3px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+.battle-foe.calmed .battle-sprite {
+  filter: saturate(0.55) brightness(0.96);
+}
+.battle-foe.settle .battle-sprite {
+  animation: calm-settle 0.56s steps(4);
+}
 .battle-player.dodged .battle-sprite {
   animation: miss-hop-flip 0.32s steps(3);
 }
@@ -3767,7 +3966,12 @@ html.fx-lite .arena-rays {
 /* ----------------------------------------------------------- battle juice */
 .dmg-pop {
   position: absolute;
-  top: 4%;
+  /* Above the creature: the sprite is z-index 1 inside this box, so a number
+     without a z-index was painted behind the head it was reporting on and only
+     showed at the edges of the silhouette. */
+  z-index: 3;
+  /* Above the head, not on it: at 4% the number sat across the creature's face. */
+  top: -22px;
   left: 50%;
   transform: translateX(-50%);
   font-family: var(--pixel);
@@ -3783,6 +3987,19 @@ html.fx-lite .arena-rays {
 
 .dmg-pop.heal {
   color: #8ee08a;
+}
+/* A paid strike is bigger than a plain one, and says what it was paid at, so
+   the coin's number and the damage on screen cannot tell different stories. */
+.dmg-pop.big {
+  font-size: calc(44px * var(--text-scale));
+}
+.dmg-mult {
+  display: block;
+  margin-top: -2px;
+  font-size: calc(18px * var(--text-scale));
+  letter-spacing: 0.06em;
+  color: var(--gold);
+  text-align: center;
 }
 
 @keyframes dmg-rise {
