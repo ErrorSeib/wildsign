@@ -121,12 +121,33 @@ function quad(
  *   on and the moor ahead does not.
  * - slagmoor `#c3b7ab`: ash dust, from the warm grey mood, pulled toward tan so the olive grass and the pale path
  *   keep their own colours while the air reads thicker than the road's.
+ * - cairn_hollow `#a98ad8` at 45%: the hollow where the weather stops, so the first ground with a real hue. The mood
+ *   is a pale blue-grey `#bcc9dd`; the tint pushes past it into a still violet, so the olive ground and grass both
+ *   turn mauve and nothing in the zone reads as weather any more.
+ * - ashgate `#c9774f` at 40%: gate clay. The gate's mood is a warm `#d29a72`; clay is redder, so the ground under it
+ *   reads baked earth with a green cast, and the green sitting inside the red keeps it apart from the foundry.
+ * - foundry_yard `#e8804a` at 45%: hot rust, from the yard's own orange mood `#e08a52`. Its palette is dark, so a
+ *   strong orange mix burns the browns to rust; the same lightness as ashgate but with no green left in it.
  */
 export const GROUND_TINT = new Map<string, string>([
   ['millrace_path', '#cfeadd'],
   ['alder_hollow', '#cfeadd'],
   ['slagmoor_road', '#b4c2c9'],
   ['slagmoor', '#c3b7ab'],
+  ['cairn_hollow', '#a98ad8'],
+  ['ashgate', '#c9774f'],
+  ['foundry_yard', '#e8804a'],
+]);
+
+/**
+ * How much of the tint goes into the ground colour. The grey zones take 20% and stay close to their own palette. The
+ * hollow and the two fire zones take more, because a light mix of any hue over dark olive still reads as grey: cairn
+ * hollow has to be the first ground in the game with a real hue, and ashgate and foundry have to stay apart from it.
+ */
+export const GROUND_MIX = new Map<string, number>([
+  ['cairn_hollow', 0.45],
+  ['ashgate', 0.4],
+  ['foundry_yard', 0.45],
 ]);
 
 /** The zones this stage washes. */
@@ -143,6 +164,9 @@ export function zoneFog(zoneId: string): string | null {
   if (zoneId === 'alder_hollow') return '#e6efe4';
   if (zoneId === 'slagmoor_road') return '#d3dbe2';
   if (zoneId === 'slagmoor') return '#ded5cc';
+  if (zoneId === 'cairn_hollow') return '#e4e6f4';
+  if (zoneId === 'ashgate') return '#e6c2a6';
+  if (zoneId === 'foundry_yard') return '#eec1a0';
   return null;
 }
 
@@ -165,6 +189,7 @@ function topColor(
   gx: number,
   gy: number,
   wash?: string,
+  amount = 0.2,
 ): string {
   const base =
     ch === 'w'
@@ -185,7 +210,7 @@ function topColor(
   const varied = tone >= 0 ? lighten(base, tone) : darken(base, -tone);
   // High terraces catch more light; low ground settles into the valley shade.
   const toned = level >= 2 ? lighten(varied, 0.018 * (level - 1)) : varied;
-  return wash ? mix(toned, wash, 0.2) : toned;
+  return wash ? mix(toned, wash, amount) : toned;
 }
 
 /** One shared pitched-roof tone for every building in a palette. */
@@ -1543,7 +1568,7 @@ function drawGroundTile(ctx: Ctx2, zone: Zone, x: number, y: number, rnd: () => 
   const tint = GROUND_TINT.get(zone.id);
   const washed = tint !== undefined;
   drawCliff(ctx, X, Y, h, hSouth, hEast, pal, ch);
-  drawGround(ctx, X, Y, h, topColor(ch, pal, rnd, h / TERRACE, gx, gy, tint), washed);
+  drawGround(ctx, X, Y, h, topColor(ch, pal, rnd, h / TERRACE, gx, gy, tint, GROUND_MIX.get(zone.id)), washed);
   drawTerraceShade(ctx, X, Y, h, hNorth, hWest);
   const top = Y - h;
   const topX = X - h * KX;

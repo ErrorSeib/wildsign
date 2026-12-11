@@ -1,3 +1,15 @@
+## [0.76.146] — World art stage 3: Cairn Hollow breaks the grey, then the Ashgate and the Foundry Yard turn to fire
+
+### Changed
+- Cairn Hollow takes a violet wash `#a98ad8` at 45% and a pale lavender fog `#e4e6f4`: the first ground in the game
+  with a real hue, because this is where the weather stops.
+- The Ashgate takes a clay wash `#c9774f` at 40% and a warm gate fog `#e6c2a6`.
+- The Foundry Yard takes a rust wash `#e8804a` at 45% and a hot fog `#eec1a0` over its darker palette.
+- The wash now has a per-zone mix strength, because a light mix of any hue over dark olive still measures as grey.
+- All three zones get the stage-3 ground pass: one light, three value steps, 2x2 dither, and the 1 px navy seam only
+  where two surface kinds meet.
+- No pack.
+
 ## [0.76.145] — World art stage 3: Slagmoor Road and Slagmoor take their own ground light, wash and fog
 
 ### Changed
