@@ -24,6 +24,105 @@ export const EDGE_RIGHT = 2;
 export const EDGE_DOWN = 4;
 export const EDGE_LEFT = 8;
 
+/*
+ * 0.76.149 — the interior version of the world art pass.
+ *
+ * `lowPolyMap.ts` draws outdoor ground at 64 px a cell, so it can paint one light across a cell. An interior is
+ * drawn here at 16 px a tile, four times smaller, and every tile is its own little picture. The pass is therefore
+ * applied per tile, at the same corners and with smaller numbers, so that a room reads as one lit space instead of a
+ * grid of lit squares.
+ *
+ * The exact numbers, so the next interior pass can follow them without guessing:
+ *
+ * - Wash: every pixel of the tile is mixed toward the room tint. Default 10% and taken from the zone's own mood. A
+ *   room may override the tint and the strength by id in `ROOM_WASH`. Kept low: a room is dim, not hazy.
+ * - Light: one diagonal from the top-left corner of each tile to the bottom-right. `x + y <= 6` is the lit corner,
+ *   mixed 5% toward `#fff0d2`. The mid plane is untouched. `x + y >= 21` is the shaded corner, mixed 8% toward
+ *   `#2e3a5c`. The step between mid and shade is dithered: on `x + y` 19 and 20, every other 2x2 block gets that
+ *   shade at half strength, 4%. Nothing is a flat fill.
+ * - Enclosure: a tile that touches a wall is darkened toward `#12131c` in a four-pixel ramp off that side, 10%, 7%,
+ *   4%, 2%, so the light falls off toward the walls and the room does not float.
+ * - Seam: one pixel of `#1a1a2e` between a wall tile and a floor tile, drawn by the wall, never between two tiles of
+ *   the same kind. It is the thinnest line this renderer can draw; see the 0.76.149 release note for what that costs
+ *   on screen at 4x.
+ */
+const ROOM_LIT = '#fff0d2';
+const ROOM_LIT_MIX = 0.05;
+const ROOM_SHADE = '#2e3a5c';
+const ROOM_SHADE_MIX = 0.08;
+const ROOM_DITHER_MIX = 0.04;
+const ROOM_WALL = '#12131c';
+const ROOM_WALL_RAMP = [0.1, 0.07, 0.04, 0.02];
+export const ROOM_SEAM = '#1a1a2e';
+
+/** The wash of a room that has taken this pass. Any other interior keeps its own flat look. */
+export const ROOM_WASH = new Map<string, { tint: string; mix: number }>([
+  // Warm and dim: the tint is darker than the forge's own floor, so the room goes warmer without going brighter.
+  ['workshop', { tint: '#a0673a', mix: 0.16 }],
+  // The vault is the exception: its floor is dark brown, and a low wash over that stays brown, so this room takes a
+  // cold blue at 34% before the stone reads blue at all.
+  ['bell_vault', { tint: '#3f5375', mix: 0.34 }],
+]);
+
+/** What a tile needs to know about its room. `near` is which sides touch a wall: 1 up, 2 right, 4 down, 8 left. */
+export interface RoomLook {
+  tint: string;
+  mix: number;
+  near: number;
+}
+
+/** Wash, light, dither and wall falloff for one 16x16 interior tile. */
+function roomPass(g: Grid, room: RoomLook): void {
+  for (let y = 0; y < TILE; y++) {
+    for (let x = 0; x < TILE; x++) {
+      const px = g[y][x];
+      // Alpha strings are composite shadows, not palette colours; leave them alone.
+      if (!px || px[0] !== '#') continue;
+      let c = mix(px, room.tint, room.mix);
+      const d = x + y;
+      if (d <= 6) c = mix(c, ROOM_LIT, ROOM_LIT_MIX);
+      else if (d >= 21) c = mix(c, ROOM_SHADE, ROOM_SHADE_MIX);
+      else if (d >= 19 && (((x >> 1) + (y >> 1)) & 1) === 0) c = mix(c, ROOM_SHADE, ROOM_DITHER_MIX);
+      let wall = -1;
+      if (room.near & EDGE_UP) wall = Math.max(wall, y);
+      if (room.near & EDGE_LEFT) wall = Math.max(wall, x);
+      if (room.near & EDGE_RIGHT) wall = Math.max(wall, TILE - 1 - x);
+      if (room.near & EDGE_DOWN) wall = Math.max(wall, TILE - 1 - y);
+      if (wall >= 0 && wall < ROOM_WALL_RAMP.length) c = mix(c, ROOM_WALL, ROOM_WALL_RAMP[wall]);
+      put(g, x, y, c);
+    }
+  }
+}
+
+/** Wall 2, floor 0. Doors and stairs are floor: they are walked, and their own art frames them. */
+export function roomSurface(ch: string): number {
+  return ch === 'H' || ch === 'N' ? 2 : 0;
+}
+
+/** One pixel of navy where a wall meets a floor, drawn only by the wall tile. */
+export function roomSeams(map: Grid, tiles: string[]): void {
+  const rows = tiles.length;
+  const cols = tiles[0].length;
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const here = roomSurface(tiles[y][x]);
+      if (here === 0) continue;
+      const side = (dx: number, dy: number): boolean => {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (ny < 0 || ny >= rows || nx < 0 || nx >= cols) return false;
+        return roomSurface(tiles[ny][nx]) < here;
+      };
+      for (let i = 0; i < TILE; i++) {
+        if (side(0, -1)) put(map, x * TILE + i, y * TILE, ROOM_SEAM);
+        if (side(0, 1)) put(map, x * TILE + i, y * TILE + TILE - 1, ROOM_SEAM);
+        if (side(-1, 0)) put(map, x * TILE, y * TILE + i, ROOM_SEAM);
+        if (side(1, 0)) put(map, x * TILE + TILE - 1, y * TILE + i, ROOM_SEAM);
+      }
+    }
+  }
+}
+
 /** 16x16 GBA tile. Drawn at 4x in the world. */
 export function tileGrid(
   ch: string,
@@ -32,6 +131,7 @@ export function tileGrid(
   roof = false,
   edges = 0,
   frame = 0,
+  room?: RoomLook,
 ): Grid {
   const g = grid(TILE, TILE);
   const rnd = seeded(variant * 977 + ch.charCodeAt(0) * 31 + 7);
@@ -653,6 +753,8 @@ export function tileGrid(
     default:
       rect(g, 0, 0, TILE, TILE, pal.ground);
   }
+
+  if (room) roomPass(g, room);
 
   return g;
 }

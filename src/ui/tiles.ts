@@ -1,5 +1,6 @@
 import { blit, grid, toDataUrl } from '../game/pixel';
-import { TILE, tileGrid } from '../game/tileArt';
+import { ROOM_WASH, TILE, roomSeams, tileGrid } from '../game/tileArt';
+import type { RoomLook } from '../game/tileArt';
 import { tileAt } from '../game/zones';
 import type { Zone, ZonePalette } from '../game/zones';
 
@@ -34,7 +35,24 @@ export function tileLook(zone: Zone, x: number, y: number) {
       (tileAt(zone, x, y + 1) !== ch ? 4 : 0) |
       (tileAt(zone, x - 1, y) !== ch ? 8 : 0)
     : 0;
-  return { ch, roof, variant, edges, loop: TILE_ANIM[ch] };
+  return { ch, roof, variant, edges, loop: TILE_ANIM[ch], room: roomLook(zone, x, y) };
+}
+
+/**
+ * An interior tile's share of its room's light (0.76.149). Outdoor zones draw their own ground in `lowPolyMap.ts`,
+ * so this only ever answers for a room, and only for a room that has taken the pass.
+ */
+function roomLook(zone: Zone, x: number, y: number): RoomLook | undefined {
+  if (zone.kind !== 'interior') return undefined;
+  const wash = ROOM_WASH.get(zone.id);
+  if (!wash) return undefined;
+  const wall = (dx: number, dy: number): boolean => {
+    const ch = tileAt(zone, x + dx, y + dy);
+    return ch === 'H' || ch === 'N';
+  };
+  const near =
+    (wall(0, -1) ? 1 : 0) | (wall(1, 0) ? 2 : 0) | (wall(0, 1) ? 4 : 0) | (wall(-1, 0) ? 8 : 0);
+  return { tint: wash.tint, mix: wash.mix, near };
 }
 
 /**
@@ -52,12 +70,14 @@ export function zoneMapImage(zone: Zone): string {
         const look = tileLook(zone, x, y);
         blit(
           map,
-          tileGrid(look.ch, zone.palette, look.variant, look.roof, look.edges, 0),
+          tileGrid(look.ch, zone.palette, look.variant, look.roof, look.edges, 0, look.room),
           x * TILE,
           y * TILE,
         );
       }
     }
+    // The seam goes on after every tile is down: one pixel, drawn by the wall, only where a wall meets a floor.
+    if (zone.kind === 'interior' && ROOM_WASH.has(zone.id)) roomSeams(map, zone.tiles);
     return toDataUrl(map);
   });
 }

@@ -1,3 +1,24 @@
+## [0.76.149] — The interior pass gets its method: Rook's Workshop and The Bell Vault
+
+### Added
+- The interior version of the stage-3 world pass, in `src/game/tileArt.ts` (`roomPass`, `roomSeams`, `ROOM_WASH`) and
+  wired per room in `src/ui/tiles.ts`: a per-room wash, one diagonal light per 16x16 tile (lit corner 5% toward
+  `#fff0d2`, shaded corner 8% toward `#2e3a5c`, the step dithered at 4% on `x + y` 19-20), a four-pixel falloff toward
+  walls (10/7/4/2%), and one pixel of `#1a1a2e` where a wall meets a floor, drawn by the wall only.
+- Rook's Workshop takes a warm dim wash `#a0673a` at 16%: warmer, same value, so the forge light does not brighten it.
+- The Bell Vault takes a cold blue wash `#3f5375` at 34%: the first room with no sky, measured bluer and darker than
+  Vesper Keep's ground.
+
+### Fixed
+- The brief called bell_vault the last outdoor zone; it is `kind: 'interior'` and drawn by `tileArt.ts`, so it was
+  done with the interior method. The outdoor ground pass finished at vesper_keep in 0.76.148.
+
+### Notes
+- Interiors are drawn at 4x, so a 1 px seam is 4 screen px and a 2x2 dither is 8: both are heavier than outdoors.
+  The seam is kept to walls only, and no line is drawn between two floor tiles.
+- No collision, footprint, prop or gameplay value changed.
+- No pack.
+
 ## [0.76.148] — The fps column measures the frame window, and Highfen, Thornhollow and Vesper Keep take their ground
 
 ### Fixed
