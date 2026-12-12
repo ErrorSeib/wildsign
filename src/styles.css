@@ -5111,3 +5111,10 @@ html.fx-lite .arena-rays {
   flex: 1; background: transparent; border: 0; outline: none;
   color: #eef4fb; font: inherit;
 }
+.rule-chip {
+  font-family: var(--pixel);
+  font-size: var(--t-xs);
+  color: #e8c26a;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}

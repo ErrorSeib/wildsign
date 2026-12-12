@@ -1,10 +1,11 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { ZONES, START_ZONE, START_POS, WALKABLE, blockedAt } from '../src/game/zones';
+import { ZONES, START_ZONE, START_POS, WALKABLE, blockedAt, trainerClassOf, TrainerDef } from '../src/game/zones';
 import { HUB_DOORS, HUB_INTERIOR_IDS, HUB_ROOM_SPECS } from '../src/game/interiors';
 import { ITEMS } from '../src/game/items';
 import { shelvesForShop, stockForShop } from '../src/game/shopStock';
+import { WARDEN_RULES } from '../src/game/wardenRule';
 import type { Zone } from '../src/game/zones';
 import { SPECIES, SPECIES_BY_NAME, DEX_COUNT } from '../src/game/creatures';
 import { MOVES } from '../src/game/moves';
@@ -358,12 +359,30 @@ for (const shop of shopObjects) {
       else if (item.kind === 'key') {
         fail(`shop: ${shop.id} sells ${id}, which is a key item (a key is found, not bought)`);
       }
+      // v0.76.201: and a Warden's seal is a gift. It has a price field of 0 and must never appear on a shelf.
+      else if (id === 'warden_seal') {
+        fail(`shop: ${shop.id} sells warden_seal, which is a gift and never stock`);
+      }
     }
     const key = [...stock].sort().join(',');
     const twin = stockLists.get(key);
     if (twin) fail(`shop: ${shop.id} sells the same list as ${twin}`);
     stockLists.set(key, shop.id);
   }
+}
+
+// ------------------------------------------------------------- warden rules
+// v0.76.201: every Warden carries a rule, and the rule is one this build knows. A Warden with no rule is the
+// old eight-identical-fights problem; a rule id with no entry is a fight whose marker can never appear.
+const wardenDefs = Object.values(ZONES).flatMap((zone) =>
+  ((zone.objects ?? []) as unknown as { trainer?: TrainerDef }[])
+    .map((o) => o.trainer)
+    .filter((t): t is TrainerDef => !!t && trainerClassOf(t) === 'warden'),
+);
+if (wardenDefs.length === 0) fail('warden: no Warden is placed, so the rule check tests nothing');
+for (const def of wardenDefs) {
+  if (!def.rule) fail(`warden: ${def.id} has no rule`);
+  else if (!WARDEN_RULES[def.rule]) fail(`warden: ${def.id} carries the unknown rule ${def.rule}`);
 }
 for (const name of authoredActSpecies()) {
   if (!SPECIES_BY_NAME[name]) fail(`act: authored acts for ${name}, which is not in the roster`);

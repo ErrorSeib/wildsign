@@ -57,6 +57,7 @@ import { sfx } from './sfx';
 import { effWord } from './types';
 import { WEATHER_LABEL, WEATHER_OPEN } from './weather';
 import { stockForShop } from './shopStock';
+import { ruleById } from './wardenRule';
 
 /** The pre-slot single autosave, copied into a slot the first time v0.17 runs. */
 export const LEGACY_SAVE_KEY = 'wildsign-save-v1';
@@ -186,6 +187,9 @@ export interface BattleState {
   queue: string[];
   phase: 'busy' | 'choose' | 'bag' | 'party' | 'over';
   mustSwitch: boolean;
+  /** 0.76.201: turns taken while a Warden rule is live, and whether a one-shot rule has been spent. */
+  ruleTurn?: number;
+  ruleSpent?: boolean;
   xpPool: number;
   events: BattleEvent[];
   over?: {
@@ -1637,6 +1641,8 @@ export class Game {
       events: [],
       phase: 'busy',
       mustSwitch: false,
+      ruleTurn: 0,
+      ruleSpent: false,
       xpPool: 0,
     };
     this.screen = 'battle';
@@ -1668,6 +1674,12 @@ export class Game {
     if (opts.kind === 'wild') {
       intro.push(battleBanter(speciesOf(opts.foe)));
       intro.push(wildFieldNote(speciesOf(opts.foe)));
+    }
+    // 0.76.201: a Warden's rule is read out before the first turn, and a stance rule takes its stage now.
+    const rule = ruleById(opts.trainer?.rule);
+    if (opts.kind === 'trainer' && rule) {
+      intro.push(`RULE — ${rule.name}: ${rule.line}`);
+      if (rule.id === 'stance' && this.battle) this.battle.stages.foe.def += 1;
     }
     this.touch();
     this.pushLines([...intro, `Go on, ${displayName(active)}!`], () => {
@@ -2106,6 +2118,25 @@ export class Game {
         lines.push(`${name} is hurt by poison!`);
       }
     }
+    // 0.76.201: the two Warden rules that land at the end of a turn.
+    const b = this.battle;
+    const rule = ruleById(b?.trainer?.rule);
+    if (!b || !rule || foe.hp <= 0) return;
+    if (rule.id === 'rally') {
+      b.ruleTurn = (b.ruleTurn ?? 0) + 1;
+      if (b.ruleTurn % 3 === 0) {
+        b.stages.foe.atk = Math.min(3, b.stages.foe.atk + 1);
+        lines.push(`Rally Cry: ${b.foeName} lifts its Attack.`);
+      }
+    } else if (rule.id === 'grudge' && !b.ruleSpent) {
+      const max = statsOf(foe).maxHp;
+      if (foe.hp > 0 && foe.hp <= Math.floor(max / 3)) {
+        const mend = Math.max(1, Math.floor(max / 8));
+        foe.hp = Math.min(max, foe.hp + mend);
+        b.ruleSpent = true;
+        lines.push(`Long Grudge: ${b.foeName} mends ${mend} HP and keeps standing.`);
+      }
+    }
   }
 
   private resolveFaints(): void {
@@ -2538,6 +2569,16 @@ export class Game {
   useBattleItem(itemId: string): void {
     const b = this.battle;
     if (!b || b.phase !== 'choose') return;
+    // 0.76.201: Sealed Bag. The bag is closed for the whole fight, and the player is told why.
+    if (b.trainer?.rule === 'sealed-bag') {
+      this.pushLines(['The Warden has sealed your bag. No items this fight.'], () => {
+        if (this.battle) {
+          this.battle.phase = 'choose';
+          this.touch();
+        }
+      });
+      return;
+    }
     const item = getItem(itemId);
     if ((this.s.bag[itemId] ?? 0) <= 0) return;
     if (item.kind === 'device') {

@@ -1,3 +1,4 @@
+import type { WardenRuleId } from './wardenRule';
 import { NORTH_ZONES } from './north';
 import { HUB_DOORS, HUB_INTERIORS } from './interiors';
 import { scaleCampaignTrainers } from './campaign';
@@ -31,6 +32,11 @@ export interface WarpDef {
 
 export interface TrainerDef {
   id: string;
+  /**
+   * 0.76.201: the Warden's rule. Only a Warden carries one, and the content audit fails if a Warden has none.
+   * The id resolves in `wardenRule.ts`, so an unknown rule is a failure too.
+   */
+  rule?: WardenRuleId;
   name: string;
   title?: string;
   team: { species: string; level: number }[];
@@ -1709,6 +1715,7 @@ const BASE_ZONES: Record<string, Zone> = {
         hair: '#8a8378',
         trainer: {
           id: 'coyle',
+          rule: 'sealed-bag',
           name: 'Coyle',
           title: 'Foundry-warden',
           team: [
@@ -1986,6 +1993,7 @@ const BASE_ZONES: Record<string, Zone> = {
         hair: '#b9b3a2',
         trainer: {
           id: 'serle',
+          rule: 'stance',
           name: 'Serle',
           title: 'Gate-warden',
           team: [

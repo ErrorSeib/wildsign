@@ -16,8 +16,14 @@ const ALDER_HOLLOW = ['field_orb', 'salve', 'antidote'];
 /** Under the slag: orbs cheap, salves dear, and the devices the mine hands out. */
 const SLAGMOOR = ['field_orb', 'poultice', 'burn_balm', 'cinder_capsule', 'bedrock_cask'];
 
+/** 0.76.201: Seppa's deep shelf, opened by the `sigilFoundry` the yard's Warden hands over. */
+const SLAGMOOR_AFTER = ['field_orb', 'poultice', 'burn_balm', 'cinder_capsule', 'bedrock_cask', 'panacea', 'spark'];
+
 /** The north road: Osric sees every cart, so he trades in devices. */
 const BELLWETHER = ['field_orb', 'salve', 'poultice', 'wake_bell', 'volt_coil', 'gale_net'];
+
+/** 0.76.201: Osric's deep shelf, opened by the `sigilBell` the town's Warden hands over. */
+const BELLWETHER_AFTER = ['field_orb', 'salve', 'poultice', 'wake_bell', 'volt_coil', 'gale_net', 'panacea', 'spark'];
 
 /** Saltmarch: everything on the shelf survives water. */
 const SALTMARCH = ['tide_orb', 'frost_prism', 'thaw_draught', 'salve', 'poultice', 'panacea'];
@@ -81,12 +87,16 @@ export const SHOP_STOCK = [
  */
 export function stockForShop(id: string, flags?: Record<string, unknown>): string[] {
   if (id === 'keep_shop') return flags?.endingChapterOne ? VESPER_KEEP_AFTER : VESPER_KEEP_BEFORE;
+  if (id === 'shop_seppa') return flags?.sigilFoundry ? SLAGMOOR_AFTER : SLAGMOOR;
+  if (id === 'bell_shop') return flags?.sigilBell ? BELLWETHER_AFTER : BELLWETHER;
   return SHOP_STOCKS[id] ?? SHOP_STOCK;
 }
 
 /** Every shelf a shop can show, for the audit: the base shelf and the post-ending one. */
 export function shelvesForShop(id: string): string[][] {
-  const base = stockForShop(id);
-  const late = stockForShop(id, { endingChapterOne: true });
-  return base === late ? [base] : [base, late];
+  const shelves = new Map<string, string[]>();
+  const all = { endingChapterOne: true, sigilFoundry: true, sigilBell: true };
+  shelves.set(stockForShop(id).join(','), stockForShop(id));
+  shelves.set(stockForShop(id, all).join(','), stockForShop(id, all));
+  return [...shelves.values()];
 }

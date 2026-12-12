@@ -1,3 +1,4 @@
+import { ruleById } from '../game/wardenRule';
 import { useEffect, useRef, useState } from 'react';
 import { displayName, speciesOf, statsOf } from '../game/creature';
 import { actionForCode } from '../game/keys';
@@ -409,6 +410,11 @@ export function BattleView() {
         <div className="info-types">
           <TypeChips types={foeSpecies.types} small />
           <StatusChip status={b.foe.status} />
+          {ruleById(b.trainer?.rule) ? (
+            <span className="rule-chip" title={ruleById(b.trainer?.rule)?.line}>
+              RULE · {ruleById(b.trainer?.rule)?.hud}
+            </span>
+          ) : null}
           {spareReady ? (
             <span className="calm-chip" title="Calm enough to spare">
               CALM

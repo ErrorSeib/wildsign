@@ -353,6 +353,7 @@ export const NORTH_ZONES: Record<string, Zone> = {
         hair: '#2f2418',
         trainer: {
           id: 'iris',
+          rule: 'rally',
           name: 'Iris',
           title: 'Bell-warden',
           team: [
@@ -706,6 +707,7 @@ export const NORTH_ZONES: Record<string, Zone> = {
         hair: '#cfc9bb',
         trainer: {
           id: 'odo',
+          rule: 'grudge',
           name: 'Odo',
           title: 'Salt-warden',
           team: [
@@ -853,6 +855,7 @@ export const NORTH_ZONES: Record<string, Zone> = {
         hair: '#2c2018',
         trainer: {
           id: 'tace',
+          rule: 'rally',
           name: 'Tace',
           title: 'Forge-warden',
           team: [
@@ -1000,6 +1003,7 @@ export const NORTH_ZONES: Record<string, Zone> = {
         hair: '#b9b3a2',
         trainer: {
           id: 'maud',
+          rule: 'grudge',
           name: 'Maud',
           title: 'Fen-warden',
           team: [
@@ -1133,6 +1137,7 @@ export const NORTH_ZONES: Record<string, Zone> = {
         hair: '#d0c8b8',
         trainer: {
           id: 'bram',
+          rule: 'stance',
           name: 'Bram',
           title: 'Hedge-warden',
           team: [
@@ -1259,6 +1264,7 @@ export const NORTH_ZONES: Record<string, Zone> = {
         hair: '#d8d0c0',
         trainer: {
           id: 'aurel',
+          rule: 'sealed-bag',
           name: 'Aurel Vane',
           title: 'Provost of the Ashguild',
           team: [

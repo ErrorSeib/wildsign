@@ -1,3 +1,20 @@
+## [0.76.201] — A rule for every Warden, and two more deep shelves
+
+### Added
+- Eight Warden rules from a fixed set of four: Held Stance (`stance`, guard up from the first turn), Sealed Bag
+  (`sealed-bag`, no items all fight), Rally Cry (`rally`, Attack +1 every third turn) and Long Grudge
+  (`grudge`, one mend of an eighth when it drops to a third). The rule is read out in the battle intro and
+  marked in the HUD for the whole fight.
+- Seppa's shelf opens on `sigilFoundry` and Osric's on `sigilBell`, the same way the Keep's opens on
+  `endingChapterOne`. Seppa goes 5 to 7 items, Osric 6 to 8.
+
+### Fixed
+- The content audit fails if a Warden has no rule, if a rule is not in the table, and if `warden_seal` is on
+  any shelf. Each was proved by planting the fault and reading the failure.
+
+### Note
+- Shop at 1024 x 600: eight rows measure 542 in 542 with 12px clear, and it does not need to scroll.
+
 ## [0.76.200] — The menus at 720p, and the Keep's second shelf
 
 ### Fixed
