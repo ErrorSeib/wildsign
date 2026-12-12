@@ -425,6 +425,8 @@ function summarise(rows: SpriteCheck[], cap: number) {
     overCap: rows.filter((r) => r.over).map((r) => `${r.name} ${r.colours}`),
     offPaletteSprites: off.length,
     offPaletteColours: [...new Set(off.flatMap((r) => r.offPalette))].sort(),
+    // Which sprite uses which undeclared tone, so the next person knows what to add and where.
+    offPaletteDetail: off.map((r) => `${r.name} uses ${r.offPalette.join(' ')}`),
     worst: rows.slice().sort((a, b) => b.colours - a.colours).slice(0, 10).map((r) => `${r.name} ${r.colours}`),
   };
 }
@@ -501,7 +503,9 @@ if (artGateFails > 0) {
   console.error(
     `art audit: ${artGateFails} failure(s) - people over cap ${peopleAudit.overCap.length}, props over ` +
       `cap ${propAudit.overCap.length}, people off-palette ${peopleAudit.offPaletteSprites}, props ` +
-      `off-palette ${propAudit.offPaletteSprites}`,
+      `off-palette ${propAudit.offPaletteSprites}. Add a prop tone to WORLD_PALETTE in src/ui/propArt.ts, ` +
+      `a person tone to the person palette in scripts/art-audit.ts. What is outside: ` +
+      `${[...propAudit.offPaletteDetail, ...peopleAudit.offPaletteDetail].join('; ') || 'nothing'}`,
   );
   process.exitCode = 1;
 }

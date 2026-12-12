@@ -667,20 +667,7 @@ for (const zone of Object.values(ZONES)) {
 }
 check('every door lands on standable ground', badLanding.length === 0, badLanding.slice(0, 5).join(' '));
 
-// A prop is solid now, so it must never stand on a door, an interactable or the
-// tile the player starts on — that is exactly how a door becomes unreachable.
-const badProp: string[] = [];
-for (const zone of Object.values(ZONES)) {
-  for (const d of zone.decor ?? []) {
-    const onWarp = zone.warps.some((w) => w.x === d.x && w.y === d.y);
-    const onObj = zone.objects.some((o) => o.x === d.x && o.y === d.y);
-    const onStart = zone.id === START_ZONE && d.x === START_POS.x && d.y === START_POS.y;
-    // A prop on a wall or in water is inert: the tile is blocked already, so it
-    // cannot seal anything. What matters is the tiles a player has to stand on.
-    if (onWarp || onObj || onStart) badProp.push(`${zone.id}:${d.kind}@${d.x},${d.y}`);
-  }
-}
-check('no prop on a door or an interactable', badProp.length === 0, badProp.join(' '));
+// The prop clash check is further down, in one place, and covers doors, interactables and the spawn.
 
 // Every zone has to be leavable. The Foundry Yard shipped with a wall of trees
 // on every edge and one warp in, which made it a cell.

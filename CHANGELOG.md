@@ -1,3 +1,16 @@
+## [0.76.193] — The whole game, looked at zone by zone
+
+### Changed
+- The art audit now names what is outside a palette: `prop:lamp uses #f0c46a`, plus the instruction to add
+  a prop tone to `WORLD_PALETTE` in `src/ui/propArt.ts`. Proven by removing a tone and reading the failure.
+- The older `no prop on a door or an interactable` check is folded into the clash check, so one clash makes
+  one failure line. The suite is 829 checks.
+- `snapTone` is memoised by input hex, so the light pass walks the 149-tone palette once per distinct tone
+  instead of once per pixel.
+- Looked at, not changed: 36 zone shots at 1x, one per zone, stitched into one labelled sheet. Faults found
+  are written down in the review notes and are not fixed here.
+- No art changed this pass. No stat, move, encounter, price, room, tile or layout changed. No pack.
+
 ## [0.76.192] — The palette closes, and a prop may not stand on a door
 
 ### Changed

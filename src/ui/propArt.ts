@@ -432,8 +432,14 @@ export function propGrid(kind: DecorKind): Grid {
  * shaded pixel lands on a tone that `WORLD_PALETTE` already carries, so the declared list stays the whole
  * truth about the world set. Distance is plain squared RGB distance, which is close enough at this size.
  */
+const SNAP_CACHE = new Map<string, string>();
+
 function snapTone(hex: string): string {
   const key = hex.toLowerCase();
+  // 0.76.193: memoised. The light pass asks for the same derived tone on every patch of the same material,
+  // and the search is a linear walk of the whole palette, so the answer is cached once per input.
+  const cached = SNAP_CACHE.get(key);
+  if (cached) return cached;
   let best = key;
   let bestD = Infinity;
   const r0 = parseInt(key.slice(1, 3), 16);
@@ -447,6 +453,7 @@ function snapTone(hex: string): string {
     const d = dr * dr + dg * dg + db * db;
     if (d < bestD) { bestD = d; best = t; }
   }
+  SNAP_CACHE.set(key, best);
   return best;
 }
 
