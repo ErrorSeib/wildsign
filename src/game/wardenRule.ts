@@ -43,7 +43,7 @@ export const WARDEN_RULES: Record<WardenRuleId, WardenRule> = {
     id: 'rally',
     name: 'Rally Cry',
     line: 'Every third turn it rallies: its Attack rises one stage.',
-    hud: 'rallies every 3rd turn',
+    hud: 'rallies on turn 3',
   },
   grudge: {
     id: 'grudge',

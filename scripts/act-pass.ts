@@ -11,6 +11,7 @@
 import { EFFECTS, MERCY_CALM, actsFor, authoredActSpecies, spareCalm } from '../src/game/act';
 import { makeCreature, statsOf } from '../src/game/creature';
 import { SPECIES, speciesByName } from '../src/game/creatures';
+import { ZONES } from '../src/game/zones';
 import type { Game as StoreGame } from '../src/game/store';
 
 // --- browser stubs, installed before the store module loads ------------------
@@ -243,6 +244,134 @@ for (const name of authoredActSpecies()) {
     'an unready spare costs the turn',
     game.s.party[0].hp < hpBefore,
     `${hpBefore} to ${game.s.party[0].hp}`,
+  );
+}
+
+// ---------------------------------------------------------------- warden rules
+//
+// v0.76.202: the four Warden rules are proved in the engine, not by driving the browser. A turn here is
+// `useBattleMove`, the same function the UI calls, and the dialog queue is drained between turns so each one
+// is a complete turn.
+
+function drain(game: StoreGame): void {
+  for (let i = 0; i < 400 && game.dialog; i++) game.advanceDialog();
+}
+
+function wardenFight(trainerId: string): Handle {
+  const zone = Object.values(ZONES).find((z) =>
+    (z.objects ?? []).some((o) => o.kind === 'trainer' && o.trainer?.id === trainerId),
+  );
+  const obj = (zone?.objects ?? []).find((o) => o.kind === 'trainer' && o.trainer?.id === trainerId);
+  const def = obj?.trainer;
+  if (!def) throw new Error(`no trainer ${trainerId}`);
+  const team = def.team.map((m) => makeCreature(speciesByName(m.species).id, m.level));
+  const game = new Game();
+  game.newGame({ name: 'Rule Pass' });
+  game.s.party = [makeCreature(speciesByName('Spriglet').id, 70)];
+  game.debugBattle({ kind: 'trainer', foe: team[0], foeTeam: team, trainer: def });
+  drain(game);
+  return { game };
+}
+
+// 1. Held Stance: the stage is on the foe at the moment the fight starts.
+{
+  const { game } = wardenFight('serle');
+  const def = game.battle?.stages.foe.def ?? null;
+  check('warden rule: Held Stance starts the foe one Defence stage up', def === 1, String(def));
+  console.log(`rule test: Held Stance - foe Defence stage at start = ${def} (expected 1)`);
+}
+
+// 2. Rally Cry: Attack is up on turn three and not on turn two.
+//
+// A fainted foe does NOT tick the counter: the tick sits behind the `foe.hp <= 0` return in
+// `endOfTurnTicks`, so a Warden that has just fainted cannot rally on its way out.
+{
+  const { game } = wardenFight('iris');
+  const b = game.battle!;
+  const keeper = () => {
+    game.s.party[0].hp = statsOf(game.s.party[0]).maxHp;
+    b.foe.hp = statsOf(b.foe).maxHp;
+    b.phase = 'choose';
+  };
+  keeper();
+  game.useBattleMove(0);
+  drain(game);
+  keeper();
+  game.useBattleMove(0);
+  drain(game);
+  const afterTwo = b.stages.foe.atk;
+  keeper();
+  game.useBattleMove(0);
+  drain(game);
+  const afterThree = b.stages.foe.atk;
+  const turns = b.ruleTurn ?? 0;
+  check('warden rule: Rally Cry holds its Attack stage on turn two', afterTwo === 0, String(afterTwo));
+  check('warden rule: Rally Cry lifts Attack on turn three', afterThree === 1, String(afterThree));
+  check('warden rule: Rally Cry counts its own turns', turns === 3, String(turns));
+  console.log(
+    `rule test: Rally Cry - Attack stage after 2 turns = ${afterTwo}, after 3 turns = ${afterThree}, own turn count = ${turns}`,
+  );
+}
+
+// 3. Long Grudge: one mend at a third, and never a second one.
+//
+// This one calls the engine's own end-of-turn tick, not a whole attack turn: a level-70 party kills a Warden
+// that is down to a third before the tick runs, and a level-5 party faints to the Warden's own move, which
+// ends the fight. The tick is the function a real turn calls, so the rule itself is proved here.
+{
+  const { game } = wardenFight('odo');
+  const b = game.battle!;
+  const max = statsOf(b.foe).maxHp;
+  const mend = Math.max(1, Math.floor(max / 8));
+  const tick = (): string[] => {
+    const lines: string[] = [];
+    (game as unknown as { endOfTurnTicks: (a: unknown, f: unknown, l: string[]) => void }).endOfTurnTicks(
+      game.s.party[0],
+      b.foe,
+      lines,
+    );
+    return lines;
+  };
+  const mendLine = (line: string) => /^Long Grudge:/.test(line);
+  b.foe.hp = 1;
+  const first = tick();
+  const firstHp = b.foe.hp;
+  const spent = b.ruleSpent === true;
+  b.foe.hp = 1;
+  const second = tick();
+  const secondHp = b.foe.hp;
+  check('warden rule: Long Grudge mends once at a third', first.filter(mendLine).length === 1, JSON.stringify(first));
+  check('warden rule: Long Grudge marks itself spent', spent, String(b.ruleSpent));
+  check('warden rule: Long Grudge never mends twice', second.filter(mendLine).length === 0, JSON.stringify(second));
+  check('warden rule: Long Grudge mends an eighth of max HP', firstHp === 1 + mend, `${firstHp} vs ${1 + mend}`);
+  check('warden rule: Long Grudge leaves a spent fight alone', secondHp === 1, String(secondHp));
+  console.log(
+    `rule test: Long Grudge - mend raised HP 1 to ${firstHp} (+${mend} of ${max}), spent = ${spent}, second tick lines = ${second.filter(mendLine).length}`,
+  );
+}
+
+// 4. Sealed Bag: the item is refused in a Warden fight and works in a wild one.
+{
+  const { game } = wardenFight('coyle');
+  const b = game.battle!;
+  game.s.bag.salve = 2;
+  game.s.party[0].hp = 1;
+  b.foe.hp = statsOf(b.foe).maxHp;
+  b.phase = 'choose';
+  game.useBattleItem('salve');
+  drain(game);
+  const sealedCount = game.s.bag.salve;
+  check('warden rule: Sealed Bag keeps the item in the bag', sealedCount === 2, String(sealedCount));
+
+  const wild = wildBattle('Fernick', 20);
+  wild.game.s.bag.salve = 2;
+  wild.game.s.party[0].hp = 1;
+  wild.game.battle!.phase = 'choose';
+  wild.game.useBattleItem('salve');
+  drain(wild.game);
+  check('warden rule: a wild fight still uses the item', wild.game.s.bag.salve === 1, String(wild.game.s.bag.salve));
+  console.log(
+    `rule test: Sealed Bag - items left after the attempt = ${sealedCount} (expected 2), wild fight leaves ${wild.game.s.bag.salve} (expected 1)`,
   );
 }
 

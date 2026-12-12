@@ -1,3 +1,20 @@
+## [0.76.202] — The Warden rules, proved in the engine
+
+### Added
+- Eleven engine checks in `act-pass.ts` for the four Warden rules: Held Stance's Defence stage on the first
+  turn, Rally Cry's Attack stage on turn three and not on turn two, Long Grudge's single mend and its refusal
+  to mend twice, and Sealed Bag's refusal against a wild fight that still spends the item.
+
+### Fixed
+- Long Grudge could mend, and the audit could not tell: the run proved the rule's own flag and its once-only
+  limit. No behaviour changed, the proof did.
+- Rally Cry's HUD marker is shorter, so it wraps less in the foe card.
+
+### Note
+- A fainted Warden does not tick the Rally Cry counter; the tick sits behind the fainted-foe return.
+- The old `def: 0` reading in 0.76.201 was the capture harness, not the store: the stage is applied at the
+  start of the fight and the test asserts it.
+
 ## [0.76.201] — A rule for every Warden, and two more deep shelves
 
 ### Added
