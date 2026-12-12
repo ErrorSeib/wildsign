@@ -4615,11 +4615,16 @@ function pebblitCobble(ctx: Ctx): void {
   poly(g, [[20, cy + 5], [21, cy - 3], [28, cy - 6], [37, cy - 4], [40, cy + 2], [36, cy + 6], [24, cy + 7]], mid);
   stoneFace(g, 22, cy - 3, 8, 7, lit, lighten(mid, 0.08), edge);
   stoneFace(g, 30, cy - 4, 8, 8, lit, mid, edge);
-  // The brow: one flat face standing out over the eyes.
-  rect(g, 24, cy - 5, 12, 2, lit);
-  thickLine(g, 24, cy - 3, 36, cy - 3, 1, edge);
-  rect(g, 27, cy - 1, 2, 2, edge);
-  rect(g, 32, cy - 1, 2, 2, edge);
+  // The brow: one flat face standing out over the socket (0.76.184).
+  rect(g, 25, cy - 8, 12, 2, lit);
+  thickLine(g, 25, cy - 6, 37, cy - 6, 1, edge);
+  // A socket cut into the top stone, with the family face in it, so the face is not lost between the
+  // stones at 1x (0.76.184).
+  rect(g, 26, cy - 5, 11, 7, mix(mid, INK, 0.55));
+  gloomFace(g, 31, cy - 1, p);
+  // The stone keeps one lit facet on each side of the socket, so it is a cobble and not a box.
+  poly(g, [[21, cy - 2], [24, cy - 4], [25, cy + 1], [22, cy + 3]], lit);
+  poly(g, [[39, cy - 1], [40, cy + 2], [37, cy + 4], [36, cy]], lighten(mid, 0.1));
   rect(g, 20, ground - 1, 21, 1, edge);
   void frame;
   ctx.geo = { cx: 30, cy, rx: 10, ry: 7, hx: 31, hy: cy - 2, hr: 5, legTop: cy + 4, ground };
@@ -4888,8 +4893,14 @@ function marlbugGrub(ctx: Ctx): void {
   poly(g, [[18, cy + 4], [19, cy - 2], [26, cy - 4], [38, cy - 3], [43, cy + 1], [41, cy + 5], [22, cy + 6]], mid);
   rect(g, 21, cy, 18, 2, lit);
   for (const x of [22, 27, 32, 37]) rect(g, x, cy + 5, 1, ground - cy - 5, edge);
-  rect(g, 40, cy - 1, 2, 2, edge);
-  rect(g, 39, cy - 3, 4, 1, INK);
+  // One plate stands taller than the rest, so the profile is not a flat grub line beside Duskwisp's
+  // cowl (0.76.184).
+  poly(g, [[28, cy - 2], [29, cy - 8], [34, cy - 8], [35, cy - 2]], lit);
+  thickLine(g, 29, cy - 8, 34, cy - 8, 1, edge);
+  put(g, 30, cy - 7, lighten(lit, 0.25));
+  // A socket in the body, with the family face in it.
+  rect(g, 34, cy - 3, 9, 7, mix(mid, INK, 0.5));
+  gloomFace(g, 38, cy, p);
   rect(g, 18, ground - 1, 26, 1, edge);
   void frame;
   ctx.geo = { cx: 30, cy, rx: 13, ry: 5, hx: 41, hy: cy - 1, hr: 5, legTop: cy + 5, ground };
@@ -8074,8 +8085,9 @@ function gulpMouth(ctx: Ctx): void {
   const edge = mix(p.dark, INK, 0.5);
   const mcx = 31 + Math.round(bob / 3);
   const mcy = 28 + bob;
-  const rx = 18 + yawn;
-  const ry = 15 + yawn;
+  // Wider than tall, so the lip is an oval and not a porthole (0.76.184).
+  const rx = 19 + yawn;
+  const ry = 14 + yawn;
   // A floating mouth that opens at the viewer: an outer lip ring, a pale inner lip, a dark cavity, and
   // teeth that point in from the rim. The mouth is the whole animal; the body is a small sack under it,
   // an afterthought, as the field note says (0.76.183).
@@ -8118,6 +8130,12 @@ function gulpMouth(ctx: Ctx): void {
   poly(g, [[mcx - 9, neck + 6], [mcx - 14, neck + 2], [mcx - 10, neck + 11]], p.dark);
   poly(g, [[mcx + 7, neck + 9], [mcx + 15, neck + 13], [mcx + 8, neck + 15]], p.dark);
   rect(g, mcx - 12, ground - 1, 26, 1, edge);
+  // A notch cut up into the lower lip, in the dark of the mouth, so the ring reads as a mouth that
+  // opens and not as a window (0.76.184).
+  rect(g, mcx - 2, mcy + ry - 4, 5, 5, mix(p.dark, INK, 0.6));
+  rect(g, mcx - 1, mcy + ry - 2, 3, 3, mix(p.dark, INK, 0.6));
+  put(g, mcx - 2, mcy + ry - 5, edge);
+  put(g, mcx + 2, mcy + ry - 5, edge);
   // The rim highlight and one shade at the hinge, so the ring reads as a lip and not a flat circle.
   thickLine(g, mcx - rx + 3, mcy - 2, mcx - rx + 5, mcy + 6, 1, p.light);
   put(g, mcx + rx - 4, mcy - 4, p.belly);
@@ -15977,6 +15995,7 @@ function shadelingHero(ctx: Ctx): void {
   const shade = mix(p.dark, INK, 0.45);
   const rim = lighten(p.belly, 0.22);
   const glow = lighten(p.belly, 0.35);
+
   const white = lighten(p.belly, 0.5);
   const edge = INK;
   // The tail: three clumps of fur, each thicker than the last, curling up the left side.
@@ -16031,7 +16050,11 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     // 0.76.183: hand-drawn code art is the goal. Snowveil and Gulpip are drawn by their plans.
     'Snowveil', 'Gulpip',
     // 0.76.183: the four dark species whose faults are named in the brief are drawn in code now.
-    'Shadeling', 'Sablet', 'Grimlet', 'Nocturne',
+    'Shadeling', 'Sablet', 'Grimlet', 'Nocturne', 'Pebblit',
+    // 0.76.184: Marlbug led the worst pair with Duskwisp at 0.894. Its plan carries the face now.
+    'Marlbug',
+    // 0.76.184: the fresh look. Both had a face made of blocks; the plans carry the family face now.
+    'Dimmoth', 'Veilpup',
   ]);
   const generated = SKIP_GENERATED.has(species.name) ? null : generatedGrid(species.name, frame, mood);
   if (generated) {
@@ -16133,6 +16156,18 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     // 0.76.183: the mouth is the animal. Rewritten from the field note after the wedge of 0.76.182, and
     // forced first so the route branch for a gulper cannot shadow it.
     gulpMouth(ctx);
+  } else if (species.name === 'Dimmoth' && activeMode() !== 'old') {
+    // 0.76.184: the fresh look found the face was two white blocks. A socket holds the family face.
+    dimmothFold(ctx);
+  } else if (species.name === 'Veilpup' && activeMode() !== 'old') {
+    // 0.76.184: same fault on the pup. A socket on the head holds the family face.
+    veilpupCloth(ctx);
+  } else if (species.name === 'Marlbug' && activeMode() !== 'old') {
+    // 0.76.184: the worst pair with Duskwisp in idle f6. A taller plate and a face in a socket.
+    marlbugGrub(ctx);
+  } else if (species.name === 'Pebblit' && activeMode() !== 'old') {
+    // 0.76.184: the face was lost between the stones. A socket in the top stone holds it.
+    pebblitCobble(ctx);
   } else if (species.name === 'Shadeling' && activeMode() !== 'old') {
     // 0.76.183: the horns folded into the head in the faint squash. They are drawn clear of the crown.
     shadelingMist(ctx);
@@ -17199,8 +17234,10 @@ function shadelingMist(ctx: Ctx): void {
   // Two horns, drawn after the puffs and rooted on the crown with one ink pixel under each, so the
   // faint squash cannot fold them into the head (0.76.183).
   for (const d of [-1, 1]) {
-    thickLine(g, 32 + d * 4, cy - 5, 32 + d * 6, cy - 12, 1, fill);
-    thickLine(g, 32 + d * 6, cy - 12, 32 + d * 5, cy - 15, 1, rim);
+    // Shortened by two pixels in 0.76.184: at 1x the long ones read as antennae, and the field note is
+    // horns. Each still starts one ink pixel above the fill, so the faint squash cannot fold it in.
+    thickLine(g, 32 + d * 4, cy - 5, 32 + d * 6, cy - 10, 1, fill);
+    thickLine(g, 32 + d * 6, cy - 10, 32 + d * 5, cy - 12, 1, rim);
     put(g, 32 + d * 4, cy - 4, INK);
   }
   gloomFace(g, 32, cy - 1, p);
@@ -17218,6 +17255,7 @@ function duskwispCowl(ctx: Ctx): void {
   const fill = mix(p.dark, INK, 0.42);
   const rim = lighten(p.belly, 0.25);
   const glow = lighten(p.belly, 0.35);
+
   // Five puffs in a cowl, counted, tallest in the middle.
   const puffs: [number, number, number][] = [[18, cy + 6, 5], [25, cy + 1, 7], [33, cy - 2, 8], [41, cy + 1, 7], [47, cy + 6, 5]];
   for (const [x, y, r] of puffs) {
@@ -17242,8 +17280,9 @@ function hollowlingHood(ctx: Ctx): void {
   const cy = ground - 24 + bob;
   const fill = mix(p.dark, INK, 0.42);
   const rim = lighten(p.belly, 0.25);
-  const bone = lighten(p.belly, 0.15);
   const glow = lighten(p.belly, 0.35);
+  const bone = lighten(p.belly, 0.15);
+
   // Cloak: a straight-sided hood, flat hem, two thin arms.
   poly(g, [[27, cy + 10], [31, cy], [37, cy], [41, cy + 10], [40, cy + 22], [28, cy + 22]], fill);
   shadowRim(g, [[27, cy + 10], [31, cy], [37, cy], [41, cy + 10]], rim);
@@ -17266,8 +17305,9 @@ function hollowmawJaw(ctx: Ctx): void {
   const cy = ground - 32 + bob;
   const fill = mix(p.dark, INK, 0.42);
   const rim = lighten(p.belly, 0.25);
-  const bone = lighten(p.belly, 0.15);
   const glow = lighten(p.belly, 0.35);
+  const bone = lighten(p.belly, 0.15);
+
   // Taller hood, wider shoulders, long straight hem.
   poly(g, [[24, cy + 10], [30, cy - 1], [38, cy - 1], [44, cy + 10], [43, cy + 26], [25, cy + 26]], fill);
   shadowRim(g, [[24, cy + 10], [30, cy - 1], [38, cy - 2], [44, cy + 10]], rim);
@@ -17291,12 +17331,14 @@ function veilpupCloth(ctx: Ctx): void {
   const cy = ground - 13 + bob;
   const fill = mix(p.dark, INK, 0.42);
   const rim = lighten(p.belly, 0.25);
-  const glow = lighten(p.belly, 0.35);
+
   // Low body and head, four thin legs; no fur reading, it is a cloth over a shape.
   ellipse(g, 30, cy + 5, 13, 6, fill);
   ellipse(g, 45, cy + 1, 7, 6, fill);
   shadowRim(g, [[18, cy + 3], [24, cy - 2], [34, cy - 2], [40, cy]], rim);
-  shadowEyes(g, 43, cy - 2, 4, glow);
+  // A socket on the head, with the family face in it (0.76.184).
+  rect(g, 40, cy - 4, 11, 8, mix(fill, INK, 0.45));
+  gloomFace(g, 45, cy - 1, p);
   // The veil hangs from the back with three torn slits, cut vertically.
   poly(g, [[24, cy - 4], [38, cy - 6], [40, cy + 8], [30, cy + 11], [24, cy + 8]], fill);
   shadowRim(g, [[24, cy - 4], [38, cy - 6]], rim);
@@ -17316,8 +17358,9 @@ function veilhoundVeil(ctx: Ctx): void {
   const cy = ground - 18 + bob;
   const fill = mix(p.dark, INK, 0.42);
   const rim = lighten(p.belly, 0.25);
-  const bone = lighten(p.belly, 0.15);
   const glow = lighten(p.belly, 0.35);
+  const bone = lighten(p.belly, 0.15);
+
   ellipse(g, 30, cy + 8, 17, 7, fill);
   ellipse(g, 50, cy + 1, 8, 6, fill);
   shadowRim(g, [[13, cy + 5], [22, cy - 1], [38, cy - 2], [45, cy - 1]], rim);
@@ -17344,6 +17387,7 @@ function dimmothFold(ctx: Ctx): void {
   const fill = mix(p.dark, INK, 0.42);
   const rim = lighten(p.belly, 0.25);
   const glow = lighten(p.belly, 0.3);
+
   // Folded wings: a narrow triangle, upright, so the silhouette is tall and thin.
   poly(g, [[32, cy - 10], [24, cy + 4], [32, cy + 11], [40, cy + 4]], fill);
   shadowRim(g, [[32, cy - 10], [24, cy + 4]], rim);
@@ -17355,7 +17399,10 @@ function dimmothFold(ctx: Ctx): void {
   // Two antennae: straight, hard angles, not a wisp.
   thickLine(g, 32, cy - 10, 28, cy - 15, 1, rim);
   thickLine(g, 32, cy - 10, 36, cy - 15, 1, rim);
-  shadowEyes(g, 30, cy - 7, 3, glow);
+  // A socket high in the wings, with the family face in it, so the face is not two white blocks
+  // (0.76.184).
+  rect(g, 26, cy - 12, 12, 8, mix(fill, INK, 0.45));
+  gloomFace(g, 32, cy - 8, p);
   rect(g, 28, ground - 1, 9, 1, mix(p.dark, INK, 0.5));
 }
 
@@ -17367,6 +17414,7 @@ function gloomwingSpread(ctx: Ctx): void {
   const fill = mix(p.dark, INK, 0.42);
   const rim = lighten(p.belly, 0.25);
   const glow = lighten(p.belly, 0.3);
+
   // Wide wings, 46 px across, horizontal: the opposite silhouette to Dimmoth's folded triangle.
   for (const d of [-1, 1]) {
     poly(g, [
@@ -17408,8 +17456,10 @@ function sabletMask(ctx: Ctx): void {
   shadowRim(g, [[17, cy + 1], [24, cy - 3], [36, cy - 3], [41, cy - 1]], rim);
   // The tail lies along the floor at the far back, four pixels clear of the mask (0.76.183).
   rect(g, 11, cy + 11, 8, 2, fill);
-  put(g, 10, cy + 11, rim);
-  put(g, 19, cy + 12, rim);
+  // The tip kicks up two pixels, so it reads as a tail and not a stick (0.76.184).
+  rect(g, 9, cy + 9, 2, 3, fill);
+  put(g, 9, cy + 8, rim);
+  put(g, 10, cy + 12, rim);
   // Bone mask over the face, with the eyes cut inside it, drawn last and edged in ink so the tail and
   // the mask can never merge on any frame (0.76.183).
   poly(g, [[41, cy - 7], [51, cy - 6], [52, cy + 3], [43, cy + 4]], mix(p.dark, INK, 0.6));
@@ -17432,18 +17482,19 @@ function grimletTeeth(ctx: Ctx): void {
   const bone = lighten(p.belly, 0.15);
 
   // Small body, big hood, one hooked arm.
-  poly(g, [[26, cy + 6], [30, cy - 3], [36, cy - 3], [40, cy + 6], [39, cy + 14], [27, cy + 14]], fill);
-  shadowRim(g, [[26, cy + 6], [30, cy - 3], [36, cy - 3], [40, cy + 6]], rim);
+  // One pixel taller in 0.76.184, so the face has room inside the hood.
+  poly(g, [[26, cy + 6], [30, cy - 4], [36, cy - 4], [40, cy + 6], [39, cy + 14], [27, cy + 14]], fill);
+  shadowRim(g, [[26, cy + 6], [30, cy - 4], [36, cy - 4], [40, cy + 6]], rim);
   rect(g, 22, cy + 7, 4, 6, fill);
   thickLine(g, 40, cy + 8, 46, cy + 4, 2, fill);
   thickLine(g, 46, cy + 4, 45, cy + 9, 1, fill);
   put(g, 45, cy + 3, rim);
   // Three bone teeth, counted, in a dark mouth. One row of INK between the teeth and the face keeps
   // them apart at 1x (0.76.183).
-  rect(g, 28, cy + 7, 10, 4, mix(p.dark, INK, 0.7));
-  for (let i = 0; i < 3; i++) poly(g, [[29 + i * 2, cy + 8], [30 + i * 2, cy + 11], [31 + i * 2, cy + 8]], bone);
-  rect(g, 28, cy + 7, 10, 1, INK);
-  gloomFace(g, 33, cy + 2, p);
+  rect(g, 29, cy + 9, 8, 3, mix(p.dark, INK, 0.7));
+  for (let i = 0; i < 3; i++) poly(g, [[30 + i * 2, cy + 9], [31 + i * 2, cy + 11], [32 + i * 2, cy + 9]], bone);
+  rect(g, 29, cy + 9, 8, 1, INK);
+  gloomFace(g, 33, cy + 3, p);
   for (const x of [29, 35]) rect(g, x, cy + 14, 2, ground - cy - 14, mix(p.dark, fill, 0.4));
   rect(g, 26, ground - 1, 14, 1, mix(p.dark, INK, 0.5));
 }
@@ -17487,6 +17538,7 @@ function umbrawraithSmoke(ctx: Ctx): void {
   const fill = mix(p.dark, INK, 0.42);
   const rim = lighten(p.belly, 0.25);
   const glow = lighten(p.belly, 0.35);
+
   // A column that widens at the base and breaks into one torn edge at the top.
   poly(g, [[22, cy + 30], [26, cy + 8], [32, cy - 2], [38, cy + 6], [42, cy + 30]], fill);
   rect(g, 26, cy + 28, 12, 4, fill);
@@ -17515,6 +17567,7 @@ function nightwardenHood(ctx: Ctx): void {
   const fill = mix(p.dark, INK, 0.42);
   const rim = lighten(p.belly, 0.25);
   const glow = lighten(p.belly, 0.35);
+
   // Tall straight cloak, wide shoulders, flat hem: the heaviest Gloom read by height and width.
   // Narrow shoulders, a hem 3 px wider on each side, so the coat is a tall trapezoid and not a box
   // with a shield (0.76.180).

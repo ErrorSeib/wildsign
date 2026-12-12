@@ -1,3 +1,22 @@
+## [0.76.184] — A face in the top stone, and an oval mouth
+
+### Changed
+- Pebblit: the pre-drawn art is skipped and `pebblitCobble` draws it. A socket is cut into the top stone
+  with the family face in it, and one lit facet is kept on each side, so the cobble is a stone and the
+  face is not lost between the stones at 1x.
+- Gulpip: the lip is an oval rather than a circle, and a notch is cut up into the lower lip, so the mouth
+  reads as a mouth and not a porthole. No tear in any of the four poses.
+- Shadeling: the horns are two pixels shorter. At 1x the long ones read as antennae, and the field note
+  is horns.
+- Grimlet: one pixel more hood height above the face, and the teeth are three small teeth in a thin dark
+  mouth instead of a pale bar.
+- Sablet: the tail tip kicks up two pixels, so it reads as a tail and not a stick.
+- Marlbug: skipped its pre-drawn art. One back plate stands taller than the rest and the family face
+  sits in a socket, so the worst motion pair with Duskwisp (0.894, idle f6) has a different profile.
+- Dimmoth and Veilpup: the fresh look. Both had a face made of white blocks; each now has a socket with
+  the family face in it.
+- Art only: no stat, move, encounter, price, prop, person, room, tile or layout changed. No pack.
+
 ## [0.76.183] — A mouth that opens at you, and four dark faces given an edge
 
 ### Changed
