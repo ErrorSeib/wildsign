@@ -16,7 +16,7 @@ import { SPECIES } from '../src/game/creatures';
 import { TYPE_STYLE } from '../src/game/types';
 import type { TypeName } from '../src/game/types';
 import { creatureGrid, formFor, CREATURE_W, CREATURE_H, personSheet } from '../src/game/creatureArt';
-import { propGrid } from '../src/ui/propArt';
+import { propGrid, WORLD_PALETTE } from '../src/ui/propArt';
 import { LOOKS, npcHat, npcSkin } from '../src/game/looks';
 import type { DecorKind } from '../src/game/zones';
 import { SPRITE_SLOTS } from '../src/game/palette';
@@ -348,17 +348,20 @@ const sheets = [
  *
  * People are 16 by 32 cells on a 48 by 96 sheet, and props are 16 by 16. Neither was measured before
  * 0.76.189: this block counts the colours of every person sprite and every prop, checks each pixel against
- * the shared sprite palette, and fails the gate on any off-palette pixel or any sprite over the cap.
+ * that set's palette, and fails the gate on any off-palette pixel or any sprite over the cap. People are
+ * checked on the shared ramp plus five world steps; props on `WORLD_PALETTE`, their own 150 tones.
  */
 const PEOPLE_CAP = 23;
 const PROP_CAP = 23;
 // The world set has four colours of its own that the creature ramp does not carry: the navy outline, its
 // two frame steps, and the NPC hat gold. They are declared in `creatureArt` (people) and `looks` (hats).
 const WORLD_EXTRA = ['#1a1a2e', '#262640', '#34344e', '#d9b23a', '#ffe3bd'];
+/** People are drawn on the shared ramp plus the five declared world steps above. */
+const PEOPLE_PALETTE: readonly string[] = [...SPRITE_SLOTS, ...WORLD_EXTRA];
 
 type SpriteCheck = { name: string; colours: number; offPalette: string[]; over: boolean };
 
-function checkGrid(name: string, g: (string | null)[][], cap: number): SpriteCheck {
+function checkGrid(name: string, g: (string | null)[][], cap: number, palette: readonly string[]): SpriteCheck {
   const used = new Set<string>();
   const off = new Set<string>();
   for (const row of g) {
@@ -366,7 +369,7 @@ function checkGrid(name: string, g: (string | null)[][], cap: number): SpriteChe
       if (!c || !c.startsWith('#')) continue;
       const key = c.toLowerCase();
       used.add(key);
-      if (!SPRITE_SLOTS.includes(key) && !WORLD_EXTRA.includes(key)) off.add(key);
+      if (!palette.includes(key)) off.add(key);
     }
   }
   return { name, colours: used.size, offPalette: [...off], over: used.size > cap };
@@ -377,7 +380,9 @@ const npcObjects = [...Object.values(ZONES)]
   .filter((e) => e.o.kind === 'npc');
 
 const peopleSprites: SpriteCheck[] = [
-  ...LOOKS.map((l) => checkGrid(`look:${l.label}`, personSheet(l) as (string | null)[][], PEOPLE_CAP)),
+  ...LOOKS.map((l) =>
+    checkGrid(`look:${l.label}`, personSheet(l) as (string | null)[][], PEOPLE_CAP, PEOPLE_PALETTE),
+  ),
   ...npcObjects.map((e) => {
     const o = e.o as { id: string; name?: string; color?: string; hair?: string };
     const look = {
@@ -387,7 +392,12 @@ const peopleSprites: SpriteCheck[] = [
       hat: npcHat(o.id),
       skin: npcSkin(o.id),
     };
-    return checkGrid(`npc:${e.zone}:${look.label}`, personSheet(look) as (string | null)[][], PEOPLE_CAP);
+    return checkGrid(
+      `npc:${e.zone}:${look.label}`,
+      personSheet(look) as (string | null)[][],
+      PEOPLE_CAP,
+      PEOPLE_PALETTE,
+    );
   }),
 ];
 
@@ -397,8 +407,10 @@ const PROP_KINDS: DecorKind[] = [
   'herb_drier', 'reed_bundle', 'cider_casks', 'graft_table', 'press_screw', 'ossuary_niche',
   'odd_armchair', 'odd_door', 'odd_chair',
 ];
+// Props are checked against `WORLD_PALETTE`, the 150 world tones declared in `propArt`. The creature ramp
+// does not apply to them, and they are not reported against it.
 const propSprites: SpriteCheck[] = PROP_KINDS.map((k) =>
-  checkGrid(`prop:${k}`, propGrid(k) as (string | null)[][], PROP_CAP),
+  checkGrid(`prop:${k}`, propGrid(k) as (string | null)[][], PROP_CAP, WORLD_PALETTE),
 );
 
 function summarise(rows: SpriteCheck[], cap: number) {
@@ -419,9 +431,13 @@ function summarise(rows: SpriteCheck[], cap: number) {
 
 const peopleAudit = summarise(peopleSprites, PEOPLE_CAP);
 const propAudit = summarise(propSprites, PROP_CAP);
-// People fail on a cap breach or a colour outside the shared palette plus the four world steps. Props keep
-// their own hand-mixed table of world tones, so their off-palette count is reported and not failed.
-const artGateFails = peopleAudit.overCap.length + propAudit.overCap.length + peopleAudit.offPaletteSprites;
+// Both sets fail on a cap breach and on any pixel outside their own palette: people on the shared ramp plus
+// the five world steps, props on `WORLD_PALETTE`.
+const artGateFails =
+  peopleAudit.overCap.length +
+  propAudit.overCap.length +
+  peopleAudit.offPaletteSprites +
+  propAudit.offPaletteSprites;
 
 const report = {
   measuredAt: new Date().toISOString(),

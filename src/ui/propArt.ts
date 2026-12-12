@@ -497,3 +497,31 @@ function outlineProp(g: Grid): void {
     }
   }
 }
+
+/**
+ * `WORLD_PALETTE`: the tones the world set is drawn in. It is the union of every colour the 24 props put
+ * down, 150 tones, sorted. The props are mixed by hand on purpose and are not snapped to the creature
+ * ramp, so this list is the palette they are checked against: a prop pixel outside it fails the art gate.
+ * Add a tone here first when a prop needs one.
+ */
+export const WORLD_PALETTE: readonly string[] = [
+  '#171412', '#1a1a2e', '#222e36', '#241b15', '#251e1c', '#262622', '#26343a', '#293434',
+  '#2a1f18', '#2e3b38', '#2f5a5c', '#3a2a1c', '#3a2d24', '#3a3a35', '#3d7577', '#3e2e27',
+  '#3e3431', '#443a36', '#4a3120', '#4a3323', '#4a3426', '#4a3b33', '#4c7a3d', '#4d594f',
+  '#4e2f3f', '#505859', '#51443a', '#52463d', '#565e57', '#573a27', '#573f2a', '#577774',
+  '#5a3a22', '#5d5a52', '#5d6b5a', '#5d9690', '#5e3646', '#5f7f78', '#5f8a4a', '#605247',
+  '#63364b', '#633f4f', '#654b34', '#6b4326', '#6b4a2a', '#6b5a49', '#6c5644', '#6c5849',
+  '#6c5e53', '#704b30', '#704b36', '#704b5b', '#726559', '#77675b', '#77736a', '#7a2e28',
+  '#7a3f55', '#7a4a5a', '#7a5a3a', '#7a5d45', '#7b7a75', '#7c5a38', '#7c776c', '#7c8573',
+  '#7d4b60', '#7d5838', '#7d5963', '#7d8b72', '#7dbb5b', '#8094af', '#865c71', '#876449',
+  '#876a4c', '#8a5a32', '#8a5a3a', '#8a5a6a', '#8a6238', '#8a6a3f', '#8a7a3a', '#8a7a5a',
+  '#8e714f', '#8f4b64', '#8f8b82', '#8fa8a0', '#93534b', '#93616f', '#936a73', '#937a44',
+  '#957757', '#969f86', '#9a7448', '#9a8a4a', '#9a968c', '#9c5a70', '#9c6a3d', '#9fb8d6',
+  '#9fd0e6', '#a09580', '#a17753', '#a17759', '#a17780', '#a17d57', '#a87086', '#a88255',
+  '#ad8c64', '#ada89c', '#af7784', '#af845b', '#b0a05a', '#b28a5a', '#b2c3d7', '#b34a3a',
+  '#b35a75', '#b8964c', '#b9854e', '#b98896', '#b9b3a2', '#be9e5b', '#bfd0e4', '#c0bdb6',
+  '#c19e73', '#c27789', '#c49a62', '#c5a868', '#c69969', '#c6d8ee', '#c98b3f', '#c9b870',
+  '#c9b99a', '#c9c1b0', '#cfaa7a', '#d3a162', '#d3c4a7', '#d7b25d', '#d8cfb6', '#d8d2c4',
+  '#d9b23a', '#dbb07a', '#e0bc82', '#e0c070', '#f0c46a', '#f2d37a', '#f2ecdf', '#f3cd80',
+  '#f4b8cf', '#f4edde', '#ffd9e6', '#ffe9a8', '#fff0b0', '#ffffff',
+];

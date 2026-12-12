@@ -1,3 +1,18 @@
+## [0.76.190] — Props into the gate, and the world palette declared once
+
+### Changed
+- `WORLD_PALETTE` is declared in `src/ui/propArt.ts`: the 150 tones the 24 props are drawn in, sorted in
+  one place. The props are not snapped to the creature ramp. `scripts/art-audit.ts` now checks every prop
+  pixel against that list and fails on any colour outside it, so props are no longer reported against a
+  palette that does not apply to them. Props: 24 sprites, 7 to 22 colours, 0 over the cap of 23, 0 colours
+  outside the world palette. People: 57 sprites, 12 to 20 colours, 0 over the cap, 0 off-palette.
+- Hat brims sit one pixel higher, so the brim never clips the brow row. All three hat styles.
+- Checked, not changed: the person walk frames keep the head still - no head pixel moves between frames 0,
+  1 and 2 in any of the 57 looks, in any direction.
+- Checked, not changed: at 2x on screen through the game's `image-rendering: pixelated`, the light eye
+  pixel and the ink pupil both survive as hard 2 by 2 blocks. Behind `auto` smoothing the eye is lost.
+- Art only: no stat, move, encounter, price, prop, room, tile or layout changed. No pack.
+
 ## [0.76.189] — Brows for the last creature, and a face on every person
 
 ### Changed

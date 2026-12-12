@@ -17043,19 +17043,22 @@ function personCell(look: Look, dir: PersonDir, frame: number): Grid {
       rect(g, 3, 3, 10, 4, hat);
       rect(g, 3, 3, 10, 1, lighten(hat, 0.22));
       rect(g, 3, 6, 10, 1, darken(hat, 0.35));
-      if (dir !== 'up') rect(g, 2, 7, 12, 1, darken(hat, 0.25));
+      // 0.76.190: the brim sits one pixel above the brow, so the brow row is never clipped.
+      if (dir !== 'up') rect(g, 2, 6, 12, 1, darken(hat, 0.25));
     } else if (hatStyle === 1) {
       rect(g, 4, 2, 8, 4, hat);
       rect(g, 4, 2, 8, 1, lighten(hat, 0.24));
-      rect(g, 2, 6, 12, 2, hat);
-      rect(g, 2, 7, 12, 1, darken(hat, 0.3));
-      rect(g, 4, 5, 8, 1, darken(hat, 0.18));
+      // 0.76.190: the brim moves up one pixel, off the brow row.
+      rect(g, 2, 5, 12, 2, hat);
+      rect(g, 2, 6, 12, 1, darken(hat, 0.3));
+      rect(g, 4, 4, 8, 1, darken(hat, 0.18));
     } else {
       rect(g, 4, 2, 8, 5, darken(hat, 0.12));
       rect(g, 5, 2, 6, 1, lighten(hat, 0.22));
-      rect(g, 3, 6, 10, 2, hat);
-      put(g, 4, 8, darken(hat, 0.3));
-      put(g, 11, 8, darken(hat, 0.3));
+      // 0.76.190: the brim moves up one pixel, off the brow row.
+      rect(g, 3, 5, 10, 2, hat);
+      put(g, 4, 7, darken(hat, 0.3));
+      put(g, 11, 7, darken(hat, 0.3));
     }
   }
 
