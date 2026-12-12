@@ -326,6 +326,41 @@ function wardenFight(trainerId: string): Handle {
   );
 }
 
+// 2b. A rebuilt fight starts fresh (0.76.209): a retried fight counts the Warden's turns from zero, and its
+// foe starts with no Attack stage. A retry is a new battle; the count does not carry over.
+{
+  const { game } = wardenFight('iris');
+  const first = game.battle!;
+  const keeper = () => {
+    const act = game.s.party[first.activeIndex];
+    act.hp = statsOf(act).maxHp;
+    first.foe.hp = statsOf(first.foe).maxHp;
+    first.phase = 'choose';
+  };
+  keeper();
+  game.useBattleMove(0);
+  drain(game);
+  const beforeTurns = first.ruleTurn ?? 0;
+  const beforeAtk = first.stages.foe.atk;
+  (game as unknown as { finishBattle: (r: string) => void }).finishBattle('lose');
+  drain(game);
+  const zone = Object.values(ZONES).find((z) =>
+    (z.objects ?? []).some((o) => o.kind === 'trainer' && o.trainer?.id === 'iris'),
+  );
+  const obj = (zone?.objects ?? []).find((o) => o.kind === 'trainer' && o.trainer?.id === 'iris');
+  const def = obj!.trainer!;
+  const team = def.team.map((m) => makeCreature(speciesByName(m.species).id, m.level));
+  game.debugBattle({ kind: 'trainer', foe: team[0], foeTeam: team, trainer: def });
+  drain(game);
+  const b = game.battle!;
+  check('warden rule: a rebuilt fight starts at turn zero', (b.ruleTurn ?? 0) === 0, String(b.ruleTurn));
+  check('warden rule: a rebuilt fight starts with no Attack stage', b.stages.foe.atk === 0, String(b.stages.foe.atk));
+  check('warden rule: the first fight did count a turn', beforeTurns >= 1, String(beforeTurns));
+  console.log(
+    `rule test: rebuilt fight - first fight counted ${beforeTurns} turn(s) with Attack stage ${beforeAtk}; the new fight has ruleTurn ${b.ruleTurn} and Attack stage ${b.stages.foe.atk}`,
+  );
+}
+
 // 3. Long Grudge: one mend at a third, and never a second one.
 //
 // This one calls the engine's own end-of-turn tick, not a whole attack turn: a level-70 party kills a Warden

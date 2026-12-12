@@ -1,3 +1,22 @@
+## [0.76.209] — A retried fight starts fresh, and the art marks are surveyed
+
+### Added
+- One test proves a rebuilt fight starts at zero: after a lost fight, a new battle with the same Warden has
+  `ruleTurn` 0 and Attack stage 0. The first fight did count its turn, so the reset is the retry, not a
+  missing tick.
+- An art survey of `src/game/creatureArt.ts` for TODO marks, with a verdict on each recorded art gap.
+
+### Changed
+- Nothing in behaviour. A retried fight still starts fresh; this pass proves it rather than changes it.
+
+### Note
+- `creatureArt.ts` carries no TODO marks at all. The ~32 expected marks do not exist in this checkout, and the
+  survey says so instead of inventing them. The art gaps that are written down live in `HANDOFF.md`,
+  `KNOWN_ISSUES.md` (KI-012) and `docs/BACKLOG.md`.
+- The rally screenshot cannot be shown in the browser: the read inside the same `evaluate` as the turn returns
+  `ruleTurn` 0 with the phase going `choose` to `busy`, while the node test on the same Warden reads 1 after one
+  turn. The unit test is the proof.
+
 ## [0.76.208] — Two Foundry fights get a third creature
 
 ### Changed
