@@ -1,3 +1,27 @@
+## [0.76.173] — The Volt five, hand-drawn: no generic plans left
+
+### Added
+- Capacitoad: a wet olive toad with two cheek sacs holding the summer storm, and a wide jaw.
+- Dynamo: a wound brass drum with a rotor seam, a copper terminal and sparks thrown off the rim.
+- Thundershrike: a steel-blue bird with its wings swept back, a pale hooked beak and a bolt to the
+  ground.
+- Voltmane: a storm-grey quadruped whose mane is six stiff charged strands, pale at the tips.
+- Arcwyrm: a serpent of four fused ceramic rings, warm clay with a cold arc jumping between them.
+- Five different lights (wet green-yellow, brass, cold steel, storm grey, terracotta), so Volt is not
+  one yellow animal. The yellow is an accent on every one.
+- `ROUTE_HAND` rows for all five are deleted; `BUILD_BY_NAME` loses Thundershrike and Dynamo;
+  `FORM_BY_NAME` keeps every row.
+- Every species in the dex now has a plan of its own.
+
+### Changed
+- Dimmoth's face is bigger and higher, so it is a character at 1x.
+- Nocturne's hum rings are solid crescents and the pale bar is off the eyes.
+- Hollowmaw's maw is split in two halves, not one beak.
+- Hollowling's keyhole is up in the hood, clear of the strap line.
+- Gloomwing's windows are small and sit on the outer wing, with eye-spots beside them.
+- Thistlewick's leaves end in a spike; Duskwisp's doorframe is gone, leaving only three pale ticks.
+- Art only: no stat, move, encounter, price, prop, person, room, tile or layout changed. No pack.
+
 ## [0.76.172] — The last Gloom lines, hand-drawn
 
 ### Added
