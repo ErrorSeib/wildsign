@@ -436,6 +436,7 @@ for (const zone of Object.values(ZONES)) {
 // scaling; `ZONES` is the same table after `scaleCampaignTrainers` lifts each zone to its target peak, so a
 // built level is always authored * factor and never the number to test. A Warden has no rematch team in the
 // data at all: `startTrainerBattle` adds three levels per rematch tier at fight time, so `team` is the base.
+const bandChecked: string[] = [];
 const authoredList = [
   ...Object.keys(TARGET_PEAK).map((id) => AUTHORED_ZONES[id]).filter((z): z is Zone => !!z),
   ...Object.values(AUTHORED_ZONES).filter((z) => !(z.id in TARGET_PEAK)),
@@ -451,6 +452,7 @@ for (const zone of authoredList) {
     .find((t): t is TrainerDef => !!t && trainerClassOf(t) === 'warden');
   const nextAuthored = nextWarden ? Math.min(...nextWarden.team.map((m) => m.level)) : Infinity;
   for (const def of all.filter((t) => trainerClassOf(t) === 'ace')) {
+    bandChecked.push(`${zone.id}/${def.id}`);
     const others = all.filter((t) => t !== def).flatMap((t) => t.team.map((m) => m.level));
     if (others.length > 0) {
       const low = Math.min(...others);
@@ -472,6 +474,8 @@ for (const zone of authoredList) {
 for (const name of authoredActSpecies()) {
   if (!SPECIES_BY_NAME[name]) fail(`act: authored acts for ${name}, which is not in the roster`);
 }
+
+console.log(`band: ${bandChecked.length} route trainers checked against an authored band.`);
 
 // ---------------------------------------------------------------- one name
 //

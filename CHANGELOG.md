@@ -1,3 +1,21 @@
+## [0.76.208] — Two Foundry fights get a third creature
+
+### Changed
+- Cinder and Bolt each gained a third creature at authored level 15 from the Foundry pool, with no repeat
+  inside the team: Wickling for Cinder, Thundershrike for Bolt. Their levels stay 14-15 and their intro,
+  defeat, win and after lines are unchanged. A longer fight, not a bigger level.
+
+### Added
+- The content audit prints `band: N route trainers checked against an authored band.`, so a later pass can see
+  that the band rule ran and how much it covered.
+- A comment on `AUTHORED_ZONES`: every future content rule that needs an authored number reads that table, never
+  the built level in `ZONES`.
+
+### Note
+- The rally screenshot is still not taken. The counter reaches 1 inside the `useBattleMove` call and is back to 0
+  by the next frame, because the fight is rebuilt after a faint. The rule is proved by the unit test, not by a
+  picture.
+
 ## [0.76.207] — The band check reads the authored level, on every ace
 
 ### Changed

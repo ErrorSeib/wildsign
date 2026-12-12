@@ -1924,6 +1924,7 @@ const BASE_ZONES: Record<string, Zone> = {
           team: [
             { species: 'Emberling', level: 15 },
             { species: 'Charhide', level: 15 },
+            { species: 'Wickling', level: 15 },
           ],
           intro: ['Mind the slag. It is hotter than it looks and it does not care who you are.', 'Neither do I, particularly.'],
           defeat: ['Hot enough. Go on up.'],
@@ -1948,6 +1949,7 @@ const BASE_ZONES: Record<string, Zone> = {
           team: [
             { species: 'Capacitoad', level: 14 },
             { species: 'Voltmane', level: 15 },
+            { species: 'Thundershrike', level: 15 },
           ],
           intro: ['These wires used to light the yard. Now they just hum.', 'You can hum too, or you can fight.'],
           defeat: ['Loud enough. The stairs are that way.'],
@@ -2498,6 +2500,9 @@ const BASE_ZONES: Record<string, Zone> = {
  * 0.76.207: the zones as authored, before any campaign scaling. `ZONES` is this table lifted by
  * `scaleCampaignTrainers` (src/game/campaign.ts:89), so a trainer's authored level lives here and the
  * level a fight shows lives in `ZONES`. The content audit reads both: bands from here, cards from there.
+ *
+ * 0.76.208: every future content rule that needs an authored number reads `AUTHORED_ZONES`. Never read a
+ * built level from `ZONES` for a rule: a built level is authored × the zone factor, so it tests the lift.
  */
 export const AUTHORED_ZONES: Record<string, Zone> = { ...BASE_ZONES, ...NORTH_ZONES, ...HUB_INTERIORS };
 
