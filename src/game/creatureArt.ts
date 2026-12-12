@@ -12247,8 +12247,6 @@ const ROUTE_HAND: Record<string, RouteHandSpec> = {
   Umbrawraith: { kind: 'umbrawraith', rx: 17, ry: 10, top: 32, mark: 'rings' },
   Nightwarden: { kind: 'nightwarden', rx: 13, ry: 15, top: 20, mark: 'rings' },
   // 0.76.78: The Ashgate, first six by encounter weight.
-  Warblewing: { kind: 'warblewing', rx: 15, ry: 12, top: 26, mark: 'rings' },
-  Swoopclaw: { kind: 'swoopclaw', rx: 20, ry: 14, top: 16, mark: 'claws' },
   Staticub: { kind: 'staticub', rx: 14, ry: 11, top: 32, mark: 'bolt' },
   Pylonlet: { kind: 'pylonlet', rx: 11, ry: 15, top: 22, mark: 'rings' },
   Joulet: { kind: 'joulet', rx: 15, ry: 11, top: 30, mark: 'bolt' },
@@ -16004,9 +16002,14 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
   let generic = false;
   // The Verdant evolutions follow the owner's drawn set, so their plans are bespoke and they have no
   // knob row in ROUTE_HAND: the row for a sprite with a plan of its own would only shadow it.
-  const handSpec = activeMode() === 'old' || VERDANT_EVO.has(species.name) ? undefined : ROUTE_HAND[species.name];
+  const handSpec =
+    activeMode() === 'old' || VERDANT_EVO.has(species.name) || BIRD_EVO.has(species.name)
+      ? undefined
+      : ROUTE_HAND[species.name];
   if (activeMode() !== 'old' && VERDANT_EVO.has(species.name)) {
     verdantEvo(ctx);
+  } else if (activeMode() !== 'old' && BIRD_EVO.has(species.name)) {
+    birdEvo(ctx);
   } else if (handSpec) {
     routeOne(ctx, handSpec);
   } else if (species.name === 'Spriglet') {
@@ -18045,6 +18048,394 @@ function verdantEvo(ctx: Ctx): void {
       return;
     case 'Briarwold':
       veBriarwold(ctx);
+      return;
+    default:
+      blob(ctx);
+  }
+}
+/* ------------------------------------------------------------------ gale route 1 birds
+ *
+ * The six Gale Route 1 evolutions follow the owner's drawn set: a compact owl-shaped flier, a wide
+ * glider, a small perched songbird, a tall singer, a hovering raptor and a cliff eagle. They are
+ * separated by posture and silhouette first, then by colour:
+ *
+ *   Skyswoop   compact and upright, wings carried down at the sides
+ *   Tempestrel wide and low, wings spread flat to the full frame
+ *   Warblewing tiny and perched on a branch, one wing half open
+ *   Songstorm  tall and narrow, wings raised, beak open to the sky
+ *   Swoopclaw  airborne, wings up in a V, talons hanging with a stone in each
+ *   Galecrest  broad and planted on a rock, span wide, slate crest
+ */
+
+/** The six Gale Route 1 birds that follow the drawn sheet. */
+const BIRD_EVO = new Set(['Skyswoop', 'Tempestrel', 'Warblewing', 'Songstorm', 'Swoopclaw', 'Galecrest']);
+
+/** Slate blue, for Warblewing. */
+const VE_SLATE = { base: '#57647f', lit: '#8ea3c4', dark: '#2e3648' };
+/** Dark green, for Tempestrel: the sheet's glider is nearly black with white rims. */
+const VE_DARKGREEN = { base: '#22402c', lit: '#4f7a4e', dark: '#0f1c14' };
+/** Navy, for Songstorm, with the gold of its crest. */
+const VE_NAVY = { base: '#2b3350', lit: '#55648f', dark: '#141828' };
+/** Brown, for Swoopclaw, with an orange edge. */
+const VE_RUSSET = { base: '#7a4a2c', lit: '#b97a45', dark: '#3f2416' };
+/** Dark bark brown, for Galecrest. */
+const VE_EAGLE = { base: '#4a2f1e', lit: '#8a5a33', dark: '#26170e' };
+
+/** A wing: one blade per primary, fanned from a shoulder point, each rooted inside the body. */
+function veWing(
+  g: Grid,
+  sx: number,
+  sy: number,
+  tips: [number, number][],
+  width: number,
+  col: string,
+  edge: string,
+  rim?: string,
+): void {
+  for (const [tx, ty] of tips) {
+    veBlade(g, sx, sy, Math.round(Math.hypot(tx - sx, ty - sy)), Math.sign(tx - sx) || 1, ty - sy, width, col, edge);
+    if (rim) put(g, tx, ty, rim);
+  }
+}
+
+/** The family face: two eyes with a brow each, and a beak between and below them. */
+function veBeak(g: Grid, x: number, y: number, w: number, h: number, dir: number, hook: number, col: string, edge: string): void {
+  // Upper mandible, a wedge; lower a shorter wedge under it. The hook is the last pixel, turned down.
+  poly(g, [[x, y], [x + dir * w, y - 1], [x + dir * w, y + Math.max(1, h - 1)], [x, y + h]], col);
+  thickLine(g, x, y, x + dir * w, y - 1, 1, edge);
+  poly(g, [[x, y + h], [x + dir * (w - 2), y + h - 1], [x + dir * (w - 2), y + h]], edge);
+  if (hook) {
+    put(g, x + dir * w, y + Math.max(1, h - 1), edge);
+    put(g, x + dir * (w + 1), y + Math.max(1, h - 1) + 1, edge);
+  }
+}
+
+/**
+ * Skyswoop: a span across the shoulders, the primaries hardened into blades and carried half folded.
+ * Compact and upright with a big owl head, so the sillhouette cannot be the wide glider's.
+ */
+function veSkyswoop(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 32;
+  const by = 44 + bob;
+  const t = VE_GREEN;
+  // Legs: two short feathered shanks with three toes each, all rooted under the body.
+  for (const [x, d] of [[cx - 6, -1], [cx + 3, 1]] as [number, number][]) {
+    rect(g, x, by + 8, 4, 7, VE_GOLD.dark);
+    for (const k of [-2, 0, 2]) put(g, x + 1 + k + d, ground - 1, VE_GOLD.dark);
+    put(g, x + 1 + d, ground - 2, VE_GOLD.base);
+  }
+  // The body: one round mass, pale down the front.
+  ellipse(g, cx, by + 2, 12, 11, t.base);
+  ellipse(g, cx - 1, by + 4, 9, 8, t.lit);
+  ellipse(g, cx, by + 5, 7, 7, VE_CREAM.base);
+  // Wings carried down and half folded: four blades each, hanging at the sides.
+  for (const dir of [-1, 1] as const) {
+    const tips: [number, number][] = [
+      [cx + dir * 23, by + 4], [cx + dir * 22, by + 9], [cx + dir * 18, by + 12], [cx + dir * 13, by + 13],
+    ];
+    veWing(g, cx + dir * 8, by - 3, tips, 4, dir < 0 ? t.base : t.dark, t.dark);
+    for (const [tx, ty] of tips) put(g, tx, ty, VE_CREAM.dark);
+  }
+  // The head: big, round, with two ear tufts, so it reads as an owl and not a pigeon.
+  const hy = by - 14;
+  ellipse(g, cx, hy, 11, 10, t.base);
+  ellipse(g, cx - 1, hy - 1, 9, 8, t.lit);
+  // The pale face disc, with a dark rim, and a dark mask across the eyes.
+  ellipse(g, cx - 3, hy + 1, 7, 6, VE_CREAM.base);
+  ellipse(g, cx + 4, hy + 1, 6, 6, VE_CREAM.dark);
+  poly(g, [[cx - 8, hy - 8], [cx + 8, hy - 9], [cx + 8, hy - 4], [cx - 8, hy - 3]], t.dark);
+  // Ear tufts, two blades off the crown.
+  veBlade(g, cx - 7, hy - 7, 6, -1, -5, 4, t.dark, t.dark);
+  veBlade(g, cx + 5, hy - 7, 6, 1, -5, 4, t.dark, t.dark);
+  // The face: two eyes with a brow each, and a small hooked beak below them.
+  veEyes(g, cx - 1, hy - 1, 3, 4, 5, 2, VE_GOLD.lit);
+  veBeak(g, cx, hy + 5, 4, 3, 1, 1, VE_GOLD.base, VE_GOLD.dark);
+  veGround(g, cx - 12, cx + 12, ground);
+  ctx.geo = { cx, cy: by, rx: 14, ry: 26, hx: cx, hy, hr: 11, legTop: by + 8, ground };
+}
+
+/**
+ * Tempestrel: a wingspan wider than a barn door, every feather rimed white, flying low and flat.
+ * The silhouette is the span: as wide as the frame and half as tall as Skyswoop, so the two cannot be
+ * mistaken for the same bird at a bigger size.
+ */
+function veTempestrel(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 32;
+  const by = 38 + bob;
+  const t = VE_DARKGREEN;
+  // The span: six primaries each side, flat, with a white rim on every tip.
+  for (const dir of [-1, 1] as const) {
+    const tips: [number, number][] = [
+      [cx + dir * 30, by - 6], [cx + dir * 29, by - 1], [cx + dir * 26, by + 3], [cx + dir * 22, by + 6], [cx + dir * 17, by + 8],
+    ];
+    veWing(g, cx + dir * 7, by - 3, tips, 5, dir < 0 ? t.lit : t.base, t.dark, EYE_W);
+    // The shoulder coverts, a darker band over the roots of the primaries.
+    thickLine(g, cx + dir * 9, by - 6, cx + dir * 18, by + 2, 2, t.dark);
+  }
+  // The body: long and low, pale under the chin, dark along the back.
+  const body: [number, number][] = [
+    [cx - 9, by - 4], [cx - 8, by + 4], [cx - 2, by + 8], [cx + 8, by + 5], [cx + 10, by - 2], [cx + 3, by - 7],
+  ];
+  poly(g, body, t.base);
+  poly(g, [[cx - 7, by - 1], [cx - 1, by - 6], [cx + 7, by - 3], [cx + 2, by + 2]], t.lit);
+  ellipse(g, cx - 2, by + 4, 5, 3, VE_CREAM.base);
+  // The tail: a fan of four, long and square, white rimmed.
+  for (const [tx, ty] of [[cx + 16, by + 10], [cx + 18, by + 7], [cx + 18, by + 3], [cx + 16, by]] as [number, number][]) {
+    veBlade(g, cx + 8, by + 2, Math.abs(tx - cx - 8), 1, ty - by - 2, 4, t.base, t.dark);
+    put(g, tx, ty, EYE_W);
+  }
+  // The head: low and forward, with the sheet's pale face mask and a hooked beak.
+  const hx = cx - 12;
+  const hy = by - 8;
+  ellipse(g, hx, hy, 6, 5, t.base);
+  ellipse(g, hx - 1, hy, 4, 4, VE_CREAM.base);
+  poly(g, [[hx - 5, hy - 5], [hx + 3, hy - 6], [hx + 3, hy - 2], [hx - 5, hy]], t.dark);
+  veEyes(g, hx - 1, hy - 2, 2, 3, 3, 2, VE_GOLD.lit);
+  veBeak(g, hx - 5, hy + 3, 4, 3, -1, 1, VE_GOLD.base, VE_GOLD.dark);
+  // Legs tucked: two short claws under the body, still touching it.
+  for (const x of [cx - 3, cx + 2]) {
+    thickLine(g, x, by + 7, x + 1, by + 11, 2, VE_GOLD.dark);
+    put(g, x, by + 12, VE_GOLD.dark);
+  }
+  veGround(g, cx - 26, cx + 26, ground);
+  ctx.geo = { cx, cy: by, rx: 30, ry: 14, hx, hy, hr: 8, legTop: by + 8, ground };
+}
+
+/**
+ * Warblewing: longer than a forearm, slate-blue flight feathers, one wing permanently half open and
+ * counting time. Small, perched on a branch, with the sheet's orange beak and feet.
+ */
+function veWarblewing(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 30;
+  const by = 42 + bob;
+  const t = VE_SLATE;
+  // The branch it stands on: one tilted bar and a twig, so it is perched and not standing on grass.
+  thickLine(g, cx - 16, ground - 6, cx + 18, ground - 10, 3, VE_RUSSET.dark);
+  thickLine(g, cx - 16, ground - 7, cx + 18, ground - 11, 1, VE_RUSSET.base);
+  thickLine(g, cx + 10, ground - 10, cx + 16, ground - 15, 2, VE_RUSSET.dark);
+  // Two thin orange legs with three toes each, gripping the branch.
+  for (const x of [cx - 3, cx + 3]) {
+    thickLine(g, x, by + 8, x + 1, ground - 8, 2, VE_GOLD.base);
+    for (const k of [-2, 0, 2]) put(g, x + 1 + k, ground - 7, VE_GOLD.dark);
+  }
+  // The body: small and round, cream down the front, slate on the back.
+  ellipse(g, cx, by + 3, 8, 9, t.base);
+  ellipse(g, cx - 1, by + 4, 6, 7, t.lit);
+  ellipse(g, cx - 1, by + 5, 4, 5, VE_CREAM.base);
+  // The tail: two long blades down and back, slate with a dark tip.
+  veBlade(g, cx - 4, by + 8, 7, -1, 5, 4, t.dark, t.dark);
+  veBlade(g, cx - 2, by + 9, 6, -1, 6, 3, t.base, t.dark);
+  // The wing that is always half open: three primaries up and back.
+  for (const [tx, ty] of [[cx - 11, by - 16], [cx - 6, by - 18], [cx - 1, by - 16]] as [number, number][]) {
+    veBlade(g, cx - 4, by - 2, Math.abs(cx - 4 - tx) + 4, -1, ty - by + 2, 4, t.base, t.dark);
+    put(g, tx, ty, t.lit);
+  }
+  // The folded wing on the near side, a slate plate over the flank.
+  poly(g, [[cx + 2, by - 4], [cx + 8, by + 1], [cx + 6, by + 8], [cx, by + 4]], t.dark);
+  // The head: round, with the sheet's open orange beak.
+  const hy = by - 12;
+  ellipse(g, cx, hy, 8, 7, t.base);
+  ellipse(g, cx - 1, hy - 1, 6, 5, t.lit);
+  ellipse(g, cx - 2, hy + 1, 4, 4, VE_CREAM.base);
+  // The beak, open: two wedges with a dark gap.
+  poly(g, [[cx + 5, hy - 1], [cx + 10, hy - 3], [cx + 9, hy + 1], [cx + 5, hy + 2]], VE_GOLD.base);
+  poly(g, [[cx + 5, hy + 3], [cx + 9, hy + 4], [cx + 9, hy + 2], [cx + 5, hy + 2]], VE_GOLD.dark);
+  thickLine(g, cx + 5, hy + 2, cx + 11, hy + 1, 1, INK);
+  veEyes(g, cx, hy - 2, 2, 3, 4, 1, VE_GOLD.lit);
+  veGround(g, cx - 18, cx + 18, ground, '#241a10');
+  ctx.geo = { cx, cy: by, rx: 12, ry: 22, hx: cx, hy, hr: 8, legTop: by + 8, ground };
+}
+
+/**
+ * Songstorm: the size of a heron and built like a storm front, the plumes along its back standing up
+ * before thunder does. Tall and narrow, wings raised, beak open to the sky: the opposite silhouette to
+ * Warblewing's small perched shape.
+ */
+function veSongstorm(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 32;
+  const by = 42 + bob;
+  const t = VE_NAVY;
+  // Two long legs with three toes, planted wide.
+  for (const [x, d] of [[cx - 6, -2], [cx + 4, 2]] as [number, number][]) {
+    thickLine(g, x, by + 8, x + d, ground - 4, 2, VE_GOLD.base);
+    for (const k of [-2, 0, 2]) put(g, x + d + k, ground - 2, VE_GOLD.dark);
+    put(g, x + d, ground - 3, VE_GOLD.lit);
+  }
+  // The body: tall and narrow, pale down the breast.
+  ellipse(g, cx, by + 2, 11, 12, t.base);
+  ellipse(g, cx - 1, by + 2, 8, 10, t.lit);
+  ellipse(g, cx - 2, by + 4, 5, 7, VE_CREAM.base);
+  // The tail: three long blades down and back, dark.
+  for (const [tx, ty] of [[cx - 4, by + 18], [cx - 1, by + 19], [cx + 3, by + 17]] as [number, number][]) {
+    veBlade(g, cx, by + 10, Math.abs(cx - tx) + 6, Math.sign(tx - cx) || 1, ty - by - 10, 4, t.dark, INK);
+  }
+  // Wings raised: four primaries each side, up and back, so the mass is a tall triangle.
+  for (const dir of [-1, 1] as const) {
+    const tips: [number, number][] = [
+      [cx + dir * 20, by - 20], [cx + dir * 22, by - 14], [cx + dir * 20, by - 8], [cx + dir * 16, by - 4],
+    ];
+    veWing(g, cx + dir * 7, by - 6, tips, 5, dir < 0 ? t.base : t.dark, INK);
+    for (const [tx, ty] of tips) put(g, tx, ty, VE_GOLD.dark);
+  }
+  // The back plumes: five, standing up along the spine before the thunder.
+  for (let i = 0; i < 5; i++) {
+    const x = cx - 8 + i * 4;
+    const len = 8 - Math.abs(i - 2);
+    poly(g, [[x - 1, by - 4], [x, by - 4 - len - 4], [x + 2, by - 4]], i % 2 ? t.lit : t.base);
+    thickLine(g, x, by - 4, x, by - 5 - len - 3, 1, INK);
+  }
+  // The neck and head: a long neck up to a small head, beak open and lifted.
+  thickLine(g, cx + 2, by - 8, cx + 4, by - 22, 5, t.base);
+  thickLine(g, cx + 2, by - 8, cx + 3, by - 21, 2, t.lit);
+  const hy = by - 26;
+  ellipse(g, cx + 3, hy, 7, 6, t.base);
+  ellipse(g, cx + 2, hy - 1, 5, 4, t.lit);
+  // The crest: four gold plumes off the crown, tallest at the back.
+  for (let i = 0; i < 4; i++) {
+    veBlade(g, cx + i * 2, hy - 4, 7 + i, 1, -6 - i, 3, i % 2 ? VE_GOLD.base : VE_GOLD.lit, VE_GOLD.dark);
+  }
+  // The open beak, lifted: two wedges, upper and lower, with a dark gap between them.
+  poly(g, [[cx + 8, hy - 3], [cx + 17, hy - 7], [cx + 16, hy - 3], [cx + 8, hy]], VE_GOLD.base);
+  poly(g, [[cx + 8, hy + 3], [cx + 15, hy + 1], [cx + 15, hy - 1], [cx + 8, hy - 1]], VE_GOLD.dark);
+  veEyes(g, cx + 3, hy - 2, 2, 2, 3, 2, VE_GOLD.lit);
+  veGround(g, cx - 12, cx + 12, ground);
+  ctx.geo = { cx, cy: by, rx: 22, ry: 30, hx: cx + 3, hy, hr: 8, legTop: by + 8, ground };
+}
+
+/**
+ * Swoopclaw: hooked talons, a flat grey face, hovering with a stone in each foot. Airborne, wings up in
+ * a V and talons hanging: the only one of the six that is not standing on anything.
+ */
+function veSwoopclaw(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 32;
+  const by = 32 + bob;
+  const t = VE_RUSSET;
+  // Wings up in a V: five primaries each side, from the shoulder to well above the head.
+  for (const dir of [-1, 1] as const) {
+    const tips: [number, number][] = [
+      [cx + dir * 24, by - 24], [cx + dir * 24, by - 18], [cx + dir * 21, by - 12], [cx + dir * 17, by - 8], [cx + dir * 13, by - 5],
+    ];
+    veWing(g, cx + dir * 6, by - 4, tips, 5, dir < 0 ? t.lit : t.base, t.dark);
+    for (const [tx, ty] of tips) put(g, tx, ty, VE_GOLD.dark);
+  }
+  // The body: a hanging wedge, pale on the breast.
+  const body: [number, number][] = [
+    [cx - 8, by - 5], [cx - 9, by + 3], [cx - 4, by + 8], [cx + 4, by + 8], [cx + 9, by + 2], [cx + 7, by - 6],
+  ];
+  poly(g, body, t.base);
+  poly(g, [[cx - 7, by - 4], [cx - 1, by - 7], [cx + 6, by - 5], [cx + 1, by]], t.lit);
+  ellipse(g, cx - 1, by + 3, 5, 5, VE_CREAM.base);
+  // The tail: three barbs back and down.
+  for (const [tx, ty] of [[cx + 10, by + 10], [cx + 12, by + 7], [cx + 12, by + 3]] as [number, number][]) {
+    veBlade(g, cx + 6, by + 2, Math.abs(tx - cx - 6) + 3, 1, ty - by - 2, 3, t.dark, INK);
+  }
+  // The head: a flat grey face plate with a hooked yellow beak, the species' one read.
+  const hy = by - 9;
+  ellipse(g, cx - 1, hy, 7, 6, t.base);
+  poly(g, [[cx - 7, hy - 3], [cx + 3, hy - 4], [cx + 4, hy + 3], [cx - 6, hy + 4]], VE_STONE.base);
+  poly(g, [[cx - 6, hy - 2], [cx + 1, hy - 3], [cx + 2, hy + 2], [cx - 5, hy + 3]], VE_STONE.lit);
+  veBeak(g, cx + 4, hy - 1, 4, 4, 1, 1, VE_GOLD.base, VE_GOLD.dark);
+  veEyes(g, cx - 1, hy - 3, 2, 3, 4, 2, VE_GOLD.lit);
+  // The legs and talons, hanging, each with a stone in it: hooked, so they read as talons and not feet.
+  for (const [x, sx] of [[cx - 4, cx - 6], [cx + 4, cx + 2]] as [number, number][]) {
+    thickLine(g, x, by + 7, x, by + 13, 2, t.dark);
+    for (const k of [-1, 1]) {
+      thickLine(g, x, by + 13, x + k * 3, by + 16, 1, VE_GOLD.dark);
+      put(g, x + k * 3, by + 16, VE_GOLD.base);
+    }
+    poly(g, [[sx, by + 18], [sx + 2, by + 15], [sx + 6, by + 16], [sx + 6, by + 20], [sx + 2, by + 21]], VE_STONE.dark);
+    thickLine(g, sx + 2, by + 16, sx + 5, by + 17, 1, VE_STONE.base);
+    thickLine(g, sx + 1, by + 16, sx + 5, by + 19, 1, VE_GOLD.base);
+  }
+  veGround(g, cx - 14, cx + 14, ground);
+  ctx.geo = { cx, cy: by, rx: 24, ry: 26, hx: cx, hy, hr: 8, legTop: by + 8, ground };
+}
+
+/**
+ * Galecrest: a cliff-shouldered hunter with a crest of upright slate, hunting by dropping the whole
+ * weight of the moor. Planted on a rock, span wide and level: the heavy one of the six.
+ */
+function veGalecrest(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 32;
+  const by = 34 + bob;
+  const t = VE_EAGLE;
+  // The rock it stands on: two flat facets, wider than the bird's stance.
+  poly(g, [[cx - 18, ground - 1], [cx - 16, ground - 8], [cx - 8, ground - 13], [cx + 2, ground - 14], [cx + 13, ground - 11], [cx + 18, ground - 5], [cx + 16, ground - 1]], VE_STONE.dark);
+  poly(g, [[cx - 15, ground - 3], [cx - 13, ground - 9], [cx - 6, ground - 12], [cx + 4, ground - 12], [cx + 13, ground - 8], [cx + 14, ground - 3]], VE_STONE.base);
+  poly(g, [[cx - 13, ground - 9], [cx - 6, ground - 12], [cx + 2, ground - 10], [cx - 6, ground - 6]], VE_STONE.lit);
+  thickLine(g, cx - 2, ground - 3, cx + 3, ground - 9, 1, VE_STONE.dark);
+  // Legs: heavy, feathered to the ankle, with talons curled over the rock.
+  for (const [x, d] of [[cx - 6, -2], [cx + 3, 2]] as [number, number][]) {
+    poly(g, [[x, by + 10], [x + 5, by + 10], [x + 5 + d, ground - 10], [x + d, ground - 10]], t.base);
+    for (const k of [-2, 0, 2]) put(g, x + d + k, ground - 9, VE_GOLD.base);
+    put(g, x + d, ground - 11, VE_GOLD.dark);
+  }
+  // The body: broad shoulders, one mass, pale on the chest.
+  ellipse(g, cx, by + 2, 15, 11, t.base);
+  ellipse(g, cx - 1, by + 2, 11, 8, t.lit);
+  ellipse(g, cx - 2, by + 4, 6, 6, VE_CREAM.base);
+  // The span: five primaries each side, level and wide, slate tipped.
+  for (const dir of [-1, 1] as const) {
+    const tips: [number, number][] = [
+      [cx + dir * 30, by - 12], [cx + dir * 29, by - 7], [cx + dir * 26, by - 2], [cx + dir * 22, by + 2], [cx + dir * 17, by + 4],
+    ];
+    veWing(g, cx + dir * 8, by - 4, tips, 5, dir < 0 ? t.base : t.dark, INK);
+    for (const [tx, ty] of tips) put(g, tx, ty, VE_STONE.dark);
+  }
+  // The head: pale, with the slate crest of four upright shards above it.
+  const hy = by - 12;
+  ellipse(g, cx, hy, 8, 7, t.base);
+  ellipse(g, cx - 1, hy - 1, 6, 5, VE_CREAM.base);
+  for (let i = 0; i < 4; i++) {
+    const x = cx - 5 + i * 3;
+    const h = 5 + (i % 2 ? 2 : 0);
+    poly(g, [[x, hy - 4], [x + 1, hy - 4 - h], [x + 3, hy - 4]], VE_STONE.dark);
+    thickLine(g, x, hy - 4, x + 1, hy - 4 - h, 1, INK);
+  }
+  // The beak: a heavy yellow hook, and the fierce brow above it.
+  veBeak(g, cx + 7, hy - 1, 7, 4, 1, 1, VE_GOLD.base, VE_GOLD.dark);
+  veEyes(g, cx - 1, hy - 3, 2, 3, 4, 2, VE_GOLD.lit);
+  rect(g, cx - 4, hy - 6, 7, 1, INK);
+  // The tail: three blunt barbs behind the rock.
+  for (const [tx, ty] of [[cx + 14, by + 12], [cx + 16, by + 9]] as [number, number][]) {
+    veBlade(g, cx + 8, by + 4, Math.abs(tx - cx - 8) + 4, 1, ty - by - 4, 4, t.dark, INK);
+  }
+  veGround(g, cx - 18, cx + 18, ground, '#2a2218');
+  ctx.geo = { cx, cy: by, rx: 30, ry: 26, hx: cx, hy, hr: 9, legTop: by + 10, ground };
+}
+
+/** One entry point for the Gale Route 1 birds, so the dispatch keeps one line per family. */
+function birdEvo(ctx: Ctx): void {
+  switch (ctx.name) {
+    case 'Skyswoop':
+      veSkyswoop(ctx);
+      return;
+    case 'Tempestrel':
+      veTempestrel(ctx);
+      return;
+    case 'Warblewing':
+      veWarblewing(ctx);
+      return;
+    case 'Songstorm':
+      veSongstorm(ctx);
+      return;
+    case 'Swoopclaw':
+      veSwoopclaw(ctx);
+      return;
+    case 'Galecrest':
+      veGalecrest(ctx);
       return;
     default:
       blob(ctx);

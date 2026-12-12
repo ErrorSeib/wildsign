@@ -1,3 +1,18 @@
+## [0.76.161] — The Gale Route 1 birds follow the drawn sheet
+
+### Changed
+- The six Gale Route 1 evolutions (Skyswoop, Tempestrel, Warblewing, Songstorm, Swoopclaw, Galecrest) are drawn
+  again from the owner's sheet, separated by stance and silhouette before colour: a compact owl with folded
+  primaries, a glider as wide as the frame, a small perched songbird with one wing open, a tall singer with a gold
+  crest, a hovering raptor with talons down, and a cliff eagle planted on a crag.
+- Every one of the six now has the family face: an eye with a white, a pupil and a lit pixel, a brow each, and a beak
+  built as an upper and a lower mandible, because a wedge reads as a plank at 1x.
+- Warblewing and Swoopclaw lost their `ROUTE_HAND` knob rows: a bird with a plan of its own must not be drawn by the
+  generic route row first.
+- Colour follows the sheet rather than the Gale blue: green for the Skyswoop line, slate for Warblewing, navy for
+  Songstorm, russet for Swoopclaw, dark brown for Galecrest.
+- Art only: no stat, move, encounter, price, prop, person, room, tile or layout changed. No pack.
+
 ## [0.76.160] — The Verdant Route 1 evolutions follow the drawn sheet
 
 ### Changed
