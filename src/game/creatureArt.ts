@@ -16000,7 +16000,7 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
   // The Verdant evolutions follow the owner's drawn set, so their plans are bespoke and they have no
   // knob row in ROUTE_HAND: the row for a sprite with a plan of its own would only shadow it.
   const handSpec =
-    activeMode() === 'old' || VERDANT_EVO.has(species.name) || BIRD_EVO.has(species.name) || TIDE_EVO.has(species.name) || VS_EVO.has(species.name)
+    activeMode() === 'old' || VERDANT_EVO.has(species.name) || BIRD_EVO.has(species.name) || TIDE_EVO.has(species.name) || VS_EVO.has(species.name) || SLAG_EVO.has(species.name)
       ? undefined
       : ROUTE_HAND[species.name];
   if (activeMode() !== 'old' && VERDANT_EVO.has(species.name)) {
@@ -16011,6 +16011,8 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     tideEvo(ctx);
   } else if (activeMode() !== 'old' && VS_EVO.has(species.name)) {
     voltStone(ctx);
+  } else if (activeMode() !== 'old' && SLAG_EVO.has(species.name)) {
+    slagEvo(ctx);
   } else if (handSpec) {
     routeOne(ctx, handSpec);
   } else if (species.name === 'Spriglet') {
@@ -19207,6 +19209,482 @@ function vsCoilfang(ctx: Ctx): void {
   ctx.geo = { cx, cy: ground - 20, rx: 17, ry: 26, hx, hy, hr: 8, legTop: ground - 4, ground };
 }
 
+/* ------------------------------------------------------- the Slagmoor line */
+
+/**
+ * The Slagmoor evolutions. The owner has no design sheet for this route, so these follow the field
+ * notes and the family hand: the same 96 px box, the same family face, and a pose that shows what
+ * the creature does. Stone is a worked material here (slabs, bricks, breaker bars); Ember is a seam
+ * of hot light in it, never a wash of grey. Each one carries its own saturated material, because the
+ * shared type palette would make five creatures one beige animal.
+ */
+// Batticlaw is left out on purpose: it keeps its generic arch plan until it has one of its own,
+// because a fallback onto another plan makes two species one silhouette (art:motion caught 1.000).
+const SLAG_EVO = new Set([
+  'Shalefist', 'Bedrockon', 'Cobbleknight', 'Flintlance', 'Marlcarapace', 'Quarryclaw',
+  'Sandwrithe', 'Slagmaw', 'Magmafang', 'Sootclaw',
+]);
+
+/** Warm shale, the colour of a cut bank in sun. Shalefist and Bedrockon share it, as one line. */
+const SL_SHALE = { base: '#9c7644', lit: '#dcb47c', dark: '#4c3319', deep: '#33220f', pale: '#e6d2b0', paleDark: '#a68c66' };
+/** Cool dressed stone, the colour of a kerb and a wall foot. Cobbleknight. */
+const SL_KERB = { base: '#6d7566', lit: '#aab596', dark: '#31392e', deep: '#22271f', pale: '#cfd6c2', paleDark: '#8b947f' };
+/** Flint: blue-grey, cold, with a hot spark when it is struck. */
+const SL_FLINT = { base: '#5a6478', lit: '#9fadc6', dark: '#2a3140', deep: '#1c212c', pale: '#d3dae8', paleDark: '#8d99b0' };
+/** Cooled slag: rust red with a gold seam still running through it. */
+const SL_SCORIA = { base: '#b4553a', lit: '#e28a5c', dark: '#5c2416', deep: '#33110a', pale: '#f2c79a', paleDark: '#a86a48' };
+/** Crust over something still moving: near-black plates split by hot gold. Magmafang and Sootclaw. */
+const SL_CRUST = { base: '#4a4038', lit: '#8a7a66', dark: '#241e18', deep: '#14100c', pale: '#e8d2b0', paleDark: '#9a8468' };
+
+/** Shalefist: a boxer of shale. Slab fists held clear of the body, one foot stepped in. */
+function veShalefist(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 31;
+  const t = SL_SHALE;
+  const hot = VE_GOLD;
+  const by = 46 + bob;
+  // A boxer's stance: the near foot forward, the far foot back and braced.
+  poly(g, [[cx - 13, by + 2], [cx - 5, by + 2], [cx - 3, ground - 1], [cx - 11, ground - 1]], t.dark);
+  rect(g, cx - 10, by + 3, 6, ground - by - 4, t.base);
+  poly(g, [[cx + 2, by + 2], [cx + 10, by + 4], [cx + 11, ground - 1], [cx + 3, ground - 1]], t.dark);
+  rect(g, cx + 3, by + 4, 6, ground - by - 5, t.base);
+  rect(g, cx - 11, ground - 2, 9, 2, t.deep);
+  rect(g, cx + 3, ground - 2, 9, 2, t.deep);
+  // The torso: one boulder, wide at the chest, with a lit plane down the left.
+  poly(g, [[cx - 11, by + 3], [cx - 12, by - 8], [cx - 6, by - 14], [cx + 6, by - 14], [cx + 11, by - 8], [cx + 10, by + 3]], t.dark);
+  poly(g, [[cx - 10, by + 2], [cx - 11, by - 7], [cx - 5, by - 12], [cx + 5, by - 12], [cx + 9, by - 7], [cx + 8, by + 2]], t.base);
+  poly(g, [[cx - 9, by + 1], [cx - 10, by - 6], [cx - 4, by - 10], [cx - 5, by - 1]], t.lit);
+  // The ridge: three shale steps up the back, each over the one below, so it is not a wing.
+  for (const [dx, dy] of [[5, -11], [7, -6], [8, -1]] as [number, number][]) {
+    rect(g, cx + dx, by + dy, 5, 3, t.base);
+    rect(g, cx + dx, by + dy, 5, 1, t.lit);
+    rect(g, cx + dx + 4, by + dy + 1, 1, 2, t.deep);
+  }
+  // The head: a block on top of the chest, under a brow slab, with the family face.
+  const hx = cx - 1;
+  const hy = by - 26;
+  rect(g, hx - 6, hy, 13, 12, t.dark);
+  rect(g, hx - 5, hy + 1, 11, 10, t.base);
+  rect(g, hx - 7, hy - 2, 15, 3, t.lit);
+  veEyes(g, hx, hy + 4, 2, 3, 2, 2, hot.lit);
+  veMouth(g, hx, hy + 9, 2, 'flat');
+  // The fists are up in a guard, in front of the jaw, each on a short bent arm, so the pose
+  // reads as a boxer and not as something with its arms out.
+  thickLine(g, cx - 10, by - 12, cx - 12, by - 20, 3, t.base);
+  thickLine(g, cx + 9, by - 12, cx + 11, by - 20, 3, t.base);
+  for (const [fx, fy] of [[cx - 17, by - 24], [cx + 9, by - 22]] as [number, number][]) {
+    rect(g, fx, fy, 8, 8, t.dark);
+    rect(g, fx + 1, fy + 1, 6, 6, t.base);
+    rect(g, fx + 1, fy + 1, 6, 1, t.lit);
+    put(g, fx + 6, fy + 6, t.deep);
+    put(g, fx + 3, fy + 7, hot.base);
+  }
+  veGround(g, cx - 18, cx + 22, ground, '#2a2118');
+  ctx.geo = { cx, cy: by - 6, rx: 17, ry: 20, hx, hy: hy + 4, hr: 8, legTop: by + 2, ground };
+}
+
+/** Bedrockon: a walking outcrop. One fist tested on the ground, a furnace seam down the chest. */
+function veBedrockon(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 32;
+  const t = SL_SHALE;
+  const hot = VE_GOLD;
+  const by = 44 + bob;
+  // Four pillars, short and straight, with a gap under the belly.
+  for (const [x, w] of [[cx - 15, 7], [cx - 7, 6], [cx + 2, 6], [cx + 9, 7]] as [number, number][]) {
+    rect(g, x, by + 6, w, ground - by - 6, t.dark);
+    rect(g, x + 1, by + 7, w - 2, ground - by - 9, t.base);
+    rect(g, x, ground - 3, w, 3, t.deep);
+  }
+  // The mass: a flat-topped crag, stepped down on the right, so the back is a quarry face.
+  poly(g, [[cx - 16, by + 7], [cx - 17, by - 12], [cx - 10, by - 20], [cx + 6, by - 20], [cx + 15, by - 12], [cx + 16, by + 7]], t.dark);
+  poly(g, [[cx - 14, by + 6], [cx - 15, by - 11], [cx - 9, by - 18], [cx + 5, by - 18], [cx + 13, by - 11], [cx + 14, by + 6]], t.base);
+  poly(g, [[cx - 13, by + 4], [cx - 14, by - 10], [cx - 8, by - 16], [cx - 4, by - 16], [cx - 6, by + 2]], t.lit);
+  rect(g, cx - 15, by - 18, 21, 1, t.lit);
+  // The furnace seam: three hot bands down the chest, each under its own lip of stone.
+  for (const [dy, w] of [[-6, 11], [-1, 12], [4, 9]] as [number, number][]) {
+    rect(g, cx - w / 2, by + dy, w, 3, hot.dark);
+    rect(g, cx - w / 2 + 1, by + dy + 1, w - 2, 1, hot.base);
+    put(g, cx - 1, by + dy + 1, hot.lit);
+  }
+  // The left arm hangs, its fist resting on the ground: a column, then a block, both clear of the body.
+  rect(g, cx - 22, by - 14, 7, 20, t.dark);
+  rect(g, cx - 21, by - 13, 5, 18, t.base);
+  rect(g, cx - 21, by - 13, 1, 18, t.lit);
+  rect(g, cx - 25, ground - 9, 11, 9, t.dark);
+  rect(g, cx - 24, ground - 8, 9, 7, t.base);
+  rect(g, cx - 24, ground - 8, 9, 1, t.lit);
+  put(g, cx - 17, ground - 3, t.deep);
+  // The right arm is up over the head, the fist at the top of the box.
+  thickLine(g, cx + 12, by - 12, cx + 18, by - 24, 5, t.base);
+  rect(g, cx + 15, by - 32, 10, 9, t.dark);
+  rect(g, cx + 16, by - 31, 8, 7, t.base);
+  rect(g, cx + 16, by - 31, 8, 1, t.lit);
+  put(g, cx + 23, by - 25, t.deep);
+  // The head: high in the chest under a brow ledge, so it reads as the animal in the rock.
+  const hx = cx - 4;
+  const hy = by - 15;
+  rect(g, hx - 8, hy - 3, 17, 13, t.deep);
+  rect(g, hx - 7, hy - 2, 15, 11, t.base);
+  rect(g, hx - 9, hy - 5, 19, 3, t.lit);
+  veEyes(g, hx, hy + 2, 2, 3, 2, 2, hot.lit);
+  veMouth(g, hx, hy + 7, 3, 'flat');
+  // Chips knocked off the shoulders, standing on the ground.
+  for (const [px2, py2] of [[cx + 21, ground - 3], [cx - 28, ground - 2], [cx + 24, ground - 1]] as [number, number][]) {
+    rect(g, px2, py2, 2, 2, t.dark);
+  }
+  veGround(g, cx - 26, cx + 26, ground, '#2a2118');
+  ctx.geo = { cx, cy: by - 6, rx: 18, ry: 24, hx, hy: hy + 2, hr: 9, legTop: by + 6, ground };
+}
+
+/** Cobbleknight: a wall that is waiting. Straight sides, moss on one shoulder, no lean at all. */
+function veCobbleknight(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 32;
+  const t = SL_KERB;
+  const moss = VE_GREEN;
+  const by = 28 + bob;
+  // Two feet only, flush with the wall, so the base reads as masonry and not as legs.
+  for (const x of [cx - 13, cx + 3]) {
+    rect(g, x, ground - 7, 10, 7, t.dark);
+    rect(g, x + 1, ground - 6, 8, 5, t.base);
+  }
+  // The wall: courses of stone, every joint a dark line, the top course wider so it caps.
+  rect(g, cx - 14, by + 8, 28, ground - by - 12, t.dark);
+  rect(g, cx - 13, by + 9, 26, ground - by - 14, t.base);
+  for (let i = 0; i < 5; i++) {
+    const y = by + 11 + i * 6;
+    thickLine(g, cx - 13, y, cx + 12, y, 1, t.deep);
+    const off = i % 2 === 0 ? -6 : 0;
+    thickLine(g, cx + off, y, cx + off, y + 5, 1, t.deep);
+    thickLine(g, cx + off + 12, y, cx + off + 12, y + 5, 1, t.deep);
+  }
+  // The cap: a wider slab with the visor gap cut under it.
+  rect(g, cx - 16, by + 3, 32, 6, t.dark);
+  rect(g, cx - 15, by + 4, 30, 4, t.base);
+  rect(g, cx - 15, by + 4, 30, 1, t.lit);
+  // The visor: one dark slot, and the family eyes inside it, under a brow each.
+  rect(g, cx - 11, by + 12, 23, 5, t.deep);
+  veEyes(g, cx, by + 13, 3, 3, 2, 2);
+  // A crest of three standing stones on the cap, no two the same height.
+  for (const [dx, h] of [[-9, 5], [-1, 7], [7, 4]] as [number, number][]) {
+    rect(g, cx + dx, by + 3 - h, 4, h, t.dark);
+    rect(g, cx + dx + 1, by + 4 - h, 2, h - 1, t.base);
+    put(g, cx + dx + 1, by + 3 - h, t.lit);
+  }
+  // Moss on the left shoulder: three patches, so it has stood here long enough.
+  for (const [dx, dy, w] of [[-13, 22, 4], [-9, 28, 5], [-14, 33, 3]] as [number, number, number][]) {
+    rect(g, cx + dx, by + dy, w, 3, moss.dark);
+    rect(g, cx + dx + 1, by + dy, w - 1, 1, moss.base);
+  }
+  // Two stones fallen off at the foot, which is the only sign it moves at all.
+  rect(g, cx + 15, ground - 3, 3, 3, t.dark);
+  rect(g, cx - 19, ground - 2, 2, 2, t.dark);
+  veGround(g, cx - 18, cx + 18, ground, '#12200f');
+  ctx.geo = { cx, cy: by + 24, rx: 16, ry: 30, hx: cx, hy: by + 14, hr: 9, legTop: ground - 7, ground };
+}
+
+/** Flintlance: two forearms grown into blades. It walks with them crossed, and the air smells of it. */
+function veFlintlance(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 32;
+  const t = SL_FLINT;
+  const hot = VE_GOLD;
+  const by = 50 + bob;
+  // Two legs, one ahead of the other, so the body is caught mid-step.
+  for (const [x, d] of [[cx - 8, -2], [cx + 2, 2]] as [number, number][]) {
+    rect(g, x, by - 2, 6, ground - by + 1, t.dark);
+    rect(g, x + 1, by - 1, 4, ground - by - 1, t.base);
+    rect(g, x + d - 1, ground - 3, 8, 2, t.deep);
+  }
+  // The torso: a broad chipped shard, wider than the flint chip it grew from.
+  poly(g, [[cx - 10, by], [cx - 11, by - 12], [cx - 3, by - 20], [cx + 6, by - 18], [cx + 11, by - 10], [cx + 10, by]], t.dark);
+  poly(g, [[cx - 9, by - 1], [cx - 10, by - 11], [cx - 3, by - 18], [cx + 5, by - 16], [cx + 9, by - 9], [cx + 8, by - 1]], t.base);
+  poly(g, [[cx - 8, by - 2], [cx - 9, by - 10], [cx - 3, by - 15], [cx - 4, by - 3]], t.lit);
+  // The blades: grown from the shoulders and crossed in front of the chest, tip past the hip.
+  veBlade(g, cx - 8, by - 16, 15, 1, 9, 4, t.base, t.lit);
+  veBlade(g, cx + 8, by - 16, 15, -1, 9, 4, t.dark, t.base);
+  put(g, cx + 7, by - 6, hot.lit);
+  put(g, cx - 7, by - 6, hot.lit);
+  put(g, cx + 8, by - 4, hot.base);
+  put(g, cx - 8, by - 4, hot.base);
+  put(g, cx + 2, by - 10, t.pale);
+  // The head: small, between the shoulders and above the crossing, with the family face.
+  const hx = cx;
+  const hy = by - 24;
+  rect(g, hx - 5, hy, 11, 9, t.dark);
+  rect(g, hx - 4, hy + 1, 9, 7, t.base);
+  rect(g, hx - 6, hy - 2, 13, 3, t.lit);
+  veEyes(g, hx, hy + 2, 1, 2, 2, 2, hot.lit);
+  veMouth(g, hx, hy + 6, 2, 'flat');
+  veGround(g, cx - 16, cx + 16, ground, '#2a2118');
+  ctx.geo = { cx, cy: by - 10, rx: 11, ry: 20, hx, hy: hy + 2, hr: 7, legTop: by, ground };
+}
+
+/** Quarryclaw: breaker-bar forelegs and the spoil it will not leave behind. It digs only upward. */
+function veQuarryclaw(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 33;
+  const t = SL_KERB;
+  const hot = VE_GOLD;
+  const by = 42 + bob;
+  // Hind legs set back and braced; the body tips forward onto the bars.
+  poly(g, [[cx + 6, by + 4], [cx + 16, by + 6], [cx + 17, ground - 1], [cx + 8, ground - 1]], t.dark);
+  rect(g, cx + 8, by + 6, 8, ground - by - 7, t.base);
+  // The body: a low wedge, back end high, nose end down, so the weight is on the front.
+  poly(g, [[cx - 12, by + 6], [cx - 14, by - 4], [cx - 2, by - 12], [cx + 12, by - 8], [cx + 16, by + 2], [cx + 12, by + 8]], t.dark);
+  poly(g, [[cx - 11, by + 5], [cx - 13, by - 3], [cx - 2, by - 10], [cx + 11, by - 7], [cx + 14, by + 1], [cx + 10, by + 7]], t.base);
+  poly(g, [[cx - 10, by + 3], [cx - 12, by - 3], [cx - 2, by - 8], [cx - 3, by + 2]], t.lit);
+  // The spoil on the back: three rubble chunks, each overhanging the one below.
+  for (const [dx, dy, w] of [[-6, -12, 7], [1, -14, 6], [8, -11, 6]] as [number, number, number][]) {
+    rect(g, cx + dx, by + dy, w, 4, t.base);
+    rect(g, cx + dx, by + dy, w, 1, t.lit);
+    put(g, cx + dx + w - 1, by + dy + 3, t.deep);
+  }
+  // The forelegs: two breaker bars, jointed at the shoulder, wedge tip on the ground.
+  for (const [sx, tx2, ty2] of [[-9, -19, 6], [2, -13, 10]] as [number, number, number][]) {
+    thickLine(g, cx + sx, by - 4, cx + tx2, by + ty2, 5, t.dark);
+    thickLine(g, cx + sx, by - 4, cx + tx2, by + ty2, 3, t.base);
+    rect(g, cx + tx2 - 2, by + ty2, 6, ground - by - ty2, t.dark);
+    rect(g, cx + tx2 - 1, by + ty2 + 1, 4, ground - by - ty2 - 2, t.base);
+  }
+  put(g, cx - 20, by + 10, hot.lit);
+  put(g, cx - 21, by + 12, hot.base);
+  // The head: low and forward, jaw short, the family face over it.
+  const hx = cx - 14;
+  const hy = by - 2;
+  poly(g, [[hx - 4, hy - 5], [hx + 5, hy - 6], [hx + 6, hy + 2], [hx - 4, hy + 3]], t.dark);
+  poly(g, [[hx - 3, hy - 4], [hx + 4, hy - 5], [hx + 5, hy + 1], [hx - 3, hy + 2]], t.base);
+  veEyes(g, hx, hy - 2, 1, 2, 2, 2, hot.lit);
+  veMouth(g, hx, hy + 3, 2, 'grin');
+  veGround(g, cx - 20, cx + 20, ground, '#2a2118');
+  ctx.geo = { cx, cy: by - 2, rx: 17, ry: 14, hx, hy: hy - 2, hr: 8, legTop: by + 6, ground };
+}
+
+/** Sandwrithe: its bands stretched into a braid of sandstone and slate. It pours through the crack. */
+function veSandwrithe(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 31;
+  const t = TE_SAND;
+  const slate = SL_FLINT;
+  const by = ground - 20 + bob;
+  // The coil it pours out of: one sand ring on the flagstones, lit along the front arc.
+  vsRing(g, cx + 2, ground - 8, 14, 5 + bob, 2, t.base, t.lit, t.dark);
+  // The neck climbing out of the ring, banded across, so the braid reads as sandstone in courses.
+  const neck: [number, number][] = [[cx - 2, by], [cx - 4, by - 9], [cx - 8, by - 16]];
+  for (let i = 0; i < neck.length - 1; i++) {
+    const [x0, y0] = neck[i];
+    const [x1, y1] = neck[i + 1];
+    thickLine(g, x0, y0, x1, y1, 9, t.dark);
+    thickLine(g, x0, y0, x1, y1, 7, t.base);
+    thickLine(g, x0 - 2, y0, x1 - 2, y1, 2, t.lit);
+    thickLine(g, x0 + 2, y0 - 2, x1 + 2, y1 - 2, 1, slate.base);
+  }
+  for (const [bx, by2] of [[cx - 3, by - 4], [cx - 5, by - 10], [cx - 8, by - 15]] as [number, number][]) {
+    thickLine(g, bx - 4, by2, bx + 4, by2 + 2, 1, slate.dark);
+  }
+  // The dust it leaves: a rope of warm grit and two loose grains on the ground behind it.
+  rect(g, cx + 14, ground - 2, 9, 2, t.dark);
+  put(g, cx - 14, ground - 2, t.base);
+  put(g, cx - 18, ground - 1, slate.dark);
+  // The head: a flat wedge snout with a jaw in two parts, and the family face over the hinge.
+  const hx = cx - 12;
+  const hy = by - 20;
+  poly(g, [[hx - 7, hy - 3], [hx + 6, hy - 5], [hx + 7, hy + 1], [hx - 6, hy + 2]], t.base);
+  poly(g, [[hx - 7, hy - 3], [hx + 5, hy - 5], [hx + 6, hy - 1], [hx - 6, hy]], t.lit);
+  rect(g, hx - 8, hy + 1, 16, 2, slate.dark);
+  poly(g, [[hx - 6, hy + 3], [hx + 7, hy + 2], [hx + 6, hy + 7], [hx - 5, hy + 8]], t.dark);
+  veEye(g, hx - 1, hy - 4, 3, 3, slate.lit);
+  thickLine(g, hx - 4, hy - 6, hx + 3, hy - 6, 1, slate.deep);
+  thickLine(g, hx - 6, hy + 8, hx + 6, hy + 7, 1, t.dark);
+  veGround(g, cx - 18, cx + 22, ground, '#241a10');
+  ctx.geo = { cx, cy: by - 8, rx: 16, ry: 24, hx, hy: hy - 4, hr: 9, legTop: ground - 6, ground };
+}
+
+/** Slagmaw: its throat cooled into a cracked funnel. Big bright eyes over a wide mouth. */
+function veSlagmaw(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 32;
+  const t = SL_SCORIA;
+  const hot = VE_GOLD;
+  const by = 42 + bob;
+  // Four short legs under a heavy body.
+  for (const x of [cx - 14, cx - 5, cx + 6, cx + 13]) {
+    rect(g, x, by + 6, 5, ground - by - 7, t.dark);
+    rect(g, x + 1, by + 7, 3, ground - by - 9, t.base);
+  }
+  // The body: a wide slab of cooled slag, crusted, with the funnel set in the front of it.
+  ellipse(g, cx + 2, by, 16, 12, t.dark);
+  ellipse(g, cx + 2, by - 1, 14, 10, t.base);
+  ellipse(g, cx - 3, by - 4, 7, 5, t.lit);
+  // Crust plates on the back, each with a lit top edge.
+  for (const [dx, dy, w] of [[4, -10, 7], [10, -6, 6], [-4, -12, 6]] as [number, number, number][]) {
+    rect(g, cx + dx, by + dy, w, 4, t.deep);
+    rect(g, cx + dx, by + dy, w, 1, t.lit);
+  }
+  // The throat funnel: a dark cone opening to the left, its rim cracked and lit.
+  poly(g, [[cx - 18, by - 4], [cx - 2, by - 7], [cx - 2, by + 5], [cx - 18, by + 4]], t.deep);
+  poly(g, [[cx - 16, by - 2], [cx - 3, by - 5], [cx - 3, by + 3], [cx - 16, by + 2]], hot.dark);
+  poly(g, [[cx - 14, by], [cx - 4, by - 3], [cx - 4, by + 1], [cx - 14, by + 1]], hot.base);
+  put(g, cx - 6, by - 1, hot.lit);
+  for (const [px2, py2] of [[cx - 18, by - 6], [cx - 17, by + 6], [cx - 11, by - 8]] as [number, number][]) {
+    put(g, px2, py2, t.lit);
+  }
+  // The eyes: big and bright, on the near side of the funnel, under a crust brow.
+  veEye(g, cx - 9, by - 10, 5, 5, hot.lit);
+  rect(g, cx - 11, by - 12, 9, 1, t.deep);
+  // A second eye on the far side, smaller, so the face turns.
+  veEye(g, cx + 1, by - 9, 3, 3, hot.lit);
+  // The jaw: two parts, dropped open under the funnel.
+  thickLine(g, cx - 16, by + 5, cx - 2, by + 6, 1, t.pale);
+  poly(g, [[cx - 15, by + 8], [cx - 2, by + 7], [cx - 1, by + 12], [cx - 14, by + 12]], t.dark);
+  for (const tx of [cx - 12, cx - 8, cx - 4]) rect(g, tx, by + 8, 1, 2, t.pale);
+  // Slag chunks it has chewed and left at the foot.
+  for (const [px2, w] of [[cx + 17, 4], [cx + 21, 3], [cx - 22, 3]] as [number, number][]) {
+    rect(g, px2, ground - 3, w, 3, t.dark);
+    rect(g, px2, ground - 3, w, 1, t.lit);
+  }
+  veGround(g, cx - 22, cx + 24, ground, '#241a10');
+  ctx.geo = { cx: cx + 2, cy: by, rx: 17, ry: 15, hx: cx - 6, hy: by - 9, hr: 9, legTop: by + 6, ground };
+}
+
+/** Magmafang: hide that is a crust over something still moving. It is never quite cool. */
+function veMagmafang(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 31;
+  const t = SL_CRUST;
+  const hot = SL_SCORIA;
+  const by = 40 + bob;
+  // Four heavy legs, each with a hot seam at the elbow.
+  for (const [x, w] of [[cx - 16, 7], [cx - 7, 6], [cx + 5, 6], [cx + 12, 7]] as [number, number][]) {
+    rect(g, x, by + 8, w, ground - by - 9, t.dark);
+    rect(g, x + 1, by + 9, w - 2, ground - by - 11, t.base);
+    put(g, x + 1, by + 10, hot.base);
+  }
+  // The mass: a low wide wedge, jaw end forward, split by seams that glow when it breathes.
+  poly(g, [[cx - 20, by + 8], [cx - 22, by - 2], [cx - 12, by - 13], [cx + 6, by - 15], [cx + 17, by - 6], [cx + 18, by + 8]], t.dark);
+  poly(g, [[cx - 18, by + 7], [cx - 20, by - 1], [cx - 11, by - 11], [cx + 5, by - 13], [cx + 15, by - 5], [cx + 16, by + 7]], t.base);
+  poly(g, [[cx - 17, by + 4], [cx - 19, by - 1], [cx - 10, by - 9], [cx - 2, by - 10], [cx - 4, by + 2]], t.lit);
+  // The seams: three hot cracks, each a different year of burning.
+  for (const [x0, y0, x1, y1] of [[-14, -6, -6, -2], [-4, -8, 4, -4], [2, -1, 11, -3]] as [number, number, number, number][]) {
+    thickLine(g, cx + x0, by + y0, cx + x1, by + y1, 2, hot.dark);
+    thickLine(g, cx + x0, by + y0, cx + x1, by + y1, 1, hot.lit);
+  }
+  // The head: jaw forward and dropped, the upper lip cracked, teeth of hot quartz.
+  const hx = cx - 13;
+  const hy = by - 12;
+  poly(g, [[hx - 6, hy - 2], [hx + 6, hy - 4], [hx + 7, hy + 2], [hx - 5, hy + 3]], t.base);
+  poly(g, [[hx - 5, hy - 1], [hx + 4, hy - 3], [hx + 5, hy + 1], [hx - 4, hy + 1]], t.lit);
+  poly(g, [[hx - 4, hy + 4], [hx + 7, hy + 3], [hx + 6, hy + 9], [hx - 3, hy + 9]], t.deep);
+  for (const tx of [hx - 2, hx + 1, hx + 4]) rect(g, tx, hy + 4, 1, 2, hot.lit);
+  veEyes(g, hx + 1, hy - 5, 2, 3, 2, 2, hot.lit);
+  thickLine(g, hx - 5, hy + 3, hx + 6, hy + 2, 1, t.pale);
+  // Ash it has shaken off, in a line at its back.
+  for (const [px2, w] of [[cx + 19, 4], [cx + 23, 3], [cx - 24, 3]] as [number, number][]) {
+    rect(g, px2, ground - 2, w, 2, t.deep);
+  }
+  veGround(g, cx - 24, cx + 24, ground, '#241a10');
+  ctx.geo = { cx, cy: by - 4, rx: 20, ry: 18, hx: hx + 1, hy: hy - 5, hr: 9, legTop: by + 8, ground };
+}
+
+/** Sootclaw: a puppy coat baked into a cracked mantle, each paw a banked coal. */
+function veSootclaw(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 32;
+  const t = SL_CRUST;
+  const hot = SL_SCORIA;
+  const by = 44 + bob;
+  // Four paws, each a banked coal with a hot centre, so the feet read as feet.
+  for (const [x, y] of [[cx - 15, ground - 5], [cx - 7, ground - 4], [cx + 5, ground - 4], [cx + 13, ground - 5]] as [number, number][]) {
+    rect(g, x, y + 2, 6, 3, t.dark);
+    rect(g, x + 1, y, 4, 3, hot.dark);
+    put(g, x + 2, y + 1, hot.lit);
+  }
+  // Legs, short and thick.
+  for (const x of [cx - 14, cx - 6, cx + 6, cx + 12]) {
+    rect(g, x, by + 4, 4, ground - by - 9, t.dark);
+    rect(g, x + 1, by + 5, 2, ground - by - 11, t.base);
+  }
+  // The body: a puppy shape, chest low, rump high, in a mantle of cracked crust.
+  ellipse(g, cx, by, 15, 10, t.dark);
+  ellipse(g, cx, by - 1, 13, 8, t.base);
+  ellipse(g, cx - 4, by - 4, 7, 4, t.lit);
+  for (const [dx, dy, w] of [[2, -8, 7], [8, -5, 6], [-6, -9, 6], [-10, -3, 4]] as [number, number, number][]) {
+    rect(g, cx + dx, by + dy, w, 3, t.deep);
+    rect(g, cx + dx, by + dy, w, 1, hot.dark);
+  }
+  // The head: a puppy's, round, with a soft ear and the family face.
+  const hx = cx - 12;
+  const hy = by - 8;
+  ellipse(g, hx, hy, 9, 8, t.dark);
+  ellipse(g, hx, hy - 1, 7, 6, t.base);
+  ellipse(g, hx - 3, hy - 3, 4, 3, t.lit);
+  poly(g, [[hx - 8, hy - 5], [hx - 3, hy - 9], [hx - 1, hy - 5], [hx - 6, hy - 2]], t.deep);
+  veEyes(g, hx - 2, hy - 2, 2, 3, 2, 1, hot.lit);
+  veMouth(g, hx - 2, hy + 4, 2, 'smile');
+  // A warm grey print where it has marked the ground, and one ash star from a sneeze.
+  rect(g, hx - 6, ground - 2, 5, 2, t.deep);
+  for (const [px2, py2] of [[cx + 20, by - 12], [cx + 23, by - 9], [cx + 18, by - 15]] as [number, number][]) {
+    put(g, px2, py2, t.pale);
+  }
+  veGround(g, cx - 20, cx + 24, ground, '#241a10');
+  ctx.geo = { cx, cy: by, rx: 15, ry: 13, hx, hy: hy - 2, hr: 9, legTop: by + 4, ground };
+}
+
+/** Marlcarapace: a segment of riverbank that walks. Bricks and reeds packed into the shell. */
+function veMarlcarapace(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 58;
+  const cx = 32;
+  const t = TE_TEAL;
+  const deep = mix(t.dark, INK, 0.4);
+  const reed = VE_GREEN;
+  const brick = VE_MAROON;
+  const by = 40 + bob;
+  // Six short legs, three a side, splayed, so the shell is carried and not dragged.
+  for (const [dx, dy] of [[-12, 4], [-4, 6], [5, 5]] as [number, number][]) {
+    thickLine(g, cx + dx, by + dy, cx + dx - 3, ground - 2, 2, t.dark);
+    thickLine(g, cx + dx + 9, by + dy, cx + dx + 12, ground - 2, 2, t.dark);
+  }
+  // The shell: a long dome, packed solid, its top plane lit.
+  ellipse(g, cx, by, 18, 13, t.dark);
+  ellipse(g, cx, by - 1, 16, 11, t.base);
+  ellipse(g, cx - 5, by - 5, 8, 5, t.lit);
+  // The load in the shell: bricks laid in courses, and reeds sticking out of the joints.
+  for (const [dx, dy, w] of [[-11, 3, 5], [-4, 4, 6], [4, 3, 5], [-8, -2, 4], [1, -2, 5], [7, -1, 4]] as [number, number, number][]) {
+    rect(g, cx + dx, by + dy, w, 3, brick.dark);
+    rect(g, cx + dx, by + dy, w, 1, brick.base);
+  }
+  for (const [dx, dy, len] of [[-13, -3, 6], [-6, -6, 7], [2, -7, 5], [9, -3, 6]] as [number, number, number][]) {
+    thickLine(g, cx + dx, by + dy, cx + dx - 2, by + dy - len, 1, reed.dark);
+    put(g, cx + dx - 2, by + dy - len, reed.lit);
+  }
+  // One seam open to breathe: a dark gap with a pale lip, and two soft bubbles of air.
+  rect(g, cx - 3, by + 8, 9, 3, deep);
+  rect(g, cx - 2, by + 8, 7, 1, t.lit);
+  put(g, cx + 7, by + 6, t.lit);
+  put(g, cx + 9, by + 3, t.lit);
+  // The head: low at the front, with a blunt snout and the family face above the jaw.
+  const hx = cx - 14;
+  const hy = by + 6;
+  poly(g, [[hx - 3, hy - 4], [hx + 5, hy - 5], [hx + 6, hy + 2], [hx - 3, hy + 3]], t.dark);
+  poly(g, [[hx - 2, hy - 3], [hx + 4, hy - 4], [hx + 5, hy + 1], [hx - 2, hy + 2]], t.base);
+  veEye(g, hx + 1, hy - 3, 3, 3, t.lit);
+  thickLine(g, hx - 1, hy - 5, hx + 4, hy - 5, 1, deep);
+  veMouth(g, hx + 1, hy + 3, 2, 'flat');
+  veGround(g, cx - 20, cx + 20, ground, '#12200f');
+  ctx.geo = { cx, cy: by, rx: 18, ry: 15, hx: hx + 1, hy: hy - 3, hr: 8, legTop: by + 6, ground };
+}
+
 /** One entry point for the Volt and Stone Route 1 evolutions. */
 function voltStone(ctx: Ctx): void {
   switch (ctx.name) {
@@ -19227,5 +19705,44 @@ function voltStone(ctx: Ctx): void {
       return;
     default:
       blob(ctx);
+  }
+}
+
+
+/** One entry point for the Slagmoor evolutions. */
+function slagEvo(ctx: Ctx): void {
+  switch (ctx.name) {
+    case 'Shalefist':
+      veShalefist(ctx);
+      return;
+    case 'Bedrockon':
+      veBedrockon(ctx);
+      return;
+    case 'Cobbleknight':
+      veCobbleknight(ctx);
+      return;
+    case 'Flintlance':
+      veFlintlance(ctx);
+      return;
+    case 'Marlcarapace':
+      veMarlcarapace(ctx);
+      return;
+    case 'Quarryclaw':
+      veQuarryclaw(ctx);
+      return;
+    case 'Sandwrithe':
+      veSandwrithe(ctx);
+      return;
+    case 'Slagmaw':
+      veSlagmaw(ctx);
+      return;
+    case 'Magmafang':
+      veMagmafang(ctx);
+      return;
+    case 'Sootclaw':
+      veSootclaw(ctx);
+      return;
+    default:
+      veShalefist(ctx);
   }
 }

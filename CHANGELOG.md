@@ -1,3 +1,15 @@
+## [0.76.167] — Slagmoor evolutions, first ten
+
+### Added
+- Ten hand plans for Slagmoor's evolutions, the first half of the route: Shalefist, Bedrockon,
+  Cobbleknight, Flintlance, Marlcarapace, Quarryclaw, Sandwrithe, Slagmaw, Magmafang, Sootclaw.
+- Each carries its own saturated material (warm shale, dressed kerb stone, blue-grey flint, cool slag
+  red, crust over a gold seam, and the teal of the riverbank) instead of the shared type colour, so
+  ten creatures are not one beige animal.
+- `slagEvo` is the entry point, with `SLAG_EVO` naming the eleven species of the route's evolutions.
+- Batticlaw is the one left. It stays off `SLAG_EVO`, so it keeps its generic plan until it is drawn.
+- Art only: no stat, move, encounter, price, prop, person, room, tile or layout changed. No pack.
+
 ## [0.76.166] — Route 1 faults closed out
 
 ### Changed
