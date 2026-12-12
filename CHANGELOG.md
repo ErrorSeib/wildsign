@@ -1,3 +1,25 @@
+## [0.76.210] — Three values fixed, a silhouette number for all 155, and the rally fault located
+
+### Added
+- `art:silhouette` (BL-032): one number per species for how well its outline reads alone, from the flat alpha
+  mask at 1x compared with every other species. Median 0.321, worst Fluffin at 0.160 against Breezlet. The
+  AUDIT gate runs it, so a later pass can see the number move.
+- One dev log line in `endOfTurnTicks`: the Warden, the rule, the turn count, and whether the call came from a
+  move or a switch.
+
+### Changed
+- Glacierine: the middle facet steps 0.22 toward the ink and is four pixels wide, so the stack reads as three
+  planes instead of a pale top on a dark bottom. Colour count unchanged at 18.
+- Dynamo: the drum is a straight-sided cylinder with a hard rim and chamfered corners, not a ball. Colour count
+  unchanged at 8.
+- Snowveil: the middle flakes are the brightest value in the sprite and carry an ink corner, so each one reads
+  as a flake and not as noise. Same parts, colour count unchanged at 8.
+
+### Note
+- The browser logs no `warden-tick` line at all: `endOfTurnTicks` is never called on a browser turn, so the
+  fault is in the caller, not in the tick's branches. The node test calls the same function on every turn.
+- Palette guard still clean: offPalette 0, per-sprite colour max 18.
+
 ## [0.76.209] — A retried fight starts fresh, and the art marks are surveyed
 
 ### Added

@@ -13954,9 +13954,10 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
     for (const [dx, dy] of [[-13, -5], [-10, 6], [4, -13], [11, -4], [13, 4], [-2, 12]] as [number, number][]) {
       put(g, cx + dx, bodyY + dy, mix(pale, '#ffffff', 0.45));
     }
-    // Middle flakes, a step out.
+    // Middle flakes, a step out. 0.76.210: they were one value off the body and read as noise; now they are the
+    // brightest value in the sprite, so each one is a flake at 1x instead of a speck.
     for (const [dx, dy] of [[-17, -9], [-15, 4], [7, -17], [16, -8], [17, 6], [3, 15]] as [number, number][]) {
-      rect(g, cx + dx, bodyY + dy, 2, 2, mix(pale, '#ffffff', 0.4));
+      rect(g, cx + dx, bodyY + dy, 2, 2, mix(pale, '#ffffff', 0.9));
       put(g, cx + dx, bodyY + dy, INK);
     }
     // The biggest flakes, clear of the body, drifting up and away.
@@ -14594,7 +14595,16 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
     // Dynamo: a short cylinder with four separate coil rings, a copper terminal on the crown and a real
     // crank handle on the near side. The handle is the machine read.
     const bodyY = cy + 6;
-    const drum = roundBody(cx, bodyY, spec.rx - 2, spec.ry - 3, 4);
+    // 0.76.210: a drum is a cylinder, not a ball. Straight sides and a hard rim read as a drum at 1x; the round
+    // body read as a striped ball.
+    const drumRx = spec.rx - 2;
+    const drumRy = spec.ry - 3;
+    const drum: [number, number][] = [
+      [cx - drumRx, bodyY - drumRy + 3], [cx - drumRx + 2, bodyY - drumRy],
+      [cx + drumRx - 2, bodyY - drumRy], [cx + drumRx, bodyY - drumRy + 3],
+      [cx + drumRx, bodyY + drumRy - 3], [cx + drumRx - 2, bodyY + drumRy],
+      [cx - drumRx + 2, bodyY + drumRy], [cx - drumRx, bodyY + drumRy - 3],
+    ];
     poly(g, grow(drum, cx, bodyY), INK);
     poly(g, drum, mix(INK, t.deep, 0.45));
     poly(g, [[cx - spec.rx + 3, bodyY + 4], [cx - spec.rx + 2, bodyY - 4], [cx - 4, bodyY - 7], [cx - 3, bodyY + 5]], mix(INK, t.deep, 0.25));
@@ -14757,8 +14767,10 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
     // Glacierine: a tall angular beast, stepped, with three visible facets and one shard out of the
     // shoulder that breaks the outline. The face stays on the body.
     const bodyY = cy + 2;
+    // 0.76.210: three values, not two. The middle facet steps away from both neighbours, so the stack reads as
+    // three planes at 1x instead of a pale top on a dark bottom.
     const lit = lighten(t.base, 0.45);
-    const mid = t.base;
+    const mid = mix(t.base, INK, 0.22);
     const shade = mix(t.base, INK, 0.5);
     for (const lx of [-8, -2, 5, 10]) {
       rect(g, cx + lx, bodyY + 8, 5, ground - bodyY - 9, shade);
@@ -14773,12 +14785,12 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
     poly(g, grow(mass, cx, bodyY), INK);
     poly(g, mass, mid);
     // Three visible facets: light on the left, mid in the middle, dark on the right.
-    poly(g, [[cx - 10, bodyY + 8], [cx - 12, bodyY + 1], [cx - 8, bodyY - 4], [cx - 3, bodyY - 11], [cx - 2, bodyY + 8]], lit);
-    poly(g, [[cx - 2, bodyY + 8], [cx - 3, bodyY - 11], [cx + 5, bodyY - 12], [cx + 6, bodyY + 8]], mid);
-    poly(g, [[cx + 6, bodyY + 8], [cx + 5, bodyY - 12], [cx + 11, bodyY - 5], [cx + 13, bodyY + 2], [cx + 10, bodyY + 8]], shade);
-    // Hard ink lines on every facet edge.
-    thickLine(g, cx - 2, bodyY - 11, cx - 2, bodyY + 8, 1, INK);
-    thickLine(g, cx + 6, bodyY - 12, cx + 6, bodyY + 8, 1, INK);
+    poly(g, [[cx - 10, bodyY + 8], [cx - 12, bodyY + 1], [cx - 8, bodyY - 4], [cx - 3, bodyY - 11], [cx - 4, bodyY + 8]], lit);
+    poly(g, [[cx - 4, bodyY + 8], [cx - 3, bodyY - 11], [cx + 5, bodyY - 12], [cx + 5, bodyY + 8]], mid);
+    poly(g, [[cx + 5, bodyY + 8], [cx + 5, bodyY - 12], [cx + 11, bodyY - 5], [cx + 13, bodyY + 2], [cx + 10, bodyY + 8]], shade);
+    // Hard ink lines on every facet edge. The middle plane is four pixels wide, so it survives 1x.
+    thickLine(g, cx - 4, bodyY - 11, cx - 4, bodyY + 8, 1, INK);
+    thickLine(g, cx + 5, bodyY - 12, cx + 5, bodyY + 8, 1, INK);
     thickLine(g, cx - 10, bodyY + 8, cx + 10, bodyY + 8, 1, INK);
     thickLine(g, cx - 12, bodyY + 1, cx - 8, bodyY - 4, 1, INK);
     thickLine(g, cx - 8, bodyY - 4, cx - 3, bodyY - 11, 1, INK);

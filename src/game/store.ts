@@ -2128,9 +2128,17 @@ export class Game {
     // return below is the last gate before the rule runs.
     const b = this.battle;
     const rule = ruleById(b?.trainer?.rule);
+    // 0.76.210: one dev log, so a browser run can be read against the node test. It names the branch that
+    // stops the tick: no battle, no rule, a fainted foe, or a player switch.
+    if (rule) {
+      console.log(
+        `[warden-tick] ${b?.trainer?.name ?? 'wild'} rule=${rule.id} turn=${b?.ruleTurn ?? 0} from=${wardenActed ? 'move' : 'switch'} foeHp=${foe.hp}`,
+      );
+    }
     if (!b || !rule || foe.hp <= 0 || !wardenActed) return;
     if (rule.id === 'rally') {
       b.ruleTurn = (b.ruleTurn ?? 0) + 1;
+      console.log(`[warden-tick] rally counter is now ${b.ruleTurn}`);
       if (b.ruleTurn % 3 === 0) {
         b.stages.foe.atk = Math.min(3, b.stages.foe.atk + 1);
         lines.push(`Rally Cry: ${b.foeName} lifts its Attack.`);

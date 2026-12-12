@@ -1,7 +1,7 @@
 {
   "name": "wildsign",
   "private": true,
-  "version": "0.76.209",
+  "version": "0.76.210",
   "description": "Wildsign — a creature-collecting RPG in Vespera.",
   "author": "kidseib",
   "productName": "Wildsign",
@@ -39,7 +39,8 @@
     "gate:parity": "esbuild scripts/gate-parity.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/gate-parity.mjs --log-level=error && node node_modules/.cache/gate-parity.mjs",
     "changelog:check": "esbuild scripts/changelog-check.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/changelog-check.mjs --log-level=error && node node_modules/.cache/changelog-check.mjs",
     "perf:budget": "node scripts/perf-budget.mjs",
-    "art:audit": "esbuild scripts/art-audit.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/art-audit.mjs --log-level=error && node node_modules/.cache/art-audit.mjs",
+    "art:audit": "esbuild scripts/art-audit.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/art-audit.mjs --log-level=error && node node_modules/.cache/art-audit.mjs && npm run -s art:silhouette",
+    "art:silhouette": "esbuild scripts/art-silhouette.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/silhouette.mjs --log-level=error && node node_modules/.cache/silhouette.mjs",
     "android:sync": "npm run build && npx cap sync android",
     "android:apk": "node scripts/android-apk.mjs"
   },
