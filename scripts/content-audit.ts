@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { ZONES, START_ZONE, START_POS, WALKABLE, blockedAt } from '../src/game/zones';
 import { HUB_DOORS, HUB_INTERIOR_IDS, HUB_ROOM_SPECS } from '../src/game/interiors';
 import { ITEMS } from '../src/game/items';
-import { stockForShop } from '../src/game/shopStock';
+import { shelvesForShop, stockForShop } from '../src/game/shopStock';
 import type { Zone } from '../src/game/zones';
 import { SPECIES, SPECIES_BY_NAME, DEX_COUNT } from '../src/game/creatures';
 import { MOVES } from '../src/game/moves';
@@ -345,18 +345,25 @@ const shopObjects = Object.values(ZONES).flatMap((zone) =>
 );
 const stockLists = new Map<string, string>();
 for (const shop of shopObjects) {
-  const stock = stockForShop(shop.id);
-  if (!stock || stock.length === 0) {
+  const shelves = shelvesForShop(shop.id);
+  if (shelves.some((shelf) => !shelf || shelf.length === 0)) {
     fail(`shop: ${shop.id} in ${shop.zone} sells nothing`);
     continue;
   }
-  for (const id of stock) {
-    if (!ITEMS[id]) fail(`shop: ${shop.id} sells ${id}, which is not in the item table`);
+  for (const stock of shelves) {
+    for (const id of stock) {
+      const item = ITEMS[id];
+      if (!item) fail(`shop: ${shop.id} sells ${id}, which is not in the item table`);
+      // v0.76.200: a key item is a door you find, never stock. The rule is the owner's, and it is enforced.
+      else if (item.kind === 'key') {
+        fail(`shop: ${shop.id} sells ${id}, which is a key item (a key is found, not bought)`);
+      }
+    }
+    const key = [...stock].sort().join(',');
+    const twin = stockLists.get(key);
+    if (twin) fail(`shop: ${shop.id} sells the same list as ${twin}`);
+    stockLists.set(key, shop.id);
   }
-  const key = [...stock].sort().join(',');
-  const twin = stockLists.get(key);
-  if (twin) fail(`shop: ${shop.id} sells the same list as ${twin}`);
-  stockLists.set(key, shop.id);
 }
 for (const name of authoredActSpecies()) {
   if (!SPECIES_BY_NAME[name]) fail(`act: authored acts for ${name}, which is not in the roster`);

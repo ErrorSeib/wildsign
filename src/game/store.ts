@@ -1007,7 +1007,7 @@ export class Game {
       case 'shop':
         this.menu = 'shop';
         this.shopName = obj.name ?? 'The counter';
-        this.shopStock = stockForShop(obj.id);
+        this.shopStock = stockForShop(obj.id, this.s.flags);
         this.touch();
         break;
       case 'item': {

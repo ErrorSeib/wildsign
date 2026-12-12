@@ -1505,14 +1505,15 @@ img.pixel,
 }
 .act-grid {
   display: grid;
-  gap: 8px;
+  gap: 6px;
 }
 .act-row {
   display: grid;
   grid-template-columns: max-content 1fr;
   gap: 12px;
   align-items: baseline;
-  padding: 11px 14px;
+  /* 0.76.200: 11px of padding carried the third act row onto the panel's foot at 720p. */
+  padding: 7px 14px;
   text-align: left;
   background: var(--panel-2);
   border: 3px solid var(--seam);
@@ -2449,8 +2450,8 @@ img.pixel,
 }
 .shop-list {
   display: grid;
-  gap: 8px;
-  padding: 16px 18px 20px;
+  gap: 4px;
+  padding: 12px 18px 14px;
   overflow-y: auto;
 }
 .shop-row {
@@ -2458,14 +2459,21 @@ img.pixel,
   grid-template-columns: 230px 1fr 100px 100px;
   gap: 16px;
   align-items: center;
-  padding: 12px 16px;
+  /* 0.76.200: a 12px row cut the eighth shelf line at the panel's foot; 9px with a two-line
+     description fits eight rows at 720p and leaves the ninth to the scroll. */
+  padding: 2px 16px;
   background: var(--panel-2);
   border: 3px solid var(--seam);
 }
 .shop-name {
-  font-size: var(--l-sm);
+  font-size: var(--t-sm);
 }
 .shop-desc {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  line-height: 1.25;
   font-family: var(--font);
   font-size: var(--t-xs);
   color: var(--muted);

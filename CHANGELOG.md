@@ -1,3 +1,22 @@
+## [0.76.200] — The menus at 720p, and the Keep's second shelf
+
+### Fixed
+- Act menu: at 1280 x 720 the third act row sat on the panel's foot. The row padding is 7px and the grid gap
+  6px, so all three rows end 14px above the foot at both 1280 x 720 and 1366 x 768.
+- Shop menu: the eighth shelf line was cut by the panel's foot. Rows are 2px of padding, the list gap is 4px
+  and the description is clamped to two lines, so eight rows sit 19px above the foot at 720p; a ninth row
+  scrolls, measured at 601px of content in a 550px list.
+
+### Added
+- The Keep's shelf now opens in two stages on `endingChapterOne`: five items before the ending, and the full
+  revive, the Grand Elixir and the deep devices after it.
+- The content audit fails when any shelf, including the post-ending one, sells a key item. Proven by planting
+  `lamp_chit` in Harlow's shelf: 1 failure, then 0 after it was taken out.
+
+### Note
+- All eight shop headers name their own keeper: Harlow, Seppa, Osric, Nessa, Hask, Bram, the Cider-man and
+  Quartermaster Sul. None needed a fix.
+
 ## [0.76.199] — A shelf for every shop, and the shop's own name over it
 
 ### Added

@@ -31,8 +31,16 @@ const HIGHFEN = ['field_orb', 'salve', 'antidote', 'verdant_snare', 'gale_net'];
 /** Thornhollow: orbs and cider, and very little else. */
 const THORNHOLLOW = ['field_orb', 'salve', 'poultice', 'gloom_lantern', 'panacea'];
 
-/** The Keep: the last tier, for anyone who got this far. */
-const VESPER_KEEP = ['field_orb', 'poultice', 'panacea', 'spark', 'revive', 'grand_elixir', 'frost_prism', 'gloom_lantern'];
+/**
+ * The Keep, before the ending (0.76.200).
+ *
+ * The Quartermaster keeps the deep stock behind the counter until the Wildsign is settled: the full revive and
+ * the Grand Elixir are the reward for a finished story, not a shopping trip in the middle of it.
+ */
+const VESPER_KEEP_BEFORE = ['field_orb', 'poultice', 'panacea', 'spark', 'frost_prism'];
+
+/** The Keep, after `endingChapterOne`: the last tier, for anyone who got this far. */
+const VESPER_KEEP_AFTER = ['field_orb', 'poultice', 'panacea', 'spark', 'revive', 'grand_elixir', 'frost_prism', 'gloom_lantern'];
 
 export const SHOP_STOCKS: Record<string, string[]> = {
   harlow: ALDER_HOLLOW,
@@ -42,7 +50,7 @@ export const SHOP_STOCKS: Record<string, string[]> = {
   copper_shop: COPPERVALE,
   fen_shop: HIGHFEN,
   thorn_shop: THORNHOLLOW,
-  keep_shop: VESPER_KEEP,
+  keep_shop: VESPER_KEEP_BEFORE,
 };
 
 /** The fallback: what every shop sold before the shelves were separated. */
@@ -67,6 +75,18 @@ export const SHOP_STOCK = [
   'spark',
 ];
 
-export function stockForShop(id: string): string[] {
+/**
+ * 0.76.200: the Keep's shelf opens in two stages. `endingChapterOne` is the flag the game already sets when the
+ * player decides what the Wildsign is worth, so the deep stock appears exactly when the story earns it.
+ */
+export function stockForShop(id: string, flags?: Record<string, unknown>): string[] {
+  if (id === 'keep_shop') return flags?.endingChapterOne ? VESPER_KEEP_AFTER : VESPER_KEEP_BEFORE;
   return SHOP_STOCKS[id] ?? SHOP_STOCK;
+}
+
+/** Every shelf a shop can show, for the audit: the base shelf and the post-ending one. */
+export function shelvesForShop(id: string): string[][] {
+  const base = stockForShop(id);
+  const late = stockForShop(id, { endingChapterOne: true });
+  return base === late ? [base] : [base, late];
 }
