@@ -1,3 +1,23 @@
+## [0.76.165] — The Route 1 detail faults, and Coralcrest again
+
+### Changed
+- Coralcrest is a thicket of short stubs off a wide trunk, so nothing reads as a raised arm.
+- Titanslate has a narrow neck with a shoulder slab that ties the head into the stepped back.
+- Slitherfin's loop turns out of the picture plane: the front arc is thick and lit, the back arc thin.
+- Tempestrel's crown cap is moved above the eye line, so the face has a brow and not a bar.
+- Swoopclaw has plain toes and one stone set into the heel of one foot.
+- Galecrest's crest is one fin swept back along the head and down the nape.
+- Mossheart's opening has an inner wall, a lit lip and a floor, so it has depth.
+- Elderfrond's mane has a lit top plane and a dark under edge.
+- Oakenby's leaves are broad with a midrib.
+- Thistlevine's thorns are hooks that curve away from the shoulder, with lighter tips.
+- Sparkspur's face is the family eye with a brow each, not a white block with a bar.
+- Driftwing's bell has five scallops on the rim, and the tendrils start from it.
+- Cragjaw's jaw is the same rock as the body, with a lit top edge.
+- Coilfang's top loop is drawn after the neck, so the two loops cross.
+- Songstorm's wings have a gap at the shoulder and a different fold on each side.
+- Art only: no stat, move, encounter, price, prop, person, room, tile or layout changed. No pack.
+
 ## [0.76.164] — Ten Route 1 shapes fixed at the cause
 
 ### Changed
