@@ -235,8 +235,8 @@ export const STONE_ACTS: Record<string, [ActDef, ActDef]> = {
       line: 'You sit down at its foot and tell it it can stop now. It sags a hand width against the anchor, and the grinding in it goes quiet.',
     },
     {
-      id: 'lean_off',
-      label: 'Lean off',
+      id: 'ease_seal',
+      label: 'Ease the seal',
       hint: 'Calm +1, it is ready one step sooner.',
       effect: 'open',
       line: 'You put your weight against the seal it has held for twenty years. It leans off the job for one breath, and is ready that much sooner.',

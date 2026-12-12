@@ -56,6 +56,7 @@ import { prefs } from './prefs';
 import { sfx } from './sfx';
 import { effWord } from './types';
 import { WEATHER_LABEL, WEATHER_OPEN } from './weather';
+import { stockForShop } from './shopStock';
 
 /** The pre-slot single autosave, copied into a slot the first time v0.17 runs. */
 export const LEGACY_SAVE_KEY = 'wildsign-save-v1';
@@ -216,29 +217,6 @@ const COUNTER: Partial<Record<string, string>> = {
   Volt: 'Fluffin',
 };
 
-// Tuned devices have to be buyable somewhere or the whole type-device system is
-// decoration: before this, only the starter's five ever existed in a real save.
-const SHOP_STOCK = [
-  'field_orb',
-  'salve',
-  'poultice',
-  'antidote',
-  'burn_balm',
-  'wake_bell',
-  'loosen_herb',
-  'thaw_draught',
-  'verdant_snare',
-  'cinder_capsule',
-  'tide_orb',
-  'volt_coil',
-  'bedrock_cask',
-  'gale_net',
-  'frost_prism',
-  'gloom_lantern',
-  'panacea',
-  'spark',
-];
-
 /** Saves are editable text, so keep the two fields that can break a run sane. */
 function sanitiseSave(data: SaveData): SaveData {
   data.look = data.look ?? 0;
@@ -270,6 +248,8 @@ export class Game {
   battle: BattleState | null = null;
   menu: MenuKind = 'none';
   shopStock: string[] = [];
+  /** 0.76.199: whose counter this is. The title used to say Harlow at every shop in the game. */
+  shopName = '';
   toast: string | null = null;
   toastTimer: number | null = null;
   roamers: Roamer[] = [];
@@ -1026,7 +1006,8 @@ export class Game {
         break;
       case 'shop':
         this.menu = 'shop';
-        this.shopStock = SHOP_STOCK;
+        this.shopName = obj.name ?? 'The counter';
+        this.shopStock = stockForShop(obj.id);
         this.touch();
         break;
       case 'item': {

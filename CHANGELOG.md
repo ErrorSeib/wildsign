@@ -1,3 +1,22 @@
+## [0.76.199] — A shelf for every shop, and the shop's own name over it
+
+### Added
+- `src/game/shopStock.ts`: one stock list per shop, keyed by the shop's object id, with `stockForShop` and
+  the old list kept only as the fallback for an object with no shelf. Sizes run 3, 5, 6, 6, 5, 5, 5, 8 and
+  no two lists are alike: Harlow sells a beginner's three, the Keep sells the full revive and Grand Elixir.
+- The content audit fails when a shop sells nothing, when a sold item is not in the item table, or when two
+  shops sell the same list. Proven failing at 7 problems before, passing after.
+
+### Fixed
+- Every shop's title read "Harlow's stall", because the menu title was hard-coded. The store now keeps the
+  name of the counter the player spoke to, so Seppa's stall says Seppa.
+- Sunder's second act label read "Lean off", which names no object. It now reads "Ease the seal".
+- The act-pair duplicate key in the audit held a raw NUL byte, which made `content-audit.ts` read as a
+  binary file to grep. It is `JSON.stringify` now.
+
+### Note
+- The 13 key items stay unsold, and `warden_seal` with them: each is a door or a gift, not stock.
+
 ## [0.76.198] — Every species gets its own act pair
 
 ### Added

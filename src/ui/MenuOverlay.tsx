@@ -964,7 +964,7 @@ export function ShopOverlay() {
     <div className="overlay" onClick={() => game.closeMenu()}>
       <div className="menu-card shop-card" onClick={(e) => e.stopPropagation()}>
         <div className="menu-head">
-          <span className="menu-title">Harlow's stall</span>
+          <span className="menu-title">{game.shopName ? `${game.shopName}'s stall` : "Harlow's stall"}</span>
           <div className="menu-meta">
             <span className="money">₽{s.money}</span>
             <button className="btn btn-sm btn-ghost" onClick={() => game.closeMenu()}>

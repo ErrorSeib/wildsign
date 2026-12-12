@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { ZONES, START_ZONE, START_POS, WALKABLE, blockedAt } from '../src/game/zones';
 import { HUB_DOORS, HUB_INTERIOR_IDS, HUB_ROOM_SPECS } from '../src/game/interiors';
 import { ITEMS } from '../src/game/items';
+import { stockForShop } from '../src/game/shopStock';
 import type { Zone } from '../src/game/zones';
 import { SPECIES, SPECIES_BY_NAME, DEX_COUNT } from '../src/game/creatures';
 import { MOVES } from '../src/game/moves';
@@ -324,7 +325,7 @@ if (withoutActs.length > 0) {
 const pairText = new Map<string, string>();
 for (const sp of SPECIES) {
   const [a, b] = actsFor(sp);
-  const key = `${a.line} ${b.line}`;
+  const key = JSON.stringify([a.line, b.line]);
   const other = pairText.get(key);
   if (other) fail(`act: ${sp.name} has the same pair as ${other}`);
   pairText.set(key, sp.name);
@@ -332,6 +333,30 @@ for (const sp of SPECIES) {
 
 for (const id of Object.keys(EFFECTS) as EffectId[]) {
   if (!usedEffects.has(id)) fail(`act effect: ${id} is defined but no act uses it (orphan id)`);
+}
+
+// ---------------------------------------------------------------- shop stock
+// v0.76.199: a shop's shelf has to be its own. Every shop object is checked, so a new placement with no
+// stock entry fails here instead of opening an empty counter in play.
+const shopObjects = Object.values(ZONES).flatMap((zone) =>
+  ((zone.objects ?? []) as unknown as { id: string; kind: string }[])
+    .filter((o) => o.kind === 'shop')
+    .map((o) => ({ id: o.id, zone: zone.id })),
+);
+const stockLists = new Map<string, string>();
+for (const shop of shopObjects) {
+  const stock = stockForShop(shop.id);
+  if (!stock || stock.length === 0) {
+    fail(`shop: ${shop.id} in ${shop.zone} sells nothing`);
+    continue;
+  }
+  for (const id of stock) {
+    if (!ITEMS[id]) fail(`shop: ${shop.id} sells ${id}, which is not in the item table`);
+  }
+  const key = [...stock].sort().join(',');
+  const twin = stockLists.get(key);
+  if (twin) fail(`shop: ${shop.id} sells the same list as ${twin}`);
+  stockLists.set(key, shop.id);
 }
 for (const name of authoredActSpecies()) {
   if (!SPECIES_BY_NAME[name]) fail(`act: authored acts for ${name}, which is not in the roster`);
