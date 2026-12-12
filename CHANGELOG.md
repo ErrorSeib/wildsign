@@ -1,3 +1,16 @@
+## [0.76.163] — The Volt and Stone Route 1 evolutions follow the drawn sheet
+
+### Changed
+- The last five Route 1 evolutions on the generic knob table (Sparkspur, Driftwing, Cragjaw, Titanslate, Coilfang)
+  are drawn again from the owner's sheet, and the animal separates them before the colour does: a fox upright on
+  two legs, a jellyfish bell on trailing tendrils, a hunched rock boar with a plough jaw, a quarry golem on four
+  columns, and a copper serpent coiled in visible loops with its head raised.
+- Every one of the five has the family face: an eye with a white, a pupil and a lit pixel, a brow each, and a mouth
+  or jaw built as two parts.
+- `Driftwing` lost its `ROUTE_HAND` row, and `Titanslate` and `Coilfang` lost their `BUILD_BY_NAME` knob entries: a
+  sprite with a plan of its own must not be reshaped by the shared knob afterwards.
+- Art only: no stat, move, encounter, price, prop, person, room, tile or layout changed. No pack.
+
 ## [0.76.162] — The Tide Route 1 evolutions follow the drawn sheet
 
 ### Changed

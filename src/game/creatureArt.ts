@@ -9743,10 +9743,8 @@ const BOAR_LINE = new Set(['Puddlet', 'Brinemaw', 'Cloudpup', 'Titanslate', 'Vol
  */
 const BUILD_BY_NAME: Record<string, number> = {
   Brinemaw: 1,
-  Titanslate: 2,
   // A short, tall glacier bear instead of the long low frame the others share.
   Permafrost: 2,
-  Coilfang: 2,
   // A low, long-snouted stone cobra against Coilit's upright hooded dune cobra.
   Gneissel: 1,
   Coilit: 2,
@@ -12208,7 +12206,6 @@ const ROUTE_HAND: Record<string, RouteHandSpec> = {
   Scoria: { kind: 'porous', rx: 13, ry: 16, top: 28, mark: 'dots' },
   // 0.76.73: Cairn Hollow, by encounter weight.
   Mothlet: { kind: 'moth', rx: 14, ry: 11, top: 30, mark: 'ruff' },
-  Driftwing: { kind: 'glider', rx: 12, ry: 9, top: 26, mark: 'rings' },
   Ashling: { kind: 'ash', rx: 13, ry: 13, top: 28, mark: 'crack' },
   Kitewing: { kind: 'kite', rx: 13, ry: 12, top: 22, mark: 'rings' },
   Sootclaw: { kind: 'claw', rx: 15, ry: 10, top: 34, mark: 'claws' },
@@ -16003,7 +16000,7 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
   // The Verdant evolutions follow the owner's drawn set, so their plans are bespoke and they have no
   // knob row in ROUTE_HAND: the row for a sprite with a plan of its own would only shadow it.
   const handSpec =
-    activeMode() === 'old' || VERDANT_EVO.has(species.name) || BIRD_EVO.has(species.name) || TIDE_EVO.has(species.name)
+    activeMode() === 'old' || VERDANT_EVO.has(species.name) || BIRD_EVO.has(species.name) || TIDE_EVO.has(species.name) || VS_EVO.has(species.name)
       ? undefined
       : ROUTE_HAND[species.name];
   if (activeMode() !== 'old' && VERDANT_EVO.has(species.name)) {
@@ -16012,6 +16009,8 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     birdEvo(ctx);
   } else if (activeMode() !== 'old' && TIDE_EVO.has(species.name)) {
     tideEvo(ctx);
+  } else if (activeMode() !== 'old' && VS_EVO.has(species.name)) {
+    voltStone(ctx);
   } else if (handSpec) {
     routeOne(ctx, handSpec);
   } else if (species.name === 'Spriglet') {
@@ -18856,6 +18855,314 @@ function tideEvo(ctx: Ctx): void {
       return;
     case 'Marshwake':
       veMarshwake(ctx);
+      return;
+    default:
+      blob(ctx);
+  }
+}
+/* ------------------------------------------------------------------ volt and stone route 1 evolutions
+ *
+ * Five more Route 1 evolutions that the knob table could only draw as a shared family. Each is now the
+ * animal on the owner's sheet, and the animal, not the colour, is what tells them apart:
+ *
+ *   Sparkspur  a fox, upright on two legs, ears high, a flame crest and a bolt-ended tail
+ *   Driftwing  a jellyfish, a wide bell on trailing tendrils, floating with no legs at all
+ *   Cragjaw    a rock boar, hunched, its jaw a long plough plate out the front
+ *   Titanslate a quarry golem, tall and wide on four columns, shedding flat stones at its feet
+ *   Coilfang   a copper serpent, coiled in visible loops with its head raised and its jaw unhinged
+ */
+
+/** The five Volt and Stone Route 1 evolutions that follow the drawn sheet. */
+const VS_EVO = new Set(['Sparkspur', 'Driftwing', 'Coilfang', 'Cragjaw', 'Titanslate']);
+
+/** Ember orange, for the fox. */
+const VS_SPARK = { base: '#e0902c', lit: '#f6c65c', dark: '#9c4c10' };
+/** The flame on its tail and crest. */
+const VS_FLAME = { base: '#f2a93c', lit: '#ffe08a', dark: '#b4551a' };
+/** Lilac, for the jellyfish bell. */
+const VS_DRIFT = { base: '#8d74c6', lit: '#c2ade6', dark: '#584379' };
+/** The tendrils under it. */
+const VS_TEND = { base: '#c47cae', lit: '#eab3d4', dark: '#7e4571' };
+/** Warm stone, for the rock boar: the sheet's Cragjaw is brown, not grey. */
+const VS_CRAG = { base: '#8a5a38', lit: '#bb8b5c', dark: '#4b2d1a' };
+/** Weathered grey, for the quarry golem. */
+const VS_SLATE = { base: '#8b8b82', lit: '#bcb9ab', dark: '#4e4e48' };
+/** Copper, for the serpent and its rings. */
+const VS_COPPER = { base: '#b06a2c', lit: '#e5a458', dark: '#653510' };
+/** The green head of the copper serpent. */
+const VS_COIL = { base: '#5f9a52', lit: '#94c77f', dark: '#2f5a28' };
+
+/** One loop of a coil, drawn as a thick path so it stays solid at 1x. */
+function vsRing(g: Grid, cx: number, cy: number, rx: number, ry: number, thick: number, col: string, lit: string, dark: string): void {
+  const pts: [number, number][] = [];
+  for (let i = 0; i <= 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    pts.push([cx + Math.round(Math.cos(a) * rx), cy + Math.round(Math.sin(a) * ry)]);
+  }
+  for (let i = 0; i < pts.length - 1; i++) {
+    thickLine(g, pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], thick, col);
+  }
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x1, y1] = pts[i];
+    const [x2, y2] = pts[i + 1];
+    if (y1 < cy - ry * 0.3) thickLine(g, x1, y1 - 1, x2, y2 - 1, 1, lit);
+    else if (y1 > cy + ry * 0.3) thickLine(g, x1, y1 + 1, x2, y2 + 1, 1, dark);
+  }
+}
+
+/**
+ * Sparkspur: a span long, its ruff set into copper-hard points that carry a charge. A fox, upright on
+ * two legs with its ears high and its tail thrown back: the only biped among the Volt stages.
+ */
+function vsSparkspur(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 30;
+  const t = VS_SPARK;
+  // The tail: a bushy flame thrown back and up, in two parts so the tip cannot detach.
+  ellipse(g, cx + 15, 42 + bob, 6, 8, t.dark);
+  ellipse(g, cx + 15, 42 + bob, 5, 7, t.base);
+  poly(g, [[cx + 14, 36 + bob], [cx + 20, 26 + bob], [cx + 22, 34 + bob], [cx + 18, 40 + bob]], VS_FLAME.base);
+  poly(g, [[cx + 16, 36 + bob], [cx + 19, 30 + bob], [cx + 19, 35 + bob]], VS_FLAME.lit);
+  put(g, cx + 20, 27 + bob, VS_FLAME.lit);
+  // Two legs with three-toed feet.
+  for (const [x, d] of [[cx - 7, -1], [cx + 2, 1]] as [number, number][]) {
+    rect(g, x, ground - 9, 6, 9, t.dark);
+    rect(g, x + 1, ground - 8, 4, 6, t.base);
+    for (const k of [-1, 1, 3]) put(g, x + 1 + k + d, ground - 2, t.dark);
+  }
+  // The body, cream down the front, and two short arms with a spark at each paw.
+  ellipse(g, cx, 44 + bob, 9, 10, t.base);
+  ellipse(g, cx - 1, 43 + bob, 7, 8, t.lit);
+  ellipse(g, cx - 2, 46 + bob, 4, 6, VE_CREAM.base);
+  for (const dir of [-1, 1] as const) {
+    const px2 = cx + dir * 11;
+    thickLine(g, cx + dir * 7, 41 + bob, px2, 39 + bob, 3, t.base);
+    ellipse(g, px2, 38 + bob, 3, 3, t.base);
+    put(g, px2 + dir, 37 + bob, t.dark);
+  }
+  // The head: a fox's wedge, two tall ears with dark tips, and a flame crest between them.
+  const hy = 30 + bob;
+  ellipse(g, cx + 1, hy, 9, 8, t.base);
+  ellipse(g, cx, hy - 1, 7, 6, t.lit);
+  poly(g, [[cx - 8, hy - 4], [cx - 10, hy - 18], [cx - 3, hy - 7]], t.base);
+  poly(g, [[cx - 8, hy - 6], [cx - 9, hy - 16], [cx - 5, hy - 8]], t.dark);
+  poly(g, [[cx + 8, hy - 4], [cx + 8, hy - 17], [cx + 3, hy - 7]], t.base);
+  poly(g, [[cx + 6, hy - 6], [cx + 7, hy - 15], [cx + 4, hy - 8]], t.dark);
+  for (const [dx, len] of [[-2, 8], [1, 10], [4, 7]] as [number, number][]) {
+    veBlade(g, cx + dx, hy - 7, len, dx > 1 ? 1 : 0, -5, 3, VS_FLAME.base, VS_FLAME.dark);
+  }
+  // The muzzle: cream, with a nose and a mouth.
+  ellipse(g, cx + 1, hy + 5, 3, 2, VE_CREAM.base);
+  rect(g, cx, hy + 4, 2, 1, t.dark);
+  veMouth(g, cx + 1, hy + 6, 1, 'smile');
+  // The face: two eyes under soft brows, and a spark at each cheek.
+  veEyes(g, cx + 1, hy - 1, 2, 2, 2, 1, VS_FLAME.lit);
+  for (const dir of [-1, 1] as const) {
+    put(g, cx + 1 + dir * 9, hy + 1, VS_FLAME.lit);
+    put(g, cx + 1 + dir * 10, hy + 2, EYE_W);
+  }
+  veGround(g, cx - 9, cx + 22, ground);
+  ctx.geo = { cx, cy: 44 + bob, rx: 14, ry: 26, hx: cx + 1, hy, hr: 9, legTop: ground - 9, ground };
+}
+
+/**
+ * Driftwing: a wide pale sail with trailing tendrils that taste the weather. A jellyfish: a bell that
+ * floats with no legs, so nothing on the ground can be mistaken for it.
+ */
+function vsDriftwing(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 58;
+  const cx = 32;
+  const t = VS_DRIFT;
+  const by = 32 + bob;
+  // Six tendrils off the rim, each joined to the bell by two pixels of overlap.
+  for (const [dx, len, sway] of [[-9, 18, -3], [-5, 22, -1], [-1, 19, 1], [3, 24, 2], [7, 17, 3], [10, 14, 3]] as [number, number, number][]) {
+    thickLine(g, cx + dx, by + 7, cx + dx + sway, by + 7 + len, 2, VS_TEND.base);
+    put(g, cx + dx + sway, by + 7 + len, VS_TEND.lit);
+    put(g, cx + dx + sway, by + 6 + len, VS_TEND.dark);
+  }
+  // The bell: a dome with a scalloped rim, lit on the left.
+  ellipse(g, cx, by, 14, 11, t.dark);
+  ellipse(g, cx, by - 1, 13, 10, t.base);
+  ellipse(g, cx - 3, by - 3, 8, 7, t.lit);
+  for (const dx of [-9, -3, 3, 9]) rect(g, cx + dx, by + 7, 3, 2, t.dark);
+  rect(g, cx - 12, by + 5, 24, 3, t.base);
+  // The face: two eyes with brows and a small mouth, set into the bell.
+  veEyes(g, cx, by - 2, 3, 2, 2, 1, VE_CREAM.lit);
+  veMouth(g, cx, by + 2, 1, 'frown');
+  // Three pale bubbles above it, the one thing it leaves behind.
+  for (const [x, y, r] of [[cx - 8, by - 16, 2], [cx + 2, by - 19, 2], [cx + 9, by - 14, 1]] as [number, number, number][]) {
+    ellipse(g, x, y, r, r, mix(t.lit, EYE_W, 0.25));
+  }
+  veGround(g, cx - 12, cx + 12, ground);
+  ctx.geo = { cx, cy: by, rx: 14, ry: 13, hx: cx, hy: by - 2, hr: 8, legTop: by + 8, ground };
+}
+
+/**
+ * Cragjaw: the size of a hearth, its jaw fused into a wedge of layered rock. A rock boar, hunched with
+ * its plough plate out the front: low and long, where the golem above it is tall and square.
+ */
+function vsCragjaw(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 32;
+  const t = VS_CRAG;
+  const by = 44 + bob;
+  // Four short legs, so it stands like a boar and not on a plinth.
+  for (const x of [cx - 15, cx - 7, cx + 4, cx + 11]) {
+    rect(g, x, by + 6, 5, ground - by - 6, t.dark);
+    rect(g, x + 1, by + 6, 3, ground - by - 8, t.base);
+    put(g, x + 2, ground - 1, mix(t.dark, INK, 0.4));
+  }
+  // The hindquarters and the shoulders, one hunched mass, both rooted in the body.
+  ellipse(g, cx + 3, by, 15, 10, t.base);
+  ellipse(g, cx, by - 3, 12, 8, t.lit);
+  ellipse(g, cx + 9, by - 1, 7, 6, t.base);
+  ellipse(g, cx + 9, by - 2, 5, 4, t.lit);
+  // Three layered slabs along the back, each sunk into the body.
+  for (const [dx, w, h] of [[-6, 9, 3], [2, 11, 4], [10, 9, 3]] as [number, number, number][]) {
+    rect(g, cx + dx, by - 9 - h, w, h, VS_SLATE.base);
+    rect(g, cx + dx, by - 9 - h, w, 1, VS_SLATE.lit);
+    put(g, cx + dx + w - 1, by - 9 - h + h - 1, VS_SLATE.dark);
+  }
+  // The head, low and forward, and the plough jaw out the front in two parts.
+  const hx = cx - 12;
+  const hy = by - 4;
+  ellipse(g, hx, hy, 8, 7, t.base);
+  ellipse(g, hx - 1, hy - 1, 6, 5, t.lit);
+  // Upper plate: the long wedge it ploughs with.
+  poly(g, [[hx - 4, hy - 4], [hx - 14, hy + 1], [hx - 12, hy + 6], [hx - 2, hy + 1]], t.base);
+  poly(g, [[hx - 4, hy - 4], [hx - 12, hy], [hx - 10, hy + 2], [hx - 3, hy - 1]], t.lit);
+  thickLine(g, hx - 13, hy + 1, hx - 11, hy + 6, 1, t.dark);
+  thickLine(g, hx - 12, hy + 2, hx - 4, hy, 1, t.lit);
+  // Lower plate: shorter, with a dark gap between the two so the jaw reads as a jaw.
+  poly(g, [[hx - 10, hy + 6], [hx - 1, hy + 5], [hx, hy + 9], [hx - 9, hy + 10]], t.dark);
+  rect(g, hx - 9, hy + 5, 8, 1, mix(VE_MAROON.dark, INK, 0.5));
+  for (const tx of [hx - 8, hx - 5, hx - 2]) put(g, tx, hy + 6, EYE_W);
+  // The face: two eyes under a stone brow.
+  veEyes(g, hx, hy - 2, 3, 2, 3, 2, VS_SLATE.lit);
+  // A short tail at the back.
+  poly(g, [[cx + 16, by - 2], [cx + 21, by - 7], [cx + 21, by - 2]], t.dark);
+  veGround(g, hx - 13, cx + 18, ground, '#241a10');
+  ctx.geo = { cx, cy: by, rx: 20, ry: 16, hx, hy, hr: 8, legTop: by + 6, ground };
+}
+
+/**
+ * Titanslate: a walking quarry face, taller than a house and shedding flat stones. A golem on four
+ * columns with a real head and a gap under the belly, so it is not a stepped pyramid.
+ */
+function vsTitanslate(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 32;
+  const t = VS_SLATE;
+  const by = 38 + bob;
+  // Four column legs, straight, with a gap under the belly.
+  for (const [x, w] of [[cx - 17, 7], [cx - 9, 6], [cx + 3, 6], [cx + 11, 7]] as [number, number][]) {
+    rect(g, x, by + 10, w, ground - by - 10, t.dark);
+    rect(g, x + 1, by + 10, w - 2, ground - by - 12, t.base);
+    rect(g, x, ground - 4, w, 4, t.dark);
+    put(g, x + 1, ground - 4, t.lit);
+  }
+  // The trunk: one mass with stepped plates down the back, not stacked boxes.
+  rect(g, cx - 18, by - 8, 36, 18, t.dark);
+  rect(g, cx - 17, by - 7, 34, 16, t.base);
+  rect(g, cx - 15, by - 6, 26, 5, t.lit);
+  rect(g, cx - 17, by + 7, 34, 2, t.dark);
+  for (const [dx, w, h] of [[-10, 8, 3], [-1, 10, 4], [7, 8, 3]] as [number, number, number][]) {
+    rect(g, cx + dx, by - 14 - h, w, h, t.base);
+    rect(g, cx + dx, by - 14 - h, w, 1, t.lit);
+    rect(g, cx + dx, by - 14 - 1, w, 1, t.dark);
+  }
+  // The head: a block with a heavy brow slab, set on a short neck so it is not a wall.
+  const hy = by - 18;
+  rect(g, cx - 4, hy + 7, 9, 5, t.dark);
+  rect(g, cx - 8, hy - 5, 17, 12, t.base);
+  rect(g, cx - 7, hy - 4, 15, 3, t.lit);
+  rect(g, cx - 9, hy - 8, 19, 4, t.base);
+  rect(g, cx - 9, hy - 8, 19, 1, t.lit);
+  rect(g, cx - 5, hy + 6, 11, 3, t.dark);
+  // The face: two deep-set eyes under the brow, and the mouth as two slabs with a crack.
+  for (const [ex, d] of [[cx - 3, -1], [cx + 2, 1]] as [number, number][]) {
+    rect(g, ex, hy - 1, 3, 3, mix(t.dark, INK, 0.5));
+    veEye(g, ex, hy - 1, 2, 3, d < 0 ? VE_GOLD.lit : mix(VE_GOLD.lit, EYE_W, 0.5));
+    thickLine(g, ex - 1, hy - 3, ex + 3, hy - 3, 1, t.dark);
+  }
+  rect(g, cx - 4, hy + 2, 9, 1, mix(t.dark, INK, 0.6));
+  rect(g, cx - 3, hy + 4, 7, 1, t.lit);
+  // Loose flat stones shed at the feet.
+  for (const [x, y, w] of [[cx - 20, ground - 3, 6], [cx + 12, ground - 2, 5], [cx - 24, ground - 1, 4]] as [number, number, number][]) {
+    rect(g, x, y, w, 2, t.dark);
+    rect(g, x, y, w, 1, t.base);
+  }
+  veGround(g, cx - 22, cx + 20, ground, '#1d1d1a');
+  ctx.geo = { cx, cy: by, rx: 20, ry: 26, hx: cx, hy, hr: 10, legTop: by + 10, ground };
+}
+
+/**
+ * Coilfang: its coil widened into a spring of braided copper and storm glass, hanging from a relay
+ * tower with its jaw unhinged. A serpent in visible loops with its head raised, not a stack of rings.
+ */
+function vsCoilfang(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 32;
+  const t = VS_COPPER;
+  // Three loops, drawn bottom up, so each passes in front of the one under it.
+  vsRing(g, cx, ground - 9, 15, 5 + bob, 2, t.base, t.lit, t.dark);
+  vsRing(g, cx + 1, ground - 20, 12, 5 + bob, 2, t.base, t.lit, t.dark);
+  // The body climbing out of the top loop, then the head: the crossing that makes it a coil.
+  thickLine(g, cx + 4, ground - 26, cx + 2, ground - 38, 5, t.dark);
+  thickLine(g, cx + 3, ground - 26, cx + 1, ground - 38, 4, t.base);
+  thickLine(g, cx + 2, ground - 28, cx, ground - 36, 1, t.lit);
+  // Storm-glass inlays on the loops.
+  for (const [x, y] of [[cx - 12, ground - 10], [cx + 13, ground - 8], [cx - 9, ground - 21], [cx + 11, ground - 19]] as [number, number][]) {
+    put(g, x, y, VE_GOLD.lit);
+    put(g, x + 1, y, VE_GOLD.base);
+  }
+  // The relay wire it hangs from: thin, with a spark where the hum gathers.
+  thickLine(g, cx + 10, 4, cx + 2, 12, 1, VS_SLATE.dark);
+  thickLine(g, cx + 10, 4, cx + 14, 10, 1, VS_SLATE.dark);
+  put(g, cx + 8, 6, EYE_W);
+  put(g, cx + 12, 8, EYE_W);
+  // The head: green over copper, its jaw unhinged and dropped, in two parts.
+  const hx = cx + 2;
+  const hy = ground - 44;
+  ellipse(g, hx, hy, 7, 6, VS_COIL.dark);
+  ellipse(g, hx - 1, hy - 1, 5, 4, VS_COIL.base);
+  // Upper jaw, pushed forward and down.
+  poly(g, [[hx - 6, hy + 1], [hx + 5, hy - 2], [hx + 6, hy + 3], [hx - 4, hy + 4]], VS_COIL.base);
+  poly(g, [[hx - 6, hy + 2], [hx + 5, hy], [hx + 5, hy + 2], [hx - 5, hy + 3]], VS_COIL.lit);
+  // The gape: dark, with the fangs hanging from the upper jaw.
+  poly(g, [[hx - 5, hy + 4], [hx + 6, hy + 4], [hx + 5, hy + 8], [hx - 3, hy + 8]], mix(VE_MAROON.dark, INK, 0.6));
+  for (const tx of [hx - 4, hx - 1, hx + 3]) rect(g, tx, hy + 4, 1, 2, EYE_W);
+  // Lower jaw, dropped wide and hinged at the back.
+  poly(g, [[hx - 3, hy + 8], [hx + 6, hy + 7], [hx + 4, hy + 12], [hx - 2, hy + 12]], VS_COIL.dark);
+  thickLine(g, hx - 3, hy + 8, hx + 6, hy + 7, 1, VE_GOLD.base);
+  // The face: two eyes on the head, with brows.
+  veEyes(g, hx, hy - 3, 2, 2, 3, 2, VE_GOLD.lit);
+  veGround(g, cx - 16, cx + 16, ground, '#241a10');
+  ctx.geo = { cx, cy: ground - 20, rx: 17, ry: 26, hx, hy, hr: 8, legTop: ground - 4, ground };
+}
+
+/** One entry point for the Volt and Stone Route 1 evolutions. */
+function voltStone(ctx: Ctx): void {
+  switch (ctx.name) {
+    case 'Sparkspur':
+      vsSparkspur(ctx);
+      return;
+    case 'Driftwing':
+      vsDriftwing(ctx);
+      return;
+    case 'Cragjaw':
+      vsCragjaw(ctx);
+      return;
+    case 'Titanslate':
+      vsTitanslate(ctx);
+      return;
+    case 'Coilfang':
+      vsCoilfang(ctx);
       return;
     default:
       blob(ctx);
