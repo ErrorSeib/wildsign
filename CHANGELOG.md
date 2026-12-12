@@ -1,3 +1,21 @@
+## [0.76.206] — The rules hold on every ace, and the audit keeps them true
+
+### Changed
+- The sealed-bag rule line is class-neutral: `No items this fight. Your foe will not let you reach into the
+  bag.` The other three rule lines were already neutral and were checked for class words.
+- The zone-pool check now covers every route ace, not just the fourteen added in 0.76.205. Seven teams moved
+  into their zone pool: Tilda, Nessa and Corrigan on Slagmoor Road, Merrit at Ashgate, and Hedge, Sarn and
+  Brannoc, who the wider rule also caught.
+
+### Added
+- A level-band check for the route trainers: a level must sit inside the band of the trainers already in the
+  zone, and under the next zone's Warden. Proved with two planted faults in one run.
+
+### Note
+- `alder_hollow` is on an explicit exempt list for the outdoor-trainer rule: it is the start town, not a route.
+- Northern zones are built at a raised band, so an authored level 14 shows as Lv 42 in play; the audit checks
+  the built numbers.
+
 ## [0.76.205] — Every outdoor route has someone to fight
 
 ### Added

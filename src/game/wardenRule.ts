@@ -36,7 +36,7 @@ export const WARDEN_RULES: Record<WardenRuleId, WardenRule> = {
   'sealed-bag': {
     id: 'sealed-bag',
     name: 'Sealed Bag',
-    line: 'No items this fight. The Warden will not let you reach into the bag.',
+    line: 'No items this fight. Your foe will not let you reach into the bag.',
     hud: 'no items',
   },
   rally: {

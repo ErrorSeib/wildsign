@@ -1145,8 +1145,8 @@ const BASE_ZONES: Record<string, Zone> = {
           name: 'Hedge',
           title: 'Bank-keeper',
           team: [
-            { species: 'Crabble', level: 11 },
-            { species: 'Gneissel', level: 12 },
+            { species: 'Gneissel', level: 11 },
+            { species: 'Basaltine', level: 12 },
           ],
           intro: [
             'This is the switchback. Every stone on it has a name.',
@@ -1175,8 +1175,8 @@ const BASE_ZONES: Record<string, Zone> = {
           name: 'Sarn',
           title: 'Switchback walker',
           team: [
-            { species: 'Gulpip', level: 11 },
-            { species: 'Warblewing', level: 12 },
+            { species: 'Cobblet', level: 11 },
+            { species: 'Flintlet', level: 12 },
           ],
           intro: [
             'Bottom of the road. Everybody comes down faster than they went up.',
@@ -1206,7 +1206,7 @@ const BASE_ZONES: Record<string, Zone> = {
           title: 'Haulier',
           team: [
             { species: 'Gneissel', level: 9 },
-            { species: 'Crabble', level: 10 },
+            { species: 'Quarrycub', level: 10 },
           ],
           intro: [
             'Cart broke on the switchback. Again.',
@@ -1235,8 +1235,8 @@ const BASE_ZONES: Record<string, Zone> = {
           name: 'Tilda',
           title: 'Switchback runner',
           team: [
-            { species: 'Breezlet', level: 10 },
-            { species: 'Warblewing', level: 11 },
+            { species: 'Chirpet', level: 10 },
+            { species: 'Battic', level: 11 },
           ],
           intro: [
             'You walk like someone with a sigil in their pocket. Show me the rest of it.',
@@ -1267,7 +1267,7 @@ const BASE_ZONES: Record<string, Zone> = {
           rule: 'rally',
           team: [
             { species: 'Gneissel', level: 12 },
-            { species: 'Crabble', level: 13 },
+            { species: 'Basaltine', level: 13 },
           ],
           intro: ['Wheel came off at the bend. Again.', 'You are not the reason, but you are here.'],
           defeat: ['Good. The road is yours, the wheel is mine.'],
@@ -1290,8 +1290,8 @@ const BASE_ZONES: Record<string, Zone> = {
           name: 'Nessa',
           title: 'Switchback scout',
           team: [
-            { species: 'Breezlet', level: 12 },
-            { species: 'Warblewing', level: 13 },
+            { species: 'Mossip', level: 12 },
+            { species: 'Sootling', level: 13 },
           ],
           intro: ['I walk ahead of the hauliers. Nothing gets up this road without me seeing it.', 'You I did not see.'],
           defeat: ['Fast, then. I will see you next time.'],
@@ -2114,7 +2114,7 @@ const BASE_ZONES: Record<string, Zone> = {
           name: 'Merrit',
           title: 'Gate-runner',
           team: [
-            { species: 'Emberling', level: 13 },
+            { species: 'Charhide', level: 13 },
             { species: 'Swoopclaw', level: 13 },
           ],
           intro: [

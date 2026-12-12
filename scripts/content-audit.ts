@@ -409,7 +409,7 @@ for (const zone of Object.values(ZONES)) {
     .filter((t): t is TrainerDef => !!t);
   // The pool rule is for route aces. A Warden is a boss with the zone's best team, and a pilgrim carries a
   // travelling team, so both are allowed a wider list than the local spawns.
-  const defs = all.filter((t) => (NEW_ROUTE_IDS as readonly string[]).includes(t.id));
+  const defs = all.filter((t) => trainerClassOf(t) === 'ace');
   if (all.length === 0) {
     if (!OUTDOOR_EXEMPT.has(zone.id)) fail(`zone: ${zone.id} is outdoor and has no trainer`);
     continue;
@@ -430,6 +430,43 @@ for (const zone of Object.values(ZONES)) {
     }
   }
 }
+// ------------------------------------------------------------ level bands
+// 0.76.206: a trainer's level sits inside its zone's band and under the next zone's Warden. The band is
+// read from the trainers already standing in the zone, leaving the trainer under test out, so one spike is
+// caught instead of widening the band that would forgive it. The next Warden is the first Warden met after
+// this zone in route order.
+const zoneList = Object.values(ZONES);
+for (const zone of zoneList) {
+  const all = ((zone.objects ?? []) as unknown as { trainer?: TrainerDef }[])
+    .map((o) => o.trainer)
+    .filter((t): t is TrainerDef => !!t);
+  if (all.length === 0) continue;
+  const later = zoneList.slice(zoneList.indexOf(zone) + 1);
+  const nextWarden = later
+    .flatMap((z2) => ((z2.objects ?? []) as unknown as { trainer?: TrainerDef }[]).map((o) => o.trainer))
+    .find((t): t is TrainerDef => !!t && trainerClassOf(t) === 'warden');
+  const nextLevel = nextWarden ? Math.min(...nextWarden.team.map((m) => m.level)) : Infinity;
+  // The band rule is for route aces: a Warden's team carries its own rematch ladder, which is a different
+  // band by design, and a pilgrim travels with whatever the road gives them.
+  for (const def of all.filter((t) => (NEW_ROUTE_IDS as readonly string[]).includes(t.id))) {
+    const others = all.filter((t) => t !== def).flatMap((t) => t.team.map((m) => m.level));
+    if (others.length > 0) {
+      const low = Math.min(...others);
+      const high = Math.max(...others);
+      for (const m of def.team) {
+        if (m.level < low || m.level > high) {
+          fail(`level: ${zone.id} trainer ${def.id} has level ${m.level}, outside the zone band ${low}-${high}`);
+        }
+      }
+    }
+    for (const m of def.team) {
+      if (m.level >= nextLevel) {
+        fail(`level: ${zone.id} trainer ${def.id} has level ${m.level}, not under the next Warden at ${nextLevel}`);
+      }
+    }
+  }
+}
+
 for (const name of authoredActSpecies()) {
   if (!SPECIES_BY_NAME[name]) fail(`act: authored acts for ${name}, which is not in the roster`);
 }
