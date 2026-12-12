@@ -58,6 +58,7 @@ import { effWord } from './types';
 import { WEATHER_LABEL, WEATHER_OPEN } from './weather';
 import { stockForShop } from './shopStock';
 import { ruleById } from './wardenRule';
+import { KETTLE_QUEST, giverLines, questStep } from './sidequest';
 
 /** The pre-slot single autosave, copied into a slot the first time v0.17 runs. */
 export const LEGACY_SAVE_KEY = 'wildsign-save-v1';
@@ -991,7 +992,66 @@ export class Game {
     return changed?.lines ?? obj.lines ?? ['...'];
   }
 
+  /** 0.76.214: the first side-quest chain. One giver, one helper, one fight, one reward, once. */
+  talkQuest(id: string): void {
+    const q = KETTLE_QUEST;
+    const step = questStep(q, this.s.flags);
+    if (id === q.giver) {
+      if (step < q.steps.length) {
+        // Say the step the player is on, then mark it done, so the first talk opens with the first line.
+        const lines = giverLines(q, this.s.flags, []);
+        this.s.flags[q.steps[step].flag] = true;
+        this.say(lines, { name: 'Old Merrit' });
+        return;
+      }
+      if (!this.s.flags[q.claimedFlag]) {
+        this.s.flags[q.claimedFlag] = true;
+        this.s.flags[q.keepsakeFlag] = true;
+        this.giveItem(q.rewardItem, 1);
+        this.say(
+          [...giverLines(q, this.s.flags, []), `You received ${ITEMS[q.rewardItem as keyof typeof ITEMS].name}.`],
+          { name: 'Old Merrit' },
+        );
+        return;
+      }
+      this.say(['That kettle is back on the hook. The town is quiet again.', 'You did that.'], { name: 'Old Merrit' });
+      return;
+    }
+    // The helper names the next place in plain words.
+    if (id === q.helper) {
+      if (step === 0) {
+        this.say(['A kettle? Ask Old Merrit.', 'He stands by the square in Alder Hollow.'], { name: 'Pip' });
+        return;
+      }
+      if (step === 1) {
+        this.s.flags[q.steps[1].flag] = true;
+        this.say(['I saw it. Pell took it to the mill.', 'Ask Pell. Pell likes a fight first.'], { name: 'Pip' });
+        return;
+      }
+      this.say(['Pell is at the mill, east of the square.'], { name: 'Pip' });
+    }
+  }
+
+  /** The chain's one fight. The marker is what tells a chain win from a free walk-up. */
+  startQuestFight(def: TrainerDef): void {
+    this.s.flags[KETTLE_QUEST.fightFlag] = true;
+    this.say(['Pell puts the kettle down.', 'Fight me for it. One round.'], {
+      name: 'Pell',
+      onDone: () => this.startTrainerBattle(def),
+    });
+  }
+
   talkTo(obj: Interactable): void {
+    // 0.76.214: the side-quest chain speaks first, so its words are never mixed with small talk, and its
+    // one fight starts from the chain and from nowhere else.
+    if (obj.id === KETTLE_QUEST.giver || obj.id === KETTLE_QUEST.helper) {
+      this.talkQuest(obj.id);
+      return;
+    }
+    if (obj.kind === 'trainer' && obj.trainer?.id === KETTLE_QUEST.trainer && questStep(KETTLE_QUEST, this.s.flags) === 2) {
+      this.startQuestFight(obj.trainer);
+      return;
+    }
     // Every person, trainer, shop and script gets a small voice blip. Signs and
     // pickups stay quiet; they are paper and tin, not someone answering you.
     if (obj.kind !== 'sign' && obj.kind !== 'item') sfx.talk();
@@ -2215,6 +2275,8 @@ export class Game {
   }
 
   private finishBattle(result: 'win' | 'lose' | 'run' | 'caught' | 'spared'): void {
+    // 0.76.214: a lost or fled chain fight leaves the chain where it was; only a win moves it.
+    if (result !== 'win' && this.s.flags[KETTLE_QUEST.fightFlag]) delete this.s.flags[KETTLE_QUEST.fightFlag];
     const b = this.battle;
     if (!b) return;
     b.phase = 'over';
@@ -2229,6 +2291,12 @@ export class Game {
         subtitle = `You defeated ${b.trainer.title ?? 'Trainer'} ${b.trainer.name}.`;
         this.s.money += b.trainer.reward;
         this.s.flags[`beat_${b.trainer.id}`] = true;
+        // 0.76.214: a chain fight moves the chain, and only when it is won.
+        if (b.trainer.id === KETTLE_QUEST.trainer && this.s.flags[KETTLE_QUEST.fightFlag]) {
+          this.s.flags[KETTLE_QUEST.steps[2].flag] = true;
+          delete this.s.flags[KETTLE_QUEST.fightFlag];
+          lines.push('Pell hands the kettle over.');
+        }
         if (b.rematchTier) {
           this.s.flags[`rematch_${b.trainer.id}`] = b.rematchTier;
           lines.push(`Rematch ${b.rematchTier} of 5. They will be ready again.`);

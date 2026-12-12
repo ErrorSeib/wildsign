@@ -1,3 +1,18 @@
+## [0.76.214] — The first side-quest chain
+
+### Added
+- Merrit's kettle, the game's first side-quest chain: one giver (Old Merrit, Alder Hollow), one helper (Pip, west
+  millrace), three steps, one fight (Pell, the mill) and one reward (a Quiet Leaf, once) plus the keepsake flag
+  `questKettleDone`.
+- `src/game/sidequest.ts` holds the chain as data, so a second chain is a data edit and not a new system.
+- A journal chapter `side-quests` with one goal per step, in order, and the done line last.
+- Two tests: the whole chain headless from the first word to the done line, and a lost fight plus a second claim.
+
+### Note
+- The chain's fight starts only from the chain: a marker flag is set when Pell is asked at step 2, and only a win
+  clears it and moves the chain. A loss leaves the step where it was.
+- The reward is claimed once (`questKettleClaimed`), so a second talk hands over nothing.
+
 ## [0.76.213] — Three structural cues, and the art thread closed
 
 ### Added

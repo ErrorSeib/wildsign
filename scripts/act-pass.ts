@@ -12,6 +12,7 @@ import { EFFECTS, MERCY_CALM, actsFor, authoredActSpecies, spareCalm } from '../
 import { makeCreature, movesOf, statsOf } from '../src/game/creature';
 import { SPECIES, speciesByName } from '../src/game/creatures';
 import { ZONES } from '../src/game/zones';
+import { CHAPTERS } from '../src/game/journal';
 import type { Game as StoreGame } from '../src/game/store';
 
 // --- browser stubs, installed before the store module loads ------------------
@@ -461,6 +462,87 @@ for (const [id, rule] of [
   console.log(
     `rule test: Sealed Bag - items left after the attempt = ${sealedCount} (expected 2), wild fight leaves ${wild.game.s.bag.salve} (expected 1)`,
   );
+}
+
+// ---------------------------------------------------------------- side quest (0.76.214)
+//
+// The first chain, played headless from the first word to the done line. Then the two ways it must not advance:
+// a lost fight, and a second claim.
+function questGame(): Handle {
+  const game = new Game();
+  game.newGame({ name: 'Quest Pass' });
+  game.s.party = [makeCreature(speciesByName('Spriglet').id, 60)];
+  return { game };
+}
+
+{
+  const { game } = questGame();
+  const findObj = (id: string) => {
+    for (const z of Object.values(ZONES)) {
+      const hit = (z.objects ?? []).find((o) => o.id === id);
+      if (hit) return hit;
+    }
+    throw new Error('no object ' + id);
+  };
+  const merrit = findObj('merrit');
+  const pip = findObj('pip');
+  const pell = findObj('pell');
+  game.talkTo(merrit);
+  drain(game);
+  check('quest: the first word sets step one', game.s.flags.questKettleHeard === true, String(game.s.flags.questKettleHeard));
+  game.talkTo(pip);
+  drain(game);
+  check('quest: the helper sets step two and names the mill', game.s.flags.questKettleAsked === true, String(game.s.flags.questKettleAsked));
+  game.talkTo(pell);
+  drain(game);
+  check('quest: the fight starts from the chain', game.s.flags.questKettleFighting === true, String(game.s.flags.questKettleFighting));
+  (game as unknown as { finishBattle: (r: string) => void }).finishBattle('win');
+  drain(game);
+  check('quest: a won chain fight sets step three', game.s.flags.questKettleFought === true, String(game.s.flags.questKettleFought));
+  check('quest: the win clears the fight marker', !game.s.flags.questKettleFighting, String(game.s.flags.questKettleFighting));
+  const before = game.s.bag.quiet_leaf ?? 0;
+  game.talkTo(merrit);
+  drain(game);
+  const after = game.s.bag.quiet_leaf ?? 0;
+  check('quest: the reward item arrives once', after === before + 1, String(before) + ' to ' + String(after));
+  check('quest: the chain ends with its done flag', game.s.flags.questKettleDone === true, String(game.s.flags.questKettleDone));
+  game.talkTo(merrit);
+  drain(game);
+  check('quest: a second claim gives nothing', (game.s.bag.quiet_leaf ?? 0) === after, String(game.s.bag.quiet_leaf));
+  const chapter = CHAPTERS.find((c) => c.id === 'side-quests')!;
+  const doneLine = chapter.goals[3];
+  check('quest: the journal carries the done line', doneLine.flag === 'questKettleDone' && !!game.s.flags[doneLine.flag], doneLine.label);
+  console.log('quest test: kettle chain done, item ' + String(before) + ' to ' + String(after) + ', done line: ' + doneLine.label);
+}
+
+{
+  const { game } = questGame();
+  const findObj = (id: string) => {
+    for (const z of Object.values(ZONES)) {
+      const hit = (z.objects ?? []).find((o) => o.id === id);
+      if (hit) return hit;
+    }
+    throw new Error('no object ' + id);
+  };
+  const merrit = findObj('merrit');
+  const pip = findObj('pip');
+  const pell = findObj('pell');
+  game.talkTo(merrit);
+  drain(game);
+  game.talkTo(pip);
+  drain(game);
+  game.talkTo(pell);
+  drain(game);
+  (game as unknown as { finishBattle: (r: string) => void }).finishBattle('lose');
+  drain(game);
+  check('quest: a lost fight leaves step three unset', !game.s.flags.questKettleFought, String(game.s.flags.questKettleFought));
+  check('quest: a lost fight clears its marker', !game.s.flags.questKettleFighting, String(game.s.flags.questKettleFighting));
+  const bag = game.s.bag.quiet_leaf ?? 0;
+  game.talkTo(merrit);
+  drain(game);
+  check('quest: a loss claims nothing from the giver', (game.s.bag.quiet_leaf ?? 0) === bag, String(bag));
+  check('quest: the chain still sits on step two', !game.s.flags.questKettleDone, String(game.s.flags.questKettleDone));
+  console.log('quest test: a lost fight leaves the chain on step two and the bag unchanged');
 }
 
 console.log(`\nact pass: ${checks - failures.length}/${checks} checks passed`);

@@ -129,3 +129,15 @@ the current milestone, P2 next, P3 later.
 - ~~**BL-090** A source push that changes `src/` but not the version runs no
   gates.~~ Closed — `.github/workflows/gates.yml` runs the full gate list on
   every source push, and `gate:parity` fails if it and `release.yml` drift.
+
+## Side quests
+
+- **BL-034** The first side-quest chain: Merrit’s kettle (done in 0.76.214).
+  - Giver: Old Merrit, Alder Hollow square. Helper: Pip, west millrace. Fight: Pell, millrace mill.
+  - Step 1 `questKettleHeard`: Merrit says his kettle is gone and names Pip by the west millrace.
+  - Step 2 `questKettleAsked`: Pip says Pell carried it to the mill, east side of the square, and to ask Pell.
+  - Step 3 `questKettleFought`: talking to Pell at step 2 starts the chain fight; a win sets it, a loss does not.
+  - Reward: one Quiet Leaf, once (`questKettleClaimed`), plus the keepsake flag `questKettleDone`.
+  - Data: `src/game/sidequest.ts`. Flags: `questKettle*` in the save. Journal: chapter `side-quests` in
+    `src/game/journal.ts`. Store glue: `talkQuest`, `startQuestFight` and the win hook in `store.ts`.
+  - Tests: two blocks in `scripts/act-pass.ts` (full chain; lost fight and second claim).
