@@ -1,3 +1,21 @@
+## [0.76.194] — Six faults from the zone pass, five fixed
+
+### Changed
+- `alder_hollow`: the water channel gets a shore. `drawShore` lays a sand lip and two or three reeds on
+  whichever side of a water tile has land, placed from the tile's own seed, so the edge varies along the
+  length instead of one straight line.
+- `alder_hollow` bridge at (10, 7): the deck is a wood slab with a shadow row under its south edge and a bank
+  lip at each end where it meets land, so it reads as a bridge and not a plank.
+- Paths: `.` is now an edged tile. Where a path meets anything else it takes a two-tone worn lip and three
+  scattered grit pixels, so `ashgate`'s path edge is a transition, not a ruled line.
+- Rubble: `R` gets one continuous contact shadow along the tile bottom and its top face lifted a step, so a
+  cluster in `bell_vault` and `workshop` reads as stones on the floor, not a stain in it.
+- `workshop`: the empty floor band gets a bench at (3, 5) and a grafting table at (9, 6), both off the walk
+  from either door. Inside `WORLD_PALETTE`, under the cap.
+- Zone header subtitle: the empty boxes are the game's own font, not the capture. Edge and the bundled
+  browser show the identical row, so the fault stands and is not fixed this pass.
+- Art and data only: no stat, move, encounter, price, room shape, tile walkability or layout changed.
+
 ## [0.76.193] — The whole game, looked at zone by zone
 
 ### Changed

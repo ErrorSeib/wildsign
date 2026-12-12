@@ -222,6 +222,23 @@ export function tileGrid(
       put(g, 4, 11, darken(base, 0.22));
       put(g, 11, 5, lighten(base, 0.16));
       put(g, 12, 6, darken(base, 0.14));
+      // 0.76.194: a worn two-tone lip wherever the path meets something else, plus scattered grit, so a path
+      // edge is a transition and not a straight line. The grit is placed from the tile's own seed.
+      const lip = lighten(base, 0.14);
+      const lipDark = darken(base, 0.2);
+      if (edges & EDGE_UP) {
+        rect(g, 0, 0, TILE, 1, lip);
+        rect(g, 0, 1, TILE, 1, lipDark);
+      }
+      if (edges & EDGE_DOWN) {
+        rect(g, 0, TILE - 1, TILE, 1, lipDark);
+        rect(g, 0, TILE - 2, TILE, 1, lip);
+      }
+      for (let i = 0; i < 3; i++) {
+        const gx = Math.floor(rnd() * TILE);
+        const gy = Math.floor(rnd() * TILE);
+        put(g, gx, gy, i % 2 ? lip : lipDark);
+      }
       break;
     }
 
@@ -508,10 +525,18 @@ export function tileGrid(
     }
 
     case 'R': {
+      // 0.76.194: one continuous contact shadow along the bottom of the tile, and the top face lifted a step,
+      // so a cluster of these tiles reads as stones on the floor and not as a stain in it.
       fill(pal.ground);
-      ellipse(g, 8, 9, 6, 4, '#8b8b8b');
-      ellipse(g, 6, 8, 3, 2, lighten('#8b8b8b', 0.24));
-      ellipse(g, 10, 11, 3, 2, darken('#8b8b8b', 0.28));
+      const stone = '#8b8b8b';
+      rect(g, 0, TILE - 3, TILE, 3, darken(pal.ground, 0.42));
+      rect(g, 0, TILE - 2, TILE, 2, darken(pal.ground, 0.5));
+      ellipse(g, 8, 9, 7, 4, stone);
+      ellipse(g, 8, 8, 6, 3, lighten(stone, 0.16));
+      ellipse(g, 6, 7, 3, 2, lighten(stone, 0.34));
+      ellipse(g, 10, 11, 4, 2, darken(stone, 0.3));
+      put(g, 5, 12, darken(stone, 0.12));
+      put(g, 11, 6, lighten(stone, 0.45));
       break;
     }
 

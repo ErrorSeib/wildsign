@@ -1610,6 +1610,11 @@ function drawGroundTile(ctx: Ctx2, zone: Zone, x: number, y: number, rnd: () => 
 
   if (ch === 'w') {
     drawWater(ctx, topX, top, pal);
+    // 0.76.194: the shore. A water tile that has land above or below gets a sand lip and a few reeds,
+    // placed by the tile's own random source, so the channel edge is broken and varied, not one straight line.
+    const northLand = zone.tiles[y - 1]?.[x] !== 'w';
+    const southLand = zone.tiles[y + 1]?.[x] !== 'w';
+    drawShore(ctx, topX, top, pal, northLand, southLand, rnd);
     return;
   }
 
@@ -1672,6 +1677,16 @@ function drawGroundTile(ctx: Ctx2, zone: Zone, x: number, y: number, rnd: () => 
 
   if (ch === '~') {
     const wood = '#9a7448';
+    // 0.76.194: a deck slab over the water, a shadow row under its south edge, and a bank lip at each end
+    // where the deck meets land, so the crossing reads as a bridge and not as a plank.
+    quad(ctx, [topX, top + 2], [topX + TILE, top + 2], [topX + TILE, top + 16], [topX, top + 16], wood);
+    quad(ctx, [topX, top + 15], [topX + TILE, top + 15], [topX + TILE, top + 20], [topX, top + 20], darken(pal.water, 0.5));
+    if (zone.tiles[y - 1]?.[x] !== '~') {
+      quad(ctx, [topX, top - 1], [topX + TILE, top - 1], [topX + TILE, top + 2], [topX, top + 2], lighten(pal.path, 0.08));
+    }
+    if (zone.tiles[y + 1]?.[x] !== '~') {
+      quad(ctx, [topX, top + 16], [topX + TILE, top + 16], [topX + TILE, top + 19], [topX, top + 19], darken(pal.path, 0.12));
+    }
     for (let i = 0; i < 3; i++) {
       quad(
         ctx,
@@ -1689,6 +1704,45 @@ function drawGroundTile(ctx: Ctx2, zone: Zone, x: number, y: number, rnd: () => 
     quad(ctx, [topX, top], [topX + TILE, top], [topX + TILE, top + 10], [topX, top + 10], darken(pal.grass, 0.45));
     quad(ctx, [topX, top + 10], [topX + TILE, top + 10], [topX + TILE, top + 22], [topX, top + 22], '#6f4d33');
     return;
+  }
+}
+
+/**
+ * The shore of a water tile (0.76.194). A sand lip is laid along whichever edge has land on it, and two or
+ * three reeds stand on that lip. The reed count and height come from the tile's random source, so a channel
+ * edge varies along its length instead of repeating one tile.
+ */
+function drawShore(
+  ctx: Ctx2,
+  x: number,
+  y: number,
+  pal: ZonePalette,
+  northLand: boolean,
+  southLand: boolean,
+  rnd: () => number,
+): void {
+  const sand = lighten(pal.path, 0.1);
+  const sandDark = darken(pal.path, 0.16);
+  const reed = darken(pal.grass, 0.1);
+  const reedTip = lighten(pal.grass, 0.2);
+  const reeds = (ex: number, edgeY: number, dir: number): void => {
+    const count = 2 + Math.floor(rnd() * 2);
+    for (let i = 0; i < count; i++) {
+      const rx = ex + 2 + Math.floor(rnd() * (TILE - 4));
+      const h = 3 + Math.floor(rnd() * 3);
+      quad(ctx, [rx, edgeY], [rx + 1, edgeY], [rx + 1, edgeY + h * dir], [rx, edgeY + h * dir], reed);
+      quad(ctx, [rx, edgeY + h * dir], [rx + 1, edgeY + h * dir], [rx + 1, edgeY + (h + 1) * dir], [rx, edgeY + (h + 1) * dir], reedTip);
+    }
+  };
+  if (northLand) {
+    quad(ctx, [x, y], [x + TILE, y], [x + TILE, y + 2], [x, y + 2], sand);
+    quad(ctx, [x, y + 1], [x + TILE, y + 1], [x + TILE, y + 2], [x, y + 2], sandDark);
+    reeds(x, y, 1);
+  }
+  if (southLand) {
+    quad(ctx, [x, y + 14], [x + TILE, y + 14], [x + TILE, y + 16], [x, y + 16], sand);
+    quad(ctx, [x, y + 14], [x + TILE, y + 14], [x + TILE, y + 15], [x, y + 15], sandDark);
+    reeds(x, y + 16, -1);
   }
 }
 

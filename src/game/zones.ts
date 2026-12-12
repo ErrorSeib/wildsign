@@ -419,6 +419,12 @@ const BASE_ZONES: Record<string, Zone> = {
       { x: 6, y: 7, to: 'alder_hollow', tx: 6, ty: 5, label: 'Outside' },
       { x: 3, y: 7, to: 'rook_cellar', tx: 7, ty: 6, label: 'Cellar stairs' },
     ],
+    // 0.76.194: the middle of the floor was bare. Two working props fill the band, both off the walk from
+    // either door and off Rook's tile.
+    decor: [
+      { id: 'ws_bench', x: 3, y: 5, kind: 'bench' },
+      { id: 'ws_table', x: 9, y: 6, kind: 'graft_table' },
+    ],
     objects: [
       {
         id: 'rook',

@@ -18,7 +18,8 @@ function cached(key: string, build: () => string): string {
 export const TILE_ANIM: Record<string, number> = { g: 2400, w: 1500, F: 1900, f: 1900 };
 
 /** Tiles whose art depends on which sides are not the same tile. */
-export const TILE_EDGED = new Set(['w', 'g', '=', 'H']);
+// 0.76.194: a path knows its edges too, so its lip can follow the path.
+export const TILE_EDGED = new Set(['w', 'g', '=', 'H', '.']);
 
 /** The per-cell art inputs, shared by the baked map and the animated overlays. */
 export function tileLook(zone: Zone, x: number, y: number) {
