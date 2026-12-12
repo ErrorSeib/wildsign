@@ -1,3 +1,17 @@
+## [0.76.186] — A crown for Duskwisp, a coat that carries the mask
+
+### Changed
+- Duskwisp: the attack squash matched Breezlet's round body at 0.872. In the attack frame only, Duskwisp
+  takes a pointed crown and a serrated hem, so the two silhouettes are different shapes. Breezlet is
+  pre-drawn art and its ears already sit above the shoulder line, so the fix belongs on this side.
+- Hush: the shoulders and the hem widen one pixel each side, so the coat carries the mask plate.
+- Marlbug: each back plate steps one pixel lower than the one behind it, so the shell reads as layers.
+- Hollowling: the hood fill lifts one step. At 1x it was almost the colour of the ink.
+- Umbrawraith: each arm is one pixel thicker.
+- Ashwarden, from the fresh look: the pre-drawn art gave it two dots and no mouth. Its plan now draws a
+  socket in the top sheet with the family face in it.
+- Art only: no stat, move, encounter, price, prop, person, room, tile or layout changed. No pack.
+
 ## [0.76.185] — A mask for Hush, and a shell for Marlbug
 
 ### Changed

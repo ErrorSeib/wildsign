@@ -4886,9 +4886,10 @@ function marlbugGrub(ctx: Ctx): void {
   // Four thin silt plates along the back, each 2 px thick.
   for (let i = 0; i < 4; i++) {
     const x = 20 + i * 6;
-    // Raised by two pixels in 0.76.185, so the back reads as a shell and not a flat grub line.
-    poly(g, [[x, cy - 2], [x + 1, cy - 7], [x + 5, cy - 7], [x + 6, cy - 2]], i % 2 === 0 ? lit : mid);
-    thickLine(g, x + 1, cy - 7, x + 5, cy - 7, 1, edge);
+    // Stepped one pixel per plate in 0.76.186, so the back reads as layers.
+    const top = cy - 7 + i;
+    poly(g, [[x, cy - 2], [x + 1, top], [x + 5, top], [x + 6, cy - 2]], i % 2 === 0 ? lit : mid);
+    thickLine(g, x + 1, top, x + 5, top, 1, edge);
   }
   // The soft body: a low grub, straight edges but thin, with six short legs.
   poly(g, [[18, cy + 4], [19, cy - 2], [26, cy - 4], [38, cy - 3], [43, cy + 1], [41, cy + 5], [22, cy + 6]], mid);
@@ -5860,10 +5861,10 @@ function ashwardenSheets(ctx: Ctx): void {
     poly(g, [[x, cy + 2], [x + dx, cy - 2], [x + dx, cy + 3], [x, cy + 6]], ashPale);
     thickLine(g, x, cy + 2, x + dx, cy - 2, 1, edge);
   }
-  rect(g, 26, cy - 10, 2, 2, edge);
-  rect(g, 31, cy - 10, 2, 2, edge);
-  rect(g, 25, cy - 12, 4, 1, INK);
-  rect(g, 30, cy - 12, 4, 1, INK);
+  // A socket cut into the top sheet, with the family face in it (0.76.186). The pre-drawn art had two
+  // dots and no mouth; the plan draws the face.
+  rect(g, 26, cy - 14, 11, 7, mix(ash, INK, 0.55));
+  gloomFace(g, 31, cy - 10, p);
   rect(g, 22, cy + 16, 2, ground - cy - 16, edge);
   rect(g, 37, cy + 16, 2, ground - cy - 16, edge);
   rect(g, 13, ground - 1, 36, 1, edge);
@@ -16060,6 +16061,8 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     'Hush',
     // 0.76.185: the next fresh look. The family face replaces two bare eye spots in each.
     'Hollowling', 'Umbrawraith',
+    // 0.76.186: Ashwarden had two dots and no mouth. Its plan draws the family face.
+    'Ashwarden',
   ]);
   const generated = SKIP_GENERATED.has(species.name) ? null : generatedGrid(species.name, frame, mood);
   if (generated) {
@@ -16161,6 +16164,9 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     // 0.76.183: the mouth is the animal. Rewritten from the field note after the wedge of 0.76.182, and
     // forced first so the route branch for a gulper cannot shadow it.
     gulpMouth(ctx);
+  } else if (species.name === 'Ashwarden' && activeMode() !== 'old') {
+    // 0.76.186: the fresh look. A socket in the top sheet holds the family face.
+    ashwardenSheets(ctx);
   } else if (species.name === 'Hollowling' && activeMode() !== 'old') {
     // 0.76.185: the face was lost in the hood. The hood holds a socket and the family face.
     hollowlingHood(ctx);
@@ -17276,8 +17282,8 @@ function hushVeil(ctx: Ctx): void {
   const rim = lighten(p.belly, 0.25);
   const bone = lighten(p.belly, 0.15);
   // The coat: shoulders, straight sides, a hem that is wider than the shoulders.
-  poly(g, [[27, cy + 6], [30, cy], [36, cy], [39, cy + 6], [42, cy + 22], [24, cy + 22]], fill);
-  shadowRim(g, [[27, cy + 6], [30, cy], [36, cy], [39, cy + 6]], rim);
+  poly(g, [[26, cy + 6], [30, cy], [36, cy], [40, cy + 6], [43, cy + 22], [23, cy + 22]], fill);
+  shadowRim(g, [[26, cy + 6], [30, cy], [36, cy], [40, cy + 6]], rim);
   // Two sleeves, one lifted, so it is a figure and not a bell.
   rect(g, 22, cy + 8, 4, 10, fill);
   thickLine(g, 40, cy + 8, 45, cy + 4, 2, fill);
@@ -17296,13 +17302,13 @@ function hushVeil(ctx: Ctx): void {
   // Two marks under the mask, cut into the plate, so the mask reads as a mask and not a head.
   put(g, 30, cy + 15, mix(bone, INK, 0.45));
   put(g, 36, cy + 15, mix(bone, INK, 0.45));
-  rect(g, 24, ground - 1, 19, 1, mix(p.dark, INK, 0.5));
-  ctx.geo = { cx: 33, cy, rx: 9, ry: 16, hx: 33, hy: cy + 7, hr: 8, legTop: cy + 22, ground };
+  rect(g, 23, ground - 1, 21, 1, mix(p.dark, INK, 0.5));
+  ctx.geo = { cx: 33, cy, rx: 10, ry: 16, hx: 33, hy: cy + 7, hr: 8, legTop: cy + 22, ground };
 }
 
 /** Duskwisp: five mist puffs and a torn skirt, twice the count of the shade. */
 function duskwispCowl(ctx: Ctx): void {
-  const { g, p, bob } = ctx;
+  const { g, p, bob, frame } = ctx;
   const ground = 60;
   const cy = ground - 22 + bob;
   const fill = mix(p.dark, INK, 0.42);
@@ -17324,6 +17330,17 @@ function duskwispCowl(ctx: Ctx): void {
   }
   for (let i = 0; i < 5; i++) put(g, 21 + i * 5, cy + 17, rim);
   rect(g, 18, ground - 1, 32, 1, mix(p.dark, INK, 0.5));
+  if (frame === 3) {
+    // 0.76.186: the attack squash matched Breezlet's round body at 0.872. A pointed crown and a narrower
+    // hem in this frame only make the two silhouettes different shapes.
+    // The crown rises above the puff mass (top at cy - 10), so the silhouette top is a point.
+    poly(g, [[33, cy - 8], [30, cy - 20], [36, cy - 20]], fill);
+    thickLine(g, 30, cy - 20, 33, cy - 8, 1, rim);
+    thickLine(g, 33, cy - 8, 36, cy - 20, 1, rim);
+    thickLine(g, 30, cy - 20, 36, cy - 20, 1, rim);
+    for (let i = 0; i < 3; i++) rect(g, 22 - i, cy + 12 + i * 3, 1, 3, mix(fill, p.dark, 0.3));
+    for (let i = 0; i < 3; i++) rect(g, 41 + i, cy + 12 + i * 3, 1, 3, mix(fill, p.dark, 0.3));
+  }
 }
 
 /** Hollowling: a hooded figure with five bone ribs glowing inside a hollow chest. */
@@ -17331,7 +17348,8 @@ function hollowlingHood(ctx: Ctx): void {
   const { g, p, bob } = ctx;
   const ground = 60;
   const cy = ground - 24 + bob;
-  const fill = mix(p.dark, INK, 0.42);
+  // Lifted one step in 0.76.186: at 1x the hood was almost the colour of the ink.
+  const fill = mix(p.dark, INK, 0.3);
   const rim = lighten(p.belly, 0.25);
 
   const bone = lighten(p.belly, 0.15);
@@ -17600,7 +17618,8 @@ function umbrawraithSmoke(ctx: Ctx): void {
   shadowRim(g, [[22, cy + 30], [26, cy + 8], [31, cy - 2], [34, cy - 4]], rim);
   // Two long arms of smoke, straight, with a torn end each.
   for (const d of [-1, 1]) {
-    thickLine(g, 32 + d * 6, cy + 8, 32 + d * 16, cy + 2, 3, fill);
+    // One pixel thicker in 0.76.186: at 1x the arms read thin.
+    thickLine(g, 32 + d * 6, cy + 8, 32 + d * 16, cy + 2, 4, fill);
     poly(g, [[32 + d * 16, cy + 2], [32 + d * 20, cy - 2], [32 + d * 18, cy + 4]], fill);
     put(g, 32 + d * 20, cy - 2, rim);
   }
@@ -20358,7 +20377,7 @@ function veShadeling(ctx: Ctx): void {
 
 /** Duskwisp: thick enough to hold a shape — a hood, a hand, a door that is not there. */
 function veDuskwisp(ctx: Ctx): void {
-  const { g, bob } = ctx;
+  const { g, bob, frame } = ctx;
   const ground = 60;
   const cx = 32;
   const t = GL_DUSK;
@@ -20386,6 +20405,14 @@ function veDuskwisp(ctx: Ctx): void {
     put(g, cx - 16, by + 18 + dy, t.pale);
   }
   veEyes(g, cx - 1, by + 4, 3, 3, 3, 2, t.pale);
+  if (frame === 3) {
+    // 0.76.186: in the attack frame this plan is the live one for Duskwisp, and its rounded hood matched
+    // Breezlet's round body at 0.872. A pointed crown above the hood makes the top of the shape a point.
+    poly(g, [[cx - 5, by + 2], [cx, by - 10], [cx + 5, by + 2]], t.base);
+    thickLine(g, cx - 5, by + 2, cx, by - 10, 1, t.paleDark);
+    thickLine(g, cx, by - 10, cx + 5, by + 2, 1, t.paleDark);
+    put(g, cx, by - 11, t.pale);
+  }
   veGround(g, cx - 16, cx + 16, ground, '#101018');
   ctx.geo = { cx, cy: by + 22, rx: 14, ry: 22, hx: cx, hy: by + 4, hr: 8, legTop: ground - 4, ground };
 }
