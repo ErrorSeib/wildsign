@@ -4447,9 +4447,10 @@ function fishTidal(ctx: Ctx): void {
     put(g, ex, cy + 3, '#ffffff');
     rect(g, ex - 1, cy + 2, 3, 1, INK);
   }
-  rect(g, 51, cy + 7, 2, 1, INK);
-  rect(g, 54, cy + 7, 2, 1, INK);
+  rect(g, 50, cy + 7, 3, 1, INK);
+  rect(g, 54, cy + 7, 3, 1, INK);
   put(g, 53, cy + 8, mix(p.dark, INK, 0.4));
+  put(g, 52, cy + 7, INK);
   // The tail: a thick root that tapers to a point, in the same three steps as the body, so the end of
   // the animal is a fin and not a slip of light (0.76.177).
   poly(g, [[36, cy + 37], [38, cy + 41], [30, cy + 44 + wag], [25, cy + 33 + wag], [30, cy + 34 + wag]], p.light);
@@ -4769,6 +4770,25 @@ function bedrockonOutcrop(ctx: Ctx): void {
     thickLine(g, x, cy + 2, x + dir * 8, cy - 2, 1, edge);
     thickLine(g, x + dir * 8, cy - 2, x + dir * 9, cy + 6, 1, edge);
   }
+  // The strata: three seams across the lower course, each with a lit line above and a dark line below,
+  // so the body reads as laid rock and not a block (0.76.179).
+  for (const y of [cy + 10, cy + 14, cy + 18]) {
+    rect(g, 13, y, 34, 1, edge);
+    rect(g, 14, y - 1, 32, 1, lit);
+  }
+  // The quarry shoulder: a cut block on the near shoulder, its face flat, lit on the top plane, with a
+  // chipped corner and a drill line. This is the species' own silhouette, not the route's.
+  poly(g, [[42, cy - 4], [50, cy - 9], [56, cy - 6], [56, cy + 4], [48, cy + 7], [42, cy + 4]], mid);
+  poly(g, [[42, cy - 4], [50, cy - 9], [56, cy - 6], [48, cy - 1]], lit);
+  poly(g, [[48, cy - 1], [56, cy - 6], [56, cy + 4], [48, cy + 7]], mix(mid, p.dark, 0.18));
+  thickLine(g, 42, cy - 4, 48, cy - 1, 1, edge);
+  thickLine(g, 48, cy - 1, 56, cy - 6, 1, edge);
+  thickLine(g, 42, cy + 4, 48, cy + 7, 1, edge);
+  thickLine(g, 48, cy + 7, 56, cy + 4, 1, edge);
+  put(g, 55, cy - 5, edge);
+  put(g, 54, cy - 5, edge);
+  put(g, 49, cy + 2, edge);
+  put(g, 50, cy + 3, edge);
   // The furnace seam: a bright line down the chest with a dark line on each side.
   rect(g, 30, cy - 6, 2, 18, heat);
   thickLine(g, 29, cy - 6, 29, cy + 12, 1, edge);
@@ -5331,6 +5351,14 @@ function pylonletPost(ctx: Ctx): void {
   eye(g, 34, base - 17, 2, 3);
   rect(g, 31, base - 13, 5, 1, edge);
   put(g, 33, base - 12, edge);
+  // The detail the field note names, laid on the shaft without touching its line: an eye plate behind
+  // the eyes, a band across the middle of the shaft and one chip out of its right edge (0.76.179).
+  rect(g, 29, base - 18, 8, 1, edge);
+  rect(g, 30, base - 10, 6, 1, lit);
+  rect(g, 30, base - 9, 6, 1, edge);
+  put(g, 35, base - 14, edge);
+  put(g, 35, base - 13, edge);
+  put(g, 30, base - 16, p.dark);
 }
 
 /** Pyloncrest: a walking pylon, a forked iron crown and a chest of trapped thunder. */
@@ -15943,6 +15971,9 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     // 0.76.177: Pylonlet's generated sprite is a brick wall, not the small pillar the field note asks
     // for; its code plan draws the pillar, so the generated sprite is skipped here.
     'Pylonlet',
+    // 0.76.179: Nightwarden's pre-drawn art is a dark mass with no readable face. Its code plan draws the
+    // tall coat, the lantern seam and the shadow eyes the field note asks for.
+    'Nightwarden',
   ]);
   const generated = SKIP_GENERATED.has(species.name) ? null : generatedGrid(species.name, frame, mood);
   if (generated) {
@@ -17063,7 +17094,7 @@ function shadelingMist(ctx: Ctx): void {
   const { g, p, bob } = ctx;
   const ground = 60;
   const cy = ground - 11 + bob;
-  const fill = mix(p.dark, INK, 0.42);
+  const fill = mix(p.dark, INK, 0.62);
   const rim = lighten(p.belly, 0.25);
   const glow = lighten(p.belly, 0.35);
   // Three puffs, counted, each with the rim on top only and no even teeth.
@@ -17380,8 +17411,8 @@ function nightwardenHood(ctx: Ctx): void {
   const rim = lighten(p.belly, 0.25);
   const glow = lighten(p.belly, 0.35);
   // Tall straight cloak, wide shoulders, flat hem: the heaviest Gloom read by height and width.
-  poly(g, [[22, cy + 12], [28, cy], [37, cy], [43, cy + 12], [44, ground - 1], [21, ground - 1]], fill);
-  shadowRim(g, [[22, cy + 12], [28, cy], [37, cy - 1], [43, cy + 12]], rim);
+  poly(g, [[24, cy + 12], [29, cy], [36, cy], [41, cy + 12], [45, ground - 1], [20, ground - 1]], fill);
+  shadowRim(g, [[24, cy + 12], [29, cy], [36, cy - 1], [41, cy + 12]], rim);
   // Two long sleeves hanging straight, not arms.
   // Arms are folds inside the cloak, not separate sleeves: a 1 px join shears apart on the hurt
   // warp, which is the same fault Scoria and Sandwrithe taught.
@@ -17396,6 +17427,23 @@ function nightwardenHood(ctx: Ctx): void {
   rect(g, 32, cy + 16, 1, 12, glow);
   rect(g, 33, cy + 16, 1, 12, p.dark);
   shadowEyes(g, 30, cy + 6, 5, glow);
+  // Stone plates on both shoulders, each with a lit top edge and a chipped corner, so the coat is
+  // armoured and not a robe (0.76.179).
+  for (const [x0, dir] of [[23, -1], [36, 1]] as [number, number][]) {
+    const y0 = cy + 10;
+    poly(g, [[x0, y0], [x0 + dir * 5, y0 - 1], [x0 + dir * 5, y0 + 4], [x0 + dir * 1, y0 + 5]], mix(fill, p.belly, 0.25));
+    rect(g, Math.min(x0, x0 + dir * 5), y0 - 1, 5, 1, rim);
+    put(g, x0 + dir * 6, y0 - 1, rim);
+    put(g, x0 + dir * 7, y0 + 3, glow);
+    put(g, x0 + dir * 2, y0 + 4, rim);
+  }
+  // Three lit cracks between the plates: the light the coat cannot hold in.
+  for (const [cx2, cy2, k] of [[27, cy + 20, 1], [35, cy + 24, -1], [31, cy + 31, 1]] as [number, number, number][]) {
+    put(g, cx2, cy2, glow);
+    put(g, cx2 + k, cy2 + 1, glow);
+    put(g, cx2, cy2 + 2, glow);
+    put(g, cx2 + k, cy2 + 3, lighten(p.belly, 0.2));
+  }
   // Five counted studs on the hem, brighter than the fill.
   for (let i = 0; i < 5; i++) put(g, 26 + i * 4, ground - 4, rim);
   rect(g, 21, ground - 1, 24, 1, mix(p.dark, INK, 0.5));

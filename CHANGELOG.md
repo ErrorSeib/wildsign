@@ -1,3 +1,20 @@
+## [0.76.179] — The fifth five: a quarry shoulder, a warden in the light
+
+### Changed
+- Bedrockon: a quarry shoulder — a cut block on the near shoulder, lit on its top plane, with a
+  chipped corner and a drill line — and three strata seams across the lower course, so the body
+  reads as laid rock and not a block.
+- Nightwarden: its pre-drawn art won, so its plan never ran. It is in SKIP_GENERATED now, the coat is
+  darker and wider at the hem, and the plan carries the stone plates, the lit cracks and the lantern
+  seam the field note asks for.
+- Pylonlet: detail only, no change to the line: a lit band across the shaft with a dark line under
+  it, one chip out of the right edge, and a dark plate pixel behind the eyes.
+- Tidalisk: each half of the mouth is one pixel wider, so it reads at 1x.
+- Arcwyrm: checked in idle, hurt, faint and attack; the legs meet the ground in every pose, no gap.
+- Note: Dolomight is not a species in this roster. The slot went to Bedrockon, the Stone/Ember
+  outcrop whose field note asks for exactly the quarry shoulder.
+- Art only: no stat, move, encounter, price, prop, person, room, tile or layout changed. No pack.
+
 ## [0.76.178] — The fourth five: a signpost with a face, and a worm that climbs
 
 ### Added
