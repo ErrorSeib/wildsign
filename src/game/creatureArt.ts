@@ -9745,7 +9745,6 @@ const BOAR_LINE = new Set(['Puddlet', 'Brinemaw', 'Cloudpup', 'Titanslate', 'Vol
 const BUILD_BY_NAME: Record<string, number> = {
   Brinemaw: 1,
   // A short, tall glacier bear instead of the long low frame the others share.
-  Permafrost: 2,
   // A low, long-snouted stone cobra against Coilit's upright hooded dune cobra.
   Gneissel: 1,
   Coilit: 2,
@@ -12205,8 +12204,6 @@ const ROUTE_HAND: Record<string, RouteHandSpec> = {
   Ashling: { kind: 'ash', rx: 13, ry: 13, top: 28, mark: 'crack' },
   Kitewing: { kind: 'kite', rx: 13, ry: 12, top: 22, mark: 'rings' },
   Sootclaw: { kind: 'claw', rx: 15, ry: 10, top: 34, mark: 'claws' },
-  Snowlet: { kind: 'owl', rx: 13, ry: 13, top: 30, mark: 'ruff' },
-  Icikle: { kind: 'icicle', rx: 12, ry: 14, top: 18, mark: 'crack' },
   Flurrit: { kind: 'flurry', rx: 13, ry: 12, top: 30, mark: 'dots' },
   Shadeling: { kind: 'shade', rx: 12, ry: 15, top: 22, mark: 'rings' },
   Hollowling: { kind: 'shell', rx: 15, ry: 13, top: 30, mark: 'crack' },
@@ -12241,7 +12238,6 @@ const ROUTE_HAND: Record<string, RouteHandSpec> = {
   Joulet: { kind: 'joulet', rx: 15, ry: 11, top: 30, mark: 'bolt' },
   // 0.76.79: the rest of The Ashgate.
   Snowveil: { kind: 'snowveil', rx: 15, ry: 12, top: 28, mark: 'dots' },
-  Permafrost: { kind: 'permafrost', rx: 21, ry: 9, top: 36, mark: 'rings' },
   Sablet: { kind: 'sablet', rx: 15, ry: 11, top: 32, mark: 'dots' },
   Grimlet: { kind: 'grimlet', rx: 11, ry: 14, top: 20, mark: 'rings' },
   Nocturne: { kind: 'nocturne', rx: 15, ry: 12, top: 26, mark: 'rings' },
@@ -15903,6 +15899,7 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
   // none of them is this route's industrial world. Their bespoke plans win instead. Delete a name from
   // this set to bring the generated sprite back.
   const SKIP_GENERATED = new Set([
+    'Snowlet', 'Icikle', 'Permafrost',
     'Basaltine', 'Monolith', 'Obsidrake', 'Scoria',
     'Creepcap', 'Thistlewick', 'Boughbeast', 'Hearthbug', 'Cindertail',
   ]);
@@ -15999,7 +15996,7 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
   // The Verdant evolutions follow the owner's drawn set, so their plans are bespoke and they have no
   // knob row in ROUTE_HAND: the row for a sprite with a plan of its own would only shadow it.
   const handSpec =
-    activeMode() === 'old' || VERDANT_EVO.has(species.name) || BIRD_EVO.has(species.name) || TIDE_EVO.has(species.name) || VS_EVO.has(species.name) || SLAG_EVO.has(species.name) || SLAG_LANDMARK.has(species.name)
+    activeMode() === 'old' || VERDANT_EVO.has(species.name) || BIRD_EVO.has(species.name) || TIDE_EVO.has(species.name) || VS_EVO.has(species.name) || SLAG_EVO.has(species.name) || SLAG_LANDMARK.has(species.name) || FROST_HAND.has(species.name)
       ? undefined
       : ROUTE_HAND[species.name];
   if (activeMode() !== 'old' && VERDANT_EVO.has(species.name)) {
@@ -16010,6 +16007,8 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     tideEvo(ctx);
   } else if (activeMode() !== 'old' && VS_EVO.has(species.name)) {
     voltStone(ctx);
+  } else if (activeMode() !== 'old' && FROST_HAND.has(species.name)) {
+    frostHand(ctx);
   } else if (activeMode() !== 'old' && (SLAG_EVO.has(species.name) || SLAG_LANDMARK.has(species.name))) {
     slagEvo(ctx);
   } else if (handSpec) {
@@ -19208,6 +19207,252 @@ function vsCoilfang(ctx: Ctx): void {
   ctx.geo = { cx, cy: ground - 20, rx: 17, ry: 26, hx, hy, hr: 8, legTop: ground - 4, ground };
 }
 
+/* ------------------------------------------------------- the frost line */
+
+/**
+ * The frost hand plans. Two whole lines (Snowlet to Frostail, Icikle to Iciknight) and the old low
+ * single form, Permafrost. Each carries its own ice: a pale shift of blue-white, a mid ridge blue, a
+ * glassy teal, a violet helm blue and an ancient green-grey, so five cold things are not one beige
+ * animal.
+ */
+const FROST_HAND = new Set(['Snowlet', 'Frostail', 'Icikle', 'Iciknight', 'Permafrost']);
+
+/** Snow-fur: pale blue-white with a cyan shadow, so the coat has shade and not a flat fill. */
+const FR_SNOW = { base: '#becfe2', lit: '#f4faff', dark: '#7a92aa', deep: '#48607a', pale: '#ffffff', paleDark: '#a6bccf' };
+/** Ridge ice: the blue of a mountainside at dusk, deeper than the kit it belongs to. */
+const FR_RIDGE = { base: '#5c86b8', lit: '#aacdee', dark: '#2c4a72', deep: '#182b44', pale: '#e6f2ff', paleDark: '#7fa0c4' };
+/** Glass ice: teal, wet, lit from one side, for the icicle that drips on purpose. */
+const FR_GLASS = { base: '#7fc4c0', lit: '#d9f5f1', dark: '#3a6e70', deep: '#1e4144', pale: '#ffffff', paleDark: '#a2d3ce' };
+/** Knight ice: violet-blue, hard and dark under the helm, so the meltwater sword reads pale. */
+const FR_KNIGHT = { base: '#5f70c4', lit: '#aeb9f2', dark: '#2c356e', deep: '#181d3e', pale: '#e2e6ff', paleDark: '#8090d0' };
+/** Ancient ice: green-grey, cracked, older than the valley. */
+const FR_ANCIENT = { base: '#6e8a7a', lit: '#aac3ad', dark: '#333f38', deep: '#1d2521', pale: '#d8e4d4', paleDark: '#8aa292' };
+
+/** Snowlet: a snow-fox kit with a tail too big for it and a crust of ice along the spine. */
+function veSnowlet(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 32;
+  const t = FR_SNOW;
+  const ice = FR_RIDGE;
+  const by = 44 + bob;
+  // The tail first, because it is the biggest thing on the animal: a plume that curls over its back.
+  ellipse(g, cx + 14, by - 2, 7, 9, t.dark);
+  ellipse(g, cx + 14, by - 3, 6, 7, t.base);
+  poly(g, [[cx + 17, by - 10], [cx + 22, by - 14], [cx + 20, by - 6], [cx + 15, by - 4]], t.lit);
+  put(g, cx + 22, by - 14, t.pale);
+  // Four short legs with a frost line at the paw.
+  for (const [x, w] of [[cx - 11, 5], [cx - 4, 5], [cx + 3, 5], [cx + 9, 4]] as [number, number][]) {
+    rect(g, x, by + 5, w, ground - by - 6, t.dark);
+    rect(g, x + 1, by + 6, w - 2, ground - by - 8, t.base);
+    put(g, x + 1, ground - 2, t.pale);
+  }
+  // The body: a round kit, chest low, hips high, with the pale underside that a snow-fox has.
+  ellipse(g, cx - 1, by, 11, 9, t.dark);
+  ellipse(g, cx - 1, by - 1, 9, 7, t.base);
+  ellipse(g, cx - 4, by - 4, 5, 4, t.lit);
+  ellipse(g, cx - 2, by + 4, 6, 3, t.pale);
+  // The crust: three ice shards along the spine, each leaning back.
+  for (const [dx, h] of [[-4, 4], [1, 5], [6, 3]] as [number, number][]) {
+    poly(g, [[cx + dx, by - 8], [cx + dx + 2, by - 8 - h], [cx + dx + 4, by - 7]], ice.base);
+    put(g, cx + dx + 2, by - 8 - h, ice.pale);
+  }
+  // The head: a kit's, round with a short snout, ice on the brow, and the family face.
+  const hx = cx - 11;
+  const hy = by - 7;
+  ellipse(g, hx, hy, 8, 7, t.dark);
+  ellipse(g, hx, hy - 1, 6, 5, t.base);
+  poly(g, [[hx - 9, hy + 1], [hx - 4, hy - 1], [hx - 4, hy + 3], [hx - 8, hy + 4]], t.base);
+  poly(g, [[hx - 8, hy - 6], [hx - 4, hy - 11], [hx - 1, hy - 6]], t.base);
+  poly(g, [[hx + 2, hy - 8], [hx + 6, hy - 12], [hx + 7, hy - 5]], t.dark);
+  veEyes(g, hx - 1, hy - 3, 2, 3, 2, 2, ice.lit);
+  veMouth(g, hx - 3, hy + 4, 1, 'smile');
+  veGround(g, cx - 14, cx + 22, ground, '#1a2634');
+  ctx.geo = { cx, cy: by, rx: 12, ry: 10, hx, hy: hy - 3, hr: 8, legTop: by + 5, ground };
+}
+
+/** Frostail: a long snow-fox with a broom of a tail and icicles braided into its ruff. */
+function veFrostail(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 30;
+  const t = FR_RIDGE;
+  const coat = FR_SNOW;
+  const by = 40 + bob;
+  // The broom: five tapered sweeps off the hip, each with a cold tip, so the tail is a fan and a read.
+  for (const [dy, len] of [[-6, 20], [-2, 22], [2, 21], [6, 17], [9, 13]] as [number, number][]) {
+    thickLine(g, cx + 12, by + 2, cx + 12 + len, by + dy, 4, t.dark);
+    thickLine(g, cx + 12, by + 2, cx + 12 + len, by + dy, 2, t.base);
+    put(g, cx + 12 + len, by + dy, t.pale);
+  }
+  // Four long legs, the front pair stepped, with frost at the paws.
+  for (const [x, d] of [[cx - 12, -2], [cx - 5, 1], [cx + 3, -1], [cx + 9, 2]] as [number, number][]) {
+    rect(g, x, by + 6, 5, ground - by - 7, t.dark);
+    rect(g, x + 1, by + 7, 3, ground - by - 9, t.base);
+    rect(g, x + d, ground - 3, 7, 2, t.deep);
+  }
+  // The body: long and low, one lit plane down the flank, a paler belly.
+  ellipse(g, cx - 3, by, 14, 8, t.dark);
+  ellipse(g, cx - 3, by - 1, 12, 6, t.base);
+  ellipse(g, cx - 7, by - 3, 6, 3, t.lit);
+  ellipse(g, cx - 3, by + 4, 9, 2, coat.pale);
+  // The ruff: three icicles braided at the neck, each a different length.
+  for (const [dx, h] of [[-12, 6], [-9, 9], [-6, 5]] as [number, number][]) {
+    poly(g, [[cx + dx, by - 6], [cx + dx + 2, by - 6 - h], [cx + dx + 4, by - 5]], coat.lit);
+    put(g, cx + dx + 2, by - 6 - h, coat.pale);
+  }
+  // The head: long snout, pointed, with the family face at the hinge of the jaw.
+  const hx = cx - 18;
+  const hy = by - 3;
+  poly(g, [[hx - 4, hy - 6], [hx + 8, hy - 4], [hx + 8, hy + 3], [hx - 4, hy + 4]], t.dark);
+  poly(g, [[hx - 3, hy - 5], [hx + 7, hy - 3], [hx + 7, hy + 2], [hx - 3, hy + 3]], t.base);
+  poly(g, [[hx - 6, hy - 5], [hx - 1, hy - 10], [hx + 1, hy - 5]], t.base);
+  poly(g, [[hx + 1, hy - 6], [hx + 5, hy - 10], [hx + 7, hy - 4]], t.dark);
+  rect(g, hx - 3, hy + 3, 11, 1, t.deep);
+  poly(g, [[hx - 2, hy + 4], [hx + 8, hy + 3], [hx + 7, hy + 7], [hx - 1, hy + 7]], t.dark);
+  veEyes(g, hx + 1, hy - 3, 2, 3, 2, 2, coat.pale);
+  veMouth(g, hx + 3, hy + 5, 1, 'grin');
+  // The frost it sweeps: three pale grains behind the paws.
+  for (const [px2, py2] of [[cx - 18, ground - 2], [cx - 15, ground - 1], [cx + 16, ground - 2]] as [number, number][]) {
+    put(g, px2, py2, t.pale);
+  }
+  veGround(g, cx - 20, cx + 24, ground, '#1a2634');
+  ctx.geo = { cx, cy: by, rx: 15, ry: 9, hx: hx + 1, hy: hy - 3, hr: 8, legTop: by + 6, ground };
+}
+
+/** Icikle: a knee-high icicle with stubby legs and a chipped face. It drips on purpose. */
+function veIcikle(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 58;
+  const cx = 32;
+  const t = FR_GLASS;
+  const by = 18 + bob;
+  // Two stubby legs, and the puddle it is always standing in.
+  for (const x of [cx - 7, cx + 2]) {
+    rect(g, x, ground - 12, 5, 10, t.dark);
+    rect(g, x + 1, ground - 12, 3, 9, t.base);
+  }
+  ellipse(g, cx, ground - 2, 14, 3, t.dark);
+  ellipse(g, cx - 2, ground - 2, 10, 2, t.base);
+  put(g, cx - 8, ground - 2, t.pale);
+  // The column: a chipped icicle, pointed at the top, faceted down its length.
+  poly(g, [[cx - 10, ground - 12], [cx - 8, by + 14], [cx - 3, by], [cx + 5, by + 6], [cx + 9, by + 20], [cx + 8, ground - 12]], t.dark);
+  poly(g, [[cx - 9, ground - 13], [cx - 7, by + 14], [cx - 2, by + 2], [cx + 4, by + 7], [cx + 7, by + 20], [cx + 6, ground - 13]], t.base);
+  poly(g, [[cx - 9, ground - 13], [cx - 7, by + 14], [cx - 2, by + 2], [cx - 1, by + 12], [cx - 2, ground - 13]], t.lit);
+  // A chipped notch out of the shoulder, and the wet line the melt runs down.
+  poly(g, [[cx + 4, by + 8], [cx + 8, by + 12], [cx + 5, by + 15]], t.deep);
+  thickLine(g, cx + 2, by + 16, cx + 2, ground - 14, 1, t.paleDark);
+  put(g, cx + 2, ground - 10, t.pale);
+  // The face: chipped into the front of the column, the family eye and a flat mouth.
+  const hx = cx - 3;
+  const hy = by + 18;
+  rect(g, hx - 5, hy - 2, 11, 9, t.deep);
+  rect(g, hx - 4, hy - 1, 9, 7, t.base);
+  rect(g, hx - 6, hy - 4, 13, 2, t.lit);
+  veEyes(g, hx, hy + 1, 1, 2, 3, 1, t.pale);
+  veMouth(g, hx, hy + 6, 2, 'flat');
+  veGround(g, cx - 16, cx + 16, ground, '#1a2634');
+  ctx.geo = { cx, cy: by + 24, rx: 9, ry: 22, hx, hy: hy + 1, hr: 7, legTop: ground - 12, ground };
+}
+
+/** Iciknight: a tall knight of blue ice, a meltwater sword and a helm that never quite fits. */
+function veIciknight(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 30;
+  const t = FR_KNIGHT;
+  const water = FR_GLASS;
+  const by = 16 + bob;
+  // Two legs, straight and armoured, with frost cracking off the knees.
+  for (const x of [cx - 8, cx + 3]) {
+    rect(g, x, ground - 22, 7, 21, t.dark);
+    rect(g, x + 1, ground - 22, 5, 19, t.base);
+    rect(g, x, ground - 3, 8, 3, t.deep);
+    put(g, x - 1, ground - 14, t.pale);
+  }
+  // The body: a tapered trunk of ice, wide at the chest, pinched at the waist, then a flared skirt of
+  // icicle points. The waist is what stops it reading as a box on legs.
+  poly(g, [[cx - 13, by + 22], [cx - 9, by + 8], [cx - 7, by + 4], [cx + 6, by + 4], [cx + 10, by + 8], [cx + 12, by + 22], [cx + 9, ground - 22], [cx - 10, ground - 22]], t.dark);
+  poly(g, [[cx - 11, by + 21], [cx - 8, by + 8], [cx - 6, by + 5], [cx + 5, by + 5], [cx + 8, by + 8], [cx + 10, by + 21], [cx + 8, ground - 23], [cx - 8, ground - 23]], t.base);
+  poly(g, [[cx - 10, by + 20], [cx - 7, by + 8], [cx - 5, by + 6], [cx - 4, by + 9], [cx - 5, ground - 24]], t.lit);
+  // The tabard: five icicle points off the waist, longest at the middle.
+  for (const [dx, len] of [[-8, 6], [-4, 9], [0, 11], [4, 9], [8, 6]] as [number, number][]) {
+    poly(g, [[cx + dx, by + 22], [cx + dx + 2, by + 22 + len], [cx + dx + 4, by + 22]], t.lit);
+    put(g, cx + dx + 2, by + 22 + len, t.pale);
+  }
+  // A chest seam: the melt line down the middle, which is the only warm-looking thing on it.
+  thickLine(g, cx, by + 8, cx, by + 21, 1, t.deep);
+  // The shoulders: two plates, wider than the chest, one lit.
+  rect(g, cx - 17, by + 8, 9, 6, t.dark);
+  rect(g, cx - 16, by + 9, 7, 4, t.base);
+  rect(g, cx + 8, by + 8, 9, 6, t.dark);
+  rect(g, cx + 9, by + 9, 7, 4, t.lit);
+  // The sword: meltwater, held point down at the right, the pale thing on the sprite.
+  thickLine(g, cx + 18, by + 12, cx + 18, ground - 8, 3, water.dark);
+  thickLine(g, cx + 17, by + 12, cx + 17, ground - 9, 2, water.base);
+  put(g, cx + 17, ground - 10, water.pale);
+  rect(g, cx + 14, by + 10, 9, 2, t.lit);
+  // The helm: a size too big, tipped, the visor slit dark, and a plume of frost off the top.
+  const hx = cx - 1;
+  const hy = by + 2;
+  rect(g, hx - 9, hy - 6, 19, 14, t.dark);
+  rect(g, hx - 8, hy - 5, 17, 12, t.base);
+  rect(g, hx - 8, hy - 5, 6, 10, t.lit);
+  rect(g, hx - 7, hy + 1, 16, 4, t.deep);
+  veEyes(g, hx, hy + 2, 3, 2, 2, 2, water.pale);
+  rect(g, hx - 7, hy + 7, 15, 2, t.deep);
+  poly(g, [[hx - 2, hy - 6], [hx + 1, hy - 13], [hx + 5, hy - 6]], t.pale);
+  put(g, hx + 1, hy - 13, t.pale);
+  // Frost cracking off a joint, in three flakes.
+  for (const [px2, py2] of [[cx + 12, ground - 18], [cx - 15, ground - 12], [cx + 14, ground - 26]] as [number, number][]) {
+    put(g, px2, py2, water.pale);
+  }
+  veGround(g, cx - 18, cx + 20, ground, '#1a2634');
+  ctx.geo = { cx, cy: by + 20, rx: 12, ry: 26, hx, hy: hy + 2, hr: 9, legTop: ground - 22, ground };
+}
+
+/** Permafrost: a lowplate of ancient ice that has not been warm since the world was young. */
+function vePermafrost(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 32;
+  const t = FR_ANCIENT;
+  const ice = FR_GLASS;
+  const by = 44 + bob;
+  // Six stumpy legs along the length, so the mass is carried and not poured.
+  for (const [x, w] of [[cx - 19, 6], [cx - 10, 6], [cx - 1, 6], [cx + 8, 6], [cx + 15, 6]] as [number, number][]) {
+    rect(g, x, by + 8, w, ground - by - 9, t.dark);
+    rect(g, x + 1, by + 9, w - 2, ground - by - 11, t.base);
+    put(g, x + 1, ground - 2, t.pale);
+  }
+  // The mass: very wide and low, one long ridge of old ice along the back, cracked into plates.
+  poly(g, [[cx - 24, by + 9], [cx - 26, by - 1], [cx - 18, by - 10], [cx + 2, by - 13], [cx + 18, by - 9], [cx + 25, by - 1], [cx + 24, by + 9]], t.dark);
+  poly(g, [[cx - 22, by + 8], [cx - 24, by - 1], [cx - 16, by - 8], [cx + 2, by - 11], [cx + 16, by - 7], [cx + 23, by - 1], [cx + 22, by + 8]], t.base);
+  poly(g, [[cx - 21, by + 4], [cx - 23, by - 1], [cx - 15, by - 6], [cx - 6, by - 7], [cx - 8, by + 3]], t.lit);
+  // The plates: four seams across the back, each with a cold pale line in the crack.
+  for (const [dx, dy] of [[-14, -6], [-5, -8], [5, -8], [14, -5]] as [number, number][]) {
+    thickLine(g, cx + dx, by + dy - 2, cx + dx + 2, by + 6, 1, t.deep);
+    thickLine(g, cx + dx + 1, by + dy - 1, cx + dx + 3, by + 6, 1, ice.paleDark);
+  }
+  // The ice it has grown: three tall shards off the shoulder, clear enough to show the crack behind.
+  for (const [dx, h] of [[-10, 9], [-3, 12], [5, 7]] as [number, number][]) {
+    poly(g, [[cx + dx - 2, by - 8], [cx + dx + 1, by - 8 - h], [cx + dx + 4, by - 7]], ice.base);
+    poly(g, [[cx + dx - 1, by - 8], [cx + dx + 1, by - 8 - h], [cx + dx + 2, by - 7]], ice.lit);
+    put(g, cx + dx + 1, by - 8 - h, ice.pale);
+  }
+  // The head: low at the front, under a brow of ice, jaw in two parts, the family face.
+  const hx = cx - 20;
+  const hy = by + 3;
+  poly(g, [[hx - 7, hy - 6], [hx + 7, hy - 7], [hx + 8, hy + 2], [hx - 7, hy + 3]], t.dark);
+  poly(g, [[hx - 6, hy - 5], [hx + 6, hy - 6], [hx + 7, hy + 1], [hx - 6, hy + 2]], t.base);
+  rect(g, hx - 8, hy - 8, 17, 2, t.pale);
+  veEyes(g, hx + 1, hy - 3, 2, 2, 2, 2, ice.lit);
+  rect(g, hx - 7, hy + 2, 16, 1, t.deep);
+  poly(g, [[hx - 6, hy + 3], [hx + 7, hy + 2], [hx + 6, hy + 6], [hx - 5, hy + 6]], t.dark);
+  veGround(g, cx - 26, cx + 26, ground, '#1a2634');
+  ctx.geo = { cx, cy: by - 2, rx: 25, ry: 15, hx: hx + 1, hy: hy - 3, hr: 9, legTop: by + 8, ground };
+}
+
 /* ------------------------------------------------------- the Slagmoor line */
 
 /**
@@ -20203,6 +20448,29 @@ function voltStone(ctx: Ctx): void {
   }
 }
 
+
+/** One entry point for the frost hand plans. */
+function frostHand(ctx: Ctx): void {
+  switch (ctx.name) {
+    case 'Snowlet':
+      veSnowlet(ctx);
+      return;
+    case 'Frostail':
+      veFrostail(ctx);
+      return;
+    case 'Icikle':
+      veIcikle(ctx);
+      return;
+    case 'Iciknight':
+      veIciknight(ctx);
+      return;
+    case 'Permafrost':
+      vePermafrost(ctx);
+      return;
+    default:
+      veSnowlet(ctx);
+  }
+}
 
 /** One entry point for the Slagmoor evolutions. */
 function slagEvo(ctx: Ctx): void {

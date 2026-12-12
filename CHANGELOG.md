@@ -1,3 +1,19 @@
+## [0.76.170] — The frost lines, hand-drawn
+
+### Added
+- Snowlet: a snow-fox kit with a tail pluming over its back and three ice shards along the spine.
+- Frostail: a long snow-fox with a five-sweep broom tail and three icicles braided into its ruff.
+- Icikle: a chipped teal icicle on two legs in its own puddle, with a melt line running down it.
+- Iciknight: a tapered knight of blue ice, a narrow waist, a visor over the eyes and a meltwater sword.
+- Permafrost: a very wide low mass on six legs, four plate seams, old shards on the shoulder.
+- One material per species (snow, ridge blue, glass teal, knight violet, ancient green-grey), so the
+  five cold things are not one pale animal.
+- `ROUTE_HAND` rows for Snowlet, Icikle and Permafrost are deleted; `BUILD_BY_NAME` loses Permafrost;
+  `FORM_BY_NAME` keeps all three.
+- Snowlet, Icikle and Permafrost are in `SKIP_GENERATED`, because a generated sprite wins over a plan
+  otherwise. The generated art stays on disk.
+- Art only: no stat, move, encounter, price, prop, person, room, tile or layout changed. No pack.
+
 ## [0.76.169] — Slagmoor closes, hand-drawn end to end
 
 ### Added
