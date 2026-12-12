@@ -5111,7 +5111,14 @@ html.fx-lite .arena-rays {
   flex: 1; background: transparent; border: 0; outline: none;
   color: #eef4fb; font: inherit;
 }
+.info-rule {
+  display: flex;
+  align-items: center;
+  margin: -4px 0 8px;
+}
 .rule-chip {
+  display: inline-block;
+  white-space: nowrap;
   font-family: var(--pixel);
   font-size: var(--t-xs);
   color: #e8c26a;

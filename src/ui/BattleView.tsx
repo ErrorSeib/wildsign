@@ -410,17 +410,19 @@ export function BattleView() {
         <div className="info-types">
           <TypeChips types={foeSpecies.types} small />
           <StatusChip status={b.foe.status} />
-          {ruleById(b.trainer?.rule) ? (
-            <span className="rule-chip" title={ruleById(b.trainer?.rule)?.line}>
-              RULE · {ruleById(b.trainer?.rule)?.hud}
-            </span>
-          ) : null}
           {spareReady ? (
             <span className="calm-chip" title="Calm enough to spare">
               CALM
             </span>
           ) : null}
         </div>
+        {ruleById(b.trainer?.rule) ? (
+          <div className="info-rule">
+            <span className="rule-chip" title={ruleById(b.trainer?.rule)?.line}>
+              RULE · {ruleById(b.trainer?.rule)?.hud}
+            </span>
+          </div>
+        ) : null}
         <HpBar hp={b.foe.hp} max={foeStats.maxHp} />
       </div>
 

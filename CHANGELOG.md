@@ -1,3 +1,18 @@
+## [0.76.203] — The chip gets its own row, and the last rule proved
+
+### Changed
+- The Warden rule chip moved out of the type row and onto its own line under the type chips, with no
+  wrapping. All four markers now sit on one line inside the foe card, measured at 17.5 px of clear space on
+  the left and 62 px on the right at the widest (Rally Cry). The intro line is unchanged.
+
+### Added
+- Four more engine checks in `act-pass.ts`: Long Grudge proved end to end in one real turn with the mend
+  line in the battle log, and Rally Cry's Attack stage asserted on turns one, two and three.
+
+### Note
+- Rally Cry ticks at the end of each of the Warden's turns and gives its first Attack stage at the end of the
+  third. It does not gain before the third turn ends. No change to the code was needed for this decision.
+
 ## [0.76.202] — The Warden rules, proved in the engine
 
 ### Added

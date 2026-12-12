@@ -9,7 +9,7 @@
  *   npm run act:pass
  */
 import { EFFECTS, MERCY_CALM, actsFor, authoredActSpecies, spareCalm } from '../src/game/act';
-import { makeCreature, statsOf } from '../src/game/creature';
+import { makeCreature, movesOf, statsOf } from '../src/game/creature';
 import { SPECIES, speciesByName } from '../src/game/creatures';
 import { ZONES } from '../src/game/zones';
 import type { Game as StoreGame } from '../src/game/store';
@@ -299,17 +299,19 @@ function wardenFight(trainerId: string): Handle {
   keeper();
   game.useBattleMove(0);
   drain(game);
+  const afterOne = b.stages.foe.atk;
   const afterTwo = b.stages.foe.atk;
   keeper();
   game.useBattleMove(0);
   drain(game);
   const afterThree = b.stages.foe.atk;
   const turns = b.ruleTurn ?? 0;
+  check('warden rule: Rally Cry holds its Attack stage on turn one', afterOne === 0, String(afterOne));
   check('warden rule: Rally Cry holds its Attack stage on turn two', afterTwo === 0, String(afterTwo));
   check('warden rule: Rally Cry lifts Attack on turn three', afterThree === 1, String(afterThree));
   check('warden rule: Rally Cry counts its own turns', turns === 3, String(turns));
   console.log(
-    `rule test: Rally Cry - Attack stage after 2 turns = ${afterTwo}, after 3 turns = ${afterThree}, own turn count = ${turns}`,
+    `rule test: Rally Cry - Attack stage after 1 turn = ${afterOne}, after 2 turns = ${afterTwo}, after 3 turns = ${afterThree}, own turn count = ${turns}`,
   );
 }
 
@@ -347,6 +349,33 @@ function wardenFight(trainerId: string): Handle {
   check('warden rule: Long Grudge leaves a spent fight alone', secondHp === 1, String(secondHp));
   console.log(
     `rule test: Long Grudge - mend raised HP 1 to ${firstHp} (+${mend} of ${max}), spent = ${spent}, second tick lines = ${second.filter(mendLine).length}`,
+  );
+}
+
+// 3b. Long Grudge end to end: one real turn, a party that cannot kill the Warden.
+{
+  const { game } = wardenFight('odo');
+  const b = game.battle!;
+  // A level-70 party with a no-damage move: it survives the Warden's reply and deals nothing, so the Warden
+  // cannot be killed before the end-of-turn tick, and its drain cannot be fed by our damage.
+  const active = game.s.party[0];
+  const moves = movesOf(active);
+  const statusIndex = moves.findIndex((m) => !(m.power > 0));
+  check('warden rule: the Grudge test party has a no-damage move', statusIndex >= 0, String(moves.length));
+  const max = statsOf(b.foe).maxHp;
+  const mend = Math.max(1, Math.floor(max / 8));
+  b.foe.hp = 1;
+  b.phase = 'choose';
+  const before = (b.log ?? []).length;
+  game.useBattleMove(statusIndex);
+  drain(game);
+  const turnLog = (b.log ?? []).slice(before);
+  const mendLine = turnLog.find((l) => /^Long Grudge:/.test(l)) ?? null;
+  const mends = turnLog.filter((l) => /^Long Grudge:/.test(l)).length;
+  check('warden rule: Long Grudge mends in a real turn', mends === 1, JSON.stringify(turnLog.slice(-3)));
+  check('warden rule: the real-turn mend is in the battle log', mendLine !== null, String(mendLine));
+  console.log(
+    `rule test: Long Grudge in one real turn - log line "${mendLine}", HP 1 to ${b.foe.hp} (+${mend} of ${max}), turns taken = 1`,
   );
 }
 
