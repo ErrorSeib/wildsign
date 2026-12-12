@@ -4453,11 +4453,14 @@ function fishTidal(ctx: Ctx): void {
   put(g, 52, cy + 7, INK);
   // The tail: a thick root that tapers to a point, in the same three steps as the body, so the end of
   // the animal is a fin and not a slip of light (0.76.177).
-  poly(g, [[36, cy + 37], [38, cy + 41], [30, cy + 44 + wag], [25, cy + 33 + wag], [30, cy + 34 + wag]], p.light);
-  poly(g, [[33, cy + 36], [35, cy + 40], [30, cy + 42 + wag], [27, cy + 35 + wag], [31, cy + 35 + wag]], p.body);
-  poly(g, [[36, cy + 38], [37, cy + 41], [32, cy + 42 + wag], [31, cy + 39], [34, cy + 38]], mix(p.body, p.dark, 0.35));
-  put(g, 27, cy + 34 + wag, mix(p.light, p.body, 0.4));
-  put(g, 26, cy + 34 + wag, p.body);
+  // The tail root is thick, the last third holds its width, and the tip is blunt: two pixels of edge
+  // instead of one, so it reads as a fin and not a blade at 1x (0.76.180).
+  poly(g, [[36, cy + 37], [39, cy + 42], [31, cy + 45 + wag], [24, cy + 34 + wag], [29, cy + 33 + wag]], p.light);
+  poly(g, [[34, cy + 36], [36, cy + 41], [31, cy + 43 + wag], [26, cy + 34 + wag], [30, cy + 34 + wag]], p.body);
+  poly(g, [[36, cy + 38], [38, cy + 42], [33, cy + 43 + wag], [31, cy + 39], [34, cy + 38]], mix(p.body, p.dark, 0.35));
+  rect(g, 24, cy + 33 + wag, 2, 2, p.light);
+  rect(g, 23, cy + 33 + wag, 2, 2, p.body);
+  put(g, 26, cy + 32 + wag, mix(p.light, p.body, 0.4));
   // Gills: two ticks behind the jaw, which is where a serpent's neck reads.
   put(g, 50, cy + 4, p.body);
   put(g, 49, cy + 5, p.body);
@@ -4778,17 +4781,21 @@ function bedrockonOutcrop(ctx: Ctx): void {
   }
   // The quarry shoulder: a cut block on the near shoulder, its face flat, lit on the top plane, with a
   // chipped corner and a drill line. This is the species' own silhouette, not the route's.
-  poly(g, [[42, cy - 4], [50, cy - 9], [56, cy - 6], [56, cy + 4], [48, cy + 7], [42, cy + 4]], mid);
-  poly(g, [[42, cy - 4], [50, cy - 9], [56, cy - 6], [48, cy - 1]], lit);
-  poly(g, [[48, cy - 1], [56, cy - 6], [56, cy + 4], [48, cy + 7]], mix(mid, p.dark, 0.18));
-  thickLine(g, 42, cy - 4, 48, cy - 1, 1, edge);
-  thickLine(g, 48, cy - 1, 56, cy - 6, 1, edge);
-  thickLine(g, 42, cy + 4, 48, cy + 7, 1, edge);
-  thickLine(g, 48, cy + 7, 56, cy + 4, 1, edge);
-  put(g, 55, cy - 5, edge);
-  put(g, 54, cy - 5, edge);
-  put(g, 49, cy + 2, edge);
-  put(g, 50, cy + 3, edge);
+  // The block is set back at an angle, not square to the body: it leans away from the viewer, so the
+  // silhouette is a quarried slab and not a plank held up (0.76.180).
+  poly(g, [[41, cy - 3], [49, cy - 8], [54, cy - 4], [54, cy + 5], [47, cy + 8], [41, cy + 5]], mid);
+  poly(g, [[41, cy - 3], [49, cy - 8], [54, cy - 4], [47, cy + 1]], lit);
+  poly(g, [[47, cy + 1], [54, cy - 4], [54, cy + 5], [47, cy + 8]], mix(mid, p.dark, 0.18));
+  thickLine(g, 41, cy - 3, 47, cy + 1, 1, edge);
+  thickLine(g, 47, cy + 1, 54, cy - 4, 1, edge);
+  thickLine(g, 41, cy + 5, 47, cy + 8, 1, edge);
+  thickLine(g, 47, cy + 8, 54, cy + 5, 1, edge);
+  // The drill line runs down the cut face, two pixels, so the block reads as worked stone.
+  put(g, 50, cy - 3, edge);
+  put(g, 50, cy - 2, edge);
+  put(g, 52, cy - 1, edge);
+  put(g, 49, cy + 4, edge);
+  put(g, 51, cy + 3, edge);
   // The furnace seam: a bright line down the chest with a dark line on each side.
   rect(g, 30, cy - 6, 2, 18, heat);
   thickLine(g, 29, cy - 6, 29, cy + 12, 1, edge);
@@ -17411,8 +17418,10 @@ function nightwardenHood(ctx: Ctx): void {
   const rim = lighten(p.belly, 0.25);
   const glow = lighten(p.belly, 0.35);
   // Tall straight cloak, wide shoulders, flat hem: the heaviest Gloom read by height and width.
-  poly(g, [[24, cy + 12], [29, cy], [36, cy], [41, cy + 12], [45, ground - 1], [20, ground - 1]], fill);
-  shadowRim(g, [[24, cy + 12], [29, cy], [36, cy - 1], [41, cy + 12]], rim);
+  // Narrow shoulders, a hem 3 px wider on each side, so the coat is a tall trapezoid and not a box
+  // with a shield (0.76.180).
+  poly(g, [[27, cy + 10], [30, cy], [35, cy], [38, cy + 10], [47, ground - 1], [18, ground - 1]], fill);
+  shadowRim(g, [[27, cy + 10], [30, cy], [35, cy - 1], [38, cy + 10]], rim);
   // Two long sleeves hanging straight, not arms.
   // Arms are folds inside the cloak, not separate sleeves: a 1 px join shears apart on the hurt
   // warp, which is the same fault Scoria and Sandwrithe taught.
@@ -17426,7 +17435,15 @@ function nightwardenHood(ctx: Ctx): void {
   rect(g, 31, cy + 16, 1, 12, p.dark);
   rect(g, 32, cy + 16, 1, 12, glow);
   rect(g, 33, cy + 16, 1, 12, p.dark);
-  shadowEyes(g, 30, cy + 6, 5, glow);
+  // The head on a 3 px neck above the collar: neck, hood and visor, then the visor eyes.
+  rect(g, 31, cy - 4, 3, 5, mix(fill, p.dark, 0.45));
+  put(g, 31, cy - 4, rim);
+  put(g, 33, cy - 3, rim);
+  poly(g, [[27, cy - 4], [28, cy - 11], [35, cy - 12], [37, cy - 5]], fill);
+  poly(g, [[28, cy - 5], [29, cy - 10], [34, cy - 10], [35, cy - 6]], mix(fill, p.dark, 0.25));
+  rect(g, 27, cy - 4, 10, 1, rim);
+  put(g, 28, cy - 11, rim);
+  shadowEyes(g, 30, cy - 9, 4, glow);
   // Stone plates on both shoulders, each with a lit top edge and a chipped corner, so the coat is
   // armoured and not a robe (0.76.179).
   for (const [x0, dir] of [[23, -1], [36, 1]] as [number, number][]) {
@@ -17444,6 +17461,14 @@ function nightwardenHood(ctx: Ctx): void {
     put(g, cx2, cy2 + 2, glow);
     put(g, cx2 + k, cy2 + 3, lighten(p.belly, 0.2));
   }
+  // Two fold lines and a collar band, so the coat reads as cloth on a body and not a tube: the folds
+  // fall from the shoulders to the hem, and the collar sits under the neck (0.76.180).
+  for (const fx of [26, 39]) {
+    rect(g, fx, cy + 13, 1, ground - cy - 15, mix(fill, p.dark, 0.55));
+    put(g, fx, cy + 13, rim);
+  }
+  rect(g, 28, cy + 11, 9, 1, mix(fill, p.dark, 0.4));
+  rect(g, 27, cy + 12, 11, 1, rim);
   // Five counted studs on the hem, brighter than the fill.
   for (let i = 0; i < 5; i++) put(g, 26 + i * 4, ground - 4, rim);
   rect(g, 21, ground - 1, 24, 1, mix(p.dark, INK, 0.5));
@@ -19757,9 +19782,12 @@ function veArcwyrm(ctx: Ctx): void {
     ellipse(g, cx2 - 1, cy2 - 2, Math.max(2, Math.round(r) - 3), 1, t.lit);
     put(g, Math.round(cx2 - r + 1), cy2 - 1, t.deep);
     put(g, Math.round(cx2 + r - 1), cy2 + 1, t.deep);
-    // The cold arc, one per plate, on its outer edge at its own height.
-    put(g, Math.round(cx2 + r - 2), cy2 - 3, t.pale);
-    put(g, Math.round(cx2 + r - 2), cy2 - 4, t.paleDark);
+    // The cold arc sits on the plate's own lit edge, one pixel in from the rim, so it reads as the
+    // surface of the clay and not as a spark floating beside it (0.76.180).
+    const ay = cy2 - hh + 1;
+    put(g, Math.round(cx2), ay, t.pale);
+    put(g, Math.round(cx2) - 1, ay, t.paleDark);
+    put(g, Math.round(cx2) + 1, ay + 1, t.paleDark);
   }
   // The tail: the bottom plate tapers to a point that lies on the floor at the left.
   thickLine(g, px0 - 2, py0 + 1, px0 - 9, py0 + 3, 3, t.base);

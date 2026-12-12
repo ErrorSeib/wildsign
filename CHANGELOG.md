@@ -1,3 +1,18 @@
+## [0.76.180] — The sixth five: a coat with a hem, an angled slab
+
+### Changed
+- Nightwarden: the coat is a tall trapezoid now — shoulders in by 3 px, hem out by 3 px a side — and
+  the head sits on a 3 px neck above the collar, with a hood and a visor. It reads as a long coat, not
+  a box with a shield, in idle, hurt, faint and attack.
+- Bedrockon: the shoulder block is set back at an angle and leans away from the viewer, with the drill
+  line on its cut face. The three strata seams are unchanged and still read at 1x.
+- Arcwyrm: the cold arcs sit on the lit edge of each plate, one pixel in from the rim, so they read as
+  the surface of the clay and not as sparks beside it.
+- Tidalisk: the tail holds its width through the last third and ends on a blunt two-pixel tip.
+- Hollowling: checked in the attack frame; the arm stays inside the sleeve, no fault.
+- Wildsign: the frond colour is the Gloom palette, which its three types allow. No change.
+- Art only: no stat, move, encounter, price, prop, person, room, tile or layout changed. No pack.
+
 ## [0.76.179] — The fifth five: a quarry shoulder, a warden in the light
 
 ### Changed
