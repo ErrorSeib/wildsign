@@ -4716,10 +4716,9 @@ function gritlingLump(ctx: Ctx): void {
     poly(g, [[x + dir * 6, cy - 6], [x + dir * 9, cy - 4], [x + dir * 6, cy - 1]], lit);
     thickLine(g, x + dir * 6, cy - 6, x + dir * 9, cy - 4, 1, edge);
   }
-  rect(g, 28, cy - 2, 2, 2, edge);
-  rect(g, 33, cy - 2, 2, 2, edge);
-  rect(g, 27, cy - 4, 4, 1, INK);
-  rect(g, 32, cy - 4, 4, 1, INK);
+  // A socket cut into the lump, with the family face in it (0.76.187). The old face was two ink dots.
+  rect(g, 27, cy - 6, 11, 7, mix(mid, INK, 0.5));
+  gloomFace(g, 32, cy - 3, p);
   rect(g, 19, ground - 1, 22, 1, edge);
   void frame;
   ctx.geo = { cx: 31, cy, rx: 9, ry: 8, hx: 31, hy: cy - 2, hr: 5, legTop: cy + 6, ground };
@@ -4836,12 +4835,12 @@ function flintletChip(ctx: Ctx): void {
   poly(g, [[37, cy - 2], [41, cy], [37, cy + 2]], lit);
   thickLine(g, 37, cy - 2, 41, cy, 1, edge);
   // One spark: a 2 px bright cross, inside the outline of the chip.
-  put(g, 33, cy - 6, lighten(p.accent, 0.35));
-  put(g, 34, cy - 6, lighten(p.accent, 0.2));
-  rect(g, 27, cy - 2, 2, 2, edge);
-  rect(g, 32, cy - 2, 2, 2, edge);
-  rect(g, 26, cy - 4, 4, 1, INK);
-  rect(g, 31, cy - 4, 4, 1, INK);
+  // The spark sits on the shoulder of the chip now, clear of the face.
+  put(g, 37, cy - 7, lighten(p.accent, 0.35));
+  put(g, 38, cy - 7, lighten(p.accent, 0.2));
+  // A socket in the chip, with the family face in it (0.76.187).
+  rect(g, 24, cy - 6, 11, 7, mix(mid, INK, 0.5));
+  gloomFace(g, 29, cy - 3, p);
   rect(g, 24, ground - 1, 16, 1, edge);
   void frame;
   ctx.geo = { cx: 30, cy, rx: 8, ry: 7, hx: 32, hy: cy - 2, hr: 5, legTop: cy + 4, ground };
@@ -4897,9 +4896,9 @@ function marlbugGrub(ctx: Ctx): void {
   for (const x of [22, 27, 32, 37]) rect(g, x, cy + 5, 1, ground - cy - 5, edge);
   // One plate stands taller than the rest, so the profile is not a flat grub line beside Duskwisp's
   // cowl (0.76.184).
-  poly(g, [[28, cy - 2], [29, cy - 10], [34, cy - 10], [35, cy - 2]], lit);
-  thickLine(g, 29, cy - 10, 34, cy - 10, 1, edge);
-  put(g, 30, cy - 9, lighten(lit, 0.25));
+  poly(g, [[28, cy - 2], [29, cy - 9], [34, cy - 9], [35, cy - 2]], lit);
+  thickLine(g, 29, cy - 9, 34, cy - 9, 1, edge);
+  put(g, 30, cy - 8, lighten(lit, 0.25));
   // A socket cut into the body, not hung at its edge, with the family face in it (0.76.185).
   rect(g, 33, cy - 1, 9, 6, mix(mid, INK, 0.5));
   gloomFace(g, 37, cy + 2, p);
@@ -6175,10 +6174,10 @@ function veilmothPanels(ctx: Ctx): void {
   // The body, longer than Mothlet's, with a streamer off the tail.
   poly(g, [[27, cy + 10], [27, cy - 8], [30, cy - 13], [34, cy - 13], [36, cy - 7], [36, cy + 10]], mid);
   poly(g, [[29, cy - 6], [30, cy - 12], [34, cy - 12], [35, cy - 6], [32, cy]], pale);
-  rect(g, 31, cy - 4, 2, 2, edge);
-  rect(g, 33, cy - 4, 2, 2, edge);
-  rect(g, 30, cy - 6, 3, 1, INK);
-  rect(g, 33, cy - 6, 3, 1, INK);
+  // A socket in the body, with the family face in it (0.76.187). The old face was two dark dashes under
+  // an ink bar, with no mouth.
+  rect(g, 27, cy - 7, 11, 7, mix(mid, INK, 0.55));
+  gloomFace(g, 32, cy - 4, p);
   for (const [x, dx] of [[31, -4], [33, 4]] as [number, number][]) thickLine(g, x, cy - 13, x + dx, cy - 19, 1, mid);
   // Two streamers, each a straight segment with three barbs, reaching past the hips.
   for (const [x, dx] of [[28, -6], [35, 6]] as [number, number][]) {
@@ -16063,6 +16062,9 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     'Hollowling', 'Umbrawraith',
     // 0.76.186: Ashwarden had two dots and no mouth. Its plan draws the family face.
     'Ashwarden',
+    // 0.76.187: Flintlet had two dots for eyes. Its plan draws the family face. Gritling was tried and
+    // reverted: the code plan read smaller and flatter than its pre-drawn art.
+    'Flintlet',
   ]);
   const generated = SKIP_GENERATED.has(species.name) ? null : generatedGrid(species.name, frame, mood);
   if (generated) {
@@ -16164,6 +16166,9 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     // 0.76.183: the mouth is the animal. Rewritten from the field note after the wedge of 0.76.182, and
     // forced first so the route branch for a gulper cannot shadow it.
     gulpMouth(ctx);
+  } else if (species.name === 'Flintlet' && activeMode() !== 'old') {
+    // 0.76.187: the same on the chip; the spark moves to the shoulder.
+    flintletChip(ctx);
   } else if (species.name === 'Ashwarden' && activeMode() !== 'old') {
     // 0.76.186: the fresh look. A socket in the top sheet holds the family face.
     ashwardenSheets(ctx);
@@ -17294,9 +17299,10 @@ function hushVeil(ctx: Ctx): void {
     poly(g, [[x, cy + 23], [x + 2, cy + 18], [x + 4, cy + 23]], mix(fill, p.dark, 0.3));
   }
   // The mask plate: a pale oval on the hood, with a socket cut into it.
-  ellipse(g, 33, cy + 7, 8, 9, mix(fill, INK, 0.6));
-  ellipse(g, 33, cy + 7, 7, 8, bone);
-  ellipse(g, 33, cy + 7, 6, 7, mix(bone, INK, 0.45));
+  // Narrowed one pixel each side in 0.76.187, so the mask is no wider than the coat that carries it.
+  ellipse(g, 33, cy + 7, 7, 9, mix(fill, INK, 0.6));
+  ellipse(g, 33, cy + 7, 6, 8, bone);
+  ellipse(g, 33, cy + 7, 5, 7, mix(bone, INK, 0.45));
   // The family face, inside the socket in the mask.
   gloomFace(g, 33, cy + 7, p);
   // Two marks under the mask, cut into the plate, so the mask reads as a mask and not a head.
@@ -19236,7 +19242,7 @@ function veSlitherfin(ctx: Ctx): void {
  * at the front built as two jaws, and the river running out of it.
  */
 function veMawtide(ctx: Ctx): void {
-  const { g, bob } = ctx;
+  const { g, p, bob } = ctx;
   const ground = 60;
   const cx = 36;
   const by = 44 + bob;
@@ -19265,10 +19271,11 @@ function veMawtide(ctx: Ctx): void {
   poly(g, [[gx - 7, gy + 4], [gx - 11, ground - 6], [gx - 6, ground - 1], [gx - 2, ground - 5]], TE_GLASS.base);
   poly(g, [[gx - 5, gy + 7], [gx - 8, ground - 7], [gx - 5, ground - 4], [gx - 3, ground - 8]], TE_GLASS.lit);
   thickLine(g, gx - 6, ground - 3, gx + 4, ground - 2, 1, TE_GLASS.lit);
-  // The face: one eye above the mouth on a bump, with a heavy brow.
-  ellipse(g, cx - 6, by - 8, 4, 3, t.base);
-  veEye(g, cx - 7, by - 11, 2, 3, VE_GOLD.lit);
-  thickLine(g, cx - 9, by - 12, cx - 4, by - 12, 1, INK);
+  // The face: a socket above the mouth, with the family face in it (0.76.187). The old face was one pale
+  // bar on a bump.
+  ellipse(g, cx - 6, by - 8, 6, 5, t.base);
+  rect(g, cx - 11, by - 11, 11, 7, mix(t.base, INK, 0.55));
+  gloomFace(g, cx - 5, by - 8, p);
   veGround(g, gx - 8, cx + 24, ground);
   ctx.geo = { cx: cx + 1, cy: by, rx: 22, ry: 16, hx: cx - 6, hy: by - 8, hr: 6, legTop: by + 8, ground };
 }
@@ -20377,7 +20384,7 @@ function veShadeling(ctx: Ctx): void {
 
 /** Duskwisp: thick enough to hold a shape — a hood, a hand, a door that is not there. */
 function veDuskwisp(ctx: Ctx): void {
-  const { g, bob, frame } = ctx;
+  const { g, bob, mood } = ctx;
   const ground = 60;
   const cx = 32;
   const t = GL_DUSK;
@@ -20405,9 +20412,9 @@ function veDuskwisp(ctx: Ctx): void {
     put(g, cx - 16, by + 18 + dy, t.pale);
   }
   veEyes(g, cx - 1, by + 4, 3, 3, 3, 2, t.pale);
-  if (frame === 3) {
-    // 0.76.186: in the attack frame this plan is the live one for Duskwisp, and its rounded hood matched
-    // Breezlet's round body at 0.872. A pointed crown above the hood makes the top of the shape a point.
+  if (mood === 'attack') {
+    // 0.76.187: every attack frame carries the crown. In 0.76.186 it was frame 3 only, so the collision
+    // with Breezlet walked on to f4 at the same 0.872.
     poly(g, [[cx - 5, by + 2], [cx, by - 10], [cx + 5, by + 2]], t.base);
     thickLine(g, cx - 5, by + 2, cx, by - 10, 1, t.paleDark);
     thickLine(g, cx, by - 10, cx + 5, by + 2, 1, t.paleDark);

@@ -1,3 +1,20 @@
+## [0.76.187] — The crown holds, and three faces get a socket
+
+### Changed
+- Duskwisp: the crown in the live `veDuskwisp` plan now holds in every attack frame, so the silhouette
+  match with Breezlet cannot walk on to the next frame. `duskwispCowl` is left alone: it is dead code.
+- Veilmoth: its eyes were two dark dashes under an ink bar with no mouth. A socket and the family face
+  now sit in the body.
+- Mawtide: one pale bar for an eye became a socket above the mouth with the family face in it. The mouth
+  and the teeth are unchanged.
+- Hush: the mask plate loses one pixel each side; the coat keeps the width it gained in 0.76.186.
+- Marlbug: the tallest back plate is flattened one pixel, so it reads as a plate and not a fin.
+- Flintlet, from the fresh look: its pre-drawn art had two dots and no mouth. Its plan draws a socket in
+  the chip with the family face, and the spark moves to the shoulder.
+- Gritling: tried in code and reverted. The code plan read smaller and flatter than its pre-drawn art,
+  which already carries a face (a crown and two angry eyes).
+- Art only: no stat, move, encounter, price, prop, person, room, tile or layout changed. No pack.
+
 ## [0.76.186] — A crown for Duskwisp, a coat that carries the mask
 
 ### Changed
