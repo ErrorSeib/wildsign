@@ -1,3 +1,25 @@
+## [0.76.212] — Which path draws what, and three shape cues that land
+
+### Added
+- `art:paths`: a table of all 155 species and the path that really draws each one, decided by comparing the
+  rendered mask with the pre-drawn one. 50 species draw from a picture, 105 from a code plan, and 48 have a
+  code plan that never runs because the picture wins.
+- `nudgeOutline` in `creatureArt.ts`: outline-only pixel nudges applied to the finished grid, so a shape change
+  lands whichever path drew the sprite. Glacierine loses a 3-pixel notch on five rows of its shoulder; Fluffin
+  gains a crest and a tail spike, in ink only.
+
+### Changed
+- Dynamo: the core is drawn by `dynamoCore`, and that is what changed. The core is squashed to two thirds height
+  and carries a flat lid wider than the body.
+- Glacierine keeps its pre-drawn picture: its code plan is a green conical stack, which is the worse picture. The
+  notch is applied to the picture instead.
+
+### Note
+- Fluffin's overlap with Breezlet moved from 0.160 to 0.159, not to the 0.30 target. A 26-pixel cue on a
+  5,848-pixel shape cannot move the number far; the next pass needs a structural change, not a crest.
+- Harness rule, now permanent: never set a creature's HP from a field that does not exist. Use a literal number,
+  or `statsOf(c).maxHp`. Two passes were lost to `c.hp = c.maxHp`.
+
 ## [0.76.211] — The rally picture, and the truth about three dead edits
 
 ### Added

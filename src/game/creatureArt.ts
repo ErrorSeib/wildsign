@@ -7702,6 +7702,11 @@ function glacierineStack(ctx: Ctx): void {
     thickLine(g, x + 2, y, x + w - 2, y, 1, edge);
     thickLine(g, x + 2, y, x + 2, y + 4, 1, edge);
   }
+  // 0.76.212: a hard notch out of the right shoulder. The courses step, but a step is not a cut;
+  // this is a two-pixel bite out of the profile so the outline is not a dome at 1x.
+  for (const [nx, ny] of [[44, ground - 26], [45, ground - 25], [46, ground - 24], [45, ground - 26], [46, ground - 25]] as [number, number][]) {
+    put(g, nx, ny, null);
+  }
   // Block seams: straight vertical joints, two per course, and one pale face per course.
   for (const [x, y, w] of courses) {
     rect(g, x + Math.floor(w / 3), y + 3, 1, ground - 4 - y, edge);
@@ -8981,10 +8986,13 @@ function dynamoCore(ctx: Ctx): void {
   const ground = 60;
   const cy = ground - 16 + bob;
   const spin = frame % 2 === 0 ? 1 : 0;
-  // The core: small and dense.
-  ellipse(g, 36, cy, 8, 8, p.body);
-  ellipse(g, 36, cy - 1, 5, 5, p.light);
-  put(g, 35, cy - 2, lighten(p.belly, 0.4));
+  // 0.76.212: a drum, not a ball. The core is squashed to two thirds height and carries a flat lid
+  // wider than the body, so the shape says 'dynamo' at 1x and the name does some work.
+  ellipse(g, 36, cy + 1, 9, 5, p.body);
+  ellipse(g, 36, cy, 5, 3, p.light);
+  put(g, 35, cy - 1, lighten(p.belly, 0.4));
+  rect(g, 26, cy - 6, 21, 3, p.dark);
+  rect(g, 27, cy - 5, 19, 1, lighten(p.belly, 0.3));
   // A base ring, so it reads as mounted and spinning rather than floating.
   ellipse(g, 36, ground - 3, 8, 2, p.dark);
   // Bolts: six zigzags out of the core, of two lengths, all breaking the outline.
@@ -16072,6 +16080,55 @@ function shadelingHero(ctx: Ctx): void {
   rect(g, 18, ground - 1, 26, 1, edge);
 }
 
+/*
+ * 0.76.212: outline-only nudges for species whose picture is kept but whose shape needs a cue. They clear or
+ * set pixels on the finished grid, so they work on a pre-drawn picture and on a code plan alike. Both are
+ * idempotent: a second call on the same pixels changes nothing.
+ */
+function nudgeOutline(name: string, g: Grid): void {
+  if (name === 'Glacierine') {
+    // A hard notch out of the upper right of the cone: two rows of cleared pixels, so the profile is not a dome.
+    let top = -1;
+    let right = -1;
+    for (let y = 0; y < g.length && top < 0; y++) for (let x = 0; x < g[y].length; x++) if (g[y][x]) { top = y; break; }
+    for (let y = top; y < Math.min(g.length, top + 26); y++) for (let x = 0; x < g[y].length; x++) if (g[y][x]) right = Math.max(right, x);
+    void right;
+    for (const dy of [12, 13, 14, 15, 16]) {
+      const y = top + dy;
+      if (!g[y]) continue;
+      let rowRight = -1;
+      for (let x = 0; x < g[y].length; x++) if (g[y][x]) rowRight = x;
+      for (let k = 1; k <= 3; k++) if (rowRight - k >= 0) g[y][rowRight - k] = null;
+    }
+    return;
+  }
+  if (name === 'Fluffin') {
+    // Three iron-hard crest spikes above the head, in ink. Outline only: no colour tells Fluffin from Breezlet.
+    let top = -1;
+    let topX = -1;
+    for (let y = 0; y < g.length && top < 0; y++) for (let x = 0; x < g[y].length; x++) if (g[y][x]) { top = y; topX = x; break; }
+    if (topX < 0) return;
+    for (const [o, h] of [[-2, 5], [3, 9], [8, 6]] as [number, number][]) {
+      for (let i = 0; i < h; i++) {
+        const y = top - 1 - i;
+        const x = topX + 4 + o - i;
+        if (y >= 0 && g[y] && x >= 0 && x < g[y].length) g[y][x] = INK;
+      }
+    }
+    // A long tail spike, low and to the left, in ink: the second shape cue.
+    let low = -1;
+    let lowX = -1;
+    for (let y = g.length - 1; y >= 0 && low < 0; y--) for (let x = 0; x < g[y].length; x++) if (g[y][x]) { low = y; lowX = x; break; }
+    if (lowX >= 0) {
+      for (let i = 0; i < 12; i++) {
+        const x = lowX - 3 - i;
+        const y = low - 1 - Math.floor(i / 2);
+        if (y >= 0 && g[y] && x >= 0) g[y][x] = INK;
+      }
+    }
+  }
+}
+
 export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = 'idle'): Grid {
   // A generated sprite wins when one exists: the owner's art is the drawing, this file is the fallback.
   // Four Slagmoor landmarks have a generated sprite that reads as a pot, a cube, a dragon and a golem:
@@ -16084,6 +16141,7 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     'Snowlet', 'Icikle', 'Permafrost',
     'Basaltine', 'Monolith', 'Obsidrake', 'Scoria',
     'Creepcap', 'Thistlewick', 'Boughbeast', 'Hearthbug', 'Cindertail',
+
     // 0.76.177: Pylonlet's generated sprite is a brick wall, not the small pillar the field note asks
     // for; its code plan draws the pillar, so the generated sprite is skipped here.
     'Pylonlet',
@@ -16110,6 +16168,8 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
   ]);
   const generated = SKIP_GENERATED.has(species.name) ? null : generatedGrid(species.name, frame, mood);
   if (generated) {
+    // 0.76.212: an outline nudge runs on the finished picture, so it lands whichever path drew it.
+    if (mood === 'idle') nudgeOutline(species.name, generated);
     // A few sprites came in flat; they take one code light pass on the way out (0.76.152).
     return LIGHT_PASS.has(species.name)
     ? lightPass(
