@@ -159,6 +159,10 @@ export const CHAPTERS: Chapter[] = [
     id: 'stage-three',
     title: 'Stage three \u2014 the counting room',
     goals: [
+      { id: 'sigil-foundry', label: 'Earn the Foundry sigil', flag: 'sigilFoundry' },
+      { id: 'shift-drained', label: 'Drain the flooded shift', flag: 'shiftDrained' },
+      { id: 'sigil-keep', label: 'Earn the Keep sigil', flag: 'sigilKeep' },
+      { id: 'wildsign', label: 'Put the three Keepers back together', flag: 'wildsignMade' },
       { id: 'counting-room', label: 'Climb to the counting room above the yard', flag: 'cassielMet' },
       { id: 'end-chapter', label: 'Decide what the Wildsign is worth', flag: 'endingChapterOne' },
     ],

@@ -861,6 +861,8 @@ const finished = journalState({
     visited_slagmoor: true,
     beat_serle: true,
     wildsignMade: true,
+    sigilKeep: true,
+    shiftDrained: true,
   },
   caught: 5,
   guideCaught: 5,
@@ -868,7 +870,7 @@ const finished = journalState({
   keepersCaught: 3,
 });
 check('the counting room is the last chapter', finished.chapter.id === 'stage-three', finished.chapter.id);
-check('stage three has two aims', finished.total === 2, String(finished.total));
+check('stage three has six aims', finished.total === 6, String(finished.total));
 const postgameCtx = {
   flags: {
     starter: true,
@@ -879,6 +881,8 @@ const postgameCtx = {
     foundCairn: true,
     wildsignMade: true,
     sigilFoundry: true,
+    sigilKeep: true,
+    shiftDrained: true,
     cassielMet: true,
     endingChapterOne: true,
     visited_bellwether: true,

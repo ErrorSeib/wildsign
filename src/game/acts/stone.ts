@@ -226,4 +226,36 @@ export const STONE_ACTS: Record<string, [ActDef, ActDef]> = {
       line: 'You lean your whole weight on the old stone. A plate shifts under your shoulder, and the seam behind it opens.',
     },
   ],
+  Sunder: [
+    {
+      id: 'rest',
+      label: 'Rest',
+      hint: 'Calm +2. Tell it it can stop.',
+      effect: 'calm_deep',
+      line: 'You sit down at its foot and tell it it can stop now. It sags a hand width against the anchor, and the grinding in it goes quiet.',
+    },
+    {
+      id: 'lean_off',
+      label: 'Lean off',
+      hint: 'Calm +1, it is ready one step sooner.',
+      effect: 'open',
+      line: 'You put your weight against the seal it has held for twenty years. It leans off the job for one breath, and is ready that much sooner.',
+    },
+  ],
+  Wildsign: [
+    {
+      id: 'sigils',
+      label: 'Sigils',
+      hint: 'Calm +1, it is ready one step sooner.',
+      effect: 'open',
+      line: 'You lay the eight sigils out where it can see them. It reads them in order, slowly, and settles before the last one.',
+    },
+    {
+      id: 'names',
+      label: 'Names',
+      hint: 'Calm +2. Name the three it was made of.',
+      effect: 'calm_deep',
+      line: 'You name Sunder, Hush and Wander, one at a time. Each name quiets a part of it, and by the third it is standing still.',
+    },
+  ],
 };

@@ -210,4 +210,20 @@ export const GLOOM_ACTS: Record<string, [ActDef, ActDef]> = {
       line: 'You straighten the long coat where it has slipped off one shoulder. It lets you, and the shape under it stops bracing to be feared.',
     },
   ],
+  Hush: [
+    {
+      id: 'answer',
+      label: 'Answer',
+      hint: 'Calm +2. Answer the voice it borrowed.',
+      effect: 'calm_deep',
+      line: 'It speaks in a voice you know. You answer it anyway, in your own, and it goes so still that the whole valley hears it.',
+    },
+    {
+      id: 'no_sound',
+      label: 'No sound',
+      hint: 'Calm +1, it misses its turn.',
+      effect: 'delay',
+      line: 'You hold one finger up and give it no sound to work with. It has nothing left to say in its own voice, and the moment goes by.',
+    },
+  ],
 };

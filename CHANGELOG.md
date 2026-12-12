@@ -1,3 +1,21 @@
+## [0.76.198] — Every species gets its own act pair
+
+### Added
+- Eighteen act pairs, one for each species that still read the body-plan fallback: 14 Verdant (Fernick to
+  Rootgrave), Sunder and Wildsign in Stone, Hush in Gloom, Wander in Gale. Each pair is written from that
+  creature's own field note, and its two options take different things from the fight.
+- Four goals in stage three, so the chapter reads 2 to 6 like the others: the Foundry sigil, the drained
+  shift, the Keep sigil, and the three Keepers put back together, all before the counting room.
+
+### Changed
+- The content audit now fails when a species has no authored pair, when two species share a pair, or when a
+  pair's two lines are the same. `AUTHORED_ACT_FLOOR` moves 137 to 155.
+- 137 pairs are untouched; the four act files gain lines and lose none.
+
+### Note
+- The last report said 51 species had no pair. The right figure was 18: the count missed the 33 pairs held
+  directly in `SPECIES_ACTS` in `src/game/act.ts`.
+
 ## [0.76.197] — A puddle keeps its water, and a survey of what is left
 
 ### Changed

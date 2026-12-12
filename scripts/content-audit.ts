@@ -9,7 +9,7 @@ import { SPECIES, SPECIES_BY_NAME, DEX_COUNT } from '../src/game/creatures';
 import { MOVES } from '../src/game/moves';
 import { actOptionsFor, actReaction } from '../src/game/acts';
 import type { ActDef, EffectId } from '../src/game/act';
-import { EFFECTS, MERCY_CALM, actsFor, authoredActSpecies, spareCalm } from '../src/game/act';
+import { EFFECTS, MERCY_CALM, actSource, actsFor, authoredActSpecies, spareCalm } from '../src/game/act';
 
 /**
  * Families whose stages each have their own note (BL-006).
@@ -300,12 +300,34 @@ for (const sp of SPECIES) {
 }
 
 /** How many species carry authored acts. Coverage may grow; it may not shrink (BL-011). */
-const AUTHORED_ACT_FLOOR = 137;
+const AUTHORED_ACT_FLOOR = 155;
 if (authoredActSpecies().length < AUTHORED_ACT_FLOOR) {
   fail(
     `act: only ${authoredActSpecies().length} species have authored acts, ` +
       `the floor is ${AUTHORED_ACT_FLOOR} (BL-011)`,
   );
+}
+
+// v0.76.198: a floor is a low-water mark, not the whole job. Every species must now own a
+// pair, so the body-plan fallback in `Arch_ACTS` is a safety net for a new roster entry and
+// never the answer a player reads in a fight.
+const withoutActs = SPECIES.filter((sp) => actSource(sp) !== 'authored');
+if (withoutActs.length > 0) {
+  fail(
+    `act: ${withoutActs.length} species still read the body-plan fallback: ` +
+      `${withoutActs.map((sp) => sp.name).join(', ')}`,
+  );
+}
+
+// Two species may not share a pair. The lines are the test: a copy that swapped the name
+// would pass every other check here.
+const pairText = new Map<string, string>();
+for (const sp of SPECIES) {
+  const [a, b] = actsFor(sp);
+  const key = `${a.line} ${b.line}`;
+  const other = pairText.get(key);
+  if (other) fail(`act: ${sp.name} has the same pair as ${other}`);
+  pairText.set(key, sp.name);
 }
 
 for (const id of Object.keys(EFFECTS) as EffectId[]) {

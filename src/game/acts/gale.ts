@@ -258,4 +258,20 @@ export const GALE_ACTS: Record<string, [ActDef, ActDef]> = {
       line: 'You set a flat stone in its palm. It takes the weight, surprised, and the light armour of it lies open.',
     },
   ],
+  Wander: [
+    {
+      id: 'circle',
+      label: 'Circle',
+      hint: 'Calm +2. Walk its circle with it, once.',
+      effect: 'calm_deep',
+      line: 'You walk the circle with it, once, at your own pace. It lets you set it, which it has not done on this hill in twenty years.',
+    },
+    {
+      id: 'still_air',
+      label: 'Still air',
+      hint: 'Calm +1, its Speed drops.',
+      effect: 'slow',
+      line: 'You stand in the middle of the hill and refuse to move. It has to slow to stay near you, and its circling pulls in tight.',
+    },
+  ],
 };
