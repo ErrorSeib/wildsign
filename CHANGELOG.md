@@ -1,3 +1,19 @@
+## [0.76.177] — The third five: the pillar that was never drawn, and a coiled worm
+
+### Changed
+- Pylonlet: the generated sprite won for this species, so the code plan never ran. It is now skipped
+  in SKIP_GENERATED, and the pillar plan is forced first in the plan chain, because every route
+  branch before it drew a stepped cairn of widening blocks. The pillar is a narrow shaft on a
+  flared foot with a crown cap, two horn tips and the eyes high on the shaft.
+- Arcwyrm: the live plan is arcwyrmSegments, not the Volt hand plan, so the 0.76.176 ring edit never
+  ran. The plates on the cable now have uneven spacing, unequal widths and a tilt of their own, and
+  one plate is turned on edge, so the outline is not four level bars.
+- Tidalisk: the tail is a thick root that tapers to a point, with a lit edge and a dark inner edge,
+  in the body's own three steps. It is no longer a slip of light.
+- Wildsign: the face pass has a centred mode anchored on the lower body, and Pylonlet left the pass
+  because an 11 px socket on a 6 px shaft read as a wall.
+- Art only: no stat, move, encounter, price, prop, person, room, tile or layout changed. No pack.
+
 ## [0.76.176] — The second five: a hood, a spine, a pillar, a thicker fish
 
 ### Changed

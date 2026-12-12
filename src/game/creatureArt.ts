@@ -4445,9 +4445,13 @@ function fishTidal(ctx: Ctx): void {
   put(g, 51, cy + 3, '#ffffff');
   rect(g, 49, cy + 1, 6, 1, INK);
   rect(g, 56, cy + 8, 3, 1, INK);
-  // Blade at the tail: flat ice, with one edge lit.
-  poly(g, [[34, cy + 39], [28, cy + 32 + wag], [33, cy + 34], [37, cy + 39]], p.light);
-  put(g, 31, cy + 34 + wag, mix(p.light, p.body, 0.4));
+  // The tail: a thick root that tapers to a point, in the same three steps as the body, so the end of
+  // the animal is a fin and not a slip of light (0.76.177).
+  poly(g, [[36, cy + 37], [38, cy + 41], [30, cy + 44 + wag], [25, cy + 33 + wag], [30, cy + 34 + wag]], p.light);
+  poly(g, [[33, cy + 36], [35, cy + 40], [30, cy + 42 + wag], [27, cy + 35 + wag], [31, cy + 35 + wag]], p.body);
+  poly(g, [[36, cy + 38], [37, cy + 41], [32, cy + 42 + wag], [31, cy + 39], [34, cy + 38]], mix(p.body, p.dark, 0.35));
+  put(g, 27, cy + 34 + wag, mix(p.light, p.body, 0.4));
+  put(g, 26, cy + 34 + wag, p.body);
   // Gills: two ticks behind the jaw, which is where a serpent's neck reads.
   put(g, 50, cy + 4, p.body);
   put(g, 49, cy + 5, p.body);
@@ -5490,13 +5494,38 @@ function arcwyrmSegments(ctx: Ctx): void {
   for (let i = 0; i < 7; i++) {
     thickLine(g, 10 + i * 6, base - 8 + ys[i], 16 + i * 6, base - 8 + ys[i + 1], 3, mix(body, p.dark, 0.25));
   }
-  // Eight plates on the cable, each 2 px proud of it: the banded armour of the wyrm.
+  // Eight plates on the cable, each 2 px proud of it: the banded armour of the wyrm. The spacing is
+  // uneven and each plate is tilted by its own offset, so the outline is a coil and not a row of bars
+  // (0.76.177). Plate 4 is turned on edge, which breaks the horizontal rhythm where the coil turns.
+  const plateX = [0, 6, 11, 17, 22, 28, 33, 39];
+  const plateW = [7, 9, 7, 10, 5, 9, 7, 8];
+  const plateTilt = [0, 1, -1, 1, 0, -1, 1, 0];
   for (let i = 0; i < 8; i++) {
-    const x = 8 + i * 6;
+    const x = 8 + plateX[i];
+    const w = plateW[i];
     const y = base - 10 + ys[i];
-    rect(g, x, y, 7, 3, i % 2 === 0 ? body : mix(body, p.dark, 0.2));
-    rect(g, x, y, 7, 1, lit);
+    const t2 = plateTilt[i];
+    if (i === 4) {
+      // Turned on edge: a narrow plate standing up through the cable, its lit edge on the left.
+      rect(g, x + 1, y - 4, 3, 8, mix(body, p.dark, 0.2));
+      rect(g, x + 1, y - 4, 1, 8, lit);
+      put(g, x + 1, y - 5, edge);
+      put(g, x + 3, y + 4, edge);
+      continue;
+    }
+    rect(g, x, y, w, 3, i % 2 === 0 ? body : mix(body, p.dark, 0.2));
+    // The tilt: one end of the plate lifts a pixel, the other drops one, so the bar is never level.
+    if (t2 > 0) {
+      put(g, x, y - 1, lit);
+      put(g, x + 1, y - 1, lit);
+      rect(g, x + w - 2, y + 3, 2, 1, mix(body, p.dark, 0.3));
+    } else if (t2 < 0) {
+      rect(g, x, y + 3, 2, 1, mix(body, p.dark, 0.3));
+      put(g, x + w - 1, y - 1, lit);
+    }
+    rect(g, x, y, w, 1, lit);
     put(g, x, y, edge);
+    put(g, x + w - 1, y + 2, edge);
   }
   // Head at the front, blunt with a bright eye.
   ellipse(g, 58, base - 9, 5, 4, body);
@@ -15912,6 +15941,9 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     'Snowlet', 'Icikle', 'Permafrost',
     'Basaltine', 'Monolith', 'Obsidrake', 'Scoria',
     'Creepcap', 'Thistlewick', 'Boughbeast', 'Hearthbug', 'Cindertail',
+    // 0.76.177: Pylonlet's generated sprite is a brick wall, not the small pillar the field note asks
+    // for; its code plan draws the pillar, so the generated sprite is skipped here.
+    'Pylonlet',
   ]);
   const generated = SKIP_GENERATED.has(species.name) ? null : generatedGrid(species.name, frame, mood);
   if (generated) {
@@ -16009,7 +16041,11 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     activeMode() === 'old' || VERDANT_EVO.has(species.name) || BIRD_EVO.has(species.name) || TIDE_EVO.has(species.name) || VS_EVO.has(species.name) || SLAG_EVO.has(species.name) || SLAG_LANDMARK.has(species.name) || FROST_HAND.has(species.name) || GLOOM_HAND.has(species.name) || DARK_HAND.has(species.name) || VOLT_HAND.has(species.name)
       ? undefined
       : ROUTE_HAND[species.name];
-  if (activeMode() !== 'old' && VERDANT_EVO.has(species.name)) {
+  if (species.name === 'Pylonlet' && activeMode() !== 'old') {
+    // 0.76.177: the pillar plan is forced first. Every route branch below drew Pylonlet as a stepped
+    // cairn of widening blocks, so the plan at pylonletPost was never reached.
+    pylonletPost(ctx);
+  } else if (activeMode() !== 'old' && VERDANT_EVO.has(species.name)) {
     verdantEvo(ctx);
   } else if (activeMode() !== 'old' && BIRD_EVO.has(species.name)) {
     birdEvo(ctx);
@@ -16839,7 +16875,7 @@ function personCell(look: Look, dir: PersonDir, frame: number): Grid {
  * on top of whatever the plan drew, in the species' own palette, so the material stays the species'.
  */
 const FACE_PASS = new Set([
-  'Ashwarden', 'Charhide', 'Hush', 'Pylonlet', 'Pyrelord', 'Torchling', 'Pyrewolf', 'Wildsign',
+  'Ashwarden', 'Charhide', 'Hush', 'Pyrelord', 'Torchling', 'Pyrewolf', 'Wildsign',
   'Gneissel', 'Charco', 'Kindlemaw', 'Tidalisk', 'Hollowmaw',
 ]);
 const VALUE_PASS = new Set(['Ashwarden', 'Charhide', 'Hush', 'Pyrelord', 'Torchling', 'Nightwarden', 'Hollowmaw']);
@@ -16905,14 +16941,27 @@ function reviewFacePass(g: Grid, p: Pal, geo: { hx?: number; hy?: number }, cent
     let top = -1, bottom = -1;
     for (let y = 0; y < g.length; y++) if (g[y]?.some((c) => c)) { if (top < 0) top = y; bottom = y; }
     if (top >= 0) {
-      const band = top + Math.max(3, Math.round((bottom - top) * 0.3));
-      let sum = 0, n = 0;
-      for (let y = top; y <= band; y++) {
+      // The widest row of the upper body is the chest; its midpoint is the vertical axis. Averaging
+      // the top band put Wildsign's face on an arm (0.76.176), which is not the head.
+      // The trunk, not the crown: the widest row of the lower body is where a face belongs on a
+      // species whose head is a spread of fronds (Wildsign, 0.76.177).
+      // The widest row of the lower body. A centroid of the same band drew nothing at all (0.76.177);
+      // the row anchor puts a face on the trunk, off the axis, which is this species' open fault.
+      const from = top + Math.round((bottom - top) * 0.35);
+      const limit = bottom - 3;
+      let widest = -1, wl = 0, wr = 0;
+      for (let y = from; y <= limit; y++) {
         const row = g[y];
         if (!row) continue;
-        for (let x = 0; x < row.length; x++) if (row[x]) { sum += x; n++; }
+        let l = 999, r = -1;
+        for (let x = 0; x < row.length; x++) if (row[x]) { l = Math.min(l, x); r = Math.max(r, x); }
+        if (r >= 0 && r - l > widest) { widest = r - l; wl = l; wr = r; }
       }
-      if (n > 0) { hx = Math.round(sum / n); hy = top + 4; best = { x: hx, y: hy, score: 0 }; }
+      if (widest >= 0) {
+        hx = Math.round((wl + wr) / 2);
+        hy = Math.max(top + 4, from + 4);
+        best = { x: hx, y: hy, score: 0 };
+      }
     }
   }
   hx = Math.max(5, Math.min((g[0]?.length ?? 12) - 6, best.x));
