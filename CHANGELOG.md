@@ -1,3 +1,26 @@
+## [0.76.171] — The Gloom lines, hand-drawn
+
+### Added
+- Shadeling: a low shade with a torn hem, two tone steps and an amber rim under its eyes.
+- Duskwisp: a tall cloak holding a pale doorframe it made itself, with a hand it is practising.
+- Veilpup: a grey pup under a veil of mist, pale stone eyes and pawprints that fill with fog.
+- Veilhound: a long blue-grey hound with a crest of fog tufts along the back and a bark from three
+  directions.
+- Grimlet: a small hooded reader with an open cream book at its chest.
+- One material per species (indigo-amber, slate-dusk, mist grey-green, hound blue-grey, warm brown),
+  so five dark things keep tone steps at 1x and are not one black shape.
+- `ROUTE_HAND` rows for Shadeling, Veilpup and Grimlet are deleted; `FORM_BY_NAME` keeps every row.
+
+### Changed
+- Frostail's broom tail is four separated sweeps, not one wedge.
+- Permafrost's ancient ice is two steps darker, so the green-grey shows in battle.
+- Iciknight's sword meets the hand and its tabard is three icicles, not a cloud.
+- Icikle's face is a hollow under a brow, not a box cut.
+- Snowlet's coat is a step lighter, so it reads blue-white.
+- Creepcap's dome has tone steps; Thistlewick's leaves hook down; Boughbeast's head is bigger;
+  Hearthbug's face has a brow shelf; Cindertail's sparks sit on the tail tip.
+- Art only: no stat, move, encounter, price, prop, person, room, tile or layout changed. No pack.
+
 ## [0.76.170] — The frost lines, hand-drawn
 
 ### Added

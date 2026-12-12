@@ -12205,12 +12205,10 @@ const ROUTE_HAND: Record<string, RouteHandSpec> = {
   Kitewing: { kind: 'kite', rx: 13, ry: 12, top: 22, mark: 'rings' },
   Sootclaw: { kind: 'claw', rx: 15, ry: 10, top: 34, mark: 'claws' },
   Flurrit: { kind: 'flurry', rx: 13, ry: 12, top: 30, mark: 'dots' },
-  Shadeling: { kind: 'shade', rx: 12, ry: 15, top: 22, mark: 'rings' },
   Hollowling: { kind: 'shell', rx: 15, ry: 13, top: 30, mark: 'crack' },
   // 0.76.75: the last six of Cairn Hollow.
   Chillbug: { kind: 'curl', rx: 14, ry: 11, top: 34, mark: 'rings' },
   Frostcub: { kind: 'frostcub', rx: 15, ry: 12, top: 32, mark: 'claws' },
-  Veilpup: { kind: 'veil', rx: 14, ry: 12, top: 30, mark: 'ruff' },
   Swifttail: { kind: 'swift', rx: 13, ry: 10, top: 30, mark: 'rings' },
   Dimmoth: { kind: 'bigmoth', rx: 16, ry: 12, top: 28, mark: 'ruff' },
   Cloudpup: { kind: 'cloudpup', rx: 15, ry: 12, top: 26, mark: 'dots' },
@@ -12239,7 +12237,6 @@ const ROUTE_HAND: Record<string, RouteHandSpec> = {
   // 0.76.79: the rest of The Ashgate.
   Snowveil: { kind: 'snowveil', rx: 15, ry: 12, top: 28, mark: 'dots' },
   Sablet: { kind: 'sablet', rx: 15, ry: 11, top: 32, mark: 'dots' },
-  Grimlet: { kind: 'grimlet', rx: 11, ry: 14, top: 20, mark: 'rings' },
   Nocturne: { kind: 'nocturne', rx: 15, ry: 12, top: 26, mark: 'rings' },
   Aetherplume: { kind: 'aetherplume', rx: 16, ry: 12, top: 24, mark: 'dots' },
 };
@@ -15899,6 +15896,7 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
   // none of them is this route's industrial world. Their bespoke plans win instead. Delete a name from
   // this set to bring the generated sprite back.
   const SKIP_GENERATED = new Set([
+    'Shadeling', 'Veilpup', 'Grimlet',
     'Snowlet', 'Icikle', 'Permafrost',
     'Basaltine', 'Monolith', 'Obsidrake', 'Scoria',
     'Creepcap', 'Thistlewick', 'Boughbeast', 'Hearthbug', 'Cindertail',
@@ -15996,7 +15994,7 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
   // The Verdant evolutions follow the owner's drawn set, so their plans are bespoke and they have no
   // knob row in ROUTE_HAND: the row for a sprite with a plan of its own would only shadow it.
   const handSpec =
-    activeMode() === 'old' || VERDANT_EVO.has(species.name) || BIRD_EVO.has(species.name) || TIDE_EVO.has(species.name) || VS_EVO.has(species.name) || SLAG_EVO.has(species.name) || SLAG_LANDMARK.has(species.name) || FROST_HAND.has(species.name)
+    activeMode() === 'old' || VERDANT_EVO.has(species.name) || BIRD_EVO.has(species.name) || TIDE_EVO.has(species.name) || VS_EVO.has(species.name) || SLAG_EVO.has(species.name) || SLAG_LANDMARK.has(species.name) || FROST_HAND.has(species.name) || GLOOM_HAND.has(species.name)
       ? undefined
       : ROUTE_HAND[species.name];
   if (activeMode() !== 'old' && VERDANT_EVO.has(species.name)) {
@@ -16007,6 +16005,8 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     tideEvo(ctx);
   } else if (activeMode() !== 'old' && VS_EVO.has(species.name)) {
     voltStone(ctx);
+  } else if (activeMode() !== 'old' && GLOOM_HAND.has(species.name)) {
+    gloomHand(ctx);
   } else if (activeMode() !== 'old' && FROST_HAND.has(species.name)) {
     frostHand(ctx);
   } else if (activeMode() !== 'old' && (SLAG_EVO.has(species.name) || SLAG_LANDMARK.has(species.name))) {
@@ -19207,6 +19207,214 @@ function vsCoilfang(ctx: Ctx): void {
   ctx.geo = { cx, cy: ground - 20, rx: 17, ry: 26, hx, hy, hr: 8, legTop: ground - 4, ground };
 }
 
+/* ------------------------------------------------------- the Gloom line */
+
+/**
+ * The Gloom hand plans: two whole lines (Shadeling to Duskwisp, Veilpup to Veilhound) and the small
+ * hooded single form, Grimlet. Gloom is dark by nature, so no plan here is near-black: each one sits
+ * on a mid-dark body with a lit plane on one side and an accent that is not dark at all, which is what
+ * keeps the tone steps alive at 1x on the battle background.
+ */
+const GLOOM_HAND = new Set(['Shadeling', 'Duskwisp', 'Veilpup', 'Veilhound', 'Grimlet']);
+
+/** Shade: indigo-violet with the warm amber of whatever lamp it has followed. */
+const GL_SHADE = { base: '#3b3a63', lit: '#6f6ba6', dark: '#211f3d', deep: '#121023', pale: '#ffcf8a', paleDark: '#b98b4e' };
+/** Dusk: slate blue with a violet edge and a cold white doorframe. */
+const GL_DUSK = { base: '#4a5372', lit: '#8794b8', dark: '#262c44', deep: '#141826', pale: '#dfe6f5', paleDark: '#94a0bd' };
+/** Veil: mist grey-green, the fog lighter than the dog. */
+const GL_VEIL = { base: '#6b6f70', lit: '#a8abab', dark: '#3a3d3f', deep: '#22252a', pale: '#e9efe9', paleDark: '#9aa39c' };
+/** Hound: blue-grey, cold, with a fog mane that is nearly white at the tips. */
+const GL_HOUND = { base: '#5a6478', lit: '#95a1b8', dark: '#2e3546', deep: '#1b2030', pale: '#d7e2f2', paleDark: '#8b98ad' };
+/** Grim: warm brown-violet robe with the cream of an open book, which is the only warm thing. */
+const GL_GRIMM = { base: '#5c4a52', lit: '#947a80', dark: '#332630', deep: '#1e1620', pale: '#f0e0b8', paleDark: '#b09662' };
+
+/** Shadeling: a shadow that stayed behind after its owner left. It follows the warmest thing. */
+function veShadeling(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 31;
+  const t = GL_SHADE;
+  const by = ground - 17 + bob;
+  // Where it sits: a pool of shade with a torn hem, darker than the body so the edge is not a blob.
+  ellipse(g, cx, ground - 3, 17, 4, t.deep);
+  for (const [dx, h] of [[-14, 3], [-9, 5], [-3, 6], [3, 4], [9, 5], [14, 3]] as [number, number][]) {
+    poly(g, [[cx + dx - 2, ground - 5], [cx + dx, ground + 1 - h], [cx + dx + 2, ground - 5]], t.dark);
+  }
+  // The body: a low mound with a peak at the back, one lit plane up the near side, and the top edge
+  // the only hard line, because a shadow has no shoulders.
+  poly(g, [[cx - 16, ground - 4], [cx - 14, by + 4], [cx - 7, by - 4], [cx + 1, by - 9], [cx + 9, by - 5], [cx + 15, by + 3], [cx + 17, ground - 4]], t.dark);
+  poly(g, [[cx - 13, ground - 5], [cx - 12, by + 4], [cx - 6, by - 2], [cx + 1, by - 7], [cx + 8, by - 3], [cx + 12, by + 3], [cx + 14, ground - 5]], t.base);
+  // Two lit planes, one up the near side and one along the crest, so a dark animal still has three
+  // steps from base to edge at 1x.
+  poly(g, [[cx - 13, ground - 5], [cx - 12, by + 4], [cx - 6, by - 2], [cx - 5, by + 6], [cx - 4, ground - 5]], t.lit);
+  poly(g, [[cx - 2, by - 8], [cx + 5, by - 5], [cx + 8, by - 2], [cx + 1, by - 5]], t.lit);
+  // The warm thing it followed: an amber rim down the near side and across the crest, and two amber
+  // eyes under a brow, set high where a face would be.
+  thickLine(g, cx - 14, by + 4, cx - 9, by - 3, 2, t.pale);
+  thickLine(g, cx - 9, by - 3, cx - 3, by - 7, 1, t.paleDark);
+  thickLine(g, cx - 1, by - 8, cx + 6, by - 4, 1, t.paleDark);
+  veEyes(g, cx + 1, by - 1, 3, 3, 3, 2, t.pale);
+  veMouth(g, cx + 2, by + 7, 2, 'flat');
+  // Two drips off the hem, and the far edge of the shade it casts.
+  rect(g, cx + 11, by + 5, 2, 6, t.deep);
+  rect(g, cx - 15, by + 6, 2, 4, t.deep);
+  veGround(g, cx - 18, cx + 18, ground, '#101018');
+  ctx.geo = { cx, cy: by + 4, rx: 15, ry: 12, hx: cx - 1, hy: by + 1, hr: 8, legTop: ground - 4, ground };
+}
+
+/** Duskwisp: thick enough to hold a shape — a hood, a hand, a door that is not there. */
+function veDuskwisp(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 32;
+  const t = GL_DUSK;
+  const by = 14 + bob;
+  // The body: a tall cloak under a hood, straight-sided, with a torn hem. It is a shape it practises.
+  poly(g, [[cx - 13, ground - 3], [cx - 14, by + 16], [cx - 9, by + 4], [cx, by], [cx + 9, by + 4], [cx + 14, by + 16], [cx + 13, ground - 3]], t.dark);
+  poly(g, [[cx - 11, ground - 4], [cx - 12, by + 16], [cx - 8, by + 5], [cx, by + 2], [cx + 8, by + 5], [cx + 12, by + 16], [cx + 11, ground - 4]], t.base);
+  poly(g, [[cx - 11, ground - 4], [cx - 12, by + 16], [cx - 8, by + 5], [cx - 5, by + 6], [cx - 5, ground - 4]], t.lit);
+  for (const dx of [-9, -4, 1, 6]) poly(g, [[cx + dx, ground - 4], [cx + dx + 2, ground - 11], [cx + dx + 4, ground - 4]], t.dark);
+  // The door that is not there: a pale frame, open on the dark of the hood, so the shape reads as a
+  // thing standing in a doorway of its own making.
+  rect(g, cx - 6, by + 8, 13, 17, t.deep);
+  rect(g, cx - 6, by + 8, 1, 17, t.pale);
+  rect(g, cx + 6, by + 8, 1, 17, t.pale);
+  rect(g, cx - 6, by + 8, 13, 1, t.pale);
+  put(g, cx + 6, by + 24, t.paleDark);
+  // The hand it is practising: four short fingers at the near side, pale at the tips.
+  for (const dy of [0, 3, 6]) {
+    rect(g, cx - 15, by + 18 + dy, 4, 2, t.base);
+    put(g, cx - 16, by + 18 + dy, t.pale);
+  }
+  veEyes(g, cx - 1, by + 4, 3, 3, 3, 2, t.pale);
+  veGround(g, cx - 16, cx + 16, ground, '#101018');
+  ctx.geo = { cx, cy: by + 22, rx: 14, ry: 22, hx: cx, hy: by + 4, hr: 8, legTop: ground - 4, ground };
+}
+
+/** Veilpup: a grey pup with fog caught in its fur and eyes like two wet stones. */
+function veVeilpup(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 32;
+  const t = GL_VEIL;
+  const by = 42 + bob;
+  // Legs: short, with a mist ring on the ground where the pawprints were.
+  for (const [x, w] of [[cx - 10, 5], [cx - 3, 5], [cx + 4, 5], [cx + 10, 4]] as [number, number][]) {
+    rect(g, x, by + 4, w, ground - by - 5, t.dark);
+    rect(g, x + 1, by + 5, w - 2, ground - by - 7, t.base);
+  }
+  for (const x of [cx - 16, cx - 8, cx + 12, cx + 18]) {
+    ellipse(g, x, ground - 2, 3, 1, t.paleDark);
+  }
+  // The body: a compact pup, one lit plane on the back, a pale belly.
+  ellipse(g, cx, by, 12, 8, t.dark);
+  ellipse(g, cx, by - 1, 10, 6, t.base);
+  ellipse(g, cx - 3, by - 4, 6, 3, t.lit);
+  ellipse(g, cx, by + 4, 8, 2, t.paleDark);
+  // The tail, up and thin, with fog coming off it.
+  thickLine(g, cx + 10, by - 3, cx + 15, by - 10, 3, t.dark);
+  thickLine(g, cx + 11, by - 4, cx + 15, by - 10, 1, t.lit);
+  put(g, cx + 16, by - 11, t.pale);
+  // The veil: a hood of mist over the head, hanging past the ears in three soft points.
+  const hx = cx - 9;
+  const hy = by - 7;
+  ellipse(g, hx, hy, 8, 7, t.dark);
+  ellipse(g, hx, hy - 1, 6, 5, t.base);
+  poly(g, [[hx - 8, hy - 1], [hx - 4, hy - 7], [hx + 4, hy - 7], [hx + 8, hy - 1], [hx + 4, hy + 1], [hx - 4, hy + 1]], t.lit);
+  poly(g, [[hx - 8, hy - 1], [hx - 4, hy - 7], [hx - 1, hy - 6], [hx - 2, hy + 2], [hx - 7, hy + 2]], t.pale);
+  for (const dx of [-6, -1, 4]) poly(g, [[hx + dx, hy + 1], [hx + dx + 1, hy + 5], [hx + dx + 3, hy + 1]], t.paleDark);
+  // The face: two wet stones for eyes and a small mouth, low under the veil.
+  veEyes(g, hx, hy + 1, 3, 2, 3, 2, t.pale);
+  veMouth(g, hx + 1, hy + 5, 1, 'smile');
+  veGround(g, cx - 18, cx + 18, ground, '#101018');
+  ctx.geo = { cx, cy: by, rx: 13, ry: 10, hx, hy: hy + 1, hr: 8, legTop: by + 4, ground };
+}
+
+/** Veilhound: a long grey hound with a mane of fog and a bark that comes from three directions. */
+function veVeilhound(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 32;
+  const t = GL_HOUND;
+  const by = 40 + bob;
+  // The mane: five strands of fog off the shoulders and the back, pale at the tips, trailing behind.
+  for (const [dx, h] of [[-11, 5], [-7, 8], [-3, 10], [2, 9], [7, 7], [12, 4]] as [number, number][]) {
+    poly(g, [[cx + dx - 2, by - 6], [cx + dx + 1, by - 6 - h], [cx + dx + 5, by - 5]], t.paleDark);
+    poly(g, [[cx + dx - 1, by - 6], [cx + dx + 1, by - 6 - h], [cx + dx + 2, by - 5]], t.pale);
+  }
+  // Four long legs, the stride wider than the pup's.
+  for (const [x, d] of [[cx - 13, -2], [cx - 5, 1], [cx + 4, -1], [cx + 11, 2]] as [number, number][]) {
+    rect(g, x, by + 6, 5, ground - by - 7, t.dark);
+    rect(g, x + 1, by + 7, 3, ground - by - 9, t.base);
+    rect(g, x + d, ground - 3, 7, 2, t.deep);
+  }
+  // The body: long, ribbed, the lit plane along the spine and a paler underside.
+  ellipse(g, cx - 3, by, 14, 8, t.dark);
+  ellipse(g, cx - 3, by - 1, 12, 6, t.base);
+  ellipse(g, cx - 6, by - 4, 7, 3, t.lit);
+  ellipse(g, cx - 3, by + 4, 9, 2, t.paleDark);
+  // The head: low and forward, ears flat, the jaw in two parts.
+  const hx = cx - 18;
+  const hy = by - 2;
+  poly(g, [[hx - 6, hy - 6], [hx + 7, hy - 5], [hx + 8, hy + 3], [hx - 6, hy + 4]], t.dark);
+  poly(g, [[hx - 5, hy - 5], [hx + 6, hy - 4], [hx + 7, hy + 2], [hx - 5, hy + 3]], t.base);
+  poly(g, [[hx - 8, hy - 6], [hx - 2, hy - 10], [hx + 1, hy - 5]], t.base);
+  poly(g, [[hx + 2, hy - 7], [hx + 6, hy - 10], [hx + 7, hy - 4]], t.dark);
+  rect(g, hx - 4, hy + 3, 12, 1, t.deep);
+  poly(g, [[hx - 4, hy + 4], [hx + 7, hy + 3], [hx + 6, hy + 7], [hx - 3, hy + 7]], t.dark);
+  veEyes(g, hx + 1, hy - 3, 3, 2, 3, 2, t.pale);
+  veMouth(g, hx + 2, hy + 5, 1, 'grin');
+  // The bark from three directions: three pale chevrons, one ahead, one above, one behind.
+  for (const [x, y] of [[cx - 25, by - 10], [cx - 2, by - 18], [cx + 19, by - 10]] as [number, number][]) {
+    put(g, x, y, t.pale);
+    put(g, x - 1, y + 1, t.pale);
+    put(g, x + 1, y + 1, t.pale);
+    put(g, x - 2, y + 2, t.paleDark);
+    put(g, x + 2, y + 2, t.paleDark);
+  }
+  veGround(g, cx - 24, cx + 20, ground, '#101018');
+  ctx.geo = { cx, cy: by, rx: 15, ry: 9, hx: hx + 1, hy: hy - 3, hr: 8, legTop: by + 6, ground };
+}
+
+/** Grimlet: a small hooded thing that reads the last page of every book first. */
+function veGrimlet(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 31;
+  const t = GL_GRIMM;
+  const by = 24 + bob;
+  // Two feet, under a robe that reaches the ground.
+  for (const x of [cx - 8, cx + 2]) {
+    rect(g, x, ground - 6, 7, 5, t.dark);
+    rect(g, x + 1, ground - 6, 5, 4, t.base);
+  }
+  // The robe: narrow at the shoulders, flared at the hem, one lit plane and a darker far side.
+  poly(g, [[cx - 14, ground - 5], [cx - 8, by + 8], [cx - 5, by + 4], [cx + 6, by + 4], [cx + 9, by + 8], [cx + 14, ground - 5]], t.dark);
+  poly(g, [[cx - 12, ground - 6], [cx - 7, by + 8], [cx - 4, by + 5], [cx + 5, by + 5], [cx + 8, by + 8], [cx + 12, ground - 6]], t.base);
+  poly(g, [[cx - 12, ground - 6], [cx - 7, by + 8], [cx - 4, by + 5], [cx - 3, by + 9], [cx - 5, ground - 6]], t.lit);
+  // The hood: a peak over the head, wider than the shoulders, its opening dark.
+  const hx = cx - 1;
+  const hy = by + 1;
+  poly(g, [[hx - 10, hy + 8], [hx - 8, hy - 2], [hx - 2, hy - 8], [hx + 5, hy - 4], [hx + 9, hy + 8]], t.dark);
+  poly(g, [[hx - 9, hy + 7], [hx - 7, hy - 1], [hx - 2, hy - 6], [hx + 4, hy - 3], [hx + 8, hy + 7]], t.base);
+  poly(g, [[hx - 9, hy + 7], [hx - 7, hy - 1], [hx - 2, hy - 6], [hx - 1, hy + 2], [hx - 3, hy + 7]], t.lit);
+  rect(g, hx - 6, hy + 1, 12, 7, t.deep);
+  veEyes(g, hx, hy + 3, 3, 2, 3, 2, t.pale);
+  // The book: open, cream pages, held at the chest, the only warm thing on it.
+  poly(g, [[hx - 8, hy + 12], [hx - 1, hy + 10], [hx - 1, hy + 18], [hx - 8, hy + 20]], t.pale);
+  poly(g, [[hx - 1, hy + 10], [hx + 7, hy + 12], [hx + 7, hy + 20], [hx - 1, hy + 18]], t.paleDark);
+  rect(g, hx - 1, hy + 10, 1, 8, t.deep);
+  for (const dy of [12, 14, 16]) {
+    rect(g, hx - 7, hy + dy + 1, 5, 1, t.deep);
+    rect(g, hx + 1, hy + dy + 2, 5, 1, t.deep);
+  }
+  // The hands: two small claws under the book, holding it open.
+  rect(g, hx - 7, hy + 20, 3, 2, t.paleDark);
+  rect(g, hx + 4, hy + 20, 3, 2, t.dark);
+  veGround(g, cx - 14, cx + 14, ground, '#101018');
+  ctx.geo = { cx, cy: by + 16, rx: 13, ry: 22, hx, hy: hy + 3, hr: 8, legTop: ground - 6, ground };
+}
+
 /* ------------------------------------------------------- the frost line */
 
 /**
@@ -19218,7 +19426,7 @@ function vsCoilfang(ctx: Ctx): void {
 const FROST_HAND = new Set(['Snowlet', 'Frostail', 'Icikle', 'Iciknight', 'Permafrost']);
 
 /** Snow-fur: pale blue-white with a cyan shadow, so the coat has shade and not a flat fill. */
-const FR_SNOW = { base: '#becfe2', lit: '#f4faff', dark: '#7a92aa', deep: '#48607a', pale: '#ffffff', paleDark: '#a6bccf' };
+const FR_SNOW = { base: '#d2e2f4', lit: '#f8fcff', dark: '#7f98b1', deep: '#48607a', pale: '#ffffff', paleDark: '#a6bccf' };
 /** Ridge ice: the blue of a mountainside at dusk, deeper than the kit it belongs to. */
 const FR_RIDGE = { base: '#5c86b8', lit: '#aacdee', dark: '#2c4a72', deep: '#182b44', pale: '#e6f2ff', paleDark: '#7fa0c4' };
 /** Glass ice: teal, wet, lit from one side, for the icicle that drips on purpose. */
@@ -19226,7 +19434,7 @@ const FR_GLASS = { base: '#7fc4c0', lit: '#d9f5f1', dark: '#3a6e70', deep: '#1e4
 /** Knight ice: violet-blue, hard and dark under the helm, so the meltwater sword reads pale. */
 const FR_KNIGHT = { base: '#5f70c4', lit: '#aeb9f2', dark: '#2c356e', deep: '#181d3e', pale: '#e2e6ff', paleDark: '#8090d0' };
 /** Ancient ice: green-grey, cracked, older than the valley. */
-const FR_ANCIENT = { base: '#6e8a7a', lit: '#aac3ad', dark: '#333f38', deep: '#1d2521', pale: '#d8e4d4', paleDark: '#8aa292' };
+const FR_ANCIENT = { base: '#52675a', lit: '#8ea792', dark: '#2a332d', deep: '#181e1a', pale: '#d8e4d4', paleDark: '#7b9285' };
 
 /** Snowlet: a snow-fox kit with a tail too big for it and a crust of ice along the spine. */
 function veSnowlet(ctx: Ctx): void {
@@ -19280,10 +19488,12 @@ function veFrostail(ctx: Ctx): void {
   const coat = FR_SNOW;
   const by = 40 + bob;
   // The broom: five tapered sweeps off the hip, each with a cold tip, so the tail is a fan and a read.
-  for (const [dy, len] of [[-6, 20], [-2, 22], [2, 21], [6, 17], [9, 13]] as [number, number][]) {
-    thickLine(g, cx + 12, by + 2, cx + 12 + len, by + dy, 4, t.dark);
-    thickLine(g, cx + 12, by + 2, cx + 12 + len, by + dy, 2, t.base);
-    put(g, cx + 12 + len, by + dy, t.pale);
+  for (const [dy, len, th] of [[-10, 17, 3], [-5, 21, 3], [1, 20, 3], [7, 15, 3]] as [number, number, number][]) {
+    const ey = by + dy;
+    thickLine(g, cx + 11, by + 1, cx + 11 + len, ey, th, t.dark);
+    thickLine(g, cx + 11, by + 1, cx + 11 + len, ey, th - 2, t.base);
+    thickLine(g, cx + 13, by - 2, cx + 10 + len, ey - 2, 1, t.lit);
+    put(g, cx + 11 + len, ey, t.pale);
   }
   // Four long legs, the front pair stepped, with frost at the paws.
   for (const [x, d] of [[cx - 12, -2], [cx - 5, 1], [cx + 3, -1], [cx + 9, 2]] as [number, number][]) {
@@ -19346,9 +19556,14 @@ function veIcikle(ctx: Ctx): void {
   // The face: chipped into the front of the column, the family eye and a flat mouth.
   const hx = cx - 3;
   const hy = by + 18;
-  rect(g, hx - 5, hy - 2, 11, 9, t.deep);
-  rect(g, hx - 4, hy - 1, 9, 7, t.base);
-  rect(g, hx - 6, hy - 4, 13, 2, t.lit);
+  rect(g, hx - 6, hy - 1, 13, 9, t.deep);
+  rect(g, hx - 6, hy - 1, 1, 9, t.dark);
+  rect(g, hx + 6, hy - 1, 1, 9, t.dark);
+  rect(g, hx - 5, hy + 4, 11, 2, t.base);
+  // The brow overhangs the hollow, so the eye sits in shade rather than on a flat cut face.
+  rect(g, hx - 7, hy - 3, 15, 2, t.lit);
+  put(g, hx - 7, hy - 1, t.deep);
+  put(g, hx + 7, hy - 1, t.deep);
   veEyes(g, hx, hy + 1, 1, 2, 3, 1, t.pale);
   veMouth(g, hx, hy + 6, 2, 'flat');
   veGround(g, cx - 16, cx + 16, ground, '#1a2634');
@@ -19376,9 +19591,10 @@ function veIciknight(ctx: Ctx): void {
   poly(g, [[cx - 11, by + 21], [cx - 8, by + 8], [cx - 6, by + 5], [cx + 5, by + 5], [cx + 8, by + 8], [cx + 10, by + 21], [cx + 8, ground - 23], [cx - 8, ground - 23]], t.base);
   poly(g, [[cx - 10, by + 20], [cx - 7, by + 8], [cx - 5, by + 6], [cx - 4, by + 9], [cx - 5, ground - 24]], t.lit);
   // The tabard: five icicle points off the waist, longest at the middle.
-  for (const [dx, len] of [[-8, 6], [-4, 9], [0, 11], [4, 9], [8, 6]] as [number, number][]) {
-    poly(g, [[cx + dx, by + 22], [cx + dx + 2, by + 22 + len], [cx + dx + 4, by + 22]], t.lit);
-    put(g, cx + dx + 2, by + 22 + len, t.pale);
+  rect(g, cx - 9, by + 21, 19, 2, t.deep);
+  for (const [dx, len] of [[-7, 7], [0, 11], [7, 7]] as [number, number][]) {
+    poly(g, [[cx + dx, by + 23], [cx + dx + 2, by + 23 + len], [cx + dx + 4, by + 23]], t.base);
+    thickLine(g, cx + dx + 1, by + 24, cx + dx + 2, by + 22 + len, 1, t.lit);
   }
   // A chest seam: the melt line down the middle, which is the only warm-looking thing on it.
   thickLine(g, cx, by + 8, cx, by + 21, 1, t.deep);
@@ -19388,10 +19604,11 @@ function veIciknight(ctx: Ctx): void {
   rect(g, cx + 8, by + 8, 9, 6, t.dark);
   rect(g, cx + 9, by + 9, 7, 4, t.lit);
   // The sword: meltwater, held point down at the right, the pale thing on the sprite.
-  thickLine(g, cx + 18, by + 12, cx + 18, ground - 8, 3, water.dark);
-  thickLine(g, cx + 17, by + 12, cx + 17, ground - 9, 2, water.base);
-  put(g, cx + 17, ground - 10, water.pale);
-  rect(g, cx + 14, by + 10, 9, 2, t.lit);
+  thickLine(g, cx + 17, by + 11, cx + 17, ground - 8, 3, water.dark);
+  thickLine(g, cx + 16, by + 11, cx + 16, ground - 9, 2, water.base);
+  put(g, cx + 16, ground - 10, water.pale);
+  rect(g, cx + 13, by + 9, 9, 2, t.lit);
+  rect(g, cx + 15, by + 11, 4, 2, t.deep);
   // The helm: a size too big, tipped, the visor slit dark, and a plume of frost off the top.
   const hx = cx - 1;
   const hy = by + 2;
@@ -19700,7 +19917,11 @@ function veCreepcap(ctx: Ctx): void {
   // The cap: wide, domed, with a torn rim that shows the gills under it.
   ellipse(g, cx, by - 18, 17, 9, t.dark);
   ellipse(g, cx, by - 19, 15, 7, t.base);
-  ellipse(g, cx - 6, by - 22, 7, 4, t.lit);
+  // Three steps up the dome, not one: a mid band, a lit cap and a shadow under the rim.
+  ellipse(g, cx, by - 21, 12, 5, mix(t.base, t.lit, 0.5));
+  ellipse(g, cx - 5, by - 23, 7, 3, t.lit);
+  ellipse(g, cx + 6, by - 17, 8, 3, mix(t.dark, t.base, 0.55));
+  for (const dx of [-11, -4, 4, 11]) put(g, cx + dx, by - 24 + Math.abs(dx) / 5, t.pale);
   // The rim, torn into three points, and the gills behind it.
   for (const dx of [-13, 0, 12]) poly(g, [[cx + dx - 3, by - 12], [cx + dx, by - 8], [cx + dx + 3, by - 12]], t.base);
   for (const dx of [-10, -5, 0, 5, 10]) thickLine(g, cx + dx, by - 12, cx + dx * 0.7, by - 14, 1, t.paleDark);
@@ -19735,7 +19956,7 @@ function veThistlewick(ctx: Ctx): void {
   poly(g, [[cx - 9, by + 8], [cx - 11, by - 4], [cx - 5, by - 11], [cx + 5, by - 11], [cx + 10, by - 4], [cx + 8, by + 8]], t.base);
   poly(g, [[cx - 8, by + 6], [cx - 10, by - 4], [cx - 5, by - 9], [cx - 5, by + 5]], t.lit);
   // The spikes: five leaves, each ending in a point that curves away from the body.
-  for (const [dx, dy, tx2, ty2] of [[-9, -6, -17, -13], [9, -6, 17, -13], [-11, 0, -18, 3], [11, 0, 18, 3], [0, -12, 3, -21]] as [number, number, number, number][]) {
+  for (const [dx, dy, tx2, ty2] of [[-9, -6, -16, -6], [9, -6, 16, -6], [-11, 0, -17, 8], [11, 0, 17, 8], [0, -12, 4, -20]] as [number, number, number, number][]) {
     // Each leaf runs out, then hooks away: two segments, so the spike curves and is not a pin.
     const mx = Math.round(cx + (dx + tx2) / 2) + (tx2 < 0 ? -1 : 1);
     const my = Math.round(by + (dy + ty2) / 2);
@@ -19743,7 +19964,10 @@ function veThistlewick(ctx: Ctx): void {
     thickLine(g, cx + dx, by + dy, mx, my, 2, t.base);
     thickLine(g, mx, my, cx + tx2, by + ty2, 2, t.dark);
     thickLine(g, mx, my, cx + tx2, by + ty2, 1, t.base);
+    // The last two pixels turn down, which is what makes a thorn and not a pin.
     put(g, cx + tx2, by + ty2, t.pale);
+    put(g, cx + tx2 + (tx2 < 0 ? -1 : 1), by + ty2 + 1, t.dark);
+    put(g, cx + tx2 + (tx2 < 0 ? -1 : 1), by + ty2 + 2, t.paleDark);
   }
   // The bloom: a thistle head on top, so the silhouette is not a ball of spikes.
   ellipse(g, cx + 1, by - 17, 5, 4, bloom.dark);
@@ -19793,13 +20017,15 @@ function veBoughbeast(ctx: Ctx): void {
   }
   // The head: low at the front, under the bough, with a jaw of two parts and the family face.
   const hx = cx - 20;
-  const hy = by + 2;
-  poly(g, [[hx - 5, hy - 5], [hx + 6, hy - 6], [hx + 7, hy + 2], [hx - 5, hy + 3]], t.dark);
-  poly(g, [[hx - 4, hy - 4], [hx + 5, hy - 5], [hx + 6, hy + 1], [hx - 4, hy + 2]], t.base);
-  rect(g, hx - 6, hy - 7, 14, 2, t.lit);
-  veEyes(g, hx + 1, hy - 3, 1, 2, 2, 2, leaf.lit);
-  rect(g, hx - 5, hy + 2, 12, 1, t.deep);
-  poly(g, [[hx - 4, hy + 3], [hx + 6, hy + 2], [hx + 5, hy + 6], [hx - 3, hy + 6]], t.dark);
+  const hy = by + 1;
+  poly(g, [[hx - 8, hy - 8], [hx + 8, hy - 9], [hx + 9, hy + 2], [hx - 8, hy + 4]], t.dark);
+  poly(g, [[hx - 7, hy - 7], [hx + 7, hy - 8], [hx + 8, hy + 1], [hx - 7, hy + 3]], t.base);
+  poly(g, [[hx - 7, hy - 7], [hx - 1, hy - 8], [hx - 1, hy + 2], [hx - 6, hy + 3]], t.lit);
+  rect(g, hx - 9, hy - 10, 19, 2, t.pale);
+  veEyes(g, hx + 1, hy - 4, 2, 3, 3, 2, leaf.lit);
+  rect(g, hx - 8, hy + 2, 17, 1, t.deep);
+  poly(g, [[hx - 7, hy + 3], [hx + 8, hy + 2], [hx + 7, hy + 7], [hx - 6, hy + 7]], t.dark);
+  poly(g, [[hx - 6, hy + 4], [hx + 7, hy + 3], [hx + 6, hy + 5], [hx - 5, hy + 6]], t.base);
   veGround(g, cx - 22, cx + 22, ground, '#12200f');
   ctx.geo = { cx, cy: by - 2, rx: 21, ry: 16, hx: hx + 1, hy: hy - 3, hr: 8, legTop: by + 6, ground };
 }
@@ -19838,12 +20064,16 @@ function veHearthbug(ctx: Ctx): void {
   // The face: at the front of the shell, under the rim, with the family eye and a jaw.
   const hx = cx - 12;
   const hy = by + 3;
-  ellipse(g, hx, hy, 6, 5, t.dark);
-  ellipse(g, hx, hy - 1, 4, 3, t.base);
-  rect(g, hx - 5, hy - 4, 10, 1, t.lit);
-  veEye(g, hx - 1, hy - 2, 3, 3, hot.lit);
-  thickLine(g, hx - 5, hy + 3, hx + 4, hy + 3, 1, t.deep);
-  rect(g, hx - 4, hy + 4, 8, 2, t.deep);
+  ellipse(g, hx, hy, 7, 6, t.dark);
+  ellipse(g, hx, hy - 1, 5, 4, t.base);
+  // A brow shelf over the face, so the eye has something to sit under when the door is bright.
+  rect(g, hx - 8, hy - 6, 16, 2, t.deep);
+  rect(g, hx - 7, hy - 4, 14, 1, t.lit);
+  veEye(g, hx - 2, hy - 2, 4, 4, hot.lit);
+  put(g, hx + 3, hy - 1, hot.base);
+  thickLine(g, hx - 6, hy + 3, hx + 5, hy + 3, 1, t.deep);
+  rect(g, hx - 5, hy + 4, 10, 2, t.deep);
+  rect(g, hx - 5, hy + 5, 3, 1, t.pale);
   veGround(g, cx - 20, cx + 20, ground, '#241a10');
   ctx.geo = { cx, cy: by, rx: 19, ry: 14, hx, hy: hy - 2, hr: 8, legTop: by + 8, ground };
 }
@@ -19879,10 +20109,11 @@ function veCindertail(ctx: Ctx): void {
   }
   // The tail: a raised tip that throws three sparks, which is how it writes.
   thickLine(g, cx + 16, ground - 4, cx + 21, ground - 12, 2, t.dark);
-  put(g, cx + 22, ground - 14, hot.lit);
-  put(g, cx + 25, ground - 17, hot.base);
-  put(g, cx + 20, ground - 18, hot.base);
-  put(g, cx + 24, ground - 20, hot.dark);
+  // Three sparks, each touching the tip, so the sparks are written by the tail and not dropped near it.
+  put(g, cx + 22, ground - 13, hot.lit);
+  put(g, cx + 23, ground - 15, hot.base);
+  put(g, cx + 20, ground - 14, hot.base);
+  put(g, cx + 25, ground - 14, hot.dark);
   // The head: blunt, jaw in two parts, one bright eye each side under a brow.
   const hx = cx - 7;
   const hy = by - 18;
@@ -20448,6 +20679,29 @@ function voltStone(ctx: Ctx): void {
   }
 }
 
+
+/** One entry point for the Gloom hand plans. */
+function gloomHand(ctx: Ctx): void {
+  switch (ctx.name) {
+    case 'Shadeling':
+      veShadeling(ctx);
+      return;
+    case 'Duskwisp':
+      veDuskwisp(ctx);
+      return;
+    case 'Veilpup':
+      veVeilpup(ctx);
+      return;
+    case 'Veilhound':
+      veVeilhound(ctx);
+      return;
+    case 'Grimlet':
+      veGrimlet(ctx);
+      return;
+    default:
+      veShadeling(ctx);
+  }
+}
 
 /** One entry point for the frost hand plans. */
 function frostHand(ctx: Ctx): void {
