@@ -19282,19 +19282,30 @@ function veDynamo(ctx: Ctx): void {
   // A drum of wound brass: five bands, each lit on top and dark underneath, so it turns.
   ellipse(g, cx, by, 14, 14, t.dark);
   ellipse(g, cx, by - 1, 12, 12, t.base);
-  for (let i = 0; i < 5; i++) {
-    const y = by - 10 + i * 5;
-    thickLine(g, cx - 11, y, cx + 11, y, 2, i % 2 ? t.dark : t.lit);
-    thickLine(g, cx - 10, y - 1, cx + 10, y - 1, 1, i % 2 ? t.base : t.paleDark);
-    put(g, cx - 11, y, t.paleDark);
-    put(g, cx + 11, y, t.deep);
+  // Three bands with a dark seam between them, and a bright rim on each: a wound drum, not a barrel.
+  for (let i = 0; i < 3; i++) {
+    const y = by - 8 + i * 7;
+    rect(g, cx - 11, y, 23, 3, t.lit);
+    rect(g, cx - 11, y + 3, 23, 2, t.dark);
+    rect(g, cx - 11, y, 3, 3, t.paleDark);
+    rect(g, cx + 9, y, 2, 3, t.deep);
   }
-  // The rotor seam down the drum, and the copper terminal on the crown.
-  thickLine(g, cx + 5, by - 10, cx + 5, by + 10, 1, t.deep);
-  ellipse(g, cx - 4, by - 6, 5, 3, t.lit);
-  rect(g, cx - 3, by - 16, 7, 3, t.paleDark);
-  rect(g, cx - 2, by - 15, 5, 1, t.pale);
-  put(g, cx, by - 17, t.pale);
+  ellipse(g, cx - 4, by - 7, 5, 3, t.lit);
+  // Two vents in the front plate, with a pale rotor line turning behind each one.
+  for (const dx of [-5, 1]) {
+    rect(g, cx + dx, by + 4, 4, 3, t.deep);
+    put(g, cx + dx + 1, by + 5, t.pale);
+    put(g, cx + dx + 2, by + 4, t.paleDark);
+  }
+  // The terminal: two copper rings on the crown, not a flat cap.
+  rect(g, cx - 4, by - 15, 9, 2, t.paleDark);
+  rect(g, cx - 3, by - 17, 7, 2, t.base);
+  put(g, cx - 2, by - 18, t.pale);
+  put(g, cx + 2, by - 18, t.pale);
+  // A cable out of the base and onto the floor, which no barrel has.
+  thickLine(g, cx + 11, by + 8, cx + 16, by + 12, 2, t.dark);
+  thickLine(g, cx + 16, by + 12, cx + 15, ground - 3, 2, t.dark);
+  put(g, cx + 15, ground - 2, t.paleDark);
   // The spin: two pale arcs either side, thrown off the drum, and a spark at the top.
   for (const d of [-1, 1]) {
     for (const [ax, ay] of [[15, -2], [17, 2], [17, 7], [15, 11]] as [number, number][]) {
@@ -19364,11 +19375,18 @@ function veThundershrike(ctx: Ctx): void {
   veEyes(g, hx, hy - 2, 2, 3, 3, 2, t.pale);
   poly(g, [[hx - 6, hy - 4], [hx - 1, hy - 9], [hx + 4, hy - 5]], t.lit);
   // The scream: a bolt from the beak to the ground, three forks, pale on steel.
-  const bolt: [number, number][] = [[cx + 10, by + 6], [cx + 13, by + 11], [cx + 10, by + 14], [cx + 13, by + 19], [cx + 11, ground - 3]];
-  for (let i = 0; i < bolt.length - 1; i++) thickLine(g, bolt[i][0], bolt[i][1], bolt[i + 1][0], bolt[i + 1][1], 2, t.pale);
-  put(g, cx + 13, by + 11, t.pale);
-  put(g, cx + 14, by + 12, t.paleDark);
-  put(g, cx + 12, ground - 5, t.paleDark);
+  const bolt: [number, number][] = [[cx + 9, by + 5], [cx + 14, by + 10], [cx + 10, by + 12], [cx + 15, by + 17], [cx + 11, ground - 4]];
+  for (let i = 0; i < bolt.length - 1; i++) {
+    thickLine(g, bolt[i][0], bolt[i][1], bolt[i + 1][0], bolt[i + 1][1], 4, t.dark);
+    thickLine(g, bolt[i][0], bolt[i][1], bolt[i + 1][0], bolt[i + 1][1], 2, t.pale);
+  }
+  // Where it lands: a burst of four short spikes, so the strike has an end.
+  for (const [dx, dy] of [[-3, 1], [3, 1], [-2, -2], [2, -3]] as [number, number][]) {
+    thickLine(g, cx + 11 + dx, ground - 4 + dy, cx + 11 + dx * 2, ground - 4 + dy * 2, 1, t.pale);
+  }
+  put(g, cx + 11, ground - 5, t.pale);
+  put(g, cx + 14, by + 11, t.paleDark);
+  put(g, cx + 12, by + 13, t.deep);
   veGround(g, cx - 20, cx + 20, ground, '#1a2213');
   ctx.geo = { cx, cy: by + 4, rx: 15, ry: 20, hx, hy: hy - 2, hr: 8, legTop: by + 14, ground };
 }
@@ -19393,11 +19411,15 @@ function veVoltmane(ctx: Ctx): void {
   ellipse(g, cx - 2, by + 5, 10, 2, t.deep);
   // The mane: six stiff strands standing up and back, each pale at the tip, because it will not be
   // brushed and it holds the charge for three days.
-  for (const [dx, h] of [[-9, 9], [-5, 13], [-1, 15], [3, 13], [7, 10], [11, 7]] as [number, number][]) {
-    thickLine(g, cx + dx, by - 6, cx + dx + 1, by - 6 - h, 2, t.dark);
-    thickLine(g, cx + dx, by - 7, cx + dx + 1, by - 6 - h, 1, t.paleDark);
-    put(g, cx + dx + 1, by - 7 - h, t.pale);
-    put(g, cx + dx + 2, by - 6 - h, t.pale);
+  for (const [dx, h, bend] of [[-10, 7, -2], [-6, 12, 2], [-2, 16, 1], [3, 14, 3], [8, 9, 2], [12, 6, 3]] as [number, number, number][]) {
+    // Each strand rises, bends at two thirds of its length and ends in a split tip. No two are the
+    // same length, so the crest reads as a mane and not as a brush.
+    const midY = by - 6 - Math.round(h * 0.6);
+    thickLine(g, cx + dx, by - 6, cx + dx + bend, midY, 2, t.dark);
+    thickLine(g, cx + dx, by - 7, cx + dx + bend, midY, 1, t.paleDark);
+    thickLine(g, cx + dx + bend, midY, cx + dx + bend + 2, by - 6 - h, 1, t.pale);
+    put(g, cx + dx + bend + 2, by - 7 - h, t.pale);
+    put(g, cx + dx + bend + 4, by - 6 - h, t.paleDark);
   }
   // Two forks of charge off the flank, where the mane's charge leaks.
   put(g, cx + 15, by - 2, t.pale);
@@ -19428,15 +19450,31 @@ function veArcwyrm(ctx: Ctx): void {
   for (let i = 0; i < 4; i++) {
     const w = 18 - i * 2;
     const y = ground - 6 - i * 7;
-    ellipse(g, cx, y, w, 5, t.dark);
-    ellipse(g, cx, y - 1, w - 1, 4, t.base);
-    ellipse(g, cx - 4, y - 2, Math.max(4, w - 8), 2, t.lit);
-    // The seam where the ring fused, dark, and a cold arc jumping across it.
-    rect(g, cx - w + 2, y, (w - 2) * 2, 1, t.deep);
+    // Each ring is drawn off-centre and at a slight tilt, and a dark gap sits over the one below,
+    // so the stack is a coiled body and not a pile of pots.
+    const off = i % 2 === 0 ? -2 : 2;
+    ellipse(g, cx + off, y, w, 5, t.dark);
+    ellipse(g, cx + off, y - 1, w - 1, 4, t.base);
+    ellipse(g, cx + off - 4, y - 2, Math.max(4, w - 8), 2, t.lit);
+    rect(g, cx + off - w + 2, y, (w - 2) * 2, 1, t.deep);
+    // A chip out of the rim on the middle rings.
+    if (i === 1) poly(g, [[cx + off + w - 3, y - 3], [cx + off + w, y - 1], [cx + off + w - 4, y + 1]], t.deep);
+    if (i === 2) poly(g, [[cx + off - w + 2, y - 3], [cx + off - w + 5, y - 2], [cx + off - w + 2, y]], t.deep);
+    // The cold arc, one per gap, at a different place on each.
+    put(g, cx + off + w - 1, y - 2, t.pale);
+    put(g, cx + off + w - 2, y - 4, t.pale);
     if (i < 3) {
-      put(g, cx + w - 1, y - 2, t.pale);
-      put(g, cx + w, y - 4, t.pale);
+      put(g, cx + off - w + 1, y - 6, t.pale);
+      put(g, cx + off - w + 2, y - 7, t.paleDark);
     }
+  }
+  // The spine ridge: four small clay plates down the back of the coil, each lit on top.
+  for (let i = 0; i < 4; i++) {
+    const w = 18 - i * 2;
+    const y = ground - 6 - i * 7;
+    const off = i % 2 === 0 ? -2 : 2;
+    rect(g, cx + off + w - 7, y - 4, 4, 2, t.lit);
+    put(g, cx + off + w - 6, y - 5, t.paleDark);
   }
   // The tail: the last ring curls out to the right and lies on the ground.
   thickLine(g, cx + 10, ground - 5, cx + 18, ground - 3, 4, t.dark);
@@ -19787,13 +19825,16 @@ function veDuskwisp(ctx: Ctx): void {
   for (const dx of [-9, -4, 1, 6]) poly(g, [[cx + dx, ground - 4], [cx + dx + 2, ground - 11], [cx + dx + 4, ground - 4]], t.dark);
   // The door that is not there: a pale frame, open on the dark of the hood, so the shape reads as a
   // thing standing in a doorway of its own making.
-  // The doorway: a dark opening with no frame at all. Three pale ticks on the left jamb and three
-  // on the sill are all that is left of a door, so there is no rectangle to read as a cabinet.
-  rect(g, cx - 6, by + 8, 13, 17, t.deep);
-  for (const dy of [10, 14, 18]) put(g, cx - 6, by + dy, t.paleDark);
-  for (const dx of [-4, 0, 4]) put(g, cx + dx, by + 24, t.paleDark);
-  put(g, cx + 5, by + 9, t.deep);
-  put(g, cx - 5, by + 23, t.deep);
+  // The doorway it is practising: two panels of cloak held apart, wider at the hem, with torn edges
+  // and a gap that narrows to a point at the top. No rectangle is left to read as a cabinet.
+  poly(g, [[cx - 7, by + 8], [cx - 2, by + 7], [cx + 1, by + 12], [cx - 3, by + 16], [cx - 8, by + 24], [cx - 9, by + 12]], t.deep);
+  poly(g, [[cx + 7, by + 9], [cx + 3, by + 8], [cx, by + 13], [cx + 4, by + 17], [cx + 8, by + 24], [cx + 9, by + 13]], t.deep);
+  thickLine(g, cx - 7, by + 9, cx - 8, by + 23, 1, t.paleDark);
+  thickLine(g, cx + 7, by + 10, cx + 7, by + 23, 1, t.paleDark);
+  for (const [px2, py2] of [[cx - 1, by + 10], [cx + 1, by + 11], [cx - 2, by + 19]] as [number, number][]) {
+    put(g, px2, py2, t.paleDark);
+  }
+  put(g, cx + 5, by + 24, t.pale);
   // The hand it is practising: four short fingers at the near side, pale at the tips.
   for (const dy of [0, 3, 6]) {
     rect(g, cx - 15, by + 18 + dy, 4, 2, t.base);

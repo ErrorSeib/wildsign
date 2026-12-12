@@ -1,3 +1,23 @@
+## [0.76.174] — The full-sheet review at 1x, and the five worst redrawn
+
+### Added
+- Three review sheets: the whole dex in family and stage order at 1x, one sheet per type at 2x, and
+  the first-stage species in the order the player meets them, on the ground of their own zone.
+- A per-species measure for each of the five checks, to sort the sheets instead of guessing.
+
+### Changed
+- Duskwisp: the doorway is two ragged cloak panels with a gap that narrows at the top, not a black
+  rectangle on a grey coat.
+- Thundershrike: the bolt is a thick dark-edged zigzag with sharp corners that ends in a burst of
+  four spikes, so it reads as a strike and not a thread.
+- Dynamo: three wound bands with seams, two vents with a rotor line behind them, a copper terminal
+  and a cable to the floor, so the drum stops reading as a barrel.
+- Arcwyrm: the rings are offset, tilted and chipped, with a clay spine ridge and dark gaps, so the
+  coil stops reading as a stack of pots.
+- Voltmane: the crest is six strands of different lengths, each bent and split at the tip, so it
+  reads as a mane that will not be brushed.
+- Art only: no stat, move, encounter, price, prop, person, room, tile or layout changed. No pack.
+
 ## [0.76.173] — The Volt five, hand-drawn: no generic plans left
 
 ### Added
