@@ -1,3 +1,18 @@
+## [0.76.195] — No glyph was missing, and the shore learns four sides
+
+### Changed
+- Zone header: checked, not changed. The subtitle is `0 / 8 sigils · 0 caught` in Silkscreen, and its only
+  non-ASCII character is the middle dot U+00B7, which the font draws. The empty boxes in the 1x zone shots
+  were 16 px text downsampled to art scale, not a glyph gap. Header shots from the desktop browser show no
+  boxes, so no glyph was added and no wording changed.
+- Path edge: the lip now drops one step instead of lifting. Two dark steps on the path read as the path
+  settling into the ground; the lighter lip read as a kerb and vanished on the moor.
+- `drawShore` takes all four sides, not two, so an open pond has a shore on every land edge: a three-pixel
+  sand band, a darker wet band inside it, three or four reeds and the odd pebble.
+- Bridges: the game has one crossing, `alder_hollow` at two tiles wide by three tall. No longer bridge
+  exists, so the deck keeps its two-tile assumption.
+- Art only: no stat, move, encounter, price, room shape, tile walkability or layout changed.
+
 ## [0.76.194] — Six faults from the zone pass, five fixed
 
 ### Changed

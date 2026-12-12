@@ -1612,9 +1612,15 @@ function drawGroundTile(ctx: Ctx2, zone: Zone, x: number, y: number, rnd: () => 
     drawWater(ctx, topX, top, pal);
     // 0.76.194: the shore. A water tile that has land above or below gets a sand lip and a few reeds,
     // placed by the tile's own random source, so the channel edge is broken and varied, not one straight line.
-    const northLand = zone.tiles[y - 1]?.[x] !== 'w';
-    const southLand = zone.tiles[y + 1]?.[x] !== 'w';
-    drawShore(ctx, topX, top, pal, northLand, southLand, rnd);
+    // 0.76.195: a pond has a shore on all four sides. The channel only needed two, so an open body read as a
+    // flat rectangle with one edge; every land side is passed in now.
+    const shore = {
+      north: zone.tiles[y - 1]?.[x] !== 'w',
+      south: zone.tiles[y + 1]?.[x] !== 'w',
+      west: zone.tiles[y]?.[x - 1] !== 'w',
+      east: zone.tiles[y]?.[x + 1] !== 'w',
+    };
+    drawShore(ctx, topX, top, pal, shore, rnd);
     return;
   }
 
@@ -1717,16 +1723,18 @@ function drawShore(
   x: number,
   y: number,
   pal: ZonePalette,
-  northLand: boolean,
-  southLand: boolean,
+  shore: { north: boolean; south: boolean; west: boolean; east: boolean },
   rnd: () => number,
 ): void {
   const sand = lighten(pal.path, 0.1);
   const sandDark = darken(pal.path, 0.16);
+  // 0.76.195: a wet band just inside the sand, so the water reads as meeting the shore instead of being cut.
+  const wet = darken(pal.water, 0.24);
+  const pebble = darken(pal.path, 0.3);
   const reed = darken(pal.grass, 0.1);
   const reedTip = lighten(pal.grass, 0.2);
   const reeds = (ex: number, edgeY: number, dir: number): void => {
-    const count = 2 + Math.floor(rnd() * 2);
+    const count = 3 + Math.floor(rnd() * 2);
     for (let i = 0; i < count; i++) {
       const rx = ex + 2 + Math.floor(rnd() * (TILE - 4));
       const h = 3 + Math.floor(rnd() * 3);
@@ -1734,15 +1742,29 @@ function drawShore(
       quad(ctx, [rx, edgeY + h * dir], [rx + 1, edgeY + h * dir], [rx + 1, edgeY + (h + 1) * dir], [rx, edgeY + (h + 1) * dir], reedTip);
     }
   };
-  if (northLand) {
-    quad(ctx, [x, y], [x + TILE, y], [x + TILE, y + 2], [x, y + 2], sand);
-    quad(ctx, [x, y + 1], [x + TILE, y + 1], [x + TILE, y + 2], [x, y + 2], sandDark);
+  if (shore.north) {
+    quad(ctx, [x, y], [x + TILE, y], [x + TILE, y + 3], [x, y + 3], sand);
+    quad(ctx, [x, y + 2], [x + TILE, y + 2], [x + TILE, y + 3], [x, y + 3], sandDark);
+    quad(ctx, [x, y + 3], [x + TILE, y + 3], [x + TILE, y + 4], [x, y + 4], wet);
     reeds(x, y, 1);
   }
-  if (southLand) {
-    quad(ctx, [x, y + 14], [x + TILE, y + 14], [x + TILE, y + 16], [x, y + 16], sand);
-    quad(ctx, [x, y + 14], [x + TILE, y + 14], [x + TILE, y + 15], [x, y + 15], sandDark);
+  if (shore.south) {
+    quad(ctx, [x, y + 13], [x + TILE, y + 13], [x + TILE, y + 16], [x, y + 16], sand);
+    quad(ctx, [x, y + 13], [x + TILE, y + 13], [x + TILE, y + 14], [x, y + 14], sandDark);
+    quad(ctx, [x, y + 12], [x + TILE, y + 12], [x + TILE, y + 13], [x, y + 13], wet);
     reeds(x, y + 16, -1);
+  }
+  if (shore.west) {
+    quad(ctx, [x, y], [x + 3, y], [x + 3, y + 16], [x, y + 16], sand);
+    quad(ctx, [x + 2, y], [x + 3, y], [x + 3, y + 16], [x + 2, y + 16], sandDark);
+    quad(ctx, [x + 3, y], [x + 4, y], [x + 4, y + 16], [x + 3, y + 16], wet);
+    if (rnd() > 0.4) quad(ctx, [x + 1, y + 5 + Math.floor(rnd() * 6)], [x + 2, y + 5], [x + 2, y + 6], [x + 1, y + 6], pebble);
+  }
+  if (shore.east) {
+    quad(ctx, [x + 13, y], [x + TILE, y], [x + TILE, y + 16], [x + 13, y + 16], sand);
+    quad(ctx, [x + 13, y], [x + 14, y], [x + 14, y + TILE - 2], [x + 13, y + TILE - 2], sandDark);
+    quad(ctx, [x + 12, y], [x + 13, y], [x + 13, y + 16], [x + 12, y + 16], wet);
+    if (rnd() > 0.4) quad(ctx, [x + 14, y + 5 + Math.floor(rnd() * 6)], [x + 15, y + 5], [x + 15, y + 6], [x + 14, y + 6], pebble);
   }
 }
 

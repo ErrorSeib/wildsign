@@ -222,9 +222,9 @@ export function tileGrid(
       put(g, 4, 11, darken(base, 0.22));
       put(g, 11, 5, lighten(base, 0.16));
       put(g, 12, 6, darken(base, 0.14));
-      // 0.76.194: a worn two-tone lip wherever the path meets something else, plus scattered grit, so a path
-      // edge is a transition and not a straight line. The grit is placed from the tile's own seed.
-      const lip = lighten(base, 0.14);
+      // 0.76.195: the edge drops one step instead of lifting. A lighter lip on a light path read as a kerb
+      // and vanished into the moor ground; two dark steps read as the path settling into the ground.
+      const lip = darken(base, 0.34);
       const lipDark = darken(base, 0.2);
       if (edges & EDGE_UP) {
         rect(g, 0, 0, TILE, 1, lip);
