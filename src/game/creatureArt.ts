@@ -4438,13 +4438,18 @@ function fishTidal(ctx: Ctx): void {
   poly(g, [[46, cy], [55, cy - 1], [60, cy + 5], [55, cy + 10], [47, cy + 8]], p.light);
   poly(g, [[49, cy + 6], [57, cy + 7], [56, cy + 10], [49, cy + 9]], p.body);
   rect(g, 49, cy, 6, 2, p.belly);
-  // The face: one broad pale eye with a lit pixel under a brow, and a mouth line, high on the head.
-  rect(g, 50, cy + 2, 5, 4, mix(p.dark, INK, 0.35));
-  rect(g, 51, cy + 3, 3, 3, EYE_W);
-  rect(g, 52, cy + 4, 1, 2, INK);
-  put(g, 51, cy + 3, '#ffffff');
-  rect(g, 49, cy + 1, 6, 1, INK);
-  rect(g, 56, cy + 8, 3, 1, INK);
+  // The face: the family face on a fish head. A socket, two eyes in EYE_W with a pupil and one lit
+  // pixel each, a brow over each, and a mouth of two parts with a gap (0.76.178).
+  rect(g, 49, cy + 2, 8, 5, mix(p.dark, INK, 0.4));
+  for (const ex of [50, 54]) {
+    rect(g, ex, cy + 3, 2, 3, EYE_W);
+    rect(g, ex + 1, cy + 4, 1, 2, INK);
+    put(g, ex, cy + 3, '#ffffff');
+    rect(g, ex - 1, cy + 2, 3, 1, INK);
+  }
+  rect(g, 51, cy + 7, 2, 1, INK);
+  rect(g, 54, cy + 7, 2, 1, INK);
+  put(g, 53, cy + 8, mix(p.dark, INK, 0.4));
   // The tail: a thick root that tapers to a point, in the same three steps as the body, so the end of
   // the animal is a fin and not a slip of light (0.76.177).
   poly(g, [[36, cy + 37], [38, cy + 41], [30, cy + 44 + wag], [25, cy + 33 + wag], [30, cy + 34 + wag]], p.light);
@@ -5489,60 +5494,54 @@ function arcwyrmSegments(ctx: Ctx): void {
   const body = mix(p.body, p.belly, 0.2);
   const lit = lighten(body, 0.2);
   const arc = mix(mix(p.body, p.dark, 0.32), p.light, 0.4);
-  const ys = [0, -2, -4, -5, -5, -4, -2, 0];
-  // One cable runs the whole length first, so the blocks sit on a body and the ink never splits.
-  for (let i = 0; i < 7; i++) {
-    thickLine(g, 10 + i * 6, base - 8 + ys[i], 16 + i * 6, base - 8 + ys[i + 1], 3, mix(body, p.dark, 0.25));
+  // The coil climbs on a diagonal: six plates, each one up and to the right of the one below, so the
+  // silhouette is a rising worm and not a stack of pots. Four passes of flat plates proved the bands
+  // win at 1x; the diagonal is the shape change (0.76.178).
+  const n = 6;
+  const px0 = 12, py0 = base - 7;
+  const stepX = 6, stepY = 5;
+  const plateR = [6, 5.5, 5, 4.5, 4, 3.5];
+  const pale = lighten(mix(p.belly, '#ffffff', 0.25), 0.1);
+  // One cable along the whole diagonal first, so the plates sit on a body and no ink splits.
+  for (let i = 0; i < n - 1; i++) {
+    thickLine(g, px0 + i * stepX, py0 - i * stepY, px0 + (i + 1) * stepX, py0 - (i + 1) * stepY, 4, mix(body, p.dark, 0.25));
   }
   // Eight plates on the cable, each 2 px proud of it: the banded armour of the wyrm. The spacing is
   // uneven and each plate is tilted by its own offset, so the outline is a coil and not a row of bars
   // (0.76.177). Plate 4 is turned on edge, which breaks the horizontal rhythm where the coil turns.
-  const plateX = [0, 6, 11, 17, 22, 28, 33, 39];
-  const plateW = [7, 9, 7, 10, 5, 9, 7, 8];
-  const plateTilt = [0, 1, -1, 1, 0, -1, 1, 0];
-  for (let i = 0; i < 8; i++) {
-    const x = 8 + plateX[i];
-    const w = plateW[i];
-    const y = base - 10 + ys[i];
-    const t2 = plateTilt[i];
-    if (i === 4) {
-      // Turned on edge: a narrow plate standing up through the cable, its lit edge on the left.
-      rect(g, x + 1, y - 4, 3, 8, mix(body, p.dark, 0.2));
-      rect(g, x + 1, y - 4, 1, 8, lit);
-      put(g, x + 1, y - 5, edge);
-      put(g, x + 3, y + 4, edge);
-      continue;
-    }
-    rect(g, x, y, w, 3, i % 2 === 0 ? body : mix(body, p.dark, 0.2));
-    // The tilt: one end of the plate lifts a pixel, the other drops one, so the bar is never level.
-    if (t2 > 0) {
-      put(g, x, y - 1, lit);
-      put(g, x + 1, y - 1, lit);
-      rect(g, x + w - 2, y + 3, 2, 1, mix(body, p.dark, 0.3));
-    } else if (t2 < 0) {
-      rect(g, x, y + 3, 2, 1, mix(body, p.dark, 0.3));
-      put(g, x + w - 1, y - 1, lit);
-    }
-    rect(g, x, y, w, 1, lit);
-    put(g, x, y, edge);
-    put(g, x + w - 1, y + 2, edge);
+  // The plates: each a rounded disc on the diagonal, smaller as it climbs, each with a lit top edge and
+  // a dark seam under it. The seams are cut on the diagonal, so no two bands line up across the body.
+  for (let i = 0; i < n; i++) {
+    const cx2 = px0 + i * stepX;
+    const cy2 = py0 - i * stepY;
+    const r = plateR[i];
+    ellipse(g, cx2, cy2, r, Math.round(r * 0.72), mix(body, p.dark, 0.25));
+    ellipse(g, cx2, cy2 - 1, r - 1, Math.round(r * 0.72) - 1, i % 2 === 0 ? body : mix(body, p.dark, 0.15));
+    ellipse(g, cx2 - 1, cy2 - 2, Math.max(2, r - 3), 1, lit);
+    put(g, Math.round(cx2 - r + 1), cy2 - 1, edge);
+    put(g, Math.round(cx2 + r - 1), cy2 + 1, edge);
+    // The cold arc on the outer edge of every plate, at a different height on each.
+    put(g, Math.round(cx2 + r - 2), cy2 - 3, arc);
+    put(g, Math.round(cx2 + r - 2), cy2 - 4, lighten(mix(p.body, p.dark, 0.32), 0.35));
   }
-  // Head at the front, blunt with a bright eye.
-  ellipse(g, 58, base - 9, 5, 4, body);
-  put(g, 54, base - 9, edge);
-  put(g, 62, base - 11, edge);
-  eye(g, 57, base - 11, 3, 3);
-  // Six arcs over the seams, counted, each 3 px tall and 1 px wide.
-  for (let i = 0; i < 6; i++) {
-    const x = 15 + i * 6;
-    const y = base - 11 + ys[i + 1];
-    put(g, x, y, arc);
-    put(g, x + 1, y - 2, arc);
-    put(g, x + 2, y, lighten(mix(p.body, p.dark, 0.32), 0.35));
-  }
-  // Two feet of the same cable reach the ground line: the wyrm and the floor are one piece.
-  rect(g, 20, base - 9 + ys[2], 3, ground - (base - 9 + ys[2]), body);
-  rect(g, 44, base - 9 + ys[6], 3, ground - (base - 9 + ys[6]), body);
+  // The head sits at the top of the diagonal, clear of the top plate, with a crest and two pale eyes.
+  const hcx = px0 + n * stepX + 2;
+  const hcy = py0 - (n - 1) * stepY - 4;
+  ellipse(g, hcx, hcy, 6, 5, body);
+  ellipse(g, hcx, hcy - 1, 5, 4, lit);
+  poly(g, [[hcx - 4, hcy - 4], [hcx - 3, hcy - 10], [hcx, hcy - 4]], body);
+  poly(g, [[hcx + 1, hcy - 4], [hcx + 4, hcy - 9], [hcx + 5, hcy - 3]], body);
+  put(g, hcx - 3, hcy - 9, arc);
+  put(g, hcx + 4, hcy - 8, arc);
+  veEyes(g, hcx, hcy - 1, 2, 3, 3, 2, pale);
+  rect(g, hcx - 4, hcy + 4, 8, 1, edge);
+  // The tail: the bottom plate tapers into a point that lies along the ground on the left.
+  thickLine(g, px0 - 2, py0 + 1, px0 - 9, py0 + 3, 3, body);
+  put(g, px0 - 10, py0 + 3, arc);
+  put(g, px0 - 11, py0 + 3, lighten(mix(p.body, p.dark, 0.32), 0.35));
+  // Two short legs of the same clay under the lower plates, so the coil stands on the floor.
+  rect(g, px0 + 3, py0 + 2, 3, ground - (py0 + 2), body);
+  rect(g, px0 + 9, py0 - stepY + 2, 3, ground - (py0 - stepY + 2), body);
   rect(g, 8, ground - 1, 56, 1, edge);
 }
 
@@ -16041,7 +16040,11 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     activeMode() === 'old' || VERDANT_EVO.has(species.name) || BIRD_EVO.has(species.name) || TIDE_EVO.has(species.name) || VS_EVO.has(species.name) || SLAG_EVO.has(species.name) || SLAG_LANDMARK.has(species.name) || FROST_HAND.has(species.name) || GLOOM_HAND.has(species.name) || DARK_HAND.has(species.name) || VOLT_HAND.has(species.name)
       ? undefined
       : ROUTE_HAND[species.name];
-  if (species.name === 'Pylonlet' && activeMode() !== 'old') {
+  if (species.name === 'Wildsign' && activeMode() !== 'old') {
+    // 0.76.178: Wildsign had no plan of its own, so the face pass had no head point. The bespoke plan
+    // sets the head point on the trunk and the face follows it.
+    veWildsign(ctx);
+  } else if (species.name === 'Pylonlet' && activeMode() !== 'old') {
     // 0.76.177: the pillar plan is forced first. Every route branch below drew Pylonlet as a stepped
     // cairn of widening blocks, so the plan at pylonletPost was never reached.
     pylonletPost(ctx);
@@ -16885,7 +16888,7 @@ const VALUE_PASS = new Set(['Ashwarden', 'Charhide', 'Hush', 'Pyrelord', 'Torchl
  * pixel, a brow over each, and a mouth of two parts. The patch is cut out of the sprite first, so no
  * stray detail is left inside the face, and nothing is drawn outside the silhouette.
  */
-const FACE_CENTRE = new Set(['Wildsign']);
+const FACE_CENTRE = new Set<string>([]);
 
 function reviewFacePass(g: Grid, p: Pal, geo: { hx?: number; hy?: number }, centre = false): void {
   let hx = typeof geo.hx === 'number' ? Math.round(geo.hx) : NaN;
@@ -19678,89 +19681,63 @@ function veVoltmane(ctx: Ctx): void {
 function veArcwyrm(ctx: Ctx): void {
   const { g, bob } = ctx;
   const ground = 58;
-  const cx = 32;
   const t = VT_CLAY;
-  const by = 46 + bob;
-  // The body: a clay spine with four plates threaded on it, each plate a different size and set at a
-  // different height, and one plate open at its left so the spine shows through. A stack of equal
-  // rings reads as a pile of pots at 1x; unequal, open and threaded reads as one body (0.76.176).
-  const ringW = [20, 12, 17, 9];
-  const ringH = [6, 5, 5, 4];
-  const ringY = [ground - 6, ground - 15, ground - 24, ground - 31];
-  const ringX = [-2, 2, 1, -1];
-  // The spine first, so it shows in every gap between the plates.
-  rect(g, cx - 2, ground - 33, 3, 29, t.deep);
-  rect(g, cx - 2, ground - 33, 1, 29, t.dark);
-  for (let y = ground - 32; y < ground - 5; y += 3) put(g, cx - 1, y, t.paleDark);
-  for (let i = 0; i < 4; i++) {
-    const w = ringW[i];
-    const hh = ringH[i];
-    const y = ringY[i];
-    const off = ringX[i];
-    if (i === 2) {
-      // The open plate: two bands that do not meet on the left, so the spine shows through the gap.
-      rect(g, cx + off - 2, y - hh, w, hh - 1, t.dark);
-      rect(g, cx + off - 2, y + 1, w, hh - 1, t.base);
-      rect(g, cx + off - 1, y - hh, w - 1, hh - 2, t.base);
-      rect(g, cx + off - 1, y - hh, 3, 1, t.lit);
-      rect(g, cx + off - 1, y + 2, w - 1, 1, t.dark);
-      put(g, cx + off + w - 2, y - hh, t.lit);
-      put(g, cx + off + w - 2, y + 1, t.pale);
-      put(g, cx + off - 2, y - 1, t.paleDark);
-    } else {
-      ellipse(g, cx + off, y, w, hh, t.dark);
-      ellipse(g, cx + off, y - 1, w - 1, hh - 1, t.base);
-      ellipse(g, cx + off - Math.round(w * 0.3), y - 2, Math.max(3, w - 8), 2, t.lit);
-      rect(g, cx + off - w + 2, y, (w - 2) * 2, 1, t.deep);
-      if (i === 1) poly(g, [[cx + off + w - 3, y - 3], [cx + off + w, y - 1], [cx + off + w - 4, y + 1]], t.deep);
-      put(g, cx + off + w - 1, y - 2, t.pale);
-      put(g, cx + off + w - 2, y - hh + 1, t.pale);
-      put(g, cx + off - w + 1, y - hh - 1, t.pale);
-    }
+  void bob;
+  // A rising diagonal coil. Five passes of level plates proved that a stack of bands reads as a pile
+  // of pots at 1x whatever the widths; the shape has to climb (0.76.178). Six plates step up and to
+  // the right, each smaller than the one below, on one cable, with the tail on the floor at the left
+  // and the head clear of the top plate at the right.
+  const n = 6;
+  const px0 = 11;
+  const py0 = ground - 7;
+  const stepX = 6;
+  const stepY = 5;
+  const rad = [6, 5.5, 5, 4.5, 4, 3.5];
+  // The cable first, so the plates sit on a body and the ink never splits.
+  for (let i = 0; i < n - 1; i++) {
+    thickLine(g, px0 + i * stepX, py0 - i * stepY, px0 + (i + 1) * stepX, py0 - (i + 1) * stepY, 4, t.dark);
+    thickLine(g, px0 + i * stepX, py0 - i * stepY, px0 + (i + 1) * stepX, py0 - (i + 1) * stepY, 2, t.base);
   }
-  // The spine ridge: a fin plate on the back of each plate, at that plate's own height and width.
-  for (let i = 0; i < 4; i++) {
-    const w = ringW[i];
-    const y = ringY[i];
-    const off = ringX[i];
-    rect(g, cx + off + w - 6, y - ringH[i] - 1, 4, 2, t.lit);
-    put(g, cx + off + w - 5, y - ringH[i] - 2, t.paleDark);
+  // The plates: rounded clay discs, smaller as the coil climbs, lit on the upper left, dark below.
+  for (let i = 0; i < n; i++) {
+    const cx2 = px0 + i * stepX;
+    const cy2 = py0 - i * stepY;
+    const r = rad[i];
+    const hh = Math.round(r * 0.72);
+    ellipse(g, cx2, cy2, r, hh, t.dark);
+    ellipse(g, cx2, cy2 - 1, r - 1, hh - 1, i % 2 === 0 ? t.base : mix(t.base, t.dark, 0.2));
+    ellipse(g, cx2 - 1, cy2 - 2, Math.max(2, Math.round(r) - 3), 1, t.lit);
+    put(g, Math.round(cx2 - r + 1), cy2 - 1, t.deep);
+    put(g, Math.round(cx2 + r - 1), cy2 + 1, t.deep);
+    // The cold arc, one per plate, on its outer edge at its own height.
+    put(g, Math.round(cx2 + r - 2), cy2 - 3, t.pale);
+    put(g, Math.round(cx2 + r - 2), cy2 - 4, t.paleDark);
   }
-  // The tail: the last ring curls out to the right and lies on the ground.
-  thickLine(g, cx + 10, ground - 5, cx + 18, ground - 3, 4, t.dark);
-  thickLine(g, cx + 10, ground - 5, cx + 18, ground - 3, 2, t.base);
-  put(g, cx + 20, ground - 3, t.pale);
-  // The neck: two segments of clay from the top ring up to the head, so the head sits on the coil and
-  // the coil is a body rather than a stack. 0.76.175.
-  thickLine(g, cx - 2, ground - 32, cx - 8, ground - 36, 6, t.dark);
-  thickLine(g, cx - 2, ground - 32, cx - 8, ground - 36, 4, t.base);
-  thickLine(g, cx - 8, ground - 36, cx - 13, ground - 39, 5, t.dark);
-  thickLine(g, cx - 8, ground - 36, cx - 13, ground - 39, 3, t.base);
-  put(g, cx - 6, ground - 35, t.lit);
-  put(g, cx - 12, ground - 38, t.lit);
-  // The head: raised at the left, blunt, jaw in two parts, a cold eye in the clay.
-  const hx = cx - 16;
-  const hy = by - 31;
-  poly(g, [[hx - 6, hy - 2], [hx + 7, hy - 4], [hx + 8, hy + 2], [hx - 5, hy + 4]], t.dark);
-  poly(g, [[hx - 5, hy - 1], [hx + 6, hy - 3], [hx + 7, hy + 1], [hx - 5, hy + 3]], t.base);
-  rect(g, hx - 7, hy - 5, 14, 2, t.lit);
-  // A fired crest, two spikes, above the head and clear of the top plate.
-  poly(g, [[hx + 1, hy - 5], [hx + 2, hy - 10], [hx + 5, hy - 5]], t.base);
-  poly(g, [[hx + 5, hy - 5], [hx + 8, hy - 8], [hx + 8, hy - 4]], t.base);
-  put(g, hx + 2, hy - 9, t.pale);
-  put(g, hx + 7, hy - 7, t.paleDark);
-  veEyes(g, hx + 1, hy - 1, 2, 3, 3, 2, t.pale);
-  rect(g, hx - 6, hy + 3, 15, 1, t.deep);
-  poly(g, [[hx - 5, hy + 4], [hx + 8, hy + 3], [hx + 7, hy + 7], [hx - 4, hy + 7]], t.dark);
-  for (const dx of [-3, 1]) put(g, hx + dx, hy + 5, t.paleDark);
-  // The humming: two short arcs standing off the rings, cold against the clay.
-  for (const [x, y] of [[cx - 14, ground - 20], [cx + 16, ground - 26]] as [number, number][]) {
-    put(g, x, y, t.pale);
-    put(g, x + 1, y - 1, t.pale);
-    put(g, x, y - 2, t.paleDark);
-  }
-  veGround(g, cx - 20, cx + 22, ground, '#1a2213');
-  ctx.geo = { cx, cy: ground - 18, rx: 18, ry: 22, hx: hx + 1, hy: hy - 1, hr: 8, legTop: ground - 6, ground };
+  // The tail: the bottom plate tapers to a point that lies on the floor at the left.
+  thickLine(g, px0 - 2, py0 + 1, px0 - 9, py0 + 3, 3, t.base);
+  put(g, px0 - 10, py0 + 3, t.pale);
+  put(g, px0 - 11, py0 + 3, t.lit);
+  // Two short legs of clay under the lower plates, so the coil stands and does not float.
+  rect(g, px0 + 3, py0 + 2, 3, ground - (py0 + 2), t.base);
+  rect(g, px0 + 9, py0 - stepY + 2, 3, ground - (py0 - stepY + 2), t.base);
+  // The head at the top of the diagonal, clear of the top plate: a crest of two spikes, two pale eyes
+  // with a brow over each, and a jaw of two parts.
+  const hcx = px0 + n * stepX + 1;
+  const hcy = py0 - (n - 1) * stepY - 4;
+  ellipse(g, hcx, hcy, 6, 5, t.dark);
+  ellipse(g, hcx, hcy - 1, 5, 4, t.base);
+  ellipse(g, hcx - 1, hcy - 3, 3, 1, t.lit);
+  poly(g, [[hcx - 4, hcy - 4], [hcx - 3, hcy - 10], [hcx, hcy - 4]], t.base);
+  poly(g, [[hcx + 1, hcy - 4], [hcx + 4, hcy - 9], [hcx + 5, hcy - 3]], t.base);
+  put(g, hcx - 3, hcy - 9, t.pale);
+  put(g, hcx + 4, hcy - 8, t.paleDark);
+  veEyes(g, hcx, hcy - 1, 2, 3, 3, 2, t.pale);
+  rect(g, hcx - 4, hcy + 4, 8, 1, t.deep);
+  put(g, hcx - 1, hcy + 5, t.dark);
+  put(g, hcx + 1, hcy + 5, t.dark);
+  veGround(g, cx0(), hcx + 8, ground, '#1a2213');
+  ctx.geo = { cx: px0 + 12, cy: py0 - 10, rx: 16, ry: 18, hx: hcx, hy: hcy - 1, hr: 7, legTop: py0 + 2, ground };
+  function cx0(): number { return px0 - 14; }
 }
 
 /* ------------------------------------------------------- the last Gloom line */
@@ -19896,6 +19873,16 @@ function veHollowling(ctx: Ctx): void {
   poly(g, [[cx - 8, by + 12], [cx - 10, by - 1], [cx - 5, by - 6], [cx + 5, by - 6], [cx + 10, by - 1], [cx + 8, by + 12]], t.base);
   poly(g, [[cx - 8, by + 12], [cx - 10, by - 1], [cx - 5, by - 6], [cx - 3, by + 2], [cx - 4, by + 12]], t.lit);
   for (const dx of [-7, -3, 1, 5]) poly(g, [[cx + dx, by + 12], [cx + dx + 2, by + 17], [cx + dx + 4, by + 12]], t.dark);
+  // The break that says coat and not sack: a lit hem band above the ragged edge, a belt line across
+  // the waist, and a lapel that opens in a V at the chest (0.76.178).
+  rect(g, cx - 9, by + 11, 19, 1, t.lit);
+  rect(g, cx - 9, by + 12, 19, 1, t.dark);
+  for (const dx of [-7, -3, 1, 5]) put(g, cx + dx + 1, by + 13, t.lit);
+  rect(g, cx - 10, by + 4, 21, 1, t.deep);
+  rect(g, cx - 7, by + 5, 14, 1, t.lit);
+  put(g, cx - 10, by + 4, t.dark);
+  put(g, cx + 10, by + 4, t.dark);
+  poly(g, [[cx - 4, by - 5], [cx, by + 2], [cx + 4, by - 5], [cx + 2, by - 5], [cx, by - 1], [cx - 2, by - 5]], t.deep);
   // The hood: a peak over the head, its opening a dark cave, and the keyhole mouth in the cave.
   const hx = cx;
   const hy = by - 2;
@@ -21525,6 +21512,56 @@ function voltStone(ctx: Ctx): void {
   }
 }
 
+
+/** Wildsign (Gale/Stone/Gloom): a signpost grown into a creature. A bark trunk on two root feet, two
+ *  side fans of dry brown, and a crown of teal fronds. The head point is the top of the trunk, so the
+ *  face pass puts the face on the vertical axis of the body (0.76.178). */
+function veWildsign(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 58;
+  const cx = 32;
+  const by = ground - 4 + bob;
+  const bark = p.body;
+  const barkDark = mix(p.body, p.dark, 0.45);
+  const barkLit = lighten(p.body, 0.22);
+  const frond = p.belly;
+  const frondLit = lighten(p.belly, 0.2);
+  const frondDark = mix(p.belly, p.dark, 0.35);
+  const fan = mix(p.dark, p.body, 0.35);
+  // The two root feet, splayed, so the trunk stands and is not floating.
+  for (const d of [-1, 1]) {
+    poly(g, [[cx + d * 4, by - 2], [cx + d * 11, by + 4], [cx + d * 10, by + 6], [cx + d * 3, by + 4]], barkDark);
+    put(g, cx + d * 10, by + 5, barkLit);
+  }
+  // The two side fans of dry brown, behind the trunk, one lower than the other.
+  poly(g, [[cx - 8, by - 26], [cx - 20, by - 30], [cx - 22, by - 14], [cx - 9, by - 12]], fan);
+  poly(g, [[cx + 8, by - 24], [cx + 21, by - 27], [cx + 22, by - 12], [cx + 9, by - 11]], fan);
+  for (let i = 0; i < 3; i++) {
+    put(g, cx - 17 + i, by - 27 + i * 4, barkLit);
+    put(g, cx + 16 - i, by - 25 + i * 4, barkLit);
+  }
+  // The trunk: a taper from a wide base to the shoulders, with three bark bands that break up the mass.
+  poly(g, [[cx - 9, by - 3], [cx - 7, by - 22], [cx - 4, by - 27], [cx + 4, by - 27], [cx + 7, by - 22], [cx + 9, by - 3]], bark);
+  poly(g, [[cx - 9, by - 3], [cx - 7, by - 22], [cx - 4, by - 27], [cx - 4, by - 3]], barkLit);
+  rect(g, cx + 6, by - 22, 3, 19, barkDark);
+  for (const y of [by - 8, by - 14, by - 20]) {
+    rect(g, cx - 7, y, 14, 1, barkDark);
+    put(g, cx - 6, y, barkLit);
+  }
+  // The crown: seven fronds, the middle one tallest, each with a lit edge and a dark root.
+  const fronds: [number, number][] = [[-9, -30], [-6, -35], [-2, -38], [2, -38], [6, -35], [9, -30], [0, -34]];
+  for (const [dx, dy] of fronds) {
+    const len = dy === -38 ? 9 : dy === -34 ? 7 : 6;
+    poly(g, [[cx + dx - 2, by - 26], [cx + dx + Math.sign(dx || 1) * 2, by + dy - len], [cx + dx + 2, by - 26]], frondDark);
+    poly(g, [[cx + dx - 1, by - 26], [cx + dx + Math.sign(dx || 1), by + dy - len + 1], [cx + dx + 1, by - 26]], frond);
+    put(g, cx + dx + Math.sign(dx || 1), by + dy - len + 1, frondLit);
+  }
+  rect(g, cx - 5, by - 27, 10, 2, frondDark);
+  rect(g, cx - 4, by - 27, 8, 1, frondLit);
+  veGround(g, cx - 20, cx + 22, ground, '#3b4a33');
+  // The head point is the top of the trunk, on its axis: this is what the face pass needs.
+  ctx.geo = { cx, cy: by - 16, rx: 9, ry: 14, hx: cx, hy: by - 24, hr: 7, legTop: by - 2, ground };
+}
 
 /** One entry point for the Volt hand plans. */
 function voltHand(ctx: Ctx): void {

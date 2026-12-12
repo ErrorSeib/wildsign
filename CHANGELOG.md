@@ -1,3 +1,20 @@
+## [0.76.178] — The fourth five: a signpost with a face, and a worm that climbs
+
+### Added
+- Wildsign has a bespoke plan now: a bark trunk on two root feet, two brown side fans and a crown of
+  fronds. The plan sets the head point on the trunk, so the face pass puts the face on the vertical
+  axis of the body instead of on an arm.
+
+### Changed
+- Arcwyrm: the live plan is the Volt hand plan, not the segment plan the last two passes edited. It
+  is redrawn as a rising diagonal coil: six plates that climb up and to the right, each smaller than
+  the one below, on one cable, with the tail on the floor and the head clear of the top plate.
+- Tidalisk: the family face on the fish head: a socket, two eyes in EYE_W with a pupil and one lit
+  pixel each, a brow over each, and a two-part mouth with a gap.
+- Hollowling: a lit hem band above the ragged edge, a belt line with a buckle pixel, and a lapel V,
+  so the coat reads as a coat on a creature and not a sack.
+- Art only: no stat, move, encounter, price, prop, person, room, tile or layout changed. No pack.
+
 ## [0.76.177] — The third five: the pillar that was never drawn, and a coiled worm
 
 ### Changed
