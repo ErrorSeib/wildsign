@@ -1,3 +1,17 @@
+## [0.76.185] — A mask for Hush, and a shell for Marlbug
+
+### Changed
+- Hush: a new plan, `hushVeil`. A coat with a torn hem and two sleeves, and a pale bone mask plate on the
+  hood with a socket cut into the plate and the family face inside it. The pre-drawn art is skipped.
+- Marlbug: the socket is cut into the body instead of hung at its edge, the back plates are raised by two
+  pixels and the tall plate by two more, so the back reads as a shell.
+- Shadeling: two puffs at the hem break the straight sides of the bell.
+- Pebblit: the socket loses one row top and bottom, so the stone keeps its mass.
+- Veilpup: each veil slit is one pixel wider.
+- Hollowling and Umbrawraith, from the next fresh look: both had bare eye spots with no pupil, brow or
+  mouth. Each now has a socket with the family face in it.
+- Art only: no stat, move, encounter, price, prop, person, room, tile or layout changed. No pack.
+
 ## [0.76.184] — A face in the top stone, and an oval mouth
 
 ### Changed

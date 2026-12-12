@@ -4620,7 +4620,7 @@ function pebblitCobble(ctx: Ctx): void {
   thickLine(g, 25, cy - 6, 37, cy - 6, 1, edge);
   // A socket cut into the top stone, with the family face in it, so the face is not lost between the
   // stones at 1x (0.76.184).
-  rect(g, 26, cy - 5, 11, 7, mix(mid, INK, 0.55));
+  rect(g, 26, cy - 4, 11, 7, mix(mid, INK, 0.55));
   gloomFace(g, 31, cy - 1, p);
   // The stone keeps one lit facet on each side of the socket, so it is a cobble and not a box.
   poly(g, [[21, cy - 2], [24, cy - 4], [25, cy + 1], [22, cy + 3]], lit);
@@ -4886,8 +4886,9 @@ function marlbugGrub(ctx: Ctx): void {
   // Four thin silt plates along the back, each 2 px thick.
   for (let i = 0; i < 4; i++) {
     const x = 20 + i * 6;
-    poly(g, [[x, cy - 2], [x + 1, cy - 5], [x + 5, cy - 5], [x + 6, cy - 2]], i % 2 === 0 ? lit : mid);
-    thickLine(g, x + 1, cy - 5, x + 5, cy - 5, 1, edge);
+    // Raised by two pixels in 0.76.185, so the back reads as a shell and not a flat grub line.
+    poly(g, [[x, cy - 2], [x + 1, cy - 7], [x + 5, cy - 7], [x + 6, cy - 2]], i % 2 === 0 ? lit : mid);
+    thickLine(g, x + 1, cy - 7, x + 5, cy - 7, 1, edge);
   }
   // The soft body: a low grub, straight edges but thin, with six short legs.
   poly(g, [[18, cy + 4], [19, cy - 2], [26, cy - 4], [38, cy - 3], [43, cy + 1], [41, cy + 5], [22, cy + 6]], mid);
@@ -4895,12 +4896,12 @@ function marlbugGrub(ctx: Ctx): void {
   for (const x of [22, 27, 32, 37]) rect(g, x, cy + 5, 1, ground - cy - 5, edge);
   // One plate stands taller than the rest, so the profile is not a flat grub line beside Duskwisp's
   // cowl (0.76.184).
-  poly(g, [[28, cy - 2], [29, cy - 8], [34, cy - 8], [35, cy - 2]], lit);
-  thickLine(g, 29, cy - 8, 34, cy - 8, 1, edge);
-  put(g, 30, cy - 7, lighten(lit, 0.25));
-  // A socket in the body, with the family face in it.
-  rect(g, 34, cy - 3, 9, 7, mix(mid, INK, 0.5));
-  gloomFace(g, 38, cy, p);
+  poly(g, [[28, cy - 2], [29, cy - 10], [34, cy - 10], [35, cy - 2]], lit);
+  thickLine(g, 29, cy - 10, 34, cy - 10, 1, edge);
+  put(g, 30, cy - 9, lighten(lit, 0.25));
+  // A socket cut into the body, not hung at its edge, with the family face in it (0.76.185).
+  rect(g, 33, cy - 1, 9, 6, mix(mid, INK, 0.5));
+  gloomFace(g, 37, cy + 2, p);
   rect(g, 18, ground - 1, 26, 1, edge);
   void frame;
   ctx.geo = { cx: 30, cy, rx: 13, ry: 5, hx: 41, hy: cy - 1, hr: 5, legTop: cy + 5, ground };
@@ -16055,6 +16056,10 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     'Marlbug',
     // 0.76.184: the fresh look. Both had a face made of blocks; the plans carry the family face now.
     'Dimmoth', 'Veilpup',
+    // 0.76.185: Hush had a face of red dashes in a black void. Its new plan draws the mask and the face.
+    'Hush',
+    // 0.76.185: the next fresh look. The family face replaces two bare eye spots in each.
+    'Hollowling', 'Umbrawraith',
   ]);
   const generated = SKIP_GENERATED.has(species.name) ? null : generatedGrid(species.name, frame, mood);
   if (generated) {
@@ -16156,6 +16161,15 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     // 0.76.183: the mouth is the animal. Rewritten from the field note after the wedge of 0.76.182, and
     // forced first so the route branch for a gulper cannot shadow it.
     gulpMouth(ctx);
+  } else if (species.name === 'Hollowling' && activeMode() !== 'old') {
+    // 0.76.185: the face was lost in the hood. The hood holds a socket and the family face.
+    hollowlingHood(ctx);
+  } else if (species.name === 'Umbrawraith' && activeMode() !== 'old') {
+    // 0.76.185: the eyes were white slits with no pupil. A socket and the family face.
+    umbrawraithSmoke(ctx);
+  } else if (species.name === 'Hush' && activeMode() !== 'old') {
+    // 0.76.185: a coat, a pale mask plate on the hood, and the family face in a socket cut into it.
+    hushVeil(ctx);
   } else if (species.name === 'Dimmoth' && activeMode() !== 'old') {
     // 0.76.184: the fresh look found the face was two white blocks. A socket holds the family face.
     dimmothFold(ctx);
@@ -17241,10 +17255,49 @@ function shadelingMist(ctx: Ctx): void {
     put(g, 32 + d * 4, cy - 4, INK);
   }
   gloomFace(g, 32, cy - 1, p);
+  // Two puffs at the hem break the straight sides of the bell (0.76.185).
+  for (const [x, r] of [[24, 4], [40, 4]] as [number, number][]) {
+    ellipse(g, x, cy + 6, r, r - 1, fill);
+    shadowRim(g, [[x - r, cy + 6], [x - 2, cy + 6 - r + 1], [x + 2, cy + 6 - r + 1], [x + r, cy + 6]], rim);
+  }
   // A hem of two torn wisps below, not a fan of tongues.
   poly(g, [[26, cy + 7], [30, cy + 12], [34, cy + 6]], mix(fill, p.dark, 0.3));
   poly(g, [[36, cy + 7], [38, cy + 11], [41, cy + 6]], mix(fill, p.dark, 0.3));
   rect(g, 23, ground - 1, 24, 1, mix(p.dark, INK, 0.5));
+}
+
+/** Hush: the sound the valley did not make. A coat with a torn hem, and a pale mask plate on the hood
+ *  with a socket cut into it and the family face inside. 0.76.185. */
+function hushVeil(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const cy = ground - 26 + bob;
+  const fill = mix(p.dark, INK, 0.45);
+  const rim = lighten(p.belly, 0.25);
+  const bone = lighten(p.belly, 0.15);
+  // The coat: shoulders, straight sides, a hem that is wider than the shoulders.
+  poly(g, [[27, cy + 6], [30, cy], [36, cy], [39, cy + 6], [42, cy + 22], [24, cy + 22]], fill);
+  shadowRim(g, [[27, cy + 6], [30, cy], [36, cy], [39, cy + 6]], rim);
+  // Two sleeves, one lifted, so it is a figure and not a bell.
+  rect(g, 22, cy + 8, 4, 10, fill);
+  thickLine(g, 40, cy + 8, 45, cy + 4, 2, fill);
+  put(g, 46, cy + 3, rim);
+  // The hem: five tatters, counted, cut straight up into the coat.
+  for (let i = 0; i < 5; i++) {
+    const x = 25 + i * 4;
+    poly(g, [[x, cy + 23], [x + 2, cy + 18], [x + 4, cy + 23]], mix(fill, p.dark, 0.3));
+  }
+  // The mask plate: a pale oval on the hood, with a socket cut into it.
+  ellipse(g, 33, cy + 7, 8, 9, mix(fill, INK, 0.6));
+  ellipse(g, 33, cy + 7, 7, 8, bone);
+  ellipse(g, 33, cy + 7, 6, 7, mix(bone, INK, 0.45));
+  // The family face, inside the socket in the mask.
+  gloomFace(g, 33, cy + 7, p);
+  // Two marks under the mask, cut into the plate, so the mask reads as a mask and not a head.
+  put(g, 30, cy + 15, mix(bone, INK, 0.45));
+  put(g, 36, cy + 15, mix(bone, INK, 0.45));
+  rect(g, 24, ground - 1, 19, 1, mix(p.dark, INK, 0.5));
+  ctx.geo = { cx: 33, cy, rx: 9, ry: 16, hx: 33, hy: cy + 7, hr: 8, legTop: cy + 22, ground };
 }
 
 /** Duskwisp: five mist puffs and a torn skirt, twice the count of the shade. */
@@ -17280,7 +17333,7 @@ function hollowlingHood(ctx: Ctx): void {
   const cy = ground - 24 + bob;
   const fill = mix(p.dark, INK, 0.42);
   const rim = lighten(p.belly, 0.25);
-  const glow = lighten(p.belly, 0.35);
+
   const bone = lighten(p.belly, 0.15);
 
   // Cloak: a straight-sided hood, flat hem, two thin arms.
@@ -17294,7 +17347,9 @@ function hollowlingHood(ctx: Ctx): void {
     rect(g, 31, y, 7, 1, bone);
     rect(g, 31, y + 1, 7, 1, p.dark);
   }
-  shadowEyes(g, 31, cy + 5, 5, glow);
+  // A socket high in the hood, with the family face in it (0.76.185).
+  rect(g, 27, cy + 2, 13, 7, mix(fill, INK, 0.5));
+  gloomFace(g, 34, cy + 5, p);
   rect(g, 29, ground - 1, 12, 1, mix(p.dark, INK, 0.5));
 }
 
@@ -17344,7 +17399,7 @@ function veilpupCloth(ctx: Ctx): void {
   shadowRim(g, [[24, cy - 4], [38, cy - 6]], rim);
   for (let i = 0; i < 3; i++) {
     const x = 28 + i * 4;
-    rect(g, x, cy + 1, 1, 6, p.dark);
+    rect(g, x, cy + 1, 2, 6, p.dark);
     put(g, x, cy + 7, rim);
   }
   for (const x of [22, 28, 36, 43]) rect(g, x, cy + 9, 2, ground - cy - 9, mix(p.dark, fill, 0.4));
@@ -17537,7 +17592,7 @@ function umbrawraithSmoke(ctx: Ctx): void {
   const cy = ground - 30 + bob;
   const fill = mix(p.dark, INK, 0.42);
   const rim = lighten(p.belly, 0.25);
-  const glow = lighten(p.belly, 0.35);
+
 
   // A column that widens at the base and breaks into one torn edge at the top.
   poly(g, [[22, cy + 30], [26, cy + 8], [32, cy - 2], [38, cy + 6], [42, cy + 30]], fill);
@@ -17549,7 +17604,9 @@ function umbrawraithSmoke(ctx: Ctx): void {
     poly(g, [[32 + d * 16, cy + 2], [32 + d * 20, cy - 2], [32 + d * 18, cy + 4]], fill);
     put(g, 32 + d * 20, cy - 2, rim);
   }
-  shadowEyes(g, 29, cy + 10, 5, glow);
+  // A socket in the column, with the family face in it, so the eyes have a pupil and a brow (0.76.185).
+  rect(g, 27, cy + 7, 12, 8, mix(fill, INK, 0.5));
+  gloomFace(g, 33, cy + 11, p);
   // Seven tatters, counted, along the hem, cut upward.
   for (let i = 0; i < 7; i++) {
     const x = 23 + i * 3;
