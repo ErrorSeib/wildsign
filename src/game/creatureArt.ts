@@ -8070,42 +8070,58 @@ function coralThicket(ctx: Ctx): void {
 function gulpMouth(ctx: Ctx): void {
   const { g, p, bob, frame } = ctx;
   const ground = 60;
-  const cy = ground - 18 + bob;
-  const yawn = frame === 3 || frame === 6 ? 1 : 0;
-  // The body: a short sack, well behind the jaw and narrower than it.
-  ellipse(g, 26, cy + 3, 9, 8, p.dark);
-  poly(g, [[18, cy + 4], [12, cy + 8], [15, cy + 11], [22, cy + 9]], p.dark);
-  // The hinge and the pedestal: one solid mass from the sack down to the ground and forward into both
-  // jaws, so the mouth and the feet cannot come free of the body on the hurt warp (0.76.182).
-  rect(g, 28, cy - 3, 9, 11, p.dark);
-  rect(g, 29, cy - 2, 7, 9, p.body);
-  rect(g, 25, cy + 8, 8, ground - cy - 8, p.body);
-  rect(g, 26, cy + 9, 6, ground - cy - 9, p.dark);
-  rect(g, 24, ground - 1, 12, 1, INK);
-  // The jaw: an open wedge, 20 wide at the mouth, hinged at the back.
-  poly(g, [[33, cy - 8 - yawn], [59, cy - 13 - yawn], [59, cy - 4], [33, cy + 3]], p.body);
-  poly(g, [[34, cy - 6 - yawn], [57, cy - 10 - yawn], [57, cy - 3], [34, cy + 2]], mix(p.dark, INK, 0.5));
-  // The lower jaw, sloped, so the gap between the two opens like a mouth.
-  poly(g, [[34, cy + 3], [56, cy - 3], [54, cy + 2], [34, cy + 7]], p.body);
-  rect(g, 34, cy + 2, 21, 1, INK);
-  // Pale inside the mouth: two pixels of throat, so the gap is not a flat hole.
-  rect(g, 38, cy - 2 - yawn, 6, 2, mix(p.belly, p.body, 0.35));
-  // Teeth: three 2 px blocks on the upper jaw, the only hard edge on the animal.
-  for (const x of [44, 48, 52]) rect(g, x, cy - 2 - yawn, 2, 2, p.belly);
-  // The family face on the sack, above and behind the jaw: a socket, two eyes in EYE_W with a pupil and
-  // one lit pixel each, a brow over each, and a mouth of two parts. The jaw is still the widest thing,
-  // which is what the field note asks for (0.76.182).
-  rect(g, 24, cy - 3, 11, 5, mix(p.dark, INK, 0.45));
-  for (const ex of [25, 31]) {
-    rect(g, ex, cy - 2, 2, 3, EYE_W);
-    rect(g, ex + 1, cy - 1, 1, 2, INK);
-    put(g, ex, cy - 2, '#ffffff');
-    rect(g, ex - 1, cy - 3, 3, 1, INK);
+  const yawn = frame === 3 || frame === 6 ? 2 : 0;
+  const edge = mix(p.dark, INK, 0.5);
+  const mcx = 31 + Math.round(bob / 3);
+  const mcy = 28 + bob;
+  const rx = 18 + yawn;
+  const ry = 15 + yawn;
+  // A floating mouth that opens at the viewer: an outer lip ring, a pale inner lip, a dark cavity, and
+  // teeth that point in from the rim. The mouth is the whole animal; the body is a small sack under it,
+  // an afterthought, as the field note says (0.76.183).
+  ellipse(g, mcx, mcy, rx + 1, ry + 1, edge);
+  ellipse(g, mcx, mcy, rx, ry, p.light);
+  ellipse(g, mcx, mcy + 1, rx - 3, ry - 3, p.belly);
+  ellipse(g, mcx + 1, mcy + 1, rx - 5, ry - 5, mix(p.dark, INK, 0.6));
+  // Teeth: six pale blocks rooted in the inner lip, pointing at the centre.
+  for (let i = 0; i < 6; i++) {
+    const ang = (i / 6) * Math.PI * 2 + 0.26;
+    const bx = Math.round(mcx + Math.cos(ang) * (rx - 6));
+    const by = Math.round(mcy + Math.sin(ang) * (ry - 5));
+    const tx = Math.round(mcx + Math.cos(ang) * (rx - 10));
+    const ty = Math.round(mcy + Math.sin(ang) * (ry - 8));
+    thickLine(g, bx, by, tx, ty, 1, p.light);
   }
-  rect(g, 27, cy + 1, 2, 1, INK);
-  rect(g, 30, cy + 1, 2, 1, INK);
-  put(g, 29, cy + 2, p.dark);
-  ctx.geo = { cx: 38, cy, rx: 20, ry: 10, hx: 36, hy: cy - 9, hr: 7, legTop: cy + 6, ground };
+  // The family face inside the cavity: a socket on the throat, two eyes in EYE_W with a pupil and one
+  // lit pixel each, a brow over each, and a mouth of two parts below (0.76.183).
+  const hx = mcx - 1;
+  const hy = mcy - 2;
+  rect(g, hx - 5, hy - 4, 12, 7, mix(p.dark, INK, 0.4));
+  for (const ex of [hx - 4, hx + 2]) {
+    rect(g, ex, hy - 2, 3, 3, EYE_W);
+    rect(g, ex + 1, hy - 1, 1, 2, INK);
+    put(g, ex, hy - 2, '#ffffff');
+    rect(g, ex - 1, hy - 4, 5, 1, INK);
+  }
+  rect(g, hx - 3, hy + 3, 2, 1, p.light);
+  rect(g, hx + 1, hy + 3, 2, 1, p.light);
+  put(g, hx, hy + 4, mix(p.dark, INK, 0.45));
+  // The body: a short thick neck under the lower lip and a small round sack on the ground, with one fin
+  // and a tail. Narrower than the mouth at every point, so the mouth stays the dominant shape.
+  const neck = mcy + ry - 3;
+  rect(g, mcx - 3, neck, 7, 7, p.dark);
+  rect(g, mcx - 2, neck, 5, 7, p.body);
+  ellipse(g, mcx - 1, neck + 12, 10, 8, p.dark);
+  ellipse(g, mcx - 1, neck + 11, 9, 7, p.body);
+  ellipse(g, mcx - 4, neck + 9, 4, 3, p.light);
+  rect(g, mcx - 6, neck + 15, 5, ground - neck - 15, p.dark);
+  poly(g, [[mcx - 9, neck + 6], [mcx - 14, neck + 2], [mcx - 10, neck + 11]], p.dark);
+  poly(g, [[mcx + 7, neck + 9], [mcx + 15, neck + 13], [mcx + 8, neck + 15]], p.dark);
+  rect(g, mcx - 12, ground - 1, 26, 1, edge);
+  // The rim highlight and one shade at the hinge, so the ring reads as a lip and not a flat circle.
+  thickLine(g, mcx - rx + 3, mcy - 2, mcx - rx + 5, mcy + 6, 1, p.light);
+  put(g, mcx + rx - 4, mcy - 4, p.belly);
+  ctx.geo = { cx: mcx, cy: mcy, rx: rx, ry: ry, hx, hy: hy - 1, hr: 7, legTop: neck + 13, ground };
 }
 
 function mawSlot(ctx: Ctx): void {
@@ -16012,9 +16028,10 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     // 0.76.179: Nightwarden's pre-drawn art is a dark mass with no readable face. Its code plan draws the
     // tall coat, the lantern seam and the shadow eyes the field note asks for.
     'Nightwarden',
-    // 0.76.182: Snowveil's pre-drawn art is skipped below in favour of snowCurtain. Gulpip was tried
-    // and reverted: its code plan read as a blue wedge, worse than the art it replaced.
-    'Snowveil',
+    // 0.76.183: hand-drawn code art is the goal. Snowveil and Gulpip are drawn by their plans.
+    'Snowveil', 'Gulpip',
+    // 0.76.183: the four dark species whose faults are named in the brief are drawn in code now.
+    'Shadeling', 'Sablet', 'Grimlet', 'Nocturne',
   ]);
   const generated = SKIP_GENERATED.has(species.name) ? null : generatedGrid(species.name, frame, mood);
   if (generated) {
@@ -16112,7 +16129,23 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     activeMode() === 'old' || VERDANT_EVO.has(species.name) || BIRD_EVO.has(species.name) || TIDE_EVO.has(species.name) || VS_EVO.has(species.name) || SLAG_EVO.has(species.name) || SLAG_LANDMARK.has(species.name) || FROST_HAND.has(species.name) || GLOOM_HAND.has(species.name) || DARK_HAND.has(species.name) || VOLT_HAND.has(species.name)
       ? undefined
       : ROUTE_HAND[species.name];
-  if (species.name === 'Snowveil' && activeMode() !== 'old') {
+  if (species.name === 'Gulpip' && activeMode() !== 'old') {
+    // 0.76.183: the mouth is the animal. Rewritten from the field note after the wedge of 0.76.182, and
+    // forced first so the route branch for a gulper cannot shadow it.
+    gulpMouth(ctx);
+  } else if (species.name === 'Shadeling' && activeMode() !== 'old') {
+    // 0.76.183: the horns folded into the head in the faint squash. They are drawn clear of the crown.
+    shadelingMist(ctx);
+  } else if (species.name === 'Sablet' && activeMode() !== 'old') {
+    // 0.76.183: the mask and the tail overlapped. The tail lies back on the floor; the mask is edged.
+    sabletMask(ctx);
+  } else if (species.name === 'Grimlet' && activeMode() !== 'old') {
+    // 0.76.183: the teeth merged with the face. One row of ink mouth interior separates them.
+    grimletTeeth(ctx);
+  } else if (species.name === 'Nocturne' && activeMode() !== 'old') {
+    // 0.76.183: the face lost its edge against the coat. A socket gives it one.
+    nocturneSpine(ctx);
+  } else if (species.name === 'Snowveil' && activeMode() !== 'old') {
     // 0.76.182: the pair Gulpip vs Snowveil sat at 0.899 in attack f0. Gulpip's redraw was worse; this
     // redraw of Snowveil is the other way in. The curtain is the field note: vertical folds, a cut hem.
     snowCurtain(ctx);
@@ -17134,21 +17167,43 @@ function shadowEyes(g: Grid, x: number, y: number, gap: number, glow: string): v
   put(g, x + gap, y - 1, INK);
 }
 
-/** Shadeling: a small shade of three mist puffs under two glowing eyes. */
+/** The family face for a dark species: a socket, two eyes in EYE_W with a pupil and one lit pixel,
+ *  a brow over each, and a two-part mouth. Used by the four species drawn in code from 0.76.183. */
+function gloomFace(g: Grid, hx: number, hy: number, p: { belly: string; dark: string; body: string }): void {
+  rect(g, hx - 5, hy - 3, 11, 7, mix(p.dark, INK, 0.5));
+  for (const ex of [hx - 3, hx + 1]) {
+    rect(g, ex, hy - 1, 2, 2, EYE_W);
+    put(g, ex + 1, hy, INK);
+    put(g, ex, hy - 1, '#ffffff');
+    rect(g, ex - 1, hy - 3, 4, 1, mix(p.dark, INK, 0.3));
+  }
+  rect(g, hx - 2, hy + 3, 2, 1, p.belly);
+  rect(g, hx + 1, hy + 3, 2, 1, p.belly);
+  put(g, hx - 3, hy + 2, mix(p.belly, p.dark, 0.4));
+}
+
+/** Shadeling: a small shade of three mist puffs. */
 function shadelingMist(ctx: Ctx): void {
   const { g, p, bob } = ctx;
   const ground = 60;
   const cy = ground - 11 + bob;
   const fill = mix(p.dark, INK, 0.62);
   const rim = lighten(p.belly, 0.25);
-  const glow = lighten(p.belly, 0.35);
+
   // Three puffs, counted, each with the rim on top only and no even teeth.
   const puffs: [number, number, number][] = [[25, cy + 2, 5], [32, cy - 1, 6], [39, cy + 2, 5]];
   for (const [x, y, r] of puffs) {
     ellipse(g, x, y, r, r - 1, fill);
     shadowRim(g, [[x - r, y], [x - 2, y - r], [x + 2, y - r], [x + r, y]], rim);
   }
-  shadowEyes(g, 29, cy - 2, 5, glow);
+  // Two horns, drawn after the puffs and rooted on the crown with one ink pixel under each, so the
+  // faint squash cannot fold them into the head (0.76.183).
+  for (const d of [-1, 1]) {
+    thickLine(g, 32 + d * 4, cy - 5, 32 + d * 6, cy - 12, 1, fill);
+    thickLine(g, 32 + d * 6, cy - 12, 32 + d * 5, cy - 15, 1, rim);
+    put(g, 32 + d * 4, cy - 4, INK);
+  }
+  gloomFace(g, 32, cy - 1, p);
   // A hem of two torn wisps below, not a fan of tongues.
   poly(g, [[26, cy + 7], [30, cy + 12], [34, cy + 6]], mix(fill, p.dark, 0.3));
   poly(g, [[36, cy + 7], [38, cy + 11], [41, cy + 6]], mix(fill, p.dark, 0.3));
@@ -17347,21 +17402,23 @@ function sabletMask(ctx: Ctx): void {
   const fill = mix(p.dark, INK, 0.42);
   const rim = lighten(p.belly, 0.25);
   const bone = lighten(p.belly, 0.15);
-  const glow = lighten(p.belly, 0.35);
+
   ellipse(g, 30, cy + 3, 14, 6, fill);
   ellipse(g, 45, cy - 1, 7, 6, fill);
   shadowRim(g, [[17, cy + 1], [24, cy - 3], [36, cy - 3], [41, cy - 1]], rim);
-  // Bone mask over the face, with the eyes cut inside it.
-  poly(g, [[42, cy - 6], [50, cy - 5], [51, cy + 1], [44, cy + 2]], bone);
-  rect(g, 45, cy - 3, 2, 2, p.dark);
-  rect(g, 48, cy - 3, 2, 2, p.dark);
-  put(g, 45, cy - 2, glow);
-  put(g, 48, cy - 2, glow);
+  // The tail lies along the floor at the far back, four pixels clear of the mask (0.76.183).
+  rect(g, 11, cy + 11, 8, 2, fill);
+  put(g, 10, cy + 11, rim);
+  put(g, 19, cy + 12, rim);
+  // Bone mask over the face, with the eyes cut inside it, drawn last and edged in ink so the tail and
+  // the mask can never merge on any frame (0.76.183).
+  poly(g, [[41, cy - 7], [51, cy - 6], [52, cy + 3], [43, cy + 4]], mix(p.dark, INK, 0.6));
+  poly(g, [[42, cy - 6], [50, cy - 5], [51, cy + 2], [44, cy + 3]], bone);
+  gloomFace(g, 46, cy - 1, p);
   for (const [x, d] of [[43, -1], [49, 1]]) thickLine(g, x, cy - 8, x + d * 2, cy - 12, 1, fill);
   // Three bone claws, counted, on the front paw.
   for (let i = 0; i < 3; i++) put(g, 43 + i * 2, cy + 4, bone);
   for (const x of [21, 27, 36, 42]) rect(g, x, cy + 7, 2, ground - cy - 7, mix(p.dark, fill, 0.4));
-  rect(g, 16, cy + 2, 5, 2, fill);
   rect(g, 18, ground - 1, 26, 1, mix(p.dark, INK, 0.5));
 }
 
@@ -17373,7 +17430,7 @@ function grimletTeeth(ctx: Ctx): void {
   const fill = mix(p.dark, INK, 0.42);
   const rim = lighten(p.belly, 0.25);
   const bone = lighten(p.belly, 0.15);
-  const glow = lighten(p.belly, 0.35);
+
   // Small body, big hood, one hooked arm.
   poly(g, [[26, cy + 6], [30, cy - 3], [36, cy - 3], [40, cy + 6], [39, cy + 14], [27, cy + 14]], fill);
   shadowRim(g, [[26, cy + 6], [30, cy - 3], [36, cy - 3], [40, cy + 6]], rim);
@@ -17381,10 +17438,12 @@ function grimletTeeth(ctx: Ctx): void {
   thickLine(g, 40, cy + 8, 46, cy + 4, 2, fill);
   thickLine(g, 46, cy + 4, 45, cy + 9, 1, fill);
   put(g, 45, cy + 3, rim);
-  // Three bone teeth, counted, in a dark mouth.
-  rect(g, 29, cy + 8, 7, 3, p.dark);
+  // Three bone teeth, counted, in a dark mouth. One row of INK between the teeth and the face keeps
+  // them apart at 1x (0.76.183).
+  rect(g, 28, cy + 7, 10, 4, mix(p.dark, INK, 0.7));
   for (let i = 0; i < 3; i++) poly(g, [[29 + i * 2, cy + 8], [30 + i * 2, cy + 11], [31 + i * 2, cy + 8]], bone);
-  shadowEyes(g, 30, cy + 4, 4, glow);
+  rect(g, 28, cy + 7, 10, 1, INK);
+  gloomFace(g, 33, cy + 2, p);
   for (const x of [29, 35]) rect(g, x, cy + 14, 2, ground - cy - 14, mix(p.dark, fill, 0.4));
   rect(g, 26, ground - 1, 14, 1, mix(p.dark, INK, 0.5));
 }
@@ -17397,15 +17456,16 @@ function nocturneSpine(ctx: Ctx): void {
   const fill = mix(p.dark, INK, 0.42);
   const rim = lighten(p.belly, 0.25);
   const bone = lighten(p.belly, 0.15);
-  const glow = lighten(p.belly, 0.35);
+
   // One cable body in a shallow S, then the plates sit on it: the ink never splits.
   const ys = [0, -3, -5, -6, -5, -3, 0];
   for (let i = 0; i < 6; i++) {
     thickLine(g, 10 + i * 7, base - 8 + ys[i], 17 + i * 7, base - 8 + ys[i + 1], 3, fill);
   }
   shadowRim(g, [[10, base - 11], [24, base - 16], [38, base - 17], [52, base - 12]], rim);
-  ellipse(g, 60, base - 11, 5, 4, fill);
-  shadowEyes(g, 58, base - 12, 3, glow);
+  ellipse(g, 58, base - 11, 8, 6, fill);
+  ellipse(g, 58, base - 11, 6, 5, mix(fill, p.dark, 0.45));
+  gloomFace(g, 58, base - 11, p);
   // Five bone spikes, counted, along the spine, each curved with a bright tip.
   for (let i = 0; i < 5; i++) {
     const x = 18 + i * 8;

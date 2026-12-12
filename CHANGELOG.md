@@ -1,3 +1,18 @@
+## [0.76.183] — A mouth that opens at you, and four dark faces given an edge
+
+### Changed
+- Gulpip: drawn in code from its field note. The mouth is the whole animal — an outer lip ring, a
+  pale inner lip, a dark cavity and six teeth that point in from the rim — and the body is a small
+  sack on a short neck under it, with two fins. The family face sits inside the cavity. The wedge of
+  0.76.182 is gone and the redraw was kept, not reverted.
+- Shadeling: the pre-drawn art is skipped. The code plan draws three mist puffs with two horns on the
+  crown, rooted one ink pixel above the fill so the faint squash cannot fold them into the head.
+- Sablet: the tail lies along the floor at the far back, four pixels clear of the bone mask, and the
+  mask is drawn last with an ink edge, so the two can never meet on any frame.
+- Grimlet: one row of ink mouth interior sits between the teeth and the face, so the teeth read at 1x.
+- Nocturne: the head carries a socket, so the face has an edge against the coat.
+- Art only: no stat, move, encounter, price, prop, person, room, tile or layout changed. No pack.
+
 ## [0.76.182] — Snowveil in code, and a face that sits in the snout
 
 ### Changed
