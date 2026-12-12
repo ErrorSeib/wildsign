@@ -1,3 +1,16 @@
+## [0.76.188] — The last creature fault, and a survey of the people
+
+### Changed
+- Flintlet: raised two pixels, so the chip does not read as a pebble at 1x.
+- Gritling: its plan was redrawn at the pre-drawn scale, with brows, a two-part mouth, a pale crown and
+  a darker mass. At 1x it still read worse than the pre-drawn art, so it was reverted. Its pre-drawn
+  art stays. This closes the creature fault list with that one open.
+- Hush, Veilmoth, Mawtide: looked at 1x and left alone. No change was needed.
+- Survey only, no drawing: `docs/people-survey.md` and the handoff record how people and props are
+  drawn, the sprite sizes, the 47 placed NPCs with their rooms and tiles, and the three prop kinds that
+  no map places.
+- Art only: no stat, move, encounter, price, prop, person, room, tile or layout changed. No pack.
+
 ## [0.76.187] — The crown holds, and three faces get a socket
 
 ### Changed

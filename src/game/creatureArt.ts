@@ -4698,30 +4698,38 @@ function titanslateQuarry(ctx: Ctx): void {
 function gritlingLump(ctx: Ctx): void {
   const { g, p, bob, frame } = ctx;
   const ground = 60;
-  const cy = ground - 11 + bob;
-  const mid = mix(p.body, p.belly, 0.3);
+  // Raised three pixels and widened in 0.76.188: at 1x the old plan read smaller and flatter than the
+  // pre-drawn art it replaces.
+  const cy = ground - 14 + bob;
+  const mid = mix(p.dark, p.body, 0.35);
   const lit = lighten(mid, 0.2);
+  const crown = lighten(p.belly, 0.3);
   const edge = mix(p.dark, INK, 0.5);
   // Three counted pebbles at the feet, spaced, not scattered.
   for (const [x, w] of [[20, 4], [27, 3], [35, 4]] as [number, number][]) {
     poly(g, [[x, ground - 1], [x + 1, ground - 3], [x + w - 1, ground - 3], [x + w, ground - 1]], lit);
     thickLine(g, x + 1, ground - 3, x + w - 1, ground - 3, 1, edge);
   }
-  // The lump: four faces, and two arms of two segments each.
-  poly(g, [[24, cy + 6], [25, cy - 4], [31, cy - 8], [38, cy - 5], [39, cy + 5], [31, cy + 8]], mid);
-  stoneFace(g, 26, cy - 4, 7, 8, lit, lighten(mid, 0.08), edge);
-  stoneFace(g, 33, cy - 4, 6, 8, lit, mid, edge);
+  // The lump: a taller mass with a crown of grit, four faces, and two arms of two segments each.
+  poly(g, [[21, cy + 9], [22, cy - 5], [27, cy - 12], [36, cy - 12], [41, cy - 4], [41, cy + 8], [31, cy + 11]], mid);
+  stoneFace(g, 23, cy - 4, 9, 11, lit, lighten(mid, 0.08), edge);
+  stoneFace(g, 32, cy - 5, 9, 12, lit, mid, edge);
+  // A crown of two chips, so the top is not a flat edge.
+  poly(g, [[27, cy - 12], [29, cy - 16], [32, cy - 12]], crown);
+  poly(g, [[33, cy - 12], [36, cy - 15], [38, cy - 10]], crown);
+  thickLine(g, 27, cy - 12, 29, cy - 16, 1, edge);
+  thickLine(g, 33, cy - 12, 36, cy - 15, 1, edge);
   for (const [x, dir] of [[24, -1], [39, 1]] as [number, number][]) {
     thickLine(g, x, cy - 1, x + dir * 6, cy - 4, 2, mid);
     poly(g, [[x + dir * 6, cy - 6], [x + dir * 9, cy - 4], [x + dir * 6, cy - 1]], lit);
     thickLine(g, x + dir * 6, cy - 6, x + dir * 9, cy - 4, 1, edge);
   }
-  // A socket cut into the lump, with the family face in it (0.76.187). The old face was two ink dots.
-  rect(g, 27, cy - 6, 11, 7, mix(mid, INK, 0.5));
-  gloomFace(g, 32, cy - 3, p);
+  // A socket cut into the lump, with the family face in it, brows and a two-part mouth included.
+  rect(g, 26, cy - 6, 11, 7, mix(mid, INK, 0.5));
+  gloomFace(g, 31, cy - 3, p);
   rect(g, 19, ground - 1, 22, 1, edge);
   void frame;
-  ctx.geo = { cx: 31, cy, rx: 9, ry: 8, hx: 31, hy: cy - 2, hr: 5, legTop: cy + 6, ground };
+  ctx.geo = { cx: 31, cy, rx: 11, ry: 11, hx: 31, hy: cy - 3, hr: 6, legTop: cy + 9, ground };
 }
 
 /** Shalefist: fists set into flat slabs, back a ridge of loose shale. */
@@ -4823,7 +4831,8 @@ function bedrockonOutcrop(ctx: Ctx): void {
 function flintletChip(ctx: Ctx): void {
   const { g, p, bob, frame } = ctx;
   const ground = 60;
-  const cy = ground - 10 + bob;
+  // Raised two pixels in 0.76.188: at 1x the chip read as a pebble.
+  const cy = ground - 12 + bob;
   const mid = mix(p.dark, p.body, 0.5);
   const lit = lighten(mid, 0.25);
   const edge = mix(p.dark, INK, 0.5);
@@ -16062,8 +16071,8 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     'Hollowling', 'Umbrawraith',
     // 0.76.186: Ashwarden had two dots and no mouth. Its plan draws the family face.
     'Ashwarden',
-    // 0.76.187: Flintlet had two dots for eyes. Its plan draws the family face. Gritling was tried and
-    // reverted: the code plan read smaller and flatter than its pre-drawn art.
+    // 0.76.187: Flintlet had two dots for eyes. Its plan draws the family face. Gritling was tried again
+    // in 0.76.188 at the pre-drawn scale and reverted again: its pre-drawn art reads better.
     'Flintlet',
   ]);
   const generated = SKIP_GENERATED.has(species.name) ? null : generatedGrid(species.name, frame, mood);
