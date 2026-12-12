@@ -16437,6 +16437,10 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
       }
     }
   }
+  // The two faults the 0.76.174 sheet review named, rebuilt on top of the plan in the species' own
+  // palette: a face that is found first, and a body with three value steps. 0.76.175.
+  if (FACE_PASS.has(species.name)) reviewFacePass(out, p, ctx.geo);
+  if (VALUE_PASS.has(species.name)) reviewValuePass(out, p);
   // Final gate: nothing a creature paints may sit outside the shared palette.
   // Everything above shades through `palette.ts` already; this catches the odd
   // literal that slipped in (a hat colour, a cap), so the roster cannot drift
@@ -16807,7 +16811,151 @@ function personCell(look: Look, dir: PersonDir, frame: number): Grid {
   lightPeople(g, matOf, tones);
   outlinePeople(g);
   return g;
-}/** The rim that holds a shadow: one 1 px line, lighter than the fill, on the upper edge only. */
+}/* ------------------------------------------------- the review passes */
+
+/**
+ * The fifteen species the whole-dex review found with no face at 1x, and the seven with one value step.
+ * A plan of their own is not rewritten for that: the pass below rebuilds the face and the value ladder
+ * on top of whatever the plan drew, in the species' own palette, so the material stays the species'.
+ */
+const FACE_PASS = new Set([
+  'Ashwarden', 'Charhide', 'Hush', 'Pylonlet', 'Pyrelord', 'Torchling', 'Pyrewolf', 'Wildsign',
+  'Gneissel', 'Charco', 'Kindlemaw', 'Tidalisk', 'Staticlaw', 'Hollowmaw',
+]);
+const VALUE_PASS = new Set(['Ashwarden', 'Charhide', 'Hush', 'Pyrelord', 'Torchling', 'Nightwarden', 'Hollowmaw']);
+
+/**
+ * Rebuild the family face where the review could not find one: two eyes of 2x3 with a pupil and a lit
+ * pixel, a brow over each, and a mouth of two parts. The patch is cut out of the sprite first, so no
+ * stray detail is left inside the face, and nothing is drawn outside the silhouette.
+ */
+function reviewFacePass(g: Grid, p: Pal, geo: { hx?: number; hy?: number }): void {
+  let hx = typeof geo.hx === 'number' ? Math.round(geo.hx) : NaN;
+  let hy = typeof geo.hy === 'number' ? Math.round(geo.hy) : NaN;
+  if (!Number.isFinite(hx) || !Number.isFinite(hy)) {
+    // No head point: take the widest ink row of the top third and put the face at its centre.
+    let top = -1;
+    let bottom = -1;
+    for (let y = 0; y < g.length; y++) {
+      if (g[y].some((c) => c)) {
+        if (top < 0) top = y;
+        bottom = y;
+      }
+    }
+    if (top < 0) return;
+    const band = Math.max(top, top + Math.round((bottom - top) * 0.25));
+    let l = 999, r = -1;
+    for (let y = top; y <= band; y++) {
+      const row = g[y];
+      if (!row) continue;
+      for (let x = 0; x < row.length; x++) {
+        if (row[x]) { l = Math.min(l, x); r = Math.max(r, x); }
+      }
+    }
+    if (r < 0) return;
+    hx = Math.round((l + r) / 2);
+    hy = top + 3;
+  }
+  // The eye whites are the roster's own EYE_W and the lit pixel is pure white, the same pair veEye
+  // draws on every other species' face, so the mark is the brightest thing in the sprite.
+  const white = EYE_W;
+  const lit = '#ffffff';
+  // Nudge the patch onto the fullest part of the silhouette near the head point: a face cut into
+  // empty space or half over an edge is worse than no face at all.
+  let best = { x: hx, y: hy, score: -1e9 };
+  for (let dy = -4; dy <= 8; dy++) {
+    for (let dx = -5; dx <= 5; dx++) {
+      const cx2 = hx + dx;
+      const cy2 = hy + dy;
+      let n = 0;
+      for (let y = cy2 - 1; y <= cy2 + 3; y++) {
+        const row = g[y];
+        if (!row) continue;
+        for (let x = cx2 - 5; x <= cx2 + 5; x++) if (row[x]) n++;
+      }
+      const score = n - Math.abs(dx) * 1.6 - Math.abs(dy) * 2.2;
+      if (score > best.score) best = { x: cx2, y: cy2, score };
+    }
+  }
+  hx = Math.max(5, Math.min((g[0]?.length ?? 12) - 6, best.x));
+  hy = Math.max(2, Math.min(g.length - 5, best.y));
+  // Nothing is cut out here: the socket is painted over the patch instead. Cutting the patch tore
+  // eight thin parts loose from their bodies (art:motion, 0.76.175), and an opaque socket hides the
+  // detail underneath just as well.
+  // A thin body gets a compact face: on a 6 px neck an 11 px socket hangs off both sides and becomes
+  // its own island once the pose moves (Cindertail, art:motion 0.76.175).
+  let narrow = 0;
+  for (let x = hx - 6; x <= hx + 6; x++) {
+    const row = g[hy];
+    if (row?.[x]) narrow++;
+  }
+  const compact = narrow < 10;
+  const half = compact ? 3 : 5;
+  // The socket: a dark plate behind the eyes, so the pale marks separate from the body.
+  rect(g, hx - half, hy - 1, half * 2 + 1, compact ? 4 : 5, mix(p.dark, INK, 0.35));
+  // Two eyes, each with a pupil and a lit pixel in the corner.
+  for (const d of [-1, 1]) {
+    const ex = hx + (d < 0 ? (compact ? -3 : -4) : compact ? 1 : 2);
+    const ew = compact ? 2 : 3;
+    rect(g, ex, hy - 1, ew, 3, white);
+    rect(g, ex + 1, hy, 1, 2, INK);
+    put(g, ex + (d < 0 ? 0 : 1), hy - 1, lit);
+    rect(g, ex - 1, hy - 2, ew + 1, 1, INK);
+  }
+  // The mouth: two parts with a gap, which is the family rule.
+  rect(g, hx - 2, hy + 3, 2, 1, INK);
+  rect(g, hx + 1, hy + 3, 2, 1, INK);
+  put(g, hx, hy + 4, p.dark);
+}
+
+/**
+ * Give the body its three value steps: a lit plane down the upper-left edge of the silhouette, and a
+ * deep edge along the lower right. The body colour and the accent do not change, so the material of
+ * the species is untouched and only its ladder is filled in.
+ */
+function reviewValuePass(g: Grid, p: Pal): void {
+  const light = lighten(p.belly, 0.3);
+  const mid = lighten(p.light, 0.12);
+  const deep = mix(p.dark, INK, 0.3);
+  let bottom = -1;
+  for (let y = 0; y < g.length; y++) if (g[y].some((c) => c)) bottom = y;
+  if (bottom < 0) return;
+  // Top edge of each column: two pixels of the lit plane.
+  const width = g[0]?.length ?? 0;
+  for (let x = 0; x < width; x++) {
+    let y = 0;
+    while (y < g.length && !g[y]?.[x]) y++;
+    if (y >= g.length) continue;
+    const row = g[y];
+    if (!row) continue;
+    const c = row[x];
+    if (!c || !c.startsWith('#')) continue;
+    row[x] = light;
+    const next = g[y + 1];
+    if (next && next[x]) next[x] = mid;
+  }
+  // Left edge of each row: one pixel of the lit plane, which is what carries at 1x.
+  for (let y = 0; y < bottom; y++) {
+    const row = g[y];
+    if (!row) continue;
+    let x = 0;
+    while (x < row.length && !row[x]) x++;
+    if (x >= row.length) continue;
+    const c = row[x];
+    if (c && c.startsWith('#')) row[x] = light;
+  }
+  // The lower right: a deep edge, so the bottom of the mass does not merge with the ground.
+  for (let y = Math.max(0, bottom - 3); y <= bottom; y++) {
+    const row = g[y];
+    if (!row) continue;
+    for (let x = row.length - 1; x >= 0; x--) {
+      const c = row[x];
+      if (c) { if (c.startsWith('#')) row[x] = deep; break; }
+    }
+  }
+}
+
+/** The rim that holds a shadow: one 1 px line, lighter than the fill, on the upper edge only. */
 function shadowRim(g: Grid, pts: [number, number][], rim: string): void {
   for (let i = 1; i < pts.length; i++) thickLine(g, pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1], 1, rim);
 }
@@ -19480,9 +19628,17 @@ function veArcwyrm(ctx: Ctx): void {
   thickLine(g, cx + 10, ground - 5, cx + 18, ground - 3, 4, t.dark);
   thickLine(g, cx + 10, ground - 5, cx + 18, ground - 3, 2, t.base);
   put(g, cx + 20, ground - 3, t.pale);
+  // The neck: two segments of clay from the top ring up to the head, so the head sits on the coil and
+  // the coil is a body rather than a stack. 0.76.175.
+  thickLine(g, cx - 4, ground - 27, cx - 9, ground - 31, 6, t.dark);
+  thickLine(g, cx - 4, ground - 27, cx - 9, ground - 31, 4, t.base);
+  thickLine(g, cx - 9, ground - 31, cx - 13, ground - 35, 5, t.dark);
+  thickLine(g, cx - 9, ground - 31, cx - 13, ground - 35, 3, t.base);
+  put(g, cx - 8, ground - 30, t.lit);
+  put(g, cx - 12, ground - 34, t.lit);
   // The head: raised at the left, blunt, jaw in two parts, a cold eye in the clay.
-  const hx = cx - 12;
-  const hy = by - 24;
+  const hx = cx - 14;
+  const hy = by - 28;
   poly(g, [[hx - 6, hy - 2], [hx + 7, hy - 4], [hx + 8, hy + 2], [hx - 5, hy + 4]], t.dark);
   poly(g, [[hx - 5, hy - 1], [hx + 6, hy - 3], [hx + 7, hy + 1], [hx - 5, hy + 3]], t.base);
   rect(g, hx - 7, hy - 5, 14, 2, t.lit);

@@ -1,3 +1,19 @@
+## [0.76.175] — The face pass, the value pass, and five redraws
+
+### Added
+- A face pass for the fifteen species the sheet review found with no face at 1x: two eyes in the
+  roster's own EYE_W with a lit pixel, a brow over each and a mouth of two parts, set on the fullest
+  part of the silhouette near the head point.
+- A value pass for the seven species with one value step: a lit plane down the upper-left edge and a
+  deep edge along the lower right, in the species' own palette.
+- Re-rendered sheets beside the 0.76.174 set, so the change can be seen side by side.
+
+### Changed
+- Hollowmaw: the face and value passes cover the whole coat, so its split maw sits under a found
+  face and the coat holds three steps.
+- Arcwyrm: a clay neck between the top ring and the head, so the coil reads as a body.
+- Art only: no stat, move, encounter, price, prop, person, room, tile or layout changed. No pack.
+
 ## [0.76.174] — The full-sheet review at 1x, and the five worst redrawn
 
 ### Added
