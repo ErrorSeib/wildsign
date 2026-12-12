@@ -4701,24 +4701,25 @@ function gritlingLump(ctx: Ctx): void {
   // Raised three pixels and widened in 0.76.188: at 1x the old plan read smaller and flatter than the
   // pre-drawn art it replaces.
   const cy = ground - 14 + bob;
-  const mid = mix(p.dark, p.body, 0.35);
-  const lit = lighten(mid, 0.2);
-  const crown = lighten(p.belly, 0.3);
-  const edge = mix(p.dark, INK, 0.5);
+  // Near-black mass under a pale crown: the value structure of the pre-drawn art it replaces.
+  const mid = mix(p.dark, INK, 0.55);
+  const lit = mix(p.dark, INK, 0.3);
+  const crown = lighten(p.belly, 0.35);
+  const edge = INK;
   // Three counted pebbles at the feet, spaced, not scattered.
   for (const [x, w] of [[20, 4], [27, 3], [35, 4]] as [number, number][]) {
     poly(g, [[x, ground - 1], [x + 1, ground - 3], [x + w - 1, ground - 3], [x + w, ground - 1]], lit);
     thickLine(g, x + 1, ground - 3, x + w - 1, ground - 3, 1, edge);
   }
-  // The lump: a taller mass with a crown of grit, four faces, and two arms of two segments each.
-  poly(g, [[21, cy + 9], [22, cy - 5], [27, cy - 12], [36, cy - 12], [41, cy - 4], [41, cy + 8], [31, cy + 11]], mid);
-  stoneFace(g, 23, cy - 4, 9, 11, lit, lighten(mid, 0.08), edge);
-  stoneFace(g, 32, cy - 5, 9, 12, lit, mid, edge);
-  // A crown of two chips, so the top is not a flat edge.
-  poly(g, [[27, cy - 12], [29, cy - 16], [32, cy - 12]], crown);
-  poly(g, [[33, cy - 12], [36, cy - 15], [38, cy - 10]], crown);
-  thickLine(g, 27, cy - 12, 29, cy - 16, 1, edge);
-  thickLine(g, 33, cy - 12, 36, cy - 15, 1, edge);
+  // The mass: one near-black lump, taller than it is wide, with two flat planes and a pale crown of three
+  // ragged chips along the top, the shape the pre-drawn art reads by.
+  poly(g, [[20, cy + 10], [21, cy - 4], [26, cy - 13], [37, cy - 13], [42, cy - 3], [41, cy + 9], [31, cy + 12]], mid);
+  stoneFace(g, 22, cy - 3, 9, 12, lit, mid, edge);
+  stoneFace(g, 32, cy - 4, 9, 13, lit, mix(mid, INK, 0.25), edge);
+  poly(g, [[26, cy - 13], [28, cy - 18], [31, cy - 13]], crown);
+  poly(g, [[31, cy - 13], [34, cy - 19], [37, cy - 13]], crown);
+  poly(g, [[37, cy - 13], [40, cy - 16], [41, cy - 11]], crown);
+  thickLine(g, 28, cy - 18, 34, cy - 19, 1, edge);
   for (const [x, dir] of [[24, -1], [39, 1]] as [number, number][]) {
     thickLine(g, x, cy - 1, x + dir * 6, cy - 4, 2, mid);
     poly(g, [[x + dir * 6, cy - 6], [x + dir * 9, cy - 4], [x + dir * 6, cy - 1]], lit);
@@ -16071,9 +16072,9 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     'Hollowling', 'Umbrawraith',
     // 0.76.186: Ashwarden had two dots and no mouth. Its plan draws the family face.
     'Ashwarden',
-    // 0.76.187: Flintlet had two dots for eyes. Its plan draws the family face. Gritling was tried again
-    // in 0.76.188 at the pre-drawn scale and reverted again: its pre-drawn art reads better.
-    'Flintlet',
+    // 0.76.187: Flintlet had two dots for eyes. Its plan draws the family face.
+    // 0.76.189: Gritling's plan now carries the pre-drawn value structure, so it is forced here.
+    'Flintlet', 'Gritling',
   ]);
   const generated = SKIP_GENERATED.has(species.name) ? null : generatedGrid(species.name, frame, mood);
   if (generated) {
@@ -16175,6 +16176,9 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     // 0.76.183: the mouth is the animal. Rewritten from the field note after the wedge of 0.76.182, and
     // forced first so the route branch for a gulper cannot shadow it.
     gulpMouth(ctx);
+  } else if (species.name === 'Gritling' && activeMode() !== 'old') {
+    // 0.76.189: near-black mass under a pale crown, with the family face in a socket.
+    gritlingLump(ctx);
   } else if (species.name === 'Flintlet' && activeMode() !== 'old') {
     // 0.76.187: the same on the chip; the spark moves to the shoulder.
     flintletChip(ctx);
@@ -16987,13 +16991,20 @@ function personCell(look: Look, dir: PersonDir, frame: number): Grid {
     }
     rect(g, 5, 10, 2, 1, hairDark);
     rect(g, 10, 10, 2, 1, hairDark);
-    rect(g, 5, 11, 2, 2, INK);
-    rect(g, 10, 11, 2, 2, INK);
-    put(g, 6, 12, '#ffffff');
-    put(g, 11, 12, '#ffffff');
-    put(g, 5, 13, skinLight);
-    rect(g, 7, 13, 2, 1, skinDark);
+    // Two eye pixels in the warm light, one ink pupil each, with a dark socket pixel under and a skin
+    // step on each cheek, so the face separates from the hair and the hat.
+    put(g, 5, 11, PERSON_LIGHT);
+    put(g, 10, 11, PERSON_LIGHT);
+    put(g, 6, 11, INK);
+    put(g, 11, 11, INK);
+    put(g, 5, 12, skinDark);
+    put(g, 10, 12, skinDark);
+    rect(g, 4, 9, 1, 4, skinLight);
+    rect(g, 12, 9, 1, 4, skinDark);
+    // A two-part mouth, two pixels with a lit pixel between them.
+    put(g, 7, 13, skinDark);
     put(g, 9, 13, skinDark);
+    put(g, 8, 13, skinLight);
     put(g, 8, 12, skinDark);
     if (style === 2) {
       rect(g, 4, 10, 4, 1, '#2a2d33');
@@ -17014,9 +17025,12 @@ function personCell(look: Look, dir: PersonDir, frame: number): Grid {
     rect(g, 3, 6, 6, 8, hair);
     rect(g, 9, 6, 3, 6, hair);
     rect(g, 3, 9, 1, 6, hairDark);
-    rect(g, 9, 11, 2, 2, INK);
-    put(g, 9, 12, '#ffffff');
-    rect(g, 6, 13, 4, 1, skinDark);
+    put(g, 10, 11, PERSON_LIGHT);
+    put(g, 9, 11, INK);
+    put(g, 10, 12, skinDark);
+    put(g, 6, 13, skinDark);
+    put(g, 8, 13, skinDark);
+    put(g, 7, 13, skinLight);
     put(g, 4, 11, skin);
     put(g, 4, 12, skinDark);
     if (style === 2) rect(g, 8, 10, 4, 1, '#2a2d33');

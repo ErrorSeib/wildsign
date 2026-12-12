@@ -1,3 +1,18 @@
+## [0.76.189] — Brows for the last creature, and a face on every person
+
+### Changed
+- Gritling: `gritlingLump` rebuilt in the pre-drawn value structure - a near-black mass (`mix(dark, ink,
+  0.55)`), two flat planes, a pale crown of three ragged chips above the body, and the family face in a
+  socket. Forced in code. It no longer reads as a mid-tone lump at 1x.
+- People, all 57 sprites: the front and side faces now carry two eye pixels in the warm light with an ink
+  pupil each, a dark socket pixel under each eye, one step of skin shading on each cheek, a brow above
+  each eye, and a two-part mouth. Before this, the 2 by 2 ink eyes merged into one dark band at 16 by 32.
+- `scripts/art-audit.ts` now measures people and props: colour count per sprite against a cap of 23,
+  and each pixel against the shared palette plus five world steps (navy outline, two frame steps, the
+  NPC hat gold and the person light). People: 57 sprites, 12 to 20 colours, none over the cap, none
+  off-palette. Props: 24 sprites, 7 to 22 colours, none over the cap. The gate now fails on a breach.
+- Art only: no stat, move, encounter, price, prop, room, tile or layout changed. No pack.
+
 ## [0.76.188] — The last creature fault, and a survey of the people
 
 ### Changed

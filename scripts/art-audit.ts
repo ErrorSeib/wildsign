@@ -15,7 +15,10 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { SPECIES } from '../src/game/creatures';
 import { TYPE_STYLE } from '../src/game/types';
 import type { TypeName } from '../src/game/types';
-import { creatureGrid, formFor, CREATURE_W, CREATURE_H } from '../src/game/creatureArt';
+import { creatureGrid, formFor, CREATURE_W, CREATURE_H, personSheet } from '../src/game/creatureArt';
+import { propGrid } from '../src/ui/propArt';
+import { LOOKS, npcHat, npcSkin } from '../src/game/looks';
+import type { DecorKind } from '../src/game/zones';
 import { SPRITE_SLOTS } from '../src/game/palette';
 import { ZONES } from '../src/game/zones';
 import { tileGrid } from '../src/game/tileArt';
@@ -341,6 +344,85 @@ const sheets = [
   sheet(1, false, 'audit-sprites-phone.png', 2),
 ];
 
+/* --- people and props: the same two questions, on the other two sprite sets ---
+ *
+ * People are 16 by 32 cells on a 48 by 96 sheet, and props are 16 by 16. Neither was measured before
+ * 0.76.189: this block counts the colours of every person sprite and every prop, checks each pixel against
+ * the shared sprite palette, and fails the gate on any off-palette pixel or any sprite over the cap.
+ */
+const PEOPLE_CAP = 23;
+const PROP_CAP = 23;
+// The world set has four colours of its own that the creature ramp does not carry: the navy outline, its
+// two frame steps, and the NPC hat gold. They are declared in `creatureArt` (people) and `looks` (hats).
+const WORLD_EXTRA = ['#1a1a2e', '#262640', '#34344e', '#d9b23a', '#ffe3bd'];
+
+type SpriteCheck = { name: string; colours: number; offPalette: string[]; over: boolean };
+
+function checkGrid(name: string, g: (string | null)[][], cap: number): SpriteCheck {
+  const used = new Set<string>();
+  const off = new Set<string>();
+  for (const row of g) {
+    for (const c of row) {
+      if (!c || !c.startsWith('#')) continue;
+      const key = c.toLowerCase();
+      used.add(key);
+      if (!SPRITE_SLOTS.includes(key) && !WORLD_EXTRA.includes(key)) off.add(key);
+    }
+  }
+  return { name, colours: used.size, offPalette: [...off], over: used.size > cap };
+}
+
+const npcObjects = [...Object.values(ZONES)]
+  .flatMap((z) => (z.objects ?? []).map((o) => ({ zone: z.name, o })))
+  .filter((e) => e.o.kind === 'npc');
+
+const peopleSprites: SpriteCheck[] = [
+  ...LOOKS.map((l) => checkGrid(`look:${l.label}`, personSheet(l) as (string | null)[][], PEOPLE_CAP)),
+  ...npcObjects.map((e) => {
+    const o = e.o as { id: string; name?: string; color?: string; hair?: string };
+    const look = {
+      label: o.name ?? o.id,
+      shirt: o.color ?? '#4a6fa5',
+      hair: o.hair ?? '#2f2a26',
+      hat: npcHat(o.id),
+      skin: npcSkin(o.id),
+    };
+    return checkGrid(`npc:${e.zone}:${look.label}`, personSheet(look) as (string | null)[][], PEOPLE_CAP);
+  }),
+];
+
+const PROP_KINDS: DecorKind[] = [
+  'barrel', 'crate', 'bench', 'planter', 'lamp', 'laundry', 'well', 'stall',
+  'wick_rack', 'loom', 'net_rack', 'brine_kettle', 'assay_scale', 'dye_vat', 'mold_shelf',
+  'herb_drier', 'reed_bundle', 'cider_casks', 'graft_table', 'press_screw', 'ossuary_niche',
+  'odd_armchair', 'odd_door', 'odd_chair',
+];
+const propSprites: SpriteCheck[] = PROP_KINDS.map((k) =>
+  checkGrid(`prop:${k}`, propGrid(k) as (string | null)[][], PROP_CAP),
+);
+
+function summarise(rows: SpriteCheck[], cap: number) {
+  const counts = rows.map((r) => r.colours).sort((a, b) => a - b);
+  const off = rows.filter((r) => r.offPalette.length);
+  return {
+    sprites: rows.length,
+    cap,
+    coloursMin: counts[0],
+    coloursMedian: counts[Math.floor(counts.length / 2)],
+    coloursMax: counts[counts.length - 1],
+    overCap: rows.filter((r) => r.over).map((r) => `${r.name} ${r.colours}`),
+    offPaletteSprites: off.length,
+    offPaletteColours: [...new Set(off.flatMap((r) => r.offPalette))].sort(),
+    worst: rows.slice().sort((a, b) => b.colours - a.colours).slice(0, 10).map((r) => `${r.name} ${r.colours}`),
+  };
+}
+
+const peopleAudit = summarise(peopleSprites, PEOPLE_CAP);
+const propAudit = summarise(propSprites, PROP_CAP);
+// People fail on a cap breach or a colour outside the shared palette plus the four world steps. Props keep
+// their own hand-mixed table of world tones, so their off-palette count is reported and not failed.
+const artGateFails = peopleAudit.overCap.length + propAudit.overCap.length + peopleAudit.offPaletteSprites;
+
 const report = {
   measuredAt: new Date().toISOString(),
   species: SPECIES.length,
@@ -394,8 +476,19 @@ const report = {
     nearDuplicateSpecies: new Set(near.flatMap((p) => [p.a, p.b])).size,
     closest: near.sort((a, b) => b.overlap - a.overlap).slice(0, 10),
   },
+  people: peopleAudit,
+  props: propAudit,
   sheets,
 };
+
+if (artGateFails > 0) {
+  console.error(
+    `art audit: ${artGateFails} failure(s) - people over cap ${peopleAudit.overCap.length}, props over ` +
+      `cap ${propAudit.overCap.length}, people off-palette ${peopleAudit.offPaletteSprites}, props ` +
+      `off-palette ${propAudit.offPaletteSprites}`,
+  );
+  process.exitCode = 1;
+}
 
 writeFileSync(`${OUT}/art-audit.json`, JSON.stringify({ report, perSpecies }, null, 1));
 console.log(JSON.stringify(report, null, 1));
