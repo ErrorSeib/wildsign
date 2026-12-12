@@ -16003,13 +16003,15 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
   // The Verdant evolutions follow the owner's drawn set, so their plans are bespoke and they have no
   // knob row in ROUTE_HAND: the row for a sprite with a plan of its own would only shadow it.
   const handSpec =
-    activeMode() === 'old' || VERDANT_EVO.has(species.name) || BIRD_EVO.has(species.name)
+    activeMode() === 'old' || VERDANT_EVO.has(species.name) || BIRD_EVO.has(species.name) || TIDE_EVO.has(species.name)
       ? undefined
       : ROUTE_HAND[species.name];
   if (activeMode() !== 'old' && VERDANT_EVO.has(species.name)) {
     verdantEvo(ctx);
   } else if (activeMode() !== 'old' && BIRD_EVO.has(species.name)) {
     birdEvo(ctx);
+  } else if (activeMode() !== 'old' && TIDE_EVO.has(species.name)) {
+    tideEvo(ctx);
   } else if (handSpec) {
     routeOne(ctx, handSpec);
   } else if (species.name === 'Spriglet') {
@@ -18436,6 +18438,424 @@ function birdEvo(ctx: Ctx): void {
       return;
     case 'Galecrest':
       veGalecrest(ctx);
+      return;
+    default:
+      blob(ctx);
+  }
+}/* ------------------------------------------------------------------ tide route 1 evolutions
+ *
+ * Seven Tide creatures that share a type and must still be seven different animals on the nearest
+ * battle tile. They are separated by the animal first, then by posture, then by colour:
+ *
+ *   Frothfin   an otter, upright on its hind legs and tail, paws in, ice tufts on the crown
+ *   Brinemaw   a seal, sitting broad and low, its mouth open to the left with freezing spray
+ *   Slitherfin a sea serpent, coiled upright in an S, head raised and jaw open
+ *   Mawtide    a gulper, long and low, one huge mouth at the front and a spill of water
+ *   Skatide    a skate, flat as a diamond, with two tall sails above it
+ *   Coralcrest a coral thicket, wider than tall, the face worn into the trunk
+ *   Marshwake  a bowl of pondwater on wading stilts, its back silted into a reed bed
+ */
+
+/** The seven Tide Route 1 evolutions that follow the drawn sheet. */
+const TIDE_EVO = new Set(['Frothfin', 'Brinemaw', 'Slitherfin', 'Mawtide', 'Skatide', 'Coralcrest', 'Marshwake']);
+
+/** Cyan, for the otter. */
+const TE_CYAN = { base: '#3a8fc4', lit: '#7fc4e8', dark: '#1d4d6e' };
+/** Steel blue-grey, for the seal: the sheet's Brinemaw is a cold, dark animal. */
+const TE_STEEL = { base: '#38546b', lit: '#6f8ba3', dark: '#1b2b38' };
+/** Teal green, for the serpent. */
+const TE_TEAL = { base: '#2f7f78', lit: '#6fc0b4', dark: '#173f3c' };
+/** Slate, for the gulper's back. */
+const TE_SLATE = { base: '#3f5060', lit: '#66798a', dark: '#1a2229' };
+/** Sand, for the skate: the sheet's Skatide is bone coloured. */
+const TE_SAND = { base: '#d8c79a', lit: '#f2e6c2', dark: '#9a875f' };
+/** The sail orange of the skate. */
+const TE_ORANGE = { base: '#d98a3a', lit: '#f7c27a', dark: '#8a4a18' };
+/** Blue-teal coral, not red: the owner's flag. */
+const TE_CORAL = { base: '#4a9db0', lit: '#8fd4dd', dark: '#245a66' };
+/** The glass of the planter bowl. */
+const TE_GLASS = { base: '#5fb8c4', lit: '#a8e6ea', dark: '#2b6b74' };
+/** The reed bed on its back. */
+const TE_REED = { base: '#5a8a3a', lit: '#a8c964', dark: '#2c4a1c' };
+/** Ice, for the otter's tufts and the seal's spray. */
+const TE_ICE = { base: '#bfe6f2', lit: '#f2fbff', dark: '#7fb6cc' };
+
+/**
+ * Frothfin: a span across, its fur clumped into ice-weighted tufts. An otter, upright on its hind
+ * legs and its tail, paws held in: the tallest and narrowest of the seven.
+ */
+function veFrothfin(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 32;
+  const t = TE_CYAN;
+  // The tail, flat on the ground behind it and rooted under the hips.
+  poly(g, [[cx + 3, ground - 5], [cx + 15, ground - 3], [cx + 16, ground - 1], [cx + 4, ground - 1]], t.dark);
+  thickLine(g, cx + 4, ground - 5, cx + 15, ground - 3, 1, t.base);
+  // Two hind feet under the body, three toes each.
+  for (const [x, d] of [[cx - 9, -2], [cx + 1, 2]] as [number, number][]) {
+    rect(g, x, ground - 11, 7, 11, t.dark);
+    rect(g, x + 1, ground - 11, 5, 9, t.base);
+    for (const k of [-1, 1, 3]) put(g, x + 2 + k + d, ground - 2, t.dark);
+  }
+  // The body: one upright mass, cream from the chin to the belly.
+  ellipse(g, cx - 1, 44 + bob, 9, 12, t.base);
+  ellipse(g, cx - 2, 43 + bob, 7, 10, t.lit);
+  ellipse(g, cx - 2, 46 + bob, 5, 8, VE_CREAM.base);
+  // The front paws, held in at the chest, each a small mitt.
+  for (const dir of [-1, 1] as const) {
+    const px2 = cx + dir * 4;
+    thickLine(g, cx + dir * 7, 40 + bob, px2, 36 + bob, 3, t.base);
+    ellipse(g, px2, 34 + bob, 3, 4, t.base);
+    ellipse(g, px2, 34 + bob, 2, 3, VE_CREAM.base);
+    put(g, px2 + dir, 32 + bob, t.dark);
+  }
+  // The head: round, with two small ears and the otter's flat muzzle.
+  const hy = 26 + bob;
+  ellipse(g, cx, hy, 7, 7, t.base);
+  ellipse(g, cx - 1, hy - 1, 5, 5, t.lit);
+  for (const dir of [-1, 1] as const) {
+    ellipse(g, cx + dir * 6, hy - 5, 2, 2, t.base);
+    put(g, cx + dir * 6, hy - 5, t.dark);
+  }
+  ellipse(g, cx, hy + 3, 5, 3, VE_CREAM.base);
+  rect(g, cx - 1, hy + 2, 2, 1, t.dark);
+  put(g, cx, hy + 1, mix(t.dark, EYE_W, 0.4));
+  // Ice tufts: thin blades across the crown, so they read as frozen fur and not as horns.
+  for (const [dx, len, dir] of [[0, 3, 1], [3, 4, 1], [5, 3, 1]] as [number, number, number][]) {
+    veBlade(g, cx + dx, hy - 5, len, dir, -4, 2, TE_ICE.base, TE_ICE.dark);
+  }
+  for (const [dx, len, dir] of [[-2, 3, -1]] as [number, number, number][]) {
+    veBlade(g, cx + dx, hy - 6, len, dir, -3, 2, TE_ICE.base, TE_ICE.dark);
+  }
+  for (const [x, y, dir] of [[cx - 8, 36 + bob, -1], [cx + 7, 35 + bob, 1]] as [number, number, number][]) {
+    veBlade(g, x, y, 4, dir, -3, 2, TE_ICE.base, TE_ICE.dark);
+  }
+  // The face: two eyes under soft brows, whisker dots, and a small mouth.
+  veEyes(g, cx, hy - 2, 3, 2, 3, 1, VE_CREAM.lit);
+  for (const dir of [-1, 1] as const) {
+    put(g, cx + dir * 7, hy + 2, t.dark);
+    put(g, cx + dir * 8, hy + 4, t.dark);
+  }
+  veMouth(g, cx, hy + 5, 1, 'smile');
+  veGround(g, cx - 10, cx + 17, ground);
+  ctx.geo = { cx, cy: 40 + bob, rx: 14, ry: 28, hx: cx, hy, hr: 8, legTop: ground - 11, ground };
+}
+
+/**
+ * Brinemaw: shoulder high and broad, its breath coming out as freezing spray. A seal, sitting low
+ * with its mouth open to the left: wide and heavy where the otter is narrow and upright.
+ */
+function veBrinemaw(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 36;
+  const by = 44 + bob;
+  const t = TE_STEEL;
+  // The tail flippers, spread behind on the ground.
+  poly(g, [[cx + 8, ground - 8], [cx + 19, ground - 2], [cx + 17, ground - 1], [cx + 6, ground - 1]], t.dark);
+  thickLine(g, cx + 9, ground - 7, cx + 17, ground - 2, 1, t.base);
+  // Two front flippers, folded down the near side.
+  for (const [x, d] of [[cx - 7, -2], [cx + 1, 2]] as [number, number][]) {
+    poly(g, [[x, by + 7], [x + 6, by + 7], [x + 7 + d, ground - 2], [x + 3 + d, ground - 2]], t.dark);
+    put(g, x + 4 + d, ground - 1, t.base);
+  }
+  // The body: a broad sitting mass, cream down the front.
+  ellipse(g, cx, by + 1, 15, 14, t.base);
+  ellipse(g, cx + 1, by, 11, 11, t.lit);
+  ellipse(g, cx - 3, by + 3, 6, 9, VE_CREAM.base);
+  // The head, leaning left over the open mouth.
+  const hx = cx - 8;
+  const hy = by - 14;
+  ellipse(g, hx, hy, 8, 7, t.base);
+  ellipse(g, hx - 1, hy - 1, 6, 5, t.lit);
+  // The gape: a pale lip ring, then the dark throat inside it, so the open mouth reads at 1x.
+  const gx = hx - 8;
+  const gy = hy + 3;
+  ellipse(g, gx, gy, 8, 8, VE_CREAM.dark);
+  ellipse(g, gx, gy, 7, 7, mix(VE_MAROON.dark, INK, 0.55));
+  ellipse(g, gx, gy + 1, 5, 5, mix(VE_MAROON.dark, INK, 0.75));
+  // Upper jaw: a lit wedge off the head, its lip masking the top of the ring.
+  poly(g, [[hx - 5, hy - 5], [hx + 3, hy - 4], [hx + 2, hy + 1], [gx - 5, gy - 4]], t.base);
+  poly(g, [[gx - 7, gy - 4], [gx + 1, gy - 5], [gx + 2, gy - 2], [gx - 6, gy - 1]], t.lit);
+  // Lower jaw: one wedge under the gape, its lip masking the bottom of the ring.
+  poly(g, [[gx - 5, gy + 5], [hx + 1, hy + 7], [hx - 3, hy + 10], [gx - 4, gy + 9]], t.dark);
+  thickLine(g, gx - 5, gy + 5, hx + 1, hy + 7, 1, t.base);
+  // Teeth, hanging from the upper lip inside the gape.
+  for (const [tx, ty] of [[gx - 4, gy - 3], [gx - 1, gy - 4], [gx + 2, gy - 3]] as [number, number][]) rect(g, tx, ty, 1, 2, EYE_W);
+  // The freezing spray: a pale cloud off the mouth, joined to it by a plume.
+  const sx = gx - 7;
+  const sy = gy - 1;
+  ellipse(g, sx, sy, 5, 4, TE_ICE.base);
+  ellipse(g, sx - 1, sy - 2, 3, 2, TE_ICE.lit);
+  thickLine(g, gx - 5, gy - 3, sx + 2, sy - 2, 2, TE_ICE.base);
+  for (const [x, y] of [[sx - 5, sy - 4], [sx + 3, sy - 5], [sx - 6, sy + 3], [sx + 4, sy + 2]] as [number, number][]) put(g, x, y, TE_ICE.lit);
+  // The face: two small eyes high on the head, with heavy brows, and whiskers.
+  veEyes(g, hx + 1, hy - 6, 2, 2, 3, 2, VE_CREAM.lit);
+  for (const dir of [-1, 1] as const) {
+    thickLine(g, hx - 2 + dir, hy + 4, hx - 6 + dir * 2, hy + 5, 1, VE_CREAM.dark);
+    thickLine(g, hx - 2 + dir, hy + 6, hx - 6 + dir * 2, hy + 7, 1, VE_CREAM.dark);
+  }
+  veGround(g, gx - 6, cx + 18, ground);
+  ctx.geo = { cx, cy: by, rx: 19, ry: 20, hx, hy, hr: 8, legTop: by + 7, ground };
+}
+
+/**
+ * Slitherfin: the mill eel, its fins grown into plates that hold a day of current. A serpent, coiled
+ * upright in an S with its head raised: tall and thin where every other Tide is low and heavy.
+ */
+function veSlitherfin(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const t = TE_TEAL;
+  const hx = 36;
+  const hy = 20 + bob;
+  const pts: [number, number][] = [[44, ground - 3], [45, 50 + bob], [36, 46 + bob], [26, 44 + bob], [23, 36 + bob], [28, 29 + bob], [hx - 2, hy + 5]];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x1, y1] = pts[i];
+    const [x2, y2] = pts[i + 1];
+    thickLine(g, x1, y1, x2, y2, i < 2 ? 7 : i < 4 ? 6 : 5, t.base);
+    thickLine(g, x1 - 1, y1 - 1, x2 - 1, y2 - 1, 4, t.lit);
+    thickLine(g, x1 + 2, y1, x2 + 2, y2, 1, t.dark);
+  }
+  // The pale belly, down the inner side of the coil.
+  for (let i = 0; i < pts.length - 1; i++) {
+    const [x1, y1] = pts[i];
+    const [x2, y2] = pts[i + 1];
+    thickLine(g, x1 - 3, y1 - 1, x2 - 3, y2 - 1, 1, VE_GOLD.base);
+  }
+  // Fin plates along the outer side: the current the species carries.
+  for (const [x, y, dir] of [[37, 47, 1], [29, 40, -1], [27, 31, -1], [34, 24, 1]] as [number, number, number][]) {
+    veBlade(g, x + dir * 3, y, 5, dir, -1, 2, t.dark, INK);
+    put(g, x + dir * 8, y - 1, VE_GOLD.base);
+  }
+  // The tail blade, flat at the bottom.
+  poly(g, [[39, ground - 4], [49, ground - 8], [51, ground - 2], [41, ground - 1]], t.dark);
+  put(g, 48, ground - 6, t.lit);
+  // The head: a fish's head with a snout to the left, the jaw in two parts.
+  ellipse(g, hx, hy, 6, 6, t.base);
+  ellipse(g, hx - 1, hy - 1, 4, 4, t.lit);
+  // Upper jaw, pushed forward.
+  poly(g, [[hx - 7, hy - 1], [hx + 2, hy - 3], [hx + 2, hy + 2], [hx - 7, hy + 2]], t.base);
+  poly(g, [[hx - 8, hy + 1], [hx - 5, hy + 1], [hx - 2, hy + 4], [hx - 7, hy + 3]], mix(t.dark, VE_MAROON.dark, 0.4));
+  // Lower jaw, hinged under the head.
+  poly(g, [[hx - 7, hy + 4], [hx + 1, hy + 4], [hx - 1, hy + 8], [hx - 6, hy + 8]], t.dark);
+  thickLine(g, hx - 7, hy + 4, hx + 1, hy + 4, 1, VE_GOLD.base);
+  for (const tx of [hx - 6, hx - 3]) rect(g, tx, hy + 2, 1, 2, EYE_W);
+  // The crest: three plates off the crown, laid back, not out.
+  for (const [dx, len] of [[1, 6], [4, 5], [6, 4]] as [number, number][]) {
+    veBlade(g, hx + dx, hy - 5, len, 1, -5, 2, VE_GOLD.base, VE_GOLD.dark);
+  }
+  veEyes(g, hx - 2, hy - 2, 2, 2, 3, 2, VE_GOLD.lit);
+  veGround(g, 20, 51, ground);
+  ctx.geo = { cx: 32, cy: 40 + bob, rx: 17, ry: 22, hx, hy, hr: 7, legTop: ground - 4, ground };
+}
+
+/**
+ * Mawtide: the mouth has outgrown the body and opens sideways. A gulper, long and low, one huge mouth
+ * at the front built as two jaws, and the river running out of it.
+ */
+function veMawtide(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 36;
+  const by = 44 + bob;
+  const t = TE_SLATE;
+  // The tail fin at the back, and one pectoral fin under the body.
+  poly(g, [[cx + 13, by + 1], [cx + 24, by - 7], [cx + 25, by + 3], [cx + 15, by + 8]], t.dark);
+  poly(g, [[cx + 3, by + 8], [cx + 10, by + 15], [cx + 1, by + 13]], t.dark);
+  // The body: one long mass, lit along the top.
+  ellipse(g, cx + 2, by, 16, 11, t.base);
+  ellipse(g, cx + 2, by - 3, 12, 7, t.lit);
+  // The mouth: a huge gape taking the front third, ringed by a pale lip and a ring of teeth.
+  const gx = cx - 14;
+  const gy = by + 1;
+  ellipse(g, gx + 1, gy, 8, 9, VE_CREAM.dark);
+  ellipse(g, gx, gy, 7, 8, mix(VE_MAROON.dark, INK, 0.5));
+  ellipse(g, gx, gy + 1, 5, 6, mix(VE_MAROON.dark, INK, 0.7));
+  for (let i = 0; i < 5; i++) {
+    const tx = gx - 5 + i * 2;
+    const ty = gy + 5 - (1 + (i % 2));
+    poly(g, [[tx - 1, ty + 2], [tx, ty], [tx + 1, ty + 2]], EYE_W);
+  }
+  // The jaws, drawn as two parts: an upper lip over the gape and a lower jaw under it.
+  poly(g, [[gx - 7, gy - 9], [gx + 5, gy - 8], [gx + 5, gy - 5], [gx - 7, gy - 4]], t.base);
+  poly(g, [[gx - 8, gy + 8], [gx + 3, gy + 7], [gx + 3, gy + 12], [gx - 6, gy + 13]], t.dark);
+  // The spill: water running out of the mouth and onto the ground.
+  poly(g, [[gx - 7, gy + 4], [gx - 11, ground - 6], [gx - 6, ground - 1], [gx - 2, ground - 5]], TE_GLASS.base);
+  poly(g, [[gx - 5, gy + 7], [gx - 8, ground - 7], [gx - 5, ground - 4], [gx - 3, ground - 8]], TE_GLASS.lit);
+  thickLine(g, gx - 6, ground - 3, gx + 4, ground - 2, 1, TE_GLASS.lit);
+  // The face: one eye above the mouth on a bump, with a heavy brow.
+  ellipse(g, cx - 6, by - 8, 4, 3, t.base);
+  veEye(g, cx - 7, by - 11, 2, 3, VE_GOLD.lit);
+  thickLine(g, cx - 9, by - 12, cx - 4, by - 12, 1, INK);
+  veGround(g, gx - 8, cx + 24, ground);
+  ctx.geo = { cx: cx + 1, cy: by, rx: 22, ry: 16, hx: cx - 6, hy: by - 8, hr: 6, legTop: by + 8, ground };
+}
+
+/**
+ * Skatide: its wings stiffened into sails it holds above the water while the tail trails a wake. A
+ * skate, flat as a diamond with two sails: the widest, flattest of the seven.
+ */
+function veSkatide(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 58;
+  const cx = 32;
+  const by = ground - 6 + bob;
+  const t = TE_SAND;
+  // The wings: a flat diamond, wide and thin, with the tail a thin whip behind.
+  ellipse(g, cx - 16, by - 4, 7, 5, t.base);
+  poly(g, [[cx - 21, by - 1], [cx - 16, by - 8], [cx - 6, by - 7], [cx + 9, by - 5], [cx + 21, by - 1], [cx + 10, by + 4], [cx - 8, by + 5]], t.base);
+  ellipse(g, cx - 17, by - 6, 4, 2, t.lit);
+  poly(g, [[cx - 17, by - 1], [cx - 8, by - 4], [cx + 3, by - 4], [cx - 4, by - 1]], t.lit);
+  poly(g, [[cx + 6, by - 3], [cx + 18, by], [cx + 6, by + 3], [cx + 1, by + 1]], t.dark);
+  thickLine(g, cx + 20, by - 1, cx + 30, by - 5, 1, t.dark);
+  put(g, cx + 30, by - 5, t.lit);
+  // The two sails: tall, orange, ribbed, both rooted in the back of the disc.
+  for (const [bx, tipX, tipY, dir] of [[cx - 5, cx - 9, 30 + bob, -1], [cx + 3, cx + 10, 27 + bob, 1]] as [number, number, number, number][]) {
+    poly(g, [[bx - 4, by - 3], [tipX, tipY], [tipX + dir * 4, tipY + 5], [bx + 3, by - 2]], TE_ORANGE.base);
+    poly(g, [[bx - 3, by - 4], [tipX, tipY + 2], [bx + 2, by - 3]], TE_ORANGE.lit);
+    for (let i = 1; i <= 2; i++) {
+      const u = i / 3;
+      thickLine(g, bx - 2 + Math.round((tipX - bx + 2) * u), by - 3 + Math.round((tipY - by + 3) * u),
+        bx + 1 + Math.round((tipX + dir * 3 - bx + 1) * u), by - 2 + Math.round((tipY + 4 - by + 2) * u), 1, TE_ORANGE.dark);
+    }
+    // The sail sits in a socket on the disc, so it cannot separate.
+    poly(g, [[bx - 5, by - 4], [bx + 4, by - 4], [bx + 3, by - 1], [bx - 4, by - 1]], t.dark);
+  }
+  // The face: two eyes on top of the disc, each on a small bump, with brows.
+  for (const [ex, iris] of [[cx - 18, VE_GOLD.lit], [cx - 12, VE_CREAM.lit]] as [number, string][]) {
+    rect(g, ex - 2, by - 7, 4, 1, t.dark);
+    veEye(g, ex - 1, by - 8, 2, 3, iris);
+    thickLine(g, ex - 2, by - 9, ex + 1, by - 9, 1, INK);
+  }
+  // The mouth, a small line at the front edge of the disc.
+  veMouth(g, cx - 17, by + 2, 2, 'flat');
+  for (const [gx2, gy2] of [[cx - 9, by - 3], [cx + 10, by - 1]] as [number, number][]) put(g, gx2, gy2, t.lit);
+  veGround(g, cx - 20, cx + 30, ground, '#241a10');
+  ctx.geo = { cx, cy: by, rx: 21, ry: 14, hx: cx - 1, hy: by - 9, hr: 8, legTop: by + 4, ground };
+}
+
+/**
+ * Coralcrest: a shoulder-high thicket with a face worn into the oldest growth. Coral, so the face is
+ * in the trunk and every branch is rooted in it: no floating tips, and no red from the second type.
+ */
+function veCoralcrest(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 32;
+  const t = TE_CORAL;
+  const ty = ground - 14 + bob;
+  // Four short spurs at the foot, touching the ground, so the thicket walks.
+  for (const [x, d] of [[cx - 11, -3], [cx - 4, -1], [cx + 3, 1], [cx + 9, 3]] as [number, number][]) {
+    poly(g, [[x, ty + 5], [x + 5, ty + 5], [x + 5 + d, ground - 1], [x + 2 + d, ground - 1]], t.dark);
+    put(g, x + 4 + d, ground - 2, t.base);
+  }
+  // The trunk: the oldest growth, one mass, so the branches have something to grow out of.
+  ellipse(g, cx, ty, 14, 11, t.dark);
+  ellipse(g, cx - 1, ty - 1, 12, 10, t.base);
+  ellipse(g, cx - 3, ty - 4, 6, 4, t.lit);
+  // Six branches, each starting inside the trunk and forking once to a pale tip.
+  const arms: [number, number, number, number][] = [
+    [cx - 7, ty - 4, cx - 14, ty - 11],
+    [cx - 3, ty - 6, cx - 6, ty - 16],
+    [cx + 2, ty - 6, cx + 4, ty - 17],
+    [cx + 7, ty - 4, cx + 14, ty - 12],
+    [cx - 9, ty - 1, cx - 16, ty - 4],
+    [cx + 9, ty - 1, cx + 16, ty - 5],
+  ];
+  for (const [x1, y1, x2, y2] of arms) {
+    const mx = Math.round((x1 + x2) / 2) + (x2 > x1 ? 2 : -2);
+    const my = Math.round((y1 + y2) / 2);
+    thickLine(g, x1, y1, mx, my, 3, t.dark);
+    thickLine(g, mx, my, x2, y2, 3, t.dark);
+    thickLine(g, x1, y1, mx, my, 2, t.base);
+    thickLine(g, mx, my, x2, y2, 2, t.base);
+    ellipse(g, x2, y2, 2, 2, t.base);
+    put(g, x2 - 1, y2 - 1, t.lit);
+    const fx = Math.round((x1 + x2) / 2);
+    const fy = Math.round((y1 + y2) / 2);
+    const dir = x2 >= x1 ? 1 : -1;
+    thickLine(g, fx, fy, fx + dir * 5, fy - 5, 2, t.base);
+    put(g, fx + dir * 5, fy - 6, t.lit);
+  }
+  // The hollows the fish live in: two dark pockets in the trunk.
+  ellipse(g, cx - 6, ty + 2, 2, 2, mix(t.dark, INK, 0.4));
+  ellipse(g, cx + 7, ty + 1, 2, 1, mix(t.dark, INK, 0.4));
+  // The face, worn into the oldest growth: two eyes with brows and a mouth crack.
+  veEyes(g, cx - 1, ty - 5, 2, 2, 3, 1, VE_CREAM.lit);
+  veMouth(g, cx - 1, ty + 2, 1, 'flat');
+  veGround(g, cx - 15, cx + 15, ground, '#10262a');
+  ctx.geo = { cx, cy: ty, rx: 20, ry: 24, hx: cx - 1, hy: ty - 6, hr: 8, legTop: ty + 5, ground };
+}
+
+/**
+ * Marshwake: its legs have grown into wading stilts and its back has silted into a reed bed. The bowl
+ * of pondwater is the body; the reeds are the back; the face is on the near wall.
+ */
+function veMarshwake(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 32;
+  const rimY = 32 + bob;
+  const t = TE_GLASS;
+  // Three wading stilts, long and thin, each with a splayed foot on the ground.
+  for (const [x, d] of [[cx - 9, -2], [cx, 0], [cx + 9, 2]] as [number, number][]) {
+    thickLine(g, x, rimY + 16, x + d, ground - 4, 2, TE_REED.dark);
+    thickLine(g, x, rimY + 16, x + d, ground - 4, 1, TE_REED.base);
+    for (const k of [-2, 0, 2]) put(g, x + d + k, ground - 2, TE_REED.dark);
+    put(g, x + d, ground - 3, TE_REED.base);
+  }
+  // The bowl: a glass wall, lit on the left, with the water showing through it.
+  const bowl: [number, number][] = [
+    [cx - 11, rimY + 2], [cx - 10, rimY + 13], [cx - 5, rimY + 17], [cx + 5, rimY + 17],
+    [cx + 10, rimY + 13], [cx + 11, rimY + 2],
+  ];
+  poly(g, bowl, t.base);
+  poly(g, [[cx - 11, rimY + 4], [cx - 6, rimY + 6], [cx - 5, rimY + 11], [cx - 9, rimY + 10]], t.lit);
+  poly(g, [[cx + 6, rimY + 6], [cx + 11, rimY + 4], [cx + 10, rimY + 10], [cx + 6, rimY + 11]], t.dark);
+  // The water inside: a pale surface inside the rim, and a dark band at the bottom of the bowl.
+  ellipse(g, cx, rimY + 2, 11, 3, t.lit);
+  ellipse(g, cx, rimY + 2, 9, 2, mix(t.lit, EYE_W, 0.35));
+  ellipse(g, cx, rimY + 14, 7, 2, mix(t.dark, INK, 0.2));
+  put(g, cx - 5, rimY + 1, EYE_W);
+  put(g, cx - 4, rimY + 1, EYE_W);
+  // The reed bed on the back: five stalks out of the water, with seed heads.
+  for (const [dx, h, lean] of [[-8, 12, -1], [-4, 16, -1], [0, 13, 1], [4, 17, 1], [8, 11, 2]] as [number, number, number][]) {
+    thickLine(g, cx + dx, rimY + 1, cx + dx + lean, rimY - h, 2, VE_GREEN.base);
+    put(g, cx + dx, rimY, TE_REED.dark);
+    rect(g, cx + dx + lean - 1, rimY - h - 2, 2, 3, TE_REED.lit);
+  }
+  // The face on the near wall, under the rim: Loamling's face on a taller body.
+  veEyes(g, cx, rimY + 7, 2, 2, 3, 1, VE_CREAM.lit);
+  veMouth(g, cx, rimY + 14, 1, 'smile');
+  veGround(g, cx - 13, cx + 13, ground);
+  ctx.geo = { cx, cy: rimY + 8, rx: 11, ry: 26, hx: cx, hy: rimY + 7, hr: 8, legTop: rimY + 17, ground };
+}
+
+/** One entry point for the Tide Route 1 evolutions, so the dispatch keeps one line per family. */
+function tideEvo(ctx: Ctx): void {
+  switch (ctx.name) {
+    case 'Frothfin':
+      veFrothfin(ctx);
+      return;
+    case 'Brinemaw':
+      veBrinemaw(ctx);
+      return;
+    case 'Slitherfin':
+      veSlitherfin(ctx);
+      return;
+    case 'Mawtide':
+      veMawtide(ctx);
+      return;
+    case 'Skatide':
+      veSkatide(ctx);
+      return;
+    case 'Coralcrest':
+      veCoralcrest(ctx);
+      return;
+    case 'Marshwake':
+      veMarshwake(ctx);
       return;
     default:
       blob(ctx);

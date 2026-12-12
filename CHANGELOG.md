@@ -1,3 +1,16 @@
+## [0.76.162] — The Tide Route 1 evolutions follow the drawn sheet
+
+### Changed
+- The seven Tide Route 1 evolutions (Frothfin, Brinemaw, Slitherfin, Mawtide, Skatide, Coralcrest, Marshwake) are
+  drawn again from the owner's sheet, separated by the animal first: an otter on its hind legs, a seal sitting with
+  its mouth open, a serpent coiled upright, a gulper with one huge mouth, a flat skate under two sails, a coral
+  thicket with the face worn into its trunk, and a bowl of pondwater on wading stilts.
+- Every one of the seven has the family face: an eye with a white, a pupil and a lit pixel, a brow each, and a mouth
+  or jaw built as two parts, because a one-piece mouth reads as a slot at 1x.
+- Coralcrest is drawn in the Tide blue-teal, not the sheet's red: the second type is Stone, and red from a second
+  type is the fault the owner flagged. Every branch starts inside the trunk, so nothing floats.
+- Art only: no stat, move, encounter, price, prop, person, room, tile or layout changed. No pack.
+
 ## [0.76.161] — The Gale Route 1 birds follow the drawn sheet
 
 ### Changed
