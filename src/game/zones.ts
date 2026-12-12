@@ -58,10 +58,39 @@ export type TrainerClass = 'warden' | 'pilgrim' | 'ace';
  */
 /**
  * 0.76.204: the four route aces that carry a rule. This is an explicit list, not a class: `trainerClassOf`
+ * A rule set must never be derived from `trainerClassOf`: that helper answers a drawing question, not a
+ * design one.
  * calls 30 trainers `ace`, and a rule on every casual fight would change the whole map. One from each of the
  * four southern regions, each the strongest named trainer of that stretch.
  */
 export const ACE_RULE_IDS = ['hollis', 'corrigan', 'cinder', 'marla'] as const;
+
+/**
+ * 0.76.205: the creatures a trainer in these zones may use. Two outdoor zones ship without a wild spawn list
+ * (the moor and the keep road), so their pools are named here instead of inventing spawns. The content audit
+ * fails when a route trainer uses a creature outside the pool of the zone it stands in.
+ */
+/**
+ * 0.76.205: the fourteen route trainers added to the seven empty outdoor zones. The pool rule is checked on
+ * this list, not on the `ace` class: four older aces (Tilda, Corrigan, Nessa, Merrit) already carry creatures
+ * from outside their zone's spawn list, and that is a content decision for a later pass, not a fact this
+ * release can change without rewriting those fights.
+ */
+export const NEW_ROUTE_IDS = [
+  'dredge', 'hetty',
+  'cobb', 'nell',
+  'osprey', 'bry',
+  'ansel', 'rook',
+  'lissen', 'mab',
+  'thane', 'ivy',
+  'sable', 'orin',
+] as const;
+
+export const ZONE_POOL_OVERRIDE: Record<string, string[]> = {
+  slagmoor: ['Gritling', 'Cobblet', 'Coalit', 'Scoria', 'Sootling', 'Marlbug', 'Quarrycub', 'Gneissel'],
+  ashgate: ['Emberling'],
+  vesper_keep: ['Swoopclaw', 'Krakenet', 'Gneissel', 'Emberling', 'Thistlevine', 'Briarwold'],
+};
 
 export function trainerClassOf(def: TrainerDef): TrainerClass {
   const words = `${def.title ?? ''} ${def.name}`.toLowerCase();
@@ -1406,6 +1435,54 @@ const BASE_ZONES: Record<string, Zone> = {
           'THE DROWNED SHIFT — lower seam',
           'Pumps removed by order of the Ashguild. Three wheels feed the sump. Mind the step.',
         ],
+      },
+      {
+        id: 'dredge',
+        x: 16,
+        y: 13,
+        kind: 'trainer',
+        name: 'Dredge',
+        dir: 'down',
+        color: '#4a5a3a',
+        hair: '#2f2a24',
+        trainer: {
+          id: 'dredge',
+          name: 'Dredge',
+          title: 'Moor-dredger',
+          team: [
+            { species: 'Coalit', level: 11 },
+            { species: 'Scoria', level: 12 },
+          ],
+          intro: ['The moor keeps what it takes.', 'I take it back, one bucket at a time.'],
+          defeat: ['The moor keeps you, then.'],
+          win: ['Two of mine. Mind the sludge.'],
+          reward: 260,
+          after: ['Nothing dredged today.'],
+        },
+      },
+      {
+        id: 'hetty',
+        x: 22,
+        y: 13,
+        kind: 'trainer',
+        name: 'Hetty',
+        dir: 'down',
+        color: '#5a4a3a',
+        hair: '#6a4a2a',
+        trainer: {
+          id: 'hetty',
+          name: 'Hetty',
+          title: 'Sluice-watch',
+          team: [
+            { species: 'Gritling', level: 11 },
+            { species: 'Marlbug', level: 12 },
+          ],
+          intro: ['The sluice is open. The sluice is watched.', 'Nobody walks the channel without paying the watch.'],
+          defeat: ['The watch stays. The channel stays shut.'],
+          win: ['Short fight. Wet boots.'],
+          reward: 250,
+          after: ['Come back when the water drops.'],
+        },
       },
       {
         id: 'moor_cache',

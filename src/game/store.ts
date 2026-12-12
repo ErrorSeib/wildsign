@@ -1679,7 +1679,10 @@ export class Game {
     const rule = ruleById(opts.trainer?.rule);
     if (opts.kind === 'trainer' && rule) {
       intro.push(`RULE — ${rule.name}: ${rule.line}`);
-      if (rule.id === 'stance' && this.battle) this.battle.stages.foe.def += 1;
+      if (rule.id === 'stance' && this.battle) {
+        this.battle.stages.foe.def += 1;
+        intro.push(`Held Stance: ${displayName(this.battle.foe)} guards (Defence +1).`);
+      }
     }
     this.touch();
     this.pushLines([...intro, `Go on, ${displayName(active)}!`], () => {
@@ -2575,7 +2578,7 @@ export class Game {
     if (!b || b.phase !== 'choose') return;
     // 0.76.201: Sealed Bag. The bag is closed for the whole fight, and the player is told why.
     if (b.trainer?.rule === 'sealed-bag') {
-      this.pushLines(['The Warden has sealed your bag. No items this fight.'], () => {
+      this.pushLines(['Your bag is sealed for this fight.'], () => {
         if (this.battle) {
           this.battle.phase = 'choose';
           this.touch();

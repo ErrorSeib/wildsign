@@ -390,6 +390,19 @@ function wardenFight(trainerId: string): Handle {
   );
 }
 
+// 3c. The four named route aces resolve their own rule.
+for (const [id, rule] of [
+  ['hollis', 'stance'],
+  ['corrigan', 'rally'],
+  ['cinder', 'grudge'],
+  ['marla', 'sealed-bag'],
+] as const) {
+  const { game } = wardenFight(id);
+  const got = game.battle?.trainer?.rule ?? null;
+  check(`ace rule: ${id} carries ${rule}`, got === rule, String(got));
+  console.log(`ace test: ${id} resolves rule ${got} (expected ${rule})`);
+}
+
 // 4. Sealed Bag: the item is refused in a Warden fight and works in a wild one.
 {
   const { game } = wardenFight('coyle');

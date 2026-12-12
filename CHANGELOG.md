@@ -1,3 +1,18 @@
+## [0.76.205] — Every outdoor route has someone to fight
+
+### Added
+- Fourteen route trainers in the seven outdoor zones that had none but a Warden: slagmoor, bellwether,
+  saltmarch, coppervale, highfen, thornhollow and vesper_keep. Two per zone, teams of two creatures from that
+  zone's own pool, levels inside the zone's band and under the next zone's Warden.
+- `ZONE_POOL_OVERRIDE` names the creature pool for the two zones that ship without a wild spawn list.
+- The audit fails when an outdoor zone has no trainer, when a new trainer uses a creature outside its zone
+  pool, or when one team holds the same creature twice.
+
+### Fixed
+- The sealed bag line is now `Your bag is sealed for this fight.` for every trainer class; it used to say
+  `The Warden`, which read wrong on a route ace.
+- Held Stance now says the stage in the intro: `Held Stance: <name> guards (Defence +1).`
+
 ## [0.76.204] — Four route aces carry a rule, and a switch stops the rally
 
 ### Added

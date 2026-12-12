@@ -6,7 +6,7 @@ import { HUB_DOORS, HUB_INTERIOR_IDS, HUB_ROOM_SPECS } from '../src/game/interio
 import { ITEMS } from '../src/game/items';
 import { shelvesForShop, stockForShop } from '../src/game/shopStock';
 import { WARDEN_RULES } from '../src/game/wardenRule';
-import { ACE_RULE_IDS } from '../src/game/zones';
+import { ACE_RULE_IDS, NEW_ROUTE_IDS, ZONE_POOL_OVERRIDE } from '../src/game/zones';
 import type { Zone } from '../src/game/zones';
 import { SPECIES, SPECIES_BY_NAME, DEX_COUNT } from '../src/game/creatures';
 import { MOVES } from '../src/game/moves';
@@ -398,6 +398,38 @@ ACE_RULE_IDS.forEach((id, i) => {
   else if (!def.rule) fail(`ace: ${id} has no rule`);
   else if (!WARDEN_RULES[def.rule]) fail(`ace: ${id} carries the unknown rule ${def.rule}`);
 });
+// ----------------------------------------------------------- route trainers
+// 0.76.205: every outdoor zone has someone to fight, and their creatures live there. The start town is
+// exempt: it has no wild pool and no band, so a trainer there would break the level rule it cannot meet.
+const OUTDOOR_EXEMPT = new Set(['alder_hollow']);
+for (const zone of Object.values(ZONES)) {
+  if (!zone.world) continue;
+  const all = ((zone.objects ?? []) as unknown as { trainer?: TrainerDef }[])
+    .map((o) => o.trainer)
+    .filter((t): t is TrainerDef => !!t);
+  // The pool rule is for route aces. A Warden is a boss with the zone's best team, and a pilgrim carries a
+  // travelling team, so both are allowed a wider list than the local spawns.
+  const defs = all.filter((t) => (NEW_ROUTE_IDS as readonly string[]).includes(t.id));
+  if (all.length === 0) {
+    if (!OUTDOOR_EXEMPT.has(zone.id)) fail(`zone: ${zone.id} is outdoor and has no trainer`);
+    continue;
+  }
+  const pool = new Set([
+    ...((zone.encounters ?? []) as unknown as { species: string }[]).map((e) => e.species),
+    ...(ZONE_POOL_OVERRIDE[zone.id] ?? []),
+  ]);
+  if (pool.size === 0) fail(`zone: ${zone.id} has trainers but no creature pool`);
+  for (const def of defs) {
+    for (const m of def.team) {
+      if (!pool.has(m.species)) fail(`zone: ${zone.id} trainer ${def.id} uses ${m.species}, which is not in the zone pool`);
+    }
+    const seen = new Set<string>();
+    for (const m of def.team) {
+      if (seen.has(m.species)) fail(`zone: ${zone.id} trainer ${def.id} has two of ${m.species}`);
+      seen.add(m.species);
+    }
+  }
+}
 for (const name of authoredActSpecies()) {
   if (!SPECIES_BY_NAME[name]) fail(`act: authored acts for ${name}, which is not in the roster`);
 }
