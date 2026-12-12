@@ -2040,6 +2040,32 @@ check(
   `worst ${worstName} at ${worstSprite}`,
 );
 
+// --- decor placement (0.76.192) ---------------------------------------------
+// A prop is scenery, not a thing to stand on. Nothing may share its tile with a warp, an object or the
+// player's spawn, or a person can be drawn inside a lamp and a door can be walked over. This fails the build.
+{
+  const clashes: string[] = [];
+  for (const zone of Object.values(ZONES)) {
+    const taken = new Map<string, string>();
+    for (const w of zone.warps) taken.set(`${w.x},${w.y}`, `a warp to ${w.to}`);
+    for (const o of zone.objects) taken.set(`${o.x},${o.y}`, `the ${o.kind} ${o.id}`);
+    if (zone.id === START_ZONE) taken.set(`${START_POS.x},${START_POS.y}`, 'the player spawn');
+    const ids = new Set<string>();
+    for (const d of zone.decor ?? []) {
+      const key = `${d.x},${d.y}`;
+      const hit = taken.get(key);
+      if (hit) clashes.push(`${zone.id}: ${d.kind} ${d.id} at ${key} shares a tile with ${hit}`);
+      if (ids.has(d.id)) clashes.push(`${zone.id}: the decor id ${d.id} is used twice`);
+      ids.add(d.id);
+    }
+  }
+  check(
+    'no prop shares a tile with a warp, an object or the player spawn',
+    clashes.length === 0,
+    clashes.join('; '),
+  );
+}
+
 // --- report ------------------------------------------------------------------
 if (failures.length) {
   console.log(`\n${failures.length} FAILED, ${pass} passed\n`);

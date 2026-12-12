@@ -428,10 +428,33 @@ export function propGrid(kind: DecorKind): Grid {
 }
 
 /**
+ * Snap a tone onto the nearest declared world tone. The light pass never invents a colour: every lit and every
+ * shaded pixel lands on a tone that `WORLD_PALETTE` already carries, so the declared list stays the whole
+ * truth about the world set. Distance is plain squared RGB distance, which is close enough at this size.
+ */
+function snapTone(hex: string): string {
+  const key = hex.toLowerCase();
+  let best = key;
+  let bestD = Infinity;
+  const r0 = parseInt(key.slice(1, 3), 16);
+  const g0 = parseInt(key.slice(3, 5), 16);
+  const b0 = parseInt(key.slice(5, 7), 16);
+  for (const tone of WORLD_PALETTE) {
+    const t = tone.toLowerCase();
+    const dr = parseInt(t.slice(1, 3), 16) - r0;
+    const dg = parseInt(t.slice(3, 5), 16) - g0;
+    const db = parseInt(t.slice(5, 7), 16) - b0;
+    const d = dr * dr + dg * dg + db * db;
+    if (d < bestD) { bestD = d; best = t; }
+  }
+  return best;
+}
+
+/**
  * One light for every prop. Each patch of one colour is lit as its own material: the warm plane takes the
  * top-left of the patch, the cool plane the bottom-right, and the 2x2 dither sits on the step between mid and
- * shadow on any patch over 8 px. The hand-drawn tones stay where they are, so a prop keeps its own shading and
- * only gains the one light on top of it.
+ * shadow on any patch over 8 px. The hand-drawn tones stay where they are, and every derived tone is snapped
+ * onto a declared world tone, so the one light adds no colour the palette does not name.
  */
 function lightProp(g: Grid): void {
   const h = g.length;
@@ -467,8 +490,8 @@ function lightProp(g: Grid): void {
       // A patch under 12 px is a detail - a stave, a candle, a knob, a buckle - and keeps its own colour, so
       // the one light never eats the marks that make the prop readable at 1x.
       if (cells.length < 12) continue;
-      const lit = mix(lighten(colour, 0.1), PROP_LIGHT, 0.1);
-      const shade = mix(darken(colour, 0.14), PROP_SHADOW, 0.1);
+      const lit = snapTone(mix(lighten(colour, 0.1), PROP_LIGHT, 0.1));
+      const shade = snapTone(mix(darken(colour, 0.14), PROP_SHADOW, 0.1));
       const spanX = maxX - minX;
       const spanY = maxY - minY;
       for (const [x, y] of cells) {
@@ -539,15 +562,15 @@ export const WORLD_PALETTE: readonly string[] = [
   '#605247', '#63364b', '#633f4f', '#654b34', '#6b4326', '#6b4a2a', '#6b5a49', '#6c5644',
   '#6c5849', '#6c5e53', '#704b30', '#704b36', '#704b5b', '#726559', '#77675b', '#77736a',
   '#7a2e28', '#7a3f55', '#7a4a5a', '#7a5a3a', '#7a5d45', '#7b7a75', '#7c5a38', '#7c776c',
-  '#7c8573', '#7d4b60', '#7d5838', '#7d5963', '#7d8b72', '#7dbb5b', '#8094af', '#865c71',
-  '#876449', '#876a4c', '#8a5a32', '#8a5a3a', '#8a5a6a', '#8a6238', '#8a6a3f', '#8a7a3a',
-  '#8a7a5a', '#8e714f', '#8f4b64', '#8f8b82', '#8fa8a0', '#93534b', '#93616f', '#936a73',
-  '#937a44', '#957757', '#969f86', '#9a7448', '#9a8a4a', '#9a968c', '#9c5a70', '#9c6a3d',
-  '#9fb8d6', '#9fd0e6', '#a09580', '#a17753', '#a17759', '#a17780', '#a17d57', '#a87086',
-  '#a88255', '#ad8c64', '#ada89c', '#af7784', '#af845b', '#b0a05a', '#b28a5a', '#b2c3d7',
-  '#b34a3a', '#b35a75', '#b8964c', '#b9854e', '#b98896', '#b9b3a2', '#be9e5b', '#bfd0e4',
-  '#c19e73', '#c27789', '#c2bdb5', '#c49a62', '#c5a868', '#c69969', '#c6d8ee', '#c98b3f',
-  '#c9b870', '#c9b99a', '#c9c1b0', '#cfaa7a', '#d3a162', '#d3c4a7', '#d7b25d', '#d8cfb6',
-  '#d8d2c4', '#d9b23a', '#dbb07a', '#e0bc82', '#e0c070', '#f0c46a', '#f2d37a', '#f3cd80',
-  '#f4b8cf', '#f4edde', '#f6eedd', '#ffd9e6', '#ffe9a8', '#fff0b0', '#ffffff',
+  '#7c8573', '#7d5838', '#7d5963', '#7d8b72', '#7dbb5b', '#8094af', '#865c71', '#876449',
+  '#876a4c', '#8a5a32', '#8a5a3a', '#8a5a6a', '#8a6238', '#8a6a3f', '#8a7a3a', '#8a7a5a',
+  '#8e714f', '#8f4b64', '#8f8b82', '#8fa8a0', '#93534b', '#93616f', '#936a73', '#937a44',
+  '#957757', '#969f86', '#9a7448', '#9a8a4a', '#9a968c', '#9c5a70', '#9c6a3d', '#9fb8d6',
+  '#9fd0e6', '#a09580', '#a17753', '#a17759', '#a17780', '#a17d57', '#a87086', '#a88255',
+  '#ad8c64', '#ada89c', '#af845b', '#b0a05a', '#b28a5a', '#b2c3d7', '#b34a3a', '#b35a75',
+  '#b8964c', '#b9854e', '#b98896', '#b9b3a2', '#be9e5b', '#bfd0e4', '#c19e73', '#c27789',
+  '#c2bdb5', '#c49a62', '#c5a868', '#c69969', '#c6d8ee', '#c98b3f', '#c9b870', '#c9b99a',
+  '#c9c1b0', '#cfaa7a', '#d3a162', '#d3c4a7', '#d7b25d', '#d8cfb6', '#d8d2c4', '#d9b23a',
+  '#dbb07a', '#e0bc82', '#e0c070', '#f0c46a', '#f2d37a', '#f3cd80', '#f4b8cf', '#f4edde',
+  '#f6eedd', '#ffd9e6', '#ffe9a8', '#fff0b0', '#ffffff',
 ];

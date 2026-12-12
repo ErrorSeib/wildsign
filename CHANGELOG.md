@@ -1,3 +1,20 @@
+## [0.76.192] — The palette closes, and a prop may not stand on a door
+
+### Changed
+- `lightProp` snaps every tone it derives onto the nearest declared `WORLD_PALETTE` tone (squared RGB
+  distance), so the light pass adds no colour the palette does not name. `WORLD_PALETTE` is regenerated from
+  what the props really use: **149 tones**. Two derived steps retired into their neighbours: `#7d4b60` to
+  `#7a4a5a` and `#af7784` to `#a87086`.
+- `odd_armchair` drops from 22 colours to 20 of the 23 cap, from the same fold, and still reads at 1x and 4x.
+- Prop colours: 24 sprites, 7 to 20 colours, 0 over the cap, 0 outside the palette. People unchanged.
+- Z-order checked, not changed: a prop sorts at `rowZ(y) + 2`, a person at `rowZ(y) + 3` and the player at
+  `rowZ(y) + 5`, so a prop draws over the row behind it and under the row in front. The lamp and the odd
+  door were both checked with a person behind and with a person in front.
+- New build check: no prop may share a tile with a warp, an object, the player spawn, or use a duplicate
+  decor id. It fails `npm test`. Proven by planting a crate on a warp tile (the check failed) and removing
+  it (the check passed).
+- Art and data only: no stat, move, encounter, price, room, tile or layout changed. No pack.
+
 ## [0.76.191] — Prop height by row count, and the three odd props placed
 
 ### Changed
