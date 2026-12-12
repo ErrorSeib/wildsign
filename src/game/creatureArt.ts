@@ -4433,9 +4433,9 @@ function fishTidal(ctx: Ctx): void {
   // The spine band: the body is translucent, so the skeleton is darker, not
   // lighter, and it runs one pixel wide down the centre of the rope.
   ribbon(ctx, path, radii.map((r) => Math.max(0.5, r * 0.35)), mix(p.light, p.body, 0.35));
-  // The ribs were the body colour on the body colour. One step darker, same palette family, so they
-  // read as a skeleton through ice at 1x (0.76.181).
-  iceRibs(ctx, path, radii, 1, mix(p.body, p.dark, 0.55), mix(p.body, p.dark, 0.35), 1);
+  // Every rib, in the dark step, not only the deep one: the skeleton has to read through the ice at
+  // 1x, and a mid step on a mid body does not (0.76.182).
+  iceRibs(ctx, path, radii, 1, mix(p.body, p.dark, 0.72), mix(p.body, p.dark, 0.45), 1);
   // Head: the only solid part of the animal, chin forward, jaw line in ink.
   poly(g, [[46, cy], [55, cy - 1], [60, cy + 5], [55, cy + 10], [47, cy + 8]], p.light);
   poly(g, [[49, cy + 6], [57, cy + 7], [56, cy + 10], [49, cy + 9]], p.body);
@@ -7794,11 +7794,19 @@ function snowCurtain(ctx: Ctx): void {
     poly(g, [[x, ground - 12], [x + 6, ground - 12], [x + 3, ground - 12 + d + sway]], pale);
     thickLine(g, x, ground - 12, x + 3, ground - 12 + d, 1, edge);
   }
-  // Eyes: two, high in the sheet, each under its own brow crease.
-  rect(g, 28, ground - 34, 3, 3, edge);
-  rect(g, 34, ground - 34, 3, 3, edge);
-  rect(g, 27, ground - 36, 5, 1, INK);
-  rect(g, 33, ground - 36, 5, 1, INK);
+  // The family face, high in the sheet: a socket, two eyes in EYE_W with a pupil and one lit pixel
+  // each, a brow over each, and a mouth of two parts. The old eyes were the edge colour, which read as
+  // two holes; the face has to be the brightest mark on the animal (0.76.182).
+  rect(g, 26, ground - 35, 12, 5, mix(edge, INK, 0.4));
+  for (const ex of [28, 34]) {
+    rect(g, ex, ground - 34, 3, 3, EYE_W);
+    rect(g, ex + 1, ground - 33, 1, 2, INK);
+    put(g, ex, ground - 34, '#ffffff');
+    rect(g, ex - 1, ground - 36, 5, 1, INK);
+  }
+  rect(g, 29, ground - 30, 2, 1, INK);
+  rect(g, 32, ground - 30, 2, 1, INK);
+  put(g, 31, ground - 29, edge);
   // A hanging point on the left corner, so the sheet reads as hanging and not as a door.
   poly(g, [[18, ground - 24], [18, ground - 12], [14, ground - 9], [15, ground - 22]], mix(mid, pale, 0.3));
   thickLine(g, 18, ground - 24, 14, ground - 9, 1, edge);
@@ -8067,9 +8075,16 @@ function gulpMouth(ctx: Ctx): void {
   // The body: a short sack, well behind the jaw and narrower than it.
   ellipse(g, 26, cy + 3, 9, 8, p.dark);
   poly(g, [[18, cy + 4], [12, cy + 8], [15, cy + 11], [22, cy + 9]], p.dark);
+  // The hinge and the pedestal: one solid mass from the sack down to the ground and forward into both
+  // jaws, so the mouth and the feet cannot come free of the body on the hurt warp (0.76.182).
+  rect(g, 28, cy - 3, 9, 11, p.dark);
+  rect(g, 29, cy - 2, 7, 9, p.body);
+  rect(g, 25, cy + 8, 8, ground - cy - 8, p.body);
+  rect(g, 26, cy + 9, 6, ground - cy - 9, p.dark);
+  rect(g, 24, ground - 1, 12, 1, INK);
   // The jaw: an open wedge, 20 wide at the mouth, hinged at the back.
-  poly(g, [[33, cy - 7 - yawn], [57, cy - 12 - yawn], [57, cy - 4], [33, cy + 2]], p.body);
-  poly(g, [[34, cy - 5 - yawn], [55, cy - 9 - yawn], [55, cy - 3], [34, cy + 1]], mix(p.dark, INK, 0.5));
+  poly(g, [[33, cy - 8 - yawn], [59, cy - 13 - yawn], [59, cy - 4], [33, cy + 3]], p.body);
+  poly(g, [[34, cy - 6 - yawn], [57, cy - 10 - yawn], [57, cy - 3], [34, cy + 2]], mix(p.dark, INK, 0.5));
   // The lower jaw, sloped, so the gap between the two opens like a mouth.
   poly(g, [[34, cy + 3], [56, cy - 3], [54, cy + 2], [34, cy + 7]], p.body);
   rect(g, 34, cy + 2, 21, 1, INK);
@@ -8077,9 +8092,19 @@ function gulpMouth(ctx: Ctx): void {
   rect(g, 38, cy - 2 - yawn, 6, 2, mix(p.belly, p.body, 0.35));
   // Teeth: three 2 px blocks on the upper jaw, the only hard edge on the animal.
   for (const x of [44, 48, 52]) rect(g, x, cy - 2 - yawn, 2, 2, p.belly);
-  // Eyes: one, small, at the hinge. Nothing else on the body has eyes.
-  rect(g, 34, cy - 9 - yawn, 2, 2, p.belly);
-  rect(g, 33, cy - 11 - yawn, 4, 1, INK);
+  // The family face on the sack, above and behind the jaw: a socket, two eyes in EYE_W with a pupil and
+  // one lit pixel each, a brow over each, and a mouth of two parts. The jaw is still the widest thing,
+  // which is what the field note asks for (0.76.182).
+  rect(g, 24, cy - 3, 11, 5, mix(p.dark, INK, 0.45));
+  for (const ex of [25, 31]) {
+    rect(g, ex, cy - 2, 2, 3, EYE_W);
+    rect(g, ex + 1, cy - 1, 1, 2, INK);
+    put(g, ex, cy - 2, '#ffffff');
+    rect(g, ex - 1, cy - 3, 3, 1, INK);
+  }
+  rect(g, 27, cy + 1, 2, 1, INK);
+  rect(g, 30, cy + 1, 2, 1, INK);
+  put(g, 29, cy + 2, p.dark);
   ctx.geo = { cx: 38, cy, rx: 20, ry: 10, hx: 36, hy: cy - 9, hr: 7, legTop: cy + 6, ground };
 }
 
@@ -9840,11 +9865,11 @@ const BUILD_BY_NAME: Record<string, number> = {
   // Same-form birds and slimes were exact silhouette twins; the build knob separates them.
   Rayfin: 1,
   Battic: 2,
-  Kitewing: 1,
+  Kitewing: 1,
   Skyswoop: 1,
   Warblewing: 2,
   Mawtide: 1,
-  Depthlamp: 2,
+  Depthlamp: 2,
   Snowveil: 1,
 };
 
@@ -15987,6 +16012,9 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     // 0.76.179: Nightwarden's pre-drawn art is a dark mass with no readable face. Its code plan draws the
     // tall coat, the lantern seam and the shadow eyes the field note asks for.
     'Nightwarden',
+    // 0.76.182: Snowveil's pre-drawn art is skipped below in favour of snowCurtain. Gulpip was tried
+    // and reverted: its code plan read as a blue wedge, worse than the art it replaced.
+    'Snowveil',
   ]);
   const generated = SKIP_GENERATED.has(species.name) ? null : generatedGrid(species.name, frame, mood);
   if (generated) {
@@ -16084,7 +16112,11 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     activeMode() === 'old' || VERDANT_EVO.has(species.name) || BIRD_EVO.has(species.name) || TIDE_EVO.has(species.name) || VS_EVO.has(species.name) || SLAG_EVO.has(species.name) || SLAG_LANDMARK.has(species.name) || FROST_HAND.has(species.name) || GLOOM_HAND.has(species.name) || DARK_HAND.has(species.name) || VOLT_HAND.has(species.name)
       ? undefined
       : ROUTE_HAND[species.name];
-  if (species.name === 'Wildsign' && activeMode() !== 'old') {
+  if (species.name === 'Snowveil' && activeMode() !== 'old') {
+    // 0.76.182: the pair Gulpip vs Snowveil sat at 0.899 in attack f0. Gulpip's redraw was worse; this
+    // redraw of Snowveil is the other way in. The curtain is the field note: vertical folds, a cut hem.
+    snowCurtain(ctx);
+  } else if (species.name === 'Wildsign' && activeMode() !== 'old') {
     // 0.76.178: Wildsign had no plan of its own, so the face pass had no head point. The bespoke plan
     // sets the head point on the trunk and the face follows it.
     veWildsign(ctx);
@@ -21045,6 +21077,12 @@ function veCindertail(ctx: Ctx): void {
   // The family face on the snouted head: a socket, two eyes in EYE_W with a pupil and one lit pixel
   // each, a brow over each and a mouth of two parts. Cindertail had eyes but no face (0.76.181).
   rect(g, hx - 4, hy - 6, 9, 5, mix(t.deep, INK, 0.35));
+  // The snout tapers, so the socket's top corners are trimmed back into the head plate: a square plate
+  // on a tapered head overshoots the outline at 1x (0.76.182).
+  put(g, hx - 4, hy - 6, t.lit);
+  put(g, hx + 4, hy - 6, t.lit);
+  put(g, hx - 4, hy - 5, t.base);
+  put(g, hx + 4, hy - 5, t.base);
   for (const ex of [hx - 3, hx + 1]) {
     rect(g, ex, hy - 5, 2, 3, EYE_W);
     rect(g, ex + 1, hy - 4, 1, 2, INK);

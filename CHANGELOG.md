@@ -1,3 +1,16 @@
+## [0.76.182] — Snowveil in code, and a face that sits in the snout
+
+### Changed
+- Snowveil: the pre-drawn art is skipped and `snowCurtain` draws it — a hanging sheet of frost with
+  vertical folds, a cut hem of four points and the family face high in the sheet. Gulpip was redrawn
+  first and reverted: its code plan read as a blue wedge, worse than the art it replaced. With
+  Snowveil redrawn the Gulpip/Snowveil pair leaves the top of the motion board (before: 0.899 Gulpip
+  vs Snowveil, attack f0; after: 0.899 Shadeling vs Sablet, faint f0).
+- Tidalisk: every rib in the dark step, so the skeleton reads through the ice at 1x.
+- Cindertail: the face socket's top corners are trimmed into the snout, so the face sits inside the
+  head at 1x.
+- Art only: no stat, move, encounter, price, prop, person, room, tile or layout changed. No pack.
+
 ## [0.76.181] — The seventh five: a shield held, a cut in the stone
 
 ### Changed
