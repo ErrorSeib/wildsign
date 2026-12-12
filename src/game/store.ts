@@ -1954,6 +1954,7 @@ export class Game {
         true,
       );
     };
+    console.log(`[turn] start ${move.name}, playerFirst=${this.isPlayerFirst()}`);
     if (this.isPlayerFirst()) {
       doPlayer();
       if (b.foe.hp > 0) doFoe();
@@ -1961,6 +1962,8 @@ export class Game {
       doFoe();
       if (active.hp > 0) doPlayer();
     }
+    // 0.76.211: the call site logs itself, so a browser turn that never ends says where it stopped.
+    console.log(`[turn] end hp active=${active.hp} foe=${b.foe.hp}, calling endOfTurnTicks=${active.hp > 0 && b.foe.hp > 0}`);
     if (active.hp > 0 && b.foe.hp > 0) this.endOfTurnTicks(active, b.foe, lines);
     this.pushLines(lines, () => this.resolveFaints());
   }

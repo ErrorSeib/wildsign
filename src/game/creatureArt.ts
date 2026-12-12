@@ -14597,8 +14597,9 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
     const bodyY = cy + 6;
     // 0.76.210: a drum is a cylinder, not a ball. Straight sides and a hard rim read as a drum at 1x; the round
     // body read as a striped ball.
+    // 0.76.211: squashed to two thirds height, with a flat lid wider than the body: the shape is a drum at 1x.
     const drumRx = spec.rx - 2;
-    const drumRy = spec.ry - 3;
+    const drumRy = Math.max(4, Math.round((spec.ry - 3) * 0.65));
     const drum: [number, number][] = [
       [cx - drumRx, bodyY - drumRy + 3], [cx - drumRx + 2, bodyY - drumRy],
       [cx + drumRx - 2, bodyY - drumRy], [cx + drumRx, bodyY - drumRy + 3],
@@ -14629,6 +14630,10 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
       put(g, cx - spec.rx + 2, yy, INK);
       put(g, cx + spec.rx - 2, yy, INK);
     }
+    // The lid: one flat plate wider than the drum, in ink with a lit top edge.
+    const lidY = bodyY - drumRy - 1;
+    rect(g, cx - drumRx - 3, lidY, drumRx * 2 + 7, 3, INK);
+    rect(g, cx - drumRx - 2, lidY + 1, drumRx * 2 + 5, 1, mix(accent, '#ffffff', 0.3));
     // The copper terminal on the crown: a post and a bright cap.
     const ty = bodyY - spec.ry + 1;
     rect(g, cx - 2, ty - 5, 5, 6, INK);
@@ -14778,16 +14783,19 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
       rect(g, cx + lx - 1, ground - 1, 7, 1, INK);
     }
     // The body: a stepped stack, narrow at the foot and wide at the shoulders.
+    // 0.76.211: a real notch, cut into the crown and the right shoulder, so the profile is not a dome.
     const mass: [number, number][] = [
       [cx - 11, bodyY + 9], [cx - 13, bodyY + 1], [cx - 9, bodyY - 5], [cx - 4, bodyY - 12],
-      [cx + 6, bodyY - 13], [cx + 12, bodyY - 6], [cx + 14, bodyY + 2], [cx + 11, bodyY + 9],
+      [cx - 1, bodyY - 10], [cx + 2, bodyY - 13], [cx + 6, bodyY - 13], [cx + 9, bodyY - 9],
+      [cx + 13, bodyY - 8], [cx + 14, bodyY + 2], [cx + 11, bodyY + 9],
     ];
     poly(g, grow(mass, cx, bodyY), INK);
     poly(g, mass, mid);
     // Three visible facets: light on the left, mid in the middle, dark on the right.
-    poly(g, [[cx - 10, bodyY + 8], [cx - 12, bodyY + 1], [cx - 8, bodyY - 4], [cx - 3, bodyY - 11], [cx - 4, bodyY + 8]], lit);
-    poly(g, [[cx - 4, bodyY + 8], [cx - 3, bodyY - 11], [cx + 5, bodyY - 12], [cx + 5, bodyY + 8]], mid);
-    poly(g, [[cx + 5, bodyY + 8], [cx + 5, bodyY - 12], [cx + 11, bodyY - 5], [cx + 13, bodyY + 2], [cx + 10, bodyY + 8]], shade);
+    poly(g, [[cx - 10, bodyY + 8], [cx - 12, bodyY + 1], [cx - 8, bodyY - 4], [cx - 3, bodyY - 11], [cx - 7, bodyY + 8]], lit);
+    // The middle plane is six pixels wide, so it survives 1x as a plane and not as a line.
+    poly(g, [[cx - 7, bodyY + 8], [cx - 3, bodyY - 11], [cx + 3, bodyY - 12], [cx - 1, bodyY + 8]], mid);
+    poly(g, [[cx - 1, bodyY + 8], [cx + 3, bodyY - 12], [cx + 9, bodyY - 9], [cx + 13, bodyY - 8], [cx + 13, bodyY + 2], [cx + 10, bodyY + 8]], shade);
     // Hard ink lines on every facet edge. The middle plane is four pixels wide, so it survives 1x.
     thickLine(g, cx - 4, bodyY - 11, cx - 4, bodyY + 8, 1, INK);
     thickLine(g, cx + 5, bodyY - 12, cx + 5, bodyY + 8, 1, INK);
@@ -15129,6 +15137,12 @@ function routeOne(ctx: Ctx, spec: RouteHandSpec): void {
     thickLine(g, bx, headY + 1, bx + 8, headY + 3, 1, INK);
     thickLine(g, bx + 8, headY + 3, bx, headY + 6, 1, INK);
     thickLine(g, bx, headY + 1, bx, headY + 6, 1, INK);
+    // 0.76.211: a three-spike crest on the crown. Outline only, no new colours: Fluffin's head stops being
+    // a circle, so Fluffin and Breezlet are two different black shapes at 1x.
+    for (const [o, h] of [[-6, 3], [-2, 7], [2, 4]] as [number, number][]) {
+      poly(g, [[hx + o, headY - 3], [hx + o + 1, headY - 3 - h], [hx + o + 3, headY - 3]], lighten(t.base, 0.3));
+      thickLine(g, hx + o, headY - 3, hx + o + 1, headY - 3 - h, 1, INK);
+    }
     // A folded wing on the near side.
     poly(g, [[cx - 6, cy + 1], [cx + 5, cy - 2], [cx + 4, cy + 9], [cx - 7, cy + 8]], t.dark);
     thickLine(g, cx - 6, cy + 1, cx + 5, cy - 2, 1, INK);
@@ -15933,12 +15947,18 @@ function fluffinSparrow(ctx: Ctx): void {
   // Head with a beak, eye behind the beak line.
   ellipse(g, 44, cy - 2, 5, 5, back);
   poly(g, [[48, cy - 3], [53, cy - 2], [48, cy + 1]], mix(p.dark, INK, 0.3));
+  // 0.76.211: a three-spike crest and a fanned tail. Outline only: the head stops being a circle and the
+  // tail stops being a stub, so Fluffin and Breezlet are two different black shapes.
+  for (const [dx, h] of [[-4, 4], [-1, 7], [2, 4]] as [number, number][]) {
+    poly(g, [[44 + dx - 1, cy - 5], [44 + dx, cy - 5 - h], [44 + dx + 2, cy - 5]], wing);
+    thickLine(g, 44 + dx - 1, cy - 5, 44 + dx, cy - 5 - h, 1, INK);
+  }
   realEye(g, 43, cy - 4, 2, bib);
   // Folded wing with a straight edge along the flank.
   poly(g, [[27, cy + 3], [36, cy + 2], [40, cy + 8], [31, cy + 11], [25, cy + 8]], wing);
   rect(g, 28, cy + 5, 9, 1, lighten(wing, 0.2));
-  // Tail: three straight feathers behind, over the ground line but attached to the body.
-  for (const d of [0, 2, 4]) thickLine(g, 26, cy + 9, 16, cy + 13 + d, 2, wing);
+  // Tail: three long feathers fanned down and back, over the ground line but attached to the body.
+  for (const d of [0, 3, 6]) thickLine(g, 26, cy + 9, 12, cy + 11 + d, 2, wing);
   // Two legs on the ground with three toes each.
   for (const x of [35, 39]) {
     rect(g, x, cy + 14, 2, ground - cy - 14, bib);

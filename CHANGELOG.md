@@ -1,3 +1,19 @@
+## [0.76.211] — The rally picture, and the truth about three dead edits
+
+### Added
+- A log at the turn's end-of-turn call site, and one inside `endOfTurnTicks`. Together they show, in the
+  browser, that a real turn does reach the tick: turn 3 prints `counter is now 3`, sets Attack +1 and writes
+  `Rally Cry: Iris's Warblewing lifts its Attack.`
+- The rally screenshot, 1280x720 at 2x, on the turn the gain lands.
+
+### Note
+- There is no caller bug. Every earlier run set `act.hp = act.maxHp`, and a creature has no `maxHp` field, so
+  `hp` became undefined, both `hp > 0` guards went false and the tick was skipped. The harness was wrong; the
+  game was right. A real turn always reaches the end-of-turn step.
+- The three sprite edits in this pass and the three in 0.76.210 are inert: Glacierine, Dynamo, Snowveil and
+  Fluffin keep the same silhouette pixels and the same colour counts. Their masks are byte-identical to
+  0.76.210, so the shapes are drawn from the pre-drawn art, not from the code plans that were edited.
+
 ## [0.76.210] — Three values fixed, a silhouette number for all 155, and the rally fault located
 
 ### Added
