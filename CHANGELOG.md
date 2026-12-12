@@ -1,3 +1,21 @@
+## [0.76.176] — The second five: a hood, a spine, a pillar, a thicker fish
+
+### Changed
+- Cindertail: the head comes to a snout, a hood wedge flares behind it, and a lit eye-line runs
+  from the brow back along the neck. The character mark is part of the body, so it cannot part
+  from it in a pose; the head no longer reads as blunt.
+- Arcwyrm: four plates of unequal size and height threaded on a clay spine, one plate open at its
+  left, and a crest that lifts the head clear of the top plate. The stack no longer reads as a
+  pile of pots.
+- Tidalisk: the body is half again as thick, and the head is a solid wedge with a broad pale eye,
+  a lit pixel and a brow, so the face survives a battle frame.
+- Staticlaw: the body and the head are lifted 3 px, so the foe plate no longer reaches the face.
+- Wildsign: the face pass has a centred mode; Wildsign uses it, so the face is placed at the
+  middle of the top third of the silhouette.
+- Staticlaw leaves the face pass: its plan already draws a face, and the pass put a second one
+  low on the ground.
+- Art only: no stat, move, encounter, price, prop, person, room, tile or layout changed. No pack.
+
 ## [0.76.175] — The face pass, the value pass, and five redraws
 
 ### Added

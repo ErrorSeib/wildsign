@@ -4426,23 +4426,32 @@ function fishTidal(ctx: Ctx): void {
     [34, cy + 41],
     [35, cy + 35],
   ];
-  const radii = [1, 1.5, 2, 2.5, 2.5, 2, 2, 1.5, 1.5, 1, 1];
+  // 0.76.176: the rope was too thin to read as the same animal as Shoalfin at 1x, so the body is
+  // half again as thick and the head is a solid wedge with a wide face on it.
+  const radii = [2, 2.5, 3, 3.5, 4, 3.5, 3.5, 3, 2.5, 2, 1.5];
   ribbon(ctx, path, radii, p.light);
   // The spine band: the body is translucent, so the skeleton is darker, not
   // lighter, and it runs one pixel wide down the centre of the rope.
   ribbon(ctx, path, radii.map((r) => Math.max(0.5, r * 0.35)), mix(p.light, p.body, 0.35));
   iceRibs(ctx, path, radii, 1, p.body, mix(p.body, p.dark, 0.3), 1);
   // Head: the only solid part of the animal, chin forward, jaw line in ink.
-  poly(g, [[48, cy + 1], [55, cy + 1], [59, cy + 5], [55, cy + 8], [49, cy + 7]], p.light);
-  poly(g, [[50, cy + 6], [56, cy + 7], [55, cy + 9], [50, cy + 8]], p.body);
-  rect(g, 52, cy + 2, 5, 1, p.belly);
+  poly(g, [[46, cy], [55, cy - 1], [60, cy + 5], [55, cy + 10], [47, cy + 8]], p.light);
+  poly(g, [[49, cy + 6], [57, cy + 7], [56, cy + 10], [49, cy + 9]], p.body);
+  rect(g, 49, cy, 6, 2, p.belly);
+  // The face: one broad pale eye with a lit pixel under a brow, and a mouth line, high on the head.
+  rect(g, 50, cy + 2, 5, 4, mix(p.dark, INK, 0.35));
+  rect(g, 51, cy + 3, 3, 3, EYE_W);
+  rect(g, 52, cy + 4, 1, 2, INK);
+  put(g, 51, cy + 3, '#ffffff');
+  rect(g, 49, cy + 1, 6, 1, INK);
+  rect(g, 56, cy + 8, 3, 1, INK);
   // Blade at the tail: flat ice, with one edge lit.
   poly(g, [[34, cy + 39], [28, cy + 32 + wag], [33, cy + 34], [37, cy + 39]], p.light);
   put(g, 31, cy + 34 + wag, mix(p.light, p.body, 0.4));
   // Gills: two ticks behind the jaw, which is where a serpent's neck reads.
   put(g, 50, cy + 4, p.body);
   put(g, 49, cy + 5, p.body);
-  coldEye(ctx, 54, cy + 3);
+  put(g, 58, cy + 6, p.body);
   ctx.geo = { cx: 44, cy: cy + 24, rx: 14, ry: 24, hx: 55, hy: cy + 4, hr: 6, legTop: cy + 45, ground: cy + 49 };
   if (frame === 3 || frame === 6) put(g, 40, cy + 20, lighten(p.belly, 0.4));
 }
@@ -5188,7 +5197,7 @@ function staticubPuff(ctx: Ctx): void {
 function staticlawMane(ctx: Ctx): void {
   const { g, p, bob } = ctx;
   const ground = 60;
-  const cy = ground - 14 + bob;
+  const cy = ground - 17 + bob;
   const edge = mix(p.dark, INK, 0.5);
   const fur = mix(p.body, p.belly, 0.3);
   const lit = lighten(fur, 0.2);
@@ -5196,8 +5205,8 @@ function staticlawMane(ctx: Ctx): void {
   // Low long body, four legs, tail.
   ellipse(g, 30, cy + 5, 16, 7, fur);
   rect(g, 16, cy + 2, 28, 3, lit);
-  ellipse(g, 46, cy - 1, 8, 7, fur);
-  rect(g, 41, cy - 3, 10, 3, lit);
+  ellipse(g, 46, cy - 4, 8, 7, fur);
+  rect(g, 41, cy - 7, 10, 3, lit);
   for (const x of [19, 25, 36, 43]) rect(g, x, cy + 10, 3, ground - cy - 10, mix(p.dark, fur, 0.3));
   rect(g, 10, cy + 1, 7, 2, mix(p.dark, fur, 0.4));
   // Five wire loops standing along the spine, counted, 5 px apart.
@@ -5207,9 +5216,9 @@ function staticlawMane(ctx: Ctx): void {
     thickLine(g, x + 1, cy - 7, x + 3, cy - 2, 1, wire);
     put(g, x + 1, cy - 7, lighten(mix(p.body, p.dark, 0.32), 0.35));
   }
-  put(g, 53, cy - 1, edge);
-  eye(g, 45, cy - 2, 3, 3);
-  jawLine(g, p, 46, 54, cy + 4, true);
+  put(g, 53, cy - 4, edge);
+  eye(g, 44, cy - 6, 3, 4);
+  jawLine(g, p, 46, 54, cy + 1, true);
   rect(g, 16, ground - 1, 32, 1, edge);
 }
 
@@ -5284,24 +5293,35 @@ function pylonletPost(ctx: Ctx): void {
   const stone = mix(p.body, p.belly, 0.35);
   const lit = lighten(stone, 0.2);
   const wire = mix(mix(p.body, p.dark, 0.32), p.light, 0.4);
-  // Two narrow blocks, one on the other: a post, not a pyramid.
-  rect(g, 27, base - 9, 12, 9, stone);
-  rect(g, 28, base - 9, 10, 2, lit);
-  rect(g, 27, base - 1, 12, 1, p.dark);
-  put(g, 27, base - 9, edge);
-  put(g, 38, base - 9, edge);
-  rect(g, 28, base - 17, 10, 8, stone);
-  rect(g, 29, base - 17, 8, 2, lit);
-  put(g, 28, base - 17, edge);
-  put(g, 37, base - 17, edge);
+  // A pillar: a narrow shaft on a flared foot, with a crown cap. Three parts, one column.
+  rect(g, 29, base - 8, 8, 8, stone);
+  rect(g, 30, base - 8, 6, 2, lit);
+  put(g, 29, base - 8, edge);
+  put(g, 36, base - 8, edge);
+  rect(g, 30, base - 18, 6, 10, stone);
+  rect(g, 31, base - 18, 5, 2, lit);
+  rect(g, 32, base - 12, 2, 3, mix(stone, p.dark, 0.25));
+  put(g, 30, base - 18, edge);
+  put(g, 35, base - 18, edge);
+  // The crown cap: an iron band with two horns, so the top says which end is the head.
+  rect(g, 28, base - 21, 10, 2, mix(p.body, p.belly, 0.2));
+  rect(g, 29, base - 22, 2, 1, lit);
+  put(g, 31, base - 22, edge);
+  put(g, 34, base - 22, edge);
+  rect(g, 28, base - 24, 1, 3, edge);
+  rect(g, 37, base - 24, 1, 3, edge);
   // Live wire spine: one straight run up the back, two segments, core inside.
   boltG(g, [[37, base - 4], [38, base - 11], [37, base - 17], [38, base - 23]], edge, wire, lighten(mix(p.body, p.dark, 0.32), 0.35));
   // Two stub feet planted in the struck ground, and a scar of burnt earth.
-  rect(g, 25, base - 2, 4, ground - base + 2, mix(p.dark, stone, 0.4));
-  rect(g, 37, base - 2, 4, ground - base + 2, mix(p.dark, stone, 0.4));
+  rect(g, 26, base - 2, 4, ground - base + 2, mix(p.dark, stone, 0.4));
+  rect(g, 36, base - 2, 4, ground - base + 2, mix(p.dark, stone, 0.4));
   rect(g, 22, ground - 1, 22, 1, edge);
-  eye(g, 30, base - 14, 2, 3);
-  eye(g, 34, base - 14, 2, 3);
+  // The face sits high on the shaft, clear of the foe plate, and the eyes are large for a body this
+  // small, so the face is found at 1x and is not covered in a battle frame (0.76.176).
+  eye(g, 30, base - 17, 3, 3);
+  eye(g, 34, base - 17, 2, 3);
+  rect(g, 31, base - 13, 5, 1, edge);
+  put(g, 33, base - 12, edge);
 }
 
 /** Pyloncrest: a walking pylon, a forked iron crown and a chest of trapped thunder. */
@@ -16439,7 +16459,7 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
   }
   // The two faults the 0.76.174 sheet review named, rebuilt on top of the plan in the species' own
   // palette: a face that is found first, and a body with three value steps. 0.76.175.
-  if (FACE_PASS.has(species.name)) reviewFacePass(out, p, ctx.geo);
+  if (FACE_PASS.has(species.name)) reviewFacePass(out, p, ctx.geo, FACE_CENTRE.has(species.name));
   if (VALUE_PASS.has(species.name)) reviewValuePass(out, p);
   // Final gate: nothing a creature paints may sit outside the shared palette.
   // Everything above shades through `palette.ts` already; this catches the odd
@@ -16820,7 +16840,7 @@ function personCell(look: Look, dir: PersonDir, frame: number): Grid {
  */
 const FACE_PASS = new Set([
   'Ashwarden', 'Charhide', 'Hush', 'Pylonlet', 'Pyrelord', 'Torchling', 'Pyrewolf', 'Wildsign',
-  'Gneissel', 'Charco', 'Kindlemaw', 'Tidalisk', 'Staticlaw', 'Hollowmaw',
+  'Gneissel', 'Charco', 'Kindlemaw', 'Tidalisk', 'Hollowmaw',
 ]);
 const VALUE_PASS = new Set(['Ashwarden', 'Charhide', 'Hush', 'Pyrelord', 'Torchling', 'Nightwarden', 'Hollowmaw']);
 
@@ -16829,7 +16849,9 @@ const VALUE_PASS = new Set(['Ashwarden', 'Charhide', 'Hush', 'Pyrelord', 'Torchl
  * pixel, a brow over each, and a mouth of two parts. The patch is cut out of the sprite first, so no
  * stray detail is left inside the face, and nothing is drawn outside the silhouette.
  */
-function reviewFacePass(g: Grid, p: Pal, geo: { hx?: number; hy?: number }): void {
+const FACE_CENTRE = new Set(['Wildsign']);
+
+function reviewFacePass(g: Grid, p: Pal, geo: { hx?: number; hy?: number }, centre = false): void {
   let hx = typeof geo.hx === 'number' ? Math.round(geo.hx) : NaN;
   let hy = typeof geo.hy === 'number' ? Math.round(geo.hy) : NaN;
   if (!Number.isFinite(hx) || !Number.isFinite(hy)) {
@@ -16863,7 +16885,9 @@ function reviewFacePass(g: Grid, p: Pal, geo: { hx?: number; hy?: number }): voi
   // Nudge the patch onto the fullest part of the silhouette near the head point: a face cut into
   // empty space or half over an edge is worse than no face at all.
   let best = { x: hx, y: hy, score: -1e9 };
-  for (let dy = -4; dy <= 8; dy++) {
+  // A centred species puts the face at the middle of the top third of the silhouette, not at the
+  // fullest patch: Wildsign's fullest patch is an arm, and the face sat on it (0.76.176).
+  if (!centre) for (let dy = -4; dy <= 8; dy++) {
     for (let dx = -5; dx <= 5; dx++) {
       const cx2 = hx + dx;
       const cy2 = hy + dy;
@@ -16875,6 +16899,20 @@ function reviewFacePass(g: Grid, p: Pal, geo: { hx?: number; hy?: number }): voi
       }
       const score = n - Math.abs(dx) * 1.6 - Math.abs(dy) * 2.2;
       if (score > best.score) best = { x: cx2, y: cy2, score };
+    }
+  }
+  if (centre) {
+    let top = -1, bottom = -1;
+    for (let y = 0; y < g.length; y++) if (g[y]?.some((c) => c)) { if (top < 0) top = y; bottom = y; }
+    if (top >= 0) {
+      const band = top + Math.max(3, Math.round((bottom - top) * 0.3));
+      let sum = 0, n = 0;
+      for (let y = top; y <= band; y++) {
+        const row = g[y];
+        if (!row) continue;
+        for (let x = 0; x < row.length; x++) if (row[x]) { sum += x; n++; }
+      }
+      if (n > 0) { hx = Math.round(sum / n); hy = top + 4; best = { x: hx, y: hy, score: 0 }; }
     }
   }
   hx = Math.max(5, Math.min((g[0]?.length ?? 12) - 6, best.x));
@@ -19594,35 +19632,50 @@ function veArcwyrm(ctx: Ctx): void {
   const cx = 32;
   const t = VT_CLAY;
   const by = 46 + bob;
-  // The body as a stack of fired rings, square to the viewer, each ring one plate of the coil.
+  // The body: a clay spine with four plates threaded on it, each plate a different size and set at a
+  // different height, and one plate open at its left so the spine shows through. A stack of equal
+  // rings reads as a pile of pots at 1x; unequal, open and threaded reads as one body (0.76.176).
+  const ringW = [20, 12, 17, 9];
+  const ringH = [6, 5, 5, 4];
+  const ringY = [ground - 6, ground - 15, ground - 24, ground - 31];
+  const ringX = [-2, 2, 1, -1];
+  // The spine first, so it shows in every gap between the plates.
+  rect(g, cx - 2, ground - 33, 3, 29, t.deep);
+  rect(g, cx - 2, ground - 33, 1, 29, t.dark);
+  for (let y = ground - 32; y < ground - 5; y += 3) put(g, cx - 1, y, t.paleDark);
   for (let i = 0; i < 4; i++) {
-    const w = 18 - i * 2;
-    const y = ground - 6 - i * 7;
-    // Each ring is drawn off-centre and at a slight tilt, and a dark gap sits over the one below,
-    // so the stack is a coiled body and not a pile of pots.
-    const off = i % 2 === 0 ? -2 : 2;
-    ellipse(g, cx + off, y, w, 5, t.dark);
-    ellipse(g, cx + off, y - 1, w - 1, 4, t.base);
-    ellipse(g, cx + off - 4, y - 2, Math.max(4, w - 8), 2, t.lit);
-    rect(g, cx + off - w + 2, y, (w - 2) * 2, 1, t.deep);
-    // A chip out of the rim on the middle rings.
-    if (i === 1) poly(g, [[cx + off + w - 3, y - 3], [cx + off + w, y - 1], [cx + off + w - 4, y + 1]], t.deep);
-    if (i === 2) poly(g, [[cx + off - w + 2, y - 3], [cx + off - w + 5, y - 2], [cx + off - w + 2, y]], t.deep);
-    // The cold arc, one per gap, at a different place on each.
-    put(g, cx + off + w - 1, y - 2, t.pale);
-    put(g, cx + off + w - 2, y - 4, t.pale);
-    if (i < 3) {
-      put(g, cx + off - w + 1, y - 6, t.pale);
-      put(g, cx + off - w + 2, y - 7, t.paleDark);
+    const w = ringW[i];
+    const hh = ringH[i];
+    const y = ringY[i];
+    const off = ringX[i];
+    if (i === 2) {
+      // The open plate: two bands that do not meet on the left, so the spine shows through the gap.
+      rect(g, cx + off - 2, y - hh, w, hh - 1, t.dark);
+      rect(g, cx + off - 2, y + 1, w, hh - 1, t.base);
+      rect(g, cx + off - 1, y - hh, w - 1, hh - 2, t.base);
+      rect(g, cx + off - 1, y - hh, 3, 1, t.lit);
+      rect(g, cx + off - 1, y + 2, w - 1, 1, t.dark);
+      put(g, cx + off + w - 2, y - hh, t.lit);
+      put(g, cx + off + w - 2, y + 1, t.pale);
+      put(g, cx + off - 2, y - 1, t.paleDark);
+    } else {
+      ellipse(g, cx + off, y, w, hh, t.dark);
+      ellipse(g, cx + off, y - 1, w - 1, hh - 1, t.base);
+      ellipse(g, cx + off - Math.round(w * 0.3), y - 2, Math.max(3, w - 8), 2, t.lit);
+      rect(g, cx + off - w + 2, y, (w - 2) * 2, 1, t.deep);
+      if (i === 1) poly(g, [[cx + off + w - 3, y - 3], [cx + off + w, y - 1], [cx + off + w - 4, y + 1]], t.deep);
+      put(g, cx + off + w - 1, y - 2, t.pale);
+      put(g, cx + off + w - 2, y - hh + 1, t.pale);
+      put(g, cx + off - w + 1, y - hh - 1, t.pale);
     }
   }
-  // The spine ridge: four small clay plates down the back of the coil, each lit on top.
+  // The spine ridge: a fin plate on the back of each plate, at that plate's own height and width.
   for (let i = 0; i < 4; i++) {
-    const w = 18 - i * 2;
-    const y = ground - 6 - i * 7;
-    const off = i % 2 === 0 ? -2 : 2;
-    rect(g, cx + off + w - 7, y - 4, 4, 2, t.lit);
-    put(g, cx + off + w - 6, y - 5, t.paleDark);
+    const w = ringW[i];
+    const y = ringY[i];
+    const off = ringX[i];
+    rect(g, cx + off + w - 6, y - ringH[i] - 1, 4, 2, t.lit);
+    put(g, cx + off + w - 5, y - ringH[i] - 2, t.paleDark);
   }
   // The tail: the last ring curls out to the right and lies on the ground.
   thickLine(g, cx + 10, ground - 5, cx + 18, ground - 3, 4, t.dark);
@@ -19630,18 +19683,23 @@ function veArcwyrm(ctx: Ctx): void {
   put(g, cx + 20, ground - 3, t.pale);
   // The neck: two segments of clay from the top ring up to the head, so the head sits on the coil and
   // the coil is a body rather than a stack. 0.76.175.
-  thickLine(g, cx - 4, ground - 27, cx - 9, ground - 31, 6, t.dark);
-  thickLine(g, cx - 4, ground - 27, cx - 9, ground - 31, 4, t.base);
-  thickLine(g, cx - 9, ground - 31, cx - 13, ground - 35, 5, t.dark);
-  thickLine(g, cx - 9, ground - 31, cx - 13, ground - 35, 3, t.base);
-  put(g, cx - 8, ground - 30, t.lit);
-  put(g, cx - 12, ground - 34, t.lit);
+  thickLine(g, cx - 2, ground - 32, cx - 8, ground - 36, 6, t.dark);
+  thickLine(g, cx - 2, ground - 32, cx - 8, ground - 36, 4, t.base);
+  thickLine(g, cx - 8, ground - 36, cx - 13, ground - 39, 5, t.dark);
+  thickLine(g, cx - 8, ground - 36, cx - 13, ground - 39, 3, t.base);
+  put(g, cx - 6, ground - 35, t.lit);
+  put(g, cx - 12, ground - 38, t.lit);
   // The head: raised at the left, blunt, jaw in two parts, a cold eye in the clay.
-  const hx = cx - 14;
-  const hy = by - 28;
+  const hx = cx - 16;
+  const hy = by - 31;
   poly(g, [[hx - 6, hy - 2], [hx + 7, hy - 4], [hx + 8, hy + 2], [hx - 5, hy + 4]], t.dark);
   poly(g, [[hx - 5, hy - 1], [hx + 6, hy - 3], [hx + 7, hy + 1], [hx - 5, hy + 3]], t.base);
   rect(g, hx - 7, hy - 5, 14, 2, t.lit);
+  // A fired crest, two spikes, above the head and clear of the top plate.
+  poly(g, [[hx + 1, hy - 5], [hx + 2, hy - 10], [hx + 5, hy - 5]], t.base);
+  poly(g, [[hx + 5, hy - 5], [hx + 8, hy - 8], [hx + 8, hy - 4]], t.base);
+  put(g, hx + 2, hy - 9, t.pale);
+  put(g, hx + 7, hy - 7, t.paleDark);
   veEyes(g, hx + 1, hy - 1, 2, 3, 3, 2, t.pale);
   rect(g, hx - 6, hy + 3, 15, 1, t.deep);
   poly(g, [[hx - 5, hy + 4], [hx + 8, hy + 3], [hx + 7, hy + 7], [hx - 4, hy + 7]], t.dark);
@@ -20839,14 +20897,28 @@ function veCindertail(ctx: Ctx): void {
   put(g, cx + 23, ground - 15, hot.base);
   put(g, cx + 20, ground - 14, hot.base);
   put(g, cx + 25, ground - 14, hot.dark);
-  // The head: blunt, jaw in two parts, one bright eye each side under a brow.
+  // The head: a snout that comes to a point, so the front end says which end it is, and a hood edge
+  // that flares back from it. The eye-line runs from the brow down the neck, so the mark is part of
+  // the body and cannot part from it (0.76.176).
   const hx = cx - 7;
   const hy = by - 18;
-  poly(g, [[hx - 7, hy - 2], [hx + 6, hy - 4], [hx + 7, hy + 2], [hx - 6, hy + 3]], t.base);
-  poly(g, [[hx - 7, hy - 2], [hx + 5, hy - 4], [hx + 6, hy - 1], [hx - 6, hy]], t.lit);
-  rect(g, hx - 8, hy + 2, 16, 1, t.deep);
-  poly(g, [[hx - 6, hy + 3], [hx + 7, hy + 2], [hx + 6, hy + 6], [hx - 5, hy + 7]], t.dark);
+  // The hood: a wide wedge behind the head, its top edge lit, so the neck widens into the head.
+  poly(g, [[hx - 2, hy - 3], [hx + 10, hy - 8], [hx + 12, hy + 2], [hx + 2, hy + 4]], t.dark);
+  poly(g, [[hx - 1, hy - 3], [hx + 9, hy - 7], [hx + 10, hy - 5], [hx, hy - 1]], hot.base);
+  put(g, hx + 9, hy - 6, hot.lit);
+  put(g, hx + 11, hy - 1, hot.lit);
+  // The head plate: a wedge that tapers to a snout at the left, a bright plane on top of it.
+  poly(g, [[hx - 9, hy + 1], [hx + 6, hy - 4], [hx + 8, hy + 2], [hx - 6, hy + 4]], t.base);
+  poly(g, [[hx - 9, hy + 1], [hx + 5, hy - 3], [hx + 6, hy - 1], [hx - 7, hy + 2]], t.lit);
+  rect(g, hx - 9, hy - 1, 4, 1, hot.lit);
+  rect(g, hx - 8, hy + 2, 15, 1, t.deep);
+  poly(g, [[hx - 6, hy + 4], [hx + 8, hy + 2], [hx + 6, hy + 6], [hx - 5, hy + 7]], t.dark);
   veEyes(g, hx, hy - 4, 2, 2, 2, 2, hot.lit);
+  // The eye-line: a lit line from the brow back along the neck, on the body's own top edge.
+  for (const [x, y] of [[hx + 8, hy - 1], [hx + 10, hy - 3], [hx + 12, hy - 6], [hx + 13, hy - 9]] as [number, number][]) {
+    put(g, x, y, hot.lit);
+    put(g, x, y + 1, hot.base);
+  }
   thickLine(g, hx - 5, hy + 7, hx + 6, hy + 6, 1, t.deep);
   veGround(g, cx - 16, cx + 22, ground, '#241a10');
   ctx.geo = { cx, cy: by, rx: 16, ry: 22, hx, hy: hy - 4, hr: 8, legTop: ground - 6, ground };
