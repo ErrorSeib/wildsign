@@ -8999,13 +8999,12 @@ function dynamoCore(ctx: Ctx): void {
   // Bolts: two-pixel-thick zigzags with a 3 px base. The first attempt drew them one
   // pixel wide and they vanished at 1x — the same lesson as the spikes: an ornament is
   // as wide as its base. Each bolt is three segments with two kinks.
+  // 0.76.213: four bolts, not six. At six the halo owned the outline at 1x; at four the drum does.
   for (const [dx, dy, len] of [
     [1, -1, 12],
     [-1, -0.4, 10],
     [1, 0.5, 9],
     [-0.7, 1, 7],
-    [0.2, -1, 9],
-    [-0.3, 0.2, 6],
   ] as [number, number, number][]) {
     const mag = Math.hypot(dx, dy) || 1;
     const ux = dx / mag;
@@ -16080,6 +16079,39 @@ function shadelingHero(ctx: Ctx): void {
   rect(g, 18, ground - 1, 26, 1, edge);
 }
 
+export const SKIP_GENERATED = new Set([
+  'Capacitoad', 'Dynamo', 'Thundershrike', 'Voltmane', 'Arcwyrm',
+  'Dimmoth', 'Hollowling', 'Nocturne',
+  'Shadeling', 'Veilpup', 'Grimlet',
+  'Snowlet', 'Icikle', 'Permafrost',
+  'Basaltine', 'Monolith', 'Obsidrake', 'Scoria',
+  'Creepcap', 'Thistlewick', 'Boughbeast', 'Hearthbug', 'Cindertail',
+
+  // 0.76.177: Pylonlet's generated sprite is a brick wall, not the small pillar the field note asks
+  // for; its code plan draws the pillar, so the generated sprite is skipped here.
+  'Pylonlet',
+  // 0.76.179: Nightwarden's pre-drawn art is a dark mass with no readable face. Its code plan draws the
+  // tall coat, the lantern seam and the shadow eyes the field note asks for.
+  'Nightwarden',
+  // 0.76.183: hand-drawn code art is the goal. Snowveil and Gulpip are drawn by their plans.
+  'Snowveil', 'Gulpip',
+  // 0.76.183: the four dark species whose faults are named in the brief are drawn in code now.
+  'Shadeling', 'Sablet', 'Grimlet', 'Nocturne', 'Pebblit',
+  // 0.76.184: Marlbug led the worst pair with Duskwisp at 0.894. Its plan carries the face now.
+  'Marlbug',
+  // 0.76.184: the fresh look. Both had a face made of blocks; the plans carry the family face now.
+  'Dimmoth', 'Veilpup',
+  // 0.76.185: Hush had a face of red dashes in a black void. Its new plan draws the mask and the face.
+  'Hush',
+  // 0.76.185: the next fresh look. The family face replaces two bare eye spots in each.
+  'Hollowling', 'Umbrawraith',
+  // 0.76.186: Ashwarden had two dots and no mouth. Its plan draws the family face.
+  'Ashwarden',
+  // 0.76.187: Flintlet had two dots for eyes. Its plan draws the family face.
+  // 0.76.189: Gritling's plan now carries the pre-drawn value structure, so it is forced here.
+  'Flintlet', 'Gritling',
+]);
+
 /*
  * 0.76.212: outline-only nudges for species whose picture is kept but whose shape needs a cue. They clear or
  * set pixels on the finished grid, so they work on a pre-drawn picture and on a code plan alike. Both are
@@ -16093,12 +16125,12 @@ function nudgeOutline(name: string, g: Grid): void {
     for (let y = 0; y < g.length && top < 0; y++) for (let x = 0; x < g[y].length; x++) if (g[y][x]) { top = y; break; }
     for (let y = top; y < Math.min(g.length, top + 26); y++) for (let x = 0; x < g[y].length; x++) if (g[y][x]) right = Math.max(right, x);
     void right;
-    for (const dy of [12, 13, 14, 15, 16]) {
+    for (const dy of [12, 13, 14, 15, 16, 17]) {
       const y = top + dy;
       if (!g[y]) continue;
       let rowRight = -1;
       for (let x = 0; x < g[y].length; x++) if (g[y][x]) rowRight = x;
-      for (let k = 1; k <= 3; k++) if (rowRight - k >= 0) g[y][rowRight - k] = null;
+      for (let k = 1; k <= 8; k++) if (rowRight - k >= 0) g[y][rowRight - k] = null;
     }
     return;
   }
@@ -16115,16 +16147,31 @@ function nudgeOutline(name: string, g: Grid): void {
         if (y >= 0 && g[y] && x >= 0 && x < g[y].length) g[y][x] = INK;
       }
     }
-    // A long tail spike, low and to the left, in ink: the second shape cue.
-    let low = -1;
-    let lowX = -1;
-    for (let y = g.length - 1; y >= 0 && low < 0; y--) for (let x = 0; x < g[y].length; x++) if (g[y][x]) { low = y; lowX = x; break; }
-    if (lowX >= 0) {
-      for (let i = 0; i < 12; i++) {
-        const x = lowX - 3 - i;
-        const y = low - 1 - Math.floor(i / 2);
-        if (y >= 0 && g[y] && x >= 0) g[y][x] = INK;
-      }
+    // 0.76.213: a raised wing twelve pixels past the body, and a tail that reaches as far left as the body
+    // is wide. Ink only: no colour tells Fluffin from Breezlet.
+    let minX = g[0].length;
+    let maxX = -1;
+    let minY = g.length;
+    let maxY = -1;
+    for (let y = 0; y < g.length; y++) for (let x = 0; x < g[y].length; x++) if (g[y][x]) {
+      if (x < minX) minX = x;
+      if (x > maxX) maxX = x;
+      if (y < minY) minY = y;
+      if (y > maxY) maxY = y;
+    }
+    if (maxX < 0) return;
+    const midY = Math.round((minY + maxY) / 2);
+    for (let i = 0; i < 12; i++) {
+      const x = maxX + 1 + i;
+      const y = midY - Math.floor(i / 3);
+      for (let t = 0; t < 3; t++) if (g[y + t] && x < g[y + t].length) g[y + t][x] = INK;
+    }
+    const reach = Math.max(10, maxX - minX);
+    for (let i = 0; i < reach; i++) {
+      const x = minX - 1 - i;
+      const y = maxY - 2 - Math.floor(i / 3);
+      const thick = Math.max(1, 4 - Math.floor(i / 3));
+      for (let t = 0; t < thick; t++) if (g[y + t] && x >= 0) g[y + t][x] = INK;
     }
   }
 }
@@ -16134,38 +16181,7 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
   // Four Slagmoor landmarks have a generated sprite that reads as a pot, a cube, a dragon and a golem:
   // none of them is this route's industrial world. Their bespoke plans win instead. Delete a name from
   // this set to bring the generated sprite back.
-  const SKIP_GENERATED = new Set([
-    'Capacitoad', 'Dynamo', 'Thundershrike', 'Voltmane', 'Arcwyrm',
-    'Dimmoth', 'Hollowling', 'Nocturne',
-    'Shadeling', 'Veilpup', 'Grimlet',
-    'Snowlet', 'Icikle', 'Permafrost',
-    'Basaltine', 'Monolith', 'Obsidrake', 'Scoria',
-    'Creepcap', 'Thistlewick', 'Boughbeast', 'Hearthbug', 'Cindertail',
 
-    // 0.76.177: Pylonlet's generated sprite is a brick wall, not the small pillar the field note asks
-    // for; its code plan draws the pillar, so the generated sprite is skipped here.
-    'Pylonlet',
-    // 0.76.179: Nightwarden's pre-drawn art is a dark mass with no readable face. Its code plan draws the
-    // tall coat, the lantern seam and the shadow eyes the field note asks for.
-    'Nightwarden',
-    // 0.76.183: hand-drawn code art is the goal. Snowveil and Gulpip are drawn by their plans.
-    'Snowveil', 'Gulpip',
-    // 0.76.183: the four dark species whose faults are named in the brief are drawn in code now.
-    'Shadeling', 'Sablet', 'Grimlet', 'Nocturne', 'Pebblit',
-    // 0.76.184: Marlbug led the worst pair with Duskwisp at 0.894. Its plan carries the face now.
-    'Marlbug',
-    // 0.76.184: the fresh look. Both had a face made of blocks; the plans carry the family face now.
-    'Dimmoth', 'Veilpup',
-    // 0.76.185: Hush had a face of red dashes in a black void. Its new plan draws the mask and the face.
-    'Hush',
-    // 0.76.185: the next fresh look. The family face replaces two bare eye spots in each.
-    'Hollowling', 'Umbrawraith',
-    // 0.76.186: Ashwarden had two dots and no mouth. Its plan draws the family face.
-    'Ashwarden',
-    // 0.76.187: Flintlet had two dots for eyes. Its plan draws the family face.
-    // 0.76.189: Gritling's plan now carries the pre-drawn value structure, so it is forced here.
-    'Flintlet', 'Gritling',
-  ]);
   const generated = SKIP_GENERATED.has(species.name) ? null : generatedGrid(species.name, frame, mood);
   if (generated) {
     // 0.76.212: an outline nudge runs on the finished picture, so it lands whichever path drew it.

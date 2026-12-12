@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { ZONES, START_ZONE, START_POS, WALKABLE, blockedAt, trainerClassOf, TrainerDef } from '../src/game/zones';
 import { HUB_DOORS, HUB_INTERIOR_IDS, HUB_ROOM_SPECS } from '../src/game/interiors';
@@ -7,6 +7,7 @@ import { ITEMS } from '../src/game/items';
 import { shelvesForShop, stockForShop } from '../src/game/shopStock';
 import { WARDEN_RULES } from '../src/game/wardenRule';
 import { TARGET_PEAK } from '../src/game/campaign';
+import { SKIP_GENERATED } from '../src/game/creatureArt';
 import { ACE_RULE_IDS, AUTHORED_ZONES, NEW_ROUTE_IDS, ZONE_POOL_OVERRIDE } from '../src/game/zones';
 import type { Zone } from '../src/game/zones';
 import { SPECIES, SPECIES_BY_NAME, DEX_COUNT } from '../src/game/creatures';
@@ -476,6 +477,23 @@ for (const name of authoredActSpecies()) {
 }
 
 console.log(`band: ${bandChecked.length} route trainers checked against an authored band.`);
+
+// 0.76.213: how many code plans a pre-drawn picture hides. A count, not a render: the plan list is read from the
+// source, the picture list is the file list, and the skip list is the one the renderer itself uses.
+{
+  const artLines = readFileSync('src/game/creatureArt.ts', 'utf8').split(String.fromCharCode(10));
+  const plans = new Set<string>();
+  // A plan is a real branch: the name test ends in ') {' and the next line calls a function with (ctx).
+  const cleanLines = artLines.map((l) => l.trim());
+  for (let i = 0; i < cleanLines.length - 1; i++) {
+    const m = cleanLines[i].match(/species\.name === '([A-Za-z0-9]+)'\) \{$/);
+    if (m && cleanLines[i + 1].endsWith('(ctx);')) plans.add(m[1]);
+  }
+  const hidden = [...plans].filter(
+    (name) => !SKIP_GENERATED.has(name) && existsSync(`src/game/art/generated/${name.toLowerCase()}.png`),
+  );
+  console.log(`plans hidden by a picture: ${hidden.length} species have a code plan the pre-drawn picture overrides.`);
+}
 
 // ---------------------------------------------------------------- one name
 //

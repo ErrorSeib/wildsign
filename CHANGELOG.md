@@ -1,3 +1,22 @@
+## [0.76.213] — Three structural cues, and the art thread closed
+
+### Added
+- The content audit prints `plans hidden by a picture: N species have a code plan the pre-drawn picture
+  overrides.` It counts from the source, the picture file list and the renderer's own `SKIP_GENERATED`, so it is
+  cheap and cannot drift: 50 today.
+- `SKIP_GENERATED` is exported, so a script can ask which path a species takes without rendering a sprite.
+
+### Changed
+- Fluffin: a raised wing twelve pixels past the body and a tail that reaches a body-width to the left, both in
+  ink. Overlap with Breezlet moved from 0.160 to 0.164; the 0.30 target was not reached.
+- Dynamo: two of six bolts removed so the drum owns the outline. Ink pixels 1,514 before and after, so the bolts
+  did not own the outline after all; the drum read did not move.
+- Glacierine: the shoulder cut is eight pixels over six rows. Ink 4,846 to 4,813, and the cut now reads at 1x.
+
+### Note
+- This closes the art thread: three cues, no new species opened, nothing half done. The next work is content, and
+  the first content item is the missing side-quest chain.
+
 ## [0.76.212] — Which path draws what, and three shape cues that land
 
 ### Added
