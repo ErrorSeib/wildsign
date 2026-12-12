@@ -1,3 +1,19 @@
+## [0.76.168] — Batticlaw, and Slagmoor's four landmarks
+
+### Added
+- Batticlaw has a plan of its own: a narrow body hung under two ragged sails, sky under each wing,
+  copper barbs down both leading edges, two fangs and a gold code beside the beak. It is in the air,
+  with the feet tucked, so it cannot read as Shalefist. `art:motion` finds no pair at or above 0.9.
+- Basaltine: a basalt hexagon stood on end on four short feet, lit top facet, a hot seam low on the face.
+- Monolith: a standing stone on a plinth, three rings cut across it with copper wire in the grooves.
+- Obsidrake: a low faceted drake, five glass shards on the back, the fire showing through one facet.
+- Scoria: a pumice lump on three feet, pores of three sizes, a gold heart seen through the biggest hole.
+- Their four `ROUTE_HAND` rows are deleted. Their `FORM_BY_NAME` rows stay: the plan replaces the
+  drawing, not the form.
+- Those four had generated sprites (a pot, a cube, a dragon, a golem). `creatureGrid` now skips the
+  generated sprite for those four names, so the plans show; the generated art is untouched.
+- Art only: no stat, move, encounter, price, prop, person, room, tile or layout changed. No pack.
+
 ## [0.76.167] — Slagmoor evolutions, first ten
 
 ### Added

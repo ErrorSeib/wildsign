@@ -112,6 +112,9 @@ const FORM_BY_NAME: Record<string, number> = {
   Coralit: 4,
   Scoria: 4,
   Basaltine: 4,
+  // Slagmoor's four landmarks: their plans are bespoke, the form knob is unchanged.
+  Obsidrake: 3,
+  Monolith: 1,
   Rimecliff: 4,
   Driftling: 5,
   Breezlet: 5,
@@ -132,7 +135,6 @@ const FORM_BY_NAME: Record<string, number> = {
   Sootling: 2,
   Charco: 4,
   Pebblit: 4,
-  Obsidrake: 3,
   Quarrycub: 2,
   Snowlet: 5,
   Glacierine: 1,
@@ -148,7 +150,6 @@ const FORM_BY_NAME: Record<string, number> = {
   Flintlet: 2,
   Pylonlet: 1,
   Icikle: 2,
-  Monolith: 1,
   Rimecolossus: 1,
   Hollowling: 5,
   Grimlet: 5,
@@ -12202,8 +12203,6 @@ const ROUTE_HAND: Record<string, RouteHandSpec> = {
   Coalit: { kind: 'coal', rx: 16, ry: 13, top: 32, mark: 'crack' },
   Gneissel: { kind: 'banded', rx: 13, ry: 17, top: 24, mark: 'rings' },
   Sootling: { kind: 'soot', rx: 14, ry: 12, top: 32, mark: 'ruff' },
-  Basaltine: { kind: 'column', rx: 16, ry: 16, top: 22, mark: 'claws' },
-  Scoria: { kind: 'porous', rx: 13, ry: 16, top: 28, mark: 'dots' },
   // 0.76.73: Cairn Hollow, by encounter weight.
   Mothlet: { kind: 'moth', rx: 14, ry: 11, top: 30, mark: 'ruff' },
   Ashling: { kind: 'ash', rx: 13, ry: 13, top: 28, mark: 'crack' },
@@ -12232,8 +12231,6 @@ const ROUTE_HAND: Record<string, RouteHandSpec> = {
   Charco: { kind: 'charco', rx: 9, ry: 20, top: 20, mark: 'crack' },
   Hearthbug: { kind: 'hearthbug', rx: 14, ry: 10, top: 32, mark: 'rings' },
   // 0.76.77: the rest of The Foundry Yard.
-  Monolith: { kind: 'monolith', rx: 11, ry: 25, top: 11, mark: 'rings' },
-  Obsidrake: { kind: 'obsidrake', rx: 18, ry: 10, top: 34, mark: 'crack' },
   Capacitoad: { kind: 'capacitoad', rx: 17, ry: 11, top: 32, mark: 'rings' },
   Dynamo: { kind: 'dynamo', rx: 13, ry: 13, top: 26, mark: 'bolt' },
   Thundershrike: { kind: 'shrike', rx: 16, ry: 12, top: 26, mark: 'bolt' },
@@ -15907,7 +15904,11 @@ function shadelingHero(ctx: Ctx): void {
 
 export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = 'idle'): Grid {
   // A generated sprite wins when one exists: the owner's art is the drawing, this file is the fallback.
-  const generated = generatedGrid(species.name, frame, mood);
+  // Four Slagmoor landmarks have a generated sprite that reads as a pot, a cube, a dragon and a golem:
+  // none of them is this route's industrial world. Their bespoke plans win instead. Delete a name from
+  // this set to bring the generated sprite back.
+  const SKIP_GENERATED = new Set(['Basaltine', 'Monolith', 'Obsidrake', 'Scoria']);
+  const generated = SKIP_GENERATED.has(species.name) ? null : generatedGrid(species.name, frame, mood);
   if (generated) {
     // A few sprites came in flat; they take one code light pass on the way out (0.76.152).
     return LIGHT_PASS.has(species.name)
@@ -16000,7 +16001,7 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
   // The Verdant evolutions follow the owner's drawn set, so their plans are bespoke and they have no
   // knob row in ROUTE_HAND: the row for a sprite with a plan of its own would only shadow it.
   const handSpec =
-    activeMode() === 'old' || VERDANT_EVO.has(species.name) || BIRD_EVO.has(species.name) || TIDE_EVO.has(species.name) || VS_EVO.has(species.name) || SLAG_EVO.has(species.name)
+    activeMode() === 'old' || VERDANT_EVO.has(species.name) || BIRD_EVO.has(species.name) || TIDE_EVO.has(species.name) || VS_EVO.has(species.name) || SLAG_EVO.has(species.name) || SLAG_LANDMARK.has(species.name)
       ? undefined
       : ROUTE_HAND[species.name];
   if (activeMode() !== 'old' && VERDANT_EVO.has(species.name)) {
@@ -16011,7 +16012,7 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     tideEvo(ctx);
   } else if (activeMode() !== 'old' && VS_EVO.has(species.name)) {
     voltStone(ctx);
-  } else if (activeMode() !== 'old' && SLAG_EVO.has(species.name)) {
+  } else if (activeMode() !== 'old' && (SLAG_EVO.has(species.name) || SLAG_LANDMARK.has(species.name))) {
     slagEvo(ctx);
   } else if (handSpec) {
     routeOne(ctx, handSpec);
@@ -19222,7 +19223,7 @@ function vsCoilfang(ctx: Ctx): void {
 // because a fallback onto another plan makes two species one silhouette (art:motion caught 1.000).
 const SLAG_EVO = new Set([
   'Shalefist', 'Bedrockon', 'Cobbleknight', 'Flintlance', 'Marlcarapace', 'Quarryclaw',
-  'Sandwrithe', 'Slagmaw', 'Magmafang', 'Sootclaw',
+  'Sandwrithe', 'Slagmaw', 'Magmafang', 'Sootclaw', 'Batticlaw',
 ]);
 
 /** Warm shale, the colour of a cut bank in sun. Shalefist and Bedrockon share it, as one line. */
@@ -19235,6 +19236,261 @@ const SL_FLINT = { base: '#5a6478', lit: '#9fadc6', dark: '#2a3140', deep: '#1c2
 const SL_SCORIA = { base: '#b4553a', lit: '#e28a5c', dark: '#5c2416', deep: '#33110a', pale: '#f2c79a', paleDark: '#a86a48' };
 /** Crust over something still moving: near-black plates split by hot gold. Magmafang and Sootclaw. */
 const SL_CRUST = { base: '#4a4038', lit: '#8a7a66', dark: '#241e18', deep: '#14100c', pale: '#e8d2b0', paleDark: '#9a8468' };
+
+/**
+ * The four single-form landmarks of Slagmoor. They are not evolutions, but they are what the route
+ * looks like: a basalt stump that basks, a standing stone with rings, a glass-scaled drake, and a
+ * cooled heart that still remembers burning. Same materials and motifs as the ten evolutions, and no
+ * two of them the same silhouette.
+ */
+const SLAG_LANDMARK = new Set(['Basaltine', 'Monolith', 'Obsidrake', 'Scoria']);
+
+/** Basalt: blue-black column stone, with a sun-warmed top plane. */
+const SL_BASALT = { base: '#4a5a66', lit: '#8ba3b0', dark: '#243038', deep: '#141c22', pale: '#d6e2e8', paleDark: '#7c929c' };
+/** Obsidian: violet-black glass, its facet edges bright enough to cut. */
+const SL_OBSID = { base: '#4b3a68', lit: '#9c86c8', dark: '#241a38', deep: '#150f22', pale: '#e2d8f4', paleDark: '#8a76b0' };
+
+/** Basaltine: a basalt column stood on end to bask. The hexagon face is the front of it. */
+function veBasaltine(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 58;
+  const cx = 31;
+  const t = SL_BASALT;
+  const hot = SL_SCORIA;
+  const by = 38 + bob;
+  // Four short feet, so a column can stand up and walk to a warm stone.
+  for (const x of [cx - 12, cx - 5, cx + 3, cx + 9]) {
+    // The legs run up into the body, so no breath or hit can part them from it.
+    rect(g, x, by + 2, 5, ground - by - 3, t.dark);
+    rect(g, x + 1, by + 3, 3, ground - by - 5, t.base);
+    put(g, x + 2, ground - 1, t.deep);
+  }
+  // The column: a hexagon standing on end, its cut face to the front, so the shape is a prism.
+  poly(g, [[cx - 16, by + 6], [cx - 18, by - 4], [cx - 9, by - 12], [cx + 9, by - 12], [cx + 18, by - 4], [cx + 16, by + 6]], t.dark);
+  poly(g, [[cx - 14, by + 5], [cx - 16, by - 4], [cx - 8, by - 10], [cx + 8, by - 10], [cx + 16, by - 4], [cx + 14, by + 5]], t.base);
+  // The two top facets, lit: the flat faces of the prism, and the sun it came out for.
+  poly(g, [[cx - 8, by - 10], [cx - 3, by - 14], [cx + 8, by - 12], [cx + 16, by - 4], [cx + 8, by - 10]], t.paleDark);
+  poly(g, [[cx - 8, by - 10], [cx - 3, by - 14], [cx + 2, by - 13], [cx - 3, by - 10]], t.lit);
+  // The column joints: two seams down the face, so it is a column and not a boulder.
+  for (const [x0, x1] of [[-7, -9], [7, 9]] as [number, number][]) {
+    thickLine(g, cx + x0, by - 9, cx + x1, by + 4, 1, t.deep);
+  }
+  // The warm seam it will not let cool, low on the front face.
+  thickLine(g, cx - 12, by + 1, cx - 12, by + 5, 2, hot.dark);
+  put(g, cx - 12, by + 3, hot.lit);
+  put(g, cx + 13, by + 2, hot.base);
+  // The face: low in the front face, half asleep in the sun, a brow over each eye.
+  const hx = cx - 4;
+  const hy = by - 3;
+  ellipse(g, hx, hy, 7, 6, t.dark);
+  ellipse(g, hx, hy - 1, 5, 4, t.base);
+  rect(g, hx - 6, hy - 5, 12, 2, t.lit);
+  veEyes(g, hx, hy - 1, 2, 2, 2, 1, hot.lit);
+  veMouth(g, hx, hy + 4, 2, 'flat');
+  veGround(g, cx - 18, cx + 18, ground, '#241a10');
+  ctx.geo = { cx, cy: by - 2, rx: 17, ry: 14, hx, hy: hy - 1, hr: 7, legTop: by + 8, ground };
+}
+
+/** Monolith: one standing stone, three rings cut in it, taller than anything else on the route. */
+function veMonolith(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 31;
+  const t = SL_KERB;
+  const wire = VS_COPPER;
+  const by = 14 + bob;
+  // A plinth, wider than the stone, so it stands and cannot be pushed.
+  rect(g, cx - 13, ground - 5, 27, 5, t.dark);
+  rect(g, cx - 12, ground - 4, 25, 3, t.base);
+  rect(g, cx - 12, ground - 4, 25, 1, t.lit);
+  // The stone: tall, slightly tapered, flat topped, one lit face to the left.
+  poly(g, [[cx - 9, ground - 5], [cx - 10, by + 6], [cx - 6, by], [cx + 7, by], [cx + 10, by + 6], [cx + 10, ground - 5]], t.dark);
+  poly(g, [[cx - 8, ground - 6], [cx - 9, by + 6], [cx - 5, by + 1], [cx + 6, by + 1], [cx + 9, by + 6], [cx + 9, ground - 6]], t.base);
+  poly(g, [[cx - 8, ground - 6], [cx - 9, by + 6], [cx - 5, by + 1], [cx - 3, by + 2], [cx - 3, ground - 6]], t.lit);
+  rect(g, cx - 5, by, 13, 1, t.pale);
+  // Three rings cut across it, each with a copper wire in the groove, which is what the route is.
+  for (const [y, w] of [[by + 8, 9], [by + 16, 10], [by + 24, 9]] as [number, number][]) {
+    rect(g, cx - w, y, w * 2, 3, t.deep);
+    rect(g, cx - w + 1, y + 1, w * 2 - 2, 1, wire.base);
+    put(g, cx - w + 1, y + 1, wire.lit);
+    put(g, cx + w - 2, y + 1, wire.dark);
+  }
+  // The face: set in the top ring of stone, so it looks out over the road.
+  const hx = cx - 1;
+  const hy = by + 11;
+  rect(g, hx - 7, hy - 1, 15, 8, t.dark);
+  rect(g, hx - 6, hy, 13, 6, t.base);
+  rect(g, hx - 8, hy - 3, 17, 2, t.lit);
+  veEyes(g, hx, hy + 1, 2, 2, 2, 2, wire.lit);
+  veMouth(g, hx, hy + 5, 2, 'flat');
+  // A crack at the foot where the frost has been at it.
+  thickLine(g, cx + 4, ground - 6, cx + 6, ground - 12, 1, t.deep);
+  veGround(g, cx - 16, cx + 16, ground, '#12200f');
+  ctx.geo = { cx, cy: by + 20, rx: 11, ry: 26, hx, hy: hy + 1, hr: 8, legTop: ground - 5, ground };
+}
+
+/** Obsidrake: a glass-scaled drake. Every plate on it has an edge that would cut you. */
+function veObsidrake(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 58;
+  const cx = 32;
+  const t = SL_OBSID;
+  const hot = SL_SCORIA;
+  const by = 42 + bob;
+  // Four legs with sharp knees, set wide, so it crouches low and flat.
+  for (const [x, d] of [[cx - 15, -1], [cx - 8, 1], [cx + 6, -1], [cx + 12, 1]] as [number, number][]) {
+    thickLine(g, x, by + 4, x + d * 3, ground - 4, 3, t.dark);
+    thickLine(g, x + d * 3, ground - 4, x + d * 5, ground - 1, 2, t.deep);
+    rect(g, x - 1, ground - 2, 6, 2, t.dark);
+  }
+  // The body: a faceted wedge, low at the shoulders, with a lit facet down the flank.
+  poly(g, [[cx - 17, by + 5], [cx - 18, by - 2], [cx - 8, by - 9], [cx + 7, by - 9], [cx + 17, by - 2], [cx + 16, by + 5]], t.dark);
+  poly(g, [[cx - 15, by + 4], [cx - 16, by - 1], [cx - 7, by - 7], [cx + 6, by - 7], [cx + 15, by - 1], [cx + 14, by + 4]], t.base);
+  poly(g, [[cx - 14, by + 2], [cx - 15, by - 1], [cx - 7, by - 5], [cx - 4, by - 1], [cx - 6, by + 3]], t.lit);
+  // The ridge: five obsidian shards along the back, each on its own angle, brightest at the tip.
+  for (const [dx, h] of [[-11, 4], [-4, 6], [3, 7], [10, 5]] as [number, number][]) {
+    poly(g, [[cx + dx - 2, by - 7], [cx + dx + 1, by - 7 - h], [cx + dx + 4, by - 6]], t.paleDark);
+    thickLine(g, cx + dx + 1, by - 7 - h, cx + dx + 4, by - 6, 1, t.pale);
+  }
+  // The heart of it, seen through one facet: the glass is thin there, and the fire shows.
+  poly(g, [[cx + 2, by - 3], [cx + 8, by - 5], [cx + 9, by], [cx + 3, by + 2]], t.deep);
+  rect(g, cx + 4, by - 2, 3, 2, hot.dark);
+  put(g, cx + 5, by - 1, hot.lit);
+  // The head: a wedge of glass, jaw in two parts, one eye of hot light.
+  const hx = cx - 15;
+  const hy = by - 1;
+  poly(g, [[hx - 6, hy - 3], [hx + 5, hy - 5], [hx + 6, hy + 2], [hx - 6, hy + 3]], t.base);
+  poly(g, [[hx - 6, hy - 3], [hx + 4, hy - 5], [hx + 5, hy - 2], [hx - 5, hy]], t.lit);
+  rect(g, hx - 7, hy + 1, 14, 2, t.deep);
+  poly(g, [[hx - 6, hy + 3], [hx + 6, hy + 2], [hx + 5, hy + 6], [hx - 5, hy + 7]], t.dark);
+  for (const tx of [hx - 4, hx, hx + 3]) put(g, tx, hy + 3, t.pale);
+  veEye(g, hx - 1, hy - 3, 3, 3, hot.lit);
+  thickLine(g, hx - 4, hy - 5, hx + 3, hy - 5, 1, t.pale);
+  veGround(g, cx - 19, cx + 19, ground, '#241a10');
+  ctx.geo = { cx, cy: by - 1, rx: 18, ry: 12, hx, hy: hy - 3, hr: 8, legTop: by + 4, ground };
+}
+
+/** Scoria: a cooled stone heart that still remembers burning. Porous, warm inside, slow. */
+function veScoria(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 58;
+  const cx = 32;
+  const t = SL_SCORIA;
+  const hot = VE_GOLD;
+  const by = 40 + bob;
+  // Three stub feet, so it stands without being a lump.
+  for (const x of [cx - 9, cx - 1, cx + 7]) {
+    rect(g, x, by + 8, 5, ground - by - 9, t.dark);
+    rect(g, x + 1, by + 9, 3, ground - by - 11, t.base);
+  }
+  // The mass: a lump of pumice, wider at the bottom, with a lit top-left plane.
+  ellipse(g, cx, by, 15, 12, t.dark);
+  ellipse(g, cx, by - 1, 13, 10, t.base);
+  ellipse(g, cx - 4, by - 4, 7, 5, t.lit);
+  // The pores: holes of three sizes, each with a dark inside and a lit rim on its upper edge.
+  for (const [dx, dy, r] of [[-7, 2, 2], [-1, 4, 1], [5, 1, 2], [9, -3, 1], [-9, -4, 1], [2, -6, 2]] as [number, number, number][]) {
+    ellipse(g, cx + dx, by + dy, r, r, t.deep);
+    put(g, cx + dx - r, by + dy - r, t.pale);
+  }
+  // The heart: the biggest hole is a window onto the fire it came out of.
+  ellipse(g, cx + 3, by + 3, 4, 3, t.deep);
+  ellipse(g, cx + 3, by + 3, 3, 2, hot.dark);
+  rect(g, cx + 1, by + 3, 3, 1, hot.base);
+  put(g, cx + 2, by + 2, hot.lit);
+  // The face: worn into the front of the lump, under a brow, with its slow mouth.
+  const hx = cx - 8;
+  const hy = by - 3;
+  ellipse(g, hx, hy, 6, 5, t.dark);
+  ellipse(g, hx, hy - 1, 4, 3, t.base);
+  rect(g, hx - 5, hy - 4, 10, 2, t.lit);
+  veEyes(g, hx, hy, 2, 2, 2, 1, hot.lit);
+  veMouth(g, hx, hy + 4, 2, 'flat');
+  // Warm grit it has shed, still faintly lit.
+  put(g, cx + 14, ground - 1, hot.dark);
+  put(g, cx - 15, ground - 2, t.lit);
+  veGround(g, cx - 17, cx + 17, ground, '#241a10');
+  ctx.geo = { cx, cy: by, rx: 15, ry: 13, hx, hy, hr: 8, legTop: by + 8, ground };
+}
+
+/** Batticlaw: a body hung under two ragged sails. It drops from the tower with the fangs first. */
+function veBatticlaw(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 32;
+  const sail = SL_FLINT;
+  const wire = VS_COPPER;
+  const hot = VE_GOLD;
+  const by = 38 + bob;
+  // A wire tail hanging back and down. Nothing of it touches the ground: it is in the air.
+  thickLine(g, cx + 5, by + 6, cx + 12, by + 16, 2, wire.dark);
+  thickLine(g, cx + 5, by + 6, cx + 12, by + 16, 1, wire.base);
+  put(g, cx + 13, by + 17, wire.lit);
+  // Two clawed feet, tucked under the body and clear of the mud.
+  for (const dx of [-3, 2]) {
+    rect(g, cx + dx, by + 10, 3, 3, sail.dark);
+    put(g, cx + dx, by + 13, sail.pale);
+    put(g, cx + dx + 1, by + 14, sail.paleDark);
+  }
+  // The body: small and narrow, hung under the wings, so the sails are the silhouette and not a cape
+  // over a torso. A pale chest, because the note has it dropping chest-first.
+  ellipse(g, cx, by, 7, 9, sail.dark);
+  ellipse(g, cx, by - 1, 6, 7, sail.base);
+  ellipse(g, cx - 2, by + 2, 4, 5, sail.paleDark);
+  // The sails: a fan each side with a ragged trailing edge, and sky under the whole wing.
+  for (const dir of [-1, 1] as const) {
+    const pts: [number, number][] = [
+      [cx + dir * 4, by - 4],
+      [cx + dir * 11, by - 12],
+      [cx + dir * 15, by - 21],
+      [cx + dir * 19, by - 26],
+      [cx + dir * 22, by - 21],
+      [cx + dir * 19, by - 18],
+      [cx + dir * 24, by - 15],
+      [cx + dir * 20, by - 11],
+      [cx + dir * 23, by - 8],
+      [cx + dir * 17, by - 7],
+      [cx + dir * 19, by - 3],
+      [cx + dir * 12, by - 2],
+    ];
+    poly(g, pts, sail.dark);
+    // The inner half of each sail, so the wing has a lit plane and a dark trailing edge.
+    poly(g, pts.slice(0, 6).concat([[cx + dir * 12, by - 4]] as [number, number][]), sail.base);
+    // The leading edge, thickened, and the copper barbs that run down it.
+    thickLine(g, cx + dir * 4, by - 4, cx + dir * 19, by - 26, 2, sail.paleDark);
+    for (let i = 1; i <= 4; i++) {
+      const t = i / 5;
+      const bx = Math.round(cx + dir * (4 + 15 * t));
+      const byy = Math.round(by - 4 - 22 * t);
+      thickLine(g, bx, byy, bx + dir * 2, byy - 3, 1, wire.base);
+      put(g, bx + dir * 2, byy - 3, wire.lit);
+    }
+    // A torn rib or two, so the sail is ragged and not a fan of cloth.
+    thickLine(g, cx + dir * 9, by - 8, cx + dir * 14, by - 4, 1, sail.deep);
+  }
+  // The head: under the wing shoulders, beak down and forward, hooked.
+  const hx = cx - 1;
+  const hy = by + 2;
+  ellipse(g, hx, hy, 6, 6, sail.dark);
+  ellipse(g, hx - 1, hy - 1, 5, 5, sail.base);
+  poly(g, [[hx - 9, hy + 1], [hx - 3, hy - 2], [hx - 3, hy + 2], [hx - 8, hy + 4]], wire.dark);
+  poly(g, [[hx - 8, hy + 1], [hx - 4, hy], [hx - 4, hy + 2], [hx - 7, hy + 3]], wire.base);
+  put(g, hx - 8, hy + 1, wire.lit);
+  // The fangs: two of them, out of the upper jaw and past the lower one.
+  for (const dx of [-6, -4]) {
+    rect(g, hx + dx, hy + 4, 1, 3, sail.pale);
+    put(g, hx + dx, hy + 7, EYE_W);
+  }
+  rect(g, hx - 7, hy + 4, 5, 1, sail.deep);
+  // The code it clicks: three bright pixels in the air beside the beak, the pylon's answer.
+  put(g, hx - 12, hy - 2, hot.lit);
+  put(g, hx - 13, hy - 1, hot.base);
+  put(g, hx - 12, hy, hot.base);
+  put(g, hx - 15, hy - 3, hot.dark);
+  // The family face: an eye each side with a white, a pupil and one lit pixel, under a brow.
+  veEyes(g, hx, hy - 3, 1, 2, 2, 2, hot.lit);
+  veGround(g, cx - 20, cx + 20, ground, '#2a2118');
+  ctx.geo = { cx, cy: by, rx: 22, ry: 20, hx, hy: hy - 3, hr: 7, legTop: by + 10, ground };
+}
 
 /** Shalefist: a boxer of shale. Slab fists held clear of the body, one foot stepped in. */
 function veShalefist(ctx: Ctx): void {
@@ -19738,6 +19994,21 @@ function slagEvo(ctx: Ctx): void {
       return;
     case 'Magmafang':
       veMagmafang(ctx);
+      return;
+    case 'Basaltine':
+      veBasaltine(ctx);
+      return;
+    case 'Monolith':
+      veMonolith(ctx);
+      return;
+    case 'Obsidrake':
+      veObsidrake(ctx);
+      return;
+    case 'Scoria':
+      veScoria(ctx);
+      return;
+    case 'Batticlaw':
+      veBatticlaw(ctx);
       return;
     case 'Sootclaw':
       veSootclaw(ctx);
