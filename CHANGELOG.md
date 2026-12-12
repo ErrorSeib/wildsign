@@ -1,3 +1,16 @@
+## [0.76.204] — Four route aces carry a rule, and a switch stops the rally
+
+### Added
+- `ACE_RULE_IDS` in `zones.ts`: an explicit list of four named route trainers, one per southern region, each
+  with a rule from the existing set. Hollis the Lock-keeper holds a stance, Corrigan the Cartwright rallies,
+  Cinder the Slag-clearer nurses a grudge, Marla the Gate-watch seals the bag.
+- The content audit reads that list, not the `ace` class, and fails with `ace: <id> has no rule`.
+
+### Fixed
+- A player switch used to advance the Rally Cry counter, because the switch path runs the Warden's reply and
+  then the end-of-turn tick. The tick now takes `wardenActed` and the switch passes false, so only the
+  Warden's own turns count. Proved by a test that switches on turn two: the counter stays at 2.
+
 ## [0.76.203] — The chip gets its own row, and the last rule proved
 
 ### Changed

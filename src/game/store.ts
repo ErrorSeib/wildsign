@@ -2101,7 +2101,7 @@ export class Game {
     lines.push(`${targetName} ${verb[status]}`);
   }
 
-  private endOfTurnTicks(active: Creature, foe: Creature, lines: string[]): void {
+  private endOfTurnTicks(active: Creature, foe: Creature, lines: string[], wardenActed = true): void {
     const pairs: [Creature, string][] = [
       [active, displayName(active)],
       [foe, this.battle!.foeName],
@@ -2119,9 +2119,13 @@ export class Game {
       }
     }
     // 0.76.201: the two Warden rules that land at the end of a turn.
+    //
+    // 0.76.204: only the Warden's own turns count. A player switch runs the Warden's reply but does not advance
+    // the Rally Cry counter, so `wardenActed` is false on that path. A fainted Warden does not tick either: the
+    // return below is the last gate before the rule runs.
     const b = this.battle;
     const rule = ruleById(b?.trainer?.rule);
-    if (!b || !rule || foe.hp <= 0) return;
+    if (!b || !rule || foe.hp <= 0 || !wardenActed) return;
     if (rule.id === 'rally') {
       b.ruleTurn = (b.ruleTurn ?? 0) + 1;
       if (b.ruleTurn % 3 === 0) {
@@ -2556,7 +2560,7 @@ export class Game {
         lines,
         true,
       );
-      if (target.hp > 0 && b.foe.hp > 0) this.endOfTurnTicks(target, b.foe, lines);
+      if (target.hp > 0 && b.foe.hp > 0) this.endOfTurnTicks(target, b.foe, lines, false);
     }
     this.pushLines(lines, () => {
       if (this.battle) {

@@ -289,7 +289,8 @@ function wardenFight(trainerId: string): Handle {
   const { game } = wardenFight('iris');
   const b = game.battle!;
   const keeper = () => {
-    game.s.party[0].hp = statsOf(game.s.party[0]).maxHp;
+    const act = game.s.party[b.activeIndex];
+    act.hp = statsOf(act).maxHp;
     b.foe.hp = statsOf(b.foe).maxHp;
     b.phase = 'choose';
   };
@@ -301,6 +302,16 @@ function wardenFight(trainerId: string): Handle {
   drain(game);
   const afterOne = b.stages.foe.atk;
   const afterTwo = b.stages.foe.atk;
+  // 0.76.204: a player switch is not one of the Warden's turns, so the counter must not move.
+  game.s.party[1] = makeCreature(speciesByName('Spriglet').id, 70);
+  const turnsBeforeSwitch = b.ruleTurn ?? 0;
+  keeper();
+  game.switchTo(1);
+  drain(game);
+  const turnsAfterSwitch = b.ruleTurn ?? 0;
+  const atkAfterSwitch = b.stages.foe.atk;
+  check('warden rule: a player switch does not tick Rally Cry', turnsAfterSwitch === turnsBeforeSwitch, `${turnsBeforeSwitch} to ${turnsAfterSwitch}`);
+  check('warden rule: a player switch gives no Attack stage', atkAfterSwitch === afterTwo, `${afterTwo} to ${atkAfterSwitch}`);
   keeper();
   game.useBattleMove(0);
   drain(game);
@@ -311,7 +322,7 @@ function wardenFight(trainerId: string): Handle {
   check('warden rule: Rally Cry lifts Attack on turn three', afterThree === 1, String(afterThree));
   check('warden rule: Rally Cry counts its own turns', turns === 3, String(turns));
   console.log(
-    `rule test: Rally Cry - Attack stage after 1 turn = ${afterOne}, after 2 turns = ${afterTwo}, after 3 turns = ${afterThree}, own turn count = ${turns}`,
+    `rule test: Rally Cry - Attack stage after 1 turn = ${afterOne}, after 2 turns = ${afterTwo}, after 3 turns = ${afterThree}, own turn count = ${turns}, switch moved it ${turnsBeforeSwitch} to ${turnsAfterSwitch}`,
   );
 }
 

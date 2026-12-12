@@ -6,6 +6,7 @@ import { HUB_DOORS, HUB_INTERIOR_IDS, HUB_ROOM_SPECS } from '../src/game/interio
 import { ITEMS } from '../src/game/items';
 import { shelvesForShop, stockForShop } from '../src/game/shopStock';
 import { WARDEN_RULES } from '../src/game/wardenRule';
+import { ACE_RULE_IDS } from '../src/game/zones';
 import type { Zone } from '../src/game/zones';
 import { SPECIES, SPECIES_BY_NAME, DEX_COUNT } from '../src/game/creatures';
 import { MOVES } from '../src/game/moves';
@@ -384,6 +385,19 @@ for (const def of wardenDefs) {
   if (!def.rule) fail(`warden: ${def.id} has no rule`);
   else if (!WARDEN_RULES[def.rule]) fail(`warden: ${def.id} carries the unknown rule ${def.rule}`);
 }
+// 0.76.204: the four named route aces. The list is explicit data, so the audit tests exactly four fights and
+// not the 30 trainers the class helper calls `ace`.
+const aceDefs = ACE_RULE_IDS.map((id) =>
+  Object.values(ZONES)
+    .flatMap((zone) => ((zone.objects ?? []) as unknown as { trainer?: TrainerDef }[]).map((o) => o.trainer))
+    .find((t): t is TrainerDef => !!t && t.id === id),
+);
+ACE_RULE_IDS.forEach((id, i) => {
+  const def = aceDefs[i];
+  if (!def) fail(`ace: ${id} is on the rule list but is not placed in any zone`);
+  else if (!def.rule) fail(`ace: ${id} has no rule`);
+  else if (!WARDEN_RULES[def.rule]) fail(`ace: ${id} carries the unknown rule ${def.rule}`);
+});
 for (const name of authoredActSpecies()) {
   if (!SPECIES_BY_NAME[name]) fail(`act: authored acts for ${name}, which is not in the roster`);
 }

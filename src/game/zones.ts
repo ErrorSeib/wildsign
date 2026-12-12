@@ -56,6 +56,13 @@ export type TrainerClass = 'warden' | 'pilgrim' | 'ace';
  * framings the game talks about without adding a second hand-maintained field
  * to every trainer. Sigils and the Provost are Warden business.
  */
+/**
+ * 0.76.204: the four route aces that carry a rule. This is an explicit list, not a class: `trainerClassOf`
+ * calls 30 trainers `ace`, and a rule on every casual fight would change the whole map. One from each of the
+ * four southern regions, each the strongest named trainer of that stretch.
+ */
+export const ACE_RULE_IDS = ['hollis', 'corrigan', 'cinder', 'marla'] as const;
+
 export function trainerClassOf(def: TrainerDef): TrainerClass {
   const words = `${def.title ?? ''} ${def.name}`.toLowerCase();
   if (def.sigil || words.includes('warden') || words.includes('provost')) return 'warden';
@@ -896,6 +903,7 @@ const BASE_ZONES: Record<string, Zone> = {
           id: 'hollis',
           name: 'Hollis',
           title: 'Lock-keeper',
+          rule: 'stance',
           team: [
             { species: 'Chirpet', level: 6 },
             { species: 'Breezlet', level: 7 },
@@ -1227,6 +1235,7 @@ const BASE_ZONES: Record<string, Zone> = {
           id: 'corrigan',
           name: 'Corrigan',
           title: 'Cartwright',
+          rule: 'rally',
           team: [
             { species: 'Gneissel', level: 12 },
             { species: 'Crabble', level: 13 },
@@ -1834,6 +1843,7 @@ const BASE_ZONES: Record<string, Zone> = {
           id: 'cinder',
           name: 'Cinder',
           title: 'Slag-clearer',
+          rule: 'grudge',
           team: [
             { species: 'Emberling', level: 16 },
             { species: 'Charhide', level: 17 },
@@ -2137,6 +2147,7 @@ const BASE_ZONES: Record<string, Zone> = {
           id: 'marla',
           name: 'Marla',
           title: 'Gate-watch',
+          rule: 'sealed-bag',
           team: [
             { species: 'Nocturne', level: 14 },
             { species: 'Aetherplume', level: 15 },
