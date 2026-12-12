@@ -1,3 +1,21 @@
+## [0.76.207] — The band check reads the authored level, on every ace
+
+### Changed
+- The level-band check now covers every route ace and reads the authored level only, from `AUTHORED_ZONES`
+  (`zones.ts`), not the built level from `ZONES`. Both numbers are named in every failure message.
+- Five route teams were lifted or lowered into the authored rule: Sedge 4 to 5, Brannoc 9 to 10, Fen 12 to
+  13, Cinder 16/17 to 15/15, and Bolt 16/17 to 14/15. Equal to the next Warden is allowed; stronger is not.
+
+### Added
+- `AUTHORED_ZONES` is exported, and `TARGET_PEAK` is exported with the route order. `ZONES` is now built from
+  `AUTHORED_ZONES` by `scaleCampaignTrainers`.
+- A table of all fifty trainers with authored level, built level, band, next Warden and pass or fail.
+
+### Note
+- A trainer card keeps the built level. The card must match the fight; the audit must match the table.
+- A Warden has no rematch team in the data: `startTrainerBattle` adds three levels per rematch tier at fight
+  time, so `team` is always the base team.
+
 ## [0.76.206] — The rules hold on every ace, and the audit keeps them true
 
 ### Changed

@@ -19,7 +19,8 @@ import type { Zone } from './zones';
  * placement authored under an older rule gets corrected belongs here too. See
  * `LAYOUT_FIXES`.
  */
-const TARGET_PEAK: Record<string, number> = {
+/** The route order and each zone's built peak; the key order is the walk order. */
+export const TARGET_PEAK: Record<string, number> = {
   millrace_path: 10,
   slagmoor_road: 16,
   cairn_hollow: 24,

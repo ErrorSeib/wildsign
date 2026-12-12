@@ -873,7 +873,7 @@ const BASE_ZONES: Record<string, Zone> = {
           name: 'Sedge',
           title: 'Bank-runner',
           team: [
-            { species: 'Gulpip', level: 4 },
+            { species: 'Gulpip', level: 5 },
             { species: 'Chirpet', level: 5 },
           ],
           intro: [
@@ -1205,7 +1205,7 @@ const BASE_ZONES: Record<string, Zone> = {
           name: 'Brannoc',
           title: 'Haulier',
           team: [
-            { species: 'Gneissel', level: 9 },
+            { species: 'Gneissel', level: 10 },
             { species: 'Quarrycub', level: 10 },
           ],
           intro: [
@@ -1922,8 +1922,8 @@ const BASE_ZONES: Record<string, Zone> = {
           title: 'Slag-clearer',
           rule: 'grudge',
           team: [
-            { species: 'Emberling', level: 16 },
-            { species: 'Charhide', level: 17 },
+            { species: 'Emberling', level: 15 },
+            { species: 'Charhide', level: 15 },
           ],
           intro: ['Mind the slag. It is hotter than it looks and it does not care who you are.', 'Neither do I, particularly.'],
           defeat: ['Hot enough. Go on up.'],
@@ -1946,8 +1946,8 @@ const BASE_ZONES: Record<string, Zone> = {
           name: 'Bolt',
           title: 'Wire-runner',
           team: [
-            { species: 'Capacitoad', level: 16 },
-            { species: 'Voltmane', level: 17 },
+            { species: 'Capacitoad', level: 14 },
+            { species: 'Voltmane', level: 15 },
           ],
           intro: ['These wires used to light the yard. Now they just hum.', 'You can hum too, or you can fight.'],
           defeat: ['Loud enough. The stairs are that way.'],
@@ -2144,7 +2144,7 @@ const BASE_ZONES: Record<string, Zone> = {
           name: 'Fen',
           title: 'Fence-runner',
           team: [
-            { species: 'Sablet', level: 12 },
+            { species: 'Sablet', level: 13 },
             { species: 'Grimlet', level: 13 },
           ],
           intro: [
@@ -2494,7 +2494,14 @@ const BASE_ZONES: Record<string, Zone> = {
   },
 };
 
-const assembled = scaleCampaignTrainers({ ...BASE_ZONES, ...NORTH_ZONES, ...HUB_INTERIORS });
+/**
+ * 0.76.207: the zones as authored, before any campaign scaling. `ZONES` is this table lifted by
+ * `scaleCampaignTrainers` (src/game/campaign.ts:89), so a trainer's authored level lives here and the
+ * level a fight shows lives in `ZONES`. The content audit reads both: bands from here, cards from there.
+ */
+export const AUTHORED_ZONES: Record<string, Zone> = { ...BASE_ZONES, ...NORTH_ZONES, ...HUB_INTERIORS };
+
+const assembled = scaleCampaignTrainers(AUTHORED_ZONES);
 
 // The shared interiors are built with their return warps; this is the other
 // half of each promise. Every remaining facade door gets a real warp into the
