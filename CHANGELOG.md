@@ -1,3 +1,16 @@
+## [0.76.160] — The Verdant Route 1 evolutions follow the drawn sheet
+
+### Changed
+- The twelve Verdant Route 1 evolutions (Thistlevine, Briarwold, Loamling, Mossheart, Frondrake, Elderfrond,
+  Oakenby, Timberlord, Vinewrithe, Petalash, Stalkthorn, Rootgrave) are drawn again from the owner's sheet: the same
+  silhouette, pose, carrying feature and colour family, with a real face - two eyes with a value split, a brow each,
+  a mouth that reads at 1x - instead of two dots on a blob.
+- Thistlevine and Loamling lost their `ROUTE_HAND` knob rows: a sprite with a plan of its own must not be drawn by the
+  generic route row first.
+- Thistlevine and Briarwold have no crop on the sheet, so they follow their field note and the family the sheet draws,
+  and say so in the release note. Mossheart is a mound rather than the sheet's barrel, because the note calls it a hill.
+- Art only: no stat, move, encounter, price, prop, person, room, tile or layout changed. No pack.
+
 ## [0.76.159] — The battle answers the press
 
 ### Added

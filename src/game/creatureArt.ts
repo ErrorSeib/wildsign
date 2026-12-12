@@ -12210,7 +12210,6 @@ const ROUTE_HAND: Record<string, RouteHandSpec> = {
   Mothlet: { kind: 'moth', rx: 14, ry: 11, top: 30, mark: 'ruff' },
   Driftwing: { kind: 'glider', rx: 12, ry: 9, top: 26, mark: 'rings' },
   Ashling: { kind: 'ash', rx: 13, ry: 13, top: 28, mark: 'crack' },
-  Thistlevine: { kind: 'runner', rx: 18, ry: 9, top: 34, mark: 'claws' },
   Kitewing: { kind: 'kite', rx: 13, ry: 12, top: 22, mark: 'rings' },
   Sootclaw: { kind: 'claw', rx: 15, ry: 10, top: 34, mark: 'claws' },
   Snowlet: { kind: 'owl', rx: 13, ry: 13, top: 30, mark: 'ruff' },
@@ -12230,7 +12229,6 @@ const ROUTE_HAND: Record<string, RouteHandSpec> = {
   Charhide: { kind: 'charhide', rx: 17, ry: 11, top: 34, mark: 'crack' },
   Cindertail: { kind: 'cindertail', rx: 13, ry: 11, top: 32, mark: 'bolt' },
   Ashwarden: { kind: 'warden', rx: 12, ry: 14, top: 18, mark: 'rings' },
-  Loamling: { kind: 'loampot', rx: 15, ry: 12, top: 30, mark: 'dots' },
   Wickling: { kind: 'candle', rx: 10, ry: 14, top: 22, mark: 'bolt' },
   Cinderpup: { kind: 'emberpup', rx: 14, ry: 10, top: 34, mark: 'claws' },
   Kindlet: { kind: 'sticks', rx: 12, ry: 13, top: 26, mark: 'bolt' },
@@ -16004,8 +16002,12 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     geo: {},
   };
   let generic = false;
-  const handSpec = activeMode() === 'old' ? undefined : ROUTE_HAND[species.name];
-  if (handSpec) {
+  // The Verdant evolutions follow the owner's drawn set, so their plans are bespoke and they have no
+  // knob row in ROUTE_HAND: the row for a sprite with a plan of its own would only shadow it.
+  const handSpec = activeMode() === 'old' || VERDANT_EVO.has(species.name) ? undefined : ROUTE_HAND[species.name];
+  if (activeMode() !== 'old' && VERDANT_EVO.has(species.name)) {
+    verdantEvo(ctx);
+  } else if (handSpec) {
     routeOne(ctx, handSpec);
   } else if (species.name === 'Spriglet') {
     // The old build stays reachable: `setPaletteMode('old')` renders the pre-battler Spriglet.
@@ -17225,3 +17227,826 @@ function icikleShard(ctx: Ctx): void {
 }
 
 
+
+/* ------------------------------------------------------------------ verdant evolutions
+ *
+ * The owner's drawn set: thirty Route 1 evolutions at 96 px in about fourteen colours. These plans
+ * follow that sheet for the twelve Verdant ones: the same silhouette, the same carrying feature, the
+ * same colour family, with the face built as a face and not as two dots on a blob.
+ *
+ * Shared rules, so the twelve read as one roster: one main material in three bands, one small
+ * repeated accent, ink only from `finish()`, and the head the largest mass on the sprite.
+ */
+
+/** The twelve Verdant Route 1 evolutions that follow the drawn sheet. */
+const VERDANT_EVO = new Set([
+  'Loamling',
+  'Mossheart',
+  'Oakenby',
+  'Timberlord',
+  'Frondrake',
+  'Elderfrond',
+  'Vinewrithe',
+  'Petalash',
+  'Stalkthorn',
+  'Rootgrave',
+  'Thistlevine',
+  'Briarwold',
+]);
+
+/** The Verdant ramp itself, for foliage: the accent hue of a Tide or Gale sprite is cold and reads as ice. */
+const VE_GREEN = { base: '#5aa03c', lit: '#b6e07a', dark: '#25502a' };
+/** The warm second material the sheet uses for a face, a frond or a petal. */
+const VE_CREAM = { base: '#e6dcb4', lit: '#f7f2dc', dark: '#a89a6c' };
+/** The gold the sheet puts on Elderfrond's mane and Petalash's spikes. */
+const VE_GOLD = { base: '#e0b526', lit: '#ffe98a', dark: '#7a5c07' };
+/** The stone heart in Briarwold and the maroon petals of Petalash. */
+const VE_STONE = { base: '#97815f', lit: '#d3c3a2', dark: '#4d3f2b' };
+const VE_MAROON = { base: '#8a3a2a', lit: '#c96a3f', dark: '#4d1f14' };
+
+/** One material in three bands, plus a pale second material and a small accent. */
+interface Vtone {
+  base: string;
+  lit: string;
+  dark: string;
+  deep: string;
+  pale: string;
+  paleDark: string;
+  accent: string;
+}
+
+function veTone(p: Pal): Vtone {
+  return {
+    base: p.body,
+    lit: p.light,
+    dark: p.dark,
+    deep: mix(p.dark, INK, 0.4),
+    pale: p.belly,
+    paleDark: mix(p.belly, p.dark, 0.45),
+    accent: p.accent,
+  };
+}
+
+/**
+ * Bark, for the tree line. Oakenby and Timberlord are a brown tree with green leaves, so the body is
+ * the Stone family's own ramp and the leaves take the Verdant green: the two materials swap roles.
+ */
+function veBark(): Vtone {
+  const base = mix('#97815f', '#4d3f2b', 0.35);
+  return {
+    base,
+    lit: mix('#97815f', '#d3c3a2', 0.4),
+    dark: mix('#4d3f2b', INK, 0.05),
+    deep: mix('#4d3f2b', INK, 0.35),
+    pale: '#d3c3a2',
+    paleDark: mix('#97815f', INK, 0.15),
+    accent: VE_GREEN.base,
+  };
+}
+
+/** A round eye with the value split, a brow, and a lit pixel: the family's face, not two dots. */
+function veEye(g: Grid, x: number, y: number, w: number, h: number, iris?: string): void {
+  rect(g, x, y, w, h, EYE_W);
+  rect(g, x + Math.max(1, w - 2), y + 1, Math.min(2, w - 1), h - 2, INK);
+  put(g, x + 1, y + 1, '#ffffff');
+  if (iris) {
+    put(g, x + 1, y + 2, iris);
+    put(g, x + 1, y + 3, darken(iris, 0.22));
+  }
+  rect(g, x, y + h, w, 1, INK);
+}
+
+/**
+ * Two eyes on one line, each under its own brow. `mood` tilts the brows: a friendly creature's rise
+ * away from the face, an angry one's fall toward the nose.
+ */
+function veEyes(
+  g: Grid,
+  cx: number,
+  y: number,
+  gap: number,
+  w: number,
+  h: number,
+  brow: 0 | 1 | 2 = 1,
+  iris?: string,
+): void {
+  const lx = cx - gap - w + 1;
+  const rx2 = cx + gap - 1;
+  veEye(g, lx, y, w, h, iris);
+  veEye(g, rx2, y, w, h, iris);
+  if (!brow) return;
+  // 1 = friendly (outer end up), 2 = angry (inner end up), so the same face reads two ways.
+  const lift = brow === 1 ? 1 : -1;
+  thickLine(g, lx - 1, y - 2 - lift, lx + w - 2, y - 2 + lift, 1, INK);
+  thickLine(g, rx2 + w, y - 2 - lift, rx2 + 1, y - 2 + lift, 1, INK);
+}
+
+/** A mouth: the shapes this roster needs, one pixel tall where it can be. */
+function veMouth(g: Grid, cx: number, y: number, half: number, kind: 'smile' | 'grin' | 'frown' | 'open' | 'flat'): void {
+  if (kind === 'smile') {
+    for (let i = -half; i <= half; i++) put(g, cx + i, y + (Math.abs(i) === half ? 0 : 1), INK);
+    return;
+  }
+  if (kind === 'frown') {
+    for (let i = -half; i <= half; i++) put(g, cx + i, y + (Math.abs(i) === half ? 1 : 0), INK);
+    return;
+  }
+  if (kind === 'flat') {
+    rect(g, cx - half, y, half * 2 + 1, 1, INK);
+    return;
+  }
+  if (kind === 'open') {
+    rect(g, cx - half, y, half * 2 + 1, 3, INK);
+    rect(g, cx - half + 1, y + 1, Math.max(1, half * 2 - 1), 2, mix(VE_MAROON.dark, INK, 0.3));
+    return;
+  }
+  // grin: a wide line with a tooth row along the top
+  rect(g, cx - half, y, half * 2 + 1, 3, INK);
+  for (let i = -half + 1; i < half; i += 2) rect(g, cx + i, y, 1, 1, EYE_W);
+}
+
+/** One leaf: a wedge with a midrib, pointing `dir` from (x, y). */
+function veLeaf(g: Grid, x: number, y: number, len: number, dir: number, rise: number, col: string, edge: string, fat = 0.42): void {
+  const tipX = x + dir * len;
+  const tipY = y + rise;
+  poly(g, [[x, y], [tipX, tipY], [x + dir * Math.round(len * 0.55), y + Math.round(len * fat)], [x + dir, y + 3]], col);
+  thickLine(g, x, y, tipX, tipY, 1, edge);
+}
+
+/** A tuft of grass or moss: three blades of different heights. */
+function veTuft(g: Grid, x: number, y: number, h: number, col: string, edge: string): void {
+  poly(g, [[x - 2, y], [x - 1, y - h], [x, y]], col);
+  poly(g, [[x, y], [x + 2, y - h - 2], [x + 3, y]], col);
+  poly(g, [[x + 2, y], [x + 4, y - h + 1], [x + 5, y]], col);
+  thickLine(g, x - 1, y, x - 1, y - h, 1, edge);
+  thickLine(g, x + 2, y, x + 2, y - h - 2, 1, edge);
+}
+
+/** A hooked thorn, the collar the Spriglet line wears from stage two on. */
+function veThorn(g: Grid, x: number, y: number, dir: number, len: number): void {
+  poly(g, [[x, y], [x + dir * len, y - len], [x + dir * (len - 1), y - 1]], mix('#8a6a3a', INK, 0.15));
+  thickLine(g, x, y, x + dir * len, y - len, 1, INK);
+}
+
+/** A fat leaf: a four-point blade with real width at the middle, so it reads as a leaf at 1x. */
+function veBlade(g: Grid, x: number, y: number, len: number, dir: number, rise: number, width: number, col: string, edge: string): void {
+  const tx = x + dir * len;
+  const ty = y + rise;
+  const mx = x + dir * Math.round(len * 0.45);
+  const my = y + Math.round(rise * 0.45);
+  poly(g, [
+    [x, y],
+    [mx - Math.round(dir * width * 0.4), my - Math.round(width * 0.8)],
+    [tx, ty],
+    [mx + Math.round(dir * width * 0.4), my + Math.round(width * 0.8)],
+  ], col);
+  thickLine(g, x, y, tx, ty, 1, edge);
+}
+
+/** The contact shadow every plan in this set puts down, so the sprite sits on the tile. */
+function veGround(g: Grid, x0: number, x1: number, ground: number, tint = '#12200f'): void {
+  for (let x = x0; x <= x1; x++) put(g, x, ground, mix(INK, tint, 0.5));
+  for (let x = x0 + 2; x <= x1 - 2; x += 2) put(g, x, ground, mix(INK, tint, 0.25));
+}
+
+/**
+ * Loamling: a mossy basin of soil, the size of a washbasin, its back grown into a shallow bowl.
+ * The bowl is the shape; the still water and the moss rim are the features; the face is on the wall.
+ */
+function veLoamling(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const t = veTone(p);
+  const ground = 60;
+  const cx = 32;
+  const rimY = 34 + bob;
+  // Two stubby feet, so the basin stands rather than sits.
+  rect(g, cx - 11, ground - 5, 7, 5, t.dark);
+  rect(g, cx + 4, ground - 5, 7, 5, t.deep);
+  rect(g, cx - 11, ground - 1, 7, 1, INK);
+  rect(g, cx + 4, ground - 1, 7, 1, INK);
+  // The basin wall: wide at the rim, narrower at the foot, one rounded bowl.
+  const bowl: [number, number][] = [
+    [cx - 17, rimY + 2], [cx - 16, rimY + 9], [cx - 11, ground - 5], [cx - 4, ground - 4],
+    [cx + 4, ground - 4], [cx + 11, ground - 5], [cx + 16, rimY + 9], [cx + 17, rimY + 2],
+  ];
+  poly(g, bowl, t.base);
+  poly(g, [[cx - 15, rimY + 4], [cx - 8, rimY + 7], [cx - 8, ground - 6], [cx - 13, ground - 6]], t.lit);
+  poly(g, [[cx + 9, rimY + 6], [cx + 15, rimY + 4], [cx + 14, ground - 6], [cx + 9, ground - 6]], t.dark);
+  // The rim: a pale moss lip, then the dark water inside it with one pale glint.
+  ellipse(g, cx, rimY + 1, 16, 4, t.paleDark);
+  ellipse(g, cx, rimY, 16, 3, t.pale);
+  ellipse(g, cx, rimY + 1, 9, 2, mix('#33402a', INK, 0.35));
+  put(g, cx - 4, rimY, EYE_W);
+  put(g, cx - 3, rimY, mix(EYE_W, t.pale, 0.5));
+  // Moss tufts on the rim, and the seed-head frond off the back right.
+  veTuft(g, cx - 13, rimY - 1, 4, VE_GREEN.lit, VE_GREEN.dark);
+  veTuft(g, cx + 10, rimY - 2, 5, VE_GREEN.lit, VE_GREEN.dark);
+  thickLine(g, cx + 12, rimY, cx + 15, rimY - 7, 2, VE_GREEN.dark);
+  veLeaf(g, cx + 15, rimY - 7, 8, 1, -3, VE_GREEN.base, VE_GREEN.dark);
+  veLeaf(g, cx + 15, rimY - 7, 6, -1, -6, VE_GREEN.lit, VE_GREEN.dark);
+  veLeaf(g, cx + 15, rimY - 6, 6, 1, 3, VE_GREEN.base, VE_GREEN.dark);
+  // The face on the front wall: two eyes with soft brows, a wide smiling mouth.
+  veEyes(g, cx, rimY + 9, 5, 4, 5, 1, eyeIris(p));
+  veMouth(g, cx, rimY + 17, 4, 'smile');
+  veGround(g, cx - 15, cx + 15, ground);
+  ctx.geo = { cx, cy: rimY + 8, rx: 17, ry: 13, hx: cx, hy: rimY + 11, hr: 9, legTop: ground - 5, ground };
+}
+
+/**
+ * Mossheart: the basin has grown into a hollow stump with a heartbeat under the soil. The trunk is a
+ * mound and not a box, the moss hangs off the rim, and the face is Loamling's, one head lower.
+ */
+function veMossheart(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const t = veTone(p);
+  const ground = 60;
+  const cx = 32;
+  const rimY = 26 + bob;
+  // Feet: two stubs, because the stump is heavier than the basin was.
+  rect(g, cx - 12, ground - 5, 8, 5, t.dark);
+  rect(g, cx + 4, ground - 5, 8, 5, t.dark);
+  rect(g, cx - 12, ground - 1, 8, 1, INK);
+  rect(g, cx + 4, ground - 1, 8, 1, INK);
+  // The trunk: a mound, rounded at the shoulder, wider at the foot than at the neck.
+  const trunk: [number, number][] = [
+    [cx - 12, rimY + 4], [cx - 14, rimY + 12], [cx - 13, ground - 6], [cx - 7, ground - 4],
+    [cx + 7, ground - 4], [cx + 13, ground - 6], [cx + 14, rimY + 12], [cx + 12, rimY + 4],
+  ];
+  poly(g, trunk, t.base);
+  ellipse(g, cx, rimY + 6, 13, 7, t.base);
+  poly(g, [[cx - 11, rimY + 7], [cx - 5, rimY + 9], [cx - 5, ground - 6], [cx - 10, ground - 6]], t.lit);
+  poly(g, [[cx + 7, rimY + 9], [cx + 12, rimY + 7], [cx + 11, ground - 6], [cx + 7, ground - 6]], t.dark);
+  for (const x of [cx - 3, cx + 3]) rect(g, x, rimY + 14, 1, ground - rimY - 20, t.deep);
+  // The hollow: a small dark mouth at the top, ringed with a cut moss edge.
+  ellipse(g, cx, rimY + 2, 12, 5, t.paleDark);
+  ellipse(g, cx, rimY + 2, 12, 4, VE_GREEN.lit);
+  ellipse(g, cx, rimY + 2, 8, 3, mix('#20301d', INK, 0.4));
+  // The moss fringe, hanging off the front of the rim in five strands.
+  for (let i = -9; i <= 9; i += 4) {
+    const d = 4 + ((i + 9) % 5);
+    poly(g, [[cx + i - 2, rimY + 5], [cx + i + 2, rimY + 5], [cx + i + 1, rimY + 5 + d]], i % 2 ? VE_GREEN.base : VE_GREEN.lit);
+    put(g, cx + i + 1, rimY + 5 + d, VE_GREEN.dark);
+  }
+  // Two leaf sprigs at the rim, one each side.
+  veBlade(g, cx - 12, rimY + 3, 8, -1, -5, 5, VE_GREEN.base, VE_GREEN.dark);
+  veBlade(g, cx + 12, rimY + 2, 8, 1, -6, 5, VE_GREEN.lit, VE_GREEN.dark);
+  // Loamling's eyes and smile, so the line reads as one creature growing.
+  veEyes(g, cx, rimY + 11, 5, 4, 4, 1, eyeIris(p));
+  veMouth(g, cx, rimY + 19, 4, 'smile');
+  veGround(g, cx - 12, cx + 12, ground);
+  ctx.geo = { cx, cy: rimY + 12, rx: 14, ry: 28, hx: cx, hy: rimY + 15, hr: 9, legTop: ground - 5, ground };
+}
+
+/**
+ * Oakenby: a sapling on two legs with a hollow belly and a stolen acorn. The design puts the face on
+ * a rosette of leaves for a head, so the leaves are the head and the trunk is the body.
+ */
+function veOakenby(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const bark = veBark();
+  const ground = 60;
+  const cx = 32;
+  const cy = 43 + bob;
+  // Two short legs, splayed, with a gap between them.
+  for (const [x, d] of [[cx - 7, -2], [cx + 2, 2]] as [number, number][]) {
+    poly(g, [[x, cy + 6], [x + 6, cy + 6], [x + 6 + d, ground - 1], [x + 1 + d, ground - 1]], bark.dark);
+    rect(g, x + 1 + d, ground - 1, 5, 1, INK);
+  }
+  // Two short arms at the shoulders.
+  for (const dir of [-1, 1] as const) {
+    thickLine(g, cx + dir * 7, cy - 1, cx + dir * 12, cy + 3, 2, bark.dark);
+    put(g, cx + dir * 13, cy + 4, bark.base);
+    put(g, cx + dir * 13, cy + 5, bark.deep);
+  }
+  // The trunk body: a rounded acorn of bark, widest at the belly, with two seam lines.
+  const body: [number, number][] = [
+    [cx - 8, cy - 6], [cx - 10, cy + 1], [cx - 8, cy + 7], [cx + 8, cy + 7], [cx + 10, cy + 1], [cx + 8, cy - 6],
+  ];
+  poly(g, body, bark.base);
+  ellipse(g, cx, cy + 1, 9, 7, bark.base);
+  poly(g, [[cx - 7, cy - 4], [cx - 3, cy - 3], [cx - 3, cy + 5], [cx - 6, cy + 5]], bark.lit);
+  poly(g, [[cx + 4, cy - 3], [cx + 7, cy - 4], [cx + 6, cy + 6], [cx + 4, cy + 6]], bark.dark);
+  // The hollow belly, with the stolen acorn rattling in it.
+  ellipse(g, cx, cy + 3, 6, 5, bark.paleDark);
+  ellipse(g, cx, cy + 3, 5, 4, mix('#241a12', INK, 0.2));
+  rect(g, cx - 1, cy + 3, 3, 3, mix(VE_GOLD.base, VE_CREAM.dark, 0.55));
+  put(g, cx, cy + 2, VE_CREAM.lit);
+  // The head: eight fat leaves around a small cream face, the sheet's rosette.
+  const hy = cy - 15;
+  for (let i = 0; i < 8; i++) {
+    const a = -Math.PI / 2 + ((i - 3.5) / 8) * Math.PI * 2;
+    const len = 12;
+    const tipX = Math.round(cx + Math.cos(a) * len);
+    const tipY = Math.round(hy + Math.sin(a) * (len - 1));
+    const wa = a + 0.5;
+    const wb = a - 0.5;
+    poly(g, [
+      [Math.round(cx + Math.cos(wa) * 3), Math.round(hy + Math.sin(wa) * 3)],
+      [Math.round(cx + Math.cos(a + 0.18) * (len - 2)), Math.round(hy + Math.sin(a + 0.18) * (len - 2))],
+      [tipX, tipY],
+      [Math.round(cx + Math.cos(a - 0.18) * (len - 2)), Math.round(hy + Math.sin(a - 0.18) * (len - 2))],
+      [Math.round(cx + Math.cos(wb) * 3), Math.round(hy + Math.sin(wb) * 3)],
+    ], i % 2 ? VE_GREEN.base : VE_GREEN.lit);
+    thickLine(g, Math.round(cx + Math.cos(a) * 9), Math.round(hy + Math.sin(a) * 9), tipX, tipY, 1, VE_GREEN.dark);
+  }
+  ellipse(g, cx, hy, 5, 5, VE_CREAM.dark);
+  ellipse(g, cx, hy - 1, 4, 4, VE_CREAM.base);
+  // The face on that disc: two eyes, a small mouth.
+  veEyes(g, cx, hy - 2, 3, 3, 4, 1, eyeIris(p));
+  veMouth(g, cx, hy + 3, 2, 'smile');
+  veGround(g, cx - 10, cx + 10, ground, '#241a10');
+  ctx.geo = { cx, cy: hy + 4, rx: 13, ry: 30, hx: cx, hy, hr: 9, legTop: cy + 6, ground };
+}
+
+/**
+ * Timberlord: the same tree, grown. The trunk is a person, the belly a burrow, the branches a coat,
+ * and the rosette has opened into a canopy of leaves. Same face, same place, bigger.
+ */
+function veTimberlord(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const bark = veBark();
+  const ground = 60;
+  const cx = 32;
+  const cy = 46 + bob;
+  // Root legs: four, splayed, each with its own foot line.
+  for (const [x, d] of [[cx - 14, -3], [cx - 8, 1], [cx + 1, -1], [cx + 7, 3]] as [number, number][]) {
+    poly(g, [[x, cy + 6], [x + 7, cy + 6], [x + 7 + d, ground - 1], [x + 2 + d, ground - 1]], bark.dark);
+    rect(g, x + 2 + d, ground - 1, 5, 1, INK);
+  }
+  // The trunk: 22 wide at the shoulders, flaring at the foot.
+  const trunk: [number, number][] = [
+    [cx - 11, cy - 16], [cx - 12, cy + 2], [cx - 10, cy + 7], [cx + 10, cy + 7], [cx + 12, cy + 2], [cx + 11, cy - 16],
+  ];
+  poly(g, trunk, bark.base);
+  poly(g, [[cx - 10, cy - 14], [cx - 4, cy - 12], [cx - 4, cy + 5], [cx - 9, cy + 5]], bark.lit);
+  poly(g, [[cx + 5, cy - 12], [cx + 10, cy - 14], [cx + 9, cy + 5], [cx + 5, cy + 5]], bark.dark);
+  for (const x of [cx - 6, cx - 1, cx + 4]) rect(g, x, cy - 11, 1, 15, bark.deep);
+  // The belly burrow: a small dark hole low in the trunk, with a stone at the lip of it.
+  poly(g, [[cx - 4, cy + 6], [cx - 4, cy + 2], [cx - 2, cy], [cx + 2, cy], [cx + 4, cy + 2], [cx + 4, cy + 6]], mix('#241a12', INK, 0.25));
+  rect(g, cx - 1, cy + 4, 3, 2, bark.paleDark);
+  // Two branch arms, each ending in a clump of fat leaves.
+  for (const dir of [-1, 1] as const) {
+    thickLine(g, cx + dir * 11, cy - 10, cx + dir * 15, cy - 14, 3, bark.base);
+    thickLine(g, cx + dir * 11, cy - 9, cx + dir * 14, cy - 13, 1, bark.lit);
+    veBlade(g, cx + dir * 15, cy - 14, 8, dir, -4, 6, VE_GREEN.base, VE_GREEN.dark);
+    veBlade(g, cx + dir * 15, cy - 14, 7, dir, 3, 5, VE_GREEN.lit, VE_GREEN.dark);
+  }
+  // The face, high in the trunk: eyes under heavy brows, a bark nose, a shut mouth under a moustache.
+  veEyes(g, cx, cy - 14, 5, 4, 5, 0, eyeIris(p));
+  rect(g, cx - 10, cy - 17, 6, 1, INK);
+  rect(g, cx + 4, cy - 17, 6, 1, INK);
+  rect(g, cx - 1, cy - 10, 2, 4, bark.deep);
+  rect(g, cx - 6, cy - 6, 12, 2, bark.dark);
+  rect(g, cx - 6, cy - 6, 12, 1, bark.lit);
+  rect(g, cx - 4, cy - 2, 8, 1, INK);
+  // The canopy: nine fat blades off the crown, tallest at the back.
+  for (let i = -4; i <= 4; i++) {
+    const len = 10 - Math.abs(i);
+    veBlade(g, cx, cy - 16, len + 4, i < 0 ? -1 : 1, -len, 6, i % 2 ? VE_GREEN.base : VE_GREEN.lit, VE_GREEN.dark);
+  }
+  // Moss patches on the lit side, the small repeated accent.
+  for (const [x, y] of [[cx - 9, cy - 4], [cx - 7, cy + 1], [cx + 8, cy - 7]] as [number, number][]) {
+    rect(g, x, y, 2, 2, VE_GREEN.base);
+  }
+  veGround(g, cx - 14, cx + 14, ground, '#241a10');
+  ctx.geo = { cx, cy: cy - 8, rx: 16, ry: 34, hx: cx, hy: cy - 12, hr: 10, legTop: cy + 6, ground };
+}
+
+/**
+ * Frondrake: a fern-furred kit grown into a drake, fronds down its spine that lift when it runs. The
+ * sheet's pose: head to the left and high, front weight on the near leg, tail curled over the back.
+ */
+function veFrondrake(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const t = veTone(p);
+  const ground = 60;
+  const cx = 34;
+  const by = 42 + bob;
+  // Four legs: short, with a foot each. The near pair is one band darker.
+  for (const [x, w] of [[cx - 12, 5], [cx - 6, 5], [cx + 8, 5], [cx + 14, 5]] as [number, number][]) {
+    rect(g, x, by + 8, w, ground - by - 8, t.dark);
+    rect(g, x, ground - 2, w + 1, 2, t.deep);
+    rect(g, x, ground - 1, w + 1, 1, INK);
+  }
+  // The tail: up off the haunch and curling over the back, with a pale frond at the tip.
+  const tail: [number, number][] = [[cx + 18, by + 4], [cx + 24, by - 2], [cx + 22, by - 10], [cx + 15, by - 12]];
+  for (let i = 0; i < tail.length - 1; i++) {
+    thickLine(g, tail[i][0], tail[i][1], tail[i + 1][0], tail[i + 1][1], 4, t.base);
+    thickLine(g, tail[i][0], tail[i][1], tail[i + 1][0], tail[i + 1][1], 1, t.dark);
+  }
+  veLeaf(g, cx + 15, by - 12, 7, -1, -4, VE_CREAM.base, VE_CREAM.dark);
+  // The body: one long mass from the chest to the haunch, a dark back plane above it.
+  const body: [number, number][] = [
+    [cx - 14, by - 4], [cx - 16, by + 5], [cx - 10, by + 10], [cx + 12, by + 10], [cx + 19, by + 3], [cx + 17, by - 6], [cx + 2, by - 9],
+  ];
+  poly(g, body, t.base);
+  poly(g, [[cx - 13, by - 3], [cx - 2, by - 8], [cx + 10, by - 7], [cx + 4, by - 1]], t.dark);
+  poly(g, [[cx - 14, by + 2], [cx - 9, by + 1], [cx - 8, by + 8], [cx - 12, by + 8]], t.lit);
+  // The chest, a pale front the sheet keeps for the whole family.
+  poly(g, [[cx - 15, by + 2], [cx - 9, by + 1], [cx - 8, by + 9], [cx - 13, by + 9]], t.pale);
+  // The neck and head: a big head on a short neck, muzzle to the left.
+  thickLine(g, cx - 12, by - 2, cx - 15, by - 12, 5, t.base);
+  const hx = cx - 18;
+  const hy = by - 18;
+  ellipse(g, hx, hy, 9, 8, t.base);
+  poly(g, [[hx - 9, hy - 1], [hx - 8, hy + 5], [hx - 1, hy + 6], [hx, hy - 2]], t.lit);
+  ellipse(g, hx - 6, hy + 3, 5, 4, t.pale);
+  // The frond crest: three pale feathers off the crown, one each side and one over the brow.
+  for (const [dx, dy, len] of [[1, -7, 10], [-6, -6, 8], [6, -4, 8]] as [number, number, number][]) {
+    veLeaf(g, hx + dx, hy + dy, len, dx >= 0 ? 1 : -1, -5, VE_CREAM.base, VE_CREAM.dark);
+  }
+  // Shoulder and spine fronds, pale, folding back.
+  for (const [x, y, len, dir] of [[cx - 9, by - 6, 8, -1], [cx - 1, by - 8, 9, -1], [cx + 8, by - 8, 8, -1]] as [number, number, number, number][]) {
+    veLeaf(g, x, y, len, dir, -6, VE_CREAM.base, VE_CREAM.dark);
+  }
+  // The face: two eyes with soft brows, a nose, a small mouth. Eyes on the head, not on the shoulder.
+  veEyes(g, hx + 1, hy - 2, 3, 3, 4, 1, eyeIris(p));
+  rect(g, hx - 8, hy + 2, 2, 2, INK);
+  veMouth(g, hx - 5, hy + 7, 2, 'smile');
+  veGround(g, cx - 16, cx + 22, ground);
+  ctx.geo = { cx, cy: hy + 6, rx: 19, ry: 26, hx, hy, hr: 10, legTop: by + 8, ground };
+}
+
+/**
+ * Elderfrond: the same drake grown into a grove on four legs. Growth is the fronds becoming a mane
+ * and the body a longer mass; the face and the pale chest stay where they were.
+ */
+function veElderfrond(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const t = veTone(p);
+  const ground = 60;
+  const cx = 34;
+  const by = 46 + bob;
+  // Four heavy legs, each with a shoulder and a foot.
+  for (const [x, w] of [[cx - 14, 6], [cx - 7, 6], [cx + 9, 6], [cx + 16, 6]] as [number, number][]) {
+    rect(g, x, by + 4, w, ground - by - 4, t.dark);
+    rect(g, x, ground - 3, w + 1, 3, t.deep);
+    rect(g, x, ground - 1, w + 1, 1, INK);
+  }
+  // The tail: a thick brush low at the back.
+  thickLine(g, cx + 18, by + 1, cx + 26, by - 5, 4, t.base);
+  thickLine(g, cx + 18, by + 2, cx + 26, by - 4, 1, t.dark);
+  for (const dy of [-3, 0, 3]) {
+    veLeaf(g, cx + 26, by - 5 + dy, 6, 1, dy, VE_GREEN.base, VE_GREEN.dark);
+  }
+  // The body: long, low at the shoulders, high at the haunch.
+  const body: [number, number][] = [
+    [cx - 16, by - 6], [cx - 18, by + 4], [cx - 12, by + 8], [cx + 14, by + 8], [cx + 21, by + 1], [cx + 19, by - 7], [cx + 2, by - 10],
+  ];
+  poly(g, body, t.base);
+  poly(g, [[cx - 15, by - 5], [cx - 1, by - 10], [cx + 12, by - 8], [cx + 4, by - 2]], t.dark);
+  poly(g, [[cx - 16, by + 2], [cx - 10, by + 1], [cx - 9, by + 7], [cx - 13, by + 7]], t.pale);
+  // The neck, dropped, and the head carried low: that is the sheet's pose.
+  thickLine(g, cx - 13, by - 4, cx - 16, by - 9, 6, t.base);
+  const hx = cx - 20;
+  const hy = by - 12;
+  ellipse(g, hx, hy, 10, 8, t.base);
+  poly(g, [[hx - 10, hy], [hx - 9, hy + 6], [hx, hy + 6], [hx + 1, hy - 3]], t.lit);
+  ellipse(g, hx - 6, hy + 4, 6, 4, t.pale);
+  // The mane: a long run of fronds from the brow to the tail, green with gold tips.
+  for (let i = 0; i < 7; i++) {
+    const x = cx - 17 + i * 5;
+    const y = by - 9 - (i > 2 ? 2 : 0);
+    const len = 12 - (i % 3);
+    veLeaf(g, x, y, len, 1, 3 + (i % 2), i % 2 ? VE_GREEN.base : VE_GOLD.base, VE_GREEN.dark, 0.7);
+    veLeaf(g, x, y + 4, len - 2, 1, 4, VE_GREEN.dark, VE_GREEN.dark, 0.8);
+    if (i % 2 === 0) put(g, x + len - 2, y + 3, VE_GOLD.lit);
+  }
+  // A crown of three fronds over the brow.
+  for (const [dx, len] of [[-4, 9], [2, 11], [7, 8]] as [number, number][]) {
+    veLeaf(g, hx + dx, hy - 7, len, dx >= 0 ? 1 : -1, -6, VE_GOLD.base, VE_GREEN.dark);
+  }
+  // The face: heavy brows, an open mouth with two teeth, so it reads as the elder of the pair.
+  veEyes(g, hx + 1, hy - 3, 3, 4, 4, 2, eyeIris(p));
+  rect(g, hx - 9, hy + 2, 2, 2, INK);
+  rect(g, hx - 8, hy + 7, 8, 3, INK);
+  put(g, hx - 6, hy + 7, EYE_W);
+  put(g, hx - 3, hy + 7, EYE_W);
+  veGround(g, cx - 18, cx + 26, ground);
+  ctx.geo = { cx, cy: hy + 8, rx: 22, ry: 28, hx, hy, hr: 11, legTop: by + 4, ground };
+}
+
+/**
+ * Vinewrithe: long enough to reach across the lane. The sheet's shape is a ring of vine with the head
+ * lifted clear of it and a leaf crest; growth is loop count, so the ring stays the family's shape.
+ */
+function veVinewrithe(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const t = veTone(p);
+  const ground = 60;
+  const cx = 32;
+  const cy = 46 + bob;
+  // The ring: a thick loop of vine with a hole through it, cut flat at the bottom.
+  ellipse(g, cx, cy, 20, 13, t.dark);
+  ellipse(g, cx, cy - 1, 19, 12, t.base);
+  ellipse(g, cx, cy + 2, 6, 3, null);
+  // Two band lines round the loop, so the ring reads as one rope and not a tyre.
+  for (const [dy, col] of [[-7, t.lit], [5, t.dark]] as [number, string][]) {
+    ellipse(g, cx, cy + dy, 14, 1, col);
+  }
+  // The head: lifted at the left, above the ring, with a leaf crest and a jaw.
+  const hx = 18;
+  const hy = cy - 18;
+  thickLine(g, cx - 12, cy - 6, hx + 2, hy + 6, 5, t.base);
+  thickLine(g, cx - 12, cy - 5, hx + 2, hy + 7, 1, t.dark);
+  ellipse(g, hx, hy, 7, 6, t.base);
+  poly(g, [[hx - 8, hy - 1], [hx - 7, hy + 4], [hx, hy + 5], [hx, hy - 3]], t.lit);
+  // The jaw: a wedge under the eye, with one fang.
+  poly(g, [[hx - 7, hy + 4], [hx - 3, hy + 8], [hx + 3, hy + 5]], t.dark);
+  put(g, hx - 5, hy + 5, EYE_W);
+  // The crest: three leaves off the top of the head, the family's crown.
+  for (const [dx, len, dir] of [[-4, 6, -1], [1, 8, 1], [5, 5, 1]] as [number, number, number][]) {
+    veLeaf(g, hx + dx, hy - 4, len, dir, -6, VE_GREEN.base, VE_GREEN.dark);
+  }
+  // Spines along the top of the loop, the Gloom family's guard.
+  for (let i = -2; i <= 2; i++) {
+    const x = cx + i * 6;
+    poly(g, [[x - 2, cy - 10], [x, cy - 15], [x + 2, cy - 10]], VE_GREEN.dark);
+  }
+  // Leaves on the loop, pale, laid flat against the rope.
+  for (const [x, y, dir] of [[cx + 12, cy - 6, 1], [cx + 16, cy + 2, 1], [cx - 14, cy + 4, -1]] as [number, number, number][]) {
+    veLeaf(g, x, y, 6, dir, -3, VE_GREEN.lit, VE_GREEN.dark);
+  }
+  // The face: two eyes with slit brows, a wide mouth, so it reads as a creature and not a wreath.
+  veEyes(g, hx + 1, hy - 2, 3, 3, 4, 2, eyeIris(p));
+  veMouth(g, hx - 1, hy + 9, 3, 'flat');
+  veGround(g, cx - 16, cx + 16, ground);
+  ctx.geo = { cx, cy: hy + 10, rx: 20, ry: 26, hx, hy, hr: 9, legTop: cy + 10, ground };
+}
+
+/**
+ * Petalash: a crown of petals that leave in a spinning cut. The sheet's shape is a stiff ball with a
+ * gold fringe, a furious face and two maroon petals. It has no legs, so it hovers on its shadow.
+ */
+function vePetalash(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  
+  const ground = 60;
+  const cx = 32;
+  const cy = 40 + bob;
+  // The gold fringe: twelve spikes, longest at the sides, each its own wedge.
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * Math.PI * 2;
+    const len = 20 + (i % 2 ? 3 : 0);
+    const x0 = cx + Math.round(Math.cos(a - 0.16) * 13);
+    const y0 = cy + Math.round(Math.sin(a - 0.16) * 12);
+    const x1 = cx + Math.round(Math.cos(a + 0.16) * 13);
+    const y1 = cy + Math.round(Math.sin(a + 0.16) * 12);
+    const tx = cx + Math.round(Math.cos(a) * len);
+    const ty = cy + Math.round(Math.sin(a) * (len - 2));
+    poly(g, [[x0, y0], [tx, ty], [x1, y1]], i % 2 ? VE_GOLD.base : VE_GOLD.lit);
+    thickLine(g, tx, ty, x1, y1, 1, VE_GOLD.dark);
+  }
+  // The ball: a stiff, pale head, the second material of the family.
+  ellipse(g, cx, cy, 14, 13, VE_CREAM.dark);
+  ellipse(g, cx, cy - 1, 13, 12, VE_CREAM.base);
+  poly(g, [[cx - 12, cy - 3], [cx - 4, cy - 11], [cx + 6, cy - 9], [cx - 2, cy - 2]], VE_CREAM.lit);
+  // Two maroon petals, one off each side.
+  veLeaf(g, cx - 15, cy + 4, 9, -1, 2, VE_MAROON.base, VE_MAROON.dark);
+  veLeaf(g, cx + 15, cy + 5, 8, 1, 3, VE_MAROON.lit, VE_MAROON.dark);
+  // The face: angry brows, two eyes, an open mouth with two fangs.
+  veEyes(g, cx, cy - 3, 4, 4, 5, 2, eyeIris(p));
+  rect(g, cx - 5, cy + 4, 11, 3, INK);
+  put(g, cx - 4, cy + 4, EYE_W);
+  put(g, cx + 4, cy + 4, EYE_W);
+  put(g, cx - 3, cy + 6, VE_MAROON.lit);
+  put(g, cx + 3, cy + 6, VE_MAROON.lit);
+  veGround(g, cx - 12, cx + 12, ground);
+  ctx.geo = { cx, cy, rx: 20, ry: 18, hx: cx, hy: cy - 2, hr: 10, legTop: cy + 12, ground };
+}
+
+/**
+ * Stalkthorn: the stilts have thickened and the pod has split into a jaw of thorns it keeps shut. The
+ * sheet's shape is a tall stick of a creature: thin body, long thin arms, leaf crest, small face.
+ */
+function veStalkthorn(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const t = veTone(p);
+  const ground = 60;
+  const cx = 32;
+  const by = 34 + bob;
+  // Two thin legs, splayed, with a knee each.
+  for (const dir of [-1, 1] as const) {
+    thickLine(g, cx + dir * 3, by + 14, cx + dir * 6, ground - 6, 3, t.base);
+    thickLine(g, cx + dir * 6, ground - 6, cx + dir * 4, ground - 1, 2, t.dark);
+    rect(g, cx + dir * 4 - 1, ground - 1, 3, 1, INK);
+  }
+  // The body: a narrow stalk, two bands, a pale front edge.
+  const body: [number, number][] = [[cx - 4, by - 6], [cx - 5, by + 6], [cx - 3, by + 15], [cx + 3, by + 15], [cx + 5, by + 6], [cx + 4, by - 6]];
+  poly(g, body, t.base);
+  poly(g, [[cx - 3, by - 5], [cx - 1, by - 4], [cx - 1, by + 13], [cx - 3, by + 13]], t.lit);
+  poly(g, [[cx + 2, by - 4], [cx + 4, by - 5], [cx + 3, by + 13], [cx + 2, by + 13]], t.dark);
+  for (const y of [by, by + 8]) rect(g, cx - 4, y, 9, 1, t.deep);
+  // The long thin arms: from the shoulder out and down, each ending in a leaf hand.
+  for (const dir of [-1, 1] as const) {
+    thickLine(g, cx + dir * 4, by - 2, cx + dir * 12, by + 2, 2, t.base);
+    thickLine(g, cx + dir * 12, by + 2, cx + dir * 14, by + 9, 2, t.dark);
+    veLeaf(g, cx + dir * 14, by + 9, 6, dir, 2, VE_GREEN.lit, VE_GREEN.dark);
+  }
+  // The head: the pod, split into a jaw of thorns it keeps shut.
+  const hy = by - 12;
+  ellipse(g, cx, hy, 7, 7, t.base);
+  poly(g, [[cx - 6, hy - 2], [cx - 2, hy - 6], [cx + 4, hy - 5], [cx + 6, hy], [cx, hy - 1]], t.lit);
+  // The thorn jaw: a row of small triangles along the mouth line, closed.
+  for (let i = -3; i <= 3; i += 3) {
+    poly(g, [[cx + i - 1, hy + 4], [cx + i, hy + 6], [cx + i + 1, hy + 4]], VE_GREEN.dark);
+  }
+  rect(g, cx - 4, hy + 4, 9, 1, INK);
+  // The leaf crest on the crown: two upright leaves and one bud.
+  veLeaf(g, cx - 2, hy - 6, 7, -1, -3, VE_GREEN.base, VE_GREEN.dark);
+  veLeaf(g, cx + 1, hy - 6, 9, 1, -2, VE_GREEN.lit, VE_GREEN.dark);
+  put(g, cx + 4, hy - 9, VE_GREEN.dark);
+  // The face: two narrow eyes with flat brows, a shut mouth. It watches.
+  veEyes(g, cx, hy - 1, 2, 3, 3, 2, eyeIris(p));
+  veGround(g, cx - 14, cx + 14, ground);
+  ctx.geo = { cx, cy: hy + 8, rx: 14, ry: 30, hx: cx, hy, hr: 8, legTop: by + 14, ground };
+}
+
+/**
+ * Rootgrave: an old root mass the size of a well mouth, and the grin it waits with. The sheet's shape
+ * is a low brown lump with a wide toothy mouth, two sprout leaves and root feet.
+ */
+function veRootgrave(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const bark = veBark();
+  const ground = 60;
+  const cx = 32;
+  const cy = 46 + bob;
+  // Root feet: four stubs, each a root end.
+  for (const [x, d] of [[cx - 14, -2], [cx - 7, 1], [cx + 3, -1], [cx + 10, 2]] as [number, number][]) {
+    poly(g, [[x, cy + 4], [x + 5, cy + 4], [x + 5 + d, ground - 1], [x + 1 + d, ground - 1]], bark.dark);
+    rect(g, x + 1 + d, ground - 1, 4, 1, INK);
+  }
+  // The mass: a low lump, wider than it is tall, with root ridges along it.
+  const lump: [number, number][] = [
+    [cx - 18, cy + 2], [cx - 16, cy - 6], [cx - 8, cy - 10], [cx + 6, cy - 10], [cx + 15, cy - 5], [cx + 18, cy + 2], [cx + 12, cy + 6], [cx - 12, cy + 6],
+  ];
+  poly(g, lump, bark.base);
+  poly(g, [[cx - 15, cy - 2], [cx - 6, cy - 9], [cx + 2, cy - 8], [cx - 4, cy - 1]], bark.lit);
+  poly(g, [[cx + 6, cy - 6], [cx + 15, cy - 4], [cx + 14, cy + 3], [cx + 5, cy + 1]], bark.dark);
+  for (const [x, y] of [[cx - 10, cy - 4], [cx + 9, cy - 3], [cx + 2, cy - 6]] as [number, number][]) {
+    thickLine(g, x, y, x + 3, y + 4, 1, bark.deep);
+  }
+  // The grin: a wide mouth with a row of blunt teeth, the species' one read.
+  rect(g, cx - 10, cy + 1, 21, 4, INK);
+  rect(g, cx - 9, cy + 2, 19, 2, mix(VE_MAROON.dark, INK, 0.35));
+  for (let i = -8; i <= 8; i += 3) rect(g, cx + i, cy + 1, 2, 2, bark.pale);
+  // The eyes: two small, deep-set, with angry brows.
+  veEyes(g, cx, cy - 5, 4, 3, 3, 2, eyeIris(p));
+  // Three sprout leaves on the crown: the moss it has collected.
+  veLeaf(g, cx - 4, cy - 10, 8, -1, -4, VE_GREEN.base, VE_GREEN.dark);
+  veLeaf(g, cx + 1, cy - 10, 10, 1, -5, VE_GREEN.lit, VE_GREEN.dark);
+  veLeaf(g, cx + 6, cy - 9, 7, 1, -2, VE_GREEN.base, VE_GREEN.dark);
+  // A pale root ridge across the near side, so the lump has a front.
+  thickLine(g, cx - 12, cy + 5, cx + 12, cy + 5, 1, bark.paleDark);
+  veGround(g, cx - 15, cx + 15, ground, '#241a10');
+  ctx.geo = { cx, cy: cy - 3, rx: 18, ry: 18, hx: cx, hy: cy - 5, hr: 10, legTop: cy + 4, ground };
+}
+
+/**
+ * Thistlevine: a small animal gone woody, chest high, head carried low, its buds opened into a collar
+ * of hooked thorns grown through the shoulders. No crop on the sheet, so it follows the field note and
+ * sits in the Briarwold family as the small stage.
+ */
+function veThistlevine(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const bark = veBark();
+  const ground = 60;
+  const cx = 33;
+  const by = 42 + bob;
+  // Four short legs, the front pair a step forward so the pose is a walk and not a box.
+  for (const [x, w] of [[cx - 12, 5], [cx - 6, 5], [cx + 7, 5], [cx + 12, 5]] as [number, number][]) {
+    rect(g, x, by + 8, w, ground - by - 8, bark.dark);
+    rect(g, x, ground - 1, w + 1, 1, INK);
+  }
+  // The body: a low woody barrel with the pale inner seed showing down the near side.
+  const body: [number, number][] = [
+    [cx - 15, by - 1], [cx - 16, by + 6], [cx - 10, by + 9], [cx + 11, by + 9], [cx + 17, by + 4], [cx + 15, by - 3], [cx + 2, by - 7],
+  ];
+  poly(g, body, bark.base);
+  poly(g, [[cx - 14, by], [cx - 4, by - 6], [cx + 8, by - 5], [cx + 2, by + 1]], bark.lit);
+  poly(g, [[cx + 3, by + 2], [cx + 14, by + 2], [cx + 10, by + 8], [cx + 2, by + 7]], bark.dark);
+  poly(g, [[cx - 6, by + 3], [cx + 1, by + 2], [cx + 1, by + 8], [cx - 6, by + 8]], VE_CREAM.base);
+  // The collar of hooked thorns, grown through the shoulders.
+  for (let i = 0; i < 5; i++) {
+    const a = -1.1 + i * 0.45;
+    const x = cx - 12 + Math.round(Math.cos(a) * 6);
+    const y = by - 4 + Math.round(Math.sin(a) * 4);
+    veThorn(g, x, y, -1, 4 + (i % 2));
+  }
+  // The head, carried low: a woody snout, two bud antlers, the family's face.
+  const hx = cx - 19;
+  const hy = by + 1;
+  ellipse(g, hx, hy, 8, 7, bark.base);
+  poly(g, [[hx - 8, hy - 1], [hx - 7, hy + 4], [hx, hy + 5], [hx, hy - 3]], bark.lit);
+  poly(g, [[hx - 8, hy + 3], [hx - 4, hy + 7], [hx + 2, hy + 4]], bark.dark);
+  veLeaf(g, hx + 2, hy - 5, 6, 1, -4, VE_GREEN.lit, VE_GREEN.dark);
+  // Two buds where antlers will be, one each side of the crown.
+  poly(g, [[hx - 5, hy - 6], [hx - 3, hy - 11], [hx, hy - 6]], VE_GREEN.base);
+  poly(g, [[hx + 3, hy - 5], [hx + 6, hy - 9], [hx + 6, hy - 4]], VE_GREEN.lit);
+  veEyes(g, hx - 1, hy - 2, 3, 3, 4, 1, eyeIris(p));
+  veMouth(g, hx - 3, hy + 8, 2, 'smile');
+  // A short tail root, the last of the shape.
+  thickLine(g, cx + 17, by + 2, cx + 21, by - 2, 2, bark.dark);
+  veGround(g, cx - 16, cx + 20, ground, '#241a10');
+  ctx.geo = { cx, cy: by, rx: 18, ry: 16, hx, hy, hr: 9, legTop: by + 8, ground };
+}
+
+/**
+ * Briarwold: a walking hedge the size of a cart, dense enough to hide a dog in, with a grey stone
+ * heart showing through one gap. The same collar of thorns as Thistlevine, at the same height.
+ */
+function veBriarwold(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const t = veTone(p);
+  const ground = 60;
+  const cx = 32;
+  const cy = 40 + bob;
+  // Feet: four short root feet under the hedge.
+  for (const [x, d] of [[cx - 16, -2], [cx - 6, 1], [cx + 6, -1], [cx + 14, 2]] as [number, number][]) {
+    poly(g, [[x, cy + 12], [x + 6, cy + 12], [x + 6 + d, ground - 1], [x + 1 + d, ground - 1]], t.deep);
+    rect(g, x + 1 + d, ground - 1, 5, 1, INK);
+  }
+  // The hedge: three tiers of leaves, each with its own dark under-edge, so it reads as bramble.
+  const tiers: [number, number, number, number][] = [
+    [cx + 1, cy + 10, 19, 7],
+    [cx - 1, cy + 2, 21, 8],
+    [cx + 2, cy - 6, 17, 8],
+  ];
+  for (const [ex, ey, rx2, ry2] of tiers) {
+    ellipse(g, ex, ey, rx2, ry2, t.base);
+    ellipse(g, ex - 1, ey - 2, rx2 - 4, ry2 - 3, t.lit);
+    ellipse(g, ex, ey + ry2 - 1, rx2 - 1, 2, t.dark);
+  }
+  // Leaves on the silhouette, so the edge is leaves and not a curve.
+  for (const [x, y, dir, rise] of [
+    [cx - 20, cy, -1, -2], [cx - 16, cy - 8, -1, -3], [cx - 6, cy - 13, -1, -2], [cx + 6, cy - 14, 1, -2],
+    [cx + 18, cy - 8, 1, -2], [cx + 21, cy, 1, -1], [cx + 16, cy + 8, 1, 1], [cx - 18, cy + 8, -1, 1],
+  ] as [number, number, number, number][]) {
+    veBlade(g, x, y, 6, dir, rise, 5, VE_GREEN.base, VE_GREEN.dark);
+  }
+  // Thorns off the top, the same collar as the small stage.
+  for (let i = 0; i < 4; i++) veThorn(g, cx - 8 + i * 6, cy - 12, i < 2 ? -1 : 1, 4);
+  // The gap in the bramble, and the grey stone heart showing through it.
+  ellipse(g, cx + 6, cy + 4, 6, 5, mix('#1c2a18', INK, 0.35));
+  poly(g, [[cx + 3, cy + 2], [cx + 8, cy], [cx + 10, cy + 5], [cx + 5, cy + 7]], VE_STONE.base);
+  poly(g, [[cx + 4, cy + 2], [cx + 7, cy + 1], [cx + 8, cy + 3], [cx + 5, cy + 4]], VE_STONE.lit);
+  // The head, carried low on the left and its own mass: a woody snout, an ear bud, the family face.
+  const hx = cx - 20;
+  const hy = cy + 7;
+  ellipse(g, hx, hy, 9, 8, t.base);
+  ellipse(g, hx - 1, hy - 2, 7, 5, t.lit);
+  poly(g, [[hx - 9, hy + 2], [hx - 4, hy + 8], [hx + 3, hy + 5], [hx + 2, hy + 1]], t.dark);
+  poly(g, [[hx - 3, hy - 7], [hx + 1, hy - 12], [hx + 4, hy - 6]], t.base);
+  veThorn(g, hx, hy - 11, 1, 4);
+  veEyes(g, hx - 2, hy - 3, 3, 3, 4, 1, eyeIris(p));
+  veMouth(g, hx - 4, hy + 8, 3, 'flat');
+  // The collar of thorns between the head and the mass.
+  for (let i = 0; i < 4; i++) veThorn(g, hx + 8, hy - 6 + i * 4, -1, 4);
+  veGround(g, cx - 22, cx + 20, ground);
+  ctx.geo = { cx, cy: cy - 2, rx: 21, ry: 26, hx, hy, hr: 10, legTop: cy + 12, ground };
+}
+
+/** One entry point for the Verdant evolutions, so the dispatch keeps one line per family. */
+function verdantEvo(ctx: Ctx): void {
+  switch (ctx.name) {
+    case 'Loamling':
+      veLoamling(ctx);
+      return;
+    case 'Mossheart':
+      veMossheart(ctx);
+      return;
+    case 'Oakenby':
+      veOakenby(ctx);
+      return;
+    case 'Timberlord':
+      veTimberlord(ctx);
+      return;
+    case 'Frondrake':
+      veFrondrake(ctx);
+      return;
+    case 'Elderfrond':
+      veElderfrond(ctx);
+      return;
+    case 'Vinewrithe':
+      veVinewrithe(ctx);
+      return;
+    case 'Petalash':
+      vePetalash(ctx);
+      return;
+    case 'Stalkthorn':
+      veStalkthorn(ctx);
+      return;
+    case 'Rootgrave':
+      veRootgrave(ctx);
+      return;
+    case 'Thistlevine':
+      veThistlevine(ctx);
+      return;
+    case 'Briarwold':
+      veBriarwold(ctx);
+      return;
+    default:
+      blob(ctx);
+  }
+}
