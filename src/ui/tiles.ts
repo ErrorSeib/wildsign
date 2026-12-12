@@ -21,6 +21,14 @@ export const TILE_ANIM: Record<string, number> = { g: 2400, w: 1500, F: 1900, f:
 // 0.76.194: a path knows its edges too, so its lip can follow the path.
 export const TILE_EDGED = new Set(['w', 'g', '=', 'H', '.']);
 
+/**
+ * The path family (0.76.196). A path tile used to compare itself with `.` alone, so the steps `s` and the
+ * bridge `~` counted as "not path" and the path drew a dark lip against them — a seam inside the road at
+ * `slagmoor_road` and `millrace_path`. A tile in this family asks "is the neighbour a path of any kind?"
+ * instead of "is the neighbour me?", so a road runs unbroken through steps and a bridge.
+ */
+const PATH_FAMILY = new Set(['.', 's', '~']);
+
 /** The per-cell art inputs, shared by the baked map and the animated overlays. */
 export function tileLook(zone: Zone, x: number, y: number) {
   const ch = zone.tiles[y][x];
@@ -30,11 +38,14 @@ export function tileLook(zone: Zone, x: number, y: number) {
   const base = x * 7 + y * 13;
   const variant =
     ch === 'H' && midWall ? base % 4 : midWall ? 3 : base % 3;
+  // A path tile measures its edge against the whole path family, so steps and a bridge are not an edge.
+  const pathTile = PATH_FAMILY.has(ch);
+  const same = (c: string | undefined): boolean => (pathTile ? PATH_FAMILY.has(c ?? '') : c === ch);
   const edges = TILE_EDGED.has(ch)
-    ? (tileAt(zone, x, y - 1) !== ch ? 1 : 0) |
-      (tileAt(zone, x + 1, y) !== ch ? 2 : 0) |
-      (tileAt(zone, x, y + 1) !== ch ? 4 : 0) |
-      (tileAt(zone, x - 1, y) !== ch ? 8 : 0)
+    ? (same(tileAt(zone, x, y - 1)) ? 0 : 1) |
+      (same(tileAt(zone, x + 1, y)) ? 0 : 2) |
+      (same(tileAt(zone, x, y + 1)) ? 0 : 4) |
+      (same(tileAt(zone, x - 1, y)) ? 0 : 8)
     : 0;
   return { ch, roof, variant, edges, loop: TILE_ANIM[ch], room: roomLook(zone, x, y) };
 }

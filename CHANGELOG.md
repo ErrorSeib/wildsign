@@ -1,3 +1,18 @@
+## [0.76.196] — The path family, and water that stays water
+
+### Changed
+- Path family: a path tile now measures its edge against the whole family (`.`, the steps `s`, the bridge
+  `~`) instead of against itself, so the dark lip stops where a road meets steps or a bridge. The two seams
+  inside the road at `slagmoor_road` and `millrace_path` are gone; the pale paths at `cairn_hollow` and
+  `foundry_yard` keep their edge.
+- A one-tile ditch: when land is on both sides of a water row the shore thins to one pixel of sand and one
+  of wet water, so `saltmarch`'s canals keep twelve pixels of water instead of four.
+- Reeds: one shore in three carries none, taken from the tile's own seed, so a long straight bank is a bank
+  and not a hedge.
+- Checked, not changed: the shop price is drawn in Silkscreen and `₽` renders in it. A 2x shot of `₽150`
+  shows the sign, so the pixel font has the ruble glyph.
+- Art only: no stat, move, encounter, price, room shape, tile walkability or layout changed.
+
 ## [0.76.195] — No glyph was missing, and the shore learns four sides
 
 ### Changed

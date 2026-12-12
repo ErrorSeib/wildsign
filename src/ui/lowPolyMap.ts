@@ -1734,6 +1734,9 @@ function drawShore(
   const reed = darken(pal.grass, 0.1);
   const reedTip = lighten(pal.grass, 0.2);
   const reeds = (ex: number, edgeY: number, dir: number): void => {
+    // 0.76.196: one shore in three carries no reeds. A long straight bank with a tuft on every tile read as a
+    // hedge; skipping a third of them from the tile's own seed leaves a bank with gaps in it.
+    if (rnd() < 0.36) return;
     const count = 3 + Math.floor(rnd() * 2);
     for (let i = 0; i < count; i++) {
       const rx = ex + 2 + Math.floor(rnd() * (TILE - 4));
@@ -1742,16 +1745,22 @@ function drawShore(
       quad(ctx, [rx, edgeY + h * dir], [rx + 1, edgeY + h * dir], [rx + 1, edgeY + (h + 1) * dir], [rx, edgeY + (h + 1) * dir], reedTip);
     }
   };
+  // 0.76.196: a ditch is one tile across, so a three-pixel band on each side would leave four pixels of
+  // water and read as a trench with sand in it. When land is on both sides of the row, both bands thin to
+  // one pixel of sand and one of wet, which keeps twelve pixels of water.
+  const thinNS = shore.north && shore.south;
+  const nTop = thinNS ? 1 : 3;
+  const sTop = thinNS ? 13 : 13;
   if (shore.north) {
-    quad(ctx, [x, y], [x + TILE, y], [x + TILE, y + 3], [x, y + 3], sand);
-    quad(ctx, [x, y + 2], [x + TILE, y + 2], [x + TILE, y + 3], [x, y + 3], sandDark);
-    quad(ctx, [x, y + 3], [x + TILE, y + 3], [x + TILE, y + 4], [x, y + 4], wet);
+    quad(ctx, [x, y], [x + TILE, y], [x + TILE, y + nTop], [x, y + nTop], sand);
+    quad(ctx, [x, y + nTop - 1], [x + TILE, y + nTop - 1], [x + TILE, y + nTop], [x, y + nTop], sandDark);
+    quad(ctx, [x, y + nTop], [x + TILE, y + nTop], [x + TILE, y + nTop + 1], [x, y + nTop + 1], wet);
     reeds(x, y, 1);
   }
   if (shore.south) {
-    quad(ctx, [x, y + 13], [x + TILE, y + 13], [x + TILE, y + 16], [x, y + 16], sand);
-    quad(ctx, [x, y + 13], [x + TILE, y + 13], [x + TILE, y + 14], [x, y + 14], sandDark);
-    quad(ctx, [x, y + 12], [x + TILE, y + 12], [x + TILE, y + 13], [x, y + 13], wet);
+    quad(ctx, [x, y + sTop], [x + TILE, y + sTop], [x + TILE, y + 16], [x, y + 16], sand);
+    quad(ctx, [x, y + sTop], [x + TILE, y + sTop], [x + TILE, y + sTop + 1], [x, y + sTop + 1], sandDark);
+    quad(ctx, [x, y + sTop - 1], [x + TILE, y + sTop - 1], [x + TILE, y + sTop], [x, y + sTop], wet);
     reeds(x, y + 16, -1);
   }
   if (shore.west) {
