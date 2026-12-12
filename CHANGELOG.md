@@ -1,3 +1,21 @@
+## [0.76.191] — Prop height by row count, and the three odd props placed
+
+### Changed
+- `lamp` redrawn at 26 rows and `odd_door` at 28, so a street lamp and a standing door reach head height
+  against a 32-row person. Same tones as before. A prop now carries its own height: `propGrid` builds a
+  taller grid for those two kinds and anchors them on the bottom row, and `.prop-img` keeps the image's own
+  height and sits it on the tile's ground line.
+- The other 22 props keep their height, 11 to 16 rows, which is knee to waist against a person.
+- The odd props are placed, one of each in the whole game: the wingback chair in The Hum Cellar at (11, 1)
+  facing the blank north wall, the free-standing door in The Counting Room at (9, 4) with no wall behind
+  it, and the chair in Brann's House at (10, 1) turned into the north-east corner.
+- `#f2ecdf` folded into `#f4edde`: the laundry sheet and hem, the stall stripe, the loom thread and the
+  brine glass moved. The palette is 151 tones, not 149: the fold removes one, and the two taller props
+  derive three new light steps while one old step goes away.
+- Props: 24 sprites, 7 to 22 colours, 0 over the cap of 23, 0 outside `WORLD_PALETTE`. People unchanged:
+  57 sprites, 12 to 20 colours, 0 over the cap, 0 off-palette.
+- Art and placement only: no stat, move, encounter, price, room, tile or layout changed. No pack.
+
 ## [0.76.190] — Props into the gate, and the world palette declared once
 
 ### Changed

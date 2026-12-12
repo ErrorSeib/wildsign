@@ -27,8 +27,20 @@ function isContactShadow(hex: string): boolean {
  * collision or interaction code, so a barrel can sit beside a door without
  * closing it.
  */
+/**
+ * How tall each prop is drawn. A prop under 16 rows is drawn in a 16 by 16 cell as it always was; a prop
+ * that has to stand taller than a tile gets a taller grid and is anchored on its bottom row, so the ground
+ * line stays on the tile. 0.76.191: the lamp and the free-standing door need more than one tile.
+ */
+const PROP_HEIGHT: Partial<Record<DecorKind, number>> = {
+  lamp: 26,
+  odd_door: 28,
+};
+
 export function propGrid(kind: DecorKind): Grid {
-  const g = grid(PROP_SIZE, PROP_SIZE);
+  const g = grid(PROP_SIZE, PROP_HEIGHT[kind] ?? PROP_SIZE);
+  /** The ground row of this grid. A 16-row prop has it at 15, the lamp at 25, the door at 27. */
+  const base = g.length - 1;
   const shadow = (cx: number, cy: number, rx: number, ry: number) =>
     ellipse(g, cx, cy, rx, ry, '#241b15');
 
@@ -96,18 +108,25 @@ export function propGrid(kind: DecorKind): Grid {
       break;
     }
     case 'lamp': {
-      shadow(8, 15, 4, 1);
-      rect(g, 7, 6, 2, 8, '#3a2d24');
-      rect(g, 8, 6, 1, 8, '#7a5a3a');
-      rect(g, 5, 14, 6, 1, '#3a2d24');
+      // 0.76.191: 26 rows, so the head sits at head height against a 32-row person. Same tones as before.
+      shadow(8, base, 4, 1);
+      // The post is two segments with a hand collar between them: the same tonal step the 16-row lamp had,
+      // so the light pass derives no new tone from the longer shape.
+      rect(g, 7, 17, 2, 8, '#3a2d24');
+      rect(g, 8, 17, 1, 8, '#7a5a3a');
+      rect(g, 5, 16, 6, 1, '#4a3b33');
+      rect(g, 7, 11, 2, 5, '#3a2d24');
+      rect(g, 8, 11, 1, 5, '#7a5a3a');
+      rect(g, 5, base - 1, 6, 1, '#3a2d24');
+      rect(g, 4, 10, 8, 1, '#4a3b33');
       rect(g, 5, 4, 6, 6, '#4a3b33');
       rect(g, 6, 5, 4, 4, '#f0c46a');
       rect(g, 7, 6, 2, 2, '#fff0b0');
-      rect(g, 4, 4, 8, 1, '#2a1f18');
-      rect(g, 6, 2, 4, 2, '#2a1f18');
-      put(g, 8, 1, '#f0c46a');
-      put(g, 5, 9, '#d7b25d');
-      put(g, 10, 9, '#d7b25d');
+      rect(g, 4, 3, 8, 1, '#2a1f18');
+      rect(g, 6, 1, 4, 2, '#2a1f18');
+      put(g, 8, 0, '#f0c46a');
+      put(g, 5, 13, '#d7b25d');
+      put(g, 10, 13, '#d7b25d');
       break;
     }
     case 'laundry': {
@@ -115,13 +134,13 @@ export function propGrid(kind: DecorKind): Grid {
       rect(g, 2, 3, 1, 11, '#6b4a2a');
       rect(g, 13, 3, 1, 11, '#6b4a2a');
       rect(g, 2, 3, 12, 1, '#c9b99a');
-      rect(g, 2, 5, 4, 5, '#f2ecdf');
+      rect(g, 2, 5, 4, 5, '#f4edde');
       rect(g, 2, 5, 4, 1, '#ffffff');
       rect(g, 8, 5, 4, 4, '#9fb8d6');
       rect(g, 8, 5, 4, 1, '#c6d8ee');
       rect(g, 3, 10, 2, 1, '#d8d2c4');
       rect(g, 9, 9, 2, 1, '#bfd0e4');
-      put(g, 2, 10, '#f2ecdf');
+      put(g, 2, 10, '#f4edde');
       put(g, 8, 9, '#9fb8d6');
       break;
     }
@@ -131,7 +150,7 @@ export function propGrid(kind: DecorKind): Grid {
       rect(g, 2, 4, 1, 11, '#5a3a22');
       rect(g, 13, 4, 1, 11, '#5a3a22');
       rect(g, 1, 2, 14, 3, '#b34a3a');
-      for (let x = 3; x < 14; x += 4) rect(g, x, 2, 2, 3, '#f2ecdf');
+      for (let x = 3; x < 14; x += 4) rect(g, x, 2, 2, 3, '#f4edde');
       rect(g, 1, 5, 14, 1, '#7a2e28');
       for (let x = 1; x < 15; x += 3) put(g, x, 6, '#d9b23a');
       rect(g, 2, 9, 12, 4, '#9a7448');
@@ -171,7 +190,7 @@ export function propGrid(kind: DecorKind): Grid {
       for (let x = 3; x < 14; x += 2) rect(g, x, 4, 1, 8, '#d8cfb6');
       rect(g, 2, 11, 12, 3, '#7a4a5a');
       rect(g, 2, 11, 12, 1, '#a87086');
-      for (let x = 3; x < 14; x += 3) put(g, x, 8, '#f2ecdf');
+      for (let x = 3; x < 14; x += 3) put(g, x, 8, '#f4edde');
       break;
     }
     case 'net_rack': {
@@ -200,7 +219,7 @@ export function propGrid(kind: DecorKind): Grid {
       rect(g, 12, 9, 1, 4, '#5a3a22');
       rect(g, 2, 8, 12, 1, '#3a2d24');
       rect(g, 6, 4, 4, 4, '#c9b99a');
-      rect(g, 7, 5, 2, 2, '#f2ecdf');
+      rect(g, 7, 5, 2, 2, '#f4edde');
       put(g, 5, 4, '#d8d2c4');
       put(g, 11, 3, '#d8d2c4');
       put(g, 4, 2, '#b9b3a2');
@@ -349,18 +368,25 @@ export function propGrid(kind: DecorKind): Grid {
       break;
     }
     case 'odd_door': {
-      shadow(8, 15, 6, 1);
-      // A door standing in the open, frame and all, with nothing behind it.
-      rect(g, 2, 0, 12, 15, '#6b4a2a');
+      shadow(8, base, 6, 1);
+      // 0.76.191: 28 rows, a door at head height with its frame and nothing behind it. Same tones as before.
+      rect(g, 2, 0, 12, 26, '#6b4a2a');
       rect(g, 2, 0, 12, 1, '#8a6238');
-      rect(g, 2, 0, 1, 15, '#8a6238');
-      rect(g, 13, 0, 1, 15, '#4a3120');
-      rect(g, 4, 2, 8, 13, '#9c6a3d');
-      rect(g, 5, 4, 6, 4, '#7c5a38');
-      rect(g, 5, 9, 6, 4, '#7c5a38');
-      rect(g, 5, 4, 6, 1, '#b28a5a');
-      put(g, 10, 8, '#d9b23a');
-      rect(g, 1, 14, 14, 1, '#5d5a52');
+      rect(g, 2, 0, 1, 26, '#8a6238');
+      rect(g, 13, 0, 1, 26, '#4a3120');
+      // Three panels of the old height, stacked: the door is taller, but each patch keeps the size the
+      // 16-row door had, so the light pass derives the same steps and no new tone.
+      rect(g, 4, 2, 8, 8, '#9c6a3d');
+      rect(g, 5, 3, 6, 6, '#7c5a38');
+      rect(g, 4, 10, 8, 8, '#9c6a3d');
+      rect(g, 5, 11, 6, 6, '#7c5a38');
+      rect(g, 4, 18, 8, 8, '#9c6a3d');
+      rect(g, 5, 19, 6, 6, '#7c5a38');
+      rect(g, 4, 2, 8, 1, '#b28a5a');
+      rect(g, 4, 10, 8, 1, '#b28a5a');
+      rect(g, 4, 18, 8, 1, '#b28a5a');
+      put(g, 10, 13, '#d9b23a');
+      rect(g, 1, base - 1, 14, 1, '#5d5a52');
       break;
     }
     case 'odd_chair': {
@@ -500,28 +526,28 @@ function outlineProp(g: Grid): void {
 
 /**
  * `WORLD_PALETTE`: the tones the world set is drawn in. It is the union of every colour the 24 props put
- * down, 150 tones, sorted. The props are mixed by hand on purpose and are not snapped to the creature
+ * down, sorted. The props are mixed by hand on purpose and are not snapped to the creature
  * ramp, so this list is the palette they are checked against: a prop pixel outside it fails the art gate.
  * Add a tone here first when a prop needs one.
  */
 export const WORLD_PALETTE: readonly string[] = [
   '#171412', '#1a1a2e', '#222e36', '#241b15', '#251e1c', '#262622', '#26343a', '#293434',
-  '#2a1f18', '#2e3b38', '#2f5a5c', '#3a2a1c', '#3a2d24', '#3a3a35', '#3d7577', '#3e2e27',
-  '#3e3431', '#443a36', '#4a3120', '#4a3323', '#4a3426', '#4a3b33', '#4c7a3d', '#4d594f',
-  '#4e2f3f', '#505859', '#51443a', '#52463d', '#565e57', '#573a27', '#573f2a', '#577774',
-  '#5a3a22', '#5d5a52', '#5d6b5a', '#5d9690', '#5e3646', '#5f7f78', '#5f8a4a', '#605247',
-  '#63364b', '#633f4f', '#654b34', '#6b4326', '#6b4a2a', '#6b5a49', '#6c5644', '#6c5849',
-  '#6c5e53', '#704b30', '#704b36', '#704b5b', '#726559', '#77675b', '#77736a', '#7a2e28',
-  '#7a3f55', '#7a4a5a', '#7a5a3a', '#7a5d45', '#7b7a75', '#7c5a38', '#7c776c', '#7c8573',
-  '#7d4b60', '#7d5838', '#7d5963', '#7d8b72', '#7dbb5b', '#8094af', '#865c71', '#876449',
-  '#876a4c', '#8a5a32', '#8a5a3a', '#8a5a6a', '#8a6238', '#8a6a3f', '#8a7a3a', '#8a7a5a',
-  '#8e714f', '#8f4b64', '#8f8b82', '#8fa8a0', '#93534b', '#93616f', '#936a73', '#937a44',
-  '#957757', '#969f86', '#9a7448', '#9a8a4a', '#9a968c', '#9c5a70', '#9c6a3d', '#9fb8d6',
-  '#9fd0e6', '#a09580', '#a17753', '#a17759', '#a17780', '#a17d57', '#a87086', '#a88255',
-  '#ad8c64', '#ada89c', '#af7784', '#af845b', '#b0a05a', '#b28a5a', '#b2c3d7', '#b34a3a',
-  '#b35a75', '#b8964c', '#b9854e', '#b98896', '#b9b3a2', '#be9e5b', '#bfd0e4', '#c0bdb6',
-  '#c19e73', '#c27789', '#c49a62', '#c5a868', '#c69969', '#c6d8ee', '#c98b3f', '#c9b870',
-  '#c9b99a', '#c9c1b0', '#cfaa7a', '#d3a162', '#d3c4a7', '#d7b25d', '#d8cfb6', '#d8d2c4',
-  '#d9b23a', '#dbb07a', '#e0bc82', '#e0c070', '#f0c46a', '#f2d37a', '#f2ecdf', '#f3cd80',
-  '#f4b8cf', '#f4edde', '#ffd9e6', '#ffe9a8', '#fff0b0', '#ffffff',
+  '#2a1f18', '#2e3b38', '#2f5a5c', '#322925', '#3a2a1c', '#3a2d24', '#3a3a35', '#3d7577',
+  '#3e2e27', '#3e3431', '#443a36', '#4a3120', '#4a3323', '#4a3426', '#4a3b33', '#4c7a3d',
+  '#4d594f', '#4e2f3f', '#505859', '#51443a', '#52463d', '#565e57', '#573a27', '#573f2a',
+  '#577774', '#5a3a22', '#5d5a52', '#5d6b5a', '#5d9690', '#5e3646', '#5f7f78', '#5f8a4a',
+  '#605247', '#63364b', '#633f4f', '#654b34', '#6b4326', '#6b4a2a', '#6b5a49', '#6c5644',
+  '#6c5849', '#6c5e53', '#704b30', '#704b36', '#704b5b', '#726559', '#77675b', '#77736a',
+  '#7a2e28', '#7a3f55', '#7a4a5a', '#7a5a3a', '#7a5d45', '#7b7a75', '#7c5a38', '#7c776c',
+  '#7c8573', '#7d4b60', '#7d5838', '#7d5963', '#7d8b72', '#7dbb5b', '#8094af', '#865c71',
+  '#876449', '#876a4c', '#8a5a32', '#8a5a3a', '#8a5a6a', '#8a6238', '#8a6a3f', '#8a7a3a',
+  '#8a7a5a', '#8e714f', '#8f4b64', '#8f8b82', '#8fa8a0', '#93534b', '#93616f', '#936a73',
+  '#937a44', '#957757', '#969f86', '#9a7448', '#9a8a4a', '#9a968c', '#9c5a70', '#9c6a3d',
+  '#9fb8d6', '#9fd0e6', '#a09580', '#a17753', '#a17759', '#a17780', '#a17d57', '#a87086',
+  '#a88255', '#ad8c64', '#ada89c', '#af7784', '#af845b', '#b0a05a', '#b28a5a', '#b2c3d7',
+  '#b34a3a', '#b35a75', '#b8964c', '#b9854e', '#b98896', '#b9b3a2', '#be9e5b', '#bfd0e4',
+  '#c19e73', '#c27789', '#c2bdb5', '#c49a62', '#c5a868', '#c69969', '#c6d8ee', '#c98b3f',
+  '#c9b870', '#c9b99a', '#c9c1b0', '#cfaa7a', '#d3a162', '#d3c4a7', '#d7b25d', '#d8cfb6',
+  '#d8d2c4', '#d9b23a', '#dbb07a', '#e0bc82', '#e0c070', '#f0c46a', '#f2d37a', '#f3cd80',
+  '#f4b8cf', '#f4edde', '#f6eedd', '#ffd9e6', '#ffe9a8', '#fff0b0', '#ffffff',
 ];

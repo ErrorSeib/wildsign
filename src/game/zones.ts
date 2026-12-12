@@ -619,6 +619,9 @@ const BASE_ZONES: Record<string, Zone> = {
         ],
       },
     ],
+    // 0.76.191: the one wingback chair in the game. It faces the blank north wall of the cellar, with
+    // nothing on that wall to look at. One of each odd prop exists, and only this one.
+    decor: [{ id: 'odd_armchair_wall', x: 11, y: 1, kind: 'odd_armchair' }],
   },
 
   // ----------------------------------------------------------------- route
@@ -2213,6 +2216,9 @@ const BASE_ZONES: Record<string, Zone> = {
         ],
       },
     ],
+    // 0.76.191: the chair turned into the north-east corner, facing the join of two walls.
+    // One of each odd prop exists, and only this one.
+    decor: [{ id: 'odd_chair_corner', x: 10, y: 1, kind: 'odd_chair' }],
   },
   tamsin_house: {
     id: 'tamsin_house',
@@ -2380,6 +2386,9 @@ const BASE_ZONES: Record<string, Zone> = {
         lines: ['Tucked behind the ledger, a bottle with a season written on the cork.'],
       },
     ],
+    // 0.76.191: a door standing free in the middle of the room, four tiles from any wall, opening onto
+    // nothing. One of each odd prop exists, and only this one.
+    decor: [{ id: 'odd_door_free', x: 9, y: 4, kind: 'odd_door' }],
   },
 };
 

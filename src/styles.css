@@ -487,9 +487,14 @@ img.pixel,
   pointer-events: none;
 }
 .prop-img {
+  /* 0.76.191: a prop keeps its own height. A 16 by 16 prop is still 64 by 64; the 26-row lamp and the
+     28-row door grow upward from the tile's ground line, which is what `bottom: 0` anchors them to. */
   width: 64px;
-  height: 64px;
+  height: auto;
   display: block;
+  position: absolute;
+  left: 0;
+  bottom: 0;
 }
 .entity {
   position: absolute;
