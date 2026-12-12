@@ -18435,11 +18435,12 @@ function veGalecrest(ctx: Ctx): void {
   const hy = by - 12;
   ellipse(g, cx, hy, 8, 7, t.base);
   ellipse(g, cx - 1, hy - 1, 6, 5, VE_CREAM.base);
-  // One fin, swept back along the head and down the nape, so it reads as a crest and not a crown.
-  poly(g, [[cx - 5, hy - 4], [cx - 1, hy - 11], [cx + 6, hy - 10], [cx + 12, hy - 4], [cx + 10, hy + 1], [cx + 4, hy - 2], [cx - 2, hy - 1]], VE_STONE.dark);
-  poly(g, [[cx - 4, hy - 4], [cx - 1, hy - 9], [cx + 5, hy - 8], [cx + 10, hy - 3], [cx + 8, hy - 1], [cx + 3, hy - 3], [cx - 2, hy - 2]], VE_STONE.base);
-  thickLine(g, cx - 4, hy - 4, cx - 1, hy - 9, 1, VE_STONE.lit);
-  thickLine(g, cx + 5, hy - 8, cx + 10, hy - 3, 1, VE_STONE.lit);
+  // A crest of three upright shards, each standing clear of the next with sky between them.
+  for (const [dx, top, w] of [[-6, 9, 6], [-1, 13, 6], [4, 8, 5]] as [number, number, number][]) {
+    poly(g, [[cx + dx, hy - 7], [cx + dx + 1, hy - top], [cx + dx + w - 1, hy - top + 1], [cx + dx + w, hy - 7]], VE_STONE.dark);
+    poly(g, [[cx + dx + 1, hy - 7], [cx + dx + 2, hy - top + 2], [cx + dx + w - 2, hy - top + 3], [cx + dx + w - 1, hy - 7]], VE_STONE.base);
+    thickLine(g, cx + dx + 1, hy - 7, cx + dx + 2, hy - top + 2, 1, VE_STONE.lit);
+  }
   // The beak: a heavy yellow hook, and the fierce brow above it.
   veBeak(g, cx + 7, hy - 1, 7, 4, 1, 1, VE_GOLD.base, VE_GOLD.dark);
   veEyes(g, cx - 1, hy - 3, 2, 3, 4, 2, VE_GOLD.lit);
@@ -18671,18 +18672,22 @@ function veSlitherfin(ctx: Ctx): void {
     veBlade(g, x, y, 5, dir, -1, 2, t.dark, INK);
     put(g, x + dir * 6, y - 1, VE_GOLD.base);
   }
-  // The head: a fish's head with a snout to the left, the jaw in two parts.
-  ellipse(g, hx, hy, 6, 6, t.base);
-  ellipse(g, hx - 1, hy - 1, 4, 4, t.lit);
-  poly(g, [[hx - 7, hy - 2], [hx + 2, hy - 3], [hx + 2, hy + 1], [hx - 7, hy + 1]], t.base);
-  thickLine(g, hx - 7, hy + 1, hx + 2, hy + 1, 1, VE_GOLD.base);
-  poly(g, [[hx - 7, hy + 2], [hx + 1, hy + 2], [hx - 1, hy + 5], [hx - 6, hy + 5]], mix(VE_MAROON.dark, INK, 0.55));
-  poly(g, [[hx - 7, hy + 5], [hx, hy + 6], [hx - 1, hy + 9], [hx - 6, hy + 9]], t.dark);
-  for (const tx of [hx - 6, hx - 4, hx - 2]) rect(g, tx, hy + 2, 1, 2, EYE_W);
-  for (const [dx, len] of [[1, 6], [4, 5], [6, 4]] as [number, number][]) {
-    veBlade(g, hx + dx, hy - 5, len, 1, -5, 2, VE_GOLD.base, VE_GOLD.dark);
+  // The head: a fish's head in side view, one eye, a brow, and a jaw of two parts.
+  ellipse(g, hx + 1, hy, 6, 6, t.base);
+  ellipse(g, hx, hy - 1, 4, 4, t.lit);
+  // The upper jaw, then the lower jaw hinged under it, with the gape between them.
+  poly(g, [[hx - 6, hy - 3], [hx + 3, hy - 4], [hx + 3, hy + 1], [hx - 6, hy + 1]], t.base);
+  thickLine(g, hx - 6, hy + 1, hx + 3, hy + 1, 1, VE_GOLD.base);
+  poly(g, [[hx - 6, hy + 2], [hx + 2, hy + 2], [hx, hy + 5], [hx - 5, hy + 5]], mix(VE_MAROON.dark, INK, 0.55));
+  poly(g, [[hx - 6, hy + 5], [hx + 1, hy + 6], [hx, hy + 9], [hx - 5, hy + 9]], t.dark);
+  for (const tx of [hx - 5, hx - 3]) rect(g, tx, hy + 2, 1, 2, EYE_W);
+  // One eye, with a white, a pupil and a lit pixel, under its brow.
+  veEye(g, hx + 1, hy - 3, 3, 4, VE_GOLD.lit);
+  thickLine(g, hx, hy - 5, hx + 5, hy - 5, 1, INK);
+  // The crest: three short plates laid back off the crown.
+  for (const [dx, len] of [[2, 6], [5, 5], [7, 4]] as [number, number][]) {
+    veBlade(g, hx + dx, hy - 6, len, 1, -5, 2, VE_GOLD.base, VE_GOLD.dark);
   }
-  veEyes(g, hx - 2, hy - 2, 2, 2, 3, 2, VE_GOLD.lit);
   veGround(g, 4, 46, ground);
   ctx.geo = { cx: 30, cy, rx: 18, ry: 26, hx, hy, hr: 7, legTop: ground - 4, ground };
 }
@@ -18797,12 +18802,23 @@ function veCoralcrest(ctx: Ctx): void {
     [6, -7, 8, -14], [11, -5, 15, -11], [-15, 0, -20, -3], [15, 0, 20, -4],
     [-6, -8, -8, -18], [4, -8, 6, -19],
   ];
-  for (const [dx, dy, tx, ty2] of stubs) {
-    thickLine(g, cx + dx, ty + dy, cx + tx, ty + ty2, 3, t.dark);
-    thickLine(g, cx + dx, ty + dy, cx + tx, ty + ty2, 2, t.base);
-    ellipse(g, cx + tx, ty + ty2, 2, 2, t.base);
-    put(g, cx + tx - 1, ty + ty2 - 1, t.lit);
-  }
+  stubs.forEach(([dx, dy, tx, ty2], i) => {
+    const len = 0.86 + (i % 3) * 0.16;
+    const mx = cx + dx + Math.round((tx - dx) * 0.55);
+    const my = ty + dy + Math.round((ty2 - dy) * 0.55);
+    thickLine(g, cx + dx, ty + dy, mx, my, 3, t.dark);
+    thickLine(g, cx + dx, ty + dy, mx, my, 2, t.base);
+    // The stub forks once: one tip carries on, one turns aside.
+    const ex = cx + Math.round(dx + (tx - dx) * len) + (tx > dx ? 2 : -2);
+    const ey = ty + Math.round(dy + (ty2 - dy) * len) - 3;
+    thickLine(g, mx, my, ex, ey, 2, t.base);
+    thickLine(g, mx, my, cx + tx, ty + ty2, 2, t.base);
+    for (const [px2, py2] of [[ex, ey], [cx + tx, ty + ty2]] as [number, number][]) {
+      ellipse(g, px2, py2, 2, 2, t.base);
+      put(g, px2 - 1, py2 - 1, t.lit);
+      put(g, px2 + 1, py2 + 1, t.dark);
+    }
+  });
   // The hollows the fish live in: two small dark pockets in the trunk.
   ellipse(g, cx - 8, ty + 2, 2, 2, mix(t.dark, INK, 0.35));
   ellipse(g, cx + 8, ty + 2, 2, 1, mix(t.dark, INK, 0.35));
@@ -19006,20 +19022,21 @@ function vsDriftwing(ctx: Ctx): void {
   const by = 32 + bob;
   // Six tendrils off the rim, each joined to the bell by two pixels of overlap.
   for (const [dx, len, sway] of [[-9, 18, -3], [-5, 22, -1], [-1, 19, 1], [3, 24, 2], [7, 17, 3], [10, 14, 3]] as [number, number, number][]) {
-    thickLine(g, cx + dx, by + 7, cx + dx + sway, by + 7 + len, 2, VS_TEND.base);
-    put(g, cx + dx + sway, by + 7 + len, VS_TEND.lit);
-    put(g, cx + dx + sway, by + 6 + len, VS_TEND.dark);
+    thickLine(g, cx + dx, by + 9, cx + dx + sway, by + 9 + len, 2, VS_TEND.base);
+    put(g, cx + dx + sway, by + 9 + len, VS_TEND.lit);
+    put(g, cx + dx + sway, by + 8 + len, VS_TEND.dark);
   }
-  // The bell: a dome with a scalloped rim, lit on the left.
-  ellipse(g, cx, by, 14, 11, t.dark);
-  ellipse(g, cx, by - 1, 13, 10, t.base);
-  ellipse(g, cx - 3, by - 3, 8, 7, t.lit);
-  // The rim: five scallops, so the bell has an edge and the tendrils come from it.
-  for (const dx of [-10, -5, 0, 5, 10]) {
-    ellipse(g, cx + dx, by + 7, 3, 2, t.base);
-    put(g, cx + dx, by + 9, t.dark);
+  // The bell: a dome, cut flat across the rim so the scallops can hang below it and be seen.
+  ellipse(g, cx, by - 3, 14, 8, t.dark);
+  ellipse(g, cx, by - 4, 13, 7, t.base);
+  ellipse(g, cx - 3, by - 6, 8, 5, t.lit);
+  // The rim: a flat edge, then five scallops hanging off it, each a lobe of its own.
+  rect(g, cx - 13, by + 2, 26, 2, t.dark);
+  for (const [dx, r] of [[-10, 3], [-5, 4], [0, 3], [5, 4], [10, 3]] as [number, number][]) {
+    ellipse(g, cx + dx, by + 6, r, 3, t.base);
+    ellipse(g, cx + dx, by + 7, r, 2, t.dark);
+    put(g, cx + dx - 1, by + 5, t.lit);
   }
-  rect(g, cx - 12, by + 4, 24, 2, t.lit);
   // The face: two eyes with brows and a small mouth, set into the bell.
   veEyes(g, cx, by - 2, 3, 2, 2, 1, VE_CREAM.lit);
   veMouth(g, cx, by + 2, 1, 'frown');
@@ -19054,9 +19071,10 @@ function vsCragjaw(ctx: Ctx): void {
   ellipse(g, cx + 9, by - 2, 5, 4, t.lit);
   // Three layered slabs along the back, each sunk into the body.
   for (const [dx, w, h] of [[-6, 9, 3], [2, 11, 4], [10, 9, 3]] as [number, number, number][]) {
-    rect(g, cx + dx, by - 9 - h, w, h, VS_SLATE.base);
-    rect(g, cx + dx, by - 9 - h, w, 1, VS_SLATE.lit);
-    put(g, cx + dx + w - 1, by - 9 - h + h - 1, VS_SLATE.dark);
+    rect(g, cx + dx, by - 9 - h, w, h, t.dark);
+    rect(g, cx + dx + 1, by - 9 - h + 1, w - 2, h - 1, t.base);
+    rect(g, cx + dx + 1, by - 9 - h, w - 2, 1, t.lit);
+    put(g, cx + dx + w - 2, by - 9 - 1, mix(t.dark, INK, 0.35));
   }
   // The head, low and forward, and the plough jaw out the front in two parts.
   const hx = cx - 12;
@@ -19099,13 +19117,11 @@ function vsTitanslate(ctx: Ctx): void {
     rect(g, x, ground - 4, w, 4, t.dark);
     put(g, x + 1, ground - 4, t.lit);
   }
-  // The trunk: a quarry face, wider at the shoulders than at the hips.
-  const trunk: [number, number][] = [
-    [cx - 19, by + 8], [cx - 20, by - 2], [cx - 16, by - 9], [cx + 6, by - 9], [cx + 14, by - 4], [cx + 15, by + 8],
-  ];
-  poly(g, trunk, t.dark);
-  poly(g, [[cx - 18, by + 7], [cx - 19, by - 1], [cx - 15, by - 8], [cx + 5, by - 8], [cx + 12, by - 3], [cx + 13, by + 7]], t.base);
-  poly(g, [[cx - 17, by + 5], [cx - 18, by - 1], [cx - 14, by - 6], [cx - 4, by - 6], [cx - 6, by + 4]], t.lit);
+  // The trunk: one slab, flat along the top, so the back is an edge the steps sit on.
+  poly(g, [[cx - 19, by + 8], [cx - 19, by - 9], [cx + 15, by - 9], [cx + 15, by + 8]], t.dark);
+  poly(g, [[cx - 18, by + 7], [cx - 18, by - 8], [cx + 14, by - 8], [cx + 14, by + 7]], t.base);
+  poly(g, [[cx - 17, by + 6], [cx - 17, by - 7], [cx - 4, by - 7], [cx - 4, by + 5]], t.lit);
+  rect(g, cx - 18, by - 8, 32, 1, t.lit);
   // Three steps up the back, each overhanging the one behind it, so the back is a stair and not a wall.
   for (const [dx, w, h] of [[-14, 9, 4], [-6, 10, 6], [3, 9, 8]] as [number, number, number][]) {
     rect(g, cx + dx, by - 9 - h, w, h, t.base);
@@ -19160,7 +19176,7 @@ function vsCoilfang(ctx: Ctx): void {
   thickLine(g, cx + 3, ground - 26, cx + 1, ground - 38, 4, t.base);
   thickLine(g, cx + 2, ground - 28, cx, ground - 36, 1, t.lit);
   // The top loop is drawn last, so it passes over the neck: the two loops cross.
-  vsRing(g, cx + 1, ground - 20, 12, 5 + bob, 2, t.base, t.lit, t.dark);
+  vsRing(g, cx + 2, ground - 15, 12, 5 + bob, 2, t.base, t.lit, t.dark);
   // Storm-glass inlays on the loops.
   for (const [x, y] of [[cx - 12, ground - 10], [cx + 13, ground - 8], [cx - 9, ground - 21], [cx + 11, ground - 19]] as [number, number][]) {
     put(g, x, y, VE_GOLD.lit);

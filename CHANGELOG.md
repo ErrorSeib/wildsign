@@ -1,3 +1,17 @@
+## [0.76.166] — Route 1 faults closed out
+
+### Changed
+- Titanslate's trunk is one slab with a straight top edge, and the three shoulder steps sit on that edge.
+- Galecrest's crest is three upright shards standing clear of the crown, with sky between them.
+- Coralcrest's stubs each fork once, with rounded tips and a varied length.
+- Slitherfin's head has one eye with a white, a pupil and a lit pixel, a brow, and a jaw of two parts.
+- Driftwing's bell is cut flat at the rim, with five scallops hanging below it and the tendrils on them.
+- Cragjaw's back slabs are the body's own rock with a lit top edge, not slate rails.
+- Coilfang's top loop sits lower and is drawn after the neck, so the two loops cross.
+- Accepted as they are: Coralcrest's fringe, Tempestrel's patch, Swoopclaw's heel stone, Mossheart's
+  floor, Elderfrond's mane, Oakenby's leaves, Thistlevine's hooks, Sparkspur's brows, Songstorm's wings.
+- Art only: no stat, move, encounter, price, prop, person, room, tile or layout changed. No pack.
+
 ## [0.76.165] — The Route 1 detail faults, and Coralcrest again
 
 ### Changed
