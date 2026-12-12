@@ -1,3 +1,18 @@
+## [0.76.169] — Slagmoor closes, hand-drawn end to end
+
+### Added
+- Creepcap: a rust cap on a cream stalk, walking on two root-feet, gills showing under a torn rim.
+- Thistlewick: a bundle of thistle on two root-legs, five leaves hooking away, a violet head on top.
+- Boughbeast: an old bough on four stumpy legs, bark grooves and a knot, apples under it, leaves on top.
+- Hearthbug: an iron beetle with an oven door on its back and a hot seam at the hinge.
+- Cindertail: a thin serpent in one long S, a bright edge down its back, sparks off the tail tip.
+- The five are in `SLAG_LANDMARK`, their `ROUTE_HAND` rows are deleted, and they are in
+  `SKIP_GENERATED` because their generated sprite is worse than the plan; that art stays on disk.
+- Four nits closed: Basaltine's hexagon edge, Monolith's empty ring (rivets), Obsidrake's shards at
+  world size, Scoria's pale face patch.
+- Slagmoor now has no sprite on a generic plan: 11 evolutions and 9 single-form species, all hand-drawn.
+- Art only: no stat, move, encounter, price, prop, person, room, tile or layout changed. No pack.
+
 ## [0.76.168] — Batticlaw, and Slagmoor's four landmarks
 
 ### Added

@@ -12162,7 +12162,6 @@ const ROUTE_HAND: Record<string, RouteHandSpec> = {
   // Millrace Path grass, in the order the table rolls them.
   Mossip: { kind: 'mound', rx: 17, ry: 12, top: 34, mark: 'dots' },
   Fluffin: { kind: 'puff', rx: 17, ry: 12, top: 34, mark: 'ruff' },
-  Creepcap: { kind: 'cap', rx: 11, ry: 8, top: 26, mark: 'cap' },
   Chirpet: { kind: 'bird', rx: 11, ry: 16, top: 28, mark: 'beak' },
   Pebblit: { kind: 'rock', rx: 19, ry: 12, top: 34, mark: 'crack' },
   Zaplet: { kind: 'kit', rx: 14, ry: 13, top: 32, mark: 'bolt' },
@@ -12180,7 +12179,6 @@ const ROUTE_HAND: Record<string, RouteHandSpec> = {
   // 0.76.69: the next six by encounter weight.
   Puddlet: { kind: 'puddle', rx: 19, ry: 8, top: 42, mark: 'rings' },
   Pipwing: { kind: 'tinybird', rx: 9, ry: 9, top: 38, mark: 'beak' },
-  Thistlewick: { kind: 'thorn', rx: 13, ry: 12, top: 26, mark: 'dots' },
   Vinesque: { kind: 'vine', rx: 14, ry: 10, top: 30, mark: 'rings' },
   Driftling: { kind: 'fluff', rx: 12, ry: 11, top: 34, mark: 'ruff' },
   Coralit: { kind: 'coral', rx: 13, ry: 12, top: 34, mark: 'claws' },
@@ -12191,7 +12189,6 @@ const ROUTE_HAND: Record<string, RouteHandSpec> = {
   Krakenet: { kind: 'squid', rx: 13, ry: 12, top: 24, mark: 'rings' },
   Foamwright: { kind: 'crest', rx: 18, ry: 15, top: 26, mark: 'ruff' },
   Breezlet: { kind: 'swirl', rx: 15, ry: 13, top: 30, mark: 'rings' },
-  Boughbeast: { kind: 'bough', rx: 24, ry: 15, top: 16, mark: 'crack' },
   // 0.76.71: Slagmoor Road, highest weight first.
   Gritling: { kind: 'grit', rx: 16, ry: 12, top: 34, mark: 'dots' },
   Cobblet: { kind: 'cobble', rx: 12, ry: 8, top: 38, mark: 'crack' },
@@ -12223,13 +12220,11 @@ const ROUTE_HAND: Record<string, RouteHandSpec> = {
   // 0.76.76: The Foundry Yard, by encounter weight.
   Slagmaw: { kind: 'slagmaw', rx: 18, ry: 13, top: 30, mark: 'crack' },
   Charhide: { kind: 'charhide', rx: 17, ry: 11, top: 34, mark: 'crack' },
-  Cindertail: { kind: 'cindertail', rx: 13, ry: 11, top: 32, mark: 'bolt' },
   Ashwarden: { kind: 'warden', rx: 12, ry: 14, top: 18, mark: 'rings' },
   Wickling: { kind: 'candle', rx: 10, ry: 14, top: 22, mark: 'bolt' },
   Cinderpup: { kind: 'emberpup', rx: 14, ry: 10, top: 34, mark: 'claws' },
   Kindlet: { kind: 'sticks', rx: 12, ry: 13, top: 26, mark: 'bolt' },
   Charco: { kind: 'charco', rx: 9, ry: 20, top: 20, mark: 'crack' },
-  Hearthbug: { kind: 'hearthbug', rx: 14, ry: 10, top: 32, mark: 'rings' },
   // 0.76.77: the rest of The Foundry Yard.
   Capacitoad: { kind: 'capacitoad', rx: 17, ry: 11, top: 32, mark: 'rings' },
   Dynamo: { kind: 'dynamo', rx: 13, ry: 13, top: 26, mark: 'bolt' },
@@ -15907,7 +15902,10 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
   // Four Slagmoor landmarks have a generated sprite that reads as a pot, a cube, a dragon and a golem:
   // none of them is this route's industrial world. Their bespoke plans win instead. Delete a name from
   // this set to bring the generated sprite back.
-  const SKIP_GENERATED = new Set(['Basaltine', 'Monolith', 'Obsidrake', 'Scoria']);
+  const SKIP_GENERATED = new Set([
+    'Basaltine', 'Monolith', 'Obsidrake', 'Scoria',
+    'Creepcap', 'Thistlewick', 'Boughbeast', 'Hearthbug', 'Cindertail',
+  ]);
   const generated = SKIP_GENERATED.has(species.name) ? null : generatedGrid(species.name, frame, mood);
   if (generated) {
     // A few sprites came in flat; they take one code light pass on the way out (0.76.152).
@@ -19243,12 +19241,25 @@ const SL_CRUST = { base: '#4a4038', lit: '#8a7a66', dark: '#241e18', deep: '#141
  * cooled heart that still remembers burning. Same materials and motifs as the ten evolutions, and no
  * two of them the same silhouette.
  */
-const SLAG_LANDMARK = new Set(['Basaltine', 'Monolith', 'Obsidrake', 'Scoria']);
+const SLAG_LANDMARK = new Set([
+  'Basaltine', 'Monolith', 'Obsidrake', 'Scoria',
+  'Creepcap', 'Thistlewick', 'Boughbeast', 'Hearthbug', 'Cindertail',
+]);
 
 /** Basalt: blue-black column stone, with a sun-warmed top plane. */
 const SL_BASALT = { base: '#4a5a66', lit: '#8ba3b0', dark: '#243038', deep: '#141c22', pale: '#d6e2e8', paleDark: '#7c929c' };
 /** Obsidian: violet-black glass, its facet edges bright enough to cut. */
 const SL_OBSID = { base: '#4b3a68', lit: '#9c86c8', dark: '#241a38', deep: '#150f22', pale: '#e2d8f4', paleDark: '#8a76b0' };
+
+/** Cap and gill: a rust mushroom, warm against the green. */
+const SL_CAP = { base: '#a8503a', lit: '#e08a68', dark: '#5a2318', deep: '#33120b', pale: '#f4e2c8', paleDark: '#b08a6c' };
+/** Grey-green thistle stem, and the violet head on top of it. */
+const SL_THISTLE = { base: '#4a7a6a', lit: '#8fc0a0', dark: '#22402f', deep: '#142a1e', pale: '#e2efe0', paleDark: '#8ca894' };
+const SL_BLOOM = { base: '#8a4a9c', lit: '#c891d8', dark: '#4a2358', deep: '#2c1436', pale: '#f0dcf6', paleDark: '#a878b4' };
+/** Old orchard bark: warm, cracked, with the green still on it. */
+const SL_BARK = { base: '#7a5a3a', lit: '#b08a5c', dark: '#3d2a18', deep: '#241609', pale: '#e0cba8', paleDark: '#9c7f5e' };
+/** Oven iron: cool grey plate, so the hot door is the only warm thing on the bug. */
+const SL_IRON = { base: '#5a5a66', lit: '#9a9aa8', dark: '#2c2c34', deep: '#191a20', pale: '#d2d2de', paleDark: '#7e7e8c' };
 
 /** Basaltine: a basalt column stood on end to bask. The hexagon face is the front of it. */
 function veBasaltine(ctx: Ctx): void {
@@ -19279,6 +19290,10 @@ function veBasaltine(ctx: Ctx): void {
   thickLine(g, cx - 12, by + 1, cx - 12, by + 5, 2, hot.dark);
   put(g, cx - 12, by + 3, hot.lit);
   put(g, cx + 13, by + 2, hot.base);
+  // A dark rim along the lower edge, so the hexagon reads as a shape and not as a soft mass.
+  thickLine(g, cx - 14, by + 5, cx + 14, by + 5, 1, t.deep);
+  thickLine(g, cx - 17, by - 4, cx - 15, by + 4, 1, t.deep);
+  thickLine(g, cx + 17, by - 4, cx + 15, by + 4, 1, t.deep);
   // The face: low in the front face, half asleep in the sun, a brow over each eye.
   const hx = cx - 4;
   const hy = by - 3;
@@ -19314,6 +19329,10 @@ function veMonolith(ctx: Ctx): void {
     rect(g, cx - w + 1, y + 1, w * 2 - 2, 1, wire.base);
     put(g, cx - w + 1, y + 1, wire.lit);
     put(g, cx + w - 2, y + 1, wire.dark);
+    // A rivet each side of the ring, so a band at 1x is not a blank stripe.
+    rect(g, cx - w + 3, y + 1, 2, 2, wire.base);
+    rect(g, cx + w - 4, y + 1, 2, 2, wire.base);
+    put(g, cx - w + 3, y + 1, wire.lit);
   }
   // The face: set in the top ring of stone, so it looks out over the road.
   const hx = cx - 1;
@@ -19348,9 +19367,11 @@ function veObsidrake(ctx: Ctx): void {
   poly(g, [[cx - 15, by + 4], [cx - 16, by - 1], [cx - 7, by - 7], [cx + 6, by - 7], [cx + 15, by - 1], [cx + 14, by + 4]], t.base);
   poly(g, [[cx - 14, by + 2], [cx - 15, by - 1], [cx - 7, by - 5], [cx - 4, by - 1], [cx - 6, by + 3]], t.lit);
   // The ridge: five obsidian shards along the back, each on its own angle, brightest at the tip.
-  for (const [dx, h] of [[-11, 4], [-4, 6], [3, 7], [10, 5]] as [number, number][]) {
-    poly(g, [[cx + dx - 2, by - 7], [cx + dx + 1, by - 7 - h], [cx + dx + 4, by - 6]], t.paleDark);
-    thickLine(g, cx + dx + 1, by - 7 - h, cx + dx + 4, by - 6, 1, t.pale);
+  for (const [dx, h] of [[-12, 6], [-5, 9], [2, 11], [9, 8], [15, 5]] as [number, number][]) {
+    poly(g, [[cx + dx - 3, by - 6], [cx + dx + 1, by - 7 - h], [cx + dx + 4, by - 5]], t.base);
+    poly(g, [[cx + dx - 1, by - 6], [cx + dx + 1, by - 7 - h], [cx + dx + 3, by - 5]], t.paleDark);
+    thickLine(g, cx + dx + 1, by - 7 - h, cx + dx + 4, by - 5, 1, t.pale);
+    put(g, cx + dx + 1, by - 7 - h, t.pale);
   }
   // The heart of it, seen through one facet: the glass is thin there, and the fire shows.
   poly(g, [[cx + 2, by - 3], [cx + 8, by - 5], [cx + 9, by], [cx + 3, by + 2]], t.deep);
@@ -19401,8 +19422,8 @@ function veScoria(ctx: Ctx): void {
   const hx = cx - 8;
   const hy = by - 3;
   ellipse(g, hx, hy, 6, 5, t.dark);
-  ellipse(g, hx, hy - 1, 4, 3, t.base);
-  rect(g, hx - 5, hy - 4, 10, 2, t.lit);
+  ellipse(g, hx, hy - 1, 4, 3, t.dark);
+  rect(g, hx - 5, hy - 4, 10, 2, t.base);
   veEyes(g, hx, hy, 2, 2, 2, 1, hot.lit);
   veMouth(g, hx, hy + 4, 2, 'flat');
   // Warm grit it has shed, still faintly lit.
@@ -19410,6 +19431,224 @@ function veScoria(ctx: Ctx): void {
   put(g, cx - 15, ground - 2, t.lit);
   veGround(g, cx - 17, cx + 17, ground, '#241a10');
   ctx.geo = { cx, cy: by, rx: 15, ry: 13, hx, hy, hr: 8, legTop: by + 8, ground };
+}
+
+/** Creepcap: a stalk under a cap the width of a plate, walking on two root-feet, gills showing. */
+function veCreepcap(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 58;
+  const cx = 32;
+  const t = SL_CAP;
+  const stalk = VE_CREAM;
+  const by = 44 + bob;
+  // Two root-feet, splayed, so a mushroom with opinions can walk.
+  for (const [x, d] of [[cx - 9, -2], [cx + 4, 2]] as [number, number][]) {
+    rect(g, x, by - 2, 6, ground - by + 1, stalk.dark);
+    rect(g, x + 1, by - 1, 4, ground - by - 1, stalk.base);
+    rect(g, x + d, ground - 3, 7, 2, t.deep);
+  }
+  // The stalk, and a skirt of torn veil around the middle of it.
+  rect(g, cx - 5, by - 12, 11, 14, stalk.dark);
+  rect(g, cx - 4, by - 11, 9, 12, stalk.base);
+  rect(g, cx - 3, by - 10, 3, 11, stalk.lit);
+  poly(g, [[cx - 7, by - 1], [cx + 7, by - 2], [cx + 6, by + 2], [cx - 6, by + 1]], stalk.dark);
+  // The cap: wide, domed, with a torn rim that shows the gills under it.
+  ellipse(g, cx, by - 18, 17, 9, t.dark);
+  ellipse(g, cx, by - 19, 15, 7, t.base);
+  ellipse(g, cx - 6, by - 22, 7, 4, t.lit);
+  // The rim, torn into three points, and the gills behind it.
+  for (const dx of [-13, 0, 12]) poly(g, [[cx + dx - 3, by - 12], [cx + dx, by - 8], [cx + dx + 3, by - 12]], t.base);
+  for (const dx of [-10, -5, 0, 5, 10]) thickLine(g, cx + dx, by - 12, cx + dx * 0.7, by - 14, 1, t.paleDark);
+  for (const [px2, py2] of [[-8, -25], [3, -27], [10, -22], [-13, -20]] as [number, number][]) {
+    put(g, cx + px2, by + py2, t.pale);
+  }
+  // The face: on the stalk, under the cap, with the family eye and a flat mouth.
+  const hx = cx - 1;
+  const hy = by - 6;
+  veEyes(g, hx, hy, 2, 2, 2, 1, t.lit);
+  veMouth(g, hx, hy + 5, 2, 'flat');
+  veGround(g, cx - 16, cx + 16, ground, '#12200f');
+  ctx.geo = { cx, cy: by - 14, rx: 17, ry: 20, hx, hy, hr: 8, legTop: by - 2, ground };
+}
+
+/** Thistlewick: a waist-high bundle of thistle on two root-legs, every leaf ending in a spike. */
+function veThistlewick(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 58;
+  const cx = 32;
+  const t = SL_THISTLE;
+  const bloom = SL_BLOOM;
+  const by = 42 + bob;
+  // Two root-legs, and the dust it rolls its thorns in.
+  for (const x of [cx - 8, cx + 3]) {
+    rect(g, x, by + 8, 5, ground - by - 9, t.dark);
+    rect(g, x + 1, by + 9, 3, ground - by - 11, t.base);
+  }
+  rect(g, cx - 16, ground - 2, 12, 2, '#4a3a22');
+  // The bundle: a narrow body of grey-green thistle, wider at the shoulders.
+  poly(g, [[cx - 10, by + 9], [cx - 12, by - 4], [cx - 6, by - 13], [cx + 6, by - 13], [cx + 12, by - 4], [cx + 10, by + 9]], t.dark);
+  poly(g, [[cx - 9, by + 8], [cx - 11, by - 4], [cx - 5, by - 11], [cx + 5, by - 11], [cx + 10, by - 4], [cx + 8, by + 8]], t.base);
+  poly(g, [[cx - 8, by + 6], [cx - 10, by - 4], [cx - 5, by - 9], [cx - 5, by + 5]], t.lit);
+  // The spikes: five leaves, each ending in a point that curves away from the body.
+  for (const [dx, dy, tx2, ty2] of [[-9, -6, -17, -13], [9, -6, 17, -13], [-11, 0, -18, 3], [11, 0, 18, 3], [0, -12, 3, -21]] as [number, number, number, number][]) {
+    // Each leaf runs out, then hooks away: two segments, so the spike curves and is not a pin.
+    const mx = Math.round(cx + (dx + tx2) / 2) + (tx2 < 0 ? -1 : 1);
+    const my = Math.round(by + (dy + ty2) / 2);
+    thickLine(g, cx + dx, by + dy, mx, my, 3, t.dark);
+    thickLine(g, cx + dx, by + dy, mx, my, 2, t.base);
+    thickLine(g, mx, my, cx + tx2, by + ty2, 2, t.dark);
+    thickLine(g, mx, my, cx + tx2, by + ty2, 1, t.base);
+    put(g, cx + tx2, by + ty2, t.pale);
+  }
+  // The bloom: a thistle head on top, so the silhouette is not a ball of spikes.
+  ellipse(g, cx + 1, by - 17, 5, 4, bloom.dark);
+  ellipse(g, cx + 1, by - 18, 4, 3, bloom.base);
+  for (const dx of [-3, 0, 3]) put(g, cx + 1 + dx, by - 21, bloom.lit);
+  // The face: a waist-high bundle still has one, low and small.
+  const hx = cx - 1;
+  const hy = by - 2;
+  veEyes(g, hx, hy, 2, 2, 2, 2, bloom.lit);
+  veMouth(g, hx, hy + 5, 2, 'flat');
+  veGround(g, cx - 18, cx + 18, ground, '#12200f');
+  ctx.geo = { cx, cy: by - 2, rx: 12, ry: 22, hx, hy, hr: 8, legTop: by + 8, ground };
+}
+
+/** Boughbeast: an old orchard grown legs, still heavy with fruit. */
+function veBoughbeast(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 60;
+  const cx = 32;
+  const t = SL_BARK;
+  const leaf = VE_GREEN;
+  const fruit = VE_MAROON;
+  const by = 42 + bob;
+  // Four stumpy legs, and the trunk they carry.
+  for (const [x, w] of [[cx - 15, 7], [cx - 7, 6], [cx + 5, 6], [cx + 12, 7]] as [number, number][]) {
+    rect(g, x, by + 6, w, ground - by - 7, t.dark);
+    rect(g, x + 1, by + 7, w - 2, ground - by - 9, t.base);
+    rect(g, x, ground - 3, w, 3, t.deep);
+  }
+  // The body: a fallen trunk across the back, bark plates showing, one plane lit.
+  poly(g, [[cx - 20, by + 7], [cx - 22, by - 2], [cx - 14, by - 8], [cx + 12, by - 10], [cx + 21, by - 4], [cx + 20, by + 7]], t.dark);
+  poly(g, [[cx - 18, by + 6], [cx - 20, by - 1], [cx - 13, by - 6], [cx + 11, by - 8], [cx + 19, by - 3], [cx + 18, by + 6]], t.base);
+  poly(g, [[cx - 17, by + 3], [cx - 19, by - 1], [cx - 12, by - 5], [cx - 4, by - 5], [cx - 6, by + 2]], t.lit);
+  // The bark: four long grooves along the trunk, and a knot where a branch was.
+  for (const dy of [-5, -1, 3]) thickLine(g, cx - 14, by + dy, cx + 15, by + dy - 2, 1, t.deep);
+  ellipse(g, cx + 6, by - 1, 3, 3, t.deep);
+  ellipse(g, cx + 6, by - 1, 2, 2, t.dark);
+  // What it still carries: two apples under the bough and three leaves off the top.
+  for (const [dx, dy] of [[-8, 8], [10, 9]] as [number, number][]) {
+    ellipse(g, cx + dx, by + dy, 3, 3, fruit.dark);
+    ellipse(g, cx + dx, by + dy - 1, 2, 2, fruit.base);
+    put(g, cx + dx - 1, by + dy - 2, fruit.lit);
+  }
+  for (const [dx, dy] of [[-10, -10], [-3, -12], [5, -12]] as [number, number][]) {
+    poly(g, [[cx + dx, by + dy], [cx + dx + 4, by + dy - 4], [cx + dx + 6, by + dy + 1]], leaf.base);
+    put(g, cx + dx + 4, by + dy - 4, leaf.lit);
+  }
+  // The head: low at the front, under the bough, with a jaw of two parts and the family face.
+  const hx = cx - 20;
+  const hy = by + 2;
+  poly(g, [[hx - 5, hy - 5], [hx + 6, hy - 6], [hx + 7, hy + 2], [hx - 5, hy + 3]], t.dark);
+  poly(g, [[hx - 4, hy - 4], [hx + 5, hy - 5], [hx + 6, hy + 1], [hx - 4, hy + 2]], t.base);
+  rect(g, hx - 6, hy - 7, 14, 2, t.lit);
+  veEyes(g, hx + 1, hy - 3, 1, 2, 2, 2, leaf.lit);
+  rect(g, hx - 5, hy + 2, 12, 1, t.deep);
+  poly(g, [[hx - 4, hy + 3], [hx + 6, hy + 2], [hx + 5, hy + 6], [hx - 3, hy + 6]], t.dark);
+  veGround(g, cx - 22, cx + 22, ground, '#12200f');
+  ctx.geo = { cx, cy: by - 2, rx: 21, ry: 16, hx: hx + 1, hy: hy - 3, hr: 8, legTop: by + 6, ground };
+}
+
+/** Hearthbug: an oval beetle with an oven door on its back. Sleeps in ovens, wakes for bread. */
+function veHearthbug(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 58;
+  const cx = 32;
+  const t = SL_IRON;
+  const door = SL_SCORIA;
+  const hot = VE_GOLD;
+  const by = 38 + bob;
+  // Six short legs, three a side, and two antennae tasting the flour in the air.
+  for (const [dx, dy] of [[-11, 8], [-5, 10], [2, 10], [8, 8]] as [number, number][]) {
+    thickLine(g, cx + dx, by + dy, cx + dx - 3, ground - 1, 2, t.dark);
+    if (dx < 8) thickLine(g, cx + dx + 10, by + dy, cx + dx + 13, ground - 1, 2, t.dark);
+  }
+  for (const dx of [-4, 4]) {
+    thickLine(g, cx + dx, by - 10, cx + dx * 2, by - 18, 1, t.dark);
+    put(g, cx + dx * 2, by - 18, t.pale);
+  }
+  // The shell: a wide oval, iron grey with a lit top plane and a rim a size too big.
+  ellipse(g, cx, by, 19, 12, t.dark);
+  ellipse(g, cx, by - 1, 17, 10, t.base);
+  ellipse(g, cx - 6, by - 5, 8, 4, t.lit);
+  rect(g, cx - 18, by + 6, 36, 2, t.deep);
+  // The door on its back: a rounded iron plate, a hot seam all round the hinge, and a handle.
+  rect(g, cx - 10, by - 9, 21, 14, t.dark);
+  rect(g, cx - 9, by - 8, 19, 12, door.dark);
+  rect(g, cx - 8, by - 7, 17, 10, door.base);
+  rect(g, cx - 8, by - 7, 17, 1, door.lit);
+  thickLine(g, cx - 9, by + 4, cx + 9, by + 4, 1, hot.base);
+  put(g, cx - 8, by + 4, hot.lit);
+  rect(g, cx + 5, by - 4, 3, 2, t.pale);
+  // The face: at the front of the shell, under the rim, with the family eye and a jaw.
+  const hx = cx - 12;
+  const hy = by + 3;
+  ellipse(g, hx, hy, 6, 5, t.dark);
+  ellipse(g, hx, hy - 1, 4, 3, t.base);
+  rect(g, hx - 5, hy - 4, 10, 1, t.lit);
+  veEye(g, hx - 1, hy - 2, 3, 3, hot.lit);
+  thickLine(g, hx - 5, hy + 3, hx + 4, hy + 3, 1, t.deep);
+  rect(g, hx - 4, hy + 4, 8, 2, t.deep);
+  veGround(g, cx - 20, cx + 20, ground, '#241a10');
+  ctx.geo = { cx, cy: by, rx: 19, ry: 14, hx, hy: hy - 2, hr: 8, legTop: by + 8, ground };
+}
+
+/** Cindertail: a thin serpent that writes with sparks in the air at dusk. */
+function veCindertail(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 58;
+  const cx = 30;
+  const t = SL_CRUST;
+  const hot = VE_GOLD;
+  const by = 34 + bob;
+  // A thin body in one long S, from the coil on the flagstones to the head at the top.
+  const path: [number, number][] = [
+    [cx + 16, ground - 4], [cx + 8, ground - 12], [cx, by + 8], [cx - 8, by + 2], [cx - 12, by - 8], [cx - 6, by - 16],
+  ];
+  for (let i = 0; i < path.length - 1; i++) {
+    const [x0, y0] = path[i];
+    const [x1, y1] = path[i + 1];
+    thickLine(g, x0, y0, x1, y1, 6, t.dark);
+    thickLine(g, x0, y0, x1, y1, 4, t.base);
+    thickLine(g, x0 - 1, y0 - 1, x1 - 1, y1 - 1, 1, t.deep);
+  }
+  // The bright edge down its back, and two hot bands where it is still cooling.
+  for (let i = 1; i < path.length - 1; i++) {
+    const [x0, y0] = path[i];
+    const [x1, y1] = path[i + 1];
+    thickLine(g, x0 + 1, y0, x1 + 1, y1, 1, t.lit);
+  }
+  for (const [bx, by2] of [[cx + 10, ground - 10], [cx - 4, by + 4]] as [number, number][]) {
+    thickLine(g, bx - 3, by2, bx + 3, by2, 1, hot.dark);
+    put(g, bx, by2, hot.base);
+  }
+  // The tail: a raised tip that throws three sparks, which is how it writes.
+  thickLine(g, cx + 16, ground - 4, cx + 21, ground - 12, 2, t.dark);
+  put(g, cx + 22, ground - 14, hot.lit);
+  put(g, cx + 25, ground - 17, hot.base);
+  put(g, cx + 20, ground - 18, hot.base);
+  put(g, cx + 24, ground - 20, hot.dark);
+  // The head: blunt, jaw in two parts, one bright eye each side under a brow.
+  const hx = cx - 7;
+  const hy = by - 18;
+  poly(g, [[hx - 7, hy - 2], [hx + 6, hy - 4], [hx + 7, hy + 2], [hx - 6, hy + 3]], t.base);
+  poly(g, [[hx - 7, hy - 2], [hx + 5, hy - 4], [hx + 6, hy - 1], [hx - 6, hy]], t.lit);
+  rect(g, hx - 8, hy + 2, 16, 1, t.deep);
+  poly(g, [[hx - 6, hy + 3], [hx + 7, hy + 2], [hx + 6, hy + 6], [hx - 5, hy + 7]], t.dark);
+  veEyes(g, hx, hy - 4, 2, 2, 2, 2, hot.lit);
+  thickLine(g, hx - 5, hy + 7, hx + 6, hy + 6, 1, t.deep);
+  veGround(g, cx - 16, cx + 22, ground, '#241a10');
+  ctx.geo = { cx, cy: by, rx: 16, ry: 22, hx, hy: hy - 4, hr: 8, legTop: ground - 6, ground };
 }
 
 /** Batticlaw: a body hung under two ragged sails. It drops from the tower with the fangs first. */
@@ -20006,6 +20245,21 @@ function slagEvo(ctx: Ctx): void {
       return;
     case 'Scoria':
       veScoria(ctx);
+      return;
+    case 'Creepcap':
+      veCreepcap(ctx);
+      return;
+    case 'Thistlewick':
+      veThistlewick(ctx);
+      return;
+    case 'Boughbeast':
+      veBoughbeast(ctx);
+      return;
+    case 'Hearthbug':
+      veHearthbug(ctx);
+      return;
+    case 'Cindertail':
+      veCindertail(ctx);
       return;
     case 'Batticlaw':
       veBatticlaw(ctx);
