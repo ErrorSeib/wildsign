@@ -1,3 +1,16 @@
+## [0.76.181] — The seventh five: a shield held, a cut in the stone
+
+### Changed
+- Nightwarden: the shield plate is moved to `[39, cy + 13]` with a dark inner edge, so it reads as a
+  held object off the coat and not a panel fused to it.
+- Bedrockon: the drill line is drawn in the lit step of the stone, with one dark pixel at each end, so
+  it reads as a tool cut and not a stain.
+- Arcwyrm: the crest is two wider spikes on dark backing plates with pale tips, so it reads at 1x.
+- Tidalisk: the ice ribs are one step darker than the body, in the same palette family.
+- Cindertail: the family face on the snout — socket, two eyes in EYE_W with a pupil and a lit pixel
+  each, brows, and a mouth of two parts. It had eyes but no face.
+- Art only: no stat, move, encounter, price, prop, person, room, tile or layout changed. No pack.
+
 ## [0.76.180] — The sixth five: a coat with a hem, an angled slab
 
 ### Changed

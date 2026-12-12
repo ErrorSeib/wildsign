@@ -4433,7 +4433,9 @@ function fishTidal(ctx: Ctx): void {
   // The spine band: the body is translucent, so the skeleton is darker, not
   // lighter, and it runs one pixel wide down the centre of the rope.
   ribbon(ctx, path, radii.map((r) => Math.max(0.5, r * 0.35)), mix(p.light, p.body, 0.35));
-  iceRibs(ctx, path, radii, 1, p.body, mix(p.body, p.dark, 0.3), 1);
+  // The ribs were the body colour on the body colour. One step darker, same palette family, so they
+  // read as a skeleton through ice at 1x (0.76.181).
+  iceRibs(ctx, path, radii, 1, mix(p.body, p.dark, 0.55), mix(p.body, p.dark, 0.35), 1);
   // Head: the only solid part of the animal, chin forward, jaw line in ink.
   poly(g, [[46, cy], [55, cy - 1], [60, cy + 5], [55, cy + 10], [47, cy + 8]], p.light);
   poly(g, [[49, cy + 6], [57, cy + 7], [56, cy + 10], [49, cy + 9]], p.body);
@@ -4791,11 +4793,15 @@ function bedrockonOutcrop(ctx: Ctx): void {
   thickLine(g, 41, cy + 5, 47, cy + 8, 1, edge);
   thickLine(g, 47, cy + 8, 54, cy + 5, 1, edge);
   // The drill line runs down the cut face, two pixels, so the block reads as worked stone.
-  put(g, 50, cy - 3, edge);
-  put(g, 50, cy - 2, edge);
-  put(g, 52, cy - 1, edge);
-  put(g, 49, cy + 4, edge);
-  put(g, 51, cy + 3, edge);
+  // A tool cut, not a stain: the line is the lit step of the stone, with one dark pixel at each end
+  // where the drill entered and left (0.76.181).
+  put(g, 50, cy - 3, lit);
+  put(g, 50, cy - 2, lit);
+  put(g, 52, cy - 1, lit);
+  put(g, 49, cy + 4, lit);
+  put(g, 51, cy + 3, lit);
+  put(g, 50, cy - 4, edge);
+  put(g, 52, cy, edge);
   // The furnace seam: a bright line down the chest with a dark line on each side.
   rect(g, 30, cy - 6, 2, 18, heat);
   thickLine(g, 29, cy - 6, 29, cy + 12, 1, edge);
@@ -17446,13 +17452,18 @@ function nightwardenHood(ctx: Ctx): void {
   shadowEyes(g, 30, cy - 9, 4, glow);
   // Stone plates on both shoulders, each with a lit top edge and a chipped corner, so the coat is
   // armoured and not a robe (0.76.179).
-  for (const [x0, dir] of [[23, -1], [36, 1]] as [number, number][]) {
-    const y0 = cy + 10;
+  for (const [x0, dir, yy] of [[23, -1, 10], [39, 1, 13]] as [number, number, number][]) {
+    const y0 = cy + yy;
     poly(g, [[x0, y0], [x0 + dir * 5, y0 - 1], [x0 + dir * 5, y0 + 4], [x0 + dir * 1, y0 + 5]], mix(fill, p.belly, 0.25));
     rect(g, Math.min(x0, x0 + dir * 5), y0 - 1, 5, 1, rim);
     put(g, x0 + dir * 6, y0 - 1, rim);
     put(g, x0 + dir * 7, y0 + 3, glow);
     put(g, x0 + dir * 2, y0 + 4, rim);
+    // The shield's inner edge is dark, so it reads as a held object off the coat and not a panel
+    // fused to it (0.76.181).
+    if (dir > 0) {
+      for (let yy2 = 0; yy2 < 5; yy2++) put(g, x0 - 1, y0 + yy2, mix(p.dark, INK, 0.5));
+    }
   }
   // Three lit cracks between the plates: the light the coat cannot hold in.
   for (const [cx2, cy2, k] of [[27, cy + 20, 1], [35, cy + 24, -1], [31, cy + 31, 1]] as [number, number, number][]) {
@@ -19803,10 +19814,16 @@ function veArcwyrm(ctx: Ctx): void {
   ellipse(g, hcx, hcy, 6, 5, t.dark);
   ellipse(g, hcx, hcy - 1, 5, 4, t.base);
   ellipse(g, hcx - 1, hcy - 3, 3, 1, t.lit);
-  poly(g, [[hcx - 4, hcy - 4], [hcx - 3, hcy - 10], [hcx, hcy - 4]], t.base);
-  poly(g, [[hcx + 1, hcy - 4], [hcx + 4, hcy - 9], [hcx + 5, hcy - 3]], t.base);
-  put(g, hcx - 3, hcy - 9, t.pale);
-  put(g, hcx + 4, hcy - 8, t.paleDark);
+  // The crest has to read at 1x: a dark plate behind it, two wider spikes, and a pale tip on each
+  // (0.76.181).
+  poly(g, [[hcx - 6, hcy - 3], [hcx - 4, hcy - 12], [hcx - 2, hcy - 3]], t.deep);
+  poly(g, [[hcx, hcy - 3], [hcx + 3, hcy - 11], [hcx + 6, hcy - 2]], t.deep);
+  poly(g, [[hcx - 5, hcy - 4], [hcx - 3, hcy - 12], [hcx - 1, hcy - 4]], t.base);
+  poly(g, [[hcx + 1, hcy - 4], [hcx + 3, hcy - 11], [hcx + 5, hcy - 3]], t.base);
+  poly(g, [[hcx - 4, hcy - 6], [hcx - 3, hcy - 12], [hcx - 2, hcy - 6]], t.lit);
+  poly(g, [[hcx + 2, hcy - 6], [hcx + 3, hcy - 11], [hcx + 4, hcy - 6]], t.lit);
+  put(g, hcx - 3, hcy - 12, t.pale);
+  put(g, hcx + 3, hcy - 11, t.pale);
   veEyes(g, hcx, hcy - 1, 2, 3, 3, 2, t.pale);
   rect(g, hcx - 4, hcy + 4, 8, 1, t.deep);
   put(g, hcx - 1, hcy + 5, t.dark);
@@ -21025,7 +21042,18 @@ function veCindertail(ctx: Ctx): void {
   rect(g, hx - 9, hy - 1, 4, 1, hot.lit);
   rect(g, hx - 8, hy + 2, 15, 1, t.deep);
   poly(g, [[hx - 6, hy + 4], [hx + 8, hy + 2], [hx + 6, hy + 6], [hx - 5, hy + 7]], t.dark);
-  veEyes(g, hx, hy - 4, 2, 2, 2, 2, hot.lit);
+  // The family face on the snouted head: a socket, two eyes in EYE_W with a pupil and one lit pixel
+  // each, a brow over each and a mouth of two parts. Cindertail had eyes but no face (0.76.181).
+  rect(g, hx - 4, hy - 6, 9, 5, mix(t.deep, INK, 0.35));
+  for (const ex of [hx - 3, hx + 1]) {
+    rect(g, ex, hy - 5, 2, 3, EYE_W);
+    rect(g, ex + 1, hy - 4, 1, 2, INK);
+    put(g, ex, hy - 5, '#ffffff');
+    rect(g, ex - 1, hy - 6, 3, 1, INK);
+  }
+  rect(g, hx - 2, hy - 1, 2, 1, INK);
+  rect(g, hx + 1, hy - 1, 2, 1, INK);
+  put(g, hx, hy, t.deep);
   // The eye-line: a lit line from the brow back along the neck, on the body's own top edge.
   for (const [x, y] of [[hx + 8, hy - 1], [hx + 10, hy - 3], [hx + 12, hy - 6], [hx + 13, hy - 9]] as [number, number][]) {
     put(g, x, y, hot.lit);
