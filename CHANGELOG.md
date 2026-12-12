@@ -1,3 +1,15 @@
+## [0.76.197] — A puddle keeps its water, and a survey of what is left
+
+### Changed
+- A one-tile puddle: the thin-band rule now also runs across a column, so water one tile wide keeps twelve
+  of its sixteen pixels instead of sitting in a full sand skirt. No such puddle is in the current maps.
+- The east shore band stopped two pixels short of the tile's foot; it now runs the full height.
+- Checked, not changed: `drowned_shift`'s flooded room. `tileArt` case `w` already draws a two-pixel bank
+  and a water lip on every land side, so the basin has a shore and reads as water.
+- Checked, not changed: the `highfen` and `saltmarch` banks after the 0.76.196 reed thinning. They read as
+  clumps with gaps, not as a hedge, so the one-in-three skip stays.
+- Art only: no stat, move, encounter, price, room shape, tile walkability or layout changed.
+
 ## [0.76.196] — The path family, and water that stays water
 
 ### Changed

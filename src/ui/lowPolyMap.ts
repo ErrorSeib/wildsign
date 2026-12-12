@@ -1763,17 +1763,21 @@ function drawShore(
     quad(ctx, [x, y + sTop - 1], [x + TILE, y + sTop - 1], [x + TILE, y + sTop], [x, y + sTop], wet);
     reeds(x, y + 16, -1);
   }
+  // 0.76.197: the same rule across a column, so a one-tile puddle keeps its water on the sides too.
+  const thinWE = shore.west && shore.east;
+  const wLeft = thinWE ? 1 : 3;
+  const eLeft = 16 - wLeft;
   if (shore.west) {
-    quad(ctx, [x, y], [x + 3, y], [x + 3, y + 16], [x, y + 16], sand);
-    quad(ctx, [x + 2, y], [x + 3, y], [x + 3, y + 16], [x + 2, y + 16], sandDark);
-    quad(ctx, [x + 3, y], [x + 4, y], [x + 4, y + 16], [x + 3, y + 16], wet);
-    if (rnd() > 0.4) quad(ctx, [x + 1, y + 5 + Math.floor(rnd() * 6)], [x + 2, y + 5], [x + 2, y + 6], [x + 1, y + 6], pebble);
+    quad(ctx, [x, y], [x + wLeft, y], [x + wLeft, y + 16], [x, y + 16], sand);
+    quad(ctx, [x + wLeft - 1, y], [x + wLeft, y], [x + wLeft, y + 16], [x + wLeft - 1, y + 16], sandDark);
+    quad(ctx, [x + wLeft, y], [x + wLeft + 1, y], [x + wLeft + 1, y + 16], [x + wLeft, y + 16], wet);
+    if (rnd() > 0.4) quad(ctx, [x + wLeft - 2, y + 5 + Math.floor(rnd() * 6)], [x + wLeft - 1, y + 5], [x + wLeft - 1, y + 6], [x + wLeft - 2, y + 6], pebble);
   }
   if (shore.east) {
-    quad(ctx, [x + 13, y], [x + TILE, y], [x + TILE, y + 16], [x + 13, y + 16], sand);
-    quad(ctx, [x + 13, y], [x + 14, y], [x + 14, y + TILE - 2], [x + 13, y + TILE - 2], sandDark);
-    quad(ctx, [x + 12, y], [x + 13, y], [x + 13, y + 16], [x + 12, y + 16], wet);
-    if (rnd() > 0.4) quad(ctx, [x + 14, y + 5 + Math.floor(rnd() * 6)], [x + 15, y + 5], [x + 15, y + 6], [x + 14, y + 6], pebble);
+    quad(ctx, [x + eLeft, y], [x + TILE, y], [x + TILE, y + 16], [x + eLeft, y + 16], sand);
+    quad(ctx, [x + eLeft, y], [x + eLeft + 1, y], [x + eLeft + 1, y + 16], [x + eLeft, y + 16], sandDark);
+    quad(ctx, [x + eLeft - 1, y], [x + eLeft, y], [x + eLeft, y + 16], [x + eLeft - 1, y + 16], wet);
+    if (rnd() > 0.4) quad(ctx, [x + eLeft + 1, y + 5 + Math.floor(rnd() * 6)], [x + eLeft + 2, y + 5], [x + eLeft + 2, y + 6], [x + eLeft + 1, y + 6], pebble);
   }
 }
 
