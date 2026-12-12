@@ -12205,12 +12205,10 @@ const ROUTE_HAND: Record<string, RouteHandSpec> = {
   Kitewing: { kind: 'kite', rx: 13, ry: 12, top: 22, mark: 'rings' },
   Sootclaw: { kind: 'claw', rx: 15, ry: 10, top: 34, mark: 'claws' },
   Flurrit: { kind: 'flurry', rx: 13, ry: 12, top: 30, mark: 'dots' },
-  Hollowling: { kind: 'shell', rx: 15, ry: 13, top: 30, mark: 'crack' },
   // 0.76.75: the last six of Cairn Hollow.
   Chillbug: { kind: 'curl', rx: 14, ry: 11, top: 34, mark: 'rings' },
   Frostcub: { kind: 'frostcub', rx: 15, ry: 12, top: 32, mark: 'claws' },
   Swifttail: { kind: 'swift', rx: 13, ry: 10, top: 30, mark: 'rings' },
-  Dimmoth: { kind: 'bigmoth', rx: 16, ry: 12, top: 28, mark: 'ruff' },
   Cloudpup: { kind: 'cloudpup', rx: 15, ry: 12, top: 26, mark: 'dots' },
   // 0.76.76: The Foundry Yard, by encounter weight.
   Slagmaw: { kind: 'slagmaw', rx: 18, ry: 13, top: 30, mark: 'crack' },
@@ -12237,7 +12235,6 @@ const ROUTE_HAND: Record<string, RouteHandSpec> = {
   // 0.76.79: the rest of The Ashgate.
   Snowveil: { kind: 'snowveil', rx: 15, ry: 12, top: 28, mark: 'dots' },
   Sablet: { kind: 'sablet', rx: 15, ry: 11, top: 32, mark: 'dots' },
-  Nocturne: { kind: 'nocturne', rx: 15, ry: 12, top: 26, mark: 'rings' },
   Aetherplume: { kind: 'aetherplume', rx: 16, ry: 12, top: 24, mark: 'dots' },
 };
 
@@ -15896,6 +15893,7 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
   // none of them is this route's industrial world. Their bespoke plans win instead. Delete a name from
   // this set to bring the generated sprite back.
   const SKIP_GENERATED = new Set([
+    'Dimmoth', 'Hollowling', 'Nocturne',
     'Shadeling', 'Veilpup', 'Grimlet',
     'Snowlet', 'Icikle', 'Permafrost',
     'Basaltine', 'Monolith', 'Obsidrake', 'Scoria',
@@ -15994,7 +15992,7 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
   // The Verdant evolutions follow the owner's drawn set, so their plans are bespoke and they have no
   // knob row in ROUTE_HAND: the row for a sprite with a plan of its own would only shadow it.
   const handSpec =
-    activeMode() === 'old' || VERDANT_EVO.has(species.name) || BIRD_EVO.has(species.name) || TIDE_EVO.has(species.name) || VS_EVO.has(species.name) || SLAG_EVO.has(species.name) || SLAG_LANDMARK.has(species.name) || FROST_HAND.has(species.name) || GLOOM_HAND.has(species.name)
+    activeMode() === 'old' || VERDANT_EVO.has(species.name) || BIRD_EVO.has(species.name) || TIDE_EVO.has(species.name) || VS_EVO.has(species.name) || SLAG_EVO.has(species.name) || SLAG_LANDMARK.has(species.name) || FROST_HAND.has(species.name) || GLOOM_HAND.has(species.name) || DARK_HAND.has(species.name)
       ? undefined
       : ROUTE_HAND[species.name];
   if (activeMode() !== 'old' && VERDANT_EVO.has(species.name)) {
@@ -16005,6 +16003,8 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     tideEvo(ctx);
   } else if (activeMode() !== 'old' && VS_EVO.has(species.name)) {
     voltStone(ctx);
+  } else if (activeMode() !== 'old' && DARK_HAND.has(species.name)) {
+    darkHand(ctx);
   } else if (activeMode() !== 'old' && GLOOM_HAND.has(species.name)) {
     gloomHand(ctx);
   } else if (activeMode() !== 'old' && FROST_HAND.has(species.name)) {
@@ -19207,6 +19207,244 @@ function vsCoilfang(ctx: Ctx): void {
   ctx.geo = { cx, cy: ground - 20, rx: 17, ry: 26, hx, hy, hr: 8, legTop: ground - 4, ground };
 }
 
+/* ------------------------------------------------------- the last Gloom line */
+
+/**
+ * The last of the Gloom hand plans: two whole lines (Dimmoth to Gloomwing, Hollowling to Hollowmaw)
+ * and the serpent single form, Nocturne. Each carries its own dark: soot with an ember, plum with a
+ * lilac edge, olive with bone, cold charcoal with a dull red maw, and sea-green with a mint hum.
+ */
+const DARK_HAND = new Set(['Dimmoth', 'Gloomwing', 'Hollowling', 'Hollowmaw', 'Nocturne']);
+
+/** Soot: wing ash with the ember of the wick it last drank. */
+const GL_SOOT = { base: '#483939', lit: '#7b615c', dark: '#271c1d', deep: '#151011', pale: '#ffb45c', paleDark: '#b4793b' };
+/** Dusk wing: plum black with a lilac edge, the colour of the last light in a room. */
+const GL_PLUM = { base: '#463652', lit: '#7c6493', dark: '#251c2c', deep: '#141018', pale: '#e3b6f0', paleDark: '#a279b8' };
+/** Borrowed shadow: olive grey cloth with a bone keyhole. */
+const GL_COAT = { base: '#4a5140', lit: '#7b8367', dark: '#282d22', deep: '#151812', pale: '#e8e0c8', paleDark: '#a39b7f' };
+/** Empty coat: cold charcoal with the dull red of a maw that is not a mouth. */
+const GL_MAW = { base: '#33404a', lit: '#5d7280', dark: '#1c242b', deep: '#0f1418', pale: '#c9564a', paleDark: '#8e3a34' };
+/** Night hum: sea green gone dark, lit by the note itself. */
+const GL_HUM = { base: '#2f4a46', lit: '#5e8a80', dark: '#182a28', deep: '#0c1615', pale: '#b8f0d8', paleDark: '#78a894' };
+
+/** Dimmoth: a moth the size of a hand, with wings the shape of the flame it last ate. */
+function veDimmoth(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 58;
+  const cx = 32;
+  const t = GL_SOOT;
+  const by = 30 + bob;
+  // A narrow body with two folded wings standing either side of it: a moth with its wings up, the way
+  // a moth sits on a wall. The wings hold the shape of the last flame it drank.
+  poly(g, [[cx - 2, by - 9], [cx - 11, by - 3], [cx - 10, by + 8], [cx - 2, by + 6]], t.dark);
+  poly(g, [[cx + 2, by - 9], [cx + 11, by - 3], [cx + 10, by + 8], [cx + 2, by + 6]], t.dark);
+  poly(g, [[cx - 2, by - 8], [cx - 9, by - 2], [cx - 8, by + 6], [cx - 2, by + 5]], t.base);
+  poly(g, [[cx + 2, by - 8], [cx + 9, by - 2], [cx + 8, by + 6], [cx + 2, by + 5]], t.base);
+  poly(g, [[cx - 2, by - 7], [cx - 7, by - 2], [cx - 5, by + 4], [cx - 2, by + 3]], t.lit);
+  // The body between them, and the wick of the flame it is holding, with the ember on the tip.
+  rect(g, cx - 3, by - 9, 7, 19, t.dark);
+  rect(g, cx - 2, by - 8, 5, 17, t.base);
+  rect(g, cx - 1, by - 20, 3, 12, t.deep);
+  put(g, cx, by - 21, t.pale);
+  put(g, cx, by - 22, t.paleDark);
+  // Three eye-spots, one on each wing and one on the back, each a dark ring with a pale centre.
+  for (const [dx, dy] of [[-6, 0], [6, 0], [0, 3]] as [number, number][]) {
+    ellipse(g, cx + dx, by + dy, 2, 2, t.deep);
+    put(g, cx + dx, by + dy, t.pale);
+  }
+  // The face: two eyes under a brow at the front of the body, and a small mouth below.
+  veEyes(g, cx, by + 6, 2, 2, 2, 2, t.pale);
+  veMouth(g, cx, by + 10, 1, 'flat');
+  thickLine(g, cx - 1, by - 10, cx - 5, by - 17, 1, t.lit);
+  thickLine(g, cx + 1, by - 10, cx + 5, by - 17, 1, t.lit);
+  put(g, cx - 5, by - 17, t.dark);
+  put(g, cx + 5, by - 17, t.dark);
+  veGround(g, cx - 13, cx + 13, ground, '#0d0d10');
+  ctx.geo = { cx, cy: by, rx: 11, ry: 15, hx: cx, hy: by + 6, hr: 7, legTop: by + 11, ground };
+}
+
+/** Gloomwing: a wide black moth whose wings are the shuttered window of the room it was born in. */
+function veGloomwing(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 58;
+  const cx = 32;
+  const t = GL_PLUM;
+  const by = 26 + bob;
+  // The wings: wide, flat and low, with a ragged trailing edge, so it does not match the folded flame.
+  for (const d of [-1, 1]) {
+    poly(g, [
+      [cx + d * 3, by - 4], [cx + d * 16, by - 12], [cx + d * 26, by - 6], [cx + d * 24, by + 4],
+      [cx + d * 14, by + 9], [cx + d * 4, by + 7],
+    ], t.dark);
+    poly(g, [
+      [cx + d * 4, by - 3], [cx + d * 15, by - 10], [cx + d * 24, by - 5], [cx + d * 22, by + 3],
+      [cx + d * 13, by + 7], [cx + d * 5, by + 6],
+    ], t.base);
+    // The window: a pale frame with four panes, one pane shut, cut into the wing.
+    rect(g, cx + d * 6, by - 6, d * 12, 10, t.lit);
+    rect(g, cx + d * 13, by - 2, d * 5, 6, t.deep);
+    // A torn edge: two notches, not even teeth.
+    poly(g, [[cx + d * 16, by + 6], [cx + d * 18, by + 11], [cx + d * 13, by + 8]], t.dark);
+  }
+  // The body between the wings, one mass so nothing hangs off a pixel.
+  ellipse(g, cx, by + 1, 6, 8, t.dark);
+  ellipse(g, cx, by, 4, 6, t.base);
+  poly(g, [[cx - 2, by - 5], [cx + 2, by - 5], [cx + 1, by + 1], [cx - 1, by + 1]], t.lit);
+  // The collar of stolen dusk: four soft tufts at the shoulders, pale at the tips.
+  for (const [dx, h] of [[-6, 6], [-3, 8], [2, 8], [5, 6]] as [number, number][]) {
+    poly(g, [[cx + dx - 2, by - 4], [cx + dx + 1, by - 4 - h], [cx + dx + 5, by - 3]], t.paleDark);
+    poly(g, [[cx + dx - 1, by - 4], [cx + dx + 1, by - 4 - h], [cx + dx + 2, by - 3]], t.pale);
+  }
+  // The rag tail behind, three strips of different lengths.
+  for (const [dx, len] of [[-3, 9], [0, 13], [3, 8]] as [number, number][]) {
+    rect(g, cx + dx, by + 8, 2, len, t.dark);
+    put(g, cx + dx, by + 8 + len, t.paleDark);
+  }
+  // The face: two eyes on the upper body, above the collar, and a short proboscis.
+  veEyes(g, cx, by - 1, 2, 2, 2, 2, t.pale);
+  thickLine(g, cx, by + 3, cx, by + 6, 1, t.paleDark);
+  // The faint glow it keeps at the wing edges, which is not enough to light the room.
+  for (const d of [-1, 1]) {
+    put(g, cx + d * 18, by - 8, t.pale);
+    put(g, cx + d * 22, by - 4, t.pale);
+  }
+  thickLine(g, cx - 2, by - 6, cx - 7, by - 14, 1, t.lit);
+  thickLine(g, cx + 2, by - 6, cx + 7, by - 14, 1, t.lit);
+  veGround(g, cx - 26, cx + 26, ground, '#0d0d10');
+  ctx.geo = { cx, cy: by + 2, rx: 20, ry: 12, hx: cx, hy: by - 1, hr: 8, legTop: by + 9, ground };
+}
+
+/** Hollowling: a small hollow-faced thing in a coat of borrowed shadow, with a keyhole mouth. */
+function veHollowling(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 58;
+  const cx = 32;
+  const t = GL_COAT;
+  const by = 30 + bob;
+  // Two thin legs under a coat that does not fit.
+  for (const x of [cx - 6, cx + 3]) {
+    rect(g, x, by + 12, 4, ground - by - 12, t.dark);
+    rect(g, x + 1, by + 12, 2, ground - by - 13, t.base);
+    rect(g, x, ground - 3, 5, 3, t.deep);
+  }
+  // The coat: narrow shoulders under a hood, ragged at the hem, one size too big for what is in it.
+  poly(g, [[cx - 10, by + 13], [cx - 12, by - 1], [cx - 6, by - 8], [cx + 6, by - 8], [cx + 12, by - 1], [cx + 10, by + 13]], t.dark);
+  poly(g, [[cx - 8, by + 12], [cx - 10, by - 1], [cx - 5, by - 6], [cx + 5, by - 6], [cx + 10, by - 1], [cx + 8, by + 12]], t.base);
+  poly(g, [[cx - 8, by + 12], [cx - 10, by - 1], [cx - 5, by - 6], [cx - 3, by + 2], [cx - 4, by + 12]], t.lit);
+  for (const dx of [-7, -3, 1, 5]) poly(g, [[cx + dx, by + 12], [cx + dx + 2, by + 17], [cx + dx + 4, by + 12]], t.dark);
+  // The hood: a peak over the head, its opening a dark cave, and the keyhole mouth in the cave.
+  const hx = cx;
+  const hy = by - 2;
+  poly(g, [[hx - 8, hy + 2], [hx - 6, hy - 6], [hx, hy - 11], [hx + 6, hy - 6], [hx + 8, hy + 2]], t.dark);
+  poly(g, [[hx - 7, hy + 1], [hx - 5, hy - 5], [hx, hy - 9], [hx + 5, hy - 5], [hx + 7, hy + 1]], t.base);
+  ellipse(g, hx, hy - 1, 5, 5, t.deep);
+  ellipse(g, hx - 1, hy - 4, 2, 1, t.paleDark);
+  ellipse(g, hx + 1, hy - 4, 2, 1, t.paleDark);
+  // The keyhole: a round eye and a slot below it, cut in bone, which is the mouth it has instead.
+  ellipse(g, hx, hy + 1, 1, 1, t.pale);
+  rect(g, hx, hy + 2, 1, 3, t.pale);
+  // One arm out of the sleeve, reaching for the warmest thing in the room.
+  thickLine(g, cx + 9, by + 1, cx + 15, by + 7, 3, t.dark);
+  thickLine(g, cx + 9, by + 1, cx + 15, by + 7, 1, t.base);
+  put(g, cx + 16, by + 8, t.paleDark);
+  veGround(g, cx - 18, cx + 20, ground, '#0d0d10');
+  ctx.geo = { cx, cy: by + 4, rx: 12, ry: 15, hx, hy: hy - 1, hr: 8, legTop: by + 12, ground };
+}
+
+/** Hollowmaw: a tall empty coat with a split black maw and sleeves that end in fingers. */
+function veHollowmaw(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 58;
+  const cx = 32;
+  const t = GL_MAW;
+  const by = 12 + bob;
+  // The coat: tall, straight, touching the floor, with no legs at all.
+  poly(g, [[cx - 14, ground - 2], [cx - 15, by + 18], [cx - 8, by + 2], [cx + 8, by + 2], [cx + 15, by + 18], [cx + 14, ground - 2]], t.dark);
+  poly(g, [[cx - 12, ground - 3], [cx - 13, by + 18], [cx - 7, by + 4], [cx + 7, by + 4], [cx + 13, by + 18], [cx + 12, ground - 3]], t.base);
+  poly(g, [[cx - 12, ground - 3], [cx - 13, by + 18], [cx - 7, by + 4], [cx - 5, by + 8], [cx - 6, ground - 3]], t.lit);
+  // The hood: a peak over the collar, so the coat has a head end and not a flat top.
+  poly(g, [[cx - 11, by + 4], [cx - 8, by - 5], [cx, by - 9], [cx + 8, by - 5], [cx + 11, by + 4]], t.dark);
+  poly(g, [[cx - 9, by + 3], [cx - 6, by - 4], [cx, by - 7], [cx + 6, by - 4], [cx + 9, by + 3]], t.base);
+  poly(g, [[cx - 9, by + 3], [cx - 6, by - 4], [cx, by - 7], [cx - 1, by + 1], [cx - 3, by + 3]], t.lit);
+  rect(g, cx - 10, by + 5, 21, 2, t.deep);
+  // The sleeves: wide, out to the sides, each ending in three fingers.
+  for (const d of [-1, 1]) {
+    poly(g, [[cx + d * 13, by + 8], [cx + d * 21, by + 14], [cx + d * 20, by + 20], [cx + d * 12, by + 16]], t.dark);
+    poly(g, [[cx + d * 13, by + 9], [cx + d * 20, by + 14], [cx + d * 19, by + 18], [cx + d * 12, by + 15]], t.base);
+    for (const dy of [0, 2, 4]) {
+      thickLine(g, cx + d * 20, by + 16, cx + d * 24, by + 17 + dy, 1, t.lit);
+      put(g, cx + d * 24, by + 17 + dy, t.paleDark);
+    }
+  }
+  // The maw: a split down the middle, dull red inside, two pale teeth above and below.
+  rect(g, cx - 4, by + 10, 9, 12, t.deep);
+  poly(g, [[cx - 4, by + 10], [cx + 4, by + 10], [cx + 2, by + 16], [cx - 2, by + 16]], t.pale);
+  rect(g, cx - 4, by + 18, 9, 4, t.paleDark);
+  for (const dx of [-3, 0, 3]) put(g, cx + dx, by + 18, t.pale);
+  // The eyes: two narrow pale slits above the maw, and no brow, because there is no face to hold one.
+  rect(g, cx - 6, by + 6, 4, 2, t.pale);
+  rect(g, cx + 3, by + 6, 4, 2, t.pale);
+  put(g, cx - 5, by + 6, t.deep);
+  put(g, cx + 5, by + 6, t.deep);
+  // The chorus: three small pale arcs around the hood, people who are not there.
+  for (const [x, y] of [[cx - 17, by - 2], [cx + 17, by - 2], [cx, by - 6]] as [number, number][]) {
+    put(g, x, y, t.paleDark);
+    put(g, x - 1, y + 1, t.paleDark);
+    put(g, x + 1, y + 1, t.paleDark);
+  }
+  veGround(g, cx - 24, cx + 24, ground, '#0d0d10');
+  ctx.geo = { cx, cy: by + 20, rx: 15, ry: 24, hx: cx, hy: by + 6, hr: 8, legTop: ground - 3, ground };
+}
+
+/** Nocturne: a long serpent that hums a note which makes whole rooms yawn. */
+function veNocturne(ctx: Ctx): void {
+  const { g, bob } = ctx;
+  const ground = 58;
+  const cx = 28;
+  const t = GL_HUM;
+  const by = 46 + bob;
+  // The body: one long cable in a shallow S across the floor, thick enough to hold plates.
+  const path: [number, number][] = [
+    [cx - 16, ground - 3], [cx - 8, by - 2], [cx + 1, by + 2], [cx + 10, by], [cx + 17, by - 6], [cx + 21, by - 13],
+  ];
+  for (let i = 0; i < path.length - 1; i++) {
+    const [x0, y0] = path[i];
+    const [x1, y1] = path[i + 1];
+    thickLine(g, x0, y0, x1, y1, 7, t.dark);
+    thickLine(g, x0, y0, x1, y1, 5, t.base);
+    thickLine(g, x0 - 1, y0 - 2, x1 - 1, y1 - 2, 1, t.lit);
+  }
+  // Three hum rings above the middle of the body, where the note leaves it.
+  for (const [x, y, r] of [[cx - 3, by - 7, 6], [cx + 1, by - 12, 8]] as [number, number, number][]) {
+    for (let k = -r; k <= r; k++) {
+      const dy = Math.round(Math.sqrt(Math.max(0, r * r - k * k)));
+      put(g, x + k, y - dy, t.paleDark);
+    }
+    for (let k = -r + 2; k <= r - 2; k++) {
+      const dy = Math.round(Math.sqrt(Math.max(0, r * r - k * k)));
+      put(g, x + k, y + dy, t.pale);
+    }
+  }
+  // The head: raised at the right, blunt, jaw in two parts, and the eye under a brow.
+  const hx = cx + 20;
+  const hy = by - 18;
+  poly(g, [[hx - 6, hy - 2], [hx + 6, hy - 4], [hx + 7, hy + 2], [hx - 5, hy + 4]], t.dark);
+  poly(g, [[hx - 5, hy - 1], [hx + 5, hy - 3], [hx + 6, hy + 1], [hx - 5, hy + 3]], t.base);
+  rect(g, hx - 6, hy - 4, 13, 1, t.pale);
+  veEyes(g, hx, hy - 1, 2, 2, 2, 2, t.pale);
+  rect(g, hx - 5, hy + 3, 12, 1, t.deep);
+  poly(g, [[hx - 4, hy + 4], [hx + 6, hy + 3], [hx + 5, hy + 7], [hx - 3, hy + 7]], t.dark);
+  // The note itself: five pale grains drifting off the head, not a trail of smoke.
+  for (const [x, y] of [[hx + 9, hy - 6], [hx + 12, hy - 9], [hx + 10, hy - 12], [hx + 14, hy - 4], [hx + 15, hy - 11]] as [number, number][]) {
+    put(g, x, y, t.pale);
+  }
+  // A tail tip that is a tail and not a second head: one blunt point, one pale scale.
+  poly(g, [[cx - 20, ground - 4], [cx - 24, ground - 8], [cx - 18, ground - 6]], t.dark);
+  put(g, cx - 23, ground - 8, t.paleDark);
+  veGround(g, cx - 26, cx + 28, ground, '#0d0d10');
+  ctx.geo = { cx: cx + 2, cy: by - 4, rx: 22, ry: 12, hx: hx + 1, hy: hy - 1, hr: 8, legTop: by + 3, ground };
+}
+
 /* ------------------------------------------------------- the Gloom line */
 
 /**
@@ -19253,6 +19491,10 @@ function veShadeling(ctx: Ctx): void {
   thickLine(g, cx - 14, by + 4, cx - 9, by - 3, 2, t.pale);
   thickLine(g, cx - 9, by - 3, cx - 3, by - 7, 1, t.paleDark);
   thickLine(g, cx - 1, by - 8, cx + 6, by - 4, 1, t.paleDark);
+  // The far edge: a second, colder rim, so the shape is lit from both sides and reads at 1x.
+  thickLine(g, cx + 14, by + 4, cx + 10, by - 2, 1, t.lit);
+  put(g, cx + 15, by + 6, t.paleDark);
+  put(g, cx + 11, by - 3, t.lit);
   veEyes(g, cx + 1, by - 1, 3, 3, 3, 2, t.pale);
   veMouth(g, cx + 2, by + 7, 2, 'flat');
   // Two drips off the hem, and the far edge of the shade it casts.
@@ -19277,10 +19519,14 @@ function veDuskwisp(ctx: Ctx): void {
   // The door that is not there: a pale frame, open on the dark of the hood, so the shape reads as a
   // thing standing in a doorway of its own making.
   rect(g, cx - 6, by + 8, 13, 17, t.deep);
-  rect(g, cx - 6, by + 8, 1, 17, t.pale);
-  rect(g, cx + 6, by + 8, 1, 17, t.pale);
-  rect(g, cx - 6, by + 8, 13, 1, t.pale);
-  put(g, cx + 6, by + 24, t.paleDark);
+  rect(g, cx - 6, by + 8, 1, 17, t.dark);
+  rect(g, cx + 6, by + 8, 1, 17, t.dark);
+  for (const dy of [9, 11, 13, 15, 17, 19, 21]) put(g, cx - 6, by + dy, t.paleDark);
+  for (const dy of [10, 12, 14, 16, 18, 20]) put(g, cx + 6, by + dy, t.paleDark);
+  // The top rail, broken in the middle: one corner of the door is missing.
+  rect(g, cx - 6, by + 8, 5, 1, t.paleDark);
+  rect(g, cx + 3, by + 8, 4, 1, t.paleDark);
+  put(g, cx + 6, by + 24, t.deep);
   // The hand it is practising: four short fingers at the near side, pale at the tips.
   for (const dy of [0, 3, 6]) {
     rect(g, cx - 15, by + 18 + dy, 4, 2, t.base);
@@ -19323,6 +19569,11 @@ function veVeilpup(ctx: Ctx): void {
   poly(g, [[hx - 8, hy - 1], [hx - 4, hy - 7], [hx + 4, hy - 7], [hx + 8, hy - 1], [hx + 4, hy + 1], [hx - 4, hy + 1]], t.lit);
   poly(g, [[hx - 8, hy - 1], [hx - 4, hy - 7], [hx - 1, hy - 6], [hx - 2, hy + 2], [hx - 7, hy + 2]], t.pale);
   for (const dx of [-6, -1, 4]) poly(g, [[hx + dx, hy + 1], [hx + dx + 1, hy + 5], [hx + dx + 3, hy + 1]], t.paleDark);
+  // Two notches cut up into the hem, which is what says cloth and not a helmet.
+  put(g, hx - 4, hy + 3, t.deep);
+  put(g, hx - 4, hy + 4, t.base);
+  put(g, hx + 3, hy + 3, t.deep);
+  put(g, hx + 3, hy + 4, t.base);
   // The face: two wet stones for eyes and a small mouth, low under the veil.
   veEyes(g, hx, hy + 1, 3, 2, 3, 2, t.pale);
   veMouth(g, hx + 1, hy + 5, 1, 'smile');
@@ -19338,9 +19589,12 @@ function veVeilhound(ctx: Ctx): void {
   const t = GL_HOUND;
   const by = 40 + bob;
   // The mane: five strands of fog off the shoulders and the back, pale at the tips, trailing behind.
-  for (const [dx, h] of [[-11, 5], [-7, 8], [-3, 10], [2, 9], [7, 7], [12, 4]] as [number, number][]) {
-    poly(g, [[cx + dx - 2, by - 6], [cx + dx + 1, by - 6 - h], [cx + dx + 5, by - 5]], t.paleDark);
-    poly(g, [[cx + dx - 1, by - 6], [cx + dx + 1, by - 6 - h], [cx + dx + 2, by - 5]], t.pale);
+  for (const [dx, h] of [[-10, 5], [-6, 8], [-2, 11], [3, 10], [8, 7], [12, 4]] as [number, number][]) {
+    ellipse(g, cx + dx + 1, by - 6 - Math.round(h / 2), 3, Math.round(h / 2) + 1, t.paleDark);
+    ellipse(g, cx + dx + 1, by - 6 - Math.round(h / 2), 2, Math.round(h / 2), t.pale);
+    // A curl at the tip, so the tuft is soft and not a spike.
+    put(g, cx + dx + 2, by - 6 - h, t.paleDark);
+    put(g, cx + dx + 3, by - 5 - h, t.paleDark);
   }
   // Four long legs, the stride wider than the pup's.
   for (const [x, d] of [[cx - 13, -2], [cx - 5, 1], [cx + 4, -1], [cx + 11, 2]] as [number, number][]) {
@@ -19401,16 +19655,18 @@ function veGrimlet(ctx: Ctx): void {
   rect(g, hx - 6, hy + 1, 12, 7, t.deep);
   veEyes(g, hx, hy + 3, 3, 2, 3, 2, t.pale);
   // The book: open, cream pages, held at the chest, the only warm thing on it.
-  poly(g, [[hx - 8, hy + 12], [hx - 1, hy + 10], [hx - 1, hy + 18], [hx - 8, hy + 20]], t.pale);
-  poly(g, [[hx - 1, hy + 10], [hx + 7, hy + 12], [hx + 7, hy + 20], [hx - 1, hy + 18]], t.paleDark);
-  rect(g, hx - 1, hy + 10, 1, 8, t.deep);
-  for (const dy of [12, 14, 16]) {
+  poly(g, [[hx - 8, hy + 15], [hx - 1, hy + 13], [hx - 1, hy + 21], [hx - 8, hy + 23]], t.pale);
+  poly(g, [[hx - 1, hy + 13], [hx + 7, hy + 15], [hx + 7, hy + 23], [hx - 1, hy + 21]], t.paleDark);
+  rect(g, hx - 1, hy + 13, 1, 8, t.deep);
+  for (const dy of [14, 16, 18]) {
     rect(g, hx - 7, hy + dy + 1, 5, 1, t.deep);
     rect(g, hx + 1, hy + dy + 2, 5, 1, t.deep);
   }
+  // A jaw line under the hood, now that the book is out of the way.
+  rect(g, hx - 4, hy + 7, 9, 1, t.deep);
   // The hands: two small claws under the book, holding it open.
-  rect(g, hx - 7, hy + 20, 3, 2, t.paleDark);
-  rect(g, hx + 4, hy + 20, 3, 2, t.dark);
+  rect(g, hx - 7, hy + 23, 3, 2, t.paleDark);
+  rect(g, hx + 4, hy + 23, 3, 2, t.dark);
   veGround(g, cx - 14, cx + 14, ground, '#101018');
   ctx.geo = { cx, cy: by + 16, rx: 13, ry: 22, hx, hy: hy + 3, hr: 8, legTop: ground - 6, ground };
 }
@@ -19960,8 +20216,11 @@ function veThistlewick(ctx: Ctx): void {
     // Each leaf runs out, then hooks away: two segments, so the spike curves and is not a pin.
     const mx = Math.round(cx + (dx + tx2) / 2) + (tx2 < 0 ? -1 : 1);
     const my = Math.round(by + (dy + ty2) / 2);
-    thickLine(g, cx + dx, by + dy, mx, my, 3, t.dark);
-    thickLine(g, cx + dx, by + dy, mx, my, 2, t.base);
+    thickLine(g, cx + dx, by + dy, mx, my, 4, t.dark);
+    thickLine(g, cx + dx, by + dy, mx, my, 3, t.base);
+    // The shoulder: the leaf is widest a third of the way out, then tapers to the point.
+    rect(g, cx + dx - 1, by + dy - 1, 3, 3, t.base);
+    put(g, cx + dx - 1, by + dy - 1, t.paleDark);
     thickLine(g, mx, my, cx + tx2, by + ty2, 2, t.dark);
     thickLine(g, mx, my, cx + tx2, by + ty2, 1, t.base);
     // The last two pixels turn down, which is what makes a thorn and not a pin.
@@ -20679,6 +20938,29 @@ function voltStone(ctx: Ctx): void {
   }
 }
 
+
+/** One entry point for the last Gloom hand plans. */
+function darkHand(ctx: Ctx): void {
+  switch (ctx.name) {
+    case 'Dimmoth':
+      veDimmoth(ctx);
+      return;
+    case 'Gloomwing':
+      veGloomwing(ctx);
+      return;
+    case 'Hollowling':
+      veHollowling(ctx);
+      return;
+    case 'Hollowmaw':
+      veHollowmaw(ctx);
+      return;
+    case 'Nocturne':
+      veNocturne(ctx);
+      return;
+    default:
+      veDimmoth(ctx);
+  }
+}
 
 /** One entry point for the Gloom hand plans. */
 function gloomHand(ctx: Ctx): void {

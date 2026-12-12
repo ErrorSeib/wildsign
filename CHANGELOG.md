@@ -1,3 +1,28 @@
+## [0.76.172] — The last Gloom lines, hand-drawn
+
+### Added
+- Dimmoth: a small moth with its wings up, holding the shape of the last flame it drank, wick and
+  ember included.
+- Gloomwing: a wide moth whose wings carry the shuttered window of the room it was born in, a collar
+  of stolen dusk and a faint edge glow.
+- Hollowling: a small hooded thing in a borrowed coat, with a bone keyhole for a mouth.
+- Hollowmaw: a tall empty coat with a hood, sleeves that end in fingers and a split dull-red maw.
+- Nocturne: a long serpent with three hum rings leaving its back and a note drifting off its head.
+- One material per species (soot-ember, plum-lilac, olive-bone, charcoal-red, sea-green-mint), so the
+  last five dark things hold tone steps at 1x and are not one black shape.
+- `ROUTE_HAND` rows for Hollowling, Dimmoth and Nocturne are deleted; `FORM_BY_NAME` keeps every row.
+- The Gloom family is now hand-drawn end to end.
+
+### Changed
+- Thistlewick's side leaves have a shoulder and a point, so they read as thorns.
+- Duskwisp's doorframe is broken at the top and drawn in dashes, so the body stops reading as a
+  cabinet.
+- Grimlet's book sits lower, with the jaw line clear of it.
+- Shadeling has a rim on the far edge as well as the near one.
+- Veilpup's veil has two notches in the hem, so it reads as cloth.
+- Veilhound's mane is rounded tufts with a curl, not spikes.
+- Art only: no stat, move, encounter, price, prop, person, room, tile or layout changed. No pack.
+
 ## [0.76.171] — The Gloom lines, hand-drawn
 
 ### Added
