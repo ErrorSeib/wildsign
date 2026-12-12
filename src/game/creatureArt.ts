@@ -17465,40 +17465,39 @@ function veMossheart(ctx: Ctx): void {
   const t = veTone(p);
   const ground = 60;
   const cx = 32;
-  const rimY = 26 + bob;
-  // Feet: two stubs, because the stump is heavier than the basin was.
+  const rimY = 24 + bob;
+  // Feet: two stubs, because the hill is heavier than the basin was.
   rect(g, cx - 12, ground - 5, 8, 5, t.dark);
   rect(g, cx + 4, ground - 5, 8, 5, t.dark);
   rect(g, cx - 12, ground - 1, 8, 1, INK);
   rect(g, cx + 4, ground - 1, 8, 1, INK);
-  // The trunk: a mound, rounded at the shoulder, wider at the foot than at the neck.
-  const trunk: [number, number][] = [
-    [cx - 12, rimY + 4], [cx - 14, rimY + 12], [cx - 13, ground - 6], [cx - 7, ground - 4],
-    [cx + 7, ground - 4], [cx + 13, ground - 6], [cx + 14, rimY + 12], [cx + 12, rimY + 4],
+  // The body: a slow hill, wider than it is tall, with the moss running over the shoulder.
+  const hill: [number, number][] = [
+    [cx - 15, ground - 2], [cx - 16, rimY + 12], [cx - 11, rimY + 3], [cx - 4, rimY - 1], [cx + 4, rimY - 1],
+    [cx + 11, rimY + 4], [cx + 16, rimY + 13], [cx + 15, ground - 2],
   ];
-  poly(g, trunk, t.base);
-  ellipse(g, cx, rimY + 6, 13, 7, t.base);
-  poly(g, [[cx - 11, rimY + 7], [cx - 5, rimY + 9], [cx - 5, ground - 6], [cx - 10, ground - 6]], t.lit);
-  poly(g, [[cx + 7, rimY + 9], [cx + 12, rimY + 7], [cx + 11, ground - 6], [cx + 7, ground - 6]], t.dark);
-  for (const x of [cx - 3, cx + 3]) rect(g, x, rimY + 14, 1, ground - rimY - 20, t.deep);
-  // The hollow: a small dark mouth at the top, ringed with a cut moss edge.
-  ellipse(g, cx, rimY + 2, 12, 5, t.paleDark);
-  ellipse(g, cx, rimY + 2, 12, 4, VE_GREEN.lit);
-  ellipse(g, cx, rimY + 2, 8, 3, mix('#20301d', INK, 0.4));
-  // The moss fringe, hanging off the front of the rim in five strands.
-  for (let i = -9; i <= 9; i += 4) {
-    const d = 4 + ((i + 9) % 5);
-    poly(g, [[cx + i - 2, rimY + 5], [cx + i + 2, rimY + 5], [cx + i + 1, rimY + 5 + d]], i % 2 ? VE_GREEN.base : VE_GREEN.lit);
-    put(g, cx + i + 1, rimY + 5 + d, VE_GREEN.dark);
+  poly(g, hill, t.base);
+  poly(g, [[cx - 13, ground - 4], [cx - 14, rimY + 13], [cx - 9, rimY + 5], [cx - 3, rimY + 2], [cx - 3, ground - 4]], t.lit);
+  poly(g, [[cx + 6, rimY + 3], [cx + 12, rimY + 6], [cx + 14, rimY + 14], [cx + 13, ground - 4], [cx + 6, ground - 4]], t.dark);
+  for (const x of [cx - 3, cx + 3]) rect(g, x, rimY + 16, 1, ground - rimY - 22, t.deep);
+  // The opening: a real arch in the front of the hill, with a cut moss lip around it.
+  ellipse(g, cx, ground - 11, 9, 10, t.paleDark);
+  ellipse(g, cx, ground - 11, 8, 9, mix('#20301d', INK, 0.5));
+  ellipse(g, cx, ground - 12, 6, 7, mix('#20301d', INK, 0.75));
+  for (const [ax, ay] of [[cx - 9, ground - 11], [cx + 9, ground - 11], [cx, ground - 21]] as [number, number][]) put(g, ax, ay, VE_GREEN.lit);
+  // The moss fringe over the opening.
+  for (let i = -8; i <= 8; i += 4) {
+    const d = 3 + ((i + 8) % 4);
+    poly(g, [[cx + i - 2, ground - 21], [cx + i + 2, ground - 21], [cx + i + 1, ground - 21 + d]], i % 2 ? VE_GREEN.base : VE_GREEN.lit);
   }
-  // Two leaf sprigs at the rim, one each side.
-  veBlade(g, cx - 12, rimY + 3, 8, -1, -5, 5, VE_GREEN.base, VE_GREEN.dark);
-  veBlade(g, cx + 12, rimY + 2, 8, 1, -6, 5, VE_GREEN.lit, VE_GREEN.dark);
-  // Loamling's eyes and smile, so the line reads as one creature growing.
-  veEyes(g, cx, rimY + 11, 5, 4, 4, 1, eyeIris(p));
-  veMouth(g, cx, rimY + 19, 4, 'smile');
-  veGround(g, cx - 12, cx + 12, ground);
-  ctx.geo = { cx, cy: rimY + 12, rx: 14, ry: 28, hx: cx, hy: rimY + 15, hr: 9, legTop: ground - 5, ground };
+  // Two leaf sprigs at the shoulder, one each side.
+  veBlade(g, cx - 13, rimY + 6, 8, -1, -5, 5, VE_GREEN.base, VE_GREEN.dark);
+  veBlade(g, cx + 13, rimY + 5, 8, 1, -6, 5, VE_GREEN.lit, VE_GREEN.dark);
+  // Loamling's eyes and smile above the opening, so the line reads as one creature growing.
+  veEyes(g, cx, rimY + 7, 4, 3, 4, 1, eyeIris(p));
+  veMouth(g, cx, rimY + 14, 3, 'smile');
+  veGround(g, cx - 14, cx + 14, ground);
+  ctx.geo = { cx, cy: rimY + 12, rx: 16, ry: 30, hx: cx, hy: rimY + 10, hr: 9, legTop: ground - 5, ground };
 }
 
 /**
@@ -17535,31 +17534,31 @@ function veOakenby(ctx: Ctx): void {
   ellipse(g, cx, cy + 3, 5, 4, mix('#241a12', INK, 0.2));
   rect(g, cx - 1, cy + 3, 3, 3, mix(VE_GOLD.base, VE_CREAM.dark, 0.55));
   put(g, cx, cy + 2, VE_CREAM.lit);
-  // The head: eight fat leaves around a small cream face, the sheet's rosette.
+  // The head: a short trunk neck, with six broad leaves set around it as a collar.
   const hy = cy - 15;
-  for (let i = 0; i < 8; i++) {
-    const a = -Math.PI / 2 + ((i - 3.5) / 8) * Math.PI * 2;
-    const len = 12;
+  rect(g, cx - 3, hy + 2, 7, 9, bark.base);
+  rect(g, cx - 2, hy + 2, 3, 8, bark.lit);
+  rect(g, cx + 2, hy + 3, 2, 7, bark.dark);
+  for (let i = 0; i < 6; i++) {
+    const a = -Math.PI / 2 + ((i - 2.5) / 6) * Math.PI * 2;
+    const len = 11;
     const tipX = Math.round(cx + Math.cos(a) * len);
-    const tipY = Math.round(hy + Math.sin(a) * (len - 1));
-    const wa = a + 0.5;
-    const wb = a - 0.5;
+    const tipY = Math.round(hy + Math.sin(a) * (len - 2));
+    const col = i % 2 ? VE_GREEN.base : VE_GREEN.lit;
     poly(g, [
-      [Math.round(cx + Math.cos(wa) * 3), Math.round(hy + Math.sin(wa) * 3)],
-      [Math.round(cx + Math.cos(a + 0.18) * (len - 2)), Math.round(hy + Math.sin(a + 0.18) * (len - 2))],
+      [Math.round(cx + Math.cos(a - 0.42) * 3), Math.round(hy + Math.sin(a - 0.42) * 3)],
+      [Math.round(cx + Math.cos(a - 0.2) * (len - 3)), Math.round(hy + Math.sin(a - 0.2) * (len - 3))],
       [tipX, tipY],
-      [Math.round(cx + Math.cos(a - 0.18) * (len - 2)), Math.round(hy + Math.sin(a - 0.18) * (len - 2))],
-      [Math.round(cx + Math.cos(wb) * 3), Math.round(hy + Math.sin(wb) * 3)],
-    ], i % 2 ? VE_GREEN.base : VE_GREEN.lit);
-    thickLine(g, Math.round(cx + Math.cos(a) * 9), Math.round(hy + Math.sin(a) * 9), tipX, tipY, 1, VE_GREEN.dark);
+      [Math.round(cx + Math.cos(a + 0.2) * (len - 3)), Math.round(hy + Math.sin(a + 0.2) * (len - 3))],
+      [Math.round(cx + Math.cos(a + 0.42) * 3), Math.round(hy + Math.sin(a + 0.42) * 3)],
+    ], col);
+    thickLine(g, Math.round(cx + Math.cos(a) * 4), Math.round(hy + Math.sin(a) * 4), tipX, tipY, 1, VE_GREEN.dark);
   }
-  ellipse(g, cx, hy, 5, 5, VE_CREAM.dark);
-  ellipse(g, cx, hy - 1, 4, 4, VE_CREAM.base);
-  // The face on that disc: two eyes, a small mouth.
-  veEyes(g, cx, hy - 2, 3, 3, 4, 1, eyeIris(p));
-  veMouth(g, cx, hy + 3, 2, 'smile');
+  // The face on the neck, under the leaves.
+  veEyes(g, cx, hy + 5, 2, 2, 3, 1, eyeIris(p));
+  veMouth(g, cx, hy + 9, 1, 'smile');
   veGround(g, cx - 10, cx + 10, ground, '#241a10');
-  ctx.geo = { cx, cy: hy + 4, rx: 13, ry: 30, hx: cx, hy, hr: 9, legTop: cy + 6, ground };
+  ctx.geo = { cx, cy: hy + 4, rx: 13, ry: 30, hx: cx, hy: hy + 6, hr: 9, legTop: cy + 6, ground };
 }
 
 /**
@@ -17707,14 +17706,21 @@ function veElderfrond(ctx: Ctx): void {
   ellipse(g, hx, hy, 10, 8, t.base);
   poly(g, [[hx - 10, hy], [hx - 9, hy + 6], [hx, hy + 6], [hx + 1, hy - 3]], t.lit);
   ellipse(g, hx - 6, hy + 4, 6, 4, t.pale);
-  // The mane: a long run of fronds from the brow to the tail, green with gold tips.
-  for (let i = 0; i < 7; i++) {
-    const x = cx - 17 + i * 5;
-    const y = by - 9 - (i > 2 ? 2 : 0);
-    const len = 12 - (i % 3);
-    veLeaf(g, x, y, len, 1, 3 + (i % 2), i % 2 ? VE_GREEN.base : VE_GOLD.base, VE_GREEN.dark, 0.7);
-    veLeaf(g, x, y + 4, len - 2, 1, 4, VE_GREEN.dark, VE_GREEN.dark, 0.8);
-    if (i % 2 === 0) put(g, x + len - 2, y + 3, VE_GOLD.lit);
+  // The mane: one mass from the brow over the shoulders to the tail, with cut edges and gold tips.
+  const mane: [number, number][] = [
+    [hx - 6, hy - 6], [hx + 4, hy - 9], [cx - 2, by - 12], [cx + 10, by - 12], [cx + 20, by - 8],
+    [cx + 22, by - 2], [cx + 16, by - 1], [cx + 12, by - 5], [cx + 6, by - 4], [cx + 2, by - 7], [hx + 2, hy - 2],
+  ];
+  poly(g, mane, VE_GREEN.base);
+  poly(g, [[hx - 5, hy - 6], [hx + 3, hy - 8], [cx - 3, by - 11], [cx + 8, by - 11], [cx + 6, by - 8], [hx + 1, hy - 3]], VE_GREEN.lit);
+  // The cut edge: three notches along the bottom of the mass.
+  for (const [nx, ny] of [[cx - 2, by - 8], [cx + 5, by - 7], [cx + 13, by - 6]] as [number, number][]) {
+    poly(g, [[nx, ny], [nx + 3, ny + 4], [nx + 6, ny]], VE_GREEN.dark);
+  }
+  // Gold tips along the top edge, so the mass still reads as fronds.
+  for (const [gx2, gy2] of [[cx + 1, by - 12], [cx + 9, by - 12], [cx + 17, by - 9]] as [number, number][]) {
+    put(g, gx2, gy2, VE_GOLD.lit);
+    put(g, gx2 + 1, gy2 + 1, VE_GOLD.base);
   }
   // A crown of three fronds over the brow.
   for (const [dx, len] of [[-4, 9], [2, 11], [7, 8]] as [number, number][]) {
@@ -17931,12 +17937,15 @@ function veThistlevine(ctx: Ctx): void {
   poly(g, [[cx - 14, by], [cx - 4, by - 6], [cx + 8, by - 5], [cx + 2, by + 1]], bark.lit);
   poly(g, [[cx + 3, by + 2], [cx + 14, by + 2], [cx + 10, by + 8], [cx + 2, by + 7]], bark.dark);
   poly(g, [[cx - 6, by + 3], [cx + 1, by + 2], [cx + 1, by + 8], [cx - 6, by + 8]], VE_CREAM.base);
-  // The collar of hooked thorns, grown through the shoulders.
+  // The collar of hooked thorns, grown through the shoulders: big enough to read at 1x.
   for (let i = 0; i < 5; i++) {
-    const a = -1.1 + i * 0.45;
-    const x = cx - 12 + Math.round(Math.cos(a) * 6);
-    const y = by - 4 + Math.round(Math.sin(a) * 4);
-    veThorn(g, x, y, -1, 4 + (i % 2));
+    const x = cx - 12 + i * 6;
+    const y = by - 5 - (i === 2 ? 2 : 0);
+    const dir = i < 2 ? -1 : 1;
+    const len = 7 + (i % 2);
+    poly(g, [[x - 2, y + 2], [x + dir * len, y - len], [x + 2, y + 2]], mix('#8a6a3a', INK, 0.1));
+    thickLine(g, x - 1, y + 1, x + dir * len, y - len, 1, INK);
+    put(g, x + dir * (len - 2), y - len + 2, VE_CREAM.lit);
   }
   // The head, carried low: a woody snout, two bud antlers, the family's face.
   const hx = cx - 19;
@@ -18192,9 +18201,14 @@ function veTempestrel(ctx: Ctx): void {
   // The head: low and forward, with the sheet's pale face mask and a hooked beak.
   const hx = cx - 12;
   const hy = by - 8;
-  ellipse(g, hx, hy, 6, 5, t.base);
-  ellipse(g, hx - 1, hy, 4, 4, VE_CREAM.base);
-  poly(g, [[hx - 5, hy - 5], [hx + 3, hy - 6], [hx + 3, hy - 2], [hx - 5, hy]], t.dark);
+  // The skull first: a wedge with a brow ridge, so the head reads before the mask does.
+  poly(g, [[hx - 7, hy - 3], [hx + 6, hy - 6], [hx + 7, hy + 1], [hx + 1, hy + 5], [hx - 6, hy + 3]], t.base);
+  poly(g, [[hx - 6, hy - 2], [hx + 4, hy - 4], [hx + 4, hy], [hx - 5, hy + 2]], t.lit);
+  // The dark crown cap, so the skull has a top and the mask has an edge to sit inside.
+  poly(g, [[hx - 7, hy - 3], [hx + 6, hy - 6], [hx + 6, hy - 3], [hx - 6, hy]], t.dark);
+  // The mask: a pale patch around the eye only, not the whole head.
+  ellipse(g, hx - 2, hy, 4, 3, VE_CREAM.base);
+  ellipse(g, hx - 2, hy, 3, 2, VE_CREAM.lit);
   veEyes(g, hx - 1, hy - 2, 2, 3, 3, 2, VE_GOLD.lit);
   veBeak(g, hx - 5, hy + 3, 4, 3, -1, 1, VE_GOLD.base, VE_GOLD.dark);
   // Legs tucked: two short claws under the body, still touching it.
@@ -18348,15 +18362,17 @@ function veSwoopclaw(ctx: Ctx): void {
   veBeak(g, cx + 4, hy - 1, 4, 4, 1, 1, VE_GOLD.base, VE_GOLD.dark);
   veEyes(g, cx - 1, hy - 3, 2, 3, 4, 2, VE_GOLD.lit);
   // The legs and talons, hanging, each with a stone in it: hooked, so they read as talons and not feet.
-  for (const [x, sx] of [[cx - 4, cx - 6], [cx + 4, cx + 2]] as [number, number][]) {
-    thickLine(g, x, by + 7, x, by + 13, 2, t.dark);
+  for (const [x, sx] of [[cx - 4, cx - 7], [cx + 4, cx + 1]] as [number, number][]) {
+    thickLine(g, x, by + 7, x, by + 12, 2, t.dark);
+    // The stone, small and held between the toes, so it is part of the foot.
+    poly(g, [[sx + 1, by + 19], [sx + 3, by + 15], [sx + 6, by + 16], [sx + 6, by + 20], [sx + 3, by + 21]], VE_STONE.dark);
+    poly(g, [[sx + 2, by + 18], [sx + 3, by + 16], [sx + 5, by + 17], [sx + 5, by + 19]], VE_STONE.base);
+    // The toes close on the sides of the stone, so the grip is the read.
     for (const k of [-1, 1]) {
-      thickLine(g, x, by + 13, x + k * 3, by + 16, 1, VE_GOLD.dark);
-      put(g, x + k * 3, by + 16, VE_GOLD.base);
+      thickLine(g, x, by + 12, x + k * 3, by + 16, 1, VE_GOLD.dark);
+      thickLine(g, x + k * 3, by + 16, x + k * 4, by + 20, 1, VE_GOLD.base);
+      put(g, x + k * 4, by + 20, VE_GOLD.lit);
     }
-    poly(g, [[sx, by + 18], [sx + 2, by + 15], [sx + 6, by + 16], [sx + 6, by + 20], [sx + 2, by + 21]], VE_STONE.dark);
-    thickLine(g, sx + 2, by + 16, sx + 5, by + 17, 1, VE_STONE.base);
-    thickLine(g, sx + 1, by + 16, sx + 5, by + 19, 1, VE_GOLD.base);
   }
   veGround(g, cx - 14, cx + 14, ground);
   ctx.geo = { cx, cy: by, rx: 24, ry: 26, hx: cx, hy, hr: 8, legTop: by + 8, ground };
@@ -18373,10 +18389,11 @@ function veGalecrest(ctx: Ctx): void {
   const by = 34 + bob;
   const t = VE_EAGLE;
   // The rock it stands on: two flat facets, wider than the bird's stance.
-  poly(g, [[cx - 18, ground - 1], [cx - 16, ground - 8], [cx - 8, ground - 13], [cx + 2, ground - 14], [cx + 13, ground - 11], [cx + 18, ground - 5], [cx + 16, ground - 1]], VE_STONE.dark);
-  poly(g, [[cx - 15, ground - 3], [cx - 13, ground - 9], [cx - 6, ground - 12], [cx + 4, ground - 12], [cx + 13, ground - 8], [cx + 14, ground - 3]], VE_STONE.base);
-  poly(g, [[cx - 13, ground - 9], [cx - 6, ground - 12], [cx + 2, ground - 10], [cx - 6, ground - 6]], VE_STONE.lit);
-  thickLine(g, cx - 2, ground - 3, cx + 3, ground - 9, 1, VE_STONE.dark);
+  // The crag runs out to the left of the bird, so its shoulder shows beside the body.
+  poly(g, [[cx - 25, ground - 1], [cx - 23, ground - 7], [cx - 14, ground - 10], [cx - 2, ground - 11], [cx + 12, ground - 9], [cx + 18, ground - 4], [cx + 16, ground - 1]], VE_STONE.dark);
+  poly(g, [[cx - 22, ground - 3], [cx - 20, ground - 8], [cx - 13, ground - 10], [cx - 2, ground - 10], [cx + 11, ground - 8], [cx + 14, ground - 3]], VE_STONE.base);
+  poly(g, [[cx - 20, ground - 8], [cx - 13, ground - 10], [cx - 5, ground - 8], [cx - 13, ground - 5]], VE_STONE.lit);
+  thickLine(g, cx - 7, ground - 3, cx - 2, ground - 8, 1, VE_STONE.dark);
   // Legs: heavy, feathered to the ankle, with talons curled over the rock.
   for (const [x, d] of [[cx - 6, -2], [cx + 3, 2]] as [number, number][]) {
     poly(g, [[x, by + 10], [x + 5, by + 10], [x + 5 + d, ground - 10], [x + d, ground - 10]], t.base);
@@ -18399,12 +18416,10 @@ function veGalecrest(ctx: Ctx): void {
   const hy = by - 12;
   ellipse(g, cx, hy, 8, 7, t.base);
   ellipse(g, cx - 1, hy - 1, 6, 5, VE_CREAM.base);
-  for (let i = 0; i < 4; i++) {
-    const x = cx - 5 + i * 3;
-    const h = 5 + (i % 2 ? 2 : 0);
-    poly(g, [[x, hy - 4], [x + 1, hy - 4 - h], [x + 3, hy - 4]], VE_STONE.dark);
-    thickLine(g, x, hy - 4, x + 1, hy - 4 - h, 1, INK);
-  }
+  // One swept fin with three notches, so the crest reads as a crest and not a haystack.
+  poly(g, [[cx - 6, hy - 4], [cx - 3, hy - 14], [cx + 1, hy - 9], [cx + 3, hy - 16], [cx + 6, hy - 8], [cx + 8, hy - 12], [cx + 8, hy - 4]], VE_STONE.dark);
+  poly(g, [[cx - 5, hy - 5], [cx - 3, hy - 12], [cx + 1, hy - 8], [cx + 3, hy - 14], [cx + 5, hy - 7], [cx + 7, hy - 10], [cx + 7, hy - 5]], VE_STONE.base);
+  thickLine(g, cx - 5, hy - 5, cx - 3, hy - 12, 1, VE_STONE.lit);
   // The beak: a heavy yellow hook, and the fierce brow above it.
   veBeak(g, cx + 7, hy - 1, 7, 4, 1, 1, VE_GOLD.base, VE_GOLD.dark);
   veEyes(g, cx - 1, hy - 3, 2, 3, 4, 2, VE_GOLD.lit);
@@ -18609,45 +18624,40 @@ function veSlitherfin(ctx: Ctx): void {
   const t = TE_TEAL;
   const hx = 36;
   const hy = 20 + bob;
-  const pts: [number, number][] = [[44, ground - 3], [45, 50 + bob], [36, 46 + bob], [26, 44 + bob], [23, 36 + bob], [28, 29 + bob], [hx - 2, hy + 5]];
-  for (let i = 0; i < pts.length - 1; i++) {
-    const [x1, y1] = pts[i];
-    const [x2, y2] = pts[i + 1];
-    thickLine(g, x1, y1, x2, y2, i < 2 ? 7 : i < 4 ? 6 : 5, t.base);
-    thickLine(g, x1 - 1, y1 - 1, x2 - 1, y2 - 1, 4, t.lit);
-    thickLine(g, x1 + 2, y1, x2 + 2, y2, 1, t.dark);
-  }
-  // The pale belly, down the inner side of the coil.
-  for (let i = 0; i < pts.length - 1; i++) {
-    const [x1, y1] = pts[i];
-    const [x2, y2] = pts[i + 1];
-    thickLine(g, x1 - 3, y1 - 1, x2 - 3, y2 - 1, 1, VE_GOLD.base);
+  // The coil: one true loop on the ground, so the body passes over itself.
+  vsRing(g, 30, ground - 10, 13, 6 + bob, 5, t.base, t.lit, t.dark);
+  // The tail end, lying out of the loop to the left.
+  thickLine(g, 17, ground - 10, 10, ground - 6, 4, t.base);
+  poly(g, [[9, ground - 8], [4, ground - 12], [5, ground - 3], [10, ground - 3]], t.dark);
+  // The neck climbs out of the loop on the right and crosses over its top.
+  thickLine(g, 40, ground - 12, 38, ground - 24, 6, t.base);
+  thickLine(g, 39, ground - 12, 37, ground - 24, 3, t.lit);
+  thickLine(g, 38, ground - 24, hx - 1, hy + 5, 5, t.base);
+  thickLine(g, 37, ground - 24, hx - 2, hy + 5, 2, t.lit);
+  // The pale belly, down the inner side of the loop.
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    put(g, 30 + Math.round(Math.cos(a) * 10), ground - 10 + Math.round(Math.sin(a) * 3), VE_GOLD.base);
   }
   // Fin plates along the outer side: the current the species carries.
-  for (const [x, y, dir] of [[37, 47, 1], [29, 40, -1], [27, 31, -1], [34, 24, 1]] as [number, number, number][]) {
-    veBlade(g, x + dir * 3, y, 5, dir, -1, 2, t.dark, INK);
-    put(g, x + dir * 8, y - 1, VE_GOLD.base);
+  for (const [x, y, dir] of [[16, ground - 12, -1], [20, ground - 18, -1], [44, ground - 14, 1], [41, ground - 22, 1]] as [number, number, number][]) {
+    veBlade(g, x, y, 5, dir, -1, 2, t.dark, INK);
+    put(g, x + dir * 6, y - 1, VE_GOLD.base);
   }
-  // The tail blade, flat at the bottom.
-  poly(g, [[39, ground - 4], [49, ground - 8], [51, ground - 2], [41, ground - 1]], t.dark);
-  put(g, 48, ground - 6, t.lit);
   // The head: a fish's head with a snout to the left, the jaw in two parts.
   ellipse(g, hx, hy, 6, 6, t.base);
   ellipse(g, hx - 1, hy - 1, 4, 4, t.lit);
-  // Upper jaw, pushed forward.
-  poly(g, [[hx - 7, hy - 1], [hx + 2, hy - 3], [hx + 2, hy + 2], [hx - 7, hy + 2]], t.base);
-  poly(g, [[hx - 8, hy + 1], [hx - 5, hy + 1], [hx - 2, hy + 4], [hx - 7, hy + 3]], mix(t.dark, VE_MAROON.dark, 0.4));
-  // Lower jaw, hinged under the head.
-  poly(g, [[hx - 7, hy + 4], [hx + 1, hy + 4], [hx - 1, hy + 8], [hx - 6, hy + 8]], t.dark);
-  thickLine(g, hx - 7, hy + 4, hx + 1, hy + 4, 1, VE_GOLD.base);
-  for (const tx of [hx - 6, hx - 3]) rect(g, tx, hy + 2, 1, 2, EYE_W);
-  // The crest: three plates off the crown, laid back, not out.
+  poly(g, [[hx - 7, hy - 2], [hx + 2, hy - 3], [hx + 2, hy + 1], [hx - 7, hy + 1]], t.base);
+  thickLine(g, hx - 7, hy + 1, hx + 2, hy + 1, 1, VE_GOLD.base);
+  poly(g, [[hx - 7, hy + 2], [hx + 1, hy + 2], [hx - 1, hy + 5], [hx - 6, hy + 5]], mix(VE_MAROON.dark, INK, 0.55));
+  poly(g, [[hx - 7, hy + 5], [hx, hy + 6], [hx - 1, hy + 9], [hx - 6, hy + 9]], t.dark);
+  for (const tx of [hx - 6, hx - 4, hx - 2]) rect(g, tx, hy + 2, 1, 2, EYE_W);
   for (const [dx, len] of [[1, 6], [4, 5], [6, 4]] as [number, number][]) {
     veBlade(g, hx + dx, hy - 5, len, 1, -5, 2, VE_GOLD.base, VE_GOLD.dark);
   }
   veEyes(g, hx - 2, hy - 2, 2, 2, 3, 2, VE_GOLD.lit);
-  veGround(g, 20, 51, ground);
-  ctx.geo = { cx: 32, cy: 40 + bob, rx: 17, ry: 22, hx, hy, hr: 7, legTop: ground - 4, ground };
+  veGround(g, 4, 46, ground);
+  ctx.geo = { cx: 30, cy: ground - 10, rx: 18, ry: 26, hx, hy, hr: 7, legTop: ground - 4, ground };
 }
 
 /**
@@ -18744,47 +18754,51 @@ function veCoralcrest(ctx: Ctx): void {
   const ground = 60;
   const cx = 32;
   const t = TE_CORAL;
-  const ty = ground - 14 + bob;
+  const ty = ground - 12 + bob;
   // Four short spurs at the foot, touching the ground, so the thicket walks.
   for (const [x, d] of [[cx - 11, -3], [cx - 4, -1], [cx + 3, 1], [cx + 9, 3]] as [number, number][]) {
     poly(g, [[x, ty + 5], [x + 5, ty + 5], [x + 5 + d, ground - 1], [x + 2 + d, ground - 1]], t.dark);
     put(g, x + 4 + d, ground - 2, t.base);
   }
-  // The trunk: the oldest growth, one mass, so the branches have something to grow out of.
-  ellipse(g, cx, ty, 14, 11, t.dark);
-  ellipse(g, cx - 1, ty - 1, 12, 10, t.base);
+  // The trunk: the oldest growth, one mass, with the face in it.
+  ellipse(g, cx, ty, 13, 9, t.dark);
+  ellipse(g, cx - 1, ty - 1, 11, 8, t.base);
   ellipse(g, cx - 3, ty - 4, 6, 4, t.lit);
-  // Six branches, each starting inside the trunk and forking once to a pale tip.
-  const arms: [number, number, number, number][] = [
-    [cx - 7, ty - 4, cx - 14, ty - 11],
-    [cx - 3, ty - 6, cx - 6, ty - 16],
-    [cx + 2, ty - 6, cx + 4, ty - 17],
-    [cx + 7, ty - 4, cx + 14, ty - 12],
-    [cx - 9, ty - 1, cx - 16, ty - 4],
-    [cx + 9, ty - 1, cx + 16, ty - 5],
+  // Two side stems, one each side of the trunk, each forking twice: a thicket, not a starburst.
+  const stems: [number, number, number, number][] = [
+    [cx - 8, ty - 4, cx - 15, ty - 16],
+    [cx + 8, ty - 4, cx + 15, ty - 17],
   ];
-  for (const [x1, y1, x2, y2] of arms) {
-    const mx = Math.round((x1 + x2) / 2) + (x2 > x1 ? 2 : -2);
+  for (const [x1, y1, x2, y2] of stems) {
+    const mx = Math.round((x1 + x2) / 2) + (x2 > x1 ? 3 : -3);
     const my = Math.round((y1 + y2) / 2);
-    thickLine(g, x1, y1, mx, my, 3, t.dark);
-    thickLine(g, mx, my, x2, y2, 3, t.dark);
-    thickLine(g, x1, y1, mx, my, 2, t.base);
-    thickLine(g, mx, my, x2, y2, 2, t.base);
-    ellipse(g, x2, y2, 2, 2, t.base);
+    thickLine(g, x1, y1, mx, my, 4, t.dark);
+    thickLine(g, x1, y1, mx, my, 3, t.base);
+    thickLine(g, mx, my, x2, y2, 4, t.dark);
+    thickLine(g, mx, my, x2, y2, 3, t.base);
+    ellipse(g, x2, y2, 3, 3, t.base);
     put(g, x2 - 1, y2 - 1, t.lit);
-    const fx = Math.round((x1 + x2) / 2);
-    const fy = Math.round((y1 + y2) / 2);
-    const dir = x2 >= x1 ? 1 : -1;
-    thickLine(g, fx, fy, fx + dir * 5, fy - 5, 2, t.base);
-    put(g, fx + dir * 5, fy - 6, t.lit);
+    // Two forks off the bend, both rooted in the stem.
+    const dir = x2 > x1 ? 1 : -1;
+    for (const [fx, fy] of [[mx + dir * 6, my - 5], [mx + dir * 3, my - 9]] as [number, number][]) {
+      thickLine(g, mx, my, fx, fy, 3, t.dark);
+      thickLine(g, mx, my, fx, fy, 2, t.base);
+      put(g, fx, fy - 1, t.lit);
+    }
   }
-  // The hollows the fish live in: two dark pockets in the trunk.
-  ellipse(g, cx - 6, ty + 2, 2, 2, mix(t.dark, INK, 0.4));
-  ellipse(g, cx + 7, ty + 1, 2, 1, mix(t.dark, INK, 0.4));
+  // A short crown of three tips between the stems, so the top is a thicket and not a stalk.
+  for (const [dx, dy] of [[-4, -12], [0, -14], [4, -12]] as [number, number][]) {
+    thickLine(g, cx, ty - 6, cx + dx, ty + dy, 3, t.dark);
+    thickLine(g, cx, ty - 6, cx + dx, ty + dy, 2, t.base);
+    put(g, cx + dx, ty + dy - 1, t.lit);
+  }
+  // The hollows the fish live in: two small dark pockets in the trunk.
+  ellipse(g, cx - 7, ty + 2, 2, 2, mix(t.dark, INK, 0.35));
+  ellipse(g, cx + 7, ty + 2, 2, 1, mix(t.dark, INK, 0.35));
   // The face, worn into the oldest growth: two eyes with brows and a mouth crack.
   veEyes(g, cx - 1, ty - 5, 2, 2, 3, 1, VE_CREAM.lit);
-  veMouth(g, cx - 1, ty + 2, 1, 'flat');
-  veGround(g, cx - 15, cx + 15, ground, '#10262a');
+  veMouth(g, cx - 1, ty + 3, 1, 'flat');
+  veGround(g, cx - 16, cx + 16, ground, '#10262a');
   ctx.geo = { cx, cy: ty, rx: 20, ry: 24, hx: cx - 1, hy: ty - 6, hr: 8, legTop: ty + 5, ground };
 }
 
@@ -19057,32 +19071,39 @@ function vsTitanslate(ctx: Ctx): void {
   const ground = 60;
   const cx = 32;
   const t = VS_SLATE;
-  const by = 38 + bob;
+  const by = 40 + bob;
   // Four column legs, straight, with a gap under the belly.
   for (const [x, w] of [[cx - 17, 7], [cx - 9, 6], [cx + 3, 6], [cx + 11, 7]] as [number, number][]) {
-    rect(g, x, by + 10, w, ground - by - 10, t.dark);
-    rect(g, x + 1, by + 10, w - 2, ground - by - 12, t.base);
+    rect(g, x, by + 8, w, ground - by - 8, t.dark);
+    rect(g, x + 1, by + 8, w - 2, ground - by - 10, t.base);
     rect(g, x, ground - 4, w, 4, t.dark);
     put(g, x + 1, ground - 4, t.lit);
   }
-  // The trunk: one mass with stepped plates down the back, not stacked boxes.
-  rect(g, cx - 18, by - 8, 36, 18, t.dark);
-  rect(g, cx - 17, by - 7, 34, 16, t.base);
-  rect(g, cx - 15, by - 6, 26, 5, t.lit);
-  rect(g, cx - 17, by + 7, 34, 2, t.dark);
-  for (const [dx, w, h] of [[-10, 8, 3], [-1, 10, 4], [7, 8, 3]] as [number, number, number][]) {
-    rect(g, cx + dx, by - 14 - h, w, h, t.base);
-    rect(g, cx + dx, by - 14 - h, w, 1, t.lit);
-    rect(g, cx + dx, by - 14 - 1, w, 1, t.dark);
+  // The trunk: a quarry face, wider at the shoulders than at the hips.
+  const trunk: [number, number][] = [
+    [cx - 19, by + 8], [cx - 20, by - 2], [cx - 16, by - 9], [cx + 6, by - 9], [cx + 14, by - 4], [cx + 15, by + 8],
+  ];
+  poly(g, trunk, t.dark);
+  poly(g, [[cx - 18, by + 7], [cx - 19, by - 1], [cx - 15, by - 8], [cx + 5, by - 8], [cx + 12, by - 3], [cx + 13, by + 7]], t.base);
+  poly(g, [[cx - 17, by + 5], [cx - 18, by - 1], [cx - 14, by - 6], [cx - 4, by - 6], [cx - 6, by + 4]], t.lit);
+  // Three steps up the back, each overhanging the one behind it, so the back is a stair and not a wall.
+  for (const [dx, w, h] of [[-14, 9, 4], [-6, 10, 6], [3, 9, 8]] as [number, number, number][]) {
+    rect(g, cx + dx, by - 9 - h, w, h, t.base);
+    rect(g, cx + dx, by - 9 - h, w, 1, t.lit);
+    rect(g, cx + dx, by - 9 - 1, w, 1, t.dark);
+    put(g, cx + dx + w - 1, by - 9 - h + 1, t.dark);
   }
-  // The head: a block with a heavy brow slab, set on a short neck so it is not a wall.
-  const hy = by - 18;
-  rect(g, cx - 4, hy + 7, 9, 5, t.dark);
+  // The head: a block under a brow slab, with a jaw that overhangs the chest.
+  const hy = by - 20;
+  rect(g, cx - 5, hy + 6, 10, 4, t.dark);
   rect(g, cx - 8, hy - 5, 17, 12, t.base);
   rect(g, cx - 7, hy - 4, 15, 3, t.lit);
   rect(g, cx - 9, hy - 8, 19, 4, t.base);
   rect(g, cx - 9, hy - 8, 19, 1, t.lit);
-  rect(g, cx - 5, hy + 6, 11, 3, t.dark);
+  // The jaw: one slab pushed out past the face, with a dark undercut, so it overhangs.
+  poly(g, [[cx - 12, hy + 5], [cx + 8, hy + 5], [cx + 7, hy + 9], [cx - 11, hy + 9]], t.base);
+  rect(g, cx - 12, hy + 9, 19, 2, mix(t.dark, INK, 0.5));
+  rect(g, cx - 11, hy + 6, 17, 1, t.lit);
   // The face: two deep-set eyes under the brow, and the mouth as two slabs with a crack.
   for (const [ex, d] of [[cx - 3, -1], [cx + 2, 1]] as [number, number][]) {
     rect(g, ex, hy - 1, 3, 3, mix(t.dark, INK, 0.5));
@@ -19090,14 +19111,13 @@ function vsTitanslate(ctx: Ctx): void {
     thickLine(g, ex - 1, hy - 3, ex + 3, hy - 3, 1, t.dark);
   }
   rect(g, cx - 4, hy + 2, 9, 1, mix(t.dark, INK, 0.6));
-  rect(g, cx - 3, hy + 4, 7, 1, t.lit);
   // Loose flat stones shed at the feet.
-  for (const [x, y, w] of [[cx - 20, ground - 3, 6], [cx + 12, ground - 2, 5], [cx - 24, ground - 1, 4]] as [number, number, number][]) {
+  for (const [x, y, w] of [[cx - 22, ground - 3, 6], [cx + 13, ground - 2, 5], [cx - 26, ground - 1, 4]] as [number, number, number][]) {
     rect(g, x, y, w, 2, t.dark);
     rect(g, x, y, w, 1, t.base);
   }
-  veGround(g, cx - 22, cx + 20, ground, '#1d1d1a');
-  ctx.geo = { cx, cy: by, rx: 20, ry: 26, hx: cx, hy, hr: 10, legTop: by + 10, ground };
+  veGround(g, cx - 24, cx + 20, ground, '#1d1d1a');
+  ctx.geo = { cx, cy: by, rx: 20, ry: 28, hx: cx, hy, hr: 10, legTop: by + 8, ground };
 }
 
 /**

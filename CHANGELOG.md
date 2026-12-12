@@ -1,3 +1,15 @@
+## [0.76.164] — Ten Route 1 shapes fixed at the cause
+
+### Changed
+- The ten Route 1 shapes whose fault was the shape itself are rebuilt, each at the cause and not patched over:
+  Titanslate gets a stepped back and an overhanging jaw, Slitherfin a true crossing loop, Coralcrest two side stems
+  that fork, Tempestrel a skull with the pale mask inside it, Swoopclaw stones held between the toes, Galecrest a
+  shaped crest and a crag that shows, Mossheart a slow hill with a real opening, Elderfrond a mane drawn as one mass
+  with cut edges, Oakenby leaves on a trunk neck, and Thistlevine a thorn collar that reads at 1x.
+- Every pose and animal that already worked is kept, and every face keeps the family read: an eye with a white, a
+  pupil and a lit pixel, a brow each, and a mouth or jaw of two parts.
+- Art only: no stat, move, encounter, price, prop, person, room, tile or layout changed. No pack.
+
 ## [0.76.163] — The Volt and Stone Route 1 evolutions follow the drawn sheet
 
 ### Changed
