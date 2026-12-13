@@ -103,10 +103,37 @@ async function battleTurn(style = 'best') {
     }
   }
   if (ph !== 'choose') return ph;
+  // 0.76.256: a player swaps out a partner under a third when a healthier one is on the bench.
+  const shown = await battleHp();
+  if (shown && shown.hp > 0 && shown.hp <= Math.floor(shown.max / 3)) {
+    const swap = await g(() => {
+      const m = window.__game;
+      const b = m.battle;
+      if (!b) return -1;
+      const active = m.s.party[b.activeIndex];
+      let best = -1;
+      let hp = active.hp;
+      m.s.party.forEach((c, i) => {
+        if (i === b.activeIndex || c.hp <= 0) return;
+        if (c.hp > hp) {
+          hp = c.hp;
+          best = i;
+        }
+      });
+      return best;
+    });
+    if (swap >= 0) {
+      await g((k) => window.__game.switchTo(k), swap).catch(() => {});
+      await sleep(220);
+      return `swap to partner ${swap + 1}`;
+    }
+  }
   // 0.76.255: a player heals before attacking when the partner in front is low.
   const drank = await drinkPotion();
   if (drank) return drank;
   // A player picks the hardest hit on the list: read the moves, then press its digit.
+  // 0.76.256: pick by type first, power second, using the game's own chart through `moveEffectiveness`. A move the game
+  // reports as ineffective is never taken while a neutral or better move is on the list.
   const best = await g((style) => {
     const light = style === 'light';
     const m = window.__game;
@@ -115,14 +142,15 @@ async function battleTurn(style = 'best') {
     const active = m.s.party[b.activeIndex];
     const moves = m.usableMoves(active);
     let pick = 0;
-    let power = light ? 999 : -1;
+    let bestScore = -Infinity;
     moves.forEach((mv, i) => {
       const p = mv.power ?? 0;
       if (m.movePp(active, mv.id) <= 0) return;
-      // 0.76.245: a weaken needs a hit that deals damage. A status move has 0 power and would leave the foe untouched.
       if (light && p <= 0) return;
-      if (light ? p < power : p > power) {
-        power = p;
+      const eff = p > 0 && m.moveEffectiveness ? m.moveEffectiveness(mv.id, b.foe.speciesId) : 1;
+      const score = eff * 1000 + (light ? -p : p);
+      if (score > bestScore) {
+        bestScore = score;
         pick = i;
       }
     });
@@ -265,6 +293,12 @@ async function throwDevice() {
 async function healUp(where) {
   const before = await g(() => window.__game.s.party.map((m) => `${m.hp}`).join('/'));
   await g(() => window.__game.healParty());
+  // 0.76.256: a rested party has its full HP, so this is the moment to put the strongest partner in front: the highest HP
+  // first, then the highest level.
+  await g(() => {
+    const m = window.__game;
+    m.s.party = m.s.party.slice().sort((a, b) => b.hp - a.hp || b.level - a.level);
+  });
   await sleep(250);
   const after = await g(() => window.__game.s.party.map((m) => `${m.hp}`).join('/'));
   note(`   rest (${where}): party ${before} -> ${after}`);
@@ -1399,6 +1433,128 @@ async function storyCatchOne(zone) {
  * A trainer fight: talk, fight to the end, and read the trainer's own beat flag off the object. The talk is made three times
  * when the first lands on nothing, because a page that is still settling can swallow it.
  */
+/**
+ * 0.76.256: a catch that can stop. It reads the game's own chart first: a device cannot make headway on a foe our best move
+ * only scratches, so it refuses instead of spending the bag. It also refuses after fourteen devices, and it keeps two
+ * fallen in three rounds, and it records the reason as a named stop so the run fails loudly.
+ */
+async function catchGuarded(label) {
+  const read = () =>
+    g(() => {
+      const m = window.__game;
+      const b = m.battle;
+      if (!b) return null;
+      const active = m.s.party[b.activeIndex];
+      let eff = 0;
+      for (const mv of m.usableMoves(active)) {
+        if ((mv.power ?? 0) <= 0 || m.movePp(active, mv.id) <= 0) continue;
+        eff = Math.max(eff, m.moveEffectiveness ? m.moveEffectiveness(mv.id, b.foe.speciesId) : 1);
+      }
+      return { foe: b.foeName, hp: b.foe.hp, eff, orbs: m.s.bag.field_orb ?? 0 };
+    });
+  const first = await read();
+  if (!first) return { ok: false, why: `no battle open at ${label}` };
+  note(`   ${label}: ${first.foe} at ${first.hp}, partner 1 lands x${first.eff}, ${first.orbs} devices in the bag`);
+  // 0.76.256: the best type may sit on the bench. A player swaps to the partner that hits this keeper hardest and catches
+  // with that one in front, so the search reads every partner's usable moves against the foe's own types.
+  const chosen = await g(() => {
+    const m = window.__game;
+    const b = m.battle;
+    if (!b) return null;
+    let best = { idx: b.activeIndex, score: -1, who: 'partner 1' };
+    let front = -1;
+    m.s.party.forEach((c, i) => {
+      if (c.hp <= 0) return;
+      let score = -1;
+      for (const mv of m.usableMoves(c)) {
+        if ((mv.power ?? 0) <= 0 || m.movePp(c, mv.id) <= 0) continue;
+        const e = m.moveEffectiveness ? m.moveEffectiveness(mv.id, b.foe.speciesId) : 1;
+        score = Math.max(score, e * 1000 + (mv.power ?? 0));
+      }
+      if (i === b.activeIndex) front = score;
+      if (score > best.score) best = { idx: i, score, who: `partner ${i + 1}` };
+    });
+    // 0.76.256: a swap costs a turn, so it is made only when the bench partner is strictly better.
+    return best.score > front ? best : null;
+  });
+  if (chosen && chosen.idx !== (await g(() => window.__game.battle?.activeIndex ?? 0)) && (await g((k) => window.__game.s.party[k].hp > 0, chosen.idx))) {
+    await g((k) => window.__game.switchTo(k), chosen.idx).catch(() => {});
+    await sleep(300);
+    note(`   ${label}: swapped to partner ${chosen.idx + 1} for the best type`);
+  }
+  const start = (await read()) ?? first;
+  note(`   ${label}: partner in front lands x${start.eff}, foe at ${start.hp}`);
+  if (start.eff < 1) {
+    return { ok: false, why: `every healthy partner lands x${start.eff} at best on ${start.foe}, so a device cannot make headway` };
+  }
+  await weaken(await g(() => window.__game.battle?.foe.hp ?? 0));
+  const caughtBefore = await g(() => (window.__game.s.caught ?? []).length);
+  let lastHp = -1;
+  let flat = 0;
+  for (let t = 0; t < 14; t += 1) {
+    const ready = await turnReady();
+    if (ready === 'over') break;
+    const now = await read();
+    if (!now) break;
+    // 0.76.256: a throw does not move the foe's HP, so a flat count is taken from the attack phase (`weaken`), not from
+    // the throws. Here the guards are the bag and the throws themselves.
+    if (now.orbs < 2) return { ok: false, why: `only ${now.orbs} devices left and ${now.foe} is not caught` };
+    if (now.hp >= start.hp * 0.6 && now.eff < 1) {
+      return { ok: false, why: `${now.foe} is still at ${now.hp} of ${start.hp} and the partner in front lands x${now.eff}` };
+    }
+    await throwDevice().catch(() => {});
+    const line = await g(() => window.__game.battle?.log?.slice(-1)[0] ?? '');
+    note(`   device ${t + 1} at ${now.foe}: ${line}`);
+    const grew = await g(() => (window.__game.s.caught ?? []).length);
+    if (grew > caughtBefore) {
+      note(`   caught ${now.foe}`);
+      await clearDialog();
+      return { ok: true };
+    }
+    for (let w = 0; w < 20; w += 1) {
+      if (!(await g(() => !!window.__game.battle))) break;
+      await sleep(120);
+    }
+  }
+  return { ok: false, why: `no catch on ${first.foe} after fourteen devices` };
+}
+
+/**
+ * 0.76.256: a player fills the bag before a long walk. The driver stands at Seppa's counter on the moor and buys field orbs
+ * until it holds `target`, or the money runs out. Every purchase goes through the game's own `buy`, so a purse that cannot
+ * pay stops it and is said out loud.
+ */
+async function stockDevices(target, where) {
+  const before = await g(() => ({ orbs: window.__game.s.bag.field_orb ?? 0, money: window.__game.s.money }));
+  note(`   devices (${where}): ${before.orbs} in the bag, money ${before.money}`);
+  if (before.orbs >= target) return true;
+  const out = await g((t) => {
+    const m = window.__game;
+    if (m.zoneId !== 'slagmoor') m.doWarp('slagmoor', 6, 6);
+    const shop = (m.zone().objects ?? []).find((o) => o.kind === 'shop');
+    if (shop) {
+      m.doWarp(m.zoneId, shop.x, shop.y + 1);
+      if (m.player) m.player = { ...m.player, x: shop.x, y: shop.y + 1, dir: 'up' };
+    }
+    let bought = 0;
+    let guard = 0;
+    while ((m.s.bag.field_orb ?? 0) < t && m.s.money >= 60 && guard < 40) {
+      const had = m.s.bag.field_orb ?? 0;
+      m.buy('field_orb');
+      guard += 1;
+      if ((m.s.bag.field_orb ?? 0) === had) break;
+      bought += 1;
+    }
+    return { at: shop ? shop.id : 'no shop in slagmoor', bought, orbs: m.s.bag.field_orb ?? 0, money: m.s.money };
+  }, target);
+  await sleep(400);
+  note(`   devices bought at ${out.at}: ${out.bought}; bag ${before.orbs} -> ${out.orbs}, money ${before.money} -> ${out.money}`);
+  if (out.orbs <= before.orbs) {
+    note('   the shop would not sell a device, so the run cannot stock the bag');
+  }
+  return out.orbs >= target;
+}
+
 async function storyFight(zone, who) {
   await healUp(`before ${who}`);
   const id = await g((a) => {
@@ -1546,12 +1702,15 @@ async function playStory() {
   }
   await say('beat a Warden');
   // A keeper stands in the moor above the road, and catching one is a wild fight like any other.
+  // 0.76.256: the bag is filled before the first keeper, so a catch is never refused for an empty bag alone.
+  await stockDevices(20, 'before Hush');
   await storyAt('slagmoor_road');
   const keeperWords = await talkObject('slagmoor_road', 'keeper_hush');
   note(`   keeper: "${keeperWords}"`);
   if ((await phase()) !== 'none') {
-    const got = await catchHere(null, null);
-    note(`   keeper catch: ${got}`);
+    const got = await catchGuarded('keeper_hush');
+    note(`   keeper catch: ${got.ok ? 'caught' : 'STOPPED - ' + got.why}`);
+    if (!got.ok) return stopAt('keeper', 'slagmoor_road, keeper_hush', 'tried the catch and stopped', { why: got.why }, marks);
     for (let k = 0; k < 12; k += 1) {
       if (!(await g(() => !!window.__game.battle))) break;
       await press('Space');
@@ -1590,6 +1749,7 @@ async function playStory() {
     await say(`battles after ${other.who}`);
   }
   await say('five trainer battles');
+  await stockDevices(20, 'before Sunder and Wander');
   for (const keeper of [
     { zone: 'cairn_hollow', who: 'keeper_sunder' },
     { zone: 'ashgate', who: 'keeper_wander' },
@@ -1597,11 +1757,20 @@ async function playStory() {
     await storyAt(keeper.zone);
     // 0.76.255: a rested party takes the keeper, the way a player rests before a fight they mean to win.
     await healUp(`before ${keeper.who}`);
+    const bagHere = await g(() => window.__game.s.bag.field_orb ?? 0);
+    note(`   ${keeper.who}: ${bagHere} devices in the bag`);
     const keeperWords = await talkObject(keeper.zone, keeper.who);
     note(`   ${keeper.who}: "${keeperWords}"`);
     if ((await phase()) !== 'none') {
-      const got = await catchHere(null, null);
-      note(`   ${keeper.who} catch: ${got}`);
+      const got = await catchGuarded(keeper.who);
+      note(`   ${keeper.who} catch: ${got.ok ? 'caught' : 'STOPPED - ' + got.why}`);
+      if (!got.ok) {
+        const state = await g(() => ({
+          party: window.__game.s.party.map((c) => `L${c.level} ${c.hp}`).join(','),
+          devices: window.__game.s.bag.field_orb ?? 0,
+        }));
+        return stopAt('keepers', `${keeper.zone}, ${keeper.who}`, 'tried the catch and stopped', { why: got.why, state }, marks);
+      }
       for (let k = 0; k < 12; k += 1) {
         if (!(await g(() => !!window.__game.battle))) break;
         await press('Space');

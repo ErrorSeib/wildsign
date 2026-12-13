@@ -30,7 +30,7 @@ import {
   xpNeeded,
 } from './creature';
 import type { Move, StatusName } from './moves';
-import { MOVES, STATUS_INFO, STRUGGLE } from './moves';
+import { MOVES, STATUS_INFO, STRUGGLE, getMove } from './moves';
 import type { ActOption } from './act';
 import { actOptionsFor, resolveAct, spareReady } from './act';
 import { battleBanter, checkText, wildFieldNote } from './acts';
@@ -55,7 +55,7 @@ import { calcDamage, catchChance, chooseFoeMove, newStages, speedOf } from './en
 import { keyText } from './keys';
 import { prefs } from './prefs';
 import { sfx } from './sfx';
-import { effWord } from './types';
+import { effWord, effectiveness } from './types';
 import { WEATHER_LABEL, WEATHER_OPEN } from './weather';
 import { stockForShop } from './shopStock';
 import { ruleById } from './wardenRule';
@@ -3150,6 +3150,16 @@ export class Game {
       'Wander arrives last, because of course it does.',
       'The three of them fit together like they were never apart. The Wildsign opens its eyes.',
     ]);
+  }
+
+  /**
+   * 0.76.256: how a move lands on a species, read from the one type chart the game already has. The hand play picks its
+   * move with this, so a driver never has to guess at a type.
+   */
+  moveEffectiveness(moveId: string, foeSpeciesId: number): number {
+    const move = getMove(moveId);
+    const foe = getSpecies(foeSpeciesId);
+    return effectiveness(move.type, foe.types);
   }
 
   usableMoves(c: Creature): Move[] {

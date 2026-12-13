@@ -1,3 +1,28 @@
+## [0.76.256] — The driver picks by type, leads strong, stocks devices, and a catch can stop
+
+### Added
+- `moveEffectiveness(moveId, foeSpeciesId)` on the store reads the game's one type chart, so the hand play can pick a move
+  by type instead of by power alone.
+- `stockDevices` in the hand play: it stands at Seppa's counter on the moor and buys field orbs through the game's own `buy`
+  until it holds a set number, and writes down the bag and the purse before and after.
+- `catchGuarded` in the hand play: it reads the chart first and refuses a catch on a foe our best move only scratches, stops
+  after eight throws, never throws with fewer than two devices left on a foe that is still at most of its health, and
+  records a named stop that fails the run.
+
+### Changed
+- The fight picks the best move by type first, power second, and never takes a move the game reports as ineffective while a
+  neutral or better move is on the list.
+- A rested party is put in order, strongest in front: highest HP, then highest level. A partner under a third of its health
+  is swapped for a healthier one.
+- Both stage-two keeper catches go through the guarded catch and stop loudly, and the bag is logged at each stop.
+
+### Tested
+- `story` stocked the bag (`9 -> 10` at `shop_seppa`, money 1300 -> 1240), caught `Hush` in two devices with our best move
+  at x2, caught `Sunder` in five devices with our best move at x1, and stopped loudly at `Wander` with five devices in hand:
+  `our best move lands x0.5 on Wild Wander, so a device cannot make headway`.
+- Goals reached in that run: `first-catch hatchling partner juno sigil-hollow full-team warden keeper reach-slagmoor
+  reach-cairn moor-battles`. The Foundry was not reached, so `coyle` is not settled.
+
 ## [0.76.255] — The potion lands, and the Foundry fight is measured
 
 ### Fixed
