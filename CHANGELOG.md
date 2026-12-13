@@ -1,3 +1,11 @@
+## [0.76.249] — The hand play leaves the gate on its own
+
+### Fixed
+- `play-hand` wrote the play record and printed the result only after `browser.close()`. On a long run (eleven chains,
+  about 380 s) the close did not resolve, so the gate waited for ever on a play that had finished, and `.perf-hand` had
+  no record. The record and the result are now written first, and the close has a ten second grace before the process
+  exits with its own code.
+
 ## [0.76.248] — The hand play walks each chain at its own level
 
 ### Added

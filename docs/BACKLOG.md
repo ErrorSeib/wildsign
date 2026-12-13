@@ -263,6 +263,8 @@ the current milestone, P2 next, P3 later.
   Cinderpup keeps its entry. The fault was the tool's flat level-17 party. The hand-play hook now carries a level per
   chain (`handPlayLevelFor`), and the mold chain walks the yard at 35; the other ten chains stay at 17. Act pass pins
   it. `play-hand all` plays eleven chains, and the mold chain takes 164 s.
+  The gate stall that followed was the play's `browser.close()` never resolving on an eleven-chain run; it is fixed in 0.76.249, which writes the
+  record before the close and gives the close a ten second grace.
 - **BL-116** Chain ten and chain eleven are out of the combined `all` run. The 0.76.238 logging answered the first
   question: the older chains do not block them. In one run Brack's and Cass's fights both opened with the party at
   full strength and the older `beat_` flags set, so the cause was a splice in the tool — chain eleven's claim steps had

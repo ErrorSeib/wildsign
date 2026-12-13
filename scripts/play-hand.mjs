@@ -1291,7 +1291,9 @@ const oldLine = Object.keys(oldResults).length
   : 'none';
 const oldOk = Object.keys(oldResults).length ? Object.values(oldResults).every((v) => v === true) : null;
 await page.screenshot({ path: `${OUT}/hand-play-final.png` });
-await browser.close();
+// 0.76.249: the close gets a ten second grace. A long run (eleven chains, ~380 s) left `browser.close()` unresolved
+// twice, so the gate waited for ever on a play that had already finished and `.perf-hand` kept no record.
+await Promise.race([browser.close().catch(() => {}), new Promise((r) => setTimeout(r, 10000))]);
 writeFileSync(
   `${OUT}/hand-play-${WHICH}.txt`,
   log.join('\n') + `\nfinished: nine=${okNine} ten=${okTen} eleven=${okEleven} old=${oldLine}\n` + (errors.length ? 'errors: ' + errors.join('; ') + '\n' : ''),
