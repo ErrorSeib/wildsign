@@ -10,12 +10,13 @@
  */
 import { EFFECTS, MERCY_CALM, actsFor, authoredActSpecies, spareCalm } from '../src/game/act';
 import { makeCreature, movesOf, statsOf } from '../src/game/creature';
+import { calcDamage, newStages } from '../src/game/engine';
 import { SPECIES, speciesByName } from '../src/game/creatures';
 import { ZONES, blockedAt } from '../src/game/zones';
 import { journalState } from '../src/game/journal';
 import { SIDE_QUESTS, allQuestLines, questFlags, spotIsLive } from '../src/game/sidequest';
 import { RIM_FOG, rimFogStyle } from '../src/ui/rimFog';
-import { handPlayAllowed } from '../src/game/handPlay';
+import { handPlayAllowed, handPlayLevelFor } from '../src/game/handPlay';
 import { readFileSync } from 'node:fs';
 import { journalState } from '../src/game/journal';
 import type { Game as StoreGame } from '../src/game/store';
@@ -1567,6 +1568,39 @@ function questGame(): Handle {
   const bare = new Game();
   bare.newGame({ name: 'No Hook' });
   check('hand play: a normal run refuses the party', bare.startHandPlayParty() === false && bare.s.party.length === 0, String(bare.s.party.length));
+  // 0.76.248: the hand play's party level follows the chain. The mold chain walks at the yard's band; every other chain
+  // stays at 17, so a run that lifts them all fails here.
+  {
+    const moldLevel = handPlayLevelFor('foundry_yard');
+    check('hand play: the mold chain walks at the yard band', moldLevel >= 35 && moldLevel <= 37, String(moldLevel));
+    const others = allQuestLines()
+      .filter((q) => q.zone !== 'foundry_yard')
+      .map((q) => `${q.zone}:${handPlayLevelFor(q.zone)}`)
+      .filter((pair) => !pair.endsWith(':17'));
+    check('hand play: every other chain keeps 17', others.length === 0, others.join(' '));
+    // A yard Cinderpup at the top of the band, and the party at the mold chain's level: a fight, not a wall.
+    const foe = makeCreature(speciesByName('Cinderpup').id, 37);
+    const max = statsOf(foe).maxHp;
+    const band = Math.max(4, Math.floor(max * 0.25));
+    let hp = max;
+    let rounds = 0;
+    const party = [makeCreature(speciesByName('Thistlewick').id, moldLevel), makeCreature(speciesByName('Breezlet').id, moldLevel)];
+    const saved = Math.random;
+    Math.random = () => 0.5;
+    while (hp > band && rounds < 20) {
+      rounds += 1;
+      let best = 0;
+      for (const m of party) {
+        for (const mv of movesOf(m)) {
+          if (mv.kind !== 'damage' || mv.power <= 0) continue;
+          best = Math.max(best, calcDamage(m, foe, mv, newStages(), newStages()).damage);
+        }
+      }
+      hp = Math.max(0, hp - Math.max(1, Math.round(best * 0.925)));
+    }
+    Math.random = saved;
+    check('hand play: a yard Cinderpup is in the catch band in a handful of rounds', hp <= band && rounds <= 9, `${rounds} rounds, ${hp}/${max}`);
+  }
   const { game } = questGame();
   const findObj = (id: string) => {
     for (const z of Object.values(ZONES)) {

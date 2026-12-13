@@ -259,12 +259,10 @@ the current milestone, P2 next, P3 later.
   cannot finish: a beaten trainer does not open the battle again, and the catch that waits on his defeat never counts.
   Found by the hand play on 0.76.236 (`all-stops-at-ten-catch.txt`: `phase none`, `fight step set: false`, six Charhide
   caught with no knot). Fix: a road warden of its own for "The road past Brack"; trainer count 53 to 54.
-- **BL-115** Two older chains do not yet play by hand, so the hand play holds them back from the gate.
-  - `count` (Orla's count, `millrace_path`): the talk with Hollis sets its first step, but the walk onto `mill_rows`
-    at 8,15 does not set the second. The driver reaches the tile and the flag stays false.
-  - `mold` (the prentice's mold, `foundry_yard`): Cinderpup is one of seven creatures in the yard grass at weight 4, so
-    the sweep can run out before one turns up. Next: let the sweep cross both grass patches, and cap it with a clear
-    failure.
+- **BL-115** Fixed in 0.76.248. The field was kept exactly as authored: the yard stays a level-40 area and its
+  Cinderpup keeps its entry. The fault was the tool's flat level-17 party. The hand-play hook now carries a level per
+  chain (`handPlayLevelFor`), and the mold chain walks the yard at 35; the other ten chains stay at 17. Act pass pins
+  it. `play-hand all` plays eleven chains, and the mold chain takes 164 s.
 - **BL-116** Chain ten and chain eleven are out of the combined `all` run. The 0.76.238 logging answered the first
   question: the older chains do not block them. In one run Brack's and Cass's fights both opened with the party at
   full strength and the older `beat_` flags set, so the cause was a splice in the tool — chain eleven's claim steps had

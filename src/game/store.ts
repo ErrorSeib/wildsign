@@ -9,7 +9,7 @@ import {
   speciesByName,
 } from './creatures';
 import { canFuse, fuseKeepers, missingKeepers } from './legendaries';
-import { HAND_PLAY_PARTY, handPlayAllowed } from './handPlay';
+import { HAND_PLAY_PARTY, handPlayAllowed, handPlayLevelFor } from './handPlay';
 import type { Creature } from './creature';
 import {
   clearStatus,
@@ -626,6 +626,24 @@ export class Game {
   healParty(): void {
     this.s.party.forEach(restCreature);
     this.touch();
+  }
+
+  /**
+   * 0.76.248: set the hand-play party's level for a zone. Same gate as the party itself: a dev build with `?handplay=1`,
+   * so a normal run can never reach it. Returns the level it set, or 0 when the hook is off.
+   */
+  setHandPlayLevel(zoneId: string): number {
+    const search = typeof window === 'undefined' || !window.location ? '' : window.location.search;
+    const env = import.meta as unknown as { env?: { DEV?: boolean } };
+    if (!handPlayAllowed(search, env.env?.DEV === true)) return 0;
+    const level = handPlayLevelFor(zoneId);
+    for (const partner of this.s.party) {
+      partner.level = level;
+      partner.hp = statsOf(partner).maxHp;
+      clearStatus(partner);
+    }
+    this.touch();
+    return level;
   }
 
   /**

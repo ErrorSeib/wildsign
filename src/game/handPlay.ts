@@ -17,3 +17,20 @@ export const HAND_PLAY_PARTY: { species: string; level: number }[] = [
 export function handPlayAllowed(search: string, dev: boolean): boolean {
   return dev === true && /(^|\?|&)handplay=1(&|$)/.test(search);
 }
+
+/** The level the hand play walks at by default: the party a player has by the gate. */
+export const HAND_PLAY_LEVEL = 17;
+
+/**
+ * 0.76.248: one chain leads into an area that expects a different party. `foundry_yard` is a level-40 area, so its wilds
+ * sit in the 35-37 band and a level-17 party cannot bring one into the catch band. The mold chain walks at the bottom of
+ * that band; every other chain keeps the flat level. Nothing here touches the field.
+ */
+export const HAND_PLAY_ZONE_LEVEL: Record<string, number> = {
+  foundry_yard: 35,
+};
+
+/** The party's level for a zone: the zone's own band where one is set, the flat level everywhere else. */
+export function handPlayLevelFor(zoneId: string): number {
+  return HAND_PLAY_ZONE_LEVEL[zoneId] ?? HAND_PLAY_LEVEL;
+}

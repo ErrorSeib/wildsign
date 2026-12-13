@@ -659,7 +659,11 @@ async function turnReady() {
       open: !!window.__game.battle,
       phase: window.__game.battle?.phase ?? 'none',
       mustSwitch: window.__game.battle?.mustSwitch === true,
-      alive: window.__game.s.party.map((m, idx) => (m.hp > 0 && idx !== (window.__game.battle?.activeIndex ?? -1) ? idx : -1)).filter((k) => k >= 0),
+      alive: window.__game.s.party
+        .map((m, idx) => ({ idx, lvl: m.level, hp: m.hp }))
+        .filter((m) => m.hp > 0 && m.idx !== (window.__game.battle?.activeIndex ?? -1))
+        .sort((a, b) => b.lvl - a.lvl)
+        .map((m) => m.idx),
     }));
     if (!st.open) return 'over';
     if (st.mustSwitch || st.phase === 'party') {
@@ -1020,6 +1024,8 @@ async function catchSpecies(zone, species, flag) {
 
 /** Plays one older chain from the giver's first word to the reward item, and says whether it reached it. */
 async function playOldChain(spec) {
+  const lvl = await g((z) => (window.__game.setHandPlayLevel ? window.__game.setHandPlayLevel(z) : 0), spec.zone);
+  if (lvl) note(`   party level ${lvl} for ${spec.zone}`);
   await healUp(`before ${spec.id}`);
   for (let i = 0; i < spec.steps.length; i++) {
     const step = spec.steps[i];
@@ -1249,9 +1255,9 @@ if (wantNine) {
 }
 // 0.76.237: `count` (its mill_rows walk will not take) and `mold` (a Cinderpup is rare) are held back until they play
 // by hand. They stay in the list, so one run of `old` still tries them.
-// 0.76.246: `mold` stays out. The weaken now hits hard far from the band, but a Cinderpup takes a few points a round and
-// the step does not fit the gate. BL-115 says what the game needs.
-const OLD_HOLD = new Set(['mold']);
+// 0.76.248: nothing is held back. The mold chain walks at the yard's own band (35), so a Cinderpup is a fight and not
+// a wall, and all eleven chains play.
+const OLD_HOLD = new Set();
 const oldResults = {};
 if (wantTen) {
   // The run started once; the ridge is a walk east from the gate, so the same run carries both chains.

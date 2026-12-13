@@ -1,3 +1,22 @@
+## [0.76.248] — The hand play walks each chain at its own level
+
+### Added
+- The hand-play hook now carries a level per chain. `handPlayLevelFor(zoneId)` keeps 17 for every chain except the mold
+  chain, which walks `foundry_yard` at 35: the yard is a level-40 area, so its wilds sit in the 35-37 band.
+- `setHandPlayLevel(zoneId)` sets the party's level for the zone before a chain and is gated by the same
+  `?handplay=1` + dev check as the party itself.
+
+### Changed
+- A downed partner is replaced by the strongest one still standing, not the first on the list, so a level-35 partner is
+  never benched for a level-12 catch.
+- `play-hand all` plays all eleven chains in one run: nine, ten, eleven, kettle, ledger, pebble, cairn, mold, gate,
+  count, peat.
+
+### Tested
+- Act pass pins the per-chain level: the mold chain must sit in the yard's band (35-37), every other chain must stay at
+  17, and a party at the mold level must bring a level-37 Cinderpup into the catch band in a handful of rounds. The four
+  hook tests still prove the hook is off in a normal build.
+
 ## [0.76.247] — The yard's Cinderpup is not the wall; the yard's level is
 
 ### Measured, not changed
