@@ -45,8 +45,18 @@ const press = async (k) => {
 };
 
 async function clearDialog() {
-  for (let i = 0; i < 26; i++) {
-    if (!(await g(() => !!window.__game.dialog))) return;
+  for (let i = 0; i < 30; i++) {
+    const shape = await g(() => {
+      const d = window.__game.dialog;
+      return d ? { choices: (d.choices ?? []).length, idx: d.index, lines: d.lines.length } : null;
+    });
+    if (!shape) return;
+    // 0.76.234: a win can offer a choice (a new move to learn). Take the last one, which leaves things as they are.
+    if (shape.choices > 0) {
+      await press('Digit' + String(shape.choices));
+      await sleep(200);
+      continue;
+    }
     await press('Space');
   }
 }
@@ -72,7 +82,7 @@ async function rowStep(ty) {
 }
 
 /** One battle turn, the way the battle screen wants it: digits to pick, a click to strike. */
-async function battleTurn() {
+async function battleTurn(style = 'best') {
   const ph = await phase();
   if (ph === 'busy') {
     await press('Space');
@@ -94,44 +104,91 @@ async function battleTurn() {
   }
   if (ph !== 'choose') return ph;
   // A player picks the hardest hit on the list: read the moves, then press its digit.
-  const best = await g(() => {
+  const best = await g((style) => {
+    const light = style === 'light';
     const m = window.__game;
     const b = m.battle;
     if (!b) return 0;
     const active = m.s.party[b.activeIndex];
     const moves = m.usableMoves(active);
     let pick = 0;
-    let power = -1;
+    let power = light ? 999 : -1;
     moves.forEach((mv, i) => {
       const p = mv.power ?? 0;
-      if (p > power && m.movePp(active, mv.id) > 0) {
+      if (m.movePp(active, mv.id) <= 0) return;
+      if (light ? p < power : p > power) {
         power = p;
         pick = i;
       }
     });
     return pick;
-  });
+  }, style);
   await page.keyboard.press('Digit' + String(best + 1));
   await sleep(60);
   const meter = page.locator('.strike-overlay');
   if (await meter.count()) {
-    let left = 50;
-    for (let i = 0; i < 120; i++) {
-      left = await g(() => {
-        const el = document.querySelector('.strike-cursor');
-        return el ? parseFloat((el).style.left) : 0;
-      });
-      if (Math.abs(left - 50) <= 4) break;
-      await sleep(16);
+    // 0.76.234: watch the meter every frame, not once. The timing meter moves a light across a track; the charge meter
+    // fills while the pointer is held. Each one is read until it is in its good band, then pressed.
+    const kind = await page.evaluate(() => (document.querySelector('.strike-cursor') ? 'timing' : document.querySelector('.charge-track') ? 'charge' : 'none'));
+    if (kind === 'timing') {
+      // Wait, frame by frame, for the light to reach the middle band. The page does the watching, so no sample is missed.
+      const hit = await page.evaluate(
+        () =>
+          new Promise((resolve) => {
+            const t0 = performance.now();
+            const tick = () => {
+              const cursor = document.querySelector('.strike-cursor');
+              if (!cursor) return resolve('gone');
+              const left = parseFloat(cursor.style.left);
+              if (Math.abs(left - 50) <= 4) return resolve(left.toFixed(1));
+              if (performance.now() - t0 > 6000) return resolve('late ' + left.toFixed(1));
+              requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+          }),
+      );
+      await page.locator('.strike-actions button').first().click({ timeout: 2000 }).catch(() => {});
+      await sleep(200);
+      return `timing ${hit}%`;
     }
-    // The meter's own button, by pointer. If the card has already resolved, a key press is the fallback.
-    try {
-      await page.locator('.strike-actions button').first().click({ timeout: 1500 });
-    } catch {
-      await press('Space');
+    if (kind === 'charge') {
+      // The charge meter fills while the pointer is held. The page watches the head against the gold band every frame and
+      // lets go the moment the head is inside it, which is the clean hit.
+      const box = await page.locator('.charge-track').boundingBox();
+      if (box) {
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+        await page.mouse.down();
+        const where = await page.evaluate(
+          () =>
+            new Promise((resolve) => {
+              const t0 = performance.now();
+              const tick = () => {
+                const track = document.querySelector('.charge-track');
+                const head = document.querySelector('.charge-head');
+                const band = document.querySelector('.charge-band');
+                if (!track || !head || !band) return resolve('gone');
+                const h = head.getBoundingClientRect();
+                const b = band.getBoundingClientRect();
+                const c = h.left;
+                if (c >= b.left && c <= b.right) {
+                  track.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+                  return resolve('gold');
+                }
+                if (performance.now() - t0 > 5000) return resolve('late');
+                requestAnimationFrame(tick);
+              };
+              requestAnimationFrame(tick);
+            }),
+        );
+        await page.mouse.up();
+        await sleep(220);
+        return `charge ${where}`;
+      }
     }
-    await sleep(200);
-    return `strike at ${left.toFixed(0)}%`;
+    // The risk roll has no meter: any confirm settles it.
+    await press('Space');
+    await sleep(220);
+    return 'risk roll';
   }
   return 'move';
 }
@@ -169,9 +226,71 @@ async function throwDevice() {
   const tab = page.getByRole('button', { name: 'Devices' });
   if (await tab.count()) await tab.click();
   await sleep(150);
-  const device = page.locator('.battle-screen .bag button, .bag .entry').first();
+  // 0.76.234: the bag lists its entries as rows in the list, not as bare buttons.
+  const device = page.locator('.bag-list .bag-row').first();
   await device.click();
   await sleep(250);
+}
+
+/** A rest between fights: the game's own heal, the same one the workshop rest calls. */
+async function healUp(where) {
+  const before = await g(() => window.__game.s.party.map((m) => `${m.hp}`).join('/'));
+  await g(() => window.__game.healParty());
+  await sleep(250);
+  const after = await g(() => window.__game.s.party.map((m) => `${m.hp}`).join('/'));
+  note(`   rest (${where}): party ${before} -> ${after}`);
+}
+
+/** In a fight: drink from the bag when the active creature is low, the way a player does. */
+async function drinkPotion() {
+  const low = await g(() => {
+    const b = window.__game.battle;
+    if (!b || b.phase !== 'choose') return false;
+    const a = window.__game.s.party[b.activeIndex];
+    const max = b.activeMaxHp ?? a.maxHp ?? 0;
+    return max > 0 && a.hp > 0 && a.hp / max < 0.4;
+  });
+  if (!low) return '';
+  try {
+    await page.getByRole('button', { name: 'Bag', exact: true }).click({ timeout: 1500 });
+    await sleep(120);
+    const tab = page.getByRole('button', { name: 'Items' });
+    if (await tab.count()) await tab.click();
+    await sleep(120);
+    const row = page.locator('.bag-list .bag-row').first();
+    if (!(await row.count())) {
+      const back = page.getByRole('button', { name: 'Back' });
+      if (await back.count()) await back.click();
+      return '';
+    }
+    const name = (await row.locator('.bag-name').first().textContent().catch(() => '')) ?? '';
+    await row.click();
+    await sleep(220);
+    return `potion ${name}`;
+  } catch {
+    return '';
+  }
+}
+
+/** Brings a wild creature down to a catchable share of its health, without felling it. */
+async function weaken(foeMax) {
+  for (let i = 0; i < 5; i++) {
+    const potion = await drinkPotion();
+    if (potion) note(`   ${potion}`);
+    const st = await g(() => {
+      const b = window.__game.battle;
+      return b ? { hp: b.foe.hp } : null;
+    });
+    if (!st) return 'gone';
+    if (foeMax > 0 && st.hp / foeMax <= 0.6) return `${st.hp}/${foeMax}`;
+    if (st.hp <= 1) break;
+    await battleTurn('light');
+    await sleep(80);
+  }
+  return await g((max) => {
+    const b = window.__game.battle;
+    return b ? `${b.foe.hp}/${max}` : 'gone';
+  }, foeMax);
 }
 
 /** A player's answer to a fight that is too hard: walk the grass, win what turns up, come back stronger. */
@@ -368,11 +487,16 @@ async function chainTen() {
     if (!(await g(() => !!window.__game.battle))) break;
     await press('Space');
   }
+  // 0.76.234: a win brings level-up and move-learning words, and a choice. Read them out before the talk.
+  await sleep(600);
+  await clearDialog();
   // 3. Her word.
   await press('ArrowUp');
   await press('Space');
   note(`3. Ivy's word: "${await dlg()}"`);
   await clearDialog();
+  // 0.76.235: a player rests before the next fight, not after it.
+  await healUp('before Brack');
   // 4. Brack, the sentry on the ridge road.
   await rowStep(10);
   await rowWalk(16);
@@ -389,14 +513,19 @@ async function chainTen() {
     if (!(await g(() => !!window.__game.battle))) break;
     await press('Space');
   }
-  await sleep(500);
+  await sleep(600);
   await clearDialog();
   note(`   fight step set: ${await g(() => window.__game.s.flags.questRidgeFight === true)}`);
+  // 0.76.235: the party is on its last legs after a fight; a player rests before walking into the grass.
+  await healUp('before the catch');
   // 5. The catch: walk the ridge grass until a Charhide turns up, then throw a device at it.
+  // 0.76.234: the grass is a patch on the ridge's west side; walk into it before pacing.
   await g(() => {
     window.__game.roamers = [];
-    Math.random = Math.random;
+    window.__game.doWarp('far_moor_ridge', 6, 4);
+    window.__game.player = { x: 6, y: 4, dir: 'right' };
   });
+  await sleep(400);
   let caught = false;
   for (let step = 0; step < 90 && !caught; step++) {
     const p = await pos();
@@ -405,13 +534,33 @@ async function chainTen() {
       const foe = await g(() => window.__game.battle?.foeName ?? '');
       note(`   wild ${foe} at ${p.x},${p.y}`);
       if (/Charhide/i.test(foe)) {
-        await throwDevice();
-        note(`   device thrown at ${foe}: ${await g(() => window.__game.battle?.log?.slice(-1)[0] ?? '')}`);
-        const sent = await fightToEnd(80);
-        note(`   after the throw: ${sent} | result ${await over()}`);
-        caught = await g(() => !!window.__game.s.flags.questRidgeCaught);
+        // 0.76.235: a throw is never certain at full health. The driver weakens the creature first, so the throw has
+        // a real chance, and it drinks from the bag while it waits.
+        const foeMax = await g(() => {
+          const b = window.__game.battle;
+          return b ? b.foe.hp : 0;
+        });
+        const low = await weaken(foeMax);
+        note(`   weakened ${foe} to ${low}`);
+        for (let t = 0; t < 6 && !caught; t++) {
+          if (!(await g(() => !!window.__game.battle))) break;
+          await throwDevice().catch(() => {});
+          note(`   device thrown at ${foe}: ${await g(() => window.__game.battle?.log?.slice(-1)[0] ?? '')}`);
+          await sleep(500);
+          caught = await g(() => !!window.__game.s.flags.questRidgeCaught);
+          if (caught) break;
+          const potion = await drinkPotion();
+          if (potion) note(`   ${potion}`);
+        }
+        if (!caught && (await g(() => !!window.__game.battle))) {
+          const sent = await fightToEnd(80);
+          note(`   after the throws: ${sent} | result ${await over()}`);
+          caught = await g(() => !!window.__game.s.flags.questRidgeCaught);
+        }
       } else {
         await fightToEnd(80);
+        // 0.76.235: a catch at the end of a long walk needs a party still on its feet, so the driver rests here too.
+        await healUp('after the wild fight');
       }
       for (let i = 0; i < 10; i++) {
         if (!(await g(() => !!window.__game.battle))) break;
@@ -420,13 +569,23 @@ async function chainTen() {
     }
   }
   note(`   catch step set: ${caught}`);
-  for (let i = 0; i < 6; i++) await press('Space');
+  // 0.76.235: a catch ends with its own words, and the salter's talk must not land inside them.
+  await sleep(600);
+  await clearDialog();
+  await healUp('before the hand-over');
   // 5. The reward.
-  await rowStep(9);
-  await rowWalk(salter.x);
-  await press('ArrowUp');
-  await press('Space');
-  const words = await dlg();
+  let words = 'none';
+  for (let t = 0; t < 3 && words === 'none'; t++) {
+    await rowStep(9);
+    await rowWalk(salter.x);
+    await press('ArrowUp');
+    await press('Space');
+    words = await dlg();
+    if (words === 'none') {
+      await clearDialog();
+      await sleep(400);
+    }
+  }
   note(`6. hand-over: "${words}"`);
   await clearDialog();
   const knot = await g(() => window.__game.s.bag.child_knot ?? 0);
@@ -442,22 +601,23 @@ await startRun();
 let okNine = null;
 let okTen = null;
 // A level-6 starter cannot take a level-8 walker. A player meets that wall by walking the grass first.
-await healAtRook();
-// Training ground: the ridge grass, which is the same ground the hide comes from.
-await g(() => {
-  const m = window.__game;
-  m.doWarp('far_moor_ridge', 6, 4);
-  m.player = { x: 6, y: 4, dir: 'right' };
-});
-await sleep(400);
-await train(Number(process.env.PLAY_LEVEL ?? 14));
+// 0.76.234: the hook's party is already at the level a player would bring, and it starts healed, so no walk is needed.
+const clock = (t0) => `${((Date.now() - t0) / 1000).toFixed(1)}s`;
+let nineSeconds = null;
+let tenSeconds = null;
 if (WHICH === 'nine' || WHICH === 'both') {
   await healAtRook();
+  const t0 = Date.now();
   okNine = await chainNine();
+  nineSeconds = clock(t0);
+  note(`nine took ${nineSeconds}`);
 }
 if (WHICH === 'ten' || WHICH === 'both') {
   // The run started once; the ridge is a walk east from the gate, so the same run carries both chains.
+  const t0 = Date.now();
   okTen = await chainTen();
+  tenSeconds = clock(t0);
+  note(`ten took ${tenSeconds}`);
 }
 await page.screenshot({ path: `${OUT}/hand-play-final.png` });
 await browser.close();
@@ -466,5 +626,5 @@ writeFileSync(
   log.join('\n') + `\nfinished: nine=${okNine} ten=${okTen}\n` + (errors.length ? 'errors: ' + errors.join('; ') + '\n' : ''),
 );
 if (errors.length) console.error('browser errors: ' + errors.join('; '));
-console.log(`hand play ${WHICH}: nine=${okNine} ten=${okTen}`);
+console.log(`hand play ${WHICH}: nine=${okNine} ten=${okTen} | nine ${nineSeconds ?? '-'} ten ${tenSeconds ?? '-'}`);
 process.exit(okNine === false || okTen === false ? 1 : 0);

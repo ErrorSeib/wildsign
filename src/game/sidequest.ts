@@ -544,6 +544,43 @@ export const RIDGE_QUEST: SideQuest = {
   ],
 };
 
+/**
+ * The eleventh chain (0.76.235): the ridge road. Its first step is a fight, not a talk: the sheller says what the road
+ * costs, and Brack's defeat is the step, taken before any word is asked for.
+ */
+export const RIDGE_ROAD_QUEST: SideQuest = {
+  id: 'ridge_road',
+  title: 'The road past Brack',
+  zone: 'far_moor_ridge',
+  giver: 'ridge_sheller',
+  helper: '',
+  trainer: '',
+  rewardItem: 'good_year',
+  claimedFlag: 'questRidgeRoadClaimed',
+  keepsakeFlag: 'questRidgeRoadDone',
+  doneLabel: 'Tell the sheller the road is clear',
+  startedFlag: 'questRidgeRoadBriefed',
+  afterLines: ['The salt goes where the road goes.', 'Brack may come down for a cup.'],
+  claimSay: ['He stood his ground. Good.', 'Here. A cork with a good year on it.'],
+  steps: [
+    {
+      id: 'ridge-road-fight',
+      flag: 'questRidgeRoadFight',
+      label: 'Beat Brack on the ridge road',
+      kind: 'fight',
+      fightTrainer: 'ridge_sentry',
+      say: ['Brack holds that road. None pass.', 'Beat him and the way is open.'],
+    },
+    {
+      id: 'ridge-road-word',
+      flag: 'questRidgeRoadWord',
+      label: 'Say the road is clear',
+      requiresFlag: 'questRidgeRoadFight',
+      say: ['You put him down and walked on.', 'Tell the sheller the road is clear.'],
+    },
+  ],
+};
+
 export const SIDE_QUESTS: SideQuest[] = [
   KETTLE_QUEST,
   LEDGER_QUEST,
@@ -555,6 +592,7 @@ export const SIDE_QUESTS: SideQuest[] = [
   PEAT_QUEST,
   MOOR_QUEST,
   RIDGE_QUEST,
+  RIDGE_ROAD_QUEST,
 ];
 
 /** 0 at the first step, 1 after the first flag, and so on; steps.length once every step is done. */

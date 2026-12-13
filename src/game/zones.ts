@@ -1808,6 +1808,17 @@ const BASE_ZONES: Record<string, Zone> = {
         ],
       },
       {
+        id: 'ridge_sheller',
+        x: 12,
+        y: 13,
+        kind: 'npc',
+        name: 'Ridge Sheller',
+        dir: 'down',
+        color: '#5c5343',
+        hair: '#8f8677',
+        lines: ['Nothing comes up the road past Brack but bad news.', 'Clear it and I will believe the salt.'],
+      },
+      {
         id: 'ridge_watcher',
         x: 20,
         y: 9,

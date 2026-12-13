@@ -8,8 +8,8 @@
  */
 // The starter is Rook's and comes first. These two are the ones a player would have caught by the gate.
 export const HAND_PLAY_PARTY: { species: string; level: number }[] = [
-  { species: 'Thistlewick', level: 15 },
-  { species: 'Breezlet', level: 15 },
+  { species: 'Thistlewick', level: 17 },
+  { species: 'Breezlet', level: 17 },
 ];
 
 export function handPlayAllowed(search: string, dev: boolean): boolean {

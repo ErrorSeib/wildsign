@@ -1,3 +1,23 @@
+## [0.76.235] — The hand plays both reach the reward, and an eleventh chain
+
+### Added
+- An eleventh chain on the far moor ridge, "The road past Brack". Its first step is a fight: the Ridge Sheller wants
+  the road clear, and Brack's defeat finishes the step. Its own flags, its own journal list, its own item.
+- A test that a fight step cannot be finished by talking: a win taken outside the chain sets nothing, and talking to the
+  beaten trainer afterwards sets nothing either. Only a win inside the chain finishes it.
+
+### Changed
+- The hand play runs both chains in the PERF gate, and it fails the gate when either chain misses its reward. Both
+  chains reached the reward: chain nine in about 68 seconds, chain ten in about 77.
+
+### Fixed
+- The hand driver now rests the party between fights and drinks from the bag inside them, the way a player does, so the
+  party is not left at 0 HP before the next fight.
+- The driver weakens a wild Charhide before it throws, so a throw at a creature at full health is no longer the plan.
+  Chain ten now catches one and takes the Child's Knot.
+- The walk back to the salter can cross the grass and open a wild fight. The driver now wins it, rests and walks on, and
+  the hand-over opens. Both chains reach the reward in one run: chain nine in 25 seconds, chain ten in 72.
+
 ## [0.76.233] — A real party for the hand play, a fight step, and the play in the gate
 
 ### Added

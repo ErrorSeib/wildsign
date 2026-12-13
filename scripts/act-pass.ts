@@ -1096,7 +1096,7 @@ function questGame(): Handle {
   // Both chains were played above; every step flag they name is set, and every keepsake survives.
   const played = new Game();
   played.newGame({ name: 'Flags' });
-  check('quest text: the list holds ten chains', SIDE_QUESTS.length === 10, String(SIDE_QUESTS.length));
+  check('quest text: the list holds eleven chains', SIDE_QUESTS.length === 11, String(SIDE_QUESTS.length));
   console.log('quest test: ' + String(allQuestLines().length) + ' chain lines, longest ' + String(longest) + ' characters, ' + String(flags.length) + ' distinct flags');
 }
 
@@ -1609,6 +1609,71 @@ function questGame(): Handle {
   check('fight step: it finishes after the word', armed.s.flags.questRidgeFight === true, String(armed.s.flags.questRidgeFight));
   armed.endBattle();
   console.log('fight step: waits for the word, then finishes on the win');
+}
+
+// 0.76.235: the eleventh chain starts with a fight, and a win taken outside the chain cannot finish that step.
+{
+  const road = SIDE_QUESTS.find((q) => q.id === 'ridge_road');
+  check('eleventh chain: it exists and belongs to the ridge', !!road && road.zone === 'far_moor_ridge', road?.zone ?? 'none');
+  check('eleventh chain: its first step is a fight', road?.steps[0]?.kind === 'fight', road?.steps[0]?.kind ?? 'none');
+  check(
+    'eleventh chain: the fight names the sentry',
+    road?.steps[0]?.fightTrainer === 'ridge_sentry',
+    road?.steps[0]?.fightTrainer ?? 'none',
+  );
+  check(
+    'eleventh chain: its labels fit the journal',
+    (road?.steps ?? []).every((st) => st.label.length <= 35) && (road?.doneLabel ?? '').length <= 35,
+    String(road?.steps.map((st) => st.label.length).join(',')),
+  );
+  check('eleventh chain: it pays an item no other chain pays', road?.rewardItem === 'good_year', road?.rewardItem ?? 'none');
+  check('eleventh chain: it has its own flags', road?.steps.every((st) => st.flag.startsWith('questRidgeRoad')), 'flags');
+  const objOf = (id: string) => {
+    for (const z of Object.values(ZONES)) {
+      const hit = (z.objects ?? []).find((o) => o.id === id);
+      if (hit) return hit;
+    }
+    throw new Error('no object ' + id);
+  };
+  const brack = objOf('ridge_sentry');
+  const sheller = objOf('ridge_sheller');
+  check('eleventh chain: the sheller stands on the ridge', sheller.kind === 'npc', sheller.kind ?? 'none');
+  // The win is taken before the chain: the flag is set outside it, as a player who fought Brack for another reason would.
+  const { game: early } = questGame();
+  early.zoneId = 'far_moor_ridge';
+  early.s.flags.beat_ridge_sentry = true;
+  early.player = { x: sheller.x, y: sheller.y - 1, dir: 'down' };
+  early.talkTo(sheller);
+  drain(early);
+  check('eleventh chain: the talk starts it', early.s.flags.questRidgeRoadBriefed === true, String(early.s.flags.questRidgeRoadBriefed));
+  check('eleventh chain: the brief does not finish the fight step', !early.s.flags.questRidgeRoadFight, String(early.s.flags.questRidgeRoadFight));
+  // Talking to the trainer again, with his win already behind him, cannot finish the step either.
+  early.player = { x: brack.x, y: brack.y - 1, dir: 'down' };
+  early.talkTo(brack);
+  drain(early);
+  check('eleventh chain: talking to the beaten trainer does not finish it', !early.s.flags.questRidgeRoadFight, String(early.s.flags.questRidgeRoadFight));
+  early.s.flags.questRidgeRoadFight = true;
+  early.player = { x: sheller.x, y: sheller.y - 1, dir: 'down' };
+  early.talkTo(sheller);
+  drain(early);
+  check('eleventh chain: the giver hands over once the fight is in the chain', early.s.flags.questRidgeRoadDone === true, String(early.s.flags.questRidgeRoadDone));
+  // The win inside the chain is what sets it.
+  const { game: inside } = questGame();
+  inside.zoneId = 'far_moor_ridge';
+  inside.player = { x: sheller.x, y: sheller.y - 1, dir: 'down' };
+  inside.talkTo(sheller);
+  drain(inside);
+  inside.player = { x: brack.x, y: brack.y - 1, dir: 'down' };
+  inside.talkTo(brack);
+  drain(inside);
+  for (let i = 0; i < 200 && inside.battle && !inside.battle.over; i++) {
+    inside.useBattleMove(0);
+    drain(inside);
+  }
+  inside.endBattle();
+  drain(inside);
+  check('eleventh chain: the win inside the chain finishes the step', inside.s.flags.questRidgeRoadFight === true, String(inside.s.flags.questRidgeRoadFight));
+  console.log('eleventh chain: a fight first, and only a win inside the chain finishes it');
 }
 
 
