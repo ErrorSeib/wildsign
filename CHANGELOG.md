@@ -1,3 +1,14 @@
+## [0.76.228] — Rim fog, a stone row on the bay, and one line said once
+
+### Added
+- Rim fog: a soft ring at the frame's edges, drawn in `WorldView` from `src/ui/rimFog.ts`. It starts at 62% of the
+  half-width, so the outer 19% of the frame on each side is fogged and the middle stays clear. Alpha 0.40.
+- A low stone row along the bay's south rim, drawn in code in the moor's rock greys.
+
+### Changed
+- The stone's walk line no longer repeats Siskin's "one cart still out": it now says "Warm underfoot, and the count
+  is short."
+
 ## [0.76.227] — The moor road takes its shape, and its chain
 
 ### Added

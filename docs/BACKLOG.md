@@ -224,6 +224,9 @@ the current milestone, P2 next, P3 later.
   (Tam, Siskin) whose words hint at warm peat and a missing cart (0.76.226).
 - **BL-098** The chain for the side road: one walk spot at the leaning stone, one helper step with Siskin, reward
   from Tam. See `handoff.md` in the 0.76.226 review folder.
+- **BL-102** Rim fog is a named ring in `src/ui/rimFog.ts`: clear to 62% of the half-width, 19% per side, alpha 0.40;
+  a test proves the middle stays clear (0.76.228).
+- **BL-103** The bay on the moor road has a low stone row on its south rim, drawn in code (0.76.228).
 - **BL-100** Tam’s peat, the eighth chain, is on `moor_side_road`: Tam asks, Siskin gives the word, the leaning stone
   is the walk, and the reward is one Oldest Cutting, given once (0.76.227).
 - **BL-101** The lane reads narrow and the wide spot is an oval; the edge fog is alpha 0.20, at the smoke test's cap (0.76.227).

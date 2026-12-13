@@ -73,6 +73,25 @@ export function propGrid(kind: DecorKind): Grid {
       put(g, 4, 12, '#d3a162');
       break;
     }
+    // 0.76.228: a low stone row: three moor stones on one shared shadow, in the road's own rock greys. Sits on the
+    // bay's edge so the wide spot reads as a place with an end.
+    case 'stone_row': {
+      shadow(8, 15, 6, 1);
+      const rock = '#8b887f';
+      const rockLit = '#a9a69c';
+      const rockDark = '#5f5c54';
+      // Three low moor stones, each with its own lit top and dark foot, so they read as stones and not a bench.
+      rect(g, 2, 11, 4, 4, rock);
+      rect(g, 2, 11, 4, 1, rockLit);
+      rect(g, 2, 14, 4, 1, rockDark);
+      rect(g, 7, 9, 5, 6, rock);
+      rect(g, 7, 9, 5, 1, rockLit);
+      rect(g, 7, 14, 5, 1, rockDark);
+      rect(g, 12, 12, 3, 3, rock);
+      rect(g, 12, 12, 3, 1, rockLit);
+      rect(g, 12, 14, 3, 1, rockDark);
+      break;
+    }
     case 'bench': {
       shadow(8, 15, 7, 1);
       // Painted slat back, a warm seat, and dark iron legs read apart from fences.

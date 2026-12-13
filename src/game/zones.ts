@@ -147,6 +147,8 @@ export type DecorKind =
   // generic chair-with-a-crate arrangement.
   | 'wick_rack'
   | 'loom'
+  // 0.76.228: a low stone row along the moor road's bay, in the moor's own rock greys.
+  | 'stone_row'
   | 'net_rack'
   | 'brine_kettle'
   | 'assay_scale'
@@ -1551,6 +1553,12 @@ const BASE_ZONES: Record<string, Zone> = {
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
     ],
     spots: [{ id: 'lean_stone', x: 20, y: 8 }],
+    // 0.76.228: a low stone row along the bay's south edge, so the wide spot reads as a place, not an oval.
+    decor: [
+      { id: 'bay_row_w', x: 18, y: 13, kind: 'stone_row' },
+      { id: 'bay_row_c', x: 20, y: 13, kind: 'stone_row' },
+      { id: 'bay_row_e', x: 22, y: 13, kind: 'stone_row' },
+    ],
     warps: [
       // Both ends come back to Highfen, so the way home is never a guess.
       { x: 0, y: 10, to: 'highfen', tx: 1, ty: 17, label: 'Highfen, the west gate' },
@@ -2727,6 +2735,7 @@ const SOLID_DECOR = new Set<string>([
   'bench',
   'planter',
   'well',
+  'stone_row',
   'stall',
   'laundry',
   'wick_rack',

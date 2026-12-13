@@ -14,6 +14,7 @@ import { SPECIES, speciesByName } from '../src/game/creatures';
 import { ZONES, blockedAt } from '../src/game/zones';
 import { journalState } from '../src/game/journal';
 import { SIDE_QUESTS, allQuestLines, questFlags, spotIsLive } from '../src/game/sidequest';
+import { RIM_FOG } from '../src/ui/rimFog';
 import { readFileSync } from 'node:fs';
 import { journalState } from '../src/game/journal';
 import type { Game as StoreGame } from '../src/game/store';
@@ -1215,7 +1216,7 @@ function questGame(): Handle {
   game.player = { x: 20, y: 9, dir: 'up' };
   game.move('up');
   check('quest8: the walk counts after the word', game.s.flags.questPeatWalked === true, String(game.s.flags.questPeatWalked));
-  check('quest8: the walk speaks on the tile', /warm peat/i.test(JSON.stringify(game.dialog)), JSON.stringify(game.dialog).slice(0, 80));
+  check('quest8: the walk speaks on the tile', /warm underfoot/i.test(JSON.stringify(game.dialog)), JSON.stringify(game.dialog).slice(0, 80));
   drain(game);
   game.player = { x: tam.x, y: tam.y + 1, dir: 'up' };
   game.talkTo(tam);
@@ -1231,7 +1232,7 @@ function questGame(): Handle {
   game.talkTo(tam);
   check(
     'quest8: Tam’s after-lines come once the work is done',
-    /peat will stay cold/i.test(JSON.stringify(game.dialog)),
+    /peat will stay cold/i.test(JSON.stringify(game.dialog)) && !/nine carts/i.test(JSON.stringify(game.dialog)),
     JSON.stringify(game.dialog).slice(0, 90),
   );
   drain(game);
@@ -1247,6 +1248,19 @@ function questGame(): Handle {
     list8.goals[list8.goals.length - 1].label,
   );
   console.log('quest test: eighth chain done, ask then word then walk then hand-over, item 0 to 1, second claim gave nothing');
+}
+
+// 0.76.228: the rim fog. The middle of the frame must stay clear, so the player and the talk box are never under it.
+{
+  check('fog: the ring starts outside the middle of the frame', RIM_FOG.clear >= 0.6, String(RIM_FOG.clear));
+  const reach = (1 - RIM_FOG.clear) / 2;
+  check('fog: the ring is narrow enough to keep the middle clear', reach <= 0.2, `${(reach * 100).toFixed(1)}% per side`);
+  check('fog: the rim is soft, not a black band', RIM_FOG.alpha <= 0.5, String(RIM_FOG.alpha));
+  const view = readFileSync('src/ui/WorldView.tsx', 'utf8');
+  check('fog: the layer is drawn in the world view', view.includes('className="rim-fog"') && view.includes('rimFogStyle'), 'missing layer');
+  const css = readFileSync('src/styles.css', 'utf8');
+  check('fog: the layer has its ring in the styles', css.includes('.rim-fog {') && css.includes('--rim-clear'), 'missing rule');
+  console.log(`fog test: ring starts at ${(RIM_FOG.clear * 100).toFixed(0)}% of the half-width, ${(reach * 100).toFixed(0)}% per side, alpha ${RIM_FOG.alpha}`);
 }
 
 console.log(`\nact pass: ${checks - failures.length}/${checks} checks passed`);

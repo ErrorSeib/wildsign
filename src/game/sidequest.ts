@@ -410,7 +410,7 @@ export const PEAT_QUEST: SideQuest = {
       kind: 'walk',
       walkTo: 'lean_stone',
       say: ['The stone leans past the grass.', 'Walk it, once Siskin’s count is in.'],
-      arriveSay: ['The stone is warm under the grass.', 'Warm peat, and one cart still out.'],
+      arriveSay: ['The stone is warm under the grass.', 'Warm underfoot, and the count is short.'],
     },
   ],
 };

@@ -3964,6 +3964,19 @@ html.fx-lite .arena-rays {
   mix-blend-mode: normal;
 }
 
+/* 0.76.228: the rim fog, one ring at the frame's edges. The values come from `src/ui/rimFog.ts`; the middle of the
+   frame is transparent, so the player and the talk box never sit under it. */
+.rim-fog {
+  position: absolute;
+  inset: 0;
+  z-index: 62;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 74% 74% at 50% 50%,
+    rgba(var(--rim-rgb, 18, 22, 30), 0) var(--rim-clear, 62%),
+    rgba(var(--rim-rgb, 18, 22, 30), var(--rim-alpha, 0.4)) 100%
+  );
+}
 .vignette {
   position: absolute;
   inset: 0;

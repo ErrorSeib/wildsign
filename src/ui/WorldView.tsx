@@ -17,6 +17,7 @@ import type { Zone } from '../game/zones';
 import { spotIsLive } from '../game/sidequest';
 import { speciesByName } from '../game/creatures';
 import { CreatureSprite, PersonSprite, PropSprite } from './sprites';
+import { rimFogStyle } from './rimFog';
 import {
   GROUND_DEPTH,
   WORLD_BLEED,
@@ -449,6 +450,8 @@ export function WorldView({
               <div className={`weather ${zone.mood.weather}`} aria-hidden="true" />
             ) : null}
             <div className="vignette" aria-hidden="true" />
+            {/* 0.76.228: the rim fog. Numbers in `rimFog.ts`; the middle of the frame stays clear. */}
+            <div className="rim-fog" style={rimFogStyle() as CSSProperties} aria-hidden="true" />
           </>
         ) : null}
 
