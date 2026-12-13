@@ -1462,17 +1462,16 @@ async function catchGuarded(label) {
   const caughtBefore = await g(() => (window.__game.s.caught ?? []).length);
   let lastHp = -1;
   let flat = 0;
-  for (let t = 0; t < 6; t += 1) {
+  for (let t = 0; t < 8; t += 1) {
     const ready = await turnReady();
     if (ready === 'over') break;
     const now = await read();
     if (!now) break;
-    if (now.hp === lastHp) flat += 1;
-    else flat = 0;
-    lastHp = now.hp;
-    if (flat >= 3) return { ok: false, why: `${now.foe} HP has not moved for three rounds (still ${now.hp})` };
-    if (now.orbs <= 2 && flat >= 1) {
-      return { ok: false, why: `only ${now.orbs} devices left and ${now.foe} is not falling` };
+    // 0.76.256: a throw does not move the foe's HP, so a flat count is taken from the attack phase (`weaken`), not from
+    // the throws. Here the guards are the bag and the throws themselves.
+    if (now.orbs < 2) return { ok: false, why: `only ${now.orbs} devices left and ${now.foe} is not caught` };
+    if (now.hp >= first.hp * 0.6 && now.eff < 1) {
+      return { ok: false, why: `${now.foe} is still at ${now.hp} of ${first.hp} and our best move lands x${now.eff}` };
     }
     await throwDevice().catch(() => {});
     const line = await g(() => window.__game.battle?.log?.slice(-1)[0] ?? '');
@@ -1488,7 +1487,43 @@ async function catchGuarded(label) {
       await sleep(120);
     }
   }
-  return { ok: false, why: `no catch on ${first.foe} after six devices` };
+  return { ok: false, why: `no catch on ${first.foe} after eight devices` };
+}
+
+/**
+ * 0.76.256: a player fills the bag before a long walk. The driver stands at Seppa's counter on the moor and buys field orbs
+ * until it holds `target`, or the money runs out. Every purchase goes through the game's own `buy`, so a purse that cannot
+ * pay stops it and is said out loud.
+ */
+async function stockDevices(target, where) {
+  const before = await g(() => ({ orbs: window.__game.s.bag.field_orb ?? 0, money: window.__game.s.money }));
+  note(`   devices (${where}): ${before.orbs} in the bag, money ${before.money}`);
+  if (before.orbs >= target) return true;
+  const out = await g((t) => {
+    const m = window.__game;
+    if (m.zoneId !== 'slagmoor') m.doWarp('slagmoor', 6, 6);
+    const shop = (m.zone().objects ?? []).find((o) => o.kind === 'shop');
+    if (shop) {
+      m.doWarp(m.zoneId, shop.x, shop.y + 1);
+      if (m.player) m.player = { ...m.player, x: shop.x, y: shop.y + 1, dir: 'up' };
+    }
+    let bought = 0;
+    let guard = 0;
+    while ((m.s.bag.field_orb ?? 0) < t && m.s.money >= 60 && guard < 40) {
+      const had = m.s.bag.field_orb ?? 0;
+      m.buy('field_orb');
+      guard += 1;
+      if ((m.s.bag.field_orb ?? 0) === had) break;
+      bought += 1;
+    }
+    return { at: shop ? shop.id : 'no shop in slagmoor', bought, orbs: m.s.bag.field_orb ?? 0, money: m.s.money };
+  }, target);
+  await sleep(400);
+  note(`   devices bought at ${out.at}: ${out.bought}; bag ${before.orbs} -> ${out.orbs}, money ${before.money} -> ${out.money}`);
+  if (out.orbs <= before.orbs) {
+    note('   the shop would not sell a device, so the run cannot stock the bag');
+  }
+  return out.orbs >= target;
 }
 
 async function storyFight(zone, who) {
@@ -1638,12 +1673,15 @@ async function playStory() {
   }
   await say('beat a Warden');
   // A keeper stands in the moor above the road, and catching one is a wild fight like any other.
+  // 0.76.256: the bag is filled before the first keeper, so a catch is never refused for an empty bag alone.
+  await stockDevices(10, 'before Hush');
   await storyAt('slagmoor_road');
   const keeperWords = await talkObject('slagmoor_road', 'keeper_hush');
   note(`   keeper: "${keeperWords}"`);
   if ((await phase()) !== 'none') {
-    const got = await catchHere(null, null);
-    note(`   keeper catch: ${got}`);
+    const got = await catchGuarded('keeper_hush');
+    note(`   keeper catch: ${got.ok ? 'caught' : 'STOPPED - ' + got.why}`);
+    if (!got.ok) return stopAt('keeper', 'slagmoor_road, keeper_hush', 'tried the catch and stopped', { why: got.why }, marks);
     for (let k = 0; k < 12; k += 1) {
       if (!(await g(() => !!window.__game.battle))) break;
       await press('Space');
@@ -1682,6 +1720,7 @@ async function playStory() {
     await say(`battles after ${other.who}`);
   }
   await say('five trainer battles');
+  await stockDevices(10, 'before Sunder and Wander');
   for (const keeper of [
     { zone: 'cairn_hollow', who: 'keeper_sunder' },
     { zone: 'ashgate', who: 'keeper_wander' },
@@ -1689,6 +1728,8 @@ async function playStory() {
     await storyAt(keeper.zone);
     // 0.76.255: a rested party takes the keeper, the way a player rests before a fight they mean to win.
     await healUp(`before ${keeper.who}`);
+    const bagHere = await g(() => window.__game.s.bag.field_orb ?? 0);
+    note(`   ${keeper.who}: ${bagHere} devices in the bag`);
     const keeperWords = await talkObject(keeper.zone, keeper.who);
     note(`   ${keeper.who}: "${keeperWords}"`);
     if ((await phase()) !== 'none') {
