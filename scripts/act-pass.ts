@@ -911,6 +911,66 @@ function questGame(): Handle {
   );
   console.log('quest test: sixth chain done, helper word then hand-over, item 0 to 1, second claim gave nothing');
 }
+// 0.76.223: the seventh chain, in the counting room. The ledger's word comes first, then the walk, then the reward.
+{
+  const { game } = questGame();
+  const findObj = (id: string) => {
+    for (const z of Object.values(ZONES)) {
+      const hit = (z.objects ?? []).find((o) => o.id === id);
+      if (hit) return hit;
+    }
+    throw new Error('no object ' + id);
+  };
+  const cassiel = findObj('cassiel');
+  const ledger = findObj('counting_ledger');
+  const chain = SIDE_QUESTS.find((q) => q.id === 'count')!;
+  check('quest7: the giver is in the counting room', cassiel.name === 'Cassiel' && chain.zone === 'counting_room', chain.zone);
+  check('quest7: the helper is the room’s ledger', chain.helper === 'counting_ledger' && ledger.id === 'counting_ledger', chain.helper);
+  const labels7 = [...chain.steps.map((st) => st.label), chain.doneLabel];
+  check('quest7: every label fits 35 characters', labels7.every((l) => l.length <= 35), labels7.join(' | '));
+  check('quest7: one step is a walk', chain.steps.some((st) => st.kind === 'walk'), 'no walk step');
+  const spot = (ZONES.counting_room.spots ?? []).find((sp) => sp.id === 'counting_rows');
+  check('quest7: the spot is in the room and walkable', !!spot && blockedAt(ZONES.counting_room, spot.x, spot.y) === false, spot ? spot.id : 'none');
+  game.zoneId = 'counting_room';
+  // The walk alone, before any word, sets nothing.
+  game.player = { x: 8, y: 5, dir: 'down' };
+  game.move('down');
+  check('quest7: the walk sets nothing before the word', !game.s.flags.questCountWalked, String(game.s.flags.questCountWalked));
+  game.player = { x: cassiel.x, y: cassiel.y + 1, dir: 'up' };
+  game.talkTo(cassiel);
+  drain(game);
+  check('quest7: the giver’s talk starts the chain', game.s.flags.questCountBriefed === true, String(game.s.flags.questCountBriefed));
+  check('quest7: the giver’s talk does not set the word', !game.s.flags.questCountWord, String(game.s.flags.questCountWord));
+  game.player = { x: 8, y: 5, dir: 'down' };
+  game.move('down');
+  check('quest7: the walk still cannot finish before the word', !game.s.flags.questCountWalked, String(game.s.flags.questCountWalked));
+  game.talkTo(ledger);
+  drain(game);
+  check('quest7: the ledger’s word sets the first step', game.s.flags.questCountWord === true, String(game.s.flags.questCountWord));
+  game.player = { x: 8, y: 5, dir: 'down' };
+  game.move('down');
+  check('quest7: the walk counts after the word', game.s.flags.questCountWalked === true, String(game.s.flags.questCountWalked));
+  check('quest7: the walk speaks on the tile', /that is the count/i.test(JSON.stringify(game.dialog)), JSON.stringify(game.dialog).slice(0, 80));
+  drain(game);
+  game.player = { x: cassiel.x, y: cassiel.y + 1, dir: 'up' };
+  game.talkTo(cassiel);
+  drain(game);
+  const thread = game.s.bag.warp_thread ?? 0;
+  check('quest7: the reward arrives once', thread === 1, String(thread));
+  check('quest7: the chain keeps its done flag', game.s.flags.questCountDone === true, String(game.s.flags.questCountDone));
+  game.talkTo(cassiel);
+  drain(game);
+  check('quest7: a second claim gives nothing', (game.s.bag.warp_thread ?? 0) === thread, String(game.s.bag.warp_thread ?? 0));
+  const list7 = journalState({ flags: game.s.flags, caught: 0, guideCaught: 0, partySize: 0, keepersCaught: 0 }).chapters.find(
+    (c) => c.chapter.id === 'chain-count',
+  )!;
+  check(
+    'quest7: the journal carries its done line',
+    list7.goals[list7.goals.length - 1].label === 'Take the count to Cassiel' && list7.goals.every((g) => g.done),
+    list7.goals[list7.goals.length - 1].label,
+  );
+  console.log('quest test: seventh chain done, word then walk then hand-over, item 0 to 1, second claim gave nothing');
+}
 
 // 0.76.222: the stage chapter with two chains and the new one still fits: every row on one line, nothing cut.
 {
@@ -1006,7 +1066,7 @@ function questGame(): Handle {
   // Both chains were played above; every step flag they name is set, and every keepsake survives.
   const played = new Game();
   played.newGame({ name: 'Flags' });
-  check('quest text: the list holds six chains', SIDE_QUESTS.length === 6, String(SIDE_QUESTS.length));
+  check('quest text: the list holds seven chains', SIDE_QUESTS.length === 7, String(SIDE_QUESTS.length));
   console.log('quest test: ' + String(allQuestLines().length) + ' chain lines, longest ' + String(longest) + ' characters, ' + String(flags.length) + ' distinct flags');
 }
 

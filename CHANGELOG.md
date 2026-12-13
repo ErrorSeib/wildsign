@@ -1,3 +1,19 @@
+## [0.76.223] — Brackets on the floor, a sharper count, and a seventh chain
+
+### Changed
+- The mark is four corner brackets, a dashed bottom edge and a scuff. There is no top line and no side lines, so it
+  reads as marks on the floor and not as a fence. The hole is the sprite's box plus 4 pixels, and nothing is clipped.
+  34 gold pixels at 1x with the sprite hidden.
+
+### Fixed
+- A walk only counts on the step in front of the player, so a walk taken early sets nothing and cannot jump a
+  helper's word.
+- A chain that ends in a fight hands over with its last step's words. Hand play found Merrit saying only
+  'You received Quiet Leaf.'
+
+### Added
+- The seventh chain, in the counting room: Cassiel and the ledger, a word then a walk, the Warp Thread, once.
+
 ## [0.76.222] — The ring around the player, and a sixth chain with a helper
 
 ### Changed

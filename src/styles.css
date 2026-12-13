@@ -5147,19 +5147,31 @@ html.fx-lite .arena-rays {
 }
 /* 0.76.219: a floor mark for a chain spot. The corners sit outside the player's body, and a faint scuff
    covers the tile so it reads even when a corner is hidden. Flat, and clearly not an object. */
-/* 0.76.222: a ring around the player, not a mark under it. The hole is the sprite's box grown by one tile in
-   every direction, so the whole frame sits outside the body and nothing has to be clipped. The gold line keeps
-   its old width; only the reach grew. Measured from the sprite box at 1x on the stack tiles. */
+/* 0.76.223: brackets on the floor, not a fence. Four corner brackets, one dashed edge at the bottom and a small
+   scuff under the feet. No top line and no side lines: nothing joins the corners, so the mark cannot read as a
+   wall. The hole is the sprite's box grown by 4 pixels, and nothing is clipped. Measured at 1x. */
 .spot-mark {
   position: absolute;
-  width: 75px;
-  height: 155px;
-  margin-left: -8px;
-  margin-top: -71px;
-  border: 2px dashed rgba(246, 214, 118, 0.6);
-  border-radius: 2px;
-  box-sizing: border-box;
+  width: 46px;
+  height: 121px;
+  margin-left: 9px;
+  margin-top: -54px;
   pointer-events: none;
+}
+.spot-base {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 0;
+  border-bottom: 2px dashed rgba(246, 214, 118, 0.6);
+}
+.spot-scuff {
+  position: absolute;
+  left: 5px;
+  right: 5px;
+  bottom: 7px;
+  height: 4px;
+  background: rgba(246, 214, 118, 0.16);
 }
 .spot-corner {
   position: absolute;
@@ -5167,7 +5179,7 @@ html.fx-lite .arena-rays {
   height: 8px;
   border: 2px solid rgba(246, 214, 118, 0.85);
 }
-.spot-corner.tl { left: -2px; top: -2px; border-right: 0; border-bottom: 0; }
-.spot-corner.tr { right: -2px; top: -2px; border-left: 0; border-bottom: 0; }
-.spot-corner.bl { left: -2px; bottom: -2px; border-right: 0; border-top: 0; }
-.spot-corner.br { right: -2px; bottom: -2px; border-left: 0; border-top: 0; }
+.spot-corner.tl { left: 0; top: 0; border-right: 0; border-bottom: 0; }
+.spot-corner.tr { right: 0; top: 0; border-left: 0; border-bottom: 0; }
+.spot-corner.bl { left: 0; bottom: 0; border-right: 0; border-top: 0; }
+.spot-corner.br { right: 0; bottom: 0; border-left: 0; border-top: 0; }

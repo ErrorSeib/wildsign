@@ -2464,6 +2464,8 @@ const BASE_ZONES: Record<string, Zone> = {
       'HHHHHHHHHHHH',
     ],
     warps: [{ x: 6, y: 7, to: 'foundry_yard', tx: 13, ty: 5, label: 'the yard' }],
+    // 0.76.223: the rows the seventh chain asks the player to walk, on clear floor.
+    spots: [{ id: 'counting_rows', x: 8, y: 6 }],
     objects: [
       {
         id: 'cassiel',

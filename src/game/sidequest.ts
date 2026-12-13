@@ -308,7 +308,51 @@ export const GATE_QUEST: SideQuest = {
   ],
 };
 
-export const SIDE_QUESTS: SideQuest[] = [KETTLE_QUEST, LEDGER_QUEST, PEBBLE_QUEST, CAIRN_QUEST, MOLD_QUEST, GATE_QUEST];
+
+/**
+ * The seventh chain (0.76.223): the counting room, after the quarry. Cassiel wants the count walked, but only
+ * after the ledger's own word. One word, one walk, one reward, once.
+ */
+export const COUNT_QUEST: SideQuest = {
+  id: 'count',
+  title: 'Cassiel’s count',
+  zone: 'counting_room',
+  giver: 'cassiel',
+  helper: 'counting_ledger',
+  trainer: '',
+  rewardItem: 'warp_thread',
+  claimedFlag: 'questCountClaimed',
+  keepsakeFlag: 'questCountDone',
+  doneLabel: 'Take the count to Cassiel',
+  startedFlag: 'questCountBriefed',
+  afterLines: ['Then the eight thousand and six stands.', 'Go on, before they write again.'],
+  helperSay: [
+    {
+      atStep: 0,
+      setFlag: 'questCountWord',
+      say: ['The page is open at the last line.', 'Read it, then walk the room.'],
+    },
+  ],
+  steps: [
+    {
+      id: 'count-word',
+      flag: 'questCountWord',
+      label: 'Read the count off the ledger',
+      say: ['The count is not mine to give.', 'Read it off the ledger first.'],
+    },
+    {
+      id: 'count-walk',
+      flag: 'questCountWalked',
+      label: 'Walk the counting room rows',
+      kind: 'walk',
+      walkTo: 'counting_rows',
+      say: ['The rows are marked on the floor.', 'Walk them, then come back.'],
+      arriveSay: ['Eight rows, and the last one blank.', 'That is the count. Take it to Cassiel.'],
+    },
+  ],
+};
+
+export const SIDE_QUESTS: SideQuest[] = [KETTLE_QUEST, LEDGER_QUEST, PEBBLE_QUEST, CAIRN_QUEST, MOLD_QUEST, GATE_QUEST, COUNT_QUEST];
 
 /** 0 at the first step, 1 after the first flag, and so on; steps.length once every step is done. */
 export function questStep(quest: SideQuest, flags: Record<string, unknown>): number {

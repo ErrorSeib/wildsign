@@ -167,8 +167,8 @@ export function WorldView({
     }) ?? null;
 
   // 0.76.217: a mark on every chain spot, so a player can see where to stand. It is not an object: it cannot
-  // be picked up and it cannot block a step. 0.76.222: it is a ring around the body, painted on the
-  // overlay layer, with its hole a tile wider than the sprite on every side.
+  // be picked up and it cannot block a step. 0.76.223: four corner brackets, a dashed bottom edge and a scuff,
+  // with the sprite's box plus 4 pixels left clear in the middle. No top line, no side lines, no clip.
   // 0.76.218: only a spot a live chain names is drawn. A spot no chain names, or one whose chain is
   // finished, draws nothing.
 
@@ -188,6 +188,8 @@ export function WorldView({
           }}
           aria-hidden="true"
         >
+          <span className="spot-scuff" />
+          <span className="spot-base" />
           <span className="spot-corner tl" />
           <span className="spot-corner tr" />
           <span className="spot-corner bl" />

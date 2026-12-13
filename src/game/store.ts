@@ -1037,7 +1037,10 @@ export class Game {
       return;
     }
     if (!this.s.flags[q.claimedFlag]) {
-      this.grantQuestReward(q, giverLines(q, this.s.flags, []), obj.name ?? 'Giver');
+      // 0.76.223: a chain whose fight ends it hands over with the last step's words, not with the item line
+      // alone. Hand play found Merrit saying only 'You received Quiet Leaf.'
+      const lastLines = q.steps[q.steps.length - 1]?.say ?? [];
+      this.grantQuestReward(q, giverLines(q, this.s.flags, lastLines), obj.name ?? 'Giver');
       return;
     }
     this.say(q.afterLines ?? ['You did that.'], { name: obj.name ?? 'Giver' });
@@ -1903,15 +1906,15 @@ export class Game {
     if (!here) return false;
     let spoke = false;
     for (const q of SIDE_QUESTS) {
-      for (const step of q.steps) {
-        if (step.kind !== 'walk' || step.walkTo !== here.id) continue;
-        const wasOpen = !this.s.flags[step.flag];
-        this.s.flags[step.flag] = true;
-        // 0.76.220: a walk step can speak on the tile, so the player hears it there and not on a later talk.
-        if (wasOpen && step.arriveSay && !this.dialog) {
-          this.say(step.arriveSay);
-          spoke = true;
-        }
+      // 0.76.223: only the step in front of the player counts. A walk taken before its step is live sets
+      // nothing, so a walk can never jump a chain forward or around a helper's word.
+      const step = q.steps[questStep(q, this.s.flags)];
+      if (!step || step.kind !== 'walk' || step.walkTo !== here.id) continue;
+      this.s.flags[step.flag] = true;
+      // 0.76.220: a walk step can speak on the tile, so the player hears it there and not on a later talk.
+      if (step.arriveSay && !this.dialog) {
+        this.say(step.arriveSay);
+        spoke = true;
       }
     }
     return spoke;

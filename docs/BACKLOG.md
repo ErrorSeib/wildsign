@@ -203,3 +203,9 @@ the current milestone, P2 next, P3 later.
 - **BL-050** Sixth chain: the gate warden at the Ashgate and Clerk Vell in the quarry office. Ask, get the word,
   take it back, Eighth Bell Tag, once.
 - **BL-051** A helper's step cannot be finished by the giver's talk (0.76.222).
+
+- **BL-052** The spot mark is brackets, a dashed bottom edge and a scuff (0.76.223); 34 gold pixels with the sprite
+  hidden.
+- **BL-053** A walk counts only on the step in front of the player (0.76.223).
+- **BL-054** Seventh chain: Cassiel in the counting room, the ledger as helper, a word then a walk, Warp Thread.
+- **BL-055** A chain that ends in a fight hands over with its last step's words (0.76.223).
