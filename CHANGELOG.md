@@ -1,3 +1,19 @@
+## [0.76.241] — The sweep leaves the fight it did not come for
+
+### Added
+- The catch sweep picks the biggest patch of the zone's own grass, walks it, and takes the target when it turns up. A
+  wild fight it did not come for is left with Run, so a sweep no longer pays a full fight for every tile.
+- The sweep remembers the tile where the target turned up, in `.perf-hand/catch-cache.json`, and tries that tile first.
+
+### Fixed
+- A fight that opens while the sweep walks no longer wins the creature the sweep came to catch. Greta's pebble (57.7 s)
+  and the prentice's mold (45.7 s) both reach their reward by hand for the first time.
+- Each ridge chain rests before its first word, so a chain that starts hurt can still take a wild fight.
+
+### Held back
+- `pebble` and `mold` play by their own modes but are not yet in `all`: the pass ran out of time before both were proven
+  inside one combined run. BL-115 keeps the state and the next step.
+
 ## [0.76.240] — The catch leaves the creature standing, so the step takes
 
 ### Fixed

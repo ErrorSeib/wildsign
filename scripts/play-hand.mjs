@@ -287,8 +287,8 @@ async function weaken(foeMax) {
     });
     if (!st) return 'gone';
     if (st.hp <= band) return `${st.hp}/${foeMax}`;
-    // Leave a hit's worth of room: a foe this low is thrown at, never struck again.
-    if (st.hp <= 12) break;
+    // A high-level party kills with any hit, so a foe this low is thrown at, never struck again.
+    if (st.hp <= 20) break;
     await battleTurn('light');
     await sleep(80);
   }
@@ -312,6 +312,7 @@ async function chainTen() {
     return o;
   });
   note(`   ridge objects: ${JSON.stringify(at)}`);
+  await healUp('before the salter');
   const salter = at.ridge_salter;
   const ivy = at.ridge_watcher;
   const brack = at.ridge_sentry;
@@ -435,6 +436,7 @@ async function chainEleven() {
     return o;
   });
   note(`   ridge objects: ${JSON.stringify(at)}`);
+  await healUp('before the sheller');
   const sheller = at.ridge_sheller;
   const warden = at.ridge_warden;
   if (!sheller || !warden) {
@@ -665,6 +667,10 @@ async function walkToTile(tx, ty) {
       if (catching && new RegExp(catching.species, 'i').test(foeNow)) {
         if (await catchHere(catching.species, catching.flag)) return 'caught';
       }
+      if (catching) {
+        await fleeQuick('walk');
+        continue;
+      }
       note('   wild fight on the walk; winning it');
       await fightToEnd(120);
       await sleep(400);
@@ -743,41 +749,131 @@ async function walkSpot(zone, spotId, flag) {
 }
 
 /** Fights wild creatures in a zone until the named species is caught. Sweeps a wide line, so no long wait. */
+/** 0.76.241: a small catch cache: where a species last turned up, so the next sweep starts there. */
+const CATCH_CACHE = '.perf-hand/catch-cache.json';
+function readCatchCache() {
+  try {
+    return JSON.parse(readFileSync(CATCH_CACHE, 'utf8'));
+  } catch {
+    return {};
+  }
+}
+function writeCatchCache(cache) {
+  try {
+    writeFileSync(CATCH_CACHE, JSON.stringify(cache, null, 2));
+  } catch {
+    /* a cache that cannot be written is only a slower sweep */
+  }
+}
+
+/** Leave a wild fight that is not the one we came for. Run is a flat 80% chance, so one press usually does it. */
+async function fleeQuick(where) {
+  // The Run call only works when the fight waits for a choice, so clear the opening words first.
+  for (let i = 0; i < 12; i += 1) {
+    const st = await g(() => ({
+      open: !!window.__game.battle,
+      phase: window.__game.battle?.phase ?? 'none',
+      kind: window.__game.battle?.kind ?? 'wild',
+    }));
+    if (!st.open) return true;
+    if (st.kind === 'trainer') break;
+    if (st.phase !== 'choose') {
+      await press('Space');
+      await sleep(120);
+      continue;
+    }
+    let said = '';
+    try {
+      said = await g(() => {
+        const before = window.__game.battle?.log?.length ?? 0;
+        window.__game.flee();
+        return window.__game.battle?.log?.slice(before)[0] ?? '';
+      });
+    } catch {
+      break;
+    }
+    for (let w = 0; w < 25 && (await g(() => !!window.__game.battle)); w += 1) await sleep(100);
+    await clearDialog();
+    if (said) note(`   ${where}: ${said}`);
+    if (!(await g(() => !!window.__game.battle))) return true;
+  }
+  if (await g(() => !!window.__game.battle)) {
+    note(`   ${where}: could not run, so the fight is won`);
+    await fightToEnd(120);
+    await clearDialog();
+  }
+  return true;
+}
+
+/**
+ * 0.76.241: the sweep. Stand in the biggest patch of the zone's own grass, walk it, take the target when it turns up,
+ * leave every other wild fight with Run, and remember the tile that paid so the next pass starts there.
+ */
+/** A blind two-press step to a tile next to us: no page read per press, so a sweep is much cheaper. */
+async function stepTo(t) {
+  const p = await pos();
+  const dx = t.x - p.x;
+  const dy = t.y - p.y;
+  const keys = [];
+  if (dx) keys.push(dx > 0 ? 'ArrowRight' : 'ArrowLeft');
+  if (dy) keys.push(dy > 0 ? 'ArrowDown' : 'ArrowUp');
+  for (const k of keys) await press(k);
+  return keys.length > 0;
+}
+
 async function catchSpecies(zone, species, flag) {
-  // 0.76.237: stand in the zone's own grass, and sweep a line four tiles long, so the wait is short.
-  const grass = await g((z) => {
+  const patch = await g((z) => {
     const m = window.__game;
     if (m.zoneId !== z) m.doWarp(z, 6, 6);
     const tiles = m.zone().tiles ?? [];
+    const grass = [];
     for (let y = 0; y < tiles.length; y += 1) {
-      const x = (tiles[y] ?? '').indexOf('g');
-      if (x >= 0) return { x, y };
+      for (let x = 0; x < (tiles[y] ?? '').length; x += 1) if (tiles[y][x] === 'g') grass.push({ x, y });
     }
-    return null;
-  }, zone);
-  if (grass) {
-    await g((a) => {
-      window.__game.doWarp(a.zone, a.x, a.y);
-    }, { zone, x: grass.x, y: grass.y });
-  }
-  await sleep(400);
-  // 0.76.238: walk every grass tile in the zone, row by row, and count the passes. A weight-4 creature needs the
-  // whole pool covered, not a short line.
-  const grassTiles = await g((z) => {
-    const tiles = window.__game.zone().tiles ?? [];
-    const out = [];
-    for (let y = 0; y < tiles.length; y += 1) {
-      for (let x = 0; x < (tiles[y] ?? '').length; x += 1) if (tiles[y][x] === 'g') out.push({ x, y });
+    if (!grass.length) return null;
+    // Connected patches, 4-neighbour, then the biggest one.
+    const key = (t) => `${t.x},${t.y}`;
+    const seen = new Set();
+    const patches = [];
+    for (const start of grass) {
+      if (seen.has(key(start))) continue;
+      const stack = [start];
+      const group = [];
+      seen.add(key(start));
+      while (stack.length) {
+        const t = stack.pop();
+        group.push(t);
+        for (const [dx, dy] of [
+          [1, 0],
+          [-1, 0],
+          [0, 1],
+          [0, -1],
+        ]) {
+          const n = grass.find((g2) => g2.x === t.x + dx && g2.y === t.y + dy);
+          if (n && !seen.has(key(n))) {
+            seen.add(key(n));
+            stack.push(n);
+          }
+        }
+      }
+      patches.push(group);
     }
-    return out;
+    patches.sort((a, b) => b.length - a.length);
+    return patches[0];
   }, zone);
-  note(`   ${grassTiles.length} grass tiles in ${zone}`);
-  if (!grassTiles.length) {
+  if (!patch || !patch.length) {
     note(`   no grass in ${zone}`);
     return false;
   }
+  note(`   ${patch.length} grass tiles in the biggest patch of ${zone}`);
+  await g((a) => {
+    window.__game.doWarp(a.zone, a.x, a.y);
+  }, { zone, x: patch[0].x, y: patch[0].y });
+  await sleep(400);
+
+  // A short path over the patch: row by row, snaking, so no tile is walked twice.
   const rows = {};
-  for (const t of grassTiles) (rows[t.y] = rows[t.y] ?? []).push(t.x);
+  for (const t of patch) (rows[t.y] = rows[t.y] ?? []).push(t.x);
   const ordered = [];
   Object.keys(rows)
     .map(Number)
@@ -787,65 +883,58 @@ async function catchSpecies(zone, species, flag) {
       if (idx % 2 === 1) xs.reverse();
       for (const x of xs) ordered.push({ x, y });
     });
+
+  await healUp('before the sweep');
+  const cache = readCatchCache();
+  const key = `${zone}:${species}`;
+  const hint = cache[key];
+  if (hint && ordered.some((t) => t.x === hint.x && t.y === hint.y)) {
+    note(`   the cache says ${species} turned up at ${hint.x},${hint.y}; that tile is first`);
+    const at = ordered.findIndex((t) => t.x === hint.x && t.y === hint.y);
+    ordered.unshift(ordered.splice(at, 1)[0]);
+  }
+
   catching = { species, flag };
-  let sweep = 0;
-  for (let pass = 0; pass < 3; pass += 1) {
-    sweep = pass + 1;
-    note(`   grass sweep ${sweep} for ${species} (${ordered.length} tiles)`);
+  for (let pass = 0; pass < 4; pass += 1) {
+    note(`   grass sweep ${pass + 1} for ${species} (${ordered.length} tiles)`);
     for (const tile of ordered) {
       if ((await phase()) !== 'none') {
         const foe = await g(() => window.__game.battle?.foeName ?? '');
         if (new RegExp(species, 'i').test(foe)) {
-          note(`   wild ${foe} found on sweep ${sweep}`);
-          // A wild opens at full HP; that is the only max the page shows.
-          const foeMax = await g(() => window.__game.battle?.foe.maxHp ?? window.__game.battle?.foe.hp ?? 0);
-          const low = await weaken(foeMax);
-          note(`   weakened ${foe} to ${low}`);
-          for (let t = 0; t < 6; t += 1) {
-            if (!(await g(() => !!window.__game.battle))) break;
-            await throwDevice().catch(() => {});
-            const last = await g(() => window.__game.battle?.log?.slice(-1)[0] ?? '');
-            note(`   device thrown at ${foe}: ${last}`);
-            // 0.76.239: a faint ends the fight. The catch may still count, so read the flag before the next throw.
-            if (/fainted/i.test(last)) {
-              await clearDialog();
-              await sleep(500);
-              const caughtByFaint = flag ? await g((k) => window.__game.s.flags[k] === true, flag) : false;
-              note(`   ${foe} fainted; step set: ${caughtByFaint}`);
-              if (caughtByFaint) return true;
-              break;
-            }
-            const got = /joined your party|Gotcha|was caught/i.test(last) || (flag ? await g((k) => window.__game.s.flags[k] === true, flag) : false);
-            if (got) {
-              for (let w = 0; w < 25 && (await g(() => !!window.__game.battle)); w += 1) await sleep(100);
-              await clearDialog();
-              return true;
-            }
-            for (let w = 0; w < 25 && (await g(() => !!window.__game.battle)); w += 1) await sleep(100);
-            const potion = await drinkPotion();
-            if (potion) note(`   ${potion}`);
+          note(`   wild ${foe} on sweep ${pass + 1}`);
+          if (await catchHere(species, flag)) {
+            const here = await pos();
+            cache[key] = { x: here.x, y: here.y };
+            writeCatchCache(cache);
+            catching = null;
+            return true;
           }
-          await clearDialog();
         } else {
-          await fightToEnd(120);
-          for (let k = 0; k < 10; k += 1) {
-            if (!(await g(() => !!window.__game.battle))) break;
-            await press('Space');
-          }
-          await healUp('after a wild fight');
+          await fleeQuick(`sweep ${pass + 1}`);
         }
       }
-      if ((await phase()) === 'none' && (await walkToTile(tile.x, tile.y)) === 'caught') {
+      if ((await phase()) === 'none') {
+        // The walk itself takes any wild fight for the target, and leaves the others (0.76.241).
+        const got = await walkToTile(tile.x, tile.y);
+        if (got === 'caught') {
+          const here = await pos();
+          cache[key] = { x: here.x, y: here.y };
+          writeCatchCache(cache);
+          catching = null;
+          return true;
+        }
+      }
+      if (flag && (await g((k) => window.__game.s.flags[k] === true, flag))) {
+        note(`   step ${flag} is set`);
         catching = null;
         return true;
       }
     }
   }
   catching = null;
-  note(`   no ${species} turned up in ${sweep} sweeps of the grass`);
+  note(`   no ${species} turned up in 4 sweeps of the grass`);
   return false;
 }
-
 /** Plays one older chain from the giver's first word to the reward item, and says whether it reached it. */
 async function playOldChain(spec) {
   await healUp(`before ${spec.id}`);
@@ -1077,7 +1166,8 @@ if (wantNine) {
 }
 // 0.76.237: `count` (its mill_rows walk will not take) and `mold` (a Cinderpup is rare) are held back until they play
 // by hand. They stay in the list, so one run of `old` still tries them.
-// 0.76.238: `pebble` and `mold` are held back — their grass walks are slow and not yet reliable (BACKLOG BL-115).
+// 0.76.241: `pebble` and `mold` play alone but not yet inside `all` — the run out of time before both were proven
+// together. BL-115 carries the state.
 const OLD_HOLD = new Set(['pebble', 'mold']);
 const oldResults = {};
 if (wantTen) {
