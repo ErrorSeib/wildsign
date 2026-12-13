@@ -60,6 +60,8 @@ export interface SideQuest {
   helperSay?: HelperSay[];
   /** What the giver says once the reward is gone. */
   afterLines?: string[];
+  /** 0.76.224: what the giver says while handing the reward over, when the last step's lines do not fit. */
+  claimSay?: string[];
   /** The journal's done line for this chain. */
   doneLabel: string;
   /**
@@ -284,6 +286,7 @@ export const GATE_QUEST: SideQuest = {
   doneLabel: 'Take Vell’s word to the warden',
   startedFlag: 'questGateBriefed',
   afterLines: ['The gate is mine to open now.', 'Go on. Before someone counts again.'],
+  claimSay: ['Vell signed it, then.', 'Here. A tag for the bell, and my thanks.'],
   helperSay: [
     { atStep: 0, say: ['The gate is the warden’s business.', 'Ask him, at the gate.'] },
     {
@@ -310,44 +313,44 @@ export const GATE_QUEST: SideQuest = {
 
 
 /**
- * The seventh chain (0.76.223): the counting room, after the quarry. Cassiel wants the count walked, but only
- * after the ledger's own word. One word, one walk, one reward, once.
+ * The seventh chain (0.76.223, helper changed in 0.76.224): the millrace. Orla wants the bag count walked, but
+ * only after Hollis gives his word. Two people, one word, one walk, one reward, once.
  */
 export const COUNT_QUEST: SideQuest = {
   id: 'count',
-  title: 'Cassiel’s count',
-  zone: 'counting_room',
-  giver: 'cassiel',
-  helper: 'counting_ledger',
+  title: 'Orla’s count',
+  zone: 'millrace_path',
+  giver: 'orla',
+  helper: 'hollis',
   trainer: '',
   rewardItem: 'warp_thread',
   claimedFlag: 'questCountClaimed',
   keepsakeFlag: 'questCountDone',
-  doneLabel: 'Take the count to Cassiel',
+  doneLabel: 'Take the count to Orla',
   startedFlag: 'questCountBriefed',
-  afterLines: ['Then the eight thousand and six stands.', 'Go on, before they write again.'],
+  afterLines: ['Then the mill is square.', 'Go on, before the tally moves again.'],
   helperSay: [
     {
       atStep: 0,
       setFlag: 'questCountWord',
-      say: ['The page is open at the last line.', 'Read it, then walk the room.'],
+      say: ['Orla sent you? Good.', 'Four bags short, and the tally is mine.'],
     },
   ],
   steps: [
     {
       id: 'count-word',
       flag: 'questCountWord',
-      label: 'Read the count off the ledger',
-      say: ['The count is not mine to give.', 'Read it off the ledger first.'],
+      label: 'Ask Hollis about the tally',
+      say: ['The mill count is out by four bags.', 'Ask Hollis by the lower path first.'],
     },
     {
       id: 'count-walk',
       flag: 'questCountWalked',
-      label: 'Walk the counting room rows',
+      label: 'Walk the millrace bags',
       kind: 'walk',
-      walkTo: 'counting_rows',
-      say: ['The rows are marked on the floor.', 'Walk them, then come back.'],
-      arriveSay: ['Eight rows, and the last one blank.', 'That is the count. Take it to Cassiel.'],
+      walkTo: 'mill_rows',
+      say: ['The bags are stacked by the race.', 'Walk them, then come back.'],
+      arriveSay: ['Four bags, and the tally is square.', 'That is the count. Take it to Orla.'],
     },
   ],
 };

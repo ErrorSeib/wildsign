@@ -5147,15 +5147,16 @@ html.fx-lite .arena-rays {
 }
 /* 0.76.219: a floor mark for a chain spot. The corners sit outside the player's body, and a faint scuff
    covers the tile so it reads even when a corner is hidden. Flat, and clearly not an object. */
-/* 0.76.223: brackets on the floor, not a fence. Four corner brackets, one dashed edge at the bottom and a small
-   scuff under the feet. No top line and no side lines: nothing joins the corners, so the mark cannot read as a
-   wall. The hole is the sprite's box grown by 4 pixels, and nothing is clipped. Measured at 1x. */
+/* 0.76.224: the mark sits at the ankles, not at the head. Four corner brackets, one dashed edge at the bottom
+   and a scuff, all in a 12-pixel band that runs from the ankles to 4 pixels under the feet. Nothing is clipped,
+   and a bracket may overlap a leg: a bracket is a mark, not a line. The scuff is raised to 0.45 so it counts as
+   gold and can be measured. Final shape. */
 .spot-mark {
   position: absolute;
   width: 46px;
-  height: 121px;
+  height: 12px;
   margin-left: 9px;
-  margin-top: -54px;
+  margin-top: 57px;
   pointer-events: none;
 }
 .spot-base {
@@ -5167,11 +5168,11 @@ html.fx-lite .arena-rays {
 }
 .spot-scuff {
   position: absolute;
-  left: 5px;
-  right: 5px;
-  bottom: 7px;
-  height: 4px;
-  background: rgba(246, 214, 118, 0.16);
+  left: 4px;
+  right: 4px;
+  bottom: 1px;
+  height: 5px;
+  background: rgba(246, 214, 118, 0.45);
 }
 .spot-corner {
   position: absolute;

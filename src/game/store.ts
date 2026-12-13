@@ -1037,9 +1037,10 @@ export class Game {
       return;
     }
     if (!this.s.flags[q.claimedFlag]) {
-      // 0.76.223: a chain whose fight ends it hands over with the last step's words, not with the item line
-      // alone. Hand play found Merrit saying only 'You received Quiet Leaf.'
-      const lastLines = q.steps[q.steps.length - 1]?.say ?? [];
+      // 0.76.223: a chain that ends in a fight hands over with the last step's words, not with the item line
+      // alone. 0.76.224: any other chain can name its own hand-over words, because a step's words can be
+      // directions that read wrong a second time. Hand play found the gate warden repeating directions here.
+      const lastLines = q.claimSay ?? (q.trainer ? (q.steps[q.steps.length - 1]?.say ?? []) : []);
       this.grantQuestReward(q, giverLines(q, this.s.flags, lastLines), obj.name ?? 'Giver');
       return;
     }

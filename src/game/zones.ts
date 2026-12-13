@@ -683,6 +683,8 @@ const BASE_ZONES: Record<string, Zone> = {
     mood: { tint: '#a8d4e0', alpha: 0.08, weather: 'motes' },
     world: { x: 30, y: 0 },
     name: 'Millrace Path',
+    // 0.76.224: the bags the seventh chain asks the player to walk, on the lower path.
+    spots: [{ id: 'mill_rows', x: 8, y: 15 }],
     kind: 'route',
     palette: routePalette,
     encounterRate: 0.16,

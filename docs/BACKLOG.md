@@ -209,3 +209,9 @@ the current milestone, P2 next, P3 later.
 - **BL-053** A walk counts only on the step in front of the player (0.76.223).
 - **BL-054** Seventh chain: Cassiel in the counting room, the ledger as helper, a word then a walk, Warp Thread.
 - **BL-055** A chain that ends in a fight hands over with its last step's words (0.76.223).
+
+- **BL-056** The spot mark is final: brackets at the ankles, a dashed edge, a scuff at 0.45 (0.76.224). 163 gold
+  pixels at 1x with the sprite hidden.
+- **BL-057** The seventh chain runs in the millrace with Orla and Hollis, two people (0.76.224).
+- **BL-058** A chain can name hand-over words with `claimSay` (0.76.224).
+- **BL-059** Decision: the battle victory panel stays until the player ends it. No auto-close, no timer.

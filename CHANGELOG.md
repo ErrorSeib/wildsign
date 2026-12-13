@@ -1,3 +1,15 @@
+## [0.76.224] — The last mark pass, a helper who is a person, and a gate hand play
+
+### Changed
+- The spot mark sits at the ankles: four brackets, one dashed edge and a scuff in a 12-pixel band from the ankles
+  to 4 pixels under the feet. The scuff is raised to 0.45, so it counts as gold. 163 gold pixels at 1x with the
+  sprite hidden. This shape is final; there are no more mark passes.
+- The seventh chain moved to the millrace: Orla asks, Hollis gives his word, then the bags are walked. Same reward.
+
+### Fixed
+- A giver can name its own hand-over words (`claimSay`). Hand play found the gate warden repeating directions at the
+  hand-over.
+
 ## [0.76.223] — Brackets on the floor, a sharper count, and a seventh chain
 
 ### Changed
