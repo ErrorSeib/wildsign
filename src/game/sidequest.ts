@@ -26,6 +26,8 @@ export interface QuestStep {
   catchId?: number;
   /** The journal line for this step. */
   label: string;
+  /** For kind 'walk': what the player hears the moment the step is done, on the tile itself. */
+  arriveSay?: string[];
 }
 
 /** What the helper says at one step, and the flag that talk completes, if any. */
@@ -218,6 +220,8 @@ export const CAIRN_QUEST: SideQuest = {
       walkTo: 'cairn_ring',
       label: 'Stand on the cairn ring',
       say: ['The ring is set right again.', 'Here, take this chit.'],
+      // 0.76.220: the words come on the walk, not on the later talk that hands over the reward.
+      arriveSay: ['The ring is set right again.', 'That will do. Go back down to Holloway.'],
     },
   ],
 };

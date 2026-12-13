@@ -744,7 +744,10 @@ export class Game {
     const under = this.objectAt(this.player.x, this.player.y);
     if (under?.kind === 'item' && under.hidden) this.revealHidden(under);
     // 0.76.216: a chain step of kind 'walk' completes the moment the player stands on its spot.
-    this.questWalk();
+    if (this.questWalk()) {
+      this.touch();
+      return;
+    }
 
     this.touch();
 
@@ -1891,14 +1894,24 @@ export class Game {
   }
 
   /** Mark any chain step whose floor spot the player now stands on. */
-  private questWalk(): void {
+  /** Returns true when a walk step just finished and spoke, so the step is not overwritten by the next tile. */
+  private questWalk(): boolean {
     const here = (this.zone().spots ?? []).find((s) => s.x === this.player.x && s.y === this.player.y);
-    if (!here) return;
+    if (!here) return false;
+    let spoke = false;
     for (const q of SIDE_QUESTS) {
       for (const step of q.steps) {
-        if (step.kind === 'walk' && step.walkTo === here.id) this.s.flags[step.flag] = true;
+        if (step.kind !== 'walk' || step.walkTo !== here.id) continue;
+        const wasOpen = !this.s.flags[step.flag];
+        this.s.flags[step.flag] = true;
+        // 0.76.220: a walk step can speak on the tile, so the player hears it there and not on a later talk.
+        if (wasOpen && step.arriveSay && !this.dialog) {
+          this.say(step.arriveSay);
+          spoke = true;
+        }
       }
     }
+    return spoke;
   }
 
   private recordSeen(id: number): void {

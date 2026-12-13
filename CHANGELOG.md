@@ -1,3 +1,16 @@
+## [0.76.220] — The floor mark above the player, and words on the walk
+
+### Fixed
+- The spot mark draws above the player, the way fog and overlays do. A mark on the ground loses to the sprite that
+  stands on it. At 1x its visible pixels rise from 251 to 462 of a 55 by 30 box.
+- The scuff has a stronger wash and a dashed edge, so the tile still reads where a corner is covered.
+- Cairn step two speaks on the walk itself, on the cairn ring, not on the later talk that hands over the reward. A
+  finished walk step stops the move for that tile, so the words are not replaced by a grass hint or an encounter.
+
+### Added
+- `arriveSay` on a walk step: the words the player hears on the tile.
+- A test that those words come on the walk.
+
 ## [0.76.219] — A wider floor mark, plainer spot tests, and a fourth chain
 
 ### Added

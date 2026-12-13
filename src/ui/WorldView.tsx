@@ -178,7 +178,9 @@ export function WorldView({
           className="spot-mark"
           style={{
             transform: `translate3d(${sp.x * TILE - h * WORLD_SHEAR}px, ${sp.y * TILE - h}px, 0)`,
-            zIndex: rowZ(sp.y) + 1,
+            // 0.76.220: the mark draws above the player, the way fog and overlays do. A mark on the ground
+            // loses to the sprite that stands on it, whatever its size.
+            zIndex: 5000,
           }}
           aria-hidden="true"
         >

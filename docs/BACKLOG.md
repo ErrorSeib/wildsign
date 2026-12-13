@@ -187,3 +187,8 @@ the current milestone, P2 next, P3 later.
 - **BL-042** The spot mark does not read at 1x while the player stands on it (open, 0.76.219).
   - Four corner ticks are in the DOM at the right coordinates (619 and 665 on x), yet only one side shows.
   - Next: draw the marks above the player, or place the ticks a full tile from the centre.
+
+- **BL-043** The spot mark now draws above the player (0.76.220). It reads at 1x: 462 visible pixels in a 55 by 30
+  box, up from 251. The scuff has a stronger wash and a dashed edge.
+- **BL-044** A walk step can speak on its tile via `arriveSay` (0.76.220), and a finished walk stops the move so the
+  words are not replaced by a hint or an encounter.

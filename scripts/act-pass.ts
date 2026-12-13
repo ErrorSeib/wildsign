@@ -784,6 +784,7 @@ function questGame(): Handle {
   check('quest4: a talk cannot finish the walk step', !game.s.flags.questCairnStood, String(game.s.flags.questCairnStood));
   game.move('down');
   check('quest4: standing on the ring finishes step two', game.s.flags.questCairnStood === true, String(game.s.flags.questCairnStood));
+  check('quest4: the words come on the walk, not on a later talk', /ring is set right again/i.test(JSON.stringify(game.dialog)), JSON.stringify(game.dialog).slice(0, 80));
   game.talkTo(holloway);
   drain(game);
   const chit = game.s.bag.lamp_chit ?? 0;

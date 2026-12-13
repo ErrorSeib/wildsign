@@ -5161,8 +5161,9 @@ html.fx-lite .arena-rays {
   top: 13px;
   width: 30px;
   height: 22px;
-  background: rgba(246, 214, 118, 0.14);
-  box-shadow: 0 0 0 2px rgba(246, 214, 118, 0.18);
+  /* 0.76.220: a stronger wash with a dashed edge, so the tile reads where the sprite covers a corner. */
+  background: rgba(246, 214, 118, 0.30);
+  border: 2px dashed rgba(246, 214, 118, 0.85);
 }
 .spot-corner {
   position: absolute;
