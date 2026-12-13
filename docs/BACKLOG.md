@@ -175,3 +175,15 @@ the current milestone, P2 next, P3 later.
   - `startedFlag` lets a walk-first chain count as started, which the mark and the journal both use.
   - Open: the mark is hidden by the player at 1x, so only its left corners show. Next: a frame drawn outside the
     sprite, or a marker above the head.
+
+- **BL-041** The fourth side-quest chain: Holloway’s cairn (done in 0.76.219).
+  - Giver: Holloway, Slagmoor Road (`slagmoor_road`), a person already written there.
+  - Step 1 `questCairnHeard`: talk to Holloway; he asks for the cairn ring to be stood on.
+  - Step 2 `questCairnStood`: kind `walk` to the `cairn_ring` spot on the road.
+  - Reward: one Lamp-Room Chit, once (`questCairnClaimed`), plus the keepsake flag `questCairnDone`.
+  - Data: `CAIRN_QUEST` in `src/game/sidequest.ts`; spot in `src/game/zones.ts`.
+  - Tests: the chain run and the second claim.
+
+- **BL-042** The spot mark does not read at 1x while the player stands on it (open, 0.76.219).
+  - Four corner ticks are in the DOM at the right coordinates (619 and 665 on x), yet only one side shows.
+  - Next: draw the marks above the player, or place the ticks a full tile from the centre.

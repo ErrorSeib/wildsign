@@ -1,3 +1,20 @@
+## [0.76.219] — A wider floor mark, plainer spot tests, and a fourth chain
+
+### Added
+- Holloway's cairn, a fourth chain on the moor's side road: talk, walk, one Lamp-Room Chit, once. Its own flags
+  and its own journal list.
+- A cairn ring spot on Slagmoor Road, checked by standing on it.
+- Tests: the fourth chain from the first word to the done line and a second claim, plus three plain spot checks.
+
+### Changed
+- The spot mark is drawn as four corner ticks on a 64 by 48 box with a faint scuff across the tile, so the marks
+  sit outside the player's body.
+
+### Known
+- At 1x the mark still does not read while the player stands on it: only one side's corners show. The four corners
+  are present at the right coordinates, so the fault is layering, not size. Next: draw above the player, or place
+  the ticks a full tile out.
+
 ## [0.76.218] — Folded lists, live spots, and a label limit
 
 ### Added

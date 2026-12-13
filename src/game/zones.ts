@@ -1019,6 +1019,8 @@ const BASE_ZONES: Record<string, Zone> = {
     world: { x: 30, y: -24 },
     name: 'Slagmoor Road',
     kind: 'route',
+    // 0.76.219: the cairn ring. Holloway's chain is checked by standing on it.
+    spots: [{ id: 'cairn_ring', x: 25, y: 6, lines: ['The cairn ring. Loose stones, set back in place.'] }],
     requires: {
       flag: 'sigilHollow',
       lines: [

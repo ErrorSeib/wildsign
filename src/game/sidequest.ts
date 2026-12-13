@@ -187,7 +187,42 @@ export const PEBBLE_QUEST: SideQuest = {
   ],
 };
 
-export const SIDE_QUESTS: SideQuest[] = [KETTLE_QUEST, LEDGER_QUEST, PEBBLE_QUEST];
+/**
+ * The fourth chain (0.76.219), on the moor's side road. Talk and walk only: no new step kind, no new code.
+ * Two steps, one small reward, once.
+ */
+export const CAIRN_QUEST: SideQuest = {
+  id: 'cairn',
+  title: 'Holloway’s cairn',
+  zone: 'slagmoor_road',
+  giver: 'holloway',
+  helper: '',
+  trainer: '',
+  rewardItem: 'lamp_chit',
+  claimedFlag: 'questCairnClaimed',
+  keepsakeFlag: 'questCairnDone',
+  doneLabel: 'Take the lamp chit to Holloway',
+  startedFlag: 'questCairnHeard',
+  afterLines: ['The cairn stands again.', 'Walk soft on this road.'],
+  steps: [
+    {
+      id: 'cairn-hear',
+      flag: 'questCairnHeard',
+      label: 'Hear Holloway out at the cairn',
+      say: ['Someone knocked my cairn down.', 'Walk up and stand on the ring.'],
+    },
+    {
+      id: 'cairn-stand',
+      flag: 'questCairnStood',
+      kind: 'walk',
+      walkTo: 'cairn_ring',
+      label: 'Stand on the cairn ring',
+      say: ['The ring is set right again.', 'Here, take this chit.'],
+    },
+  ],
+};
+
+export const SIDE_QUESTS: SideQuest[] = [KETTLE_QUEST, LEDGER_QUEST, PEBBLE_QUEST, CAIRN_QUEST];
 
 /** 0 at the first step, 1 after the first flag, and so on; steps.length once every step is done. */
 export function questStep(quest: SideQuest, flags: Record<string, unknown>): number {

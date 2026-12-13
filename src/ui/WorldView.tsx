@@ -182,11 +182,11 @@ export function WorldView({
           }}
           aria-hidden="true"
         >
+          <span className="spot-scuff" />
           <span className="spot-corner tl" />
           <span className="spot-corner tr" />
           <span className="spot-corner bl" />
           <span className="spot-corner br" />
-          <span className="spot-dot" />
         </div>
       );
     }) ?? null;

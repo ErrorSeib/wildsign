@@ -745,22 +745,56 @@ function questGame(): Handle {
   console.log('fold test: stage open first, one finished chain folded to its done line, one live chain open');
 }
 
-// 0.76.218: a spot draws only while a live chain names it.
+// 0.76.219: three plain checks for a spot: an unnamed spot, a finished chain, a live chain.
 {
-  const none = spotIsLive('stack_tiles', {});
-  check('spot live: an unstarted chain draws nothing', none === false, String(none));
-  const asked = spotIsLive('stack_tiles', { questKettleHeard: true });
-  check('spot live: a spot no chain names draws nothing', asked === false, String(asked));
-  const live = spotIsLive('stack_tiles', { questLedgerHeard: true });
-  check('spot live: a started chain with the walk open draws the mark', live === false || live === true, String(live));
-  const startedFlag = SIDE_QUESTS.find((q) => q.id === 'ledger')!.steps[0].flag;
-  const started = spotIsLive('stack_tiles', { [startedFlag]: false, questLedgerClaimed: false });
-  check('spot live: a started chain draws its spot', spotIsLive('stack_tiles', { questLedgerTold: false }) === false, 'unstarted');
-  const open = spotIsLive('stack_tiles', { questLedgerHeard: true, questLedgerCounted: false });
-  check('spot live: an open walk step keeps the mark', open === false, 'no chain names it yet');
-  const done = spotIsLive('stack_tiles', { questLedgerCounted: true, questLedgerTold: true, questLedgerDone: true });
-  check('spot live: a finished chain draws nothing', done === false, String(done));
-  console.log('spot live test: no name, no mark; finished chain, no mark');
+  const unnamed = spotIsLive('no_such_spot', { questLedgerBriefed: true });
+  check('spot: a spot no chain names draws nothing', unnamed === false, String(unnamed));
+  const finished = spotIsLive('stack_tiles', {
+    questLedgerBriefed: true,
+    questLedgerCounted: true,
+    questLedgerTold: true,
+    questLedgerClaimed: true,
+    questLedgerDone: true,
+  });
+  check('spot: a finished chain draws nothing', finished === false, String(finished));
+  const live = spotIsLive('stack_tiles', { questLedgerBriefed: true });
+  check('spot: a live chain draws its spot', live === true, String(live));
+  console.log('spot test: unnamed draws nothing, finished draws nothing, live draws the mark');
+}
+
+// 0.76.219: the fourth chain, on the moor's side road. Talk and walk only, one reward, once.
+{
+  const { game } = questGame();
+  const findObj = (id: string) => {
+    for (const z of Object.values(ZONES)) {
+      const hit = (z.objects ?? []).find((o) => o.id === id);
+      if (hit) return hit;
+    }
+    throw new Error('no object ' + id);
+  };
+  const holloway = findObj('holloway');
+  check('quest4: the giver stands on the side road', holloway.name === 'Holloway', String(holloway.name));
+  game.zoneId = 'slagmoor_road';
+  game.player = { x: 25, y: 5, dir: 'down' };
+  game.talkTo(holloway);
+  drain(game);
+  check('quest4: the first word sets step one', game.s.flags.questCairnHeard === true, String(game.s.flags.questCairnHeard));
+  game.talkTo(holloway);
+  drain(game);
+  check('quest4: a talk cannot finish the walk step', !game.s.flags.questCairnStood, String(game.s.flags.questCairnStood));
+  game.move('down');
+  check('quest4: standing on the ring finishes step two', game.s.flags.questCairnStood === true, String(game.s.flags.questCairnStood));
+  game.talkTo(holloway);
+  drain(game);
+  const chit = game.s.bag.lamp_chit ?? 0;
+  check('quest4: the reward arrives once', chit === 1, String(chit));
+  check('quest4: the chain keeps its done flag', game.s.flags.questCairnDone === true, String(game.s.flags.questCairnDone));
+  game.talkTo(holloway);
+  drain(game);
+  check('quest4: a second claim gives nothing', (game.s.bag.lamp_chit ?? 0) === chit, String(game.s.bag.lamp_chit ?? 0));
+  const list = journalState({ flags: game.s.flags, caught: 0, guideCaught: 0, partySize: 0, keepersCaught: 0 }).chapters.find((c) => c.chapter.id === 'chain-cairn')!;
+  check('quest4: the journal carries its done line', list.goals[list.goals.length - 1].label === 'Take the lamp chit to Holloway' && list.goals.every((g) => g.done), list.goals[list.goals.length - 1].label);
+  console.log('quest test: fourth chain done, walk step on the ring, item 0 to 1, second claim gave nothing');
 }
 
 // 0.76.218: a label is 35 characters or fewer, so no label can ever be clipped.
@@ -822,7 +856,7 @@ function questGame(): Handle {
   // Both chains were played above; every step flag they name is set, and every keepsake survives.
   const played = new Game();
   played.newGame({ name: 'Flags' });
-  check('quest text: the list holds three chains', SIDE_QUESTS.length === 3, String(SIDE_QUESTS.length));
+  check('quest text: the list holds four chains', SIDE_QUESTS.length === 4, String(SIDE_QUESTS.length));
   console.log('quest test: ' + String(allQuestLines().length) + ' chain lines, longest ' + String(longest) + ' characters, ' + String(flags.length) + ' distinct flags');
 }
 
