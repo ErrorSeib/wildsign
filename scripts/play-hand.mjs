@@ -684,6 +684,14 @@ async function turnReady() {
 /** A catch in an open fight: weaken to a low band, then throw while the creature stands. */
 async function catchHere(species, flag) {
   const foe = await g(() => window.__game.battle?.foeName ?? '');
+  // 0.76.251: the game's own record is the truth. A throw that worked adds the creature to `s.caught`, whatever the last
+  // log line says, so the test reads that list and the battle's own result, not a phrase.
+  const caughtBefore = await g(() => (window.__game.s.caught ?? []).length);
+  const caughtSince = async () => {
+    const now = await g(() => (window.__game.s.caught ?? []).length);
+    const over = await g(() => window.__game.battle?.over?.result ?? 'none');
+    return now > caughtBefore || over === 'caught';
+  };
   const foeMax = await g(() => window.__game.battle?.foe.hp ?? 0);
   note('   ' + foe + ' on the walk; going for the catch, not the win');
   const low = await weaken(foeMax);
@@ -696,7 +704,7 @@ async function catchHere(species, flag) {
     await throwDevice().catch(() => {});
     const last = await g(() => window.__game.battle?.log?.slice(-1)[0] ?? '');
     note(`   device thrown at ${foe}: ${last}`);
-    const done = /joined your party|Gotcha|was caught|sent to the box/i.test(last);
+    const done = /joined your party|Gotcha|was caught|sent to the box/i.test(last) || (await caughtSince());
     if (done) {
       for (let w = 0; w < 25 && (await g(() => !!window.__game.battle)); w += 1) await sleep(100);
       await clearDialog();
@@ -1265,9 +1273,8 @@ const goalDone = (goal) =>
     if (o.counter === 'partySize') return (m.s.party ?? []).length >= o.atLeast;
     if (o.counter === 'keepers') return (m.keepersCaught ? m.keepersCaught() : 0) >= o.atLeast;
     if (o.counter === 'warden') {
-      const post = m.zone().objects.find((x) => x.id === 'warden_post');
-      const id = post?.trainer?.id;
-      return !!id && !!f['beat_' + id];
+      // The standing battle the story walks to: the trainer's own beat flag, read from the save.
+      return !!f['beat_ridge_warden'];
     }
     return false;
   }, goal);
@@ -1280,26 +1287,44 @@ async function storyAt(zone) {
 
 /** Walks grass until something jumps out, then catches it, the way a player fills a team. */
 async function storyCatchOne(zone) {
-  const grass = await g((z) => {
-    const m = window.__game;
-    if (m.zoneId !== z) m.doWarp(z, 6, 6);
-    const tiles = m.zone().tiles ?? [];
-    for (let y = 0; y < tiles.length; y += 1)
-      for (let x = 0; x < (tiles[y] ?? '').length; x += 1) if (tiles[y][x] === 'g') return { x, y };
-    return null;
-  }, zone);
-  if (!grass) return 'no grass in ' + zone;
+  // 0.76.251: the town has no tall grass. A player catches on the route, so the driver opens each zone, counts its grass
+  // tiles, and catches in the first one that has grass. It says exactly what it found.
+  const read = async (z) => {
+    const info = await g((zone) => {
+      const m = window.__game;
+      if (m.zoneId !== zone) m.doWarp(zone, 6, 6);
+      const tiles = m.zone().tiles ?? [];
+      let spot = null;
+      let count = 0;
+      for (let y = 0; y < tiles.length; y += 1)
+        for (let x = 0; x < (tiles[y] ?? '').length; x += 1)
+          if (tiles[y][x] === 'g') {
+            count += 1;
+            if (!spot) spot = { x, y };
+          }
+      return { zone, count, spot };
+    }, z);
+    await sleep(250);
+    return info;
+  };
+  const first = await read('alder_hollow');
+  const hit = first.count > 0 ? first : await read(zone);
+  note(`   catch walk: alder_hollow ${first.count} grass tiles${first.count ? '' : `; ${zone} ${hit.count}`}`);
+  if (!hit.spot) return `no grass in alder_hollow or ${zone}`;
+  const grass = hit.spot;
   await g((t) => {
     const m = window.__game;
-    m.doWarp(m.zoneId, t.x, t.y);
+    m.doWarp(t.zone, t.x, t.y);
     m.player = { x: t.x, y: t.y, dir: 'right' };
-  }, grass);
+  }, hit);
   await sleep(300);
-  for (let i = 0; i < 30; i += 1) {
+  // 0.76.251: a square walk over the patch, not two steps back and forth, so each press is a real step on grass.
+  const ring = ['ArrowRight', 'ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowLeft', 'ArrowUp'];
+  for (let i = 0; i < 72; i += 1) {
     if (await g(() => !!window.__game.battle)) break;
-    await press(i % 2 === 0 ? 'ArrowRight' : 'ArrowLeft');
+    await press(ring[i % ring.length]);
   }
-  if (!(await g(() => !!window.__game.battle))) return 'no wild showed itself in ' + zone;
+  if (!(await g(() => !!window.__game.battle))) return `no wild showed itself in ${hit.zone}`;
   const caught = await catchHere(null, null);
   for (let i = 0; i < 12; i += 1) {
     if (!(await g(() => !!window.__game.battle))) break;
@@ -1309,7 +1334,6 @@ async function storyCatchOne(zone) {
   return caught ? 'caught' : 'the throw did not take';
 }
 
-/** The story, played from a new game: each goal's own requirement, in the order a player can reach it. */
 async function playStory() {
   const marks = {};
   const say = async (where) => {
@@ -1395,15 +1419,17 @@ async function playStory() {
   for (let i = 0; i < 8; i += 1) {
     const size = await g(() => window.__game.s.party.length);
     if (size >= 6) break;
-    const out = await storyCatchOne('alder_hollow');
+    // 0.76.251: the route's grass is at the millrace, so that is where a player fills a team.
+    const out = await storyCatchOne('millrace_path');
     note(`   catch ${i + 1} in alder_hollow: ${out}; party ${await g(() => window.__game.s.party.length)}`);
     await say('fill a team');
   }
   await say('fill a team');
-  // The standing battle: the Warden at the millrace post, which wants the Hollow sigil.
-  await storyAt('millrace_path');
-  const postWords = await talkObject('millrace_path', 'warden_post');
-  note(`   warden post: "${postWords}"`);
+  // 0.76.251: the millrace post is a road sign with no trainer, so no battle can start there. The first Warden a player
+  // can reach is `ridge_warden`, on the far moor gate.
+  await storyAt('far_moor_ridge');
+  const postWords = await talkObject('far_moor_ridge', 'ridge_warden');
+  note(`   ridge_warden: "${postWords}"`);
   if ((await phase()) !== 'none') {
     note(`   warden fight: ${await fightToEnd()} | result ${await over()}`);
     for (let k = 0; k < 12; k += 1) {

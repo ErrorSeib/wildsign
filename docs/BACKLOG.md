@@ -259,6 +259,13 @@ the current milestone, P2 next, P3 later.
   cannot finish: a beaten trainer does not open the battle again, and the catch that waits on his defeat never counts.
   Found by the hand play on 0.76.236 (`all-stops-at-ten-catch.txt`: `phase none`, `fight step set: false`, six Charhide
   caught with no knot). Fix: a road warden of its own for "The road past Brack"; trainer count 53 to 54.
+- **BL-116** Open. The journal's chapter one order is not the order a player can play. The journal lists `partner`,
+  `first-catch`, `full-team`, `warden`, `sigil-hollow`, `hatchling`, `keeper`, `juno`. The game's own order is
+  `partner` -> `first-catch`/`full-team` (grass is only at `millrace_path`; `alder_hollow` has none) -> `hatchling`
+  (`alder_hollow`, `hatch`) -> `juno` (`alder_hollow`, `juno_1`) -> `sigil-hollow` (Rook grants it only after
+  `junoBeaten`) -> `keeper` (`slagmoor_road`, `keeper_hush`, behind `sigilHollow`) -> `warden` (`far_moor_ridge`,
+  `ridge_warden`; there is no Warden in chapter one's own areas). Not fixed yet: it needs a plan, not a renumber.
+
 - **BL-115** Fixed in 0.76.248. The field was kept exactly as authored: the yard stays a level-40 area and its
   Cinderpup keeps its entry. The fault was the tool's flat level-17 party. The hand-play hook now carries a level per
   chain (`handPlayLevelFor`), and the mold chain walks the yard at 35; the other ten chains stay at 17. Act pass pins

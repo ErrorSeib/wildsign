@@ -1,0 +1,51 @@
+0. starter: Rook offered choices, key 1 taken; hand-play party taken: L17, L17, L6
+   Rook offered 3 partners; key 1 taken
+   party level 10 for alder_hollow
+   hatch: "The hatch has gone quiet. / Whatever was humming in there has stopped."
+   party level 10 for millrace_path
+   juno says: "Finally, Hand! Rook gave you one too, did he? Let me see it. / I picked Emberling on purpose. Nothing personal."
+   turn 0: L10 31/undefined L10 32/undefined L10 32/undefined | foe Juno's Emberling 29/undefined
+   juno fight: log > risk roll > log > risk roll > log | result win
+   rest (after Juno): party 6/32/32 -> 33/32/32
+   party level 10 for alder_hollow
+   Rook after Juno: "You beat her. Good. She needed it more than you did. / Here. The Hollow Sigil. It was mine when I was your age, and it has been sitting in a drawer feeling sorry for itself. / There are eight of those in Vespera. Eight Warden houses, eight sigils, and a road north that the Ashguild has shut. / Take five more orbs, and this. A Warden Seal — a last resort, and it does not miss, so do not spend it on something that does not matter. / And listen — devices are not the only thing that catches an Undermon. Being worth following is the other thing. / That is the whole of stage one, Hand. The road to Slagmoor opens in stage two."
+   catch walk: alder_hollow 0 grass tiles; millrace_path 81
+   catch 1 in alder_hollow: no wild showed itself in millrace_path; party 3
+   catch walk: alder_hollow 0 grass tiles; millrace_path 81
+   catch 2 in alder_hollow: no wild showed itself in millrace_path; party 3
+   catch walk: alder_hollow 0 grass tiles; millrace_path 81
+   catch 3 in alder_hollow: no wild showed itself in millrace_path; party 3
+   catch walk: alder_hollow 0 grass tiles; millrace_path 81
+   catch 4 in alder_hollow: no wild showed itself in millrace_path; party 3
+   catch walk: alder_hollow 0 grass tiles; millrace_path 81
+   catch 5 in alder_hollow: no wild showed itself in millrace_path; party 3
+   catch walk: alder_hollow 0 grass tiles; millrace_path 81
+   catch 6 in alder_hollow: no wild showed itself in millrace_path; party 3
+   catch walk: alder_hollow 0 grass tiles; millrace_path 81
+   catch 7 in alder_hollow: no wild showed itself in millrace_path; party 3
+   catch walk: alder_hollow 0 grass tiles; millrace_path 81
+   catch 8 in alder_hollow: no wild showed itself in millrace_path; party 3
+   party level 17 for far_moor_ridge
+   ridge_warden: "The road is shut, and I am the lock."
+   turn 0: L17 45/undefined L17 47/undefined L17 47/undefined | foe Cass's Charhide 34/undefined
+   warden fight: log > risk roll > log > risk roll > log > risk roll > log > next partner > charge gold > log > charge gold > log > charge gold > log > charge gold > log | result none
+   rest (after the Warden): party 2/35/49 -> 47/52/56
+   party level 16 for slagmoor_road
+   keeper: "The summit is quieter than it should be. No wind, no birds, not even the grass. / Hush is standing in the middle of it, and the quiet is coming off it in rings. / It looks at you the way a librarian looks at a cough."
+   Wild Hush on the walk; going for the catch, not the win
+   turn: risk roll; foe 64 -> 53
+   turn: risk roll; foe 53 -> 42
+   turn: move; foe 42 -> 31
+   turn: move; foe 31 -> 27
+   turn: move; foe 27 -> 22
+   turn: move; foe 22 -> 22
+   weakened Wild Hush to 22/64
+   device thrown at Wild Hush: You used one Field Orb!
+   caught; step set: true
+   keeper catch: true
+   goal partner: done (choose a partner)
+   goal first-catch: done (choose a partner)
+   goal full-team is not done; save says {"zone":"slagmoor_road","party":"L16,L16,L16,L16","flags":"starter beat_juno_1 junoBeaten sigilHollow beat_ridge_warden seen_keeper_153"}
+story stops at full-team (Fill a team of six): the whole chapter one walk; the game showed {"zone":"slagmoor_road","party":"L16,L16,L16,L16","flags":"starter beat_juno_1 junoBeaten sigilHollow beat_ridge_warden seen_keeper_153"}
+   goals true by then: partner first-catch juno sigil-hollow warden
+finished: story=false

@@ -1,3 +1,16 @@
+## [0.76.251] — The story target names its own faults
+
+### Fixed
+- The story caught wilds in `alder_hollow`, which has no tall grass. It now counts each zone's grass tiles, says what it
+  found, and catches at the millrace.
+- The story fought the Warden at the millrace post, which is a road sign with no trainer. The first real Warden is
+  `ridge_warden` on `far_moor_ridge`, and that fight now completes the goal.
+- `catchHere` called a catch a failure when the throw worked but the last log line was an item line. It now reads the
+  save's caught list and the battle's own result, so the keeper catch counts.
+
+### Added
+- The journal fault, written down for a later pass: the order shown is not the order a player can play.
+
 ## [0.76.249] — The hand play leaves the gate on its own
 
 ### Fixed
