@@ -13,7 +13,7 @@ import { makeCreature, movesOf, statsOf } from '../src/game/creature';
 import { calcDamage, newStages } from '../src/game/engine';
 import { SPECIES, speciesByName } from '../src/game/creatures';
 import { ZONES, blockedAt } from '../src/game/zones';
-import { journalState } from '../src/game/journal';
+import { CHAPTERS, journalState } from '../src/game/journal';
 import { SIDE_QUESTS, allQuestLines, questFlags, spotIsLive } from '../src/game/sidequest';
 import { RIM_FOG, rimFogStyle } from '../src/ui/rimFog';
 import { handPlayAllowed, handPlayLevelFor } from '../src/game/handPlay';
@@ -1568,6 +1568,30 @@ function questGame(): Handle {
   const bare = new Game();
   bare.newGame({ name: 'No Hook' });
   check('hand play: a normal run refuses the party', bare.startHandPlayParty() === false && bare.s.party.length === 0, String(bare.s.party.length));
+
+  // 0.76.252: a player reads the journal, so it must show an aim after the aim it waits on, and it must not show an aim in
+  // a stage the player cannot reach yet. The old order put `sigil-hollow` before `juno` (Rook grants it only after her) and
+  // put `keeper` in stage one, although the keeper stands on the moor, which the Hollow sigil opens.
+  {
+    const order = CHAPTERS.flatMap((c) => c.goals.map((g) => g.id));
+    const waits: [string, string][] = [
+      ['partner', 'hatchling'],
+      ['full-team', 'first-catch'],
+      ['sigil-hollow', 'juno'],
+      ['keeper', 'sigil-hollow'],
+    ];
+    const wrong = waits
+      .filter(([after, before]) => order.indexOf(after) <= order.indexOf(before))
+      .map(([after, before]) => `${after} before ${before}`);
+    check('journal: every aim is shown after the aim it waits on', wrong.length === 0, wrong.join(' '));
+    const stageOne = CHAPTERS[0].goals.map((g) => g.id);
+    check('journal: stage one shows no aim that needs the moor', !stageOne.includes('keeper'), stageOne.join(','));
+    check(
+      'journal: the Hollow sigil follows Juno',
+      stageOne.indexOf('sigil-hollow') > stageOne.indexOf('juno'),
+      stageOne.join(','),
+    );
+  }
   // 0.76.248: the hand play's party level follows the chain. The mold chain walks at the yard's band; every other chain
   // stays at 17, so a run that lifts them all fails here.
   {

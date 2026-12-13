@@ -902,7 +902,7 @@ async function stepTo(t) {
   return keys.length > 0;
 }
 
-async function catchSpecies(zone, species, flag) {
+async function catchSpecies(zone, species, flag, stopWhen = null) {
   const patches = await g((z) => {
     const m = window.__game;
     if (m.zoneId !== z) m.doWarp(z, 6, 6);
@@ -987,6 +987,13 @@ async function catchSpecies(zone, species, flag) {
       await healUp(`before sweep ${pass + 1} of patch ${pi + 1}`);
       note(`   grass sweep ${pass + 1} for ${species} (${ordered.length} tiles)`);
       for (const tile of ordered) {
+        // 0.76.252: the story stops on a full party. It is the same sweep, with one condition, so there is only one walk
+        // over a patch to keep right.
+        if (stopWhen === 'party-full' && (await g(() => window.__game.s.party.length >= 6))) {
+          note('   the party is six; the sweep stops');
+          catching = null;
+          return true;
+        }
         if ((await phase()) !== 'none') {
           const foe = await g(() => window.__game.battle?.foeName ?? '');
           if (new RegExp(species, 'i').test(foe)) {
@@ -1370,6 +1377,12 @@ async function playStory() {
   await sleep(1500);
   await clearDialog();
   await g(() => window.__game.startHandPlayParty());
+  // 0.76.252: the hatch is found before a partner is chosen. After the pick, Rook's hatch script only says the hatch has
+  // gone quiet, so a player who wants the fourth choice walks the town first.
+  await storyAt('alder_hollow');
+  const earlyHatch = await talkObject('alder_hollow', 'hatch');
+  note(`   hatch before the pick: "${earlyHatch}"`);
+  await say('walk the town to the hatch');
   await g(() => {
     const m = window.__game;
     m.roamers = [];
@@ -1390,11 +1403,6 @@ async function playStory() {
   await clearDialog();
   await say('choose a partner');
 
-  await storyAt('alder_hollow');
-  // The hatch, then Juno, then Rook: the Hollow sigil is Rook's word after Juno, so it cannot come earlier.
-  const hatchWords = await talkObject('alder_hollow', 'hatch');
-  note(`   hatch: "${hatchWords}"`);
-  await say('walk the town to the hatch');
   await storyAt('millrace_path');
   for (let i = 0; i < 2; i += 1) {
     const words = await talkObject('alder_hollow', 'juno');
@@ -1419,8 +1427,10 @@ async function playStory() {
   for (let i = 0; i < 8; i += 1) {
     const size = await g(() => window.__game.s.party.length);
     if (size >= 6) break;
-    // 0.76.251: the route's grass is at the millrace, so that is where a player fills a team.
-    const out = await storyCatchOne('millrace_path');
+    // 0.76.252: the route's grass is at the millrace, and the story fills a team with the same sweep the chains use, with a
+    // stop when the party is six. The square walk this replaces pressed keys into walls, so no step was taken and no
+    // encounter could roll; the sweep walks tile to tile, and every move is a real step on grass.
+    const out = (await catchSpecies('millrace_path', 'Spriglet', null, 'party-full')) ? 'swept' : 'the sweep found nothing';
     note(`   catch ${i + 1} in alder_hollow: ${out}; party ${await g(() => window.__game.s.party.length)}`);
     await say('fill a team');
   }
@@ -1428,8 +1438,14 @@ async function playStory() {
   // 0.76.251: the millrace post is a road sign with no trainer, so no battle can start there. The first Warden a player
   // can reach is `ridge_warden`, on the far moor gate.
   await storyAt('far_moor_ridge');
-  const postWords = await talkObject('far_moor_ridge', 'ridge_warden');
-  note(`   ridge_warden: "${postWords}"`);
+  // 0.76.252: a talk can land on nothing when the page is still settling after a walk, so the post is spoken to three
+  // times, and each answer is written down.
+  let postWords = 'none';
+  for (let tryNo = 0; tryNo < 3; tryNo += 1) {
+    postWords = await talkObject('far_moor_ridge', 'ridge_warden');
+    note(`   ridge_warden (talk ${tryNo + 1}): "${postWords}"`);
+    if (postWords !== 'none' || (await phase()) !== 'none') break;
+  }
   if ((await phase()) !== 'none') {
     note(`   warden fight: ${await fightToEnd()} | result ${await over()}`);
     for (let k = 0; k < 12; k += 1) {
@@ -1464,6 +1480,10 @@ async function playStory() {
         return {
           zone: m.zoneId,
           party: m.s.party.map((c) => `L${c.level}`).join(','),
+          // 0.76.253: the save's own record, so a caught keeper can be compared with a wild catch.
+          caught: (m.s.caught ?? []).join(','),
+          keepersCaught: m.keepersCaught ? m.keepersCaught() : 'no method',
+          keeperIds: m.legendaryList ? m.legendaryList().map((k) => k.id).join(',') : 'no method',
           flags: Object.keys(m.s.flags).filter((k) => /starter|sigil|jun|hatch|beat_|keeper/i.test(k)).join(' '),
         };
       });

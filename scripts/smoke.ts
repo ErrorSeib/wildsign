@@ -827,7 +827,7 @@ check('route ledger carries zone and class', miraLedger?.zone === 'Millrace Path
 check('route ledger reads beat and tier flags', miraLedger?.beaten === true && miraLedger.tier === 3, JSON.stringify(miraLedger));
 check('route ledger caps a tier at five', trainerLedger({ rematch_mira: 12 }).find((e) => e.id === 'mira')?.tier === 5);
 const empty = journalState({ flags: {}, caught: 0, guideCaught: 0, partySize: 1, keepersCaught: 0 });
-check('stage one visible first', empty.total === 8 && empty.done === 0, `${empty.done}/${empty.total}`);
+check('stage one visible first', empty.total === 7 && empty.done === 0, `${empty.done}/${empty.total}`);
 const allDone = journalState({
   flags: {
     starter: true,
@@ -845,7 +845,7 @@ const allDone = journalState({
   keepersCaught: 3,
 });
 check('chapter advances when stage one closes', allDone.chapter.id === 'stage-two', allDone.chapter.id);
-check('stage two has seven aims', allDone.total === 7, String(allDone.total));
+check('stage two has eight aims', allDone.total === 8, String(allDone.total));
 const finished = journalState({
   flags: {
     starter: true,

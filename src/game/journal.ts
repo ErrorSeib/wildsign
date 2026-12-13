@@ -129,14 +129,16 @@ export const CHAPTERS: Chapter[] = [
     id: 'stage-one',
     title: 'Stage one — Alder Hollow',
     goals: [
+      // 0.76.252: the hatch can only be found before a partner is chosen: once the run has a starter, Rook's hatch
+      // script only says the hatch has gone quiet. Finding it adds a fourth choice at the workshop.
+      { id: 'hatchling', label: 'Find the lost hatchling', flag: 'foundHatch' },
       { id: 'partner', label: 'Choose a partner in Rook\u2019s workshop', flag: 'starter' },
       { id: 'first-catch', label: 'Catch your first Undermon', counter: 'caught', atLeast: 1, note: 'count' },
       { id: 'full-team', label: 'Fill a team of six', counter: 'partySize', atLeast: 6, note: 'of', of: 6 },
       { id: 'warden', label: 'Beat a Warden in a standing battle', counter: 'wardensBeaten', atLeast: 1, note: 'beaten' },
-      { id: 'sigil-hollow', label: 'Earn the Hollow sigil', flag: 'sigilHollow' },
-      { id: 'hatchling', label: 'Find the lost hatchling', flag: 'foundHatch' },
-      { id: 'keeper', label: 'Catch one of the three Keepers', counter: 'keepersCaught', atLeast: 1, note: 'of', of: 3 },
       { id: 'juno', label: 'Beat Juno at the Millrace lock', flag: 'junoBeaten' },
+      // 0.76.252: Rook hands over the Hollow sigil only after Juno is beaten, so the aim shows after her, not before.
+      { id: 'sigil-hollow', label: 'Earn the Hollow sigil', flag: 'sigilHollow' },
     ],
   },
   {
@@ -147,6 +149,8 @@ export const CHAPTERS: Chapter[] = [
       { id: 'reach-cairn', label: 'Find the Cairn above the moor', flag: 'foundCairn' },
       { id: 'serle', label: 'Get past Gate-warden Serle', flag: 'beat_serle' },
       { id: 'moor-battles', label: 'Win five trainer battles', counter: 'trainersBeaten', atLeast: 5, note: 'beaten' },
+      // 0.76.252: the keeper stands on `slagmoor_road`, which the Hollow sigil opens, so the aim lives in stage two.
+      { id: 'keeper', label: 'Catch one of the three Keepers', counter: 'keepersCaught', atLeast: 1, note: 'of', of: 3 },
       { id: 'keepers', label: 'Catch all three Keepers', counter: 'keepersCaught', atLeast: 3, note: 'of', of: 3 },
       { id: 'wildsign', label: 'Put the Keepers back together at the Cairn', flag: 'wildsignMade' },
       {

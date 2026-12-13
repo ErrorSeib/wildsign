@@ -1,3 +1,22 @@
+## [0.76.252] — The story fills a team and the journal tells the truth
+
+### Fixed
+- The story filled a team with its own square walk, which pressed keys into walls, so no step was taken and no wild
+  showed itself. It now uses the one sweep the chains use, with a `party-full` stop condition, so there is a single walk
+  over a patch to keep right.
+- The journal showed `sigil-hollow` before `juno`, showed `keeper` in stage one although the keeper stands on a stage-two
+  road, and showed `hatchling` after `partner`, although the hatch can only be found before a partner is chosen. The aims
+  now follow the order the game allows. No goal's requirement, zone, chapter count or reward changed.
+- The Warden talk is made three times if the first lands on nothing, so a page that is still settling cannot lose the
+  fight.
+
+### Tested
+- Act pass pins the journal order against the real dependencies: every aim is shown after the aim it waits on, stage one
+  shows no aim that needs the moor, and the Hollow sigil follows Juno. It fails on the old order.
+
+### Known
+- BL-117: `alder_hollow` has no tall grass, although the journal shows `first-catch` under "Stage one — Alder Hollow".
+
 ## [0.76.251] — The story target names its own faults
 
 ### Fixed
