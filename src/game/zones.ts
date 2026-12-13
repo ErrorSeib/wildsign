@@ -2454,6 +2454,9 @@ const BASE_ZONES: Record<string, Zone> = {
       { species: 'Loamling', min: 12, max: 14, weight: 10 },
       { species: 'Ashwarden', min: 13, max: 15, weight: 6 },
       { species: 'Charhide', min: 13, max: 15, weight: 5 },
+          // 0.76.258: the Tide partner the Ashgate road was missing. Crabble is Tide/Stone, so it lands x4 on the Ember/Stone
+          // Foundry pair. A small weight: the road keeps its own character and the creature is a choice, not a handout.
+          { species: 'Crabble', min: 12, max: 14, weight: 8 },
       // The frontier side of the bar: wind off the high country, and things
       // that only come out past the last lit window.
       { species: 'Staticub', min: 11, max: 13, weight: 4 },

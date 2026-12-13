@@ -82,6 +82,9 @@ async function rowStep(ty) {
 }
 
 /** One battle turn, the way the battle screen wants it: digits to pick, a click to strike. */
+// 0.76.258: true while a catch is wearing a foe down. The fight then makes no swap.
+let weakening = false;
+
 async function battleTurn(style = 'best') {
   const ph = await phase();
   if (ph === 'busy') {
@@ -131,7 +134,8 @@ async function battleTurn(style = 'best') {
   // 0.76.258: the same party-wide thinking the keeper catch has. If a healthy partner on the bench has a strictly better
   // type match against the foe in front, a player swaps to it before attacking, so a badly matched partner is changed out
   // rather than left to faint. Nothing here reads the foe's HP or its name: only the game's own chart.
-  if (style === 'best') {
+  // 0.76.258: a catch is weaken-then-throw. It must not spend turns swapping, so the swap is held off while `weaken` runs.
+  if (style === 'best' && !weakening) {
     const swap = await g(() => {
       const m = window.__game;
       const b = m.battle;
@@ -416,10 +420,28 @@ async function drinkPotion() {
 }
 
 async function weaken(foeMax) {
+  weakening = true;
+  try {
+    return await weakenInner(foeMax);
+  } finally {
+    weakening = false;
+  }
+}
+
+async function weakenInner(foeMax) {
   // 0.76.240: the engine's own rule (catchChance): a low but standing foe is easy. A faint ends the fight and
   // sets nothing, so the sweep stops in a low band and leaves the creature one hit from standing.
   // `foe.maxHp` is not set on a wild, so the band is read from its HP when the fight opens (a wild opens at full).
-  const band = foeMax > 0 ? Math.max(4, Math.floor(foeMax * 0.25)) : 4;
+  // 0.76.258: a far weaker wild (the Tide partner on the Ashgate road, met by a level-32 party) dies to the lightest hit
+  // before the band is reached, so the sweep stops halfway and throws devices at it instead.
+  const levels = await g(() => {
+    const m = window.__game;
+    const b = m.battle;
+    if (!b) return { ours: 0, foe: 0 };
+    return { ours: m.s.party[b.activeIndex]?.level ?? 0, foe: b.foe.level ?? 0 };
+  });
+  const weakFoe = levels.ours - levels.foe > 12;
+  const band = weakFoe && foeMax > 0 ? Math.max(30, Math.floor(foeMax * 0.5)) : foeMax > 0 ? Math.max(4, Math.floor(foeMax * 0.25)) : 4;
   for (let i = 0; i < 6; i++) {
     const potion = await drinkPotion();
     if (potion) note(`   ${potion}`);
@@ -1395,6 +1417,9 @@ const STORY_GOALS = [
   { id: 'serle', label: 'Get past Gate-warden Serle', flag: 'beat_serle' },
   { id: 'moor-battles', label: 'Win five trainer battles', counter: 'trainersBeaten', atLeast: 5 },
   { id: 'keepers', label: 'Catch all three Keepers', counter: 'keepers', atLeast: 3 },
+  // 0.76.258: the Ember/Stone Foundry pair is only touched by Tide and Gloom, and the story party had neither, so the road
+  // gives the player a Tide partner to catch before the gate.
+  { id: 'tide-partner', label: 'Catch a Tide partner on the Ashgate road', counter: 'tide', atLeast: 1 },
   { id: 'wildsign', label: 'Put the Keepers back together at the Cairn', flag: 'wildsignMade' },
   { id: 'foundry', label: 'Open the Ashgate and take the Foundry Sigil', flag: 'sigilFoundry' },
   { id: 'juno', label: 'Beat Juno at the Millrace lock', flag: 'junoBeaten' },
@@ -1417,6 +1442,7 @@ const goalDone = (goal) =>
     if (o.counter === 'caught') return (m.s.caught ?? []).length >= o.atLeast;
     if (o.counter === 'partySize') return (m.s.party ?? []).length >= o.atLeast;
     if (o.counter === 'keepers') return (m.keepersCaught ? m.keepersCaught() : 0) >= o.atLeast;
+    if (o.counter === 'tide') return (m.tideCaught ? m.tideCaught() : 0) >= o.atLeast;
     if (o.counter === 'trainersBeaten') {
       // `beat_` keys are written only by a won trainer battle, which is the record the journal counts.
       return Object.keys(f).filter((k) => k.startsWith('beat_')).length >= o.atLeast;
@@ -1829,6 +1855,15 @@ async function playStory() {
     await say(`battles after ${other.who}`);
   }
   await say('five trainer battles');
+  // 0.76.258: the Tide partner on the Ashgate road, caught in the grass a player already walks, before the Foundry.
+  await storyAt('ashgate');
+  for (let t = 0; t < 2; t += 1) {
+    if (await goalDone(STORY_GOALS.find((a) => a.id === 'tide-partner'))) break;
+    const out = (await catchSpecies('ashgate', 'Crabble', null)) ? 'swept' : 'the sweep found nothing';
+    const tide = await g(() => (window.__game.tideCaught ? window.__game.tideCaught() : 0));
+    note(`   tide partner try ${t + 1}: ${out}; Tide caught ${tide}`);
+    await say('catch a Tide partner');
+  }
   for (const keeper of [
     { zone: 'cairn_hollow', who: 'keeper_sunder' },
     { zone: 'ashgate', who: 'keeper_wander' },
