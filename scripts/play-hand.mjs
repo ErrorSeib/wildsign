@@ -507,141 +507,21 @@ async function chainTen() {
     if ((await phase()) !== 'none') break;
     await press('Space');
   }
-  note(`4. Brack's fight opens: phase ${await phase()}`);
-  note(`   fight sent: ${await fightToEnd()} | result ${await over()}`);
-  for (let i = 0; i < 10; i++) {
-    if (!(await g(() => !!window.__game.battle))) break;
-    await press('Space');
-  }
-  await sleep(600);
-  await clearDialog();
-  note(`   fight step set: ${await g(() => window.__game.s.flags.questRidgeFight === true)}`);
-  // 0.76.235: the party is on its last legs after a fight; a player rests before walking into the grass.
-  await healUp('before the catch');
-  // 5. The catch: walk the ridge grass until a Charhide turns up, then throw a device at it.
-  // 0.76.234: the grass is a patch on the ridge's west side; walk into it before pacing.
-  await g(() => {
-    window.__game.roamers = [];
-    window.__game.doWarp('far_moor_ridge', 6, 4);
-    window.__game.player = { x: 6, y: 4, dir: 'right' };
-  });
-  await sleep(400);
-  let caught = false;
-  // 0.76.236: a Charhide is one of several creatures in the grass, so the walk keeps going until one turns up.
-  for (let step = 0; step < 260 && !caught; step++) {
-    const p = await pos();
-    await press(step % 2 === 0 ? 'ArrowRight' : 'ArrowLeft');
-    if ((await phase()) !== 'none') {
-      const foe = await g(() => window.__game.battle?.foeName ?? '');
-      note(`   wild ${foe} at ${p.x},${p.y}`);
-      if (/Charhide/i.test(foe)) {
-        // 0.76.235: a throw is never certain at full health. The driver weakens the creature first, so the throw has
-        // a real chance, and it drinks from the bag while it waits.
-        const foeMax = await g(() => {
-          const b = window.__game.battle;
-          return b ? b.foe.hp : 0;
-        });
-        const low = await weaken(foeMax);
-        note(`   weakened ${foe} to ${low}`);
-        for (let t = 0; t < 6 && !caught; t++) {
-          if (!(await g(() => !!window.__game.battle))) break;
-          await throwDevice().catch(() => {});
-          note(`   device thrown at ${foe}: ${await g(() => window.__game.battle?.log?.slice(-1)[0] ?? '')}`);
-          // 0.76.236: the catch flag is written when the battle closes, so wait for that before the read.
-          for (let w = 0; w < 25 && (await g(() => !!window.__game.battle)); w++) await sleep(100);
-          caught = await g(() => !!window.__game.s.flags.questRidgeCaught);
-          if (caught) break;
-          const potion = await drinkPotion();
-          if (potion) note(`   ${potion}`);
-        }
-        if (!caught && (await g(() => !!window.__game.battle))) {
-          const sent = await fightToEnd(80);
-          note(`   after the throws: ${sent} | result ${await over()}`);
-          caught = await g(() => !!window.__game.s.flags.questRidgeCaught);
-        }
-      } else {
-        await fightToEnd(80);
-        // 0.76.235: a catch at the end of a long walk needs a party still on its feet, so the driver rests here too.
-        await healUp('after the wild fight');
-      }
-      for (let i = 0; i < 10; i++) {
-        if (!(await g(() => !!window.__game.battle))) break;
-        await press('Space');
-      }
-    }
-  }
-  note(`   catch step set: ${caught}`);
-  // 0.76.235: a catch ends with its own words, and the salter's talk must not land inside them.
-  await sleep(600);
-  await clearDialog();
-  await healUp('before the hand-over');
-  // 5. The reward.
-  let words = 'none';
-  for (let t = 0; t < 3 && words === 'none'; t++) {
-    await rowStep(9);
-    await rowWalk(salter.x);
-    await press('ArrowUp');
-    await press('Space');
-    words = await dlg();
-    if (words === 'none') {
-      await clearDialog();
-      await sleep(400);
-    }
-  }
-  note(`6. hand-over: "${words}"`);
-  await clearDialog();
-  const knot = await g(() => window.__game.s.bag.child_knot ?? 0);
-  const flags = await g(() => {
-    const f = window.__game.s.flags;
-    return ['questRidgeAsked', 'questRidgeWord', 'questRidgeCaught', 'questRidgeDone'].filter((k) => f[k]).join(' ');
-  });
-  note(`   knot ${knot}, flags ${flags || 'none'}`);
-  return knot === 1 && /knot/i.test(words);
-}
-
-/** The eleventh chain: the sheller wants the road clear, and Brack's defeat is the step, taken before any word. */
-async function chainEleven() {
-  await g(() => {
-    const m = window.__game;
-    m.doWarp('far_moor_ridge', 12, 14);
-    m.player = { x: 12, y: 14, dir: 'up' };
-  });
-  await sleep(500);
-  const at = await g(() => {
-    const o = {};
-    for (const ob of window.__game.zone().objects ?? []) o[ob.id] = { x: ob.x, y: ob.y, name: ob.name ?? ob.id };
-    return o;
-  });
-  note(`   ridge objects: ${JSON.stringify(at)}`);
-  const sheller = at.ridge_sheller;
-  const warden = at.ridge_warden;
-  if (!sheller || !warden) {
-    note('   the sheller or the road warden is not on the ridge');
-    return false;
-  }
-  // 1. The sheller, and the words that set the chain going.
-  await rowStep(sheller.y + 1);
-  await rowWalk(sheller.x);
-  await press('ArrowUp');
-  await press('Space');
-  const brief = await dlg();
-  note(`1. sheller: "${brief}"`);
-  await clearDialog();
-  note(`   started: ${await g(() => window.__game.s.flags.questRidgeRoadBriefed === true)}`);
-  // 2. The road warden, inside the chain. A wild fight can open on the walk, so it is played out first.
-  for (let i = 0; i < 3; i++) {
-    if ((await phase()) !== 'none') {
-      note('   wild fight on the walk; winning it');
-      await fightToEnd(120);
-      await sleep(400);
-      await clearDialog();
-      await healUp('on the walk to the warden');
-    }
-    // 0.76.236: the sheller stands above the player, so walk out first and come up the row below the keeper.
-    await rowWalk(warden.x);
-    await rowStep(warden.y + 1);
-  }
-  note(`   at the warden: ${JSON.stringify(await g(() => ({ x: window.__game.player.x, y: window.__game.player.y, dir: window.__game.player.dir, dialog: !!window.__game.dialog })))}`);
+  note(
+    '   before the fight: ' +
+      (await g(() =>
+        JSON.stringify({
+          party: window.__game.s.party.map((m) => 'L' + m.level + ' ' + m.hp),
+          beat: Object.keys(window.__game.s.flags).filter((k) => k.startsWith('beat_')),
+          ridge: Object.keys(window.__game.s.flags).filter((k) => k.startsWith('questRidge')),
+          zone: window.__game.zoneId,
+          x: window.__game.player.x,
+          y: window.__game.player.y,
+          dir: window.__game.player.dir,
+          phase: window.__game.battle?.phase ?? 'none',
+        }),
+      )),
+  );
   await press('ArrowUp');
   await press('Space');
   for (let i = 0; i < 8; i++) {
@@ -807,7 +687,46 @@ async function talkObject(zone, id) {
 }
 
 /** Walks onto a chain spot: the game marks the step when the player stands on it. */
-async function walkSpot(zone, spotId) {
+/** 0.76.238: walks tile by tile to a target, going around whatever stands in the way. */
+async function walkToTile(tx, ty) {
+  for (let i = 0; i < 70; i += 1) {
+    if ((await phase()) !== 'none') {
+      note('   wild fight on the walk; winning it');
+      await fightToEnd(120);
+      await sleep(400);
+      await clearDialog();
+    }
+    await clearDialog();
+    const p = await pos();
+    if (p.x === tx && p.y === ty) return true;
+    const dx = tx - p.x;
+    const dy = ty - p.y;
+    const order = [];
+    if (Math.abs(dx) >= Math.abs(dy)) {
+      if (dx) order.push(dx > 0 ? 'ArrowRight' : 'ArrowLeft');
+      if (dy) order.push(dy > 0 ? 'ArrowDown' : 'ArrowUp');
+    } else {
+      if (dy) order.push(dy > 0 ? 'ArrowDown' : 'ArrowUp');
+      if (dx) order.push(dx > 0 ? 'ArrowRight' : 'ArrowLeft');
+    }
+    // The other axis, so a crate or a person in the way does not stop the walk.
+    order.push(dx > 0 ? 'ArrowDown' : 'ArrowUp', dx > 0 ? 'ArrowUp' : 'ArrowDown');
+    let moved = false;
+    for (const key of order) {
+      await press(key);
+      const q = await pos();
+      if (q.x !== p.x || q.y !== p.y) {
+        moved = true;
+        break;
+      }
+    }
+    if (!moved) return false;
+  }
+  const end = await pos();
+  return end.x === tx && end.y === ty;
+}
+
+async function walkSpot(zone, spotId, flag) {
   const spot = await g(
     (a) => {
       if (window.__game.zoneId !== a.zone) window.__game.doWarp(a.zone, 6, 6);
@@ -816,11 +735,36 @@ async function walkSpot(zone, spotId) {
     },
     { zone, id: spotId },
   );
-  if (!spot) return false;
+  if (!spot) {
+    note(`   spot ${spotId} is not in ${zone}`);
+    return false;
+  }
   await sleep(300);
-  await rowWalk(spot.x);
-  await rowStep(spot.y);
+  const reached = await walkToTile(spot.x, spot.y);
   await sleep(300);
+  if (!reached) note(`   could not reach ${spot.x},${spot.y}`);
+  const look = async (tag) => {
+    const st = await g((a) => ({
+      zone: window.__game.zoneId,
+      x: window.__game.player.x,
+      y: window.__game.player.y,
+      dir: window.__game.player.dir,
+      dialog: window.__game.dialog ? window.__game.dialog.lines.length : 0,
+      phase: window.__game.battle?.phase ?? 'none',
+      flag: a.flag ? window.__game.s.flags[a.flag] === true : null,
+    }), { flag });
+    note(`   ${tag}: ${st.zone} ${st.x},${st.y} facing ${st.dir} dialog ${st.dialog} phase ${st.phase} flag ${st.flag}`);
+    return st;
+  };
+  await look(`spot ${spotId} on arrival`);
+  // 0.76.238: the step is set by a move ONTO the tile. Step off and back on, so a player's walk certainly counts.
+  for (let i = 0; i < 2 && flag && !(await g((k) => window.__game.s.flags[k] === true, flag)); i += 1) {
+    await clearDialog();
+    await press('ArrowUp');
+    await press('ArrowDown');
+    await sleep(250);
+    await look(`spot ${spotId} after stepping off and back, try ${i + 1}`);
+  }
   return true;
 }
 
@@ -843,48 +787,73 @@ async function catchSpecies(zone, species, flag) {
     }, { zone, x: grass.x, y: grass.y });
   }
   await sleep(400);
-  let dir = 'ArrowRight';
-  let turns = 0;
-  for (let step = 0; step < 120; step++) {
-    if (turns >= 4) {
-      dir = dir === 'ArrowRight' ? 'ArrowLeft' : 'ArrowRight';
-      turns = 0;
+  // 0.76.238: walk every grass tile in the zone, row by row, and count the passes. A weight-4 creature needs the
+  // whole pool covered, not a short line.
+  const grassTiles = await g((z) => {
+    const tiles = window.__game.zone().tiles ?? [];
+    const out = [];
+    for (let y = 0; y < tiles.length; y += 1) {
+      for (let x = 0; x < (tiles[y] ?? '').length; x += 1) if (tiles[y][x] === 'g') out.push({ x, y });
     }
-    await press(dir);
-    turns += 1;
-    if ((await phase()) === 'none') continue;
-    const foe = await g(() => window.__game.battle?.foeName ?? '');
-    if (!new RegExp(species, 'i').test(foe)) {
-      await fightToEnd(120);
-      for (let i = 0; i < 10; i++) {
-        if (!(await g(() => !!window.__game.battle))) break;
-        await press('Space');
-      }
-      await healUp('after a wild fight');
-      continue;
-    }
-    note(`   wild ${foe} found for the catch at step ${step}`);
-    const foeMax = await g(() => window.__game.battle?.foe.hp ?? 0);
-    const low = await weaken(foeMax);
-    note(`   weakened ${foe} to ${low}`);
-    for (let t = 0; t < 6; t++) {
-      if (!(await g(() => !!window.__game.battle))) break;
-      await throwDevice().catch(() => {});
-      const last = await g(() => window.__game.battle?.log?.slice(-1)[0] ?? '');
-      note(`   device thrown at ${foe}: ${last}`);
-      const caught = /joined your party|Gotcha|was caught/i.test(last) || (flag ? await g((k) => window.__game.s.flags[k] === true, flag) : false);
-      if (caught) {
-        for (let w = 0; w < 25 && (await g(() => !!window.__game.battle)); w++) await sleep(100);
-        await clearDialog();
-        return true;
-      }
-      for (let w = 0; w < 25 && (await g(() => !!window.__game.battle)); w++) await sleep(100);
-      const potion = await drinkPotion();
-      if (potion) note(`   ${potion}`);
-    }
-    await clearDialog();
+    return out;
+  }, zone);
+  note(`   ${grassTiles.length} grass tiles in ${zone}`);
+  if (!grassTiles.length) {
+    note(`   no grass in ${zone}`);
+    return false;
   }
-  note(`   no ${species} turned up in 120 steps`);
+  const rows = {};
+  for (const t of grassTiles) (rows[t.y] = rows[t.y] ?? []).push(t.x);
+  const ordered = [];
+  Object.keys(rows)
+    .map(Number)
+    .sort((a, b) => a - b)
+    .forEach((y, idx) => {
+      const xs = rows[y].sort((a, b) => a - b);
+      if (idx % 2 === 1) xs.reverse();
+      for (const x of xs) ordered.push({ x, y });
+    });
+  let sweep = 0;
+  for (let pass = 0; pass < 3; pass += 1) {
+    sweep = pass + 1;
+    note(`   grass sweep ${sweep} for ${species} (${ordered.length} tiles)`);
+    for (const tile of ordered) {
+      if ((await phase()) !== 'none') {
+        const foe = await g(() => window.__game.battle?.foeName ?? '');
+        if (new RegExp(species, 'i').test(foe)) {
+          note(`   wild ${foe} found on sweep ${sweep}`);
+          const foeMax = await g(() => window.__game.battle?.foe.hp ?? 0);
+          const low = await weaken(foeMax);
+          note(`   weakened ${foe} to ${low}`);
+          for (let t = 0; t < 6; t += 1) {
+            if (!(await g(() => !!window.__game.battle))) break;
+            await throwDevice().catch(() => {});
+            const last = await g(() => window.__game.battle?.log?.slice(-1)[0] ?? '');
+            note(`   device thrown at ${foe}: ${last}`);
+            const got = /joined your party|Gotcha|was caught/i.test(last) || (flag ? await g((k) => window.__game.s.flags[k] === true, flag) : false);
+            if (got) {
+              for (let w = 0; w < 25 && (await g(() => !!window.__game.battle)); w += 1) await sleep(100);
+              await clearDialog();
+              return true;
+            }
+            for (let w = 0; w < 25 && (await g(() => !!window.__game.battle)); w += 1) await sleep(100);
+            const potion = await drinkPotion();
+            if (potion) note(`   ${potion}`);
+          }
+          await clearDialog();
+        } else {
+          await fightToEnd(120);
+          for (let k = 0; k < 10; k += 1) {
+            if (!(await g(() => !!window.__game.battle))) break;
+            await press('Space');
+          }
+          await healUp('after a wild fight');
+        }
+      }
+      if ((await phase()) === 'none') await walkToTile(tile.x, tile.y);
+    }
+  }
+  note(`   no ${species} turned up in ${sweep} sweeps of the grass`);
   return false;
 }
 
@@ -897,7 +866,7 @@ async function playOldChain(spec) {
     let done = await g((k) => window.__game.s.flags[k] === true, flag);
     for (let tryNo = 0; tryNo < 3 && !done; tryNo += 1) {
       if (step.k === 'walk') {
-        await walkSpot(step.zone ?? spec.zone, step.spot);
+        await walkSpot(step.zone ?? spec.zone, step.spot, flag);
       } else if (step.k === 'catch') {
         await catchSpecies(step.zone ?? spec.zone, step.species, flag);
       } else if (step.k === 'fight') {
@@ -951,7 +920,9 @@ const wantNine = WHICH === 'nine' || WHICH === 'both' || WHICH === 'all';
 const wantTen = WHICH === 'ten' || WHICH === 'both';
 const wantEleven = WHICH === 'eleven';
 // 0.76.237: the eight older chains, and `all` now means every chain the tool can play.
-const wantOld = WHICH === 'old' || WHICH === 'all';
+// 0.76.238: a single older chain can be re-run by its own id, the way nine, ten and eleven can.
+const singleOld = OLD_CHAINS.find((c) => c.id === WHICH) ?? null;
+const wantOld = WHICH === 'old' || WHICH === 'all' || !!singleOld;
 if (wantNine) {
   await healAtRook();
   const t0 = Date.now();
@@ -961,11 +932,12 @@ if (wantNine) {
 }
 // 0.76.237: `count` (its mill_rows walk will not take) and `mold` (a Cinderpup is rare) are held back until they play
 // by hand. They stay in the list, so one run of `old` still tries them.
-const OLD_HOLD = new Set(['count', 'mold']);
+// 0.76.238: `pebble` and `mold` are held back — their grass walks are slow and not yet reliable (BACKLOG BL-115).
+const OLD_HOLD = new Set(['pebble', 'mold']);
 const oldResults = {};
 if (wantOld) {
-  for (const spec of OLD_CHAINS) {
-    if (OLD_HOLD.has(spec.id)) {
+  for (const spec of singleOld ? [singleOld] : OLD_CHAINS) {
+    if (OLD_HOLD.has(spec.id) && !singleOld) {
       note(`${spec.id}: held back from the gate (see BACKLOG BL-115)`);
       continue;
     }

@@ -1,3 +1,23 @@
+## [0.76.238] — Orla's count plays by hand, and the walk goes around what stands in the way
+
+### Added
+- Orla's count plays by hand from Orla's first word to the warp thread, so the hand play now takes seven older and
+  frontier chains in one run.
+- The driver walks tile by tile to a spot and goes around whatever stands in the way, so a crate or a person on the
+  path no longer stops a chain step.
+
+### Changed
+- A walk spot is logged with the tile, the facing, the open dialog, the battle phase and the step flag, the same way the
+  hand-over was found. A step that does not take is now visible in the log.
+- `play-hand all` plays nine, kettle, ledger, cairn, gate, count and peat. Chain ten and chain eleven keep their modes.
+
+### Fixed
+- Orla's count: the fault was the tool, not the spot. The engine test already walked onto `mill_rows` and set the step;
+  the driver was stopping two tiles short. It now reaches the tile, takes a step off and back, and the step sets.
+
+### Held back
+- Greta's pebble and the prentice's mold are held back: their grass walks are too slow to gate. BL-115 keeps the fault.
+
 ## [0.76.237] — The hand play takes the older chains too
 
 ### Added

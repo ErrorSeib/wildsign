@@ -265,3 +265,6 @@ the current milestone, P2 next, P3 later.
   - `mold` (the prentice's mold, `foundry_yard`): Cinderpup is one of seven creatures in the yard grass at weight 4, so
     the sweep can run out before one turns up. Next: let the sweep cross both grass patches, and cap it with a clear
     failure.
+- **BL-116** Chain ten and chain eleven are proven alone but are out of the combined `all` run. After the older chains,
+  their fights stop opening (`phase none`) in one run. The driver now logs the party, the `beat_` flags, the ridge
+  flags and the tile before each fight, so the next pass can read the cause from `all`'s log.
