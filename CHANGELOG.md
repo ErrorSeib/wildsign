@@ -1,3 +1,23 @@
+## [0.76.257] — The Gale net at Seppa's counter, and a keeper the whole party cannot touch
+
+### Added
+- `bestDeviceForFoe()` on the store: the device in the bag that the engine's own multiplier tunes for the foe in front. It
+  skips a device with no price, so the one-off Warden Seal is never spent on a keeper a net can take.
+
+### Changed
+- Seppa's shelf on the moor now holds `gale_net`. `Wander` is Gale and every damaging move in the story party lands x0.5 on
+  it, so no weakening could make the catch work; the net triples the catch chance on that type.
+- The guarded catch reads the tuned device, throws the bag row for that device by name, and treats a tuned device as
+  headway on a x0.5 foe. Each keeper is stocked with its own nets, because Sunder is Stone and spends them.
+- `stockDevices` buys the shortfall of a tuned device even when the orb count is already at target.
+
+### Tested
+- `story` played from the start and caught all three keepers: `keeper_hush` with a tuned device, `keeper_sunder`, and
+  `keeper_wander` — `Wander: Gale Net is tuned for Wild Wander (x3.0 catch)` then `caught Wild Wander`.
+- The run then reached `foundry_yard` at party level 40 and fought `coyle`. It lost. `coyle` seals the bag for the fight
+  (`Your bag is sealed for this fight.`), so no partner can drink: the party of 126/126/126/126/98/94 lost to Coyle's
+  Slagmaw (93), Charhide (70) and Charhide (104) over more than fifty rounds with five partners down. No balance changed.
+
 ## [0.76.256] — The driver picks by type, leads strong, stocks devices, and a catch can stop
 
 ### Added

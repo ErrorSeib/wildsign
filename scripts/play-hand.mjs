@@ -1496,7 +1496,19 @@ async function catchGuarded(label) {
   const tuned = start.dev && start.dev.mult > 1.5 ? start.dev : null;
   if (tuned) note(`   ${label}: ${tuned.name} is tuned for ${start.foe} (x${tuned.mult.toFixed(1)} catch)`);
   if (start.eff < 1 && !tuned) {
-    return { ok: false, why: `every healthy partner lands x${start.eff} at best on ${start.foe} and the bag holds no tuned device` };
+    // 0.76.257: the stop carries the bag and the raw lookup, so the next fix works from data and not from a guess.
+    const why = await g(() => {
+      const m = window.__game;
+      const b = m.battle;
+      const raw = m.bestDeviceForFoe ? m.bestDeviceForFoe() : 'no method';
+      const devices = Object.keys(m.s.bag).filter((k) => (m.s.bag[k] ?? 0) > 0);
+      const foe = b ? { speciesId: b.foe.speciesId, types: m.speciesById(b.foe.speciesId)?.types ?? null } : null;
+      return { raw, devices, foe };
+    });
+    return {
+      ok: false,
+      why: `every healthy partner lands x${start.eff} at best on ${start.foe} and the bag holds no tuned device; bag ${JSON.stringify(why.devices)}, lookup ${JSON.stringify(why.raw)}, foe ${JSON.stringify(why.foe)}`,
+    };
   }
   await weaken(await g(() => window.__game.battle?.foe.hp ?? 0));
   const caughtBefore = await g(() => (window.__game.s.caught ?? []).length);
@@ -1554,7 +1566,9 @@ async function stockDevices(target, where, extras = []) {
     let bought = 0;
     let guard = 0;
     for (const ex of plan.extras) {
-      for (let k = 0; k < ex.count; k += 1) m.buy(ex.id);
+      // Only the shortfall is bought, so a stop with the nets already in the bag does not pay twice.
+      const have = m.s.bag[ex.id] ?? 0;
+      for (let k = have; k < ex.count; k += 1) m.buy(ex.id);
     }
     while ((m.s.bag.field_orb ?? 0) < t && m.s.money >= 60 && guard < 40) {
       const had = m.s.bag.field_orb ?? 0;
@@ -1767,13 +1781,15 @@ async function playStory() {
     await say(`battles after ${other.who}`);
   }
   await say('five trainer battles');
-  await stockDevices(14, 'before Sunder and Wander', [{ id: 'gale_net', count: 2 }]);
   for (const keeper of [
     { zone: 'cairn_hollow', who: 'keeper_sunder' },
     { zone: 'ashgate', who: 'keeper_wander' },
   ]) {
     await storyAt(keeper.zone);
     // 0.76.255: a rested party takes the keeper, the way a player rests before a fight they mean to win.
+    // 0.76.257: each keeper gets its own net. Sunder is Stone, so the Gale net is tuned for it too and was spent there,
+    // which left Wander with none; a player walking up to each keeper would buy again at the counter.
+    await stockDevices(14, `before ${keeper.who}`, [{ id: 'gale_net', count: 2 }]);
     await healUp(`before ${keeper.who}`);
     const bagHere = await g(() => window.__game.s.bag.field_orb ?? 0);
     note(`   ${keeper.who}: ${bagHere} devices in the bag`);

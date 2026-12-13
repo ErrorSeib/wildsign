@@ -3175,6 +3175,9 @@ export class Game {
       if ((count ?? 0) <= 0) continue;
       const item = getItem(id);
       if (item.kind !== 'device') continue;
+      // 0.76.257: a device with no price is the one-off Warden Seal, the last resort that never misses. A tuned shop device is
+      // what this answers, so the seal is never spent on a keeper that a net can take.
+      if (item.price <= 0) continue;
       const mult = deviceMultiplier(id, types);
       if (!best || mult > best.mult) best = { id, name: item.name, mult };
     }
