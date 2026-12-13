@@ -1022,7 +1022,10 @@ export class Game {
       this.s.flags[q.startedFlag] = true;
       const st = q.steps[step];
       const lines = [...st.say];
-      const byTalk = !st.kind || st.kind === 'talk';
+      // 0.76.222: a step a helper's word completes cannot be finished by the giver, so a helper cannot be
+      // walked around. The kettle's helper step behaved the same way in 0.76.215 by luck, not by rule.
+      const helperOwnsFlag = (q.helperSay ?? []).some((h) => h.setFlag === st.flag);
+      const byTalk = (!st.kind || st.kind === 'talk') && !helperOwnsFlag;
       if (byTalk) this.s.flags[st.flag] = true;
       // A chain with no fight hands over its reward on the last step, in the same talk.
       const last = step === q.steps.length - 1;

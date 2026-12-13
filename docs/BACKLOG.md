@@ -198,3 +198,8 @@ the current milestone, P2 next, P3 later.
 - **BL-046** The ledger walk speaks on its tiles (0.76.221) via `arriveSay`.
 - **BL-047** Fifth chain: the prentice in the foundry yard. Catch a Cinderpup, take it to him, Cup Mold, once.
 - **BL-048** `LAYER_OVERLAY` names the depth for anything drawn over the world (0.76.221).
+
+- **BL-049** The spot mark is a ring around the sprite's box, one tile wider on every side, with no clip (0.76.222).
+- **BL-050** Sixth chain: the gate warden at the Ashgate and Clerk Vell in the quarry office. Ask, get the word,
+  take it back, Eighth Bell Tag, once.
+- **BL-051** A helper's step cannot be finished by the giver's talk (0.76.222).

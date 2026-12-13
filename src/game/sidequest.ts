@@ -266,7 +266,49 @@ export const MOLD_QUEST: SideQuest = {
   ],
 };
 
-export const SIDE_QUESTS: SideQuest[] = [KETTLE_QUEST, LEDGER_QUEST, PEBBLE_QUEST, CAIRN_QUEST, MOLD_QUEST];
+
+/**
+ * The sixth chain (0.76.222): the Ashgate, after the foundry, and the first chain whose helper sits in another
+ * place. The warden needs the quarry clerk's word, so the chain has a giver, a helper, two steps and one reward.
+ */
+export const GATE_QUEST: SideQuest = {
+  id: 'gate',
+  title: 'The warden’s gate',
+  zone: 'ashgate',
+  giver: 'gate_warden',
+  helper: 'clerk_vell',
+  trainer: '',
+  rewardItem: 'eighth_tag',
+  claimedFlag: 'questGateClaimed',
+  keepsakeFlag: 'questGateDone',
+  doneLabel: 'Take Vell’s word to the warden',
+  startedFlag: 'questGateBriefed',
+  afterLines: ['The gate is mine to open now.', 'Go on. Before someone counts again.'],
+  helperSay: [
+    { atStep: 0, say: ['The gate is the warden’s business.', 'Ask him, at the gate.'] },
+    {
+      atStep: 1,
+      setFlag: 'questGateWord',
+      say: ['The warden wants my word?', 'Tell him the quarry count is signed.'],
+    },
+  ],
+  steps: [
+    {
+      id: 'gate-ask',
+      flag: 'questGateHeard',
+      label: 'Ask the gate warden what he needs',
+      say: ['The gate stays shut till Vell signs.', 'Ask Clerk Vell in the quarry office.'],
+    },
+    {
+      id: 'gate-word',
+      flag: 'questGateWord',
+      label: 'Get Clerk Vell’s word',
+      say: ['Vell signs it, the gate opens.', 'The quarry office, past the yard.'],
+    },
+  ],
+};
+
+export const SIDE_QUESTS: SideQuest[] = [KETTLE_QUEST, LEDGER_QUEST, PEBBLE_QUEST, CAIRN_QUEST, MOLD_QUEST, GATE_QUEST];
 
 /** 0 at the first step, 1 after the first flag, and so on; steps.length once every step is done. */
 export function questStep(quest: SideQuest, flags: Record<string, unknown>): number {

@@ -1,3 +1,16 @@
+## [0.76.222] — The ring around the player, and a sixth chain with a helper
+
+### Changed
+- The spot mark is a ring now, not a mark under the feet. Its hole is the sprite's box grown by one tile on every
+  side, so the whole frame shows and nothing is clipped. The gold line keeps its 2-pixel width; only the reach grew.
+  Measured at 1x: 437 visible pixels with the player on the tile, 479 with the player one tile beside it, and 0
+  pixels on the sprite in both.
+- The scuff is gone: it sat inside the hole, and a ring does not need a wash.
+
+### Added
+- The sixth chain, at the Ashgate: the gate warden and Clerk Vell, two steps, the Eighth Bell Tag, once.
+- A helper's step can no longer be finished by the giver's own talk, so a helper cannot be walked around.
+
 ## [0.76.221] — The mark leaves the player alone, a voice on the count, and a fifth chain
 
 ### Fixed

@@ -166,13 +166,11 @@ export function WorldView({
       );
     }) ?? null;
 
-  // 0.76.217: a floor mark under every chain spot, so a player can see where to stand. It is flat, it is
-  // drawn below the people, and it is not an object: it cannot be picked up and it cannot block a step.
+  // 0.76.217: a mark on every chain spot, so a player can see where to stand. It is not an object: it cannot
+  // be picked up and it cannot block a step. 0.76.222: it is a ring around the body, painted on the
+  // overlay layer, with its hole a tile wider than the sprite on every side.
   // 0.76.218: only a spot a live chain names is drawn. A spot no chain names, or one whose chain is
   // finished, draws nothing.
-  // 0.76.221: the mark leaves the player's own box unpainted while the player stands on the spot.
-  const onPlayer = (sp: { x: number; y: number }): boolean =>
-    game.player.x === sp.x && game.player.y === sp.y;
 
   const spotsOf = (layer: Zone): ReactNode =>
     layer.spots?.filter((sp) => spotIsLive(sp.id, game.s.flags)).map((sp) => {
@@ -180,7 +178,7 @@ export function WorldView({
       return (
         <div
           key={sp.id}
-          className={onPlayer(sp) ? 'spot-mark player-on' : 'spot-mark'}
+          className="spot-mark"
           style={{
             transform: `translate3d(${sp.x * TILE - h * WORLD_SHEAR}px, ${sp.y * TILE - h}px, 0)`,
             // 0.76.220: the mark draws above the player, the way fog and overlays do. A mark on the ground
@@ -190,7 +188,6 @@ export function WorldView({
           }}
           aria-hidden="true"
         >
-          <span className="spot-scuff" />
           <span className="spot-corner tl" />
           <span className="spot-corner tr" />
           <span className="spot-corner bl" />

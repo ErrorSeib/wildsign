@@ -857,6 +857,84 @@ function questGame(): Handle {
   check('quest5: a finished chain folds to one line', list.folded === true && list.goals.length === 1, String(list.goals.length));
   console.log('quest test: fifth chain done, catch then hand-over, item 0 to 1, second claim gave nothing');
 }
+// 0.76.222: the sixth chain, at the Ashgate. A giver, a helper in another place, two steps, one reward, once.
+{
+  const { game } = questGame();
+  const findObj = (id: string) => {
+    for (const z of Object.values(ZONES)) {
+      const hit = (z.objects ?? []).find((o) => o.id === id);
+      if (hit) return hit;
+    }
+    throw new Error('no object ' + id);
+  };
+  const warden = findObj('gate_warden');
+  const vell = findObj('clerk_vell');
+  const chain = SIDE_QUESTS.find((q) => q.id === 'gate')!;
+  check('quest6: the giver stands at the gate', warden.name === 'Warden at the gate' && chain.zone === 'ashgate', warden.name ?? 'none');
+  check(
+    'quest6: the helper stands in another place',
+    chain.helper === 'clerk_vell' && vell.id === 'clerk_vell' && vell.name !== undefined,
+    chain.helper,
+  );
+  check('quest6: the chain has two steps', chain.steps.length === 2, String(chain.steps.length));
+  const labels6 = [...chain.steps.map((st) => st.label), chain.doneLabel];
+  check('quest6: every label fits 35 characters', labels6.every((l) => l.length <= 35), labels6.join(' | '));
+  game.zoneId = 'ashgate';
+  game.player = { x: warden.x, y: warden.y + 1, dir: 'up' };
+  game.talkTo(warden);
+  drain(game);
+  check('quest6: the first word starts the chain', game.s.flags.questGateBriefed === true && game.s.flags.questGateHeard === true, String(game.s.flags.questGateHeard));
+  game.talkTo(warden);
+  drain(game);
+  check('quest6: the warden alone cannot finish the helper step', !game.s.flags.questGateWord, String(game.s.flags.questGateWord));
+  game.zoneId = 'quarry_office';
+  game.player = { x: vell.x, y: vell.y + 1, dir: 'up' };
+  game.talkTo(vell);
+  drain(game);
+  check('quest6: the helper’s word sets the step', game.s.flags.questGateWord === true, String(game.s.flags.questGateWord));
+  game.zoneId = 'ashgate';
+  game.talkTo(warden);
+  drain(game);
+  const tag = game.s.bag.eighth_tag ?? 0;
+  check('quest6: the reward arrives once', tag === 1, String(tag));
+  check('quest6: the chain keeps its done flag', game.s.flags.questGateDone === true, String(game.s.flags.questGateDone));
+  game.talkTo(warden);
+  drain(game);
+  check('quest6: a second claim gives nothing', (game.s.bag.eighth_tag ?? 0) === tag, String(game.s.bag.eighth_tag ?? 0));
+  const list6 = journalState({ flags: game.s.flags, caught: 0, guideCaught: 0, partySize: 0, keepersCaught: 0 }).chapters.find(
+    (c) => c.chapter.id === 'chain-gate',
+  )!;
+  check(
+    'quest6: the journal carries its done line',
+    list6.goals[list6.goals.length - 1].label === 'Take Vell’s word to the warden' && list6.goals.every((g) => g.done),
+    list6.goals[list6.goals.length - 1].label,
+  );
+  console.log('quest test: sixth chain done, helper word then hand-over, item 0 to 1, second claim gave nothing');
+}
+
+// 0.76.222: the stage chapter with two chains and the new one still fits: every row on one line, nothing cut.
+{
+  const flags: Record<string, unknown> = {
+    starter: true,
+    questKettleHeard: true,
+    questKettleAsked: true,
+    questKettleFought: true,
+    questKettleClaimed: true,
+    questKettleDone: true,
+    questLedgerBriefed: true,
+    questLedgerCounted: true,
+    questGateBriefed: true,
+    questGateHeard: true,
+  };
+  const state = journalState({ flags, caught: 0, guideCaught: 0, partySize: 0, keepersCaught: 0 });
+  const ids = state.chapters.map((c) => c.chapter.id);
+  const rows = state.chapters.flatMap((c) => c.goals);
+  check('journal fit: stage, two chains and the new one', ids.includes('stage-one') && ids.includes('chain-kettle') && ids.includes('chain-ledger') && ids.includes('chain-gate'), ids.join(', '));
+  check('journal fit: no row wraps', rows.every((g) => g.label.length < 40), rows.filter((g) => g.label.length >= 40).map((g) => g.label).join(' | '));
+  check('journal fit: the stage chapter still comes first', state.chapters[0].chapter.id === 'stage-one', state.chapters[0].chapter.id);
+  console.log('journal fit: ' + String(rows.length) + ' rows across ' + String(ids.length) + ' chapters, longest ' + String(rows.reduce((m, g) => Math.max(m, g.label.length), 0)) + ' characters');
+}
+
 
 // 0.76.221: the overlay depth is one named value, so a mark and an overlay cannot drift apart.
 {
@@ -928,7 +1006,7 @@ function questGame(): Handle {
   // Both chains were played above; every step flag they name is set, and every keepsake survives.
   const played = new Game();
   played.newGame({ name: 'Flags' });
-  check('quest text: the list holds five chains', SIDE_QUESTS.length === 5, String(SIDE_QUESTS.length));
+  check('quest text: the list holds six chains', SIDE_QUESTS.length === 6, String(SIDE_QUESTS.length));
   console.log('quest test: ' + String(allQuestLines().length) + ' chain lines, longest ' + String(longest) + ' characters, ' + String(flags.length) + ' distinct flags');
 }
 
