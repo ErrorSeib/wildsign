@@ -1,3 +1,15 @@
+## [0.76.244] — Run on the first turn, and a turn that waits for its choice
+
+### Changed
+- A wild fight the sweep does not need is left on its first turn. A downed partner is sent back to the bench and Run is
+  tried again, so no patch wipes the party any more. Only the target's fight is fought.
+- Every catch and every weaken waits for the fight to take a choice (`turnReady`), and the end of a fight is read from
+  the battle, not from the last log line, so a partner's faint is no longer taken for the creature's.
+
+### Known
+- The prentice's mold is still out of `all`. On the yard's second patch the weaken lands no hits: the Cinderpup stays at
+  full HP (`weakened Wild Cinderpup to 95/95`) and the throws miss. BL-115 carries it.
+
 ## [0.76.243] — The sweep walks every patch of grass
 
 ### Changed

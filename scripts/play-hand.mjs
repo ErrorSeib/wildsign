@@ -287,6 +287,8 @@ async function weaken(foeMax) {
     });
     if (!st) return 'gone';
     if (st.hp <= band) return `${st.hp}/${foeMax}`;
+    const ready = await turnReady();
+    if (ready === 'over') return `${st.hp}/${foeMax}`;
     // A high-level party kills with any hit, so a foe this low is thrown at, never struck again.
     if (st.hp <= 20) break;
     await battleTurn('light');
@@ -623,6 +625,31 @@ async function talkObject(zone, id) {
 
 /** Walks onto a chain spot: the game marks the step when the player stands on it. */
 /** 0.76.238: walks tile by tile to a target, going around whatever stands in the way. */
+/** Wait until a fight takes a choice, sending a downed partner to the bench on the way. 'over' when it is done. */
+async function turnReady() {
+  for (let i = 0; i < 24; i += 1) {
+    const st = await g(() => ({
+      open: !!window.__game.battle,
+      phase: window.__game.battle?.phase ?? 'none',
+      mustSwitch: window.__game.battle?.mustSwitch === true,
+      alive: window.__game.s.party.map((m, idx) => (m.hp > 0 && idx !== (window.__game.battle?.activeIndex ?? -1) ? idx : -1)).filter((k) => k >= 0),
+    }));
+    if (!st.open) return 'over';
+    if (st.mustSwitch || st.phase === 'party') {
+      if (!st.alive.length) return 'over';
+      await g((k) => {
+        window.__game.switchTo(k);
+      }, st.alive[0]).catch(() => {});
+      await sleep(200);
+      continue;
+    }
+    if (st.phase === 'choose') return 'choose';
+    await press('Space');
+    await sleep(120);
+  }
+  return await g(() => (window.__game.battle ? 'busy' : 'over'));
+}
+
 /** A catch in an open fight: weaken to a low band, then throw while the creature stands. */
 async function catchHere(species, flag) {
   const foe = await g(() => window.__game.battle?.foeName ?? '');
@@ -631,7 +658,8 @@ async function catchHere(species, flag) {
   const low = await weaken(foeMax);
   note(`   weakened ${foe} to ${low}`);
   for (let t = 0; t < 8; t += 1) {
-    if (!(await g(() => !!window.__game.battle))) break;
+    const ready = await turnReady();
+    if (ready === 'over') break;
     await throwDevice().catch(() => {});
     const last = await g(() => window.__game.battle?.log?.slice(-1)[0] ?? '');
     note(`   device thrown at ${foe}: ${last}`);
@@ -643,7 +671,7 @@ async function catchHere(species, flag) {
       note(`   caught; step set: ${set}`);
       return true;
     }
-    if (/fainted/i.test(last)) {
+    if (new RegExp('^' + foe + ' fainted', 'i').test(last)) {
       await clearDialog();
       await sleep(400);
       note(`   ${foe} fainted; step set: ${flag ? await g((k) => window.__game.s.flags[k] === true, flag) : false}`);
@@ -769,15 +797,26 @@ function writeCatchCache(cache) {
 
 /** Leave a wild fight that is not the one we came for. Run is a flat 80% chance, so one press usually does it. */
 async function fleeQuick(where) {
-  // The Run call only works when the fight waits for a choice, so clear the opening words first.
-  for (let i = 0; i < 12; i += 1) {
+  // 0.76.244: Run on the first turn. A wild fight the sweep does not need is never fought: a downed partner is sent
+  // back to the bench and Run is tried again. Only the target's fight is fought.
+  for (let i = 0; i < 16; i += 1) {
     const st = await g(() => ({
       open: !!window.__game.battle,
       phase: window.__game.battle?.phase ?? 'none',
       kind: window.__game.battle?.kind ?? 'wild',
+      mustSwitch: window.__game.battle?.mustSwitch === true,
+      alive: window.__game.s.party.map((m, idx) => (m.hp > 0 && idx !== (window.__game.battle?.activeIndex ?? -1) ? idx : -1)).filter((k) => k >= 0),
     }));
     if (!st.open) return true;
     if (st.kind === 'trainer') break;
+    if (st.mustSwitch) {
+      if (!st.alive.length) break;
+      await g((k) => {
+        window.__game.switchTo(k);
+      }, st.alive[0]).catch(() => {});
+      await sleep(200);
+      continue;
+    }
     if (st.phase !== 'choose') {
       await press('Space');
       await sleep(120);
@@ -1181,8 +1220,8 @@ if (wantNine) {
 }
 // 0.76.237: `count` (its mill_rows walk will not take) and `mold` (a Cinderpup is rare) are held back until they play
 // by hand. They stay in the list, so one run of `old` still tries them.
-// 0.76.243: `mold` still out. The second yard patch is walked now, but the party is wiped again and again by the wild
-// fights on that patch, so the chain does not fold into `all` inside the gate's time. BL-115 carries the reading.
+// 0.76.244: `mold` still out. Run on the first turn fixed the wipes, but the weaken does not land on the yard patch —
+// the Cinderpup stays at full HP and the throws miss. BL-115 carries the reading.
 const OLD_HOLD = new Set(['mold']);
 const oldResults = {};
 if (wantTen) {
