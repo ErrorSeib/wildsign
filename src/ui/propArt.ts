@@ -34,7 +34,8 @@ function isContactShadow(hex: string): boolean {
  */
 const PROP_HEIGHT: Partial<Record<DecorKind, number>> = {
   // 0.76.230: the far moor's gate stands taller than a tile, so its posts and bar fit.
-  gate_frame: 26,
+  gate_post: 26,
+  gate_bar: 16,
   lamp: 26,
   odd_door: 28,
 };
@@ -77,28 +78,37 @@ export function propGrid(kind: DecorKind): Grid {
     }
     // 0.76.228: a low stone row: three moor stones on one shared shadow, in the road's own rock greys. Sits on the
     // bay's edge so the wide spot reads as a place with an end.
-    // 0.76.230: the far moor's gate. Two posts, a crossbar, and a lantern on a hook. The moor's own greys and a warm
-    // lamp, so it reads as a gate you could open rather than a rock.
-    case 'gate_frame': {
-      shadow(8, 25, 7, 1);
+    // 0.76.231: the far moor's gate is two tiles across the road. A post over the road at (28,9), and a bar across the
+    // lane below it at (28,10) with a latch, so it reads as a gate that is shut and could be opened.
+    case 'gate_post': {
+      shadow(8, 25, 5, 1);
       const post = '#6b6152';
-      const postLit = '#8a7f6c';
-      const postDark = '#463f35';
-      // Left post.
-      rect(g, 1, 6, 3, 19, post);
-      rect(g, 1, 6, 1, 19, postLit);
-      rect(g, 3, 6, 1, 19, postDark);
-      // Right post.
-      rect(g, 12, 6, 3, 19, post);
-      rect(g, 12, 6, 1, 19, postLit);
-      rect(g, 14, 6, 1, 19, postDark);
-      // Crossbar, one row proud of the posts.
-      rect(g, 0, 5, 16, 2, post);
-      rect(g, 0, 5, 16, 1, postLit);
-      // Lantern on a hook under the bar.
-      rect(g, 7, 7, 1, 2, postDark);
-      rect(g, 6, 9, 4, 4, '#3a3a35');
-      rect(g, 7, 10, 2, 2, '#e8c46a');
+      const lit = '#8a7f6c';
+      const dark = '#463f35';
+      rect(g, 6, 6, 4, 19, post);
+      rect(g, 6, 6, 1, 19, lit);
+      rect(g, 9, 6, 1, 19, dark);
+      // A cap on the post, and a stone footing so it stands on the moor rather than float on it.
+      rect(g, 4, 4, 8, 3, post);
+      rect(g, 4, 4, 8, 1, lit);
+      rect(g, 5, 23, 6, 2, '#57503f');
+      break;
+    }
+    case 'gate_bar': {
+      shadow(8, 14, 7, 1);
+      const bar = '#6b6152';
+      const barLit = '#8a7f6c';
+      const barDark = '#463f35';
+      // The bar across the road, meeting the post above.
+      rect(g, 0, 6, 16, 4, bar);
+      rect(g, 0, 6, 16, 1, barLit);
+      rect(g, 0, 9, 16, 1, barDark);
+      // Two braces down to the ground.
+      rect(g, 2, 10, 2, 4, bar);
+      rect(g, 12, 10, 2, 4, bar);
+      // A latch on the near side, in a warm metal.
+      rect(g, 7, 10, 2, 3, '#8a6a3a');
+      rect(g, 8, 11, 2, 1, '#e8c46a');
       break;
     }
     case 'stone_row': {

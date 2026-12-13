@@ -150,7 +150,8 @@ export type DecorKind =
   // 0.76.228: a low stone row along the moor road's bay, in the moor's own rock greys.
   | 'stone_row'
   // 0.76.230: the far moor's gate: two posts, a crossbar and a lantern hook.
-  | 'gate_frame'
+  | 'gate_post'
+  | 'gate_bar'
   | 'net_rack'
   | 'brine_kettle'
   | 'assay_scale'
@@ -1670,11 +1671,17 @@ const BASE_ZONES: Record<string, Zone> = {
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
     ],
     // 0.76.230: the gate is a post pair at the end of the road, and the tile in front of it is the chain's walk spot.
-    spots: [{ id: 'far_gate', x: 27, y: 10 }],
-    decor: [{ id: 'far_gate_frame', x: 28, y: 10, kind: 'gate_frame' }],
+    // 0.76.231: the gate spans both lanes of the road, a post over the bar, and the spot sits one tile back from it.
+    spots: [{ id: 'far_gate', x: 26, y: 10 }],
+    decor: [
+      { id: 'far_gate_post', x: 28, y: 9, kind: 'gate_post' },
+      { id: 'far_gate_bar', x: 28, y: 10, kind: 'gate_bar' },
+    ],
     warps: [
       // The way back is the same gap in the wall, and the sign at the gate names it.
       { x: 0, y: 10, to: 'millrace_path', tx: 28, ty: 7, label: 'the millrace path' },
+      // 0.76.231: the ridge road runs east past the gate, along the wall's south end.
+      { x: 28, y: 12, to: 'far_moor_ridge', tx: 1, ty: 10, label: 'the ridge road' },
     ],
     encounters: [
       { species: 'Thistlewick', min: 7, max: 9, weight: 10 },
@@ -1734,7 +1741,101 @@ const BASE_ZONES: Record<string, Zone> = {
         },
       },
     ],
-  },  cairn_hollow: {
+  },  far_moor_ridge: {
+    id: 'far_moor_ridge',
+    mood: { tint: '#8a95a2', alpha: 0.2 },
+    world: { x: 90, y: 0 },
+    name: 'Ridge Road',
+    kind: 'route',
+    // One salter and one watcher: this road owes no trainer quota.
+    quiet: true,
+    // 0.76.231: the ridge sits higher, so its ring comes in closer and heavier than the gate's.
+    fog: { alpha: 0.58, clear: 0.54 },
+    palette: moorPalette,
+    encounterRate: 0.16,
+    // 0.76.231: the ridge's own pool, and every creature Ivy carries comes from it.
+    encounters: [
+      { species: 'Thistlewick', min: 8, max: 10, weight: 18 },
+      { species: 'Breezlet', min: 8, max: 10, weight: 16 },
+      { species: 'Charhide', min: 9, max: 11, weight: 10 },
+    ],
+    tiles: [
+      'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      '.............................T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+    ],
+    warps: [
+      // The way back is the same road, one screen west, and the sign at the gate names it.
+      { x: 0, y: 10, to: 'far_moor_gate', tx: 27, ty: 12, label: 'the gate road' },
+    ],
+    objects: [
+      {
+        id: 'ridge_sign',
+        x: 2,
+        y: 8,
+        kind: 'sign',
+        lines: ['FAR MOOR RIDGE', 'The gate road runs west. Mind the drop on the north side.'],
+      },
+      {
+        id: 'ridge_salter',
+        x: 10,
+        y: 8,
+        kind: 'npc',
+        name: 'Ridge Salter',
+        dir: 'down',
+        color: '#6f6a58',
+        hair: '#a8a094',
+        lines: [
+          'Salt blows up here and settles on everything.',
+          'It gets into the hides. That is why I want one that walked the far side.',
+        ],
+      },
+      {
+        id: 'ridge_watcher',
+        x: 20,
+        y: 9,
+        kind: 'trainer',
+        name: 'Ivy',
+        dir: 'down',
+        color: '#4f5a63',
+        hair: '#3a2c22',
+        trainer: {
+          id: 'ridge_watcher',
+          name: 'Ivy',
+          title: 'Ridge watcher',
+          team: [
+            { species: 'Breezlet', level: 9 },
+            { species: 'Thistlewick', level: 9 },
+            { species: 'Charhide', level: 10 },
+          ],
+          intro: ['You walked up from the gate. Then you can walk back down the hard way.'],
+          defeat: ['Right. Now listen, because I only say this once.'],
+          win: ['Down the road, before the salt gets in your eyes.'],
+          reward: 460,
+          after: ['The ridge keeps its own hours. So do I.'],
+        },
+      },
+    ],
+  },
+
+  cairn_hollow: {
     id: 'cairn_hollow',
     mood: { tint: '#bcc9dd', alpha: 0.12 },
     world: { x: 0, y: -47 },
@@ -2848,7 +2949,8 @@ const SOLID_DECOR = new Set<string>([
   'planter',
   'well',
   'stone_row',
-  'gate_frame',
+  'gate_post',
+  'gate_bar',
   'stall',
   'laundry',
   'wick_rack',

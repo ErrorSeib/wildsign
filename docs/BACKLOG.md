@@ -239,3 +239,8 @@ the current milestone, P2 next, P3 later.
   a bar across the road would read better; the walk spot would move one tile back.
 - **BL-107** The hand-play driver cannot start Hesk's fight from keys. Find what the talk needs at (24,10) facing up, or
   give the trainer talk a key that is not Space, and drive the ninth chain end to end by hand.
+- **BL-108** The play driver cannot advance a trainer fight. Space taps and 420 ms holds both leave the turn unspent,
+  so the strike meter never takes a charge from Playwright's keyboard. Find the input the meter reads, or drive the
+  fight with `useBattleMove`, and then play the ninth and tenth chains end to end by hand.
+- **BL-109** The gate's post reads like a hinge plate at 2x. A square post with a shoulder would read better than the
+  capped column.

@@ -1,3 +1,24 @@
+## [0.76.231] — A gate you could open, a ridge east of it, and the fault at Hesk
+
+### Added
+- The tenth chain, `ridge` (A hide from the far side), on the new far moor ridge: the Ridge Salter gives it, Ivy the
+  watcher is the helper, and the step is a catch, not a walk. A step may now name a `requiresFlag`, so the Charhide
+  catch does not count until Ivy has said where they den. Own flags (`questRidge*`), own journal list, and a child's
+  knot from the 34 with words of its own.
+- `far_moor_ridge`, a second far moor zone east of the gate: its own fog (alpha 0.58, clear 54%), one salter, one
+  watcher, and a sign that names the road back.
+
+### Changed
+- The far moor gate is two tiles across the road: a post above and a bar with a latch below, both blocking. The walk
+  spot moves to (26,10), so the player stands at the bar, not on it.
+
+### Fixed
+- The play driver never picked a starter, so Hesk's talk opened no fight. The game was right: it already sends a run
+  with no partner to Rook with words. The driver now clicks Rook's choice, and a test pins the trainer talk and the
+  empty-party path.
+- The cheat sheet's Space tap never landed a hit in a trainer fight; the strike meter wants the key held. The fight
+  still does not advance from the driver's input, which is open as BL-108.
+
 ## [0.76.230] — The ninth chain, a gate you could open, and a fog check that fails
 
 ### Added

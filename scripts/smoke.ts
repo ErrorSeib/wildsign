@@ -911,8 +911,8 @@ const postgameCtx = {
 const postgame = journalState(postgameCtx);
 check('finishing the sigils opens the post-game chapter', postgame.chapter.id === 'stage-five', postgame.chapter.id);
 check('post-game chapter has six aims', postgame.total === 6, String(postgame.total));
-// 0.76.229: the far moor's walker is the fifty-first trainer.
-check('all 51 trainers are counted for the road aim', TRAINER_COUNT === 51, String(TRAINER_COUNT));
+// 0.76.231: the ridge watcher is the fifty-second trainer.
+check('all 52 trainers are counted for the road aim', TRAINER_COUNT === 52, String(TRAINER_COUNT));
 check('post-game guide aim closes at 151', postgame.goals.find((g) => g.id === 'guide-all')?.done === true);
 check('post-game rematch aim tracks the ladder', postgame.goals.find((g) => g.id === 'rematch-five')?.done === true);
 check('post-game level aim closes at 100', postgame.goals.find((g) => g.id === 'level-100')?.done === true);

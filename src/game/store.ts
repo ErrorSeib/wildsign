@@ -1930,6 +1930,8 @@ export class Game {
       // nothing, so a walk can never jump a chain forward or around a helper's word.
       const step = q.steps[questStep(q, this.s.flags)];
       if (!step || step.kind !== 'walk' || step.walkTo !== here.id) continue;
+      // 0.76.231: a walk may also wait for a flag, the same way a catch does.
+      if (step.requiresFlag && !this.s.flags[step.requiresFlag]) continue;
       this.s.flags[step.flag] = true;
       // 0.76.220: a walk step can speak on the tile, so the player hears it there and not on a later talk.
       if (step.arriveSay && !this.dialog) {
@@ -1951,7 +1953,10 @@ export class Game {
     // rename of the species can never break the chain.
     for (const q of SIDE_QUESTS) {
       for (const step of q.steps) {
-        if (step.kind === 'catch' && step.catchId === id) this.s.flags[step.flag] = true;
+        // 0.76.231: a catch only counts once the step allows it (the ridge chain wants the helper's word first).
+        if (step.kind === 'catch' && step.catchId === id && (!step.requiresFlag || this.s.flags[step.requiresFlag])) {
+          this.s.flags[step.flag] = true;
+        }
       }
     }
   }

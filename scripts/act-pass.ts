@@ -1095,7 +1095,7 @@ function questGame(): Handle {
   // Both chains were played above; every step flag they name is set, and every keepsake survives.
   const played = new Game();
   played.newGame({ name: 'Flags' });
-  check('quest text: the list holds nine chains', SIDE_QUESTS.length === 9, String(SIDE_QUESTS.length));
+  check('quest text: the list holds ten chains', SIDE_QUESTS.length === 10, String(SIDE_QUESTS.length));
   console.log('quest test: ' + String(allQuestLines().length) + ' chain lines, longest ' + String(longest) + ' characters, ' + String(flags.length) + ' distinct flags');
 }
 
@@ -1391,7 +1391,7 @@ function questGame(): Handle {
   game.talkTo(hesk);
   drain(game);
   check('quest9: Hesk gives his word after the fight', game.s.flags.questMoorWord === true, String(game.s.flags.questMoorWord));
-  game.player = { x: 27, y: 11, dir: 'up' };
+  game.player = { x: 26, y: 11, dir: 'up' };
   game.move('up');
   check('quest9: the walk counts after the word', game.s.flags.questMoorWalked === true, String(game.s.flags.questMoorWalked));
   check('quest9: the walk speaks on the tile', /bar is warm/i.test(JSON.stringify(game.dialog)), JSON.stringify(game.dialog).slice(0, 80));
@@ -1426,6 +1426,123 @@ function questGame(): Handle {
     list9.goals[list9.goals.length - 1].label,
   );
   console.log('quest test: ninth chain done, ask then fight then word then walk then hand-over, item 0 to 1, second claim gave nothing');
+}
+
+// 0.76.231: the tenth chain, on the far moor ridge. A catch step, and it waits for the watcher's word. The talk in
+// front of a trainer opens his fight here too, which is the fault the hand play found: no party, no fight, no word.
+{
+  const { game } = questGame();
+  const findObj = (id: string) => {
+    for (const z of Object.values(ZONES)) {
+      const hit = (z.objects ?? []).find((o) => o.id === id);
+      if (hit) return hit;
+    }
+    throw new Error('no object ' + id);
+  };
+  const salter = findObj('ridge_salter');
+  const ivy = findObj('ridge_watcher');
+  const chain10 = SIDE_QUESTS.find((q) => q.id === 'ridge')!;
+  check('quest10: the giver is the ridge salter', salter.name === 'Ridge Salter' && chain10.zone === 'far_moor_ridge', chain10.zone);
+  check('quest10: the ridge zone is east of the gate', !!ZONES.far_moor_ridge && Object.keys(ZONES).length === 39, String(Object.keys(ZONES).length));
+  check(
+    'quest10: the ridge fog is its own',
+    ZONES.far_moor_ridge.fog?.alpha === 0.58 && ZONES.far_moor_ridge.fog?.alpha !== ZONES.far_moor_gate.fog?.alpha,
+    JSON.stringify(ZONES.far_moor_ridge.fog),
+  );
+  const back10 = (ZONES.far_moor_ridge.warps ?? []).find((w) => w.to === 'far_moor_gate');
+  const out10 = (ZONES.far_moor_gate.warps ?? []).find((w) => w.to === 'far_moor_ridge');
+  check('quest10: the way back is one road west', !!back10 && back10.x === 0 && back10.y === 10, back10 ? `${back10.x},${back10.y}` : 'none');
+  check('quest10: the gate road leads to the ridge', !!out10 && out10.x === 28 && out10.y === 12, out10 ? `${out10.x},${out10.y}` : 'none');
+  check(
+    'quest10: every label fits 35 characters',
+    [...chain10.steps.map((st) => st.label), chain10.doneLabel].every((l) => l.length <= 35),
+    [...chain10.steps.map((st) => st.label), chain10.doneLabel].join(' | '),
+  );
+  check('quest10: the last step is a catch, not a walk', chain10.steps[chain10.steps.length - 1].kind === 'catch', String(chain10.steps.length));
+  const CHARHIDE = speciesByName('Charhide').id;
+  const catchOne = () => (game as unknown as { recordCaught: (id: number) => void }).recordCaught(CHARHIDE);
+  game.zoneId = 'far_moor_ridge';
+  game.talkTo(salter);
+  drain(game);
+  check('quest10: the salter’s talk starts the chain', game.s.flags.questRidgeBriefed === true && game.s.flags.questRidgeAsked === true, String(game.s.flags.questRidgeAsked));
+  catchOne();
+  check('quest10: the catch cannot finish before the word', !game.s.flags.questRidgeCaught, String(game.s.flags.questRidgeCaught));
+  game.talkQuest(ivy);
+  check(
+    'quest10: Ivy refuses her word before the fight',
+    /costs a fight/i.test(JSON.stringify(game.dialog)) && !game.s.flags.questRidgeWord,
+    JSON.stringify(game.dialog).slice(0, 80),
+  );
+  drain(game);
+  game.player = { x: ivy.x, y: ivy.y + 1, dir: 'up' };
+  game.talkTo(ivy);
+  drain(game);
+  check(
+    'trainer talk: a key in front of the trainer opens his fight',
+    !!game.battle && game.battle.trainer?.id === 'ridge_watcher',
+    game.battle ? game.battle.trainer?.id ?? 'battle without trainer' : 'no battle',
+  );
+  for (let i = 0; i < 200 && game.battle && !game.battle.over; i++) {
+    game.useBattleMove(0);
+    drain(game);
+  }
+  check('quest10: the watcher’s fight can be won', !!game.battle?.over && game.battle.over.result === 'win', game.battle?.over?.result ?? 'none');
+  game.endBattle();
+  game.talkTo(ivy);
+  drain(game);
+  check('quest10: the word counts after the fight', game.s.flags.questRidgeWord === true, String(game.s.flags.questRidgeWord));
+  catchOne();
+  check('quest10: the catch counts after the word', game.s.flags.questRidgeCaught === true, String(game.s.flags.questRidgeCaught));
+  game.talkTo(salter);
+  check(
+    'quest10: the hand-over speaks its own words',
+    /knot/i.test(JSON.stringify(game.dialog)) && !/Ivy knows where/i.test(JSON.stringify(game.dialog)),
+    JSON.stringify(game.dialog).slice(0, 120),
+  );
+  drain(game);
+  const knot = game.s.bag.child_knot ?? 0;
+  check('quest10: the reward arrives once', knot === 1, String(knot));
+  check('quest10: the chain keeps its done flag', game.s.flags.questRidgeDone === true, String(game.s.flags.questRidgeDone));
+  game.talkTo(salter);
+  check('quest10: the salter’s after-lines come last', /salt off a year/i.test(JSON.stringify(game.dialog)), JSON.stringify(game.dialog).slice(0, 80));
+  drain(game);
+  game.talkTo(salter);
+  drain(game);
+  check('quest10: a second claim gives nothing', (game.s.bag.child_knot ?? 0) === knot, String(game.s.bag.child_knot ?? 0));
+  const list10 = journalState({ flags: game.s.flags, caught: 0, guideCaught: 0, partySize: 0, keepersCaught: 0 }).chapters.find(
+    (c) => c.chapter.id === 'chain-ridge',
+  )!;
+  check(
+    'quest10: the journal carries its own done line',
+    list10.goals[list10.goals.length - 1].label === 'Bring the hide to the salter' && list10.goals.every((g) => g.done),
+    list10.goals[list10.goals.length - 1].label,
+  );
+  console.log('quest test: tenth chain done, fight then word then catch then hand-over, item 0 to 1, second claim gave nothing');
+}
+
+// 0.76.231: a run with no partner cannot start a trainer fight, and it says why instead of doing nothing. This is the
+// fault the hand play hit: the driver never picked a starter, so Hesk's talk had nothing to open.
+{
+  const bare = new Game();
+  bare.newGame({ name: 'No Starter' });
+  const hesk = (() => {
+    for (const z of Object.values(ZONES)) {
+      const hit = (z.objects ?? []).find((o) => o.id === 'far_moor_walker');
+      if (hit) return hit;
+    }
+    throw new Error('no Hesk');
+  })();
+  bare.zoneId = 'far_moor_gate';
+  bare.s.flags.questMoorBriefed = true;
+  bare.s.flags.questMoorAsked = true;
+  bare.player = { x: hesk.x, y: hesk.y + 1, dir: 'up' };
+  bare.talkTo(hesk);
+  const bareWords = JSON.stringify(bare.dialog);
+  check('trainer talk: no party means no fight', !bare.battle, bare.battle ? 'a battle started' : 'none');
+  check('trainer talk: the intro still speaks', bareWords.length > 10, bareWords.slice(0, 60));
+  drain(bare);
+  check('trainer talk: no party sends the player to Rook', !bare.battle && bare.zoneId === 'workshop', bare.zoneId);
+  console.log('trainer test: a talk with no party gets words and no fight');
 }
 
 console.log(`\nact pass: ${checks - failures.length}/${checks} checks passed`);

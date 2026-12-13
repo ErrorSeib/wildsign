@@ -22,6 +22,8 @@ export interface QuestStep {
   kind?: 'talk' | 'walk' | 'catch';
   /** For kind 'walk': the id of the spot the player must stand on. */
   walkTo?: string;
+  /** 0.76.231: a walk or catch does not count until this flag is set, so a helper's word can come first. */
+  requiresFlag?: string;
   /** For kind 'catch': the species id the player must catch. An id survives a rename. */
   catchId?: number;
   /** The journal line for this step. */
@@ -473,6 +475,63 @@ export const MOOR_QUEST: SideQuest = {
   ],
 };
 
+/**
+ * The tenth chain (0.76.231): the far moor ridge. A catch chain, not a walk chain: the salter wants a hide from the
+ * far side, Ivy's word says where the Charhide dens, and the catch does not count until she has said it.
+ */
+const CHARHIDE_ID = speciesByName('Charhide').id;
+
+export const RIDGE_QUEST: SideQuest = {
+  id: 'ridge',
+  title: 'A hide from the far side',
+  zone: 'far_moor_ridge',
+  giver: 'ridge_salter',
+  helper: 'ridge_watcher',
+  trainer: '',
+  rewardItem: 'child_knot',
+  claimedFlag: 'questRidgeClaimed',
+  keepsakeFlag: 'questRidgeDone',
+  doneLabel: 'Bring the hide to the salter',
+  startedFlag: 'questRidgeBriefed',
+  afterLines: ['The hide will hold the salt off a year.', 'Walk down while the light is good.'],
+  // The catch ends the chain, so the hand-over needs words of its own.
+  claimSay: ['That is the one. Salt-cured before it dried.', 'Take this knot. It was my mother’s, and it keeps.'],
+  helperSay: [
+    {
+      atStep: 1,
+      setFlag: 'questRidgeWord',
+      // 0.76.231: Ivy's word is only given to someone who has beaten her, the same rule as the gate.
+      requiresFlag: 'beat_ridge_watcher',
+      refuseSay: ['My word costs a fight.', 'You are not the first to ask for it free.'],
+      say: ['The Charhide den under the north shelf.', 'Catch one, and she will believe it.'],
+    },
+  ],
+  steps: [
+    {
+      id: 'ridge-ask',
+      flag: 'questRidgeAsked',
+      label: 'Hear the salter out on the ridge',
+      say: ['Something out there leaves a hide.', 'Bring me one. Ivy knows where they den.'],
+    },
+    {
+      id: 'ridge-word',
+      flag: 'questRidgeWord',
+      label: 'Beat Ivy, then take her word',
+      say: ['Ivy watches the ridge. Ask her where.', 'Beat her, and ask her where they den.'],
+    },
+    {
+      id: 'ridge-catch',
+      flag: 'questRidgeCaught',
+      label: 'Catch a Charhide under the shelf',
+      kind: 'catch',
+      catchId: CHARHIDE_ID,
+      // 0.76.231: the catch does not count before Ivy's word.
+      requiresFlag: 'questRidgeWord',
+      say: ['The north shelf, out of the wind.'],
+    },
+  ],
+};
+
 export const SIDE_QUESTS: SideQuest[] = [
   KETTLE_QUEST,
   LEDGER_QUEST,
@@ -483,6 +542,7 @@ export const SIDE_QUESTS: SideQuest[] = [
   COUNT_QUEST,
   PEAT_QUEST,
   MOOR_QUEST,
+  RIDGE_QUEST,
 ];
 
 /** 0 at the first step, 1 after the first flag, and so on; steps.length once every step is done. */
