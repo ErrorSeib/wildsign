@@ -1,0 +1,134 @@
+0. starter: Rook offered choices, key 1 taken; hand-play party taken: L17, L17, L6
+   party level 10 for alder_hollow
+   hatch before the pick: "A hatch, rusted half-shut, set into the millrace wall. / It is humming. Not the wheel — the hatch itself, like a wasp in a jar. / Something under the town is awake, and it has been for a long time. / You should tell Rook."
+   Rook offered 4 partners; key 1 taken
+   party level 10 for millrace_path
+   juno says: "Finally, Hand! Rook gave you one too, did he? Let me see it. / I picked Emberling on purpose. Nothing personal."
+   turn 0: L10 31/undefined L10 32/undefined L10 32/undefined | foe Juno's Emberling 29/undefined
+   drank Salve: hp 6 -> 15 of 32 | "You used one Salve!"
+   drank Salve
+   turn 25: L10 5/undefined L10 0/undefined L10 15/undefined | foe Juno's Emberling 0/undefined
+   juno fight: log > move > log > move > log > swap to partner 2 > log > move > log > move > log > next partner > swap to partner 3 > log > charge gold > log > charge gold > log | result win
+   rest (after Juno): party 5/0/17 -> 34/32/31
+   party level 10 for alder_hollow
+   Rook after Juno: "You beat her. Good. She needed it more than you did. / Here. The Hollow Sigil. It was mine when I was your age, and it has been sitting in a drawer feeling sorry for itself. / There are eight of those in Vespera. Eight Warden houses, eight sigils, and a road north that the Ashguild has shut. / Take five more orbs, and this. A Warden Seal — a last resort, and it does not miss, so do not spend it on something that does not matter. / And listen — devices are not the only thing that catches an Undermon. Being worth following is the other thing. / That is the whole of stage one, Hand. The road to Slagmoor opens in stage two."
+   6 grass patch(es) in millrace_path: 22, 20, 20, 7, 6, 6 tiles
+   patch 1 of 6: 22 tiles
+   rest (before sweep 1 of patch 1): party 32/32/31 -> 32/32/31
+   grass sweep 1 for Spriglet (22 tiles)
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31 -> 32/32/31
+   Wild Spriglet on the walk; going for the catch, not the win
+   turn: move; foe 25 -> 16
+   weakened Wild Spriglet to 16/25
+   device thrown at Wild Spriglet: You used one Field Orb!
+   device thrown at Wild Spriglet: You used one Field Orb!
+   drank Salve: hp 8 -> 20 of 32 | "You used one Salve!"
+   drank Salve
+   device thrown at Wild Spriglet: You used one Field Orb!
+   rest (after the fight on the walk): party 20/32/31/16 -> 32/32/31/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25 -> 32/32/31/25
+   Wild Spriglet on the walk; going for the catch, not the win
+   turn: move; foe 27 -> 17
+   weakened Wild Spriglet to 17/27
+   device thrown at Wild Spriglet: You used one Field Orb!
+   device thrown at Wild Spriglet: You used one Field Orb!
+   device thrown at Wild Spriglet: You used one Field Orb!
+   drank Salve: hp 4 -> 18 of 32 | "You used one Salve!"
+   drank Salve
+   device thrown at Wild Spriglet: You used one Field Orb!
+   drank Salve: hp 6 -> 19 of 32 | "You used one Salve!"
+   drank Salve
+   device thrown at Wild Spriglet: You used one Field Orb!
+   rest (after the fight on the walk): party 19/32/31/25/17 -> 32/32/31/27/25
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 25/32/31/27/25 -> 32/32/31/27/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/27/25 -> 32/32/31/27/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/27/25 -> 32/32/31/27/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/27/25 -> 32/32/31/27/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/27/25 -> 32/32/31/27/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/27/25 -> 32/32/31/27/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/27/25 -> 32/32/31/27/25
+   Wild Spriglet on the walk; going for the catch, not the win
+   turn: move; foe 27 -> 18
+   weakened Wild Spriglet to 18/27
+   device thrown at Wild Spriglet: You used one Field Orb!
+   device thrown at Wild Spriglet: You used one Field Orb!
+   rest (after the fight on the walk): party 22/32/31/27/25/18 -> 32/32/31/27/27/25
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 27/32/31/27/27/25 -> 32/32/31/27/27/25
+   the party is six; the sweep stops
+   catch 1 in alder_hollow: swept; party 6
+   party level 17 for far_moor_ridge
+   ridge_warden (talk 1): "The road is shut, and I am the lock."
+   turn 0: L17 47/undefined L17 47/undefined L17 45/undefined L17 47/undefined L17 47/undefined L17 47/undefined | foe Cass's Charhide 34/undefined
+   drank Salve: hp 7 -> 23 of 47 | "You used one Salve!"
+   drank Salve
+   drank Salve: hp 14 -> 29 of 47 | "You used one Salve!"
+   drank Salve
+   warden fight: log > charge gold > log > charge gold > log > charge gold > log > charge gold > log > charge gold > log > charge gold > log | result win
+   rest (after the Warden): party 20/49/47/49/49/49 -> 56/56/56/56/49/47
+   party level 16 for slagmoor_road
+   keeper: "The summit is quieter than it should be. No wind, no birds, not even the grass. / Hush is standing in the middle of it, and the quiet is coming off it in rings. / It looks at you the way a librarian looks at a cough."
+   Wild Hush on the walk; going for the catch, not the win
+   turn: charge gold; foe 64 -> 36
+   turn: move; foe 36 -> 23
+   turn: move; foe 23 -> 11
+   weakened Wild Hush to 11/64
+   device thrown at Wild Hush: You used one Field Orb!
+   device thrown at Wild Hush: You used one Field Orb!
+   caught; step set: true
+   keeper catch: true
+   party level 16 for slagmoor
+   party level 24 for cairn_hollow
+   the cairn: "A cairn of stacked slate, shoulder-high, worn smooth on every face but the top one. / The top stone has three hollows cut into it, each the size of a curled-up Undermon. / The Wardens cut their eight sigils out of whatever stood here first. This is the stump of it."
+   party level 32 for ashgate
+   rest (before serle): party 92/92/92/92/81/77 -> 92/92/92/92/81/77
+   serle (talk 1): "The bridge is shut. Orders are orders and the orders are Cassiel's. / But nobody said I could not test who is asking. Come on then."
+   turn 0: L32 92/undefined L32 92/undefined L32 92/undefined L32 92/undefined L32 81/undefined L32 77/undefined | foe Serle's Warblewing 72/undefined
+   turn 25: L32 84/undefined L32 92/undefined L32 92/undefined L32 92/undefined L32 81/undefined L32 77/undefined | foe Serle's Warblewing 72/undefined
+   turn 50: L32 5/undefined L32 18/undefined L32 63/undefined L32 92/undefined L32 81/undefined L32 77/undefined | foe Serle's Warblewing 13/undefined
+   the drink did not land: 5 -> 0 | "You used one Salve!"
+   the bag holds nothing to drink at 19/92
+   the bag holds nothing to drink at 10/81
+   turn 75: L32 5/undefined L32 18/undefined L32 0/undefined L32 19/undefined L32 10/undefined L32 77/undefined | foe Serle's Swoopclaw 4/undefined
+   serle fight: log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > charge gold > log > charge gold > log > charge gold > log > swap to partner 2 > log > move > log > swap to partner 3 > log > move > log > move > log > next partner > swap to partner 4 > log > move > log > swap to partner 5 > log > charge gold > log > charge gold > log > charge gold > log > swap to partner 6 > log > move > log | result win
+   rest (after serle): party 13/26/8/27/16/50 -> 112/112/112/112/87/85
+   serle: beat_serle true
+   rest (before mira): party 112/112/112/112/87/85 -> 112/112/112/112/87/85
+   mira (talk 1): "You are Rook's, aren't you? He said you would come past. / Let me see what he gave you. Two of mine against whatever you have."
+   turn 0: L35 112/undefined L35 112/undefined L35 112/undefined L35 112/undefined L35 87/undefined L36 85/undefined | foe Mira's Chirpet 22/undefined
+   turn 25: L35 102/undefined L35 112/undefined L35 112/undefined L35 112/undefined L35 87/undefined L36 85/undefined | foe Mira's Chirpet 22/undefined
+   mira fight: log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > charge gold > log > charge gold > log | result win
+   rest (after mira): party 101/112/112/112/87/85 -> 112/112/112/112/87/85
+   mira: beat_mira true
+   rest (before wat): party 112/112/112/112/87/85 -> 112/112/112/112/87/85
+   wat (talk 1): "Rook's apprentice. He said you would be along before the water dropped. / Two on the line and nothing else to do. Sit with me a minute."
+   turn 0: L35 112/undefined L35 112/undefined L35 112/undefined L35 112/undefined L35 87/undefined L36 85/undefined | foe Wat's Gulpip 26/undefined
+   wat fight: log > charge gold > log > charge gold > log | result win
+   rest (after wat): party 115/112/112/112/87/85 -> 115/112/112/112/87/85
+   wat: beat_wat true
+   party level 24 for cairn_hollow
+   rest (before keeper_sunder): party 80/80/80/80/63/60 -> 80/80/80/80/63/60
+   keeper_sunder: "Something is folded into the west hollow of the stone, and it is not an Undermon shape at all. / It unfolds. Slate plates, a jaw like a door, and the whole plateau goes quiet. / Sunder does not roar. It sets itself down, and waits to see what you do."
+   keeper_sunder: Wild Sunder at 89, our best move lands x1, 1 devices in the bag
+   turn: charge gold; foe 89 -> 74
+   turn: charge gold; foe 74 -> 51
+   turn: swap to partner 2; foe 51 -> 51
+   turn: move; foe 51 -> 44
+   turn: move; foe 44 -> 37
+   turn: swap to partner 3; foe 37 -> 37
+   device 1 at Wild Sunder: You used one Field Orb!
+   keeper_sunder catch: STOPPED - only 0 devices left and Wild Sunder is not falling
+story stops at keepers (cairn_hollow, keeper_sunder): tried the catch and stopped; the game showed {"why":"only 0 devices left and Wild Sunder is not falling","state":{"party":"L24 26,L24 12,L24 58,L24 80,L24 63,L24 60","devices":0}}
+   goals true by then: first-catch hatchling partner juno sigil-hollow full-team warden keeper reach-slagmoor reach-cairn serle moor-battles
+finished: story=false

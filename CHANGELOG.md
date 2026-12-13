@@ -1,3 +1,22 @@
+## [0.76.256] — The driver picks by type, leads strong, and a catch can stop
+
+### Added
+- `moveEffectiveness(moveId, foeSpeciesId)` on the store reads the game's one type chart, so the hand play can choose a move
+  by type instead of by power alone.
+- `catchGuarded` in the hand play: it reads the chart first and refuses a catch on a foe our best move only scratches, stops
+  after six devices or three rounds without the foe's HP falling, never spends the last two devices on a foe that is not
+  falling, and records a named stop that fails the run.
+
+### Changed
+- The fight picks the best move by type first, power second, and never takes a move the game reports as ineffective while a
+  neutral or better move is on the list.
+- A rested party is put in order, strongest in front: highest HP, then highest level. A partner under a third of its health
+  is swapped for a healthier one.
+
+### Tested
+- `story` now fights `serle` to a win with type-aware moves, and stops loudly at `keeper_sunder` with
+  `only 0 devices left and Wild Sunder is not falling` after entering the fight with 1 device.
+
 ## [0.76.255] — The potion lands, and the Foundry fight is measured
 
 ### Fixed
