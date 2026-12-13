@@ -1,3 +1,16 @@
+## [0.76.240] — The catch leaves the creature standing, so the step takes
+
+### Fixed
+- The tenth chain plays by hand from the salter's first word to the Child's knot. The catch step was the last fault: the
+  driver won the wild Charhide on the walk and then struck a fainted creature, and a faint ends the battle as a win, so
+  `questRidgeCaught` never set.
+- The driver now reads the engine's own rule (`catchChance`): the chance grows as the foe's HP falls, so it weakens to a
+  low band and throws while the creature stands. The walk also knows what it went out to catch and goes for the throw
+  instead of the win.
+
+### Changed
+- `play-hand all` plays nine chains in one run: nine, ten, eleven, kettle, ledger, cairn, gate, count and peat.
+
 ## [0.76.239] — One chain, one function, and a faint that no longer traps the catch
 
 ### Changed

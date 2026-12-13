@@ -274,7 +274,11 @@ async function drinkPotion() {
 
 /** Brings a wild creature down to a catchable share of its health, without felling it. */
 async function weaken(foeMax) {
-  for (let i = 0; i < 5; i++) {
+  // 0.76.240: the engine's own rule (catchChance): a low but standing foe is easy. A faint ends the fight and
+  // sets nothing, so the sweep stops in a low band and leaves the creature one hit from standing.
+  // `foe.maxHp` is not set on a wild, so the band is read from its HP when the fight opens (a wild opens at full).
+  const band = foeMax > 0 ? Math.max(4, Math.floor(foeMax * 0.25)) : 4;
+  for (let i = 0; i < 6; i++) {
     const potion = await drinkPotion();
     if (potion) note(`   ${potion}`);
     const st = await g(() => {
@@ -282,8 +286,9 @@ async function weaken(foeMax) {
       return b ? { hp: b.foe.hp } : null;
     });
     if (!st) return 'gone';
-    if (foeMax > 0 && st.hp / foeMax <= 0.6) return `${st.hp}/${foeMax}`;
-    if (st.hp <= 1) break;
+    if (st.hp <= band) return `${st.hp}/${foeMax}`;
+    // Leave a hit's worth of room: a foe this low is thrown at, never struck again.
+    if (st.hp <= 12) break;
     await battleTurn('light');
     await sleep(80);
   }
@@ -616,9 +621,50 @@ async function talkObject(zone, id) {
 
 /** Walks onto a chain spot: the game marks the step when the player stands on it. */
 /** 0.76.238: walks tile by tile to a target, going around whatever stands in the way. */
+/** A catch in an open fight: weaken to a low band, then throw while the creature stands. */
+async function catchHere(species, flag) {
+  const foe = await g(() => window.__game.battle?.foeName ?? '');
+  const foeMax = await g(() => window.__game.battle?.foe.hp ?? 0);
+  note('   ' + foe + ' on the walk; going for the catch, not the win');
+  const low = await weaken(foeMax);
+  note(`   weakened ${foe} to ${low}`);
+  for (let t = 0; t < 8; t += 1) {
+    if (!(await g(() => !!window.__game.battle))) break;
+    await throwDevice().catch(() => {});
+    const last = await g(() => window.__game.battle?.log?.slice(-1)[0] ?? '');
+    note(`   device thrown at ${foe}: ${last}`);
+    const done = /joined your party|Gotcha|was caught|sent to the box/i.test(last);
+    if (done) {
+      for (let w = 0; w < 25 && (await g(() => !!window.__game.battle)); w += 1) await sleep(100);
+      await clearDialog();
+      const set = flag ? await g((k) => window.__game.s.flags[k] === true, flag) : true;
+      note(`   caught; step set: ${set}`);
+      return true;
+    }
+    if (/fainted/i.test(last)) {
+      await clearDialog();
+      await sleep(400);
+      note(`   ${foe} fainted; step set: ${flag ? await g((k) => window.__game.s.flags[k] === true, flag) : false}`);
+      return false;
+    }
+    for (let w = 0; w < 25 && (await g(() => !!window.__game.battle)); w += 1) await sleep(100);
+    const potion = await drinkPotion();
+    if (potion) note(`   ${potion}`);
+  }
+  await clearDialog();
+  return false;
+}
+
+/** The catch in play: the sweep sets this, so a walk never wins the creature it went out to catch. */
+let catching = null;
+
 async function walkToTile(tx, ty) {
   for (let i = 0; i < 70; i += 1) {
     if ((await phase()) !== 'none') {
+      const foeNow = await g(() => window.__game.battle?.foeName ?? '');
+      if (catching && new RegExp(catching.species, 'i').test(foeNow)) {
+        if (await catchHere(catching.species, catching.flag)) return 'caught';
+      }
       note('   wild fight on the walk; winning it');
       await fightToEnd(120);
       await sleep(400);
@@ -741,6 +787,7 @@ async function catchSpecies(zone, species, flag) {
       if (idx % 2 === 1) xs.reverse();
       for (const x of xs) ordered.push({ x, y });
     });
+  catching = { species, flag };
   let sweep = 0;
   for (let pass = 0; pass < 3; pass += 1) {
     sweep = pass + 1;
@@ -750,7 +797,8 @@ async function catchSpecies(zone, species, flag) {
         const foe = await g(() => window.__game.battle?.foeName ?? '');
         if (new RegExp(species, 'i').test(foe)) {
           note(`   wild ${foe} found on sweep ${sweep}`);
-          const foeMax = await g(() => window.__game.battle?.foe.hp ?? 0);
+          // A wild opens at full HP; that is the only max the page shows.
+          const foeMax = await g(() => window.__game.battle?.foe.maxHp ?? window.__game.battle?.foe.hp ?? 0);
           const low = await weaken(foeMax);
           note(`   weakened ${foe} to ${low}`);
           for (let t = 0; t < 6; t += 1) {
@@ -787,9 +835,13 @@ async function catchSpecies(zone, species, flag) {
           await healUp('after a wild fight');
         }
       }
-      if ((await phase()) === 'none') await walkToTile(tile.x, tile.y);
+      if ((await phase()) === 'none' && (await walkToTile(tile.x, tile.y)) === 'caught') {
+        catching = null;
+        return true;
+      }
     }
   }
+  catching = null;
   note(`   no ${species} turned up in ${sweep} sweeps of the grass`);
   return false;
 }
@@ -1010,8 +1062,8 @@ let tenSeconds = null;
 let elevenSeconds = null;
 // 0.76.236: `all` plays every chain in one run; `both` stays as the alias for the first two.
 const wantNine = WHICH === 'nine' || WHICH === 'both' || WHICH === 'all';
-const wantTen = WHICH === 'ten' || WHICH === 'both';
-const wantEleven = WHICH === 'eleven';
+const wantTen = WHICH === 'ten' || WHICH === 'both' || WHICH === 'all';
+const wantEleven = WHICH === 'eleven' || WHICH === 'all';
 // 0.76.237: the eight older chains, and `all` now means every chain the tool can play.
 // 0.76.238: a single older chain can be re-run by its own id, the way nine, ten and eleven can.
 const singleOld = OLD_CHAINS.find((c) => c.id === WHICH) ?? null;
@@ -1028,10 +1080,6 @@ if (wantNine) {
 // 0.76.238: `pebble` and `mold` are held back — their grass walks are slow and not yet reliable (BACKLOG BL-115).
 const OLD_HOLD = new Set(['pebble', 'mold']);
 const oldResults = {};
-const oldLine = Object.keys(oldResults).length
-  ? Object.entries(oldResults).map(([k, v]) => `${k}=${v}`).join(' ')
-  : 'none';
-const oldOk = Object.keys(oldResults).length ? Object.values(oldResults).every((v) => v === true) : null;
 if (wantTen) {
   // The run started once; the ridge is a walk east from the gate, so the same run carries both chains.
   const t0 = Date.now();
@@ -1059,6 +1107,10 @@ if (wantOld) {
     note(`${spec.id} took ${secs}`);
   }
 }
+const oldLine = Object.keys(oldResults).length
+  ? Object.entries(oldResults).map(([k, v]) => `${k}=${v}`).join(' ')
+  : 'none';
+const oldOk = Object.keys(oldResults).length ? Object.values(oldResults).every((v) => v === true) : null;
 await page.screenshot({ path: `${OUT}/hand-play-final.png` });
 await browser.close();
 writeFileSync(
