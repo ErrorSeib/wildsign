@@ -222,6 +222,11 @@ export interface Zone {
    * screens long that holds two people says so here, and only the content check reads it.
    */
   quiet?: boolean;
+  /**
+   * 0.76.229: a zone's own rim fog. Anything left out keeps `RIM_FOG`'s default, so a zone that says nothing gets
+   * the ring the whole game has.
+   */
+  fog?: { alpha?: number; clear?: number };
   /** Outdoor zones are laid out in one shared tile grid; interiors have none. */
   world?: { x: number; y: number };
   /** A seam that refuses passage until a story flag is set. */
@@ -704,7 +709,7 @@ const BASE_ZONES: Record<string, Zone> = {
       'T,ff,,,,,,,,=====ww,,,,,,,,,,T',
       'T,,ggg.ggggggggggww,ggggggg,,T',
       'T,,ggg.ggggggggggww,gTTTTgg,,T',
-      '.................ww,gTTTTgg,,T',
+      '.................ww,gTTTTgg,.,',
       'T,,ggg.ggggggggggww,gTTTTgg,,T',
       'T,,ggg.ggggggggggww,gg,gggg,,T',
       'T,,,,,,c,vvvvvv,cww,,,,,,,,,,T',
@@ -718,7 +723,10 @@ const BASE_ZONES: Record<string, Zone> = {
       'T,,,,,,,,,,,,,,,,ww,,,,,,,,,,T',
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
     ],
-    warps: [],
+    warps: [
+      // 0.76.229: the gap in the east wall, out to the far moor.
+      { x: 29, y: 7, to: 'far_moor_gate', tx: 1, ty: 10, label: 'the far moor gate' },
+    ],
     roamers: [
       { species: 'Petalpuff', min: 6, max: 7, x: 8, y: 5, radius: 3 },
       { species: 'Boughbeast', min: 7, max: 7, x: 8, y: 12, radius: 4 },
@@ -1622,7 +1630,105 @@ const BASE_ZONES: Record<string, Zone> = {
       },
     ],
   },
-  cairn_hollow: {
+  // 0.76.229: the first zone of the far moor. East of the millrace, two screens of road, one keeper at the gate and
+  // one walker who wants a fight. The fog is heavier here than anywhere else, and the road fades out at the gate.
+  far_moor_gate: {
+    id: 'far_moor_gate',
+    mood: { tint: '#8f9aa8', alpha: 0.18 },
+    world: { x: 60, y: 0 },
+    name: 'Far Moor Gate',
+    kind: 'route',
+    // A gate road with one walker on it: the four-trainer quota is for long routes, not for this.
+    quiet: true,
+    // 0.76.229: the far moor's own ring: darker, and it starts a little closer in than the default.
+    fog: { alpha: 0.5, clear: 0.6 },
+    palette: moorPalette,
+    encounterRate: 0.14,
+    tiles: [
+      'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,.g....f,,,,,,,,,T',
+      'Tgggggggggggg.......gggggggcgT',
+      'T............................T',
+      '.............................T',
+      'Tgggggggggggg.......gggggggcgT',
+      'T,,,,,,,,,,,,..f....,,,,,,,,,T',
+      'T,,,,,,,,,,,,.....g.,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+    ],
+    warps: [
+      // The way back is the same gap in the wall, and the sign at the gate names it.
+      { x: 0, y: 10, to: 'millrace_path', tx: 28, ty: 7, label: 'the millrace path' },
+    ],
+    encounters: [
+      { species: 'Thistlewick', min: 7, max: 9, weight: 10 },
+      { species: 'Boughbeast', min: 7, max: 9, weight: 8 },
+      { species: 'Coilit', min: 7, max: 8, weight: 6 },
+      { species: 'Ashling', min: 8, max: 9, weight: 4 },
+    ],
+    objects: [
+      {
+        id: 'far_moor_sign',
+        x: 2,
+        y: 8,
+        kind: 'sign',
+        lines: ['FAR MOOR GATE', 'Back: the millrace. Past the gate: no road, and no lamps.'],
+      },
+      {
+        id: 'moor_keeper',
+        x: 16,
+        y: 8,
+        kind: 'npc',
+        name: 'Moor Keeper',
+        dir: 'down',
+        color: '#5c6a63',
+        hair: '#cfc9bb',
+        lines: [
+          'Past this gate the moor is not safe after dark.',
+          'Something walks the far side. It does not keep to the road.',
+          'Go on if you must. Be back before the light goes.',
+        ],
+      },
+      {
+        id: 'far_moor_walker',
+        x: 24,
+        y: 9,
+        kind: 'trainer',
+        name: 'Hesk',
+        dir: 'down',
+        color: '#7a5f4a',
+        hair: '#2b2118',
+        trainer: {
+          id: 'far_moor_walker',
+          name: 'Hesk',
+          title: 'Far-moor walker',
+          team: [
+            { species: 'Thistlewick', level: 8 },
+            { species: 'Coilit', level: 8 },
+            { species: 'Boughbeast', level: 9 },
+          ],
+          intro: [
+            'You came out this far? Then you have a team worth testing.',
+            'Three of mine. The moor does not go easy, so neither do I.',
+          ],
+          defeat: ['Good. The far side will not surprise you.', 'Take this, and keep your lamp lit.'],
+          win: ['Go back while the light holds.'],
+          reward: 420,
+          after: ['The gate stays open. The moor does not care either way.'],
+        },
+      },
+    ],
+  },  cairn_hollow: {
     id: 'cairn_hollow',
     mood: { tint: '#bcc9dd', alpha: 0.12 },
     world: { x: 0, y: -47 },

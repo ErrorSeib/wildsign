@@ -449,9 +449,9 @@ export function WorldView({
             {zone.mood.weather ? (
               <div className={`weather ${zone.mood.weather}`} aria-hidden="true" />
             ) : null}
-            <div className="vignette" aria-hidden="true" />
-            {/* 0.76.228: the rim fog. Numbers in `rimFog.ts`; the middle of the frame stays clear. */}
-            <div className="rim-fog" style={rimFogStyle() as CSSProperties} aria-hidden="true" />
+            {/* 0.76.229: one ring only. The old `.vignette` layer is folded into this one, and a zone may set its own
+                fog through `zone.fog`. Numbers in `rimFog.ts`; the middle of the frame stays clear. */}
+            <div className="rim-fog" style={rimFogStyle(zone.fog) as CSSProperties} aria-hidden="true" />
           </>
         ) : null}
 

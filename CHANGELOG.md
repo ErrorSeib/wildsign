@@ -1,3 +1,14 @@
+## [0.76.229] — One fog ring, and the far moor's first gate
+
+### Added
+- `far_moor_gate`, the first zone of the far moor, east of the millrace: a two-screen road with a gate, a moor keeper
+  with three lines, and one walker (Hesk) with three creatures at level 8 to 9. The way back is the same gap in the
+  wall, and the sign names it.
+- A zone may set its own rim fog (`zone.fog`); the far moor asks for alpha 0.5 and a ring that starts at 60%.
+
+### Changed
+- One fog ring. The old `.vignette` layer is folded into `.rim-fog`, so the frame has one gradient, not two.
+
 ## [0.76.228] — Rim fog, a stone row on the bay, and one line said once
 
 ### Added

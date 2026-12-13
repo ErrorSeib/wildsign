@@ -14,7 +14,7 @@ import { SPECIES, speciesByName } from '../src/game/creatures';
 import { ZONES, blockedAt } from '../src/game/zones';
 import { journalState } from '../src/game/journal';
 import { SIDE_QUESTS, allQuestLines, questFlags, spotIsLive } from '../src/game/sidequest';
-import { RIM_FOG } from '../src/ui/rimFog';
+import { RIM_FOG, rimFogStyle } from '../src/ui/rimFog';
 import { readFileSync } from 'node:fs';
 import { journalState } from '../src/game/journal';
 import type { Game as StoreGame } from '../src/game/store';
@@ -1261,6 +1261,76 @@ function questGame(): Handle {
   const css = readFileSync('src/styles.css', 'utf8');
   check('fog: the layer has its ring in the styles', css.includes('.rim-fog {') && css.includes('--rim-clear'), 'missing rule');
   console.log(`fog test: ring starts at ${(RIM_FOG.clear * 100).toFixed(0)}% of the half-width, ${(reach * 100).toFixed(0)}% per side, alpha ${RIM_FOG.alpha}`);
+}
+
+// 0.76.229: the fog's default and one zone's own ring.
+{
+  const base = rimFogStyle();
+  check('fog: the default ring holds', base['--rim-alpha'] === '0.4' && base['--rim-clear'] === '62%', JSON.stringify(base));
+  const own = rimFogStyle({ alpha: 0.5, clear: 0.6 });
+  check('fog: a zone may set its own ring', own['--rim-alpha'] === '0.5' && own['--rim-clear'] === '60%', JSON.stringify(own));
+  const half = rimFogStyle({ alpha: 0.5 });
+  check('fog: a half-set zone keeps the default for the rest', half['--rim-alpha'] === '0.5' && half['--rim-clear'] === '62%', JSON.stringify(half));
+  check('fog: the far moor asks for the heavier ring', ZONES.far_moor_gate.fog?.alpha === 0.5 && ZONES.far_moor_gate.fog?.clear === 0.6, JSON.stringify(ZONES.far_moor_gate.fog));
+  console.log('fog test: default 0.4/62%, far moor 0.5/60%, half-set keeps the default');
+}
+
+// 0.76.229: the far moor gate. Reachable from the millrace, one walker to fight once, and the way back.
+{
+  const zone = ZONES.far_moor_gate;
+  check('far moor: the gate is a zone of its own', !!zone && zone.name === 'Far Moor Gate', zone ? zone.name : 'missing');
+  check('far moor: the zone list counts it', Object.keys(ZONES).includes('far_moor_gate'), String(Object.keys(ZONES).length));
+  check('far moor: the tiles are 30 by 20', zone.tiles.length === 20 && zone.tiles.every((r) => r.length === 30), String(zone.tiles.length));
+  const back = (zone.warps ?? []).find((w) => w.to === 'millrace_path');
+  const out = (ZONES.millrace_path.warps ?? []).find((w) => w.to === 'far_moor_gate');
+  check('far moor: the way back leads to the millrace', !!back, back ? `${back.x},${back.y}` : 'missing');
+  check('far moor: the millrace has the way out', !!out, out ? `${out.x},${out.y}` : 'missing');
+  check('far moor: both doors stand on walkable ground', !!back && !blockedAt(zone, back.x, back.y) && !!out && !blockedAt(ZONES.millrace_path, out.x, out.y), 'blocked door');
+  const reach = (sx: number, sy: number): Set<string> => {
+    const seen = new Set([`${sx},${sy}`]);
+    const q: Array<[number, number]> = [[sx, sy]];
+    while (q.length) {
+      const [x, y] = q.shift()!;
+      for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+        const nx = x + dx;
+        const ny = y + dy;
+        const k = `${nx},${ny}`;
+        if (seen.has(k) || blockedAt(zone, nx, ny)) continue;
+        seen.add(k);
+        q.push([nx, ny]);
+      }
+    }
+    return seen;
+  };
+  const walked = reach(1, 10);
+  const keeper = (zone.objects ?? []).find((o) => o.id === 'moor_keeper')!;
+  const walker = (zone.objects ?? []).find((o) => o.id === 'far_moor_walker')!;
+  check('far moor: the keeper is a person with three lines', keeper?.kind === 'npc' && (keeper.lines ?? []).length === 3, String((keeper?.lines ?? []).length));
+  check('far moor: the keeper can be reached from the millrace door', walked.has(`${keeper.x},${keeper.y + 1}`), `${keeper.x},${keeper.y + 1}`);
+  check('far moor: the walker can be reached from the millrace door', walked.has(`${walker.x},${walker.y + 1}`), `${walker.x},${walker.y + 1}`);
+  const team = walker.trainer?.team ?? [];
+  check('far moor: the walker has a team of three', team.length === 3, String(team.length));
+  check('far moor: every team member is a real species', team.every((m) => !!speciesByName(m.species)), team.map((m) => m.species).join(', '));
+  check('far moor: the levels fit the millrace', team.every((m) => m.level >= 7 && m.level <= 10), team.map((m) => m.level).join(','));
+  check('far moor: the walker has win and loss lines', (walker.trainer?.defeat ?? []).length >= 1 && (walker.trainer?.win ?? []).length >= 1, 'missing lines');
+  const fight = questGame();
+  fight.game.zoneId = 'far_moor_gate';
+  fight.game.player = { x: walker.x, y: walker.y + 1, dir: 'up' };
+  fight.game.talkTo(walker);
+  drain(fight.game);
+  check('far moor: the walker starts one fight', !!fight.game.battle && fight.game.battle.trainer?.id === 'far_moor_walker', fight.game.battle ? 'battle' : 'none');
+  // A real win, with the same move call the UI makes: the level-60 partner from `questGame` carries it.
+  for (let i = 0; i < 200 && fight.game.battle && !fight.game.battle.over; i++) {
+    fight.game.useBattleMove(0);
+    drain(fight.game);
+  }
+  check('far moor: the fight can be won', !!fight.game.battle?.over && fight.game.battle.over.result === 'win', fight.game.battle?.over?.result ?? 'no result');
+  fight.game.endBattle();
+  check('far moor: the win is recorded once', fight.game.s.flags.beat_far_moor_walker === true, String(fight.game.s.flags.beat_far_moor_walker));
+  fight.game.talkTo(walker);
+  drain(fight.game);
+  check('far moor: a second talk does not fight again', !fight.game.battle, fight.game.battle ? 'battle' : 'none');
+  console.log(`far moor test: ${Object.keys(ZONES).length} zones, keeper and walker reachable, one fight, way back to the millrace`);
 }
 
 console.log(`\nact pass: ${checks - failures.length}/${checks} checks passed`);

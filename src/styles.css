@@ -460,7 +460,6 @@ img.pixel,
   mix-blend-mode: screen;
 }
 
-
 /* One transparent strip per map row. It carries trees and buildings at the
    same depth as actors, so a character can pass behind a trunk or roof edge. */
 .tall-row {
@@ -3975,17 +3974,6 @@ html.fx-lite .arena-rays {
     ellipse 74% 74% at 50% 50%,
     rgba(var(--rim-rgb, 18, 22, 30), 0) var(--rim-clear, 62%),
     rgba(var(--rim-rgb, 18, 22, 30), var(--rim-alpha, 0.4)) 100%
-  );
-}
-.vignette {
-  position: absolute;
-  inset: 0;
-  z-index: 61;
-  pointer-events: none;
-  background: radial-gradient(
-    120% 95% at 50% 45%,
-    rgba(0, 0, 0, 0) 52%,
-    rgba(0, 0, 0, 0.28) 100%
   );
 }
 
