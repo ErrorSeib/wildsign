@@ -1030,7 +1030,8 @@ export class Game {
       // A chain with no fight hands over its reward on the last step, in the same talk.
       const last = step === q.steps.length - 1;
       if (byTalk && last && !q.trainer) {
-        this.grantQuestReward(q, lines, obj.name ?? 'Giver');
+        // 0.76.225: a chain may name its hand-over words, so the reward talk is never the step over again.
+        this.grantQuestReward(q, q.claimSay ?? lines, obj.name ?? 'Giver');
         return;
       }
       this.say(lines, { name: obj.name ?? 'Giver' });

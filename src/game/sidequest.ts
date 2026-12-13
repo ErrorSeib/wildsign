@@ -175,6 +175,8 @@ export const PEBBLE_QUEST: SideQuest = {
   doneLabel: 'Show Greta the Pebblit',
   startedFlag: 'questPebbleBriefed',
   afterLines: ['That swatch is yours.', 'Keep it dry and it keeps the rain off.'],
+  // 0.76.225: the hand-over speaks its own words, so it never reads as the step again.
+  claimSay: ['A live one, and none the worse.', 'Here. A swatch of the rain.'],
   steps: [
     {
       id: 'pebble-catch',
@@ -210,6 +212,8 @@ export const CAIRN_QUEST: SideQuest = {
   doneLabel: 'Take the lamp chit to Holloway',
   startedFlag: 'questCairnHeard',
   afterLines: ['The cairn stands again.', 'Walk soft on this road.'],
+  // 0.76.225: the walk ends the chain, so the hand-over names its own words.
+  claimSay: ['The ring holds. Good.', 'Here. A chit for the lamp room.'],
   steps: [
     {
       id: 'cairn-hear',
@@ -250,6 +254,8 @@ export const MOLD_QUEST: SideQuest = {
   doneLabel: 'Take the cup mold to the prentice',
   startedFlag: 'questMoldBriefed',
   afterLines: ['The mold set clean, first try.', 'The cups will come out straight.'],
+  // 0.76.225: the hand-over has words of its own, not the step's line again.
+  claimSay: ['The store is quiet again.', 'Here is the mold. It sets fast.'],
   steps: [
     {
       id: 'mold-catch',
@@ -329,6 +335,8 @@ export const COUNT_QUEST: SideQuest = {
   doneLabel: 'Take the count to Orla',
   startedFlag: 'questCountBriefed',
   afterLines: ['Then the mill is square.', 'Go on, before the tally moves again.'],
+  // 0.76.225: the walk ends the step, so the hand-over needs words of its own. Hand play found only the item line.
+  claimSay: ['That is the tally, then.', 'Here. A warp thread, for the walk.'],
   helperSay: [
     {
       atStep: 0,

@@ -1,3 +1,13 @@
+## [0.76.225] — Hand-overs with words, one dead spot gone, a millrace hand play
+
+### Fixed
+- Every chain hands over with words of its own. The pebble, mold, cairn and millrace chains now name `claimSay`, so
+  no hand-over shows only the item line. A test fails if a future chain forgets it.
+- The dead `counting_rows` spot is gone from the counting room. Only named spots remain.
+
+### Changed
+- The millrace chain was played by hand: the walk sets nothing before Hollis's word, and the reward comes once.
+
 ## [0.76.224] — The last mark pass, a helper who is a person, and a gate hand play
 
 ### Changed

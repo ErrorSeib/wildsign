@@ -668,6 +668,11 @@ function questGame(): Handle {
   (game as unknown as { recordCaught: (id: number) => void }).recordCaught(speciesByName('Pebblit').id);
   check('quest3: the catch sets its own step', game.s.flags.questPebbleCaught === true, String(game.s.flags.questPebbleCaught));
   game.talkTo(greta);
+  check(
+    'quest3: the hand-over speaks its own words',
+    /a swatch of the rain/i.test(JSON.stringify(game.dialog)) && !/still warm/i.test(JSON.stringify(game.dialog)),
+    JSON.stringify(game.dialog).slice(0, 120),
+  );
   drain(game);
   const swatch = game.s.bag.rain_swatch ?? 0;
   check('quest3: the second step is set', game.s.flags.questPebbleTold === true, String(game.s.flags.questPebbleTold));
@@ -837,6 +842,11 @@ function questGame(): Handle {
   )!;
   check('quest5: the live chain has its own list', !!midList && midList.goals.length === 3 && midList.folded === false, String(midList ? midList.goals.length : 'none'));
   game.talkTo(prentice);
+  check(
+    'quest5: the hand-over speaks its own words',
+    /the store is quiet again/i.test(JSON.stringify(game.dialog)) && !/it ate the wax/i.test(JSON.stringify(game.dialog)),
+    JSON.stringify(game.dialog).slice(0, 120),
+  );
   drain(game);
   const mold = game.s.bag.cup_mold ?? 0;
   check('quest5: the hand-over sets the last step', game.s.flags.questMoldTold === true, String(game.s.flags.questMoldTold));
@@ -954,6 +964,11 @@ function questGame(): Handle {
   drain(game);
   game.player = { x: orla.x, y: orla.y + 1, dir: 'up' };
   game.talkTo(orla);
+  check(
+    'quest7: the hand-over speaks its own words',
+    /a warp thread/i.test(JSON.stringify(game.dialog)) && !/take it to orla/i.test(JSON.stringify(game.dialog)),
+    JSON.stringify(game.dialog).slice(0, 120),
+  );
   drain(game);
   const thread = game.s.bag.warp_thread ?? 0;
   check('quest7: the reward arrives once', thread === 1, String(thread));
@@ -970,6 +985,19 @@ function questGame(): Handle {
     list7.goals[list7.goals.length - 1].label,
   );
   console.log('quest test: seventh chain done, word then walk then hand-over, item 0 to 1, second claim gave nothing');
+}
+
+// 0.76.225: every hand-over has words. A chain that ends in a fight takes its last step's words; a chain whose
+// last step a helper or a walk sets, or that has no fight, must name its own.
+{
+  const missing = SIDE_QUESTS.filter((q) => {
+    const last = q.steps[q.steps.length - 1];
+    const helperOwns = (q.helperSay ?? []).some((h) => h.setFlag === last.flag);
+    const spokenByStep = (!last.kind || last.kind === 'talk') && !helperOwns;
+    return !spokenByStep && !q.claimSay;
+  }).map((q) => q.id);
+  check('hand-over: every chain has words', missing.length === 0, missing.join(', '));
+  console.log('hand-over test: ' + String(SIDE_QUESTS.length) + ' chains, every hand-over speaks');
 }
 
 // 0.76.222: the stage chapter with two chains and the new one still fits: every row on one line, nothing cut.

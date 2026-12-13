@@ -215,3 +215,7 @@ the current milestone, P2 next, P3 later.
 - **BL-057** The seventh chain runs in the millrace with Orla and Hollis, two people (0.76.224).
 - **BL-058** A chain can name hand-over words with `claimSay` (0.76.224).
 - **BL-059** Decision: the battle victory panel stays until the player ends it. No auto-close, no timer.
+
+- **BL-060** Every chain has hand-over words; a test fails if one forgets `claimSay` (0.76.225).
+- **BL-061** The dead `counting_rows` spot is removed (0.76.225).
+- **BL-062** The next pass adds a new walkable place with two new people; see `chain-summary.md` for the chain rules.
