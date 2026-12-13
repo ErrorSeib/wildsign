@@ -51,7 +51,7 @@ import {
 } from './zones';
 import type { Dir } from './zones';
 import type { Stages } from './engine';
-import { calcDamage, catchChance, chooseFoeMove, newStages, speedOf } from './engine';
+import { calcDamage, catchChance, chooseFoeMove, deviceMultiplier, newStages, speedOf } from './engine';
 import { keyText } from './keys';
 import { prefs } from './prefs';
 import { sfx } from './sfx';
@@ -3160,6 +3160,25 @@ export class Game {
     const move = getMove(moveId);
     const foe = getSpecies(foeSpeciesId);
     return effectiveness(move.type, foe.types);
+  }
+
+  /**
+   * 0.76.257: the device in the bag that is tuned for the foe in front, read through the engine's own multiplier. A player
+   * picks the net for a Gale Undermon; the hand play needs the same answer to pick the same row.
+   */
+  bestDeviceForFoe(): { id: string; name: string; mult: number } | null {
+    const b = this.battle;
+    if (!b) return null;
+    const types = getSpecies(b.foe.speciesId).types;
+    let best: { id: string; name: string; mult: number } | null = null;
+    for (const [id, count] of Object.entries(this.s.bag)) {
+      if ((count ?? 0) <= 0) continue;
+      const item = getItem(id);
+      if (item.kind !== 'device') continue;
+      const mult = deviceMultiplier(id, types);
+      if (!best || mult > best.mult) best = { id, name: item.name, mult };
+    }
+    return best;
   }
 
   usableMoves(c: Creature): Move[] {
