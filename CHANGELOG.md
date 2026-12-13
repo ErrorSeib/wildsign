@@ -1,3 +1,16 @@
+## [0.76.243] — The sweep walks every patch of grass
+
+### Changed
+- The catch sweep takes every connected patch of the zone's grass, biggest first, and walks one patch fully before the
+  next. A patch that comes up empty after its passes is left behind. The yard's two patches (x 4-9 and x 20-25 on rows
+  7-9) are both walked now.
+- The catch-cache tile is still tried first, inside its own patch.
+
+### Known
+- The prentice's mold is still out of `all`. The second yard patch is walked now, but its wild fights wipe the party
+  again and again and the chain does not fit the gate's time. BL-115 keeps the reading: the patch needs a stronger party
+  or a narrower walk, not a change to the field.
+
 ## [0.76.242] — A rest before every pass, and Greta's pebble in the run
 
 ### Changed

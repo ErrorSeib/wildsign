@@ -823,7 +823,7 @@ async function stepTo(t) {
 }
 
 async function catchSpecies(zone, species, flag) {
-  const patch = await g((z) => {
+  const patches = await g((z) => {
     const m = window.__game;
     if (m.zoneId !== z) m.doWarp(z, 6, 6);
     const tiles = m.zone().tiles ?? [];
@@ -832,10 +832,11 @@ async function catchSpecies(zone, species, flag) {
       for (let x = 0; x < (tiles[y] ?? '').length; x += 1) if (tiles[y][x] === 'g') grass.push({ x, y });
     }
     if (!grass.length) return null;
-    // Connected patches, 4-neighbour, then the biggest one.
+    // 0.76.243: every connected patch, 4-neighbour, biggest first. A zone can hold two patches, and the creature can
+    // live in the smaller one.
     const key = (t) => `${t.x},${t.y}`;
     const seen = new Set();
-    const patches = [];
+    const out = [];
     for (const start of grass) {
       if (seen.has(key(start))) continue;
       const stack = [start];
@@ -857,90 +858,98 @@ async function catchSpecies(zone, species, flag) {
           }
         }
       }
-      patches.push(group);
+      out.push(group);
     }
-    patches.sort((a, b) => b.length - a.length);
-    return patches[0];
+    out.sort((a, b) => b.length - a.length);
+    return out;
   }, zone);
-  if (!patch || !patch.length) {
+  if (!patches || !patches.length) {
     note(`   no grass in ${zone}`);
     return false;
   }
-  note(`   ${patch.length} grass tiles in the biggest patch of ${zone}`);
-  await g((a) => {
-    window.__game.doWarp(a.zone, a.x, a.y);
-  }, { zone, x: patch[0].x, y: patch[0].y });
-  await sleep(400);
-
-  // A short path over the patch: row by row, snaking, so no tile is walked twice.
-  const rows = {};
-  for (const t of patch) (rows[t.y] = rows[t.y] ?? []).push(t.x);
-  const ordered = [];
-  Object.keys(rows)
-    .map(Number)
-    .sort((a, b) => a - b)
-    .forEach((y, idx) => {
-      const xs = rows[y].sort((a, b) => a - b);
-      if (idx % 2 === 1) xs.reverse();
-      for (const x of xs) ordered.push({ x, y });
-    });
+  note(`   ${patches.length} grass patch(es) in ${zone}: ${patches.map((p) => p.length).join(', ')} tiles`);
 
   const cache = readCatchCache();
   const key = `${zone}:${species}`;
   const hint = cache[key];
-  if (hint && ordered.some((t) => t.x === hint.x && t.y === hint.y)) {
-    note(`   the cache says ${species} turned up at ${hint.x},${hint.y}; that tile is first`);
-    const at = ordered.findIndex((t) => t.x === hint.x && t.y === hint.y);
-    ordered.unshift(ordered.splice(at, 1)[0]);
-  }
-
   catching = { species, flag };
-  // 0.76.242: more passes. A weight-4 creature can miss four times in a row; eight passes cover the pool.
-  for (let pass = 0; pass < 8; pass += 1) {
-    // 0.76.242: a rest before every pass. Rest heals and rouses the whole party, so a throw never goes with a partner out.
-    await healUp(`before sweep ${pass + 1}`);
-    note(`   grass sweep ${pass + 1} for ${species} (${ordered.length} tiles)`);
-    for (const tile of ordered) {
-      if ((await phase()) !== 'none') {
-        const foe = await g(() => window.__game.battle?.foeName ?? '');
-        if (new RegExp(species, 'i').test(foe)) {
-          note(`   wild ${foe} on sweep ${pass + 1}`);
-          const caughtNow = await catchHere(species, flag);
-          await healUp(`after the wild on sweep ${pass + 1}`);
-          if (caughtNow) {
+
+  for (let pi = 0; pi < patches.length; pi += 1) {
+    const patch = patches[pi];
+    await g((a) => {
+      window.__game.doWarp(a.zone, a.x, a.y);
+    }, { zone, x: patch[0].x, y: patch[0].y });
+    await sleep(400);
+
+    // A short path over the patch: row by row, snaking, so no tile is walked twice.
+    const rows = {};
+    for (const t of patch) (rows[t.y] = rows[t.y] ?? []).push(t.x);
+    const ordered = [];
+    Object.keys(rows)
+      .map(Number)
+      .sort((a, b) => a - b)
+      .forEach((y, idx) => {
+        const xs = rows[y].sort((a, b) => a - b);
+        if (idx % 2 === 1) xs.reverse();
+        for (const x of xs) ordered.push({ x, y });
+      });
+
+    if (hint && ordered.some((t) => t.x === hint.x && t.y === hint.y)) {
+      note(`   the cache says ${species} turned up at ${hint.x},${hint.y}; that tile is first`);
+      const at = ordered.findIndex((t) => t.x === hint.x && t.y === hint.y);
+      ordered.unshift(ordered.splice(at, 1)[0]);
+    }
+    note(`   patch ${pi + 1} of ${patches.length}: ${patch.length} tiles`);
+
+    // 0.76.242: more passes. A weight-4 creature can miss four times in a row; eight passes cover a patch.
+    for (let pass = 0; pass < 8; pass += 1) {
+      // Rest before every pass. Rest heals and rouses the whole party, so a throw never goes with a partner out.
+      await healUp(`before sweep ${pass + 1} of patch ${pi + 1}`);
+      note(`   grass sweep ${pass + 1} for ${species} (${ordered.length} tiles)`);
+      for (const tile of ordered) {
+        if ((await phase()) !== 'none') {
+          const foe = await g(() => window.__game.battle?.foeName ?? '');
+          if (new RegExp(species, 'i').test(foe)) {
+            note(`   wild ${foe} on sweep ${pass + 1}`);
+            const caughtNow = await catchHere(species, flag);
+            await healUp(`after the wild on sweep ${pass + 1}`);
+            if (caughtNow) {
+              const here = await pos();
+              cache[key] = { x: here.x, y: here.y };
+              writeCatchCache(cache);
+              catching = null;
+              return true;
+            }
+          } else {
+            await fleeQuick(`sweep ${pass + 1}`);
+            await healUp(`after the fight on sweep ${pass + 1}`);
+          }
+        }
+        if ((await phase()) === 'none') {
+          // The walk itself takes any wild fight for the target, and leaves the others (0.76.241).
+          const got = await walkToTile(tile.x, tile.y);
+          if (got === 'caught') {
             const here = await pos();
             cache[key] = { x: here.x, y: here.y };
             writeCatchCache(cache);
             catching = null;
             return true;
           }
-        } else {
-          await fleeQuick(`sweep ${pass + 1}`);
-          await healUp(`after the fight on sweep ${pass + 1}`);
         }
-      }
-      if ((await phase()) === 'none') {
-        // The walk itself takes any wild fight for the target, and leaves the others (0.76.241).
-        const got = await walkToTile(tile.x, tile.y);
-        if (got === 'caught') {
-          const here = await pos();
-          cache[key] = { x: here.x, y: here.y };
-          writeCatchCache(cache);
+        if (flag && (await g((k) => window.__game.s.flags[k] === true, flag))) {
+          note(`   step ${flag} is set`);
           catching = null;
           return true;
         }
       }
-      if (flag && (await g((k) => window.__game.s.flags[k] === true, flag))) {
-        note(`   step ${flag} is set`);
-        catching = null;
-        return true;
-      }
     }
+    note(`   patch ${pi + 1} is empty after 8 sweeps; the next patch is tried`);
   }
   catching = null;
-  note(`   no ${species} turned up in 8 sweeps of the grass`);
+  note(`   no ${species} turned up in ${patches.length} patch(es) of grass`);
   return false;
 }
+
 /** Plays one older chain from the giver's first word to the reward item, and says whether it reached it. */
 async function playOldChain(spec) {
   await healUp(`before ${spec.id}`);
@@ -1172,8 +1181,8 @@ if (wantNine) {
 }
 // 0.76.237: `count` (its mill_rows walk will not take) and `mold` (a Cinderpup is rare) are held back until they play
 // by hand. They stay in the list, so one run of `old` still tries them.
-// 0.76.242: `mold` is the one chain still out. Eight sweeps of the yard's grass can miss a weight-4 Cinderpup, and the
-// pass had no time left to widen the walk. BL-115 carries it.
+// 0.76.243: `mold` still out. The second yard patch is walked now, but the party is wiped again and again by the wild
+// fights on that patch, so the chain does not fold into `all` inside the gate's time. BL-115 carries the reading.
 const OLD_HOLD = new Set(['mold']);
 const oldResults = {};
 if (wantTen) {
