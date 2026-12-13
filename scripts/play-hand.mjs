@@ -103,6 +103,9 @@ async function battleTurn(style = 'best') {
     }
   }
   if (ph !== 'choose') return ph;
+  // 0.76.255: a player heals before attacking when the partner in front is low.
+  const drank = await drinkPotion();
+  if (drank) return drank;
   // A player picks the hardest hit on the list: read the moves, then press its digit.
   const best = await g((style) => {
     const light = style === 'light';
@@ -268,37 +271,62 @@ async function healUp(where) {
 }
 
 /** In a fight: drink from the bag when the active creature is low, the way a player does. */
+/**
+ * The live HP the battle screen shows, as "hp / max". A creature has no `maxHp` field, so this view is the only truth.
+ */
+async function battleHp() {
+  const text = (await page.locator('.hp-numbers').first().innerText({ timeout: 1200 }).catch(() => '')) ?? '';
+  const m = text.match(/(\d+)\s*\/\s*(\d+)/);
+  return m ? { hp: Number(m[1]), max: Number(m[2]) } : null;
+}
+
+/** Drinks that were tried and did not raise the HP. A run with one of these has failed. */
+const drinkFailures = [];
+
+/**
+ * 0.76.255: drink when the partner in front is under a third of its health, before an attack is picked. The numbers come
+ * from the battle view, and the heal is proved by a second reading: the HP after the drink must be higher, or the run fails.
+ */
 async function drinkPotion() {
-  const low = await g(() => {
-    const b = window.__game.battle;
-    if (!b || b.phase !== 'choose') return false;
-    const a = window.__game.s.party[b.activeIndex];
-    const max = b.activeMaxHp ?? a.maxHp ?? 0;
-    return max > 0 && a.hp > 0 && a.hp / max < 0.4;
-  });
-  if (!low) return '';
+  const before = await battleHp();
+  if (!before || before.hp <= 0 || before.max <= 0) return '';
+  if (before.hp > Math.floor(before.max / 3)) return '';
   try {
     await page.getByRole('button', { name: 'Bag', exact: true }).click({ timeout: 1500 });
-    await sleep(120);
+    await sleep(150);
     const tab = page.getByRole('button', { name: 'Items' });
     if (await tab.count()) await tab.click();
-    await sleep(120);
+    await sleep(150);
     const row = page.locator('.bag-list .bag-row').first();
     if (!(await row.count())) {
-      const back = page.getByRole('button', { name: 'Back' });
-      if (await back.count()) await back.click();
+      note('   the bag holds nothing to drink at ' + before.hp + '/' + before.max);
       return '';
     }
-    const name = (await row.locator('.bag-name').first().textContent().catch(() => '')) ?? '';
+    const name = ((await row.locator('.bag-name').first().textContent().catch(() => '')) ?? '').trim();
     await row.click();
-    await sleep(220);
-    return `potion ${name}`;
+    let line = '';
+    for (let w = 0; w < 30; w += 1) {
+      line = await g(() => window.__game.battle?.log?.slice(-1)[0] ?? '');
+      if (line && /recover|restor|heal|hp|salve|potion/i.test(line)) break;
+      await sleep(120);
+    }
+    for (let w = 0; w < 40; w += 1) {
+      if ((await phase()) === 'choose') break;
+      await press('Space');
+    }
+    const after = await battleHp();
+    if (!after || after.hp <= before.hp) {
+      drinkFailures.push(`${name}: ${before.hp}/${before.max} -> ${after ? after.hp + '/' + after.max : '?'}`);
+      note(`   the drink did not land: ${before.hp} -> ${after ? after.hp : '?'} | "${line}"`);
+      return '';
+    }
+    note(`   drank ${name}: hp ${before.hp} -> ${after.hp} of ${after.max} | "${line}"`);
+    return `drank ${name}`;
   } catch {
     return '';
   }
 }
 
-/** Brings a wild creature down to a catchable share of its health, without felling it. */
 async function weaken(foeMax) {
   // 0.76.240: the engine's own rule (catchChance): a low but standing foe is easy. A faint ends the fight and
   // sets nothing, so the sweep stops in a low band and leaves the creature one hit from standing.
@@ -1567,6 +1595,8 @@ async function playStory() {
     { zone: 'ashgate', who: 'keeper_wander' },
   ]) {
     await storyAt(keeper.zone);
+    // 0.76.255: a rested party takes the keeper, the way a player rests before a fight they mean to win.
+    await healUp(`before ${keeper.who}`);
     const keeperWords = await talkObject(keeper.zone, keeper.who);
     note(`   ${keeper.who}: "${keeperWords}"`);
     if ((await phase()) !== 'none') {
@@ -1578,6 +1608,7 @@ async function playStory() {
       }
       await clearDialog();
     }
+    await healUp(`after ${keeper.who}`);
     await say(`catch ${keeper.who}`);
   }
   await say('all three keepers');
@@ -1610,8 +1641,13 @@ async function playStory() {
     }
     note(`   goal ${goal.id}: done (${marks[goal.id] ?? 'already true'})`);
   }
-  note('story: every chapter one goal is done');
-  return true;
+  const okAll = STORY_GOALS.every((aim) => marks[aim.id]);
+  if (drinkFailures.length) {
+    note(`story: ${drinkFailures.length} drink(s) did not land: ${drinkFailures.join('; ')}`);
+    return false;
+  }
+  note(okAll ? 'story: every chapter one goal is done' : 'story: the run ended with aims open');
+  return okAll;
 }
 
 function stopAt(id, where, did, said, marks) {

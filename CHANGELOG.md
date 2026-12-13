@@ -1,3 +1,20 @@
+## [0.76.255] — The potion lands, and the Foundry fight is measured
+
+### Fixed
+- `drinkPotion` read a maximum HP from the creature, which has none, so it never drank. It now reads the battle view's own
+  HP line (`.hp-numbers`), drinks when the partner in front is under a third of it, before the attack is picked, and logs
+  the line the game writes. A drink that does not raise the HP fails the run.
+- Keepers are taken by a rested party.
+
+### Tested
+- `story` drank and won: `drank Salve: hp 8 -> 20 of 45 | "You used one Salve!"`, and the `ridge_warden` fight ended
+  `result win`.
+
+### Known
+- The run did not reach the Foundry Warden this time: the `Sunder` catch stalled, throwing at a foe our moves barely
+  scratch. Driver. Next.
+- Fight numbers for `coyle` are in `docs/releases/0.76.255.md`: the party deals about four points a round to a 93 HP lead.
+
 ## [0.76.254] — Stage two plays to the Foundry Warden
 
 ### Added
