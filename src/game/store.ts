@@ -1012,6 +1012,11 @@ export class Game {
     if (!!q.helper && q.helper === obj.id) {
       const entry = (q.helperSay ?? []).find((h) => h.atStep === step) ?? (q.helperSay ?? [])[0];
       if (!entry) return;
+      // 0.76.230: a helper may hold his word until a flag is set (Hesk wants his fight won first).
+      if (entry.requiresFlag && !this.s.flags[entry.requiresFlag]) {
+        this.say([...(entry.refuseSay ?? entry.say)], { name: obj.name ?? 'Helper' });
+        return;
+      }
       const lines = [...entry.say];
       if (entry.setFlag) this.s.flags[entry.setFlag] = true;
       this.say(lines, { name: obj.name ?? 'Helper' });
@@ -1074,7 +1079,20 @@ export class Game {
   talkTo(obj: Interactable): void {
     // 0.76.215: any side-quest giver or helper speaks first, so its words are never mixed with small talk, and a
     // chain fight starts from the chain and from nowhere else.
-    if (obj && SIDE_QUESTS.some((c) => c.giver === obj.id || (!!c.helper && c.helper === obj.id))) {
+    // 0.76.230: a trainer who is also a chain helper must be beaten before he speaks his chain lines. Until then his
+    // talk is his fight, so the helper's word cannot be taken without it.
+    const unbeatenTrainer = obj?.kind === 'trainer' && !!obj.trainer && !this.s.flags[`beat_${obj.trainer.id}`];
+    const isGiver = !!obj && SIDE_QUESTS.some((c) => c.giver === obj.id);
+    const isHelper = !!obj && SIDE_QUESTS.some((c) => !!c.helper && c.helper === obj.id);
+    // 0.76.230: only a helper whose chain asks for a flag holds his word behind a fight. Hollis is a trainer too, and
+    // his word was never gated; Hesk's is.
+    const gatedHelper =
+      !!obj &&
+      SIDE_QUESTS.some(
+        (c) => !!c.helper && c.helper === obj.id && (c.helperSay ?? []).some((h) => !!h.requiresFlag),
+      );
+    // A giver always speaks his chain first, even if he is also a trainer (Orla is).
+    if (obj && (isGiver || (isHelper && !(gatedHelper && unbeatenTrainer)))) {
       this.talkQuest(obj);
       return;
     }

@@ -233,4 +233,9 @@ the current milestone, P2 next, P3 later.
 - **BL-100** Tam’s peat, the eighth chain, is on `moor_side_road`: Tam asks, Siskin gives the word, the leaning stone
   is the walk, and the reward is one Oldest Cutting, given once (0.76.227).
 - **BL-101** The lane reads narrow and the wide spot is an oval; the edge fog is alpha 0.20, at the smoke test's cap (0.76.227).
-- **BL-099** `quiet: true` marks a route that owes no trainer; the smoke and content checks read it (0.76.226).
+- **BL-099** `quiet: true` marks a route that owes no trainer quota, not a route with no trainer; the smoke and
+  content checks read it (0.76.226, reworded 0.76.230).
+- **BL-106** The far moor's gate is one tile wide, so it reads as a frame, not a gate with a bar. A two-tile frame with
+  a bar across the road would read better; the walk spot would move one tile back.
+- **BL-107** The hand-play driver cannot start Hesk's fight from keys. Find what the talk needs at (24,10) facing up, or
+  give the trainer talk a key that is not Space, and drive the ninth chain end to end by hand.

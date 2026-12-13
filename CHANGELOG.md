@@ -1,3 +1,23 @@
+## [0.76.230] — The ninth chain, a gate you could open, and a fog check that fails
+
+### Added
+- The ninth chain, `moor` (The far-side walker), on the far moor gate. The Moor Keeper asks about the thing that walks
+  the far side after dark. Hesk is the helper, and he holds his word until he has been beaten: a helper entry may now
+  name a `requiresFlag` and the words it says while it waits (`refuseSay`). The gate is the walk spot, and the keeper
+  hands over a gloom lantern with words of its own (`claimSay`). Own flags (`questMoor*`) and its own journal list.
+- The gate is a post pair now: two posts, a crossbar and a lantern on a hook, drawn in code in the moor's own greys. The
+  two boulders that stood there are gone, and the tile in front of the frame is the chain's walk spot.
+- `scripts/fog-check.mjs`: the rim fog measured in pixels. It takes one frame with the ring and one without, and fails
+  if the corner darkens by less than 6% or more than 22%, or if the middle moves by more than 2%. It runs inside the PERF
+  gate.
+
+### Changed
+- A trainer who is a chain helper may keep his fight: his talk is his fight until he is beaten, and only then does his
+  chain entry speak. Givers still speak their chain first, even when they are trainers too.
+
+### Docs
+- `quiet` on a zone now says what it means: no trainer quota, not no trainer.
+
 ## [0.76.229] — One fog ring, and the far moor's first gate
 
 ### Added

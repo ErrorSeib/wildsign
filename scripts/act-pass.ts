@@ -1095,7 +1095,7 @@ function questGame(): Handle {
   // Both chains were played above; every step flag they name is set, and every keepsake survives.
   const played = new Game();
   played.newGame({ name: 'Flags' });
-  check('quest text: the list holds eight chains', SIDE_QUESTS.length === 8, String(SIDE_QUESTS.length));
+  check('quest text: the list holds nine chains', SIDE_QUESTS.length === 9, String(SIDE_QUESTS.length));
   console.log('quest test: ' + String(allQuestLines().length) + ' chain lines, longest ' + String(longest) + ' characters, ' + String(flags.length) + ' distinct flags');
 }
 
@@ -1331,6 +1331,101 @@ function questGame(): Handle {
   drain(fight.game);
   check('far moor: a second talk does not fight again', !fight.game.battle, fight.game.battle ? 'battle' : 'none');
   console.log(`far moor test: ${Object.keys(ZONES).length} zones, keeper and walker reachable, one fight, way back to the millrace`);
+}
+
+// 0.76.230: the ninth chain, at the far moor gate. The keeper asks, Hesk's word waits behind his fight, the gate is
+// the walk, and the keeper hands over a gloom lantern.
+{
+  const { game } = questGame();
+  const findObj = (id: string) => {
+    for (const z of Object.values(ZONES)) {
+      const hit = (z.objects ?? []).find((o) => o.id === id);
+      if (hit) return hit;
+    }
+    throw new Error('no object ' + id);
+  };
+  const keeper = findObj('moor_keeper');
+  const hesk = findObj('far_moor_walker');
+  const chain = SIDE_QUESTS.find((q) => q.id === 'moor')!;
+  check('quest9: the giver is the moor keeper', keeper.name === 'Moor Keeper' && chain.zone === 'far_moor_gate', chain.zone);
+  check('quest9: the helper is Hesk', chain.helper === 'far_moor_walker' && hesk.name === 'Hesk', chain.helper);
+  const labels9 = [...chain.steps.map((st) => st.label), chain.doneLabel];
+  check('quest9: every label fits 35 characters', labels9.every((l) => l.length <= 35), labels9.join(' | '));
+  check('quest9: the last step is the walk', chain.steps[chain.steps.length - 1].kind === 'walk', String(chain.steps.length));
+  const spot = (ZONES.far_moor_gate.spots ?? []).find((sp) => sp.id === 'far_gate');
+  check('quest9: the gate spot is walkable', !!spot && blockedAt(ZONES.far_moor_gate, spot.x, spot.y) === false, spot ? `${spot.x},${spot.y}` : 'none');
+  game.zoneId = 'far_moor_gate';
+  // The walk alone, before anything, sets nothing.
+  game.player = { x: 27, y: 11, dir: 'up' };
+  game.move('up');
+  check('quest9: the walk sets nothing before the chain starts', !game.s.flags.questMoorWalked, String(game.s.flags.questMoorWalked));
+  game.player = { x: keeper.x, y: keeper.y + 1, dir: 'up' };
+  game.talkTo(keeper);
+  drain(game);
+  check('quest9: the keeper’s talk starts the chain', game.s.flags.questMoorBriefed === true, String(game.s.flags.questMoorBriefed));
+  check('quest9: the keeper’s talk sets his own step', game.s.flags.questMoorAsked === true, String(game.s.flags.questMoorAsked));
+  check('quest9: the keeper cannot give Hesk’s word', !game.s.flags.questMoorWord, String(game.s.flags.questMoorWord));
+  // Hesk refuses his word before the fight, even when asked directly.
+  game.talkQuest(hesk);
+  check(
+    'quest9: Hesk refuses his word before the fight',
+    /beat me first/i.test(JSON.stringify(game.dialog)) && !game.s.flags.questMoorWord,
+    JSON.stringify(game.dialog).slice(0, 90),
+  );
+  drain(game);
+  // The walk still cannot finish before the word.
+  game.player = { x: 27, y: 11, dir: 'up' };
+  game.move('up');
+  check('quest9: the walk cannot finish before the word', !game.s.flags.questMoorWalked, String(game.s.flags.questMoorWalked));
+  // Talking to Hesk before the fight is his fight, not his word.
+  game.player = { x: hesk.x, y: hesk.y + 1, dir: 'up' };
+  game.talkTo(hesk);
+  drain(game);
+  check('quest9: Hesk’s talk is his fight first', !!game.battle && game.battle.trainer?.id === 'far_moor_walker', game.battle ? 'battle' : 'none');
+  for (let i = 0; i < 200 && game.battle && !game.battle.over; i++) {
+    game.useBattleMove(0);
+    drain(game);
+  }
+  check('quest9: the fight can be won', !!game.battle?.over && game.battle.over.result === 'win', game.battle?.over?.result ?? 'no result');
+  game.endBattle();
+  game.talkTo(hesk);
+  drain(game);
+  check('quest9: Hesk gives his word after the fight', game.s.flags.questMoorWord === true, String(game.s.flags.questMoorWord));
+  game.player = { x: 27, y: 11, dir: 'up' };
+  game.move('up');
+  check('quest9: the walk counts after the word', game.s.flags.questMoorWalked === true, String(game.s.flags.questMoorWalked));
+  check('quest9: the walk speaks on the tile', /bar is warm/i.test(JSON.stringify(game.dialog)), JSON.stringify(game.dialog).slice(0, 80));
+  drain(game);
+  game.player = { x: keeper.x, y: keeper.y + 1, dir: 'up' };
+  game.talkTo(keeper);
+  check(
+    'quest9: the hand-over speaks its own words',
+    /gloom lantern/i.test(JSON.stringify(game.dialog)) && !/stand at it/i.test(JSON.stringify(game.dialog)),
+    JSON.stringify(game.dialog).slice(0, 140),
+  );
+  drain(game);
+  const lantern = game.s.bag.gloom_lantern ?? 0;
+  check('quest9: the reward arrives once', lantern === 1, String(lantern));
+  check('quest9: the chain keeps its done flag', game.s.flags.questMoorDone === true, String(game.s.flags.questMoorDone));
+  game.talkTo(keeper);
+  check(
+    'quest9: the keeper’s after-lines come once the work is done',
+    /gate holds/i.test(JSON.stringify(game.dialog)) && !/something walks/i.test(JSON.stringify(game.dialog)),
+    JSON.stringify(game.dialog).slice(0, 90),
+  );
+  drain(game);
+  game.talkTo(keeper);
+  drain(game);
+  check('quest9: a second claim gives nothing', (game.s.bag.gloom_lantern ?? 0) === lantern, String(game.s.bag.gloom_lantern ?? 0));
+  const list9 = journalState({ flags: game.s.flags, caught: 0, guideCaught: 0, partySize: 0, keepersCaught: 0 }).chapters.find(
+    (c) => c.chapter.id === 'chain-moor',
+  )!;
+  check(
+    'quest9: the journal carries its own done line',
+    list9.goals[list9.goals.length - 1].label === 'Take the gate watch to the keeper' && list9.goals.every((g) => g.done),
+    list9.goals[list9.goals.length - 1].label,
+  );
+  console.log('quest test: ninth chain done, ask then fight then word then walk then hand-over, item 0 to 1, second claim gave nothing');
 }
 
 console.log(`\nact pass: ${checks - failures.length}/${checks} checks passed`);

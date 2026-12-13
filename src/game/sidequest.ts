@@ -34,6 +34,10 @@ export interface QuestStep {
 export interface HelperSay {
   atStep: number;
   setFlag?: string;
+  /** 0.76.230: the flag that must be set before this helper gives the word. Without it the helper refuses. */
+  requiresFlag?: string;
+  /** What the helper says when `requiresFlag` is not set yet. */
+  refuseSay?: string[];
   say: string[];
 }
 
@@ -415,6 +419,60 @@ export const PEAT_QUEST: SideQuest = {
   ],
 };
 
+/**
+ * The ninth chain (0.76.230): the far moor gate. The keeper wants the thing that walks the far side named, but Hesk
+ * will only give his word once he has been beaten. The gate is the walk, and the keeper hands over a gloom lantern.
+ */
+export const MOOR_QUEST: SideQuest = {
+  id: 'moor',
+  title: 'The far-side walker',
+  zone: 'far_moor_gate',
+  giver: 'moor_keeper',
+  helper: 'far_moor_walker',
+  trainer: '',
+  rewardItem: 'gloom_lantern',
+  claimedFlag: 'questMoorClaimed',
+  keepsakeFlag: 'questMoorDone',
+  doneLabel: 'Take the gate watch to the keeper',
+  startedFlag: 'questMoorBriefed',
+  afterLines: ['The gate holds, then.', 'Walk back in the light.'],
+  // The walk ends the chain, so the hand-over needs words of its own.
+  claimSay: ['So it walks, and you walked it back.', 'Here. A gloom lantern, for the far side.'],
+  helperSay: [
+    {
+      atStep: 1,
+      setFlag: 'questMoorWord',
+      // 0.76.230: Hesk's word is only given to someone who has beaten him.
+      requiresFlag: 'beat_far_moor_walker',
+      refuseSay: ['You want my word? Beat me first.', 'The moor does not hand out answers.'],
+      say: ['You held the road. That is the word.', 'It walks the far side. It hates a lamp.'],
+    },
+  ],
+  steps: [
+    {
+      id: 'moor-ask',
+      flag: 'questMoorAsked',
+      label: 'Hear the keeper out at the gate',
+      say: ['Something walks the far side at night.', 'Closer each night. Hesk watches it.'],
+    },
+    {
+      id: 'moor-word',
+      flag: 'questMoorWord',
+      label: 'Beat Hesk, then take his word',
+      say: ['Hesk is on the road. He wants a fight.', 'Beat him, and he will tell you.'],
+    },
+    {
+      id: 'moor-walk',
+      flag: 'questMoorWalked',
+      label: 'Walk the gate at the far end',
+      kind: 'walk',
+      walkTo: 'far_gate',
+      say: ['The gate is at the end of the road.', 'Stand at it, now you know what walks.'],
+      arriveSay: ['The gate is cold, and the bar is warm.', 'Something leaned here, and it was not a person.'],
+    },
+  ],
+};
+
 export const SIDE_QUESTS: SideQuest[] = [
   KETTLE_QUEST,
   LEDGER_QUEST,
@@ -424,6 +482,7 @@ export const SIDE_QUESTS: SideQuest[] = [
   GATE_QUEST,
   COUNT_QUEST,
   PEAT_QUEST,
+  MOOR_QUEST,
 ];
 
 /** 0 at the first step, 1 after the first flag, and so on; steps.length once every step is done. */

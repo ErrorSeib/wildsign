@@ -149,6 +149,8 @@ export type DecorKind =
   | 'loom'
   // 0.76.228: a low stone row along the moor road's bay, in the moor's own rock greys.
   | 'stone_row'
+  // 0.76.230: the far moor's gate: two posts, a crossbar and a lantern hook.
+  | 'gate_frame'
   | 'net_rack'
   | 'brine_kettle'
   | 'assay_scale'
@@ -218,8 +220,9 @@ export interface Zone {
   name: string;
   kind: 'town' | 'route' | 'interior';
   /**
-   * 0.76.226: a short road with no trainer. Every other route in the game carries four trainers; a side road two
-   * screens long that holds two people says so here, and only the content check reads it.
+   * 0.76.230: this marks a short road as owing no trainer quota. It does not mean the road has no trainer: a quiet
+   * zone may hold one, and `far_moor_gate` does. Every other route in the game carries four trainers; a side road that
+   * holds two people and one walker says so here, and only the content and smoke checks read it.
    */
   quiet?: boolean;
   /**
@@ -1653,10 +1656,10 @@ const BASE_ZONES: Record<string, Zone> = {
       'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
       'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
       'T,,,,,,,,,,,,.g....f,,,,,,,,,T',
-      'Tgggggggggggg.......gggggggcgT',
+      'Tgggggggggggg.......ggggggg,gT',
       'T............................T',
       '.............................T',
-      'Tgggggggggggg.......gggggggcgT',
+      'Tgggggggggggg.......ggggggg,gT',
       'T,,,,,,,,,,,,..f....,,,,,,,,,T',
       'T,,,,,,,,,,,,.....g.,,,,,,,,,T',
       'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
@@ -1666,6 +1669,9 @@ const BASE_ZONES: Record<string, Zone> = {
       'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
     ],
+    // 0.76.230: the gate is a post pair at the end of the road, and the tile in front of it is the chain's walk spot.
+    spots: [{ id: 'far_gate', x: 27, y: 10 }],
+    decor: [{ id: 'far_gate_frame', x: 28, y: 10, kind: 'gate_frame' }],
     warps: [
       // The way back is the same gap in the wall, and the sign at the gate names it.
       { x: 0, y: 10, to: 'millrace_path', tx: 28, ty: 7, label: 'the millrace path' },
@@ -2842,6 +2848,7 @@ const SOLID_DECOR = new Set<string>([
   'planter',
   'well',
   'stone_row',
+  'gate_frame',
   'stall',
   'laundry',
   'wick_rack',

@@ -33,6 +33,8 @@ function isContactShadow(hex: string): boolean {
  * line stays on the tile. 0.76.191: the lamp and the free-standing door need more than one tile.
  */
 const PROP_HEIGHT: Partial<Record<DecorKind, number>> = {
+  // 0.76.230: the far moor's gate stands taller than a tile, so its posts and bar fit.
+  gate_frame: 26,
   lamp: 26,
   odd_door: 28,
 };
@@ -75,6 +77,30 @@ export function propGrid(kind: DecorKind): Grid {
     }
     // 0.76.228: a low stone row: three moor stones on one shared shadow, in the road's own rock greys. Sits on the
     // bay's edge so the wide spot reads as a place with an end.
+    // 0.76.230: the far moor's gate. Two posts, a crossbar, and a lantern on a hook. The moor's own greys and a warm
+    // lamp, so it reads as a gate you could open rather than a rock.
+    case 'gate_frame': {
+      shadow(8, 25, 7, 1);
+      const post = '#6b6152';
+      const postLit = '#8a7f6c';
+      const postDark = '#463f35';
+      // Left post.
+      rect(g, 1, 6, 3, 19, post);
+      rect(g, 1, 6, 1, 19, postLit);
+      rect(g, 3, 6, 1, 19, postDark);
+      // Right post.
+      rect(g, 12, 6, 3, 19, post);
+      rect(g, 12, 6, 1, 19, postLit);
+      rect(g, 14, 6, 1, 19, postDark);
+      // Crossbar, one row proud of the posts.
+      rect(g, 0, 5, 16, 2, post);
+      rect(g, 0, 5, 16, 1, postLit);
+      // Lantern on a hook under the bar.
+      rect(g, 7, 7, 1, 2, postDark);
+      rect(g, 6, 9, 4, 4, '#3a3a35');
+      rect(g, 7, 10, 2, 2, '#e8c46a');
+      break;
+    }
     case 'stone_row': {
       shadow(8, 15, 6, 1);
       const rock = '#8b887f';
