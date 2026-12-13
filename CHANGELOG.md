@@ -1,3 +1,18 @@
+## [0.76.246] — The weaken hits hard while the foe is far away
+
+### Changed
+- A weaken uses the strongest move while the foe is well above the catch band, and the lightest damaging move near it, so
+  a healthy creature comes down to a throwable HP inside the sweep instead of one point a round.
+
+### Tried and put back
+- The hand-play party was raised from level 17 to 24 for the mold step. A wild Cinderpup in the yard takes a few points
+  from a hit at either level, so the raise changed nothing and the party is back at 17. No real player's game is touched:
+  the hook is still off without `?handplay=1`, and its four tests stay green.
+
+### Known
+- The prentice's mold is still out. See BL-115: a Cinderpup holds 98 HP and the hand-play party's hits take a few points
+  a round, so the catch does not fit the gate. That is a fight the tool cannot win, not a field the tool can change.
+
 ## [0.76.245] — The move is pressed on its card, and the log says what the press did
 
 ### Fixed

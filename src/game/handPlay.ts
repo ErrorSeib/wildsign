@@ -7,6 +7,8 @@
  * build: a normal run can never reach it, and `handPlayAllowed` is the only gate on it.
  */
 // The starter is Rook's and comes first. These two are the ones a player would have caught by the gate.
+// 0.76.246: the party stays at 17. Raising it to 24 was tried and did not help the mold step: a Cinderpup in the yard
+// takes a few points from a hit at either level, so the levels were left as they were.
 export const HAND_PLAY_PARTY: { species: string; level: number }[] = [
   { species: 'Thistlewick', level: 17 },
   { species: 'Breezlet', level: 17 },

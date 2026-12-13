@@ -313,7 +313,10 @@ async function weaken(foeMax) {
     // A high-level party kills with any hit, so a foe this low is thrown at, never struck again.
     if (st.hp <= 20) break;
     const before = st.hp;
-    const said = await battleTurn('light');
+    // Far above the band, the lightest hit would take twenty rounds. The strongest hit is used until the foe is close,
+    // then the lightest damaging move brings it down to the band without felling it.
+    const style = st.hp > band + 30 ? 'best' : 'light';
+    const said = await battleTurn(style);
     await sleep(80);
     const after = await g(() => window.__game.battle?.foe.hp ?? 0);
     note(`   turn: ${said}; foe ${before} -> ${after}`);
@@ -1246,8 +1249,8 @@ if (wantNine) {
 }
 // 0.76.237: `count` (its mill_rows walk will not take) and `mold` (a Cinderpup is rare) are held back until they play
 // by hand. They stay in the list, so one run of `old` still tries them.
-// 0.76.245: `mold` still out. The move press now lands (`turn: move; foe 95 -> 88`), but the party's hits on a Cinderpup
-// are one or two points and the throws do not take it inside the gate's time. BL-115 carries the reading.
+// 0.76.246: `mold` stays out. The weaken now hits hard far from the band, but a Cinderpup takes a few points a round and
+// the step does not fit the gate. BL-115 says what the game needs.
 const OLD_HOLD = new Set(['mold']);
 const oldResults = {};
 if (wantTen) {
