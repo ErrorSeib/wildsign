@@ -1,3 +1,20 @@
+## [0.76.247] — The yard's Cinderpup is not the wall; the yard's level is
+
+### Measured, not changed
+- The fight was checked before any data was touched. The yard's wild band comes from the area's own level in
+  `src/game/campaign.ts` (`foundry_yard: 40`), so `wildLevel('foundry_yard', 15, 17)` rolls 36 or 37, and a Cinderpup at
+  37 carries 98 HP. A level-17 party's best hit on it takes one or two points, which is the wall the hand play hit.
+- A Cinderpup's types are Ember and Gloom. Verdant and Gale both hit it at half strength, so the level gap is not the only
+  drag, but the gap is the wall: at the yard's own authored level of 15-17 the same party takes it from 48 HP to the catch
+  band in about eight rounds.
+- Lowering the yard's Cinderpup alone would leave it at 37 with 98 HP. Lowering the yard's level would move every wild
+  creature in the area and break the smoke rule that pins the wild band two to five levels under the local boss. Neither
+  was done.
+
+### Known
+- The prentice's mold stays out of `all`. BL-115 now carries the numbers and the two honest choices: bring the hand play
+  into the yard at the level the yard expects, or leave the chain to a player who gets there at that level.
+
 ## [0.76.246] — The weaken hits hard while the foe is far away
 
 ### Changed
