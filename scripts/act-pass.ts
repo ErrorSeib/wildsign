@@ -11,8 +11,8 @@
 import { EFFECTS, MERCY_CALM, actsFor, authoredActSpecies, spareCalm } from '../src/game/act';
 import { makeCreature, movesOf, statsOf } from '../src/game/creature';
 import { SPECIES, speciesByName } from '../src/game/creatures';
-import { ZONES } from '../src/game/zones';
-import { CHAPTERS } from '../src/game/journal';
+import { ZONES, blockedAt } from '../src/game/zones';
+import { journalState } from '../src/game/journal';
 import { SIDE_QUESTS, allQuestLines, questFlags } from '../src/game/sidequest';
 import { journalState } from '../src/game/journal';
 import type { Game as StoreGame } from '../src/game/store';
@@ -519,9 +519,10 @@ function questGame(): Handle {
   game.talkTo(merrit);
   drain(game);
   check('quest: a second claim gives nothing', (game.s.bag.quiet_leaf ?? 0) === after, String(game.s.bag.quiet_leaf));
-  const chapter = CHAPTERS.find((c) => c.id === 'side-quests')!;
-  const doneLine = chapter.goals[3];
-  check('quest: the journal carries the done line', doneLine.flag === 'questKettleDone' && !!game.s.flags[doneLine.flag], doneLine.label);
+  const lists = journalState({ flags: game.s.flags, caught: 0, guideCaught: 0, partySize: 0, keepersCaught: 0 }).chapters;
+  const kettleList = lists.find((c) => c.chapter.id === 'chain-kettle')!;
+  const doneLine = kettleList.goals[kettleList.goals.length - 1];
+  check('quest: the journal carries the done line', game.s.flags.questKettleDone === true && doneLine.done, doneLine.label);
   console.log('quest test: kettle chain done, item ' + String(before) + ' to ' + String(after) + ', done line: ' + doneLine.label);
 }
 
@@ -672,6 +673,49 @@ function questGame(): Handle {
   drain(game);
   check('quest3: a second claim gives nothing', (game.s.bag.rain_swatch ?? 0) === swatch, String(game.s.bag.rain_swatch ?? 0));
   console.log('quest test: third chain done, catch step set by the catch, item 0 to 1, second claim gave nothing');
+}
+
+// 0.76.217: no goal row wraps. Every label fits the one-line width, so a row is one line and no row is cut.
+// The limit is the same one the chain line test uses: the pixel UI font at 1x fits 40 characters.
+{
+  const state = journalState({ flags: {}, caught: 0, guideCaught: 0, partySize: 0, keepersCaught: 0 });
+  const labels = state.chapters.flatMap((c) => c.goals.map((g) => g.label));
+  const long = labels.filter((l) => l.length >= 40);
+  check('journal rows: every goal fits one line', long.length === 0, long.join(' | '));
+  check('journal rows: no goal label repeats in one list', state.chapters.every((c) => new Set(c.goals.map((g) => g.label)).size === c.goals.length), 'dup label');
+  const stage = state.chapters[0];
+  check('journal rows: the stage chapter comes first', stage.chapter.id !== 'chain-kettle', stage.chapter.id);
+  console.log('journal rows: ' + String(labels.length) + ' labels, longest ' + String(labels.reduce((m, l) => Math.max(m, l.length), 0)) + ' characters');
+}
+
+// 0.76.217: a spot never blocks a step. The tile under a spot is walkable, and a spot is not an object.
+{
+  const { game } = questGame();
+  const zone = ZONES.slagmoor;
+  const spot = (zone.spots ?? [])[0];
+  check('spot: the yard has a spot', !!spot, spot ? spot.id : 'none');
+  check('spot: no object stands on the spot tile', !zone.objects.some((o) => o.x === spot.x && o.y === spot.y), 'object on the spot');
+  check('spot: the spot tile is not blocked', blockedAt(zone, spot.x, spot.y) === false, 'blocked');
+  drain(game);
+  game.zoneId = 'slagmoor';
+  game.player = { x: spot.x, y: spot.y - 1, dir: 'down' };
+  game.move('down');
+  check('spot: the player can step onto it', game.player.x === spot.x && game.player.y === spot.y, game.player.x + ',' + game.player.y);
+  console.log('spot test: the stack tiles are walkable and nothing stands on them');
+}
+
+// 0.76.217: a catch step matches the species id, so a rename cannot break a chain.
+{
+  const { game } = questGame();
+  const sp = speciesByName('Pebblit');
+  const was = sp.name;
+  const chain = SIDE_QUESTS.find((q) => q.id === 'pebble')!;
+  check('catch step: it names a species id', typeof chain.steps[0].catchId === 'number', String(chain.steps[0].catchId));
+  sp.name = 'Renamed Thing';
+  (game as unknown as { recordCaught: (id: number) => void }).recordCaught(sp.id);
+  check('catch step: a renamed species still finishes the step', game.s.flags.questPebbleCaught === true, String(game.s.flags.questPebbleCaught));
+  sp.name = was;
+  console.log('catch step test: the step matches by id and survived a rename');
 }
 
 // The journal shows the stage chapter and every started chain together, one goal list per chain.

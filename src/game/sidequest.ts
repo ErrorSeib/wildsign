@@ -9,6 +9,8 @@
  * reload mid-fight cannot leave a flag behind.
  */
 
+import { speciesByName } from './creatures';
+
 export interface QuestStep {
   /** Step id, used in the journal. */
   id: string;
@@ -20,8 +22,8 @@ export interface QuestStep {
   kind?: 'talk' | 'walk' | 'catch';
   /** For kind 'walk': the id of the spot the player must stand on. */
   walkTo?: string;
-  /** For kind 'catch': the species name the player must catch. */
-  catchSpecies?: string;
+  /** For kind 'catch': the species id the player must catch. An id survives a rename. */
+  catchId?: number;
   /** The journal line for this step. */
   label: string;
 }
@@ -145,6 +147,8 @@ export const LEDGER_QUEST: SideQuest = {
  * The third chain (0.76.216), and the first with a catch step: the player must catch a Pebblit. Two steps, no
  * fight, one small reward, once. It exists to prove one new step kind, not to be a third big chain.
  */
+const PEBBLIT_ID = speciesByName('Pebblit').id;
+
 export const PEBBLE_QUEST: SideQuest = {
   id: 'pebble',
   title: 'Greta’s pebble',
@@ -163,7 +167,7 @@ export const PEBBLE_QUEST: SideQuest = {
       flag: 'questPebbleCaught',
       label: 'Catch a Pebblit for Greta',
       kind: 'catch',
-      catchSpecies: 'Pebblit',
+      catchId: PEBBLIT_ID,
       say: ['Bring me one live Pebblit.', 'The scree is full of them.'],
     },
     {

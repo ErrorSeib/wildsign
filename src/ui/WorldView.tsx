@@ -164,6 +164,30 @@ export function WorldView({
       );
     }) ?? null;
 
+  // 0.76.217: a floor mark under every chain spot, so a player can see where to stand. It is flat, it is
+  // drawn below the people, and it is not an object: it cannot be picked up and it cannot block a step.
+  const spotsOf = (layer: Zone): ReactNode =>
+    layer.spots?.map((sp) => {
+      const h = terrainHeight(layer, sp.x, sp.y);
+      return (
+        <div
+          key={sp.id}
+          className="spot-mark"
+          style={{
+            transform: `translate3d(${sp.x * TILE - h * WORLD_SHEAR}px, ${sp.y * TILE - h}px, 0)`,
+            zIndex: rowZ(sp.y) + 1,
+          }}
+          aria-hidden="true"
+        >
+          <span className="spot-corner tl" />
+          <span className="spot-corner tr" />
+          <span className="spot-corner bl" />
+          <span className="spot-corner br" />
+          <span className="spot-dot" />
+        </div>
+      );
+    }) ?? null;
+
   const objectsOf = (layer: Zone): ReactNode =>
     layer.objects
       .filter((o) => {
@@ -319,6 +343,7 @@ export function WorldView({
                 : null}
 
               {decorOf(layer)}
+              {spotsOf(layer)}
               {objectsOf(layer)}
 
               {here

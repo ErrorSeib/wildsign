@@ -3291,12 +3291,15 @@ img.pixel,
 }
 
 .journal-main {
-  /* 0.76.216: the stage list and each started chain stack in reading order. Two lists do not fit one
-     frame at 720p, so the body scrolls and the card cap stays where it was. */
+  /* 0.76.217: shorter rows, so the stage list and the started chains share one frame. */
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 2px;
   min-width: 0;
+}
+/* A chain list needs no bar of its own: its title and its done line say where it stands. */
+.journal-block:not(:first-child) > .journal-meter {
+  display: none;
 }
 .journal-block {
   min-width: 0;
@@ -3320,7 +3323,7 @@ img.pixel,
 }
 
 .journal-meter {
-  height: 18px;
+  height: 10px;
   background: #0a0f16;
   border: 3px solid #1b2531;
 }
@@ -3337,17 +3340,27 @@ img.pixel,
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 2px;
 }
 
 .goal {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 6px 12px;
+  gap: 8px;
+  /* 0.76.217: one goal per line, so three lists fit one frame. The font size is unchanged. */
+  padding: 0 10px;
+  height: 20px;
+  line-height: 20px;
+  white-space: nowrap;
+  overflow: hidden;
   background: #0d141c;
   border-left: 4px solid #22303e;
   font-size: var(--t-sm, 20px);
+}
+.goal-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .goal.done {
@@ -5131,4 +5144,29 @@ html.fx-lite .arena-rays {
   color: #e8c26a;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+}
+/* 0.76.217: a floor mark for a chain spot. Small, flat, and clearly not an object. */
+.spot-mark {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  pointer-events: none;
+}
+.spot-corner {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border: 2px solid rgba(246, 214, 118, 0.75);
+}
+.spot-corner.tl { left: 0; top: 0; border-right: 0; border-bottom: 0; }
+.spot-corner.tr { right: 0; top: 0; border-left: 0; border-bottom: 0; }
+.spot-corner.bl { left: 0; bottom: 0; border-right: 0; border-top: 0; }
+.spot-corner.br { right: 0; bottom: 0; border-left: 0; border-top: 0; }
+.spot-dot {
+  position: absolute;
+  left: 13px;
+  top: 13px;
+  width: 6px;
+  height: 6px;
+  background: rgba(246, 214, 118, 0.55);
 }

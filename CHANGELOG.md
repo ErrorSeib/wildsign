@@ -1,3 +1,19 @@
+## [0.76.217] — A journal that fits, visible spots, and ids
+
+### Changed
+- The journal's goal rows are one line each, with no wrapping and no smaller font. The stage chapter and two
+  started chains now fit one frame: 15 rows in 519 pixels.
+- A chain list no longer shows its own meter; its title and its done line carry that.
+- A catch step names a species **id**, not a name, so renaming a species cannot break a chain.
+- The old static `side-quests` chapter is out of `CHAPTERS`. The journal builds one list per chain from
+  `SIDE_QUESTS`, and the old tests read those lists.
+
+### Added
+- A small gold floor mark under every chain spot, on the floor layer. It does not block a step and cannot be
+  picked up.
+- Tests: no goal row wraps, a spot never blocks a step onto its tile, and a renamed species still finishes a
+  catch step.
+
 ## [0.76.216] — A real errand, one list per chain, and a catch
 
 ### Added

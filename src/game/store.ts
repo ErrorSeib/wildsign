@@ -1907,11 +1907,11 @@ export class Game {
   private recordCaught(id: number): void {
     this.recordSeen(id);
     if (!this.s.caught.includes(id)) this.s.caught.push(id);
-    // 0.76.216: a chain step of kind 'catch' completes on the catch itself.
-    const name = getSpecies(id)?.name;
+    // 0.76.217: a chain step of kind 'catch' completes on the catch itself, matched by species id so a
+    // rename of the species can never break the chain.
     for (const q of SIDE_QUESTS) {
       for (const step of q.steps) {
-        if (step.kind === 'catch' && !!name && step.catchSpecies === name) this.s.flags[step.flag] = true;
+        if (step.kind === 'catch' && step.catchId === id) this.s.flags[step.flag] = true;
       }
     }
   }

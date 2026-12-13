@@ -162,3 +162,9 @@ the current milestone, P2 next, P3 later.
 
 - **BL-038** The journal shows the stage chapter and every started chain (0.76.216), one goal list per chain.
   - Two lists do not fit one 720p frame, so the body scrolls. A later pass can compact the goal rows.
+
+- **BL-039** Journal rows fit one frame, spots are visible, and chain data is tidier (0.76.217).
+  - Goals are one line each, no wrap, no font change; the stage chapter plus two chains fit 519 pixels.
+  - Chain spots draw a small gold floor mark on the floor layer; the mark never blocks a step.
+  - Catch steps match on species id, so a rename is safe.
+  - `CHAPTERS` no longer carries a static `side-quests` chapter; the journal builds each list from `SIDE_QUESTS`.

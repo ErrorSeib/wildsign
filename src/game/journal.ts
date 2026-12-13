@@ -207,21 +207,6 @@ export const CHAPTERS: Chapter[] = [
       { id: 'guide-all', label: 'Complete the field guide', counter: 'guideCaught', atLeast: 151, note: 'of', of: 151 },
     ],
   },
-  {
-    // 0.76.214: the first side-quest chain. One goal per step, so the journal shows the steps in order and the
-    // last one is the done line. A step cannot show twice: its flag is set once, and a reload keeps it.
-    id: 'side-quests',
-    title: 'Side quests',
-    goals: [
-      { id: 'kettle-hear', label: 'Ask Old Merrit what he lost', flag: 'questKettleHeard' },
-      { id: 'kettle-ask', label: 'Ask Pip by the west millrace', flag: 'questKettleAsked' },
-      { id: 'kettle-fight', label: 'Win the fight Pell asks for at the mill', flag: 'questKettleFought' },
-      { id: 'kettle-done', label: 'Take the kettle back to Old Merrit', flag: 'questKettleDone' },
-      // 0.76.215: the second chain, from the same list. Two steps, no fight, one reward.
-      { id: 'ledger-count', label: 'Count the stacks for Foreman Odda', flag: 'questLedgerCounted' },
-      { id: 'ledger-done', label: 'Tell Foreman Odda the count', flag: 'questLedgerDone' },
-    ],
-  },
 ];
 
 function counterValue(ctx: JournalContext, key: CounterKey): number {
