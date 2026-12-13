@@ -265,6 +265,11 @@ the current milestone, P2 next, P3 later.
   - `mold` (the prentice's mold, `foundry_yard`): Cinderpup is one of seven creatures in the yard grass at weight 4, so
     the sweep can run out before one turns up. Next: let the sweep cross both grass patches, and cap it with a clear
     failure.
-- **BL-116** Chain ten and chain eleven are proven alone but are out of the combined `all` run. After the older chains,
-  their fights stop opening (`phase none`) in one run. The driver now logs the party, the `beat_` flags, the ridge
-  flags and the tile before each fight, so the next pass can read the cause from `all`'s log.
+- **BL-116** Chain ten and chain eleven are out of the combined `all` run. The 0.76.238 logging answered the first
+  question: the older chains do not block them. In one run Brack's and Cass's fights both opened with the party at
+  full strength and the older `beat_` flags set, so the cause was a splice in the tool — chain eleven's claim steps had
+  been pasted into chain ten, which then read `sheller`. 0.76.239 splits them again and both fights now run.
+  What is left is chain ten's Charhide step: the catch weakens the creature to 0 HP, and a faint does not set
+  `questRidgeCaught` (`Wild Charhide fainted; step set: false`). Next: weaken to 1 HP and throw while it stands, or
+  find the engine rule for a catch by faint in `src/game/catch.ts` and follow it. Chain eleven only needs a rerun once
+  chain ten passes.

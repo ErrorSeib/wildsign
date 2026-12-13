@@ -1,3 +1,21 @@
+## [0.76.239] — One chain, one function, and a faint that no longer traps the catch
+
+### Changed
+- Chain ten and chain eleven each live in one function again. A copy of the chain eleven steps had been pasted into chain
+  ten in the pass before, so chain ten read a name it did not own and stopped. Each chain now talks, fights, catches and
+  claims in its own body.
+- `play-hand all` runs the older chains last, so the ridge chains start from a clean ridge state.
+
+### Fixed
+- A wild creature that faints ends the fight. The catch used to keep throwing devices at a fainted creature for every
+  turn left; it now reads the step flag and goes back to the sweep.
+- The combined run reports the older chains again: the older block runs before the summary line, not after it.
+
+### Held back
+- Chain ten still does not take its Charhide step: a faint does not set `questRidgeCaught`, so the catch needs the
+  creature still standing at the throw. BL-116 carries the reading and the next step.
+- Greta's pebble and the prentice's mold stay held back (BL-115).
+
 ## [0.76.238] — Orla's count plays by hand, and the walk goes around what stands in the way
 
 ### Added
