@@ -221,6 +221,17 @@ export function WorldView({
             </div>
           );
         }
+        // 0.76.227: the moor road's stone leans, so it is drawn as one tilted slab over its own shadow instead of
+        // the cairn's three stacked stones.
+        if (o.sprite === 'lean_stone') {
+          return (
+            <div key={o.id} className="lean-stone" style={{ left, top: top - TILE * 0.7, zIndex: z }}>
+              <span className="lean-shadow" />
+              <span className="lean-body" />
+              <span className="lean-face" />
+            </div>
+          );
+        }
         if (o.sprite === 'stone') {
           return (
             <div

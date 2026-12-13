@@ -1094,7 +1094,7 @@ function questGame(): Handle {
   // Both chains were played above; every step flag they name is set, and every keepsake survives.
   const played = new Game();
   played.newGame({ name: 'Flags' });
-  check('quest text: the list holds seven chains', SIDE_QUESTS.length === 7, String(SIDE_QUESTS.length));
+  check('quest text: the list holds eight chains', SIDE_QUESTS.length === 8, String(SIDE_QUESTS.length));
   console.log('quest test: ' + String(allQuestLines().length) + ' chain lines, longest ' + String(longest) + ' characters, ' + String(flags.length) + ' distinct flags');
 }
 
@@ -1158,7 +1158,9 @@ function questGame(): Handle {
     const d = spoken.game.dialog as unknown as { name?: string; lines?: string[] } | null;
     check(
       `moor: talking to ${p.name} opens a talk box from the front`,
-      !!d && d.name === p.name && Array.isArray(d.lines) && d.lines.length === (p.lines ?? []).length,
+      // 0.76.227: Tam now speaks his chain step instead of his three lines, so the check asks for a named box, not
+      // for the exact list.
+      !!d && d.name === p.name && Array.isArray(d.lines) && d.lines.length >= 2,
       d ? `${d.name}: ${String(d.lines?.length)} lines` : 'no box',
     );
     while (spoken.game.dialog) spoken.game.advanceDialog();
@@ -1166,6 +1168,85 @@ function questGame(): Handle {
   const sign = (road.objects ?? []).find((o) => o.id === 'moor_sign');
   check('moor: a sign names the way back', !!sign && (sign.lines ?? []).some((l) => l.includes('Highfen')), sign ? 'named' : 'missing');
   console.log(`moor test: ${people.map((o) => o.name).join(' and ')} reachable both ways; ${Object.keys(ZONES).length} zones in the game`);
+}
+
+// 0.76.227: the eighth chain, on the moor road. Tam's ask, Siskin's word, the leaning stone, then Tam's hand-over.
+{
+  const { game } = questGame();
+  const findObj = (id: string) => {
+    for (const z of Object.values(ZONES)) {
+      const hit = (z.objects ?? []).find((o) => o.id === id);
+      if (hit) return hit;
+    }
+    throw new Error('no object ' + id);
+  };
+  const tam = findObj('tam');
+  const siskin = findObj('siskin');
+  const chain = SIDE_QUESTS.find((q) => q.id === 'peat')!;
+  check('quest8: the giver is the old peat-cutter', tam.name === 'Tam' && chain.zone === 'moor_side_road', chain.zone);
+  check('quest8: the helper is Siskin at the far end', chain.helper === 'siskin' && siskin.name === 'Siskin', chain.helper);
+  const labels8 = [...chain.steps.map((st) => st.label), chain.doneLabel];
+  check('quest8: every label fits 35 characters', labels8.every((l) => l.length <= 35), labels8.join(' | '));
+  check('quest8: the last step is the walk', chain.steps[chain.steps.length - 1].kind === 'walk', String(chain.steps.length));
+  const spot = (ZONES.moor_side_road.spots ?? []).find((sp) => sp.id === 'lean_stone');
+  check(
+    'quest8: the spot is on the road and walkable',
+    !!spot && blockedAt(ZONES.moor_side_road, spot.x, spot.y) === false,
+    spot ? `${spot.x},${spot.y}` : 'none',
+  );
+  game.zoneId = 'moor_side_road';
+  // The walk alone, before any word, sets nothing.
+  game.player = { x: 20, y: 9, dir: 'up' };
+  game.move('up');
+  check('quest8: the walk sets nothing before the chain starts', !game.s.flags.questPeatWalked, String(game.s.flags.questPeatWalked));
+  game.player = { x: tam.x, y: tam.y + 1, dir: 'up' };
+  game.talkTo(tam);
+  drain(game);
+  check('quest8: Tam’s talk starts the chain', game.s.flags.questPeatBriefed === true, String(game.s.flags.questPeatBriefed));
+  check('quest8: Tam’s talk sets his own step', game.s.flags.questPeatAsked === true, String(game.s.flags.questPeatAsked));
+  check('quest8: Tam’s words carry the hints', /nine carts/i.test(JSON.stringify(chain.steps[0].say)) && /eight/i.test(JSON.stringify(chain.steps[0].say)), JSON.stringify(chain.steps[0].say));
+  check('quest8: Tam cannot give Siskin’s word', !game.s.flags.questPeatWord, String(game.s.flags.questPeatWord));
+  game.player = { x: 20, y: 9, dir: 'up' };
+  game.move('up');
+  check('quest8: the walk cannot finish before Siskin’s word', !game.s.flags.questPeatWalked, String(game.s.flags.questPeatWalked));
+  game.talkTo(siskin);
+  drain(game);
+  check('quest8: Siskin’s word sets the step', game.s.flags.questPeatWord === true, String(game.s.flags.questPeatWord));
+  game.player = { x: 20, y: 9, dir: 'up' };
+  game.move('up');
+  check('quest8: the walk counts after the word', game.s.flags.questPeatWalked === true, String(game.s.flags.questPeatWalked));
+  check('quest8: the walk speaks on the tile', /warm peat/i.test(JSON.stringify(game.dialog)), JSON.stringify(game.dialog).slice(0, 80));
+  drain(game);
+  game.player = { x: tam.x, y: tam.y + 1, dir: 'up' };
+  game.talkTo(tam);
+  check(
+    'quest8: the hand-over speaks its own words',
+    /oldest cutting/i.test(JSON.stringify(game.dialog)) && !/walk it, if siskin/i.test(JSON.stringify(game.dialog)),
+    JSON.stringify(game.dialog).slice(0, 140),
+  );
+  drain(game);
+  const cutting = game.s.bag.oldest_cutting ?? 0;
+  check('quest8: the reward arrives once', cutting === 1, String(cutting));
+  check('quest8: the chain keeps its done flag', game.s.flags.questPeatDone === true, String(game.s.flags.questPeatDone));
+  game.talkTo(tam);
+  check(
+    'quest8: Tam’s after-lines come once the work is done',
+    /peat will stay cold/i.test(JSON.stringify(game.dialog)),
+    JSON.stringify(game.dialog).slice(0, 90),
+  );
+  drain(game);
+  game.talkTo(tam);
+  drain(game);
+  check('quest8: a second claim gives nothing', (game.s.bag.oldest_cutting ?? 0) === cutting, String(game.s.bag.oldest_cutting ?? 0));
+  const list8 = journalState({ flags: game.s.flags, caught: 0, guideCaught: 0, partySize: 0, keepersCaught: 0 }).chapters.find(
+    (c) => c.chapter.id === 'chain-peat',
+  )!;
+  check(
+    'quest8: the journal carries its own done line',
+    list8.goals[list8.goals.length - 1].label === 'Take the tally back to Tam' && list8.goals.every((g) => g.done),
+    list8.goals[list8.goals.length - 1].label,
+  );
+  console.log('quest test: eighth chain done, ask then word then walk then hand-over, item 0 to 1, second claim gave nothing');
 }
 
 console.log(`\nact pass: ${checks - failures.length}/${checks} checks passed`);

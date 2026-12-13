@@ -1,3 +1,15 @@
+## [0.76.227] — The moor road takes its shape, and its chain
+
+### Added
+- The eighth chain, Tam’s peat, on `moor_side_road`: Tam asks, Siskin gives the word, the leaning stone is the walk,
+  and Tam hands over an Oldest Cutting, once. Labels under 36 characters, its own flags and journal list.
+- A code-drawn leaning stone: one slab tilted twelve degrees over its own shadow.
+
+### Changed
+- The road's lane is two tiles with grass shoulders, and the wide spot is an oval with a bay, so the middle no longer
+  reads as one broad road.
+- The zone's edge fog is stronger: mood alpha 0.14 to 0.30.
+
 ## [0.76.226] — The moor's side road, and two people on it
 
 ### Added

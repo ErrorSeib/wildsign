@@ -363,7 +363,68 @@ export const COUNT_QUEST: SideQuest = {
   ],
 };
 
-export const SIDE_QUESTS: SideQuest[] = [KETTLE_QUEST, LEDGER_QUEST, PEBBLE_QUEST, CAIRN_QUEST, MOLD_QUEST, GATE_QUEST, COUNT_QUEST];
+
+/**
+ * The eighth chain (0.76.227): the moor road. Tam wants the count walked past the leaning stone, but only after
+ * Siskin's word. The hints were already on the road: warm peat, nine carts up, eight back.
+ */
+export const PEAT_QUEST: SideQuest = {
+  id: 'peat',
+  title: 'Tam’s peat',
+  zone: 'moor_side_road',
+  giver: 'tam',
+  helper: 'siskin',
+  trainer: '',
+  rewardItem: 'oldest_cutting',
+  claimedFlag: 'questPeatClaimed',
+  keepsakeFlag: 'questPeatDone',
+  doneLabel: 'Take the tally back to Tam',
+  startedFlag: 'questPeatBriefed',
+  afterLines: ['The peat will stay cold now.', 'Siskin has the count right by morning.'],
+  // The walk ends the chain, so the hand-over needs words of its own.
+  claimSay: ['Nine up, eight back. That is the tally wrong.', 'Here. The oldest cutting, for the walk.'],
+  helperSay: [
+    {
+      atStep: 1,
+      setFlag: 'questPeatWord',
+      say: ['Eight came back. One cart is still out.', 'Tam will want the count. Go on.'],
+    },
+  ],
+  steps: [
+    {
+      id: 'peat-ask',
+      flag: 'questPeatAsked',
+      label: 'Hear Tam out at the wide spot',
+      say: ['Nine carts came up the road last week.', 'Eight came back. Siskin has the tally.'],
+    },
+    {
+      id: 'peat-word',
+      flag: 'questPeatWord',
+      label: 'Get Siskin’s word on the carts',
+      say: ['Ask Siskin at the far end first.', 'She counts what I only stack.'],
+    },
+    {
+      id: 'peat-walk',
+      flag: 'questPeatWalked',
+      label: 'Walk the leaning stone',
+      kind: 'walk',
+      walkTo: 'lean_stone',
+      say: ['The stone leans past the grass.', 'Walk it, once Siskin’s count is in.'],
+      arriveSay: ['The stone is warm under the grass.', 'Warm peat, and one cart still out.'],
+    },
+  ],
+};
+
+export const SIDE_QUESTS: SideQuest[] = [
+  KETTLE_QUEST,
+  LEDGER_QUEST,
+  PEBBLE_QUEST,
+  CAIRN_QUEST,
+  MOLD_QUEST,
+  GATE_QUEST,
+  COUNT_QUEST,
+  PEAT_QUEST,
+];
 
 /** 0 at the first step, 1 after the first flag, and so on; steps.length once every step is done. */
 export function questStep(quest: SideQuest, flags: Record<string, unknown>): number {

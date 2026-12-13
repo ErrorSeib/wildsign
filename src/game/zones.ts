@@ -124,7 +124,8 @@ export interface Interactable {
   species?: string;
   level?: number;
   /** Objects that are scenery rather than people. */
-  sprite?: 'stone';
+  /** 0.76.227: `lean_stone` is the sideways stone on the moor road; `stone` is the cairn's stacked stones. */
+  sprite?: 'stone' | 'lean_stone';
   /**
    * Lines that replace `lines` once a story flag is set somewhere else. The
    * shared hub interiors use this for a person who stops asking for something
@@ -1517,13 +1518,16 @@ const BASE_ZONES: Record<string, Zone> = {
   // and two people. Empty on purpose: the fog does the work, and the middle stays quiet.
   moor_side_road: {
     id: 'moor_side_road',
-    mood: { tint: '#9aa8b8', alpha: 0.14 },
+    // 0.76.227: stronger than the moor's 0.14 so the wash shows in the 1x shot, at the smoke test's cap of 0.2.
+    mood: { tint: '#9aa8b8', alpha: 0.2 },
     world: { x: 90, y: -140 }, // east of Highfen, so the art meets the town and no zone overlaps it
     name: 'Moor Road',
     kind: 'route',
     quiet: true,
     palette: moorPalette,
     encounterRate: 0.1,
+    // 0.76.227: the lane is two tiles with grass shoulders, and the wide spot is an oval with a bay, so the
+    // middle does not read as one broad road.
     tiles: [
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
       'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
@@ -1532,13 +1536,13 @@ const BASE_ZONES: Record<string, Zone> = {
       'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
       'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
       'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
-      'T,,,,,,,,,,,,.g..f........g.,,,,,,,,,,,T',
-      'Tgggggggggggg..c..........c.gggggggggggT',
-      'T......................................T',
-      '........................................',
-      'Tgggggggggggg...............gggggggggggT',
-      'T,,,,,,,,,,,,.g.........f.g.,,,,,,,,,,,T',
-      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,g.........g,,,,,,,,,,,,,T',
+      'Tgggggggggggg.f.............gggggggggggT',
+      'T...........c..........................T',
+      '............................c...........',
+      'Tgggggggggggg.............f.gggggggggggT',
+      'T,,,,,,,,,,,,,,...........,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,c...c,,,,,,,,,,,,,,,,T',
       'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
       'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
       'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
@@ -1546,6 +1550,7 @@ const BASE_ZONES: Record<string, Zone> = {
       'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
     ],
+    spots: [{ id: 'lean_stone', x: 20, y: 8 }],
     warps: [
       // Both ends come back to Highfen, so the way home is never a guess.
       { x: 0, y: 10, to: 'highfen', tx: 1, ty: 17, label: 'Highfen, the west gate' },
@@ -1571,7 +1576,7 @@ const BASE_ZONES: Record<string, Zone> = {
         x: 20,
         y: 7,
         kind: 'sign',
-        sprite: 'stone',
+        sprite: 'lean_stone',
         lines: [
           'A leaning stone, taller than it needs to be. The name is worn to two letters, and one is wrong.',
           'The base is warm. Nothing on this road should be warm.',

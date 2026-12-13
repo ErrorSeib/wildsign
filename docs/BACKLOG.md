@@ -224,4 +224,7 @@ the current milestone, P2 next, P3 later.
   (Tam, Siskin) whose words hint at warm peat and a missing cart (0.76.226).
 - **BL-098** The chain for the side road: one walk spot at the leaning stone, one helper step with Siskin, reward
   from Tam. See `handoff.md` in the 0.76.226 review folder.
+- **BL-100** Tam’s peat, the eighth chain, is on `moor_side_road`: Tam asks, Siskin gives the word, the leaning stone
+  is the walk, and the reward is one Oldest Cutting, given once (0.76.227).
+- **BL-101** The lane reads narrow and the wide spot is an oval; the edge fog is alpha 0.20, at the smoke test's cap (0.76.227).
 - **BL-099** `quiet: true` marks a route that owes no trainer; the smoke and content checks read it (0.76.226).
