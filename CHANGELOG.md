@@ -1,3 +1,15 @@
+## [0.76.253] — The keeper counts, and chapter one plays to its end
+
+### Fixed
+- The story's keeper aim had no threshold, so `keepersCaught() >= undefined` was always false and the aim never lit up,
+  although the catch had happened. The spec now carries `atLeast: 1`. The game was right: the save held `caught: 153`
+  and `keepersCaught()` returned 1.
+- The story now walks stage two's first two aims (the moor road and the Cairn) so a run says where chapter one ends.
+
+### Tested
+- `story` plays chapter one to its end by hand: partner, first catch, a team of six, a Warden, the hatchling, Juno, the
+  Hollow sigil, and a keeper. Then it climbs the Slagmoor road and reads the Cairn.
+
 ## [0.76.252] — The story fills a team and the journal tells the truth
 
 ### Fixed

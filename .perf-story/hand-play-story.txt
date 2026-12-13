@@ -5,9 +5,8 @@
    party level 10 for millrace_path
    juno says: "Finally, Hand! Rook gave you one too, did he? Let me see it. / I picked Emberling on purpose. Nothing personal."
    turn 0: L10 31/undefined L10 32/undefined L10 32/undefined | foe Juno's Emberling 29/undefined
-   turn 25: L10 0/undefined L10 0/undefined L10 18/undefined | foe Juno's Emberling 0/undefined
-   juno fight: log > risk roll > log > risk roll > log > risk roll > log > next partner > charge gold > log > charge gold > log > charge gold > log > next partner > charge gold > log | result win
-   rest (after Juno): party 0/0/20 -> 31/32/34
+   juno fight: log > risk roll > log > risk roll > log > risk roll > log > next partner > charge gold > log > charge gold > log | result win
+   rest (after Juno): party 0/3/32 -> 31/34/32
    party level 10 for alder_hollow
    Rook after Juno: "You beat her. Good. She needed it more than you did. / Here. The Hollow Sigil. It was mine when I was your age, and it has been sitting in a drawer feeling sorry for itself. / There are eight of those in Vespera. Eight Warden houses, eight sigils, and a road north that the Ashguild has shut. / Take five more orbs, and this. A Warden Seal — a last resort, and it does not miss, so do not spend it on something that does not matter. / And listen — devices are not the only thing that catches an Undermon. Being worth following is the other thing. / That is the whole of stage one, Hand. The road to Slagmoor opens in stage two."
    6 grass patch(es) in millrace_path: 22, 20, 20, 7, 6, 6 tiles
@@ -20,49 +19,33 @@
    rest (after the fight on the walk): party 31/32/32 -> 31/32/32
    walk: Got away safely!
    rest (after the fight on the walk): party 31/32/32 -> 31/32/32
-   Wild Spriglet on the walk; going for the catch, not the win
-   turn: move; foe 25 -> 16
-   weakened Wild Spriglet to 16/25
-   device thrown at Wild Spriglet: You used one Field Orb!
-   rest (after the fight on the walk): party 28/32/32/16 -> 31/32/32/25
    walk: Got away safely!
-   rest (after the fight on the walk): party 31/32/32/25 -> 31/32/32/25
+   rest (after the fight on the walk): party 31/32/32 -> 31/32/32
+   walk: Got away safely!
+   rest (after the fight on the walk): party 31/32/32 -> 31/32/32
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 22/32/32 -> 31/32/32
+   Wild Spriglet on the walk; going for the catch, not the win
+   turn: move; foe 25 -> 9
+   weakened Wild Spriglet to 9/25
+   device thrown at Wild Spriglet: You used one Field Orb!
+   rest (after the fight on the walk): party 28/32/32/9 -> 31/32/32/25
    walk: Got away safely!
    rest (after the fight on the walk): party 31/32/32/25 -> 31/32/32/25
    Wild Spriglet on the walk; going for the catch, not the win
    turn: move; foe 25 -> 15
    weakened Wild Spriglet to 15/25
    device thrown at Wild Spriglet: You used one Field Orb!
-   rest (after the fight on the walk): party 24/32/32/25/15 -> 31/32/32/25/25
-   walk: Got away safely!
-   rest (after the fight on the walk): party 31/32/32/25/25 -> 31/32/32/25/25
-   walk: Couldn't get away!
-   walk: Couldn't get away!
-   walk: Got away safely!
-   rest (after the fight on the walk): party 10/32/32/25/25 -> 31/32/32/25/25
-   walk: Got away safely!
-   rest (after the fight on the walk): party 31/32/32/25/25 -> 31/32/32/25/25
-   walk: Got away safely!
-   rest (after the fight on the walk): party 31/32/32/25/25 -> 31/32/32/25/25
-   walk: Got away safely!
-   rest (after the fight on the walk): party 31/32/32/25/25 -> 31/32/32/25/25
-   walk: Got away safely!
-   rest (after the fight on the walk): party 31/32/32/25/25 -> 31/32/32/25/25
+   device thrown at Wild Spriglet: You used one Field Orb!
+   device thrown at Wild Spriglet: You used one Field Orb!
+   device thrown at Wild Spriglet: You used one Field Orb!
+   rest (after the fight on the walk): party 0/32/32/25/15 -> 31/32/32/25/25
    Wild Spriglet on the walk; going for the catch, not the win
    turn: move; foe 25 -> 15
    weakened Wild Spriglet to 15/25
    device thrown at Wild Spriglet: You used one Field Orb!
    rest (after the fight on the walk): party 28/32/32/25/25/15 -> 31/32/32/25/25/25
-   walk: Got away safely!
-   rest (after the fight on the walk): party 31/32/32/25/25/25 -> 31/32/32/25/25/25
-   walk: Got away safely!
-   rest (after the fight on the walk): party 31/32/32/25/25/25 -> 31/32/32/25/25/25
-   walk: Got away safely!
-   rest (after the fight on the walk): party 31/32/32/25/25/25 -> 31/32/32/25/25/25
-   walk: Got away safely!
-   rest (after the fight on the walk): party 31/32/32/25/25/25 -> 31/32/32/25/25/25
-   walk: Got away safely!
-   rest (after the fight on the walk): party 31/32/32/25/25/25 -> 31/32/32/25/25/25
    walk: Got away safely!
    rest (after the fight on the walk): party 31/32/32/25/25/25 -> 31/32/32/25/25/25
    walk: Got away safely!
@@ -73,28 +56,32 @@
    ridge_warden (talk 1): "The road is shut, and I am the lock."
    turn 0: L17 45/undefined L17 47/undefined L17 47/undefined L17 47/undefined L17 47/undefined L17 47/undefined | foe Cass's Charhide 34/undefined
    warden fight: log > risk roll > log > risk roll > log > risk roll > log > risk roll > log > next partner > charge gold > log | result win
-   rest (after the Warden): party 2/52/49/49/49/49 -> 47/52/56/56/56/56
+   rest (after the Warden): party 2/49/49/49/49/49 -> 47/49/56/56/56/56
    party level 16 for slagmoor_road
    keeper: "The summit is quieter than it should be. No wind, no birds, not even the grass. / Hush is standing in the middle of it, and the quiet is coming off it in rings. / It looks at you the way a librarian looks at a cough."
    Wild Hush on the walk; going for the catch, not the win
-   turn: risk roll; foe 64 -> 54
-   turn: risk roll; foe 54 -> 25
-   turn: move; foe 25 -> 14
-   weakened Wild Hush to 14/64
-   device thrown at Wild Hush: You used one Field Orb!
-   device thrown at Wild Hush: You used one Field Orb!
-   device thrown at Wild Hush: You used one Field Orb!
-   device thrown at Wild Hush: You used one Field Orb!
+   turn: risk roll; foe 64 -> 53
+   turn: risk roll; foe 53 -> 42
+   turn: move; foe 42 -> 42
+   turn: move; foe 42 -> 37
+   turn: move; foe 37 -> 32
+   turn: move; foe 32 -> 32
+   weakened Wild Hush to 32/64
    device thrown at Wild Hush: You used one Field Orb!
    caught; step set: true
    keeper catch: true
+   party level 16 for slagmoor
+   party level 24 for cairn_hollow
+   the cairn: "A cairn of stacked slate, shoulder-high, worn smooth on every face but the top one. / The top stone has three hollows cut into it, each the size of a curled-up Undermon. / The Wardens cut their eight sigils out of whatever stood here first. This is the stump of it."
    goal partner: done (choose a partner)
    goal first-catch: done (walk the town to the hatch)
    goal full-team: done (fill a team)
    goal warden: done (beat a Warden)
    goal sigil-hollow: done (Rook handed over the sigil)
    goal hatchling: done (walk the town to the hatch)
-   goal keeper is not done; save says {"zone":"slagmoor_road","party":"L16,L16,L16,L16,L16,L16","flags":"foundHatch starter beat_juno_1 junoBeaten sigilHollow beat_ridge_warden seen_keeper_153"}
-story stops at keeper (Catch one of the three Keepers): the whole chapter one walk; the game showed {"zone":"slagmoor_road","party":"L16,L16,L16,L16,L16,L16","flags":"foundHatch starter beat_juno_1 junoBeaten sigilHollow beat_ridge_warden seen_keeper_153"}
-   goals true by then: first-catch hatchling partner juno sigil-hollow full-team warden
-finished: story=false
+   goal keeper: done (catch a keeper)
+   goal reach-slagmoor: done (climb the road to Slagmoor)
+   goal reach-cairn: done (find the Cairn)
+   goal juno: done (beat Juno)
+story: every chapter one goal is done
+finished: story=true

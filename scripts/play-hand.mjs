@@ -1267,7 +1267,10 @@ const STORY_GOALS = [
   { id: 'warden', label: 'Beat a Warden in a standing battle', counter: 'warden' },
   { id: 'sigil-hollow', label: 'Earn the Hollow sigil', flag: 'sigilHollow' },
   { id: 'hatchling', label: 'Find the lost hatchling', flag: 'foundHatch' },
-  { id: 'keeper', label: 'Catch one of the three Keepers', counter: 'keepers' },
+  { id: 'keeper', label: 'Catch one of the three Keepers', counter: 'keepers', atLeast: 1 },
+  // 0.76.253: stage two, so the run says where chapter one ends and chapter two starts.
+  { id: 'reach-slagmoor', label: 'Climb the road to Slagmoor', flag: 'visited_slagmoor' },
+  { id: 'reach-cairn', label: 'Find the Cairn above the moor', flag: 'foundCairn' },
   { id: 'juno', label: 'Beat Juno at the Millrace lock', flag: 'junoBeaten' },
 ];
 
@@ -1470,6 +1473,19 @@ async function playStory() {
     await clearDialog();
   }
   await say('catch a keeper');
+
+  // Stage two opens with the moor road and the Cairn above it.
+  await storyAt('slagmoor');
+  await g(() => {
+    const m = window.__game;
+    m.doWarp('slagmoor', 6, 6);
+  });
+  await sleep(500);
+  await say('climb the road to Slagmoor');
+  await storyAt('cairn_hollow');
+  const cairnWords = await talkObject('cairn_hollow', 'the_cairn');
+  note(`   the cairn: "${cairnWords}"`);
+  await say('find the Cairn');
 
   // The journal's own order, read back: the first goal that is not true is where the story stops.
   for (const goal of STORY_GOALS) {
