@@ -255,3 +255,7 @@ the current milestone, P2 next, P3 later.
   frame and press in the band, or start the hand party two levels higher.
 - **BL-113** The hand party could stand at 17 and 17 so the ridge fights are winnable by hand without touching the
   authored balance of the trainers.
+- **BL-114 (fixed in 0.76.236)** Two chains on the ridge name one trainer for their fight step (Brack, `ridge_sentry`), so the second chain
+  cannot finish: a beaten trainer does not open the battle again, and the catch that waits on his defeat never counts.
+  Found by the hand play on 0.76.236 (`all-stops-at-ten-catch.txt`: `phase none`, `fight step set: false`, six Charhide
+  caught with no knot). Fix: a road warden of its own for "The road past Brack"; trainer count 53 to 54.

@@ -1617,8 +1617,8 @@ function questGame(): Handle {
   check('eleventh chain: it exists and belongs to the ridge', !!road && road.zone === 'far_moor_ridge', road?.zone ?? 'none');
   check('eleventh chain: its first step is a fight', road?.steps[0]?.kind === 'fight', road?.steps[0]?.kind ?? 'none');
   check(
-    'eleventh chain: the fight names the sentry',
-    road?.steps[0]?.fightTrainer === 'ridge_sentry',
+    'eleventh chain: the fight names a trainer of its own',
+    road?.steps[0]?.fightTrainer === 'ridge_warden',
     road?.steps[0]?.fightTrainer ?? 'none',
   );
   check(
@@ -1636,20 +1636,21 @@ function questGame(): Handle {
     throw new Error('no object ' + id);
   };
   const brack = objOf('ridge_sentry');
+  const warden = objOf('ridge_warden');
   const sheller = objOf('ridge_sheller');
   check('eleventh chain: the sheller stands on the ridge', sheller.kind === 'npc', sheller.kind ?? 'none');
   // The win is taken before the chain: the flag is set outside it, as a player who fought Brack for another reason would.
   const { game: early } = questGame();
   early.zoneId = 'far_moor_ridge';
-  early.s.flags.beat_ridge_sentry = true;
+  early.s.flags.beat_ridge_warden = true;
   early.player = { x: sheller.x, y: sheller.y - 1, dir: 'down' };
   early.talkTo(sheller);
   drain(early);
   check('eleventh chain: the talk starts it', early.s.flags.questRidgeRoadBriefed === true, String(early.s.flags.questRidgeRoadBriefed));
   check('eleventh chain: the brief does not finish the fight step', !early.s.flags.questRidgeRoadFight, String(early.s.flags.questRidgeRoadFight));
-  // Talking to the trainer again, with his win already behind him, cannot finish the step either.
-  early.player = { x: brack.x, y: brack.y - 1, dir: 'down' };
-  early.talkTo(brack);
+  // Talking to the trainer again, with her win already behind her, cannot finish the step either.
+  early.player = { x: warden.x, y: warden.y - 1, dir: 'down' };
+  early.talkTo(warden);
   drain(early);
   check('eleventh chain: talking to the beaten trainer does not finish it', !early.s.flags.questRidgeRoadFight, String(early.s.flags.questRidgeRoadFight));
   early.s.flags.questRidgeRoadFight = true;
@@ -1663,8 +1664,8 @@ function questGame(): Handle {
   inside.player = { x: sheller.x, y: sheller.y - 1, dir: 'down' };
   inside.talkTo(sheller);
   drain(inside);
-  inside.player = { x: brack.x, y: brack.y - 1, dir: 'down' };
-  inside.talkTo(brack);
+  inside.player = { x: warden.x, y: warden.y - 1, dir: 'down' };
+  inside.talkTo(warden);
   drain(inside);
   for (let i = 0; i < 200 && inside.battle && !inside.battle.over; i++) {
     inside.useBattleMove(0);
@@ -1674,6 +1675,52 @@ function questGame(): Handle {
   drain(inside);
   check('eleventh chain: the win inside the chain finishes the step', inside.s.flags.questRidgeRoadFight === true, String(inside.s.flags.questRidgeRoadFight));
   console.log('eleventh chain: a fight first, and only a win inside the chain finishes it');
+}
+
+// 0.76.236: the two ridge chains must not block each other. A beaten trainer cannot open a battle again, so no two
+// fight steps may name the same one. This beats the road warden for the eleventh chain, then beats Brack for the tenth.
+{
+  const { game: both } = questGame();
+  both.zoneId = 'far_moor_ridge';
+  const look = (id: string) => {
+    for (const z of Object.values(ZONES)) {
+      const hit = (z.objects ?? []).find((o) => o.id === id);
+      if (hit) return hit;
+    }
+    throw new Error('no object ' + id);
+  };
+  const sheller = look('ridge_sheller');
+  const warden = look('ridge_warden');
+  const brack = look('ridge_sentry');
+  both.player = { x: sheller.x, y: sheller.y - 1, dir: 'down' };
+  both.talkTo(sheller);
+  drain(both);
+  both.player = { x: warden.x, y: warden.y - 1, dir: 'down' };
+  both.talkTo(warden);
+  drain(both);
+  for (let i = 0; i < 200 && both.battle && !both.battle.over; i++) {
+    both.useBattleMove(0);
+    drain(both);
+  }
+  both.endBattle();
+  drain(both);
+  check('ridge chains: the warden falls for the eleventh chain', both.s.flags.questRidgeRoadFight === true, String(both.s.flags.questRidgeRoadFight));
+  // Now arm the tenth chain and ask Brack. His fight must still open after the warden's.
+  both.s.flags.questRidgeBriefed = true;
+  both.s.flags.questRidgeAsked = true;
+  both.s.flags.questRidgeWord = true;
+  both.player = { x: brack.x, y: brack.y - 1, dir: 'down' };
+  both.talkTo(brack);
+  drain(both);
+  check('ridge chains: Brack still opens his fight after the warden', !!both.battle && !both.battle.over, both.battle ? 'open' : 'none');
+  for (let i = 0; i < 200 && both.battle && !both.battle.over; i++) {
+    both.useBattleMove(0);
+    drain(both);
+  }
+  both.endBattle();
+  drain(both);
+  check('ridge chains: the tenth chain fight finishes after the eleventh', both.s.flags.questRidgeFight === true, String(both.s.flags.questRidgeFight));
+  console.log('ridge chains: two fighters, two fights, and neither chain blocks the other');
 }
 
 

@@ -566,10 +566,10 @@ export const RIDGE_ROAD_QUEST: SideQuest = {
     {
       id: 'ridge-road-fight',
       flag: 'questRidgeRoadFight',
-      label: 'Beat Brack on the ridge road',
+      label: 'Beat the road warden',
       kind: 'fight',
-      fightTrainer: 'ridge_sentry',
-      say: ['Brack holds that road. None pass.', 'Beat him and the way is open.'],
+      fightTrainer: 'ridge_warden',
+      say: ['Cass keeps the road shut.', 'Beat her and the way is open.'],
     },
     {
       id: 'ridge-road-word',

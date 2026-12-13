@@ -527,7 +527,8 @@ async function chainTen() {
   });
   await sleep(400);
   let caught = false;
-  for (let step = 0; step < 90 && !caught; step++) {
+  // 0.76.236: a Charhide is one of several creatures in the grass, so the walk keeps going until one turns up.
+  for (let step = 0; step < 260 && !caught; step++) {
     const p = await pos();
     await press(step % 2 === 0 ? 'ArrowRight' : 'ArrowLeft');
     if ((await phase()) !== 'none') {
@@ -546,7 +547,8 @@ async function chainTen() {
           if (!(await g(() => !!window.__game.battle))) break;
           await throwDevice().catch(() => {});
           note(`   device thrown at ${foe}: ${await g(() => window.__game.battle?.log?.slice(-1)[0] ?? '')}`);
-          await sleep(500);
+          // 0.76.236: the catch flag is written when the battle closes, so wait for that before the read.
+          for (let w = 0; w < 25 && (await g(() => !!window.__game.battle)); w++) await sleep(100);
           caught = await g(() => !!window.__game.s.flags.questRidgeCaught);
           if (caught) break;
           const potion = await drinkPotion();
@@ -597,22 +599,136 @@ async function chainTen() {
   return knot === 1 && /knot/i.test(words);
 }
 
+/** The eleventh chain: the sheller wants the road clear, and Brack's defeat is the step, taken before any word. */
+async function chainEleven() {
+  await g(() => {
+    const m = window.__game;
+    m.doWarp('far_moor_ridge', 12, 14);
+    m.player = { x: 12, y: 14, dir: 'up' };
+  });
+  await sleep(500);
+  const at = await g(() => {
+    const o = {};
+    for (const ob of window.__game.zone().objects ?? []) o[ob.id] = { x: ob.x, y: ob.y, name: ob.name ?? ob.id };
+    return o;
+  });
+  note(`   ridge objects: ${JSON.stringify(at)}`);
+  const sheller = at.ridge_sheller;
+  const warden = at.ridge_warden;
+  if (!sheller || !warden) {
+    note('   the sheller or the road warden is not on the ridge');
+    return false;
+  }
+  // 1. The sheller, and the words that set the chain going.
+  await rowStep(sheller.y + 1);
+  await rowWalk(sheller.x);
+  await press('ArrowUp');
+  await press('Space');
+  const brief = await dlg();
+  note(`1. sheller: "${brief}"`);
+  await clearDialog();
+  note(`   started: ${await g(() => window.__game.s.flags.questRidgeRoadBriefed === true)}`);
+  // 2. The road warden, inside the chain. A wild fight can open on the walk, so it is played out first.
+  for (let i = 0; i < 3; i++) {
+    if ((await phase()) !== 'none') {
+      note('   wild fight on the walk; winning it');
+      await fightToEnd(120);
+      await sleep(400);
+      await clearDialog();
+      await healUp('on the walk to the warden');
+    }
+    // 0.76.236: the sheller stands above the player, so walk out first and come up the row below the keeper.
+    await rowWalk(warden.x);
+    await rowStep(warden.y + 1);
+  }
+  note(`   at the warden: ${JSON.stringify(await g(() => ({ x: window.__game.player.x, y: window.__game.player.y, dir: window.__game.player.dir, dialog: !!window.__game.dialog })))}`);
+  await press('ArrowUp');
+  await press('Space');
+  for (let i = 0; i < 8; i++) {
+    if ((await phase()) !== 'none') break;
+    await press('Space');
+  }
+  note(`2. the warden's fight opens: phase ${await phase()}`);
+  note(`   fight sent: ${await fightToEnd()} | result ${await over()}`);
+  for (let i = 0; i < 10; i++) {
+    if (!(await g(() => !!window.__game.battle))) break;
+    await press('Space');
+  }
+  await sleep(600);
+  await clearDialog();
+  await healUp('after the warden');
+  note(`   fight step set: ${await g(() => window.__game.s.flags.questRidgeRoadFight === true)}`);
+  // 3. Back to the sheller for the claim.
+  let words = 'none';
+  for (let t = 0; t < 4 && words === 'none'; t++) {
+    if ((await phase()) !== 'none') {
+      note(`   hand-over ${t}: a wild fight is open on the walk; winning it`);
+      await fightToEnd(120);
+      await sleep(400);
+      await clearDialog();
+      await healUp('before the talk again');
+    }
+    await rowStep(sheller.y + 1);
+    await rowWalk(sheller.x);
+    const here = await g(() => ({
+      x: window.__game.player.x,
+      y: window.__game.player.y,
+      dir: window.__game.player.dir,
+      dialog: window.__game.dialog ? window.__game.dialog.lines.length : 0,
+      phase: window.__game.battle?.phase ?? 'none',
+    }));
+    note(`   hand-over ${t}: tile ${here.x},${here.y} facing ${here.dir}, dialog ${here.dialog}, phase ${here.phase}`);
+    await press('ArrowUp');
+    await press('Space');
+    words = await dlg();
+    if (words === 'none') {
+      await clearDialog();
+      await sleep(400);
+    }
+  }
+  note(`3. hand-over: "${words}"`);
+  await clearDialog();
+  const flags = await g(() => {
+    const f = window.__game.s.flags;
+    return ['questRidgeRoadBriefed', 'questRidgeRoadFight', 'questRidgeRoadWord', 'questRidgeRoadClaimed', 'questRidgeRoadDone']
+      .filter((k) => f[k])
+      .join(' ');
+  });
+  const cork = await g(() => window.__game.s.bag.good_year ?? 0);
+  note(`   good_year ${cork}, flags ${flags || 'none'}`);
+  return cork === 1 && /good year|cork/i.test(words);
+}
+
 await startRun();
 let okNine = null;
 let okTen = null;
+let okEleven = null;
 // A level-6 starter cannot take a level-8 walker. A player meets that wall by walking the grass first.
 // 0.76.234: the hook's party is already at the level a player would bring, and it starts healed, so no walk is needed.
 const clock = (t0) => `${((Date.now() - t0) / 1000).toFixed(1)}s`;
 let nineSeconds = null;
 let tenSeconds = null;
-if (WHICH === 'nine' || WHICH === 'both') {
+let elevenSeconds = null;
+// 0.76.236: `all` plays every chain in one run; `both` stays as the alias for the first two.
+const wantNine = WHICH === 'nine' || WHICH === 'both' || WHICH === 'all';
+const wantTen = WHICH === 'ten' || WHICH === 'both' || WHICH === 'all';
+const wantEleven = WHICH === 'eleven' || WHICH === 'all';
+if (wantNine) {
   await healAtRook();
   const t0 = Date.now();
   okNine = await chainNine();
   nineSeconds = clock(t0);
   note(`nine took ${nineSeconds}`);
 }
-if (WHICH === 'ten' || WHICH === 'both') {
+if (wantEleven) {
+  // 0.76.236: the eleventh chain is played in the same run, after the others.
+  await healUp('before the eleventh chain');
+  const t0 = Date.now();
+  okEleven = await chainEleven();
+  elevenSeconds = clock(t0);
+  note(`eleven took ${elevenSeconds}`);
+}
+if (wantTen) {
   // The run started once; the ridge is a walk east from the gate, so the same run carries both chains.
   const t0 = Date.now();
   okTen = await chainTen();
@@ -623,8 +739,8 @@ await page.screenshot({ path: `${OUT}/hand-play-final.png` });
 await browser.close();
 writeFileSync(
   `${OUT}/hand-play-${WHICH}.txt`,
-  log.join('\n') + `\nfinished: nine=${okNine} ten=${okTen}\n` + (errors.length ? 'errors: ' + errors.join('; ') + '\n' : ''),
+  log.join('\n') + `\nfinished: nine=${okNine} ten=${okTen} eleven=${okEleven}\n` + (errors.length ? 'errors: ' + errors.join('; ') + '\n' : ''),
 );
 if (errors.length) console.error('browser errors: ' + errors.join('; '));
-console.log(`hand play ${WHICH}: nine=${okNine} ten=${okTen} | nine ${nineSeconds ?? '-'} ten ${tenSeconds ?? '-'}`);
-process.exit(okNine === false || okTen === false ? 1 : 0);
+console.log(`hand play ${WHICH}: nine=${okNine} ten=${okTen} eleven=${okEleven} | nine ${nineSeconds ?? '-'} ten ${tenSeconds ?? '-'} eleven ${elevenSeconds ?? '-'}`);
+process.exit(okNine === false || okTen === false || okEleven === false ? 1 : 0);

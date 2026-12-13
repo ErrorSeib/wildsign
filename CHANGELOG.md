@@ -1,3 +1,23 @@
+## [0.76.236] — A road keeper of her own, and the eleventh chain played by hand
+
+### Added
+- A road keeper on the far moor ridge, Cass, with her own id, her own party at the ridge's band, and her own words
+  before and after the fight. She keeps the ridge road.
+- The hand play walks the eleventh chain by hand: the Ridge Sheller's brief, the keeper's fight inside the chain, and
+  the Good-Year Cork at the hand-over. `play-hand eleven` and the new `play-hand all` reach it.
+- A test that the two ridge chains do not block each other: after the keeper falls for the eleventh chain, Brack still
+  opens his fight for the tenth, and its step finishes.
+
+### Changed
+- The eleventh chain's fight step names the road keeper, not Brack. Two chains no longer name one trainer, so a win in
+  one can never close the other's fight.
+- The road aim counts 54 trainers, one more than before.
+- The PERF gate plays nine, ten and eleven in one run and fails when any of them misses its reward.
+
+### Fixed
+- A wild fight could open on the walk to the giver and swallow the driver's talk keys; the driver now wins it and walks
+  on. The catch waits for the battle to close before it reads the chain flag.
+
 ## [0.76.235] — The hand plays both reach the reward, and an eleventh chain
 
 ### Added
