@@ -14,7 +14,7 @@
 const ALDER_HOLLOW = ['field_orb', 'salve', 'antidote'];
 
 /** Under the slag: orbs cheap, salves dear, and the devices the mine hands out. */
-const SLAGMOOR = ['field_orb', 'poultice', 'burn_balm', 'cinder_capsule', 'bedrock_cask'];
+const SLAGMOOR = ['field_orb', 'poultice', 'burn_balm', 'cinder_capsule', 'bedrock_cask', 'gale_net'];
 
 /** 0.76.201: Seppa's deep shelf, opened by the `sigilFoundry` the yard's Warden hands over. */
 const SLAGMOOR_AFTER = ['field_orb', 'poultice', 'burn_balm', 'cinder_capsule', 'bedrock_cask', 'panacea', 'spark'];

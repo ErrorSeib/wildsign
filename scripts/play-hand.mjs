@@ -276,15 +276,21 @@ async function fightToEnd(limit = 400) {
   return seen.join(' > ');
 }
 
-async function throwDevice() {
-  // Bag, then the devices tab, then the first device listed.
+async function throwDevice(name) {
+  // Bag, then the devices tab, then the row for this device. 0.76.257: a player picks the net for a Gale Undermon, not
+  // whichever row sits first, so the row is chosen by its name and the first row is only the fallback.
   await page.getByRole('button', { name: 'Bag', exact: true }).click();
   await sleep(150);
   const tab = page.getByRole('button', { name: 'Devices' });
   if (await tab.count()) await tab.click();
   await sleep(150);
   // 0.76.234: the bag lists its entries as rows in the list, not as bare buttons.
-  const device = page.locator('.bag-list .bag-row').first();
+  const rows = page.locator('.bag-list .bag-row');
+  let device = rows.first();
+  if (name) {
+    const named = rows.filter({ hasText: name }).first();
+    if (await named.count()) device = named;
+  }
   await device.click();
   await sleep(250);
 }
@@ -1450,7 +1456,8 @@ async function catchGuarded(label) {
         if ((mv.power ?? 0) <= 0 || m.movePp(active, mv.id) <= 0) continue;
         eff = Math.max(eff, m.moveEffectiveness ? m.moveEffectiveness(mv.id, b.foe.speciesId) : 1);
       }
-      return { foe: b.foeName, hp: b.foe.hp, eff, orbs: m.s.bag.field_orb ?? 0 };
+      const dev = m.bestDeviceForFoe ? m.bestDeviceForFoe() : null;
+      return { foe: b.foeName, hp: b.foe.hp, eff, orbs: m.s.bag.field_orb ?? 0, dev };
     });
   const first = await read();
   if (!first) return { ok: false, why: `no battle open at ${label}` };
@@ -1484,8 +1491,24 @@ async function catchGuarded(label) {
   }
   const start = (await read()) ?? first;
   note(`   ${label}: partner in front lands x${start.eff}, foe at ${start.hp}`);
-  if (start.eff < 1) {
-    return { ok: false, why: `every healthy partner lands x${start.eff} at best on ${start.foe}, so a device cannot make headway` };
+  // 0.76.257: a move that only scratches is not the end of it when the bag holds a device tuned for this foe: the Gale net
+  // triples the catch chance, so the throw goes ahead with that device, the same row a player would pick.
+  const tuned = start.dev && start.dev.mult > 1.5 ? start.dev : null;
+  if (tuned) note(`   ${label}: ${tuned.name} is tuned for ${start.foe} (x${tuned.mult.toFixed(1)} catch)`);
+  if (start.eff < 1 && !tuned) {
+    // 0.76.257: the stop carries the bag and the raw lookup, so the next fix works from data and not from a guess.
+    const why = await g(() => {
+      const m = window.__game;
+      const b = m.battle;
+      const raw = m.bestDeviceForFoe ? m.bestDeviceForFoe() : 'no method';
+      const devices = Object.keys(m.s.bag).filter((k) => (m.s.bag[k] ?? 0) > 0);
+      const foe = b ? { speciesId: b.foe.speciesId, types: m.speciesById(b.foe.speciesId)?.types ?? null } : null;
+      return { raw, devices, foe };
+    });
+    return {
+      ok: false,
+      why: `every healthy partner lands x${start.eff} at best on ${start.foe} and the bag holds no tuned device; bag ${JSON.stringify(why.devices)}, lookup ${JSON.stringify(why.raw)}, foe ${JSON.stringify(why.foe)}`,
+    };
   }
   await weaken(await g(() => window.__game.battle?.foe.hp ?? 0));
   const caughtBefore = await g(() => (window.__game.s.caught ?? []).length);
@@ -1502,7 +1525,7 @@ async function catchGuarded(label) {
     if (now.hp >= start.hp * 0.6 && now.eff < 1) {
       return { ok: false, why: `${now.foe} is still at ${now.hp} of ${start.hp} and the partner in front lands x${now.eff}` };
     }
-    await throwDevice().catch(() => {});
+    await throwDevice(tuned ? tuned.name : undefined).catch(() => {});
     const line = await g(() => window.__game.battle?.log?.slice(-1)[0] ?? '');
     note(`   device ${t + 1} at ${now.foe}: ${line}`);
     const grew = await g(() => (window.__game.s.caught ?? []).length);
@@ -1524,11 +1547,15 @@ async function catchGuarded(label) {
  * until it holds `target`, or the money runs out. Every purchase goes through the game's own `buy`, so a purse that cannot
  * pay stops it and is said out loud.
  */
-async function stockDevices(target, where) {
+async function stockDevices(target, where, extras = []) {
   const before = await g(() => ({ orbs: window.__game.s.bag.field_orb ?? 0, money: window.__game.s.money }));
   note(`   devices (${where}): ${before.orbs} in the bag, money ${before.money}`);
-  if (before.orbs >= target) return true;
-  const out = await g((t) => {
+  // 0.76.257: the tuned devices are bought even when the orbs are already in the bag, so a stop that only needs the net
+  // still gets it.
+  if (before.orbs >= target && extras.length === 0) return true;
+  // The page function takes one argument object: the shop list and the target go in together.
+  const out = await g((plan) => {
+    const t = plan.target;
     const m = window.__game;
     if (m.zoneId !== 'slagmoor') m.doWarp('slagmoor', 6, 6);
     const shop = (m.zone().objects ?? []).find((o) => o.kind === 'shop');
@@ -1538,6 +1565,11 @@ async function stockDevices(target, where) {
     }
     let bought = 0;
     let guard = 0;
+    for (const ex of plan.extras) {
+      // Only the shortfall is bought, so a stop with the nets already in the bag does not pay twice.
+      const have = m.s.bag[ex.id] ?? 0;
+      for (let k = have; k < ex.count; k += 1) m.buy(ex.id);
+    }
     while ((m.s.bag.field_orb ?? 0) < t && m.s.money >= 60 && guard < 40) {
       const had = m.s.bag.field_orb ?? 0;
       m.buy('field_orb');
@@ -1546,7 +1578,7 @@ async function stockDevices(target, where) {
       bought += 1;
     }
     return { at: shop ? shop.id : 'no shop in slagmoor', bought, orbs: m.s.bag.field_orb ?? 0, money: m.s.money };
-  }, target);
+  }, { target, extras });
   await sleep(400);
   note(`   devices bought at ${out.at}: ${out.bought}; bag ${before.orbs} -> ${out.orbs}, money ${before.money} -> ${out.money}`);
   if (out.orbs <= before.orbs) {
@@ -1703,7 +1735,7 @@ async function playStory() {
   await say('beat a Warden');
   // A keeper stands in the moor above the road, and catching one is a wild fight like any other.
   // 0.76.256: the bag is filled before the first keeper, so a catch is never refused for an empty bag alone.
-  await stockDevices(20, 'before Hush');
+  await stockDevices(14, 'before Hush', [{ id: 'gale_net', count: 2 }]);
   await storyAt('slagmoor_road');
   const keeperWords = await talkObject('slagmoor_road', 'keeper_hush');
   note(`   keeper: "${keeperWords}"`);
@@ -1749,13 +1781,15 @@ async function playStory() {
     await say(`battles after ${other.who}`);
   }
   await say('five trainer battles');
-  await stockDevices(20, 'before Sunder and Wander');
   for (const keeper of [
     { zone: 'cairn_hollow', who: 'keeper_sunder' },
     { zone: 'ashgate', who: 'keeper_wander' },
   ]) {
     await storyAt(keeper.zone);
     // 0.76.255: a rested party takes the keeper, the way a player rests before a fight they mean to win.
+    // 0.76.257: each keeper gets its own net. Sunder is Stone, so the Gale net is tuned for it too and was spent there,
+    // which left Wander with none; a player walking up to each keeper would buy again at the counter.
+    await stockDevices(14, `before ${keeper.who}`, [{ id: 'gale_net', count: 2 }]);
     await healUp(`before ${keeper.who}`);
     const bagHere = await g(() => window.__game.s.bag.field_orb ?? 0);
     note(`   ${keeper.who}: ${bagHere} devices in the bag`);
