@@ -1,11 +1,12 @@
 /**
- * The first side-quest chain (0.76.214).
+ * The side-quest chains (0.76.214, second chain 0.76.215).
  *
- * One chain, one giver, three steps, one fight, one reward. The data is a list so a second chain can be added
- * later without a new system: the fields are the same for any chain.
+ * The data is a list so a second chain is an entry, not a new system. A step is done when its flag is set; the
+ * step number is derived from the flags, never stored, so a lost fight or a reload cannot put a chain ahead of
+ * what the player did.
  *
- * A step is done when its flag is set. The step number is derived from the flags, never stored, so a lost fight or
- * a reload cannot put the chain ahead of what the player did.
+ * 0.76.215: the marker that tells a chain fight from a free walk-up lives in the battle, not in the save, so a
+ * reload mid-fight cannot leave a flag behind.
  */
 
 export interface QuestStep {
@@ -17,6 +18,13 @@ export interface QuestStep {
   say: string[];
 }
 
+/** What the helper says at one step, and the flag that talk completes, if any. */
+export interface HelperSay {
+  atStep: number;
+  setFlag?: string;
+  say: string[];
+}
+
 export interface SideQuest {
   id: string;
   title: string;
@@ -24,18 +32,22 @@ export interface SideQuest {
   zone: string;
   /** Interactable id of the giver. */
   giver: string;
-  /** The person who names the next place. */
+  /** The person who names the next place, or '' for a chain with no helper. */
   helper: string;
-  /** Interactable id of the trainer whose fight is the chain's one fight. */
+  /** Interactable id of the trainer whose fight is the chain's one fight, or ''. */
   trainer: string;
   /** The item the player receives, from the game's own 34. */
   rewardItem: string;
-  /** Flag set while a chain fight is running, so a win can be told apart from a free walk-up. */
-  fightFlag: string;
   /** Flag set when the reward was handed over. */
   claimedFlag: string;
   /** What the player keeps afterwards, and what the journal shows as done. */
   keepsakeFlag: string;
+  /** What the trainer says before the chain fight, if the chain has one. */
+  fightLines?: string[];
+  /** What the helper says, step by step. */
+  helperSay?: HelperSay[];
+  /** What the giver says once the reward is gone. */
+  afterLines?: string[];
   steps: QuestStep[];
 }
 
@@ -47,38 +59,68 @@ export const KETTLE_QUEST: SideQuest = {
   helper: 'pip',
   trainer: 'pell',
   rewardItem: 'quiet_leaf',
-  fightFlag: 'questKettleFighting',
   claimedFlag: 'questKettleClaimed',
   keepsakeFlag: 'questKettleDone',
+  fightLines: ['Pell puts the kettle down.', 'Fight me for it. One round.'],
+  helperSay: [
+    { atStep: 0, say: ['A kettle? Ask Old Merrit.', 'By the square. Alder Hollow.'] },
+    {
+      atStep: 1,
+      setFlag: 'questKettleAsked',
+      say: ['I saw it. Pell took it to the mill.', 'Ask Pell. Pell likes a fight first.'],
+    },
+    { atStep: 2, say: ['The mill. East of the square.'] },
+  ],
+  afterLines: ['That kettle is back on the hook.', 'The town is quiet again.'],
   steps: [
     {
       id: 'kettle-hear',
       flag: 'questKettleHeard',
-      say: [
-        'My kettle is gone.',
-        'Ask Pip. Pip stands by the west millrace.',
-      ],
+      say: ['My kettle is gone.', 'Ask Pip. Pip is by the west millrace.'],
     },
     {
       id: 'kettle-ask',
       flag: 'questKettleAsked',
-      say: [
-        'Pip says Pell has it.',
-        'Pell keeps the mill, east of the square.',
-      ],
+      say: ['Pip says Pell has it.', 'The mill is east of the square.'],
     },
     {
       id: 'kettle-won',
       flag: 'questKettleFought',
-      say: [
-        'Pell gave it back? Good.',
-        'Here. A Quiet Leaf, and my thanks.',
-      ],
+      say: ['Pell gave it back? Good.', 'Here. A Quiet Leaf, and my thanks.'],
     },
   ],
 };
 
-export const SIDE_QUESTS: SideQuest[] = [KETTLE_QUEST];
+/**
+ * The second chain, in a zone the player reaches later: one giver, two steps, no fight, one small reward.
+ * It exists to prove the list works, not to be a second big chain.
+ */
+export const LEDGER_QUEST: SideQuest = {
+  id: 'ledger',
+  title: 'Odda’s count',
+  zone: 'slagmoor',
+  giver: 'foreman_odda',
+  helper: '',
+  trainer: '',
+  rewardItem: 'dry_board',
+  claimedFlag: 'questLedgerClaimed',
+  keepsakeFlag: 'questLedgerDone',
+  afterLines: ['The yard is counted and open.', 'Mind the loose slats on your way out.'],
+  steps: [
+    {
+      id: 'ledger-count',
+      flag: 'questLedgerCounted',
+      say: ['Half the stacks are down.', 'Walk east to the scree and count.'],
+    },
+    {
+      id: 'ledger-tell',
+      flag: 'questLedgerTold',
+      say: ['You walked the whole yard?', 'Then it is counted. Good.'],
+    },
+  ],
+};
+
+export const SIDE_QUESTS: SideQuest[] = [KETTLE_QUEST, LEDGER_QUEST];
 
 /** 0 at the first step, 1 after the first flag, and so on; steps.length once every step is done. */
 export function questStep(quest: SideQuest, flags: Record<string, unknown>): number {
@@ -96,11 +138,33 @@ export function questDone(quest: SideQuest, flags: Record<string, unknown>): boo
 
 /** The lines the giver says now: the current step, or the done line once the reward is handed over. */
 export function giverLines(quest: SideQuest, flags: Record<string, unknown>, fallback: string[]): string[] {
-  if (questDone(quest, flags)) {
-    return flags[quest.keepsakeFlag]
-      ? ['That kettle is back on the hook. The town is quiet again.', 'You did that.']
-      : ['You did that. Nobody else gets either.'];
-  }
   const step = questStep(quest, flags);
-  return step < quest.steps.length ? quest.steps[step].say : fallback;
+  if (step < quest.steps.length) return quest.steps[step].say;
+  return flags[quest.keepsakeFlag] ? (quest.afterLines ?? fallback) : fallback;
+}
+
+/** Every chain line, for the length test. */
+export function allQuestLines(): { chain: string; where: string; line: string }[] {
+  const out: { chain: string; where: string; line: string }[] = [];
+  for (const q of SIDE_QUESTS) {
+    q.steps.forEach((s, i) => s.say.forEach((line) => out.push({ chain: q.id, where: `step ${i + 1}`, line })));
+    (q.fightLines ?? []).forEach((line) => out.push({ chain: q.id, where: 'fight', line }));
+    (q.helperSay ?? []).forEach((h) =>
+      h.say.forEach((line) => out.push({ chain: q.id, where: `helper step ${h.atStep + 1}`, line })),
+    );
+    (q.afterLines ?? []).forEach((line) => out.push({ chain: q.id, where: 'after', line }));
+  }
+  return out;
+}
+
+/** Every flag a chain names, with the chain that names it. */
+export function questFlags(): { chain: string; flag: string; role: string }[] {
+  const out: { chain: string; flag: string; role: string }[] = [];
+  for (const q of SIDE_QUESTS) {
+    q.steps.forEach((s) => out.push({ chain: q.id, flag: s.flag, role: 'step' }));
+    (q.helperSay ?? []).forEach((h) => h.setFlag && out.push({ chain: q.id, flag: h.setFlag, role: 'helper' }));
+    out.push({ chain: q.id, flag: q.claimedFlag, role: 'claimed' });
+    out.push({ chain: q.id, flag: q.keepsakeFlag, role: 'keepsake' });
+  }
+  return out;
 }

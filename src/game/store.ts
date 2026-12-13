@@ -58,7 +58,7 @@ import { effWord } from './types';
 import { WEATHER_LABEL, WEATHER_OPEN } from './weather';
 import { stockForShop } from './shopStock';
 import { ruleById } from './wardenRule';
-import { KETTLE_QUEST, giverLines, questStep } from './sidequest';
+import { SIDE_QUESTS, giverLines, questStep, type SideQuest } from './sidequest';
 
 /** The pre-slot single autosave, copied into a slot the first time v0.17 runs. */
 export const LEGACY_SAVE_KEY = 'wildsign-save-v1';
@@ -188,6 +188,11 @@ export interface BattleState {
   queue: string[];
   phase: 'busy' | 'choose' | 'bag' | 'party' | 'over';
   mustSwitch: boolean;
+  /**
+   * 0.76.215: the side-quest chain this battle belongs to, if any. Battle-local: never saved, so a reload
+   * mid-fight cannot leave a marker that blocks a chain.
+   */
+  questFight?: string;
   /** 0.76.201: turns taken while a Warden rule is live, and whether a one-shot rule has been spent. */
   ruleTurn?: number;
   ruleSpent?: boolean;
@@ -230,6 +235,8 @@ function sanitiseSave(data: SaveData): SaveData {
     textSpeed: Number.isFinite(speed) ? Math.max(0, Math.min(3, speed)) : 1,
     reducedMotion: !!data.settings?.reducedMotion,
   };
+  // 0.76.215: the chain fight marker used to be a save flag. Drop any copy a 0.76.214 save still carries.
+  if (data.flags) delete data.flags.questKettleFighting;
   const savedAt = Number(data.savedAt);
   if (Number.isFinite(savedAt) && savedAt > 0) data.savedAt = savedAt;
   else delete data.savedAt;
@@ -992,64 +999,72 @@ export class Game {
     return changed?.lines ?? obj.lines ?? ['...'];
   }
 
-  /** 0.76.214: the first side-quest chain. One giver, one helper, one fight, one reward, once. */
-  talkQuest(id: string): void {
-    const q = KETTLE_QUEST;
+  /** 0.76.215: any side-quest giver or helper answers here, from the chain list, not from one chain. */
+  talkQuest(obj: Interactable): void {
+    const q = SIDE_QUESTS.find((c) => c.giver === obj.id || (!!c.helper && c.helper === obj.id));
+    if (!q) return;
     const step = questStep(q, this.s.flags);
-    if (id === q.giver) {
-      if (step < q.steps.length) {
-        // Say the step the player is on, then mark it done, so the first talk opens with the first line.
-        const lines = giverLines(q, this.s.flags, []);
-        this.s.flags[q.steps[step].flag] = true;
-        this.say(lines, { name: 'Old Merrit' });
-        return;
-      }
-      if (!this.s.flags[q.claimedFlag]) {
-        this.s.flags[q.claimedFlag] = true;
-        this.s.flags[q.keepsakeFlag] = true;
-        this.giveItem(q.rewardItem, 1);
-        this.say(
-          [...giverLines(q, this.s.flags, []), `You received ${ITEMS[q.rewardItem as keyof typeof ITEMS].name}.`],
-          { name: 'Old Merrit' },
-        );
-        return;
-      }
-      this.say(['That kettle is back on the hook. The town is quiet again.', 'You did that.'], { name: 'Old Merrit' });
+    if (!!q.helper && q.helper === obj.id) {
+      const entry = (q.helperSay ?? []).find((h) => h.atStep === step) ?? (q.helperSay ?? [])[0];
+      if (!entry) return;
+      const lines = [...entry.say];
+      if (entry.setFlag) this.s.flags[entry.setFlag] = true;
+      this.say(lines, { name: obj.name ?? 'Helper' });
       return;
     }
-    // The helper names the next place in plain words.
-    if (id === q.helper) {
-      if (step === 0) {
-        this.say(['A kettle? Ask Old Merrit.', 'He stands by the square in Alder Hollow.'], { name: 'Pip' });
+    if (step < q.steps.length) {
+      // Say the step the player is on, then mark it done, so the first talk opens with the first line.
+      const lines = [...q.steps[step].say];
+      this.s.flags[q.steps[step].flag] = true;
+      // A chain with no fight hands over its reward on the last step, in the same talk.
+      const last = step === q.steps.length - 1;
+      if (last && !q.trainer) {
+        this.grantQuestReward(q, lines, obj.name ?? 'Giver');
         return;
       }
-      if (step === 1) {
-        this.s.flags[q.steps[1].flag] = true;
-        this.say(['I saw it. Pell took it to the mill.', 'Ask Pell. Pell likes a fight first.'], { name: 'Pip' });
-        return;
-      }
-      this.say(['Pell is at the mill, east of the square.'], { name: 'Pip' });
+      this.say(lines, { name: obj.name ?? 'Giver' });
+      return;
     }
+    if (!this.s.flags[q.claimedFlag]) {
+      this.grantQuestReward(q, giverLines(q, this.s.flags, []), obj.name ?? 'Giver');
+      return;
+    }
+    this.say(q.afterLines ?? ['You did that.'], { name: obj.name ?? 'Giver' });
   }
 
-  /** The chain's one fight. The marker is what tells a chain win from a free walk-up. */
-  startQuestFight(def: TrainerDef): void {
-    this.s.flags[KETTLE_QUEST.fightFlag] = true;
-    this.say(['Pell puts the kettle down.', 'Fight me for it. One round.'], {
-      name: 'Pell',
-      onDone: () => this.startTrainerBattle(def),
+  /** Hand over the chain's one reward, once, and keep the keepsake flag. */
+  private grantQuestReward(q: SideQuest, lines: string[], name: string): void {
+    this.s.flags[q.claimedFlag] = true;
+    this.s.flags[q.keepsakeFlag] = true;
+    this.giveItem(q.rewardItem, 1);
+    const item = ITEMS[q.rewardItem as keyof typeof ITEMS];
+    this.say([...lines, `You received ${item ? item.name : q.rewardItem}.`], { name });
+  }
+
+  /**
+   * A chain's one fight. 0.76.215: the marker lives in the battle, not the save, so a reload mid-fight cannot
+   * leave a flag that blocks the chain.
+   */
+  startQuestFight(q: SideQuest, def: TrainerDef): void {
+    this.say(q.fightLines ?? ['One round.'], {
+      name: def.name,
+      onDone: () => {
+        this.startTrainerBattle(def);
+        if (this.battle) this.battle.questFight = q.id;
+      },
     });
   }
 
   talkTo(obj: Interactable): void {
-    // 0.76.214: the side-quest chain speaks first, so its words are never mixed with small talk, and its
-    // one fight starts from the chain and from nowhere else.
-    if (obj.id === KETTLE_QUEST.giver || obj.id === KETTLE_QUEST.helper) {
-      this.talkQuest(obj.id);
+    // 0.76.215: any side-quest giver or helper speaks first, so its words are never mixed with small talk, and a
+    // chain fight starts from the chain and from nowhere else.
+    if (obj && SIDE_QUESTS.some((c) => c.giver === obj.id || (!!c.helper && c.helper === obj.id))) {
+      this.talkQuest(obj);
       return;
     }
-    if (obj.kind === 'trainer' && obj.trainer?.id === KETTLE_QUEST.trainer && questStep(KETTLE_QUEST, this.s.flags) === 2) {
-      this.startQuestFight(obj.trainer);
+    const fightQuest = obj?.kind === 'trainer' ? SIDE_QUESTS.find((c) => !!c.trainer && c.trainer === obj.trainer?.id) : undefined;
+    if (fightQuest && obj.trainer && questStep(fightQuest, this.s.flags) === fightQuest.steps.length - 1) {
+      this.startQuestFight(fightQuest, obj.trainer);
       return;
     }
     // Every person, trainer, shop and script gets a small voice blip. Signs and
@@ -2275,10 +2290,11 @@ export class Game {
   }
 
   private finishBattle(result: 'win' | 'lose' | 'run' | 'caught' | 'spared'): void {
-    // 0.76.214: a lost or fled chain fight leaves the chain where it was; only a win moves it.
-    if (result !== 'win' && this.s.flags[KETTLE_QUEST.fightFlag]) delete this.s.flags[KETTLE_QUEST.fightFlag];
+    // 0.76.215: a lost or fled chain fight leaves the chain where it was; only a win moves it. The marker is
+    // battle-local, so there is no save flag to clear here.
     const b = this.battle;
     if (!b) return;
+    if (result !== 'win') delete b.questFight;
     b.phase = 'over';
     const lines: string[] = [];
     let title = '';
@@ -2291,11 +2307,12 @@ export class Game {
         subtitle = `You defeated ${b.trainer.title ?? 'Trainer'} ${b.trainer.name}.`;
         this.s.money += b.trainer.reward;
         this.s.flags[`beat_${b.trainer.id}`] = true;
-        // 0.76.214: a chain fight moves the chain, and only when it is won.
-        if (b.trainer.id === KETTLE_QUEST.trainer && this.s.flags[KETTLE_QUEST.fightFlag]) {
-          this.s.flags[KETTLE_QUEST.steps[2].flag] = true;
-          delete this.s.flags[KETTLE_QUEST.fightFlag];
-          lines.push('Pell hands the kettle over.');
+        // 0.76.215: a chain fight moves its chain, and only when it is won. The marker is battle-local.
+        const won = SIDE_QUESTS.find((c) => c.id === b.questFight);
+        if (won && b.trainer.id === won.trainer) {
+          this.s.flags[won.steps[won.steps.length - 1].flag] = true;
+          delete b.questFight;
+          lines.push(won.id === 'kettle' ? 'Pell hands the kettle over.' : 'The fight is won.');
         }
         if (b.rematchTier) {
           this.s.flags[`rematch_${b.trainer.id}`] = b.rematchTier;

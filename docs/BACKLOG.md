@@ -141,3 +141,13 @@ the current milestone, P2 next, P3 later.
   - Data: `src/game/sidequest.ts`. Flags: `questKettle*` in the save. Journal: chapter `side-quests` in
     `src/game/journal.ts`. Store glue: `talkQuest`, `startQuestFight` and the win hook in `store.ts`.
   - Tests: two blocks in `scripts/act-pass.ts` (full chain; lost fight and second claim).
+
+- **BL-035** The second side-quest chain: Odda’s count (done in 0.76.215). It proves the chain list repeats.
+  - Giver: Foreman Odda, the Slagmoor yard (`slagmoor`), a person already written there.
+  - Step 1 `questLedgerCounted`: Odda says half the stacks are down and asks for a count.
+  - Step 2 `questLedgerTold`: the player reports the count; the reward is handed over in the same talk.
+  - Reward: one Dry Press-Board, once (`questLedgerClaimed`), plus the keepsake flag `questLedgerDone`.
+  - No fight, no helper. Data: `LEDGER_QUEST` in `src/game/sidequest.ts`; journal goals in the `side-quests` chapter.
+  - Tests: the two-step run and the second claim, plus the line-length and flag-ownership test in `scripts/act-pass.ts`.
+
+- **BL-036** The journal shows a started side-quest chapter first (0.76.215). A chain nobody has started stays hidden.

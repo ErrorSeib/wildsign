@@ -1,3 +1,18 @@
+## [0.76.215] — Chains that survive a reload, and a second chain
+
+### Changed
+- The marker that tells a chain fight from a free walk-up now lives in the battle, not in the save. A reload
+  mid-fight cannot leave a flag behind, and a 0.76.214 save that still carries `questKettleFighting` has it dropped
+  when the save is read.
+- The journal shows the `side-quests` chapter once a chain has been started and not finished, so the player can see
+  the chain they are on without waiting for every stage chapter.
+
+### Added
+- Odda's count, a second chain from the same list: Foreman Odda in the Slagmoor yard, two steps, no fight, one Dry
+  Press-Board once.
+- A test that every chain line stays under 40 characters, and that every flag a chain names belongs to that chain.
+- Tests for a reload mid-fight and for the second chain's two claims.
+
 ## [0.76.214] — The first side-quest chain
 
 ### Added

@@ -216,6 +216,9 @@ export const CHAPTERS: Chapter[] = [
       { id: 'kettle-ask', label: 'Ask Pip by the west millrace', flag: 'questKettleAsked' },
       { id: 'kettle-fight', label: 'Win the fight Pell asks for at the mill', flag: 'questKettleFought' },
       { id: 'kettle-done', label: 'Take the kettle back to Old Merrit', flag: 'questKettleDone' },
+      // 0.76.215: the second chain, from the same list. Two steps, no fight, one reward.
+      { id: 'ledger-count', label: 'Count the stacks for Foreman Odda', flag: 'questLedgerCounted' },
+      { id: 'ledger-done', label: 'Tell Foreman Odda the count', flag: 'questLedgerDone' },
     ],
   },
 ];
@@ -265,7 +268,15 @@ export interface JournalState {
  */
 export function journalState(ctx: JournalContext): JournalState {
   const chapters = CHAPTERS.length ? CHAPTERS : [{ id: 'empty', title: 'Journal', goals: [] }];
+  // 0.76.215: a side-quest chain the player has started is what the player is doing, so the journal shows that
+  // chapter, even though the stage chapters come first. A chain nobody has started stays out of the way.
+  const started = chapters.find((c) => {
+    if (c.id !== 'side-quests') return false;
+    const goals = evaluate(c.goals, ctx);
+    return goals.some((g) => g.done) && goals.some((g) => !g.done);
+  });
   const active =
+    started ??
     chapters.find((c) => evaluate(c.goals, ctx).some((g) => !g.done)) ??
     chapters[chapters.length - 1];
   const goals = evaluate(active.goals, ctx);

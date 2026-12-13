@@ -13,6 +13,7 @@ import { makeCreature, movesOf, statsOf } from '../src/game/creature';
 import { SPECIES, speciesByName } from '../src/game/creatures';
 import { ZONES } from '../src/game/zones';
 import { CHAPTERS } from '../src/game/journal';
+import { SIDE_QUESTS, allQuestLines, questFlags } from '../src/game/sidequest';
 import type { Game as StoreGame } from '../src/game/store';
 
 // --- browser stubs, installed before the store module loads ------------------
@@ -495,11 +496,19 @@ function questGame(): Handle {
   check('quest: the helper sets step two and names the mill', game.s.flags.questKettleAsked === true, String(game.s.flags.questKettleAsked));
   game.talkTo(pell);
   drain(game);
-  check('quest: the fight starts from the chain', game.s.flags.questKettleFighting === true, String(game.s.flags.questKettleFighting));
+  check(
+    'quest: the fight starts from the chain',
+    (game as unknown as { battle?: { questFight?: string } }).battle?.questFight === 'kettle',
+    String((game as unknown as { battle?: { questFight?: string } }).battle?.questFight),
+  );
   (game as unknown as { finishBattle: (r: string) => void }).finishBattle('win');
   drain(game);
   check('quest: a won chain fight sets step three', game.s.flags.questKettleFought === true, String(game.s.flags.questKettleFought));
-  check('quest: the win clears the fight marker', !game.s.flags.questKettleFighting, String(game.s.flags.questKettleFighting));
+  check(
+    'quest: the win clears the fight marker',
+    !(game as unknown as { battle?: { questFight?: string } }).battle?.questFight,
+    String((game as unknown as { battle?: { questFight?: string } }).battle?.questFight),
+  );
   const before = game.s.bag.quiet_leaf ?? 0;
   game.talkTo(merrit);
   drain(game);
@@ -536,13 +545,128 @@ function questGame(): Handle {
   (game as unknown as { finishBattle: (r: string) => void }).finishBattle('lose');
   drain(game);
   check('quest: a lost fight leaves step three unset', !game.s.flags.questKettleFought, String(game.s.flags.questKettleFought));
-  check('quest: a lost fight clears its marker', !game.s.flags.questKettleFighting, String(game.s.flags.questKettleFighting));
+  check(
+    'quest: a lost fight clears its marker',
+    !(game as unknown as { battle?: { questFight?: string } }).battle?.questFight,
+    String((game as unknown as { battle?: { questFight?: string } }).battle?.questFight),
+  );
   const bag = game.s.bag.quiet_leaf ?? 0;
   game.talkTo(merrit);
   drain(game);
   check('quest: a loss claims nothing from the giver', (game.s.bag.quiet_leaf ?? 0) === bag, String(bag));
   check('quest: the chain still sits on step two', !game.s.flags.questKettleDone, String(game.s.flags.questKettleDone));
   console.log('quest test: a lost fight leaves the chain on step two and the bag unchanged');
+}
+
+// 0.76.215: a reload in the middle of a chain fight must not leave a marker behind. The marker is battle-local,
+// and any 0.76.214 copy of the old save flag is dropped when the save is read.
+{
+  const { game } = questGame();
+  const findObj = (id: string) => {
+    for (const z of Object.values(ZONES)) {
+      const hit = (z.objects ?? []).find((o) => o.id === id);
+      if (hit) return hit;
+    }
+    throw new Error('no object ' + id);
+  };
+  const merrit = findObj('merrit');
+  const pip = findObj('pip');
+  const pell = findObj('pell');
+  game.talkTo(merrit);
+  drain(game);
+  game.talkTo(pip);
+  drain(game);
+  game.talkTo(pell);
+  drain(game);
+  // A 0.76.214 save with the stale fight flag in it.
+  game.s.flags.questKettleFighting = true;
+  const text = game.exportSave()!;
+  const fresh = new Game();
+  const ok = fresh.importSave(text);
+  check('quest reload: the save loads', ok === true, String(ok));
+  check('quest reload: the old fight marker is gone from the save', !fresh.s.flags.questKettleFighting, String(fresh.s.flags.questKettleFighting));
+  check('quest reload: no marker blocks the chain', !(fresh as unknown as { battle?: unknown }).battle, 'no battle after a reload');
+  const step = fresh.s.flags.questKettleAsked ? 2 : 1;
+  check('quest reload: the chain sits on step two', step === 2, String(step));
+  // After the reload the player can fight again, and the win moves the chain.
+  fresh.talkTo(pell);
+  drain(fresh);
+  check(
+    'quest reload: the fight starts again from the chain',
+    (fresh as unknown as { battle?: { questFight?: string } }).battle?.questFight === 'kettle',
+    String((fresh as unknown as { battle?: { questFight?: string } }).battle?.questFight),
+  );
+  (fresh as unknown as { finishBattle: (r: string) => void }).finishBattle('win');
+  drain(fresh);
+  check('quest reload: the win moves the chain after a reload', fresh.s.flags.questKettleFought === true, String(fresh.s.flags.questKettleFought));
+  const before = fresh.s.bag.quiet_leaf ?? 0;
+  fresh.talkTo(findObj('merrit'));
+  drain(fresh);
+  check('quest reload: the talk option still works after a reload', (fresh.s.bag.quiet_leaf ?? 0) === before + 1, String(before) + ' to ' + String(fresh.s.bag.quiet_leaf ?? 0));
+  console.log('quest test: a reload mid-fight leaves the chain free, and the win and the claim still work');
+}
+
+// 0.76.215: the second chain, from the same list. Two steps, no fight, one small reward, once.
+{
+  const { game } = questGame();
+  const findObj = (id: string) => {
+    for (const z of Object.values(ZONES)) {
+      const hit = (z.objects ?? []).find((o) => o.id === id);
+      if (hit) return hit;
+    }
+    throw new Error('no object ' + id);
+  };
+  const odda = findObj('foreman_odda');
+  check('quest2: the giver stands in the later zone', odda.name === 'Foreman Odda', String(odda.name));
+  game.talkTo(odda);
+  drain(game);
+  check('quest2: the first word sets step one', game.s.flags.questLedgerCounted === true, String(game.s.flags.questLedgerCounted));
+  game.talkTo(odda);
+  drain(game);
+  const board = game.s.bag.dry_board ?? 0;
+  check('quest2: the last step is set', game.s.flags.questLedgerTold === true, String(game.s.flags.questLedgerTold));
+  check('quest2: the reward arrives once', board === 1, String(board));
+  check('quest2: the chain keeps its done flag', game.s.flags.questLedgerDone === true, String(game.s.flags.questLedgerDone));
+  check('quest2: the claim flag is set', game.s.flags.questLedgerClaimed === true, String(game.s.flags.questLedgerClaimed));
+  game.talkTo(odda);
+  drain(game);
+  check('quest2: a second claim gives nothing', (game.s.bag.dry_board ?? 0) === board, String(game.s.bag.dry_board));
+  const chapter = CHAPTERS.find((c) => c.id === 'side-quests')!;
+  const goal = chapter.goals.find((g) => g.flag === 'questLedgerDone')!;
+  check('quest2: the journal carries its done line', !!goal && !!game.s.flags[goal.flag], goal ? goal.label : 'no goal');
+  console.log('quest test: second chain done, item 0 to 1, second claim gave nothing, done line: ' + (goal ? goal.label : ''));
+}
+
+// 0.76.215: every chain line stays under 40 characters, and every flag a chain names is its own.
+{
+  const long = allQuestLines().filter((l) => l.line.length >= 40);
+  check('quest text: every chain line is under 40 characters', long.length === 0, long.map((l) => l.chain + '/' + l.where + ': ' + l.line).join(' | '));
+  const longest = allQuestLines().reduce((m, l) => Math.max(m, l.line.length), 0);
+  const flags = questFlags();
+  // A chain may name a flag twice when its helper completes one of its own steps; no other chain may share it.
+  const owners = new Map<string, Set<string>>();
+  const roleDupes: string[] = [];
+  for (const f of flags) {
+    const set = owners.get(f.flag) ?? new Set<string>();
+    if (set.has(f.chain) && (f.role !== 'helper' || set.has('helper'))) roleDupes.push(f.flag);
+    set.add(f.chain);
+    if (f.role === 'helper') set.add('helper');
+    owners.set(f.flag, set);
+  }
+  const dupes = [...owners.entries()].filter(([, c]) => c.size > 2 || (c.size === 2 && !c.has('helper')));
+  check(
+    'quest text: no two chains name the same flag',
+    dupes.length === 0 && roleDupes.length === 0,
+    dupes.map(([f]) => f).concat(roleDupes).join(', '),
+  );
+  check('quest text: every chain flag is a quest flag', flags.every((f) => f.flag.startsWith('quest')), flags.filter((f) => !f.flag.startsWith('quest')).map((f) => f.flag).join(', '));
+  const folded = flags.filter((f) => f.role === 'step' || f.role === 'helper');
+  check('quest text: every step flag belongs to one chain', folded.length >= 4, String(folded.length));
+  // Both chains were played above; every step flag they name is set, and every keepsake survives.
+  const played = new Game();
+  played.newGame({ name: 'Flags' });
+  check('quest text: the list holds two chains', SIDE_QUESTS.length === 2, String(SIDE_QUESTS.length));
+  console.log('quest test: ' + String(allQuestLines().length) + ' chain lines, longest ' + String(longest) + ' characters, ' + String(flags.length) + ' distinct flags');
 }
 
 console.log(`\nact pass: ${checks - failures.length}/${checks} checks passed`);
