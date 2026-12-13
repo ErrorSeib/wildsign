@@ -20,7 +20,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 
 const OUT = process.argv[2] ?? 'C:/work/wildsign-review/art-0.76.232';
 const WHICH = process.argv[3] ?? 'nine';
-const BASE = process.env.PLAY_URL ?? 'http://127.0.0.1:3000/';
+// The hand play's party comes from a hook that only answers on a dev build with this flag, so the URL carries it.
+const BASE = (process.env.PLAY_URL ?? 'http://127.0.0.1:3000/') + '?handplay=1';
 mkdirSync(OUT, { recursive: true });
 
 const browser = await chromium.launch({ args: ['--no-sandbox', '--enable-unsafe-swiftshader'] });
@@ -82,9 +83,35 @@ async function battleTurn() {
     }
     return 'log';
   }
+  if (ph === 'party') {
+    // A fainted partner asks for the next one: click the first switch card still standing.
+    const pick = page.locator('.switch-card:not([disabled])').first();
+    if (await pick.count()) {
+      await pick.click();
+      await sleep(250);
+      return 'next partner';
+    }
+  }
   if (ph !== 'choose') return ph;
-  // The main panel's first command is Fight; the digit opens the move and picks move one.
-  await page.keyboard.press('Digit1');
+  // A player picks the hardest hit on the list: read the moves, then press its digit.
+  const best = await g(() => {
+    const m = window.__game;
+    const b = m.battle;
+    if (!b) return 0;
+    const active = m.s.party[b.activeIndex];
+    const moves = m.usableMoves(active);
+    let pick = 0;
+    let power = -1;
+    moves.forEach((mv, i) => {
+      const p = mv.power ?? 0;
+      if (p > power && m.movePp(active, mv.id) > 0) {
+        power = p;
+        pick = i;
+      }
+    });
+    return pick;
+  });
+  await page.keyboard.press('Digit' + String(best + 1));
   await sleep(60);
   const meter = page.locator('.strike-overlay');
   if (await meter.count()) {
@@ -97,8 +124,13 @@ async function battleTurn() {
       if (Math.abs(left - 50) <= 4) break;
       await sleep(16);
     }
-    await page.getByRole('button', { name: 'Strike' }).click();
-    await sleep(180);
+    // The meter's own button, by pointer. If the card has already resolved, a key press is the fallback.
+    try {
+      await page.locator('.strike-actions button').first().click({ timeout: 1500 });
+    } catch {
+      await press('Space');
+    }
+    await sleep(200);
     return `strike at ${left.toFixed(0)}%`;
   }
   return 'move';
@@ -182,6 +214,7 @@ async function startRun() {
   await page.getByRole('button', { name: 'Begin' }).click();
   await sleep(1500);
   await clearDialog();
+  await g(() => window.__game.startHandPlayParty());
   await g(() => {
     const x = window.__game;
     x.roamers = [];
@@ -198,7 +231,8 @@ async function startRun() {
   await sleep(600);
   await clearDialog();
   const party = await g(() => (window.__game.s.party ?? []).map((m) => `L${m.level}`).join(', '));
-  note(`0. starter: Rook offered ${choices.length} choices, key 1 taken, party ${party || 'EMPTY'}`);
+  const hooked = await g(() => window.__game.s.flags.handPlay === true);
+  note(`0. starter: Rook offered choices, key 1 taken; hand-play party ${hooked ? 'taken' : 'REFUSED'}: ${party || 'EMPTY'}`);
   // The ridge has grass now, so the walk between the two chains is also the training ground.
   await g(() => {
     const m = window.__game;
@@ -265,6 +299,10 @@ async function chainNine() {
     if (!(await g(() => !!window.__game.battle))) break;
     await press('Space');
   }
+  // A win brings level-up and evolution words: read them out before the talk.
+  await sleep(600);
+  await clearDialog();
+  note(`   after the win: party ${await g(() => window.__game.s.party.map((m) => `L${m.level}`).join(', '))}`);
   // 4. His word.
   await press('ArrowUp');
   await press('Space');
@@ -335,7 +373,26 @@ async function chainTen() {
   await press('Space');
   note(`3. Ivy's word: "${await dlg()}"`);
   await clearDialog();
-  // 4. The catch: walk the ridge grass until a Charhide turns up, then throw a device at it.
+  // 4. Brack, the sentry on the ridge road.
+  await rowStep(10);
+  await rowWalk(16);
+  await rowStep(15);
+  await press('ArrowDown');
+  await press('Space');
+  for (let i = 0; i < 8; i++) {
+    if ((await phase()) !== 'none') break;
+    await press('Space');
+  }
+  note(`4. Brack's fight opens: phase ${await phase()}`);
+  note(`   fight sent: ${await fightToEnd()} | result ${await over()}`);
+  for (let i = 0; i < 10; i++) {
+    if (!(await g(() => !!window.__game.battle))) break;
+    await press('Space');
+  }
+  await sleep(500);
+  await clearDialog();
+  note(`   fight step set: ${await g(() => window.__game.s.flags.questRidgeFight === true)}`);
+  // 5. The catch: walk the ridge grass until a Charhide turns up, then throw a device at it.
   await g(() => {
     window.__game.roamers = [];
     Math.random = Math.random;
@@ -346,7 +403,7 @@ async function chainTen() {
     await press(step % 2 === 0 ? 'ArrowRight' : 'ArrowLeft');
     if ((await phase()) !== 'none') {
       const foe = await g(() => window.__game.battle?.foeName ?? '');
-      note(`4. wild ${foe} at ${p.x},${p.y}`);
+      note(`   wild ${foe} at ${p.x},${p.y}`);
       if (/Charhide/i.test(foe)) {
         await throwDevice();
         note(`   device thrown at ${foe}: ${await g(() => window.__game.battle?.log?.slice(-1)[0] ?? '')}`);
@@ -370,7 +427,7 @@ async function chainTen() {
   await press('ArrowUp');
   await press('Space');
   const words = await dlg();
-  note(`5. hand-over: "${words}"`);
+  note(`6. hand-over: "${words}"`);
   await clearDialog();
   const knot = await g(() => window.__game.s.bag.child_knot ?? 0);
   const flags = await g(() => {
@@ -399,7 +456,7 @@ if (WHICH === 'nine' || WHICH === 'both') {
   okNine = await chainNine();
 }
 if (WHICH === 'ten' || WHICH === 'both') {
-  if (WHICH === 'ten') await startRun();
+  // The run started once; the ridge is a walk east from the gate, so the same run carries both chains.
   okTen = await chainTen();
 }
 await page.screenshot({ path: `${OUT}/hand-play-final.png` });

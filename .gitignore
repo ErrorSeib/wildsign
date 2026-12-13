@@ -17,3 +17,5 @@ qa-text/
 
 # frame-budget output (npm run perf:budget)
 perf-out/
+
+.perf-hand/

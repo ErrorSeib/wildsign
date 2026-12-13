@@ -91,10 +91,10 @@ export function propGrid(kind: DecorKind): Grid {
       rect(g, 6, 8, 4, 18, post);
       rect(g, 6, 8, 1, 18, lit);
       rect(g, 9, 8, 1, 18, dark);
-      // The shoulder: one step wider on the road side, where the bar meets it.
-      rect(g, 4, 12, 8, 3, post);
-      rect(g, 4, 12, 8, 1, lit);
-      rect(g, 4, 14, 8, 1, dark);
+      // 0.76.233: the shoulder sits to one side, not across the post, so the two do not read as a plus.
+      rect(g, 7, 12, 6, 3, post);
+      rect(g, 7, 12, 6, 1, lit);
+      rect(g, 7, 14, 6, 1, dark);
       // A stone footing so it stands on the moor.
       rect(g, 5, 24, 6, 2, '#57503f');
       break;

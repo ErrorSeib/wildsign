@@ -1,3 +1,20 @@
+## [0.76.233] — A real party for the hand play, a fight step, and the play in the gate
+
+### Added
+- A `fight` step kind for chains: a trainer whose defeat finishes the step, sharing one gate with the walk and catch
+  steps. The ridge chain uses it: Brack the sentry, after Ivy's word.
+- The hand play's party hook: `startHandPlayParty()` gives the driver a starter plus two caught creatures at levels a
+  player would have by the gate. It is off unless the page is a dev build opened with `?handplay=1`, and tests prove a
+  normal run is refused.
+- The hand play now runs inside the PERF gate, so a chain that cannot be played by hand fails a gate.
+
+### Changed
+- The gate post's shoulder sits to one side, so the post and its shoulder no longer read as a plus sign.
+
+### Fixed
+- The driver picks the hardest-hitting move and switches when a partner faints, so a fight is played out rather than
+  stalling on the first faint.
+
 ## [0.76.232] — The battle takes input, the post is square, and the ridge grows grass
 
 ### Added

@@ -9,6 +9,7 @@ import {
   speciesByName,
 } from './creatures';
 import { canFuse, fuseKeepers, missingKeepers } from './legendaries';
+import { HAND_PLAY_PARTY, handPlayAllowed } from './handPlay';
 import type { Creature } from './creature';
 import {
   clearStatus,
@@ -625,6 +626,26 @@ export class Game {
   healParty(): void {
     this.s.party.forEach(restCreature);
     this.touch();
+  }
+
+  /**
+   * 0.76.233: the hand play's party, for the driver only. Off unless the page is a dev build opened with
+   * `?handplay=1`, so a normal run can never reach it. Returns whether it ran.
+   */
+  startHandPlayParty(): boolean {
+    const search = typeof window === 'undefined' || !window.location ? '' : window.location.search;
+    const env = import.meta as unknown as { env?: { DEV?: boolean } };
+    if (!handPlayAllowed(search, env.env?.DEV === true)) return false;
+    for (const entry of HAND_PLAY_PARTY) {
+      const species = speciesByName(entry.species);
+      const creature = makeCreature(species.id, entry.level);
+      this.s.party.push(creature);
+      this.recordSeen(species.id);
+      this.recordCaught(species.id);
+    }
+    this.s.flags.handPlay = true;
+    this.touch();
+    return true;
   }
 
   useHealOn(uid: string): void {
@@ -1919,6 +1940,28 @@ export class Game {
     }
   }
 
+  /**
+   * 0.76.233: one gate for every step kind. A step counts only when it is the one in front of the player and its
+   * `requiresFlag` is set, so walk, catch and fight all wait for a helper's word in the same way.
+   */
+  private finishStep(kind: 'walk' | 'catch' | 'fight', subject: string | number): boolean {
+    for (const q of SIDE_QUESTS) {
+      const step = q.steps[questStep(q, this.s.flags)];
+      if (!step || step.kind !== kind) continue;
+      if (step.requiresFlag && !this.s.flags[step.requiresFlag]) continue;
+      const match =
+        kind === 'walk'
+          ? step.walkTo === subject
+          : kind === 'catch'
+            ? step.catchId === subject
+            : step.fightTrainer === subject;
+      if (!match) continue;
+      this.s.flags[step.flag] = true;
+      return true;
+    }
+    return false;
+  }
+
   /** Mark any chain step whose floor spot the player now stands on. */
   /** Returns true when a walk step just finished and spoke, so the step is not overwritten by the next tile. */
   private questWalk(): boolean {
@@ -1954,9 +1997,7 @@ export class Game {
     for (const q of SIDE_QUESTS) {
       for (const step of q.steps) {
         // 0.76.231: a catch only counts once the step allows it (the ridge chain wants the helper's word first).
-        if (step.kind === 'catch' && step.catchId === id && (!step.requiresFlag || this.s.flags[step.requiresFlag])) {
-          this.s.flags[step.flag] = true;
-        }
+        if (step.kind === 'catch' && step.catchId === id) this.finishStep('catch', id);
       }
     }
   }
@@ -2374,6 +2415,8 @@ export class Game {
         subtitle = `You defeated ${b.trainer.title ?? 'Trainer'} ${b.trainer.name}.`;
         this.s.money += b.trainer.reward;
         this.s.flags[`beat_${b.trainer.id}`] = true;
+        // 0.76.233: a chain step of kind 'fight' finishes when its trainer is beaten, and only then.
+        if (this.finishStep('fight', b.trainer.id)) lines.push('The fight is won.');
         // 0.76.215: a chain fight moves its chain, and only when it is won. The marker is battle-local.
         const won = SIDE_QUESTS.find((c) => c.id === b.questFight);
         if (won && b.trainer.id === won.trainer) {

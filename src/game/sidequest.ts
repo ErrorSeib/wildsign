@@ -18,8 +18,10 @@ export interface QuestStep {
   flag: string;
   /** What the giver says when this step is the one in front of the player. */
   say: string[];
-  /** How the step completes: a talk with the giver (the default), a walk onto a spot, or a catch. */
-  kind?: 'talk' | 'walk' | 'catch';
+  /** How the step completes: a talk with the giver (the default), a walk onto a spot, a catch, or a fight. */
+  kind?: 'talk' | 'walk' | 'catch' | 'fight';
+  /** For kind 'fight': the id of the trainer whose defeat finishes the step. */
+  fightTrainer?: string;
   /** For kind 'walk': the id of the spot the player must stand on. */
   walkTo?: string;
   /** 0.76.231: a walk or catch does not count until this flag is set, so a helper's word can come first. */
@@ -520,13 +522,23 @@ export const RIDGE_QUEST: SideQuest = {
       say: ['Ivy watches the ridge. Ask her where.', 'Beat her, and ask her where they den.'],
     },
     {
+      id: 'ridge-fight',
+      flag: 'questRidgeFight',
+      label: 'Beat Brack on the ridge road',
+      kind: 'fight',
+      fightTrainer: 'ridge_sentry',
+      // 0.76.233: a fight step waits for the word the same way a catch does.
+      requiresFlag: 'questRidgeWord',
+      say: ['Brack holds the road. None pass him.'],
+    },
+    {
       id: 'ridge-catch',
       flag: 'questRidgeCaught',
       label: 'Catch a Charhide under the shelf',
       kind: 'catch',
       catchId: CHARHIDE_ID,
-      // 0.76.231: the catch does not count before Ivy's word.
-      requiresFlag: 'questRidgeWord',
+      // 0.76.231: the catch does not count before Ivy's word, and not before Brack is beaten.
+      requiresFlag: 'questRidgeFight',
       say: ['The north shelf, out of the wind.'],
     },
   ],

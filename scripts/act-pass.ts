@@ -15,6 +15,7 @@ import { ZONES, blockedAt } from '../src/game/zones';
 import { journalState } from '../src/game/journal';
 import { SIDE_QUESTS, allQuestLines, questFlags, spotIsLive } from '../src/game/sidequest';
 import { RIM_FOG, rimFogStyle } from '../src/ui/rimFog';
+import { handPlayAllowed } from '../src/game/handPlay';
 import { readFileSync } from 'node:fs';
 import { journalState } from '../src/game/journal';
 import type { Game as StoreGame } from '../src/game/store';
@@ -1491,6 +1492,17 @@ function questGame(): Handle {
   game.talkTo(ivy);
   drain(game);
   check('quest10: the word counts after the fight', game.s.flags.questRidgeWord === true, String(game.s.flags.questRidgeWord));
+  // 0.76.233: the catch waits for the fight step, so the sentry is beaten first.
+  const brack = findObj('ridge_sentry');
+  game.player = { x: brack.x, y: brack.y - 1, dir: 'down' };
+  game.talkTo(brack);
+  drain(game);
+  for (let i = 0; i < 200 && game.battle && !game.battle.over; i++) {
+    game.useBattleMove(0);
+    drain(game);
+  }
+  game.endBattle();
+  check('quest10: the fight step opens the catch', game.s.flags.questRidgeFight === true, String(game.s.flags.questRidgeFight));
   catchOne();
   check('quest10: the catch counts after the word', game.s.flags.questRidgeCaught === true, String(game.s.flags.questRidgeCaught));
   game.talkTo(salter);
@@ -1544,6 +1556,61 @@ function questGame(): Handle {
   check('trainer talk: no party sends the player to Rook', !bare.battle && bare.zoneId === 'workshop', bare.zoneId);
   console.log('trainer test: a talk with no party gets words and no fight');
 }
+
+// 0.76.233: the hand play's party hook is off unless the page is a dev build with the flag, and the ridge chain's
+// fight step waits for Ivy's word like the catch does.
+{
+  check('hand play: the hook is off on a normal page', handPlayAllowed('', true) === false, 'no flag');
+  check('hand play: the hook is off on a built page', handPlayAllowed('?handplay=1', false) === false, 'built');
+  check('hand play: the hook answers on a dev page with the flag', handPlayAllowed('?handplay=1', true) === true, 'dev');
+  check('hand play: a near miss is refused', handPlayAllowed('?handplay=0', true) === false, 'x');
+  const bare = new Game();
+  bare.newGame({ name: 'No Hook' });
+  check('hand play: a normal run refuses the party', bare.startHandPlayParty() === false && bare.s.party.length === 0, String(bare.s.party.length));
+  const { game } = questGame();
+  const findObj = (id: string) => {
+    for (const z of Object.values(ZONES)) {
+      const hit = (z.objects ?? []).find((o) => o.id === id);
+      if (hit) return hit;
+    }
+    throw new Error('no object ' + id);
+  };
+  const brack = findObj('ridge_sentry');
+  check('fight step: the sentry stands on the ridge', brack.name === 'Brack' && brack.kind === 'trainer', String(brack.name));
+  game.zoneId = 'far_moor_ridge';
+  // The word is not given yet, so the fight cannot finish the step.
+  game.s.flags.questRidgeBriefed = true;
+  game.s.flags.questRidgeAsked = true;
+  game.player = { x: brack.x, y: brack.y - 1, dir: 'down' };
+  game.talkTo(brack);
+  drain(game);
+  for (let i = 0; i < 200 && game.battle && !game.battle.over; i++) {
+    game.useBattleMove(0);
+    drain(game);
+  }
+  check('fight step: the sentry can be beaten', !!game.battle?.over && game.battle.over.result === 'win', game.battle?.over?.result ?? 'none');
+  check('fight step: it cannot finish before the word', !game.s.flags.questRidgeFight, String(game.s.flags.questRidgeFight));
+  game.endBattle();
+  // A second run, this time with the word in hand: the same win now finishes the step.
+  const { game: armed } = questGame();
+  armed.zoneId = 'far_moor_ridge';
+  armed.s.flags.questRidgeBriefed = true;
+  armed.s.flags.questRidgeAsked = true;
+  armed.s.flags.questRidgeWord = true;
+  check('fight step: the word does not set it on its own', !armed.s.flags.questRidgeFight, String(armed.s.flags.questRidgeFight));
+  armed.player = { x: brack.x, y: brack.y - 1, dir: 'down' };
+  armed.talkTo(brack);
+  drain(armed);
+  for (let i = 0; i < 200 && armed.battle && !armed.battle.over; i++) {
+    armed.useBattleMove(0);
+    drain(armed);
+  }
+  armed.endBattle();
+  check('fight step: it finishes after the word', armed.s.flags.questRidgeFight === true, String(armed.s.flags.questRidgeFight));
+  armed.endBattle();
+  console.log('fight step: waits for the word, then finishes on the win');
+}
+
 
 console.log(`\nact pass: ${checks - failures.length}/${checks} checks passed`);
 console.log(

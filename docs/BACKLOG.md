@@ -250,3 +250,8 @@ the current milestone, P2 next, P3 later.
   a party that can win and the catch-by-device path.
 - **BL-112** A `fight` step kind: a trainer on the ridge who must be beaten for the step, sharing the code with the catch
   and walk steps. Planned for this pass, not built.
+- **BL-111** Chain ten still does not reach the reward by hand. It stops in Ivy's fight: the party falls to three
+  level 9-10 creatures, and the strike meter is often read late, so a hit lands at 0%. Next: read the meter every
+  frame and press in the band, or start the hand party two levels higher.
+- **BL-113** The hand party could stand at 17 and 17 so the ridge fights are winnable by hand without touching the
+  authored balance of the trainers.
