@@ -116,6 +116,8 @@ async function battleTurn(style = 'best') {
     moves.forEach((mv, i) => {
       const p = mv.power ?? 0;
       if (m.movePp(active, mv.id) <= 0) return;
+      // 0.76.245: a weaken needs a hit that deals damage. A status move has 0 power and would leave the foe untouched.
+      if (light && p <= 0) return;
       if (light ? p < power : p > power) {
         power = p;
         pick = i;
@@ -123,7 +125,26 @@ async function battleTurn(style = 'best') {
     });
     return pick;
   }, style);
-  await page.keyboard.press('Digit' + String(best + 1));
+  // 0.76.245: press the move card itself. A digit key can be swallowed, and a spent card is disabled, so the card is
+  // read first: its name, its PP and whether it takes a click.
+  let moveName = '';
+  const cards = page.locator('.move-btn');
+  const card = cards.nth(best);
+  if ((await cards.count()) > best) {
+    moveName = ((await card.locator('.move-name').first().textContent().catch(() => '')) ?? '').trim();
+    const pp = ((await card.locator('.move-pp').first().textContent().catch(() => '')) ?? '').trim();
+    const spent = (await card.getAttribute('class').catch(() => ''))?.includes('spent') ?? false;
+    const off = await card.isDisabled().catch(() => false);
+    if (spent || off) {
+      note(`   the move card ${best + 1} (${moveName || 'no name'}, pp ${pp || '?'}) takes no click; the fight waits`);
+      await press('Space');
+      await sleep(200);
+      return 'spent card';
+    }
+    await card.click();
+  } else {
+    await page.keyboard.press('Digit' + String(best + 1));
+  }
   await sleep(60);
   const meter = page.locator('.strike-overlay');
   if (await meter.count()) {
@@ -190,7 +211,7 @@ async function battleTurn(style = 'best') {
     await sleep(220);
     return 'risk roll';
   }
-  return 'move';
+  return moveName ? `move ${moveName}` : 'move';
 }
 
 /** Fights to the end, and says what it sent. */
@@ -291,8 +312,11 @@ async function weaken(foeMax) {
     if (ready === 'over') return `${st.hp}/${foeMax}`;
     // A high-level party kills with any hit, so a foe this low is thrown at, never struck again.
     if (st.hp <= 20) break;
-    await battleTurn('light');
+    const before = st.hp;
+    const said = await battleTurn('light');
     await sleep(80);
+    const after = await g(() => window.__game.battle?.foe.hp ?? 0);
+    note(`   turn: ${said}; foe ${before} -> ${after}`);
   }
   return await g((max) => {
     const b = window.__game.battle;
@@ -657,7 +681,9 @@ async function catchHere(species, flag) {
   note('   ' + foe + ' on the walk; going for the catch, not the win');
   const low = await weaken(foeMax);
   note(`   weakened ${foe} to ${low}`);
-  for (let t = 0; t < 8; t += 1) {
+  // 0.76.245: a throw at full HP is cheap (a device and a second), and the chance grows with every round the foe is hurt,
+  // so a foe the weaken could not touch still gets twenty tries.
+  for (let t = 0; t < 20; t += 1) {
     const ready = await turnReady();
     if (ready === 'over') break;
     await throwDevice().catch(() => {});
@@ -1220,8 +1246,8 @@ if (wantNine) {
 }
 // 0.76.237: `count` (its mill_rows walk will not take) and `mold` (a Cinderpup is rare) are held back until they play
 // by hand. They stay in the list, so one run of `old` still tries them.
-// 0.76.244: `mold` still out. Run on the first turn fixed the wipes, but the weaken does not land on the yard patch —
-// the Cinderpup stays at full HP and the throws miss. BL-115 carries the reading.
+// 0.76.245: `mold` still out. The move press now lands (`turn: move; foe 95 -> 88`), but the party's hits on a Cinderpup
+// are one or two points and the throws do not take it inside the gate's time. BL-115 carries the reading.
 const OLD_HOLD = new Set(['mold']);
 const oldResults = {};
 if (wantTen) {

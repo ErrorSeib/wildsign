@@ -1,3 +1,19 @@
+## [0.76.245] — The move is pressed on its card, and the log says what the press did
+
+### Fixed
+- A weaken pressed a digit key to pick its move, and the press could be swallowed: the fight took no turn and the foe
+  kept full HP (`weakened Wild Cinderpup to 95/95`, four turns of `95 -> 95`). The move is now pressed on its own card,
+  read first for its name, its PP and whether it is spent or disabled.
+- A light weaken now picks only moves that deal damage. A status move has 0 power and left the foe untouched.
+- Every weaken round is logged with the move, the foe's HP before and after, so a dead press shows up at once.
+
+### Changed
+- A catch makes twenty throw attempts instead of eight: a throw at full HP is cheap and the chance grows as the foe weakens.
+
+### Known
+- The prentice's mold is still out of `all`. The damage now lands, but the party's hits on a Cinderpup are one or two
+  points, so it stays near full HP and the throws do not take it inside the gate's time. BL-115 carries it.
+
 ## [0.76.244] — Run on the first turn, and a turn that waits for its choice
 
 ### Changed
