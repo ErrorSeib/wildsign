@@ -220,7 +220,8 @@ the current milestone, P2 next, P3 later.
 - **BL-061** The dead `counting_rows` spot is removed (0.76.225).
 - **BL-062** The next pass adds a new walkable place with two new people; see `chain-summary.md` for the chain rules.
 
-- **BL-063** `moor_side_road` is open east of Highfen: narrow lane, wide spot, leaning stone, signpost, and two people
+- **BL-097** `moor_side_road` is open east of Highfen: narrow lane, wide spot, leaning stone, signpost, and two people
   (Tam, Siskin) whose words hint at warm peat and a missing cart (0.76.226).
-- **BL-064** The chain for the side road: one walk spot at the leaning stone, one helper step with Siskin, reward
+- **BL-098** The chain for the side road: one walk spot at the leaning stone, one helper step with Siskin, reward
   from Tam. See `handoff.md` in the 0.76.226 review folder.
+- **BL-099** `quiet: true` marks a route that owes no trainer; the smoke and content checks read it (0.76.226).
