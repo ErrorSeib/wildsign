@@ -259,3 +259,9 @@ the current milestone, P2 next, P3 later.
   cannot finish: a beaten trainer does not open the battle again, and the catch that waits on his defeat never counts.
   Found by the hand play on 0.76.236 (`all-stops-at-ten-catch.txt`: `phase none`, `fight step set: false`, six Charhide
   caught with no knot). Fix: a road warden of its own for "The road past Brack"; trainer count 53 to 54.
+- **BL-115** Two older chains do not yet play by hand, so the hand play holds them back from the gate.
+  - `count` (Orla's count, `millrace_path`): the talk with Hollis sets its first step, but the walk onto `mill_rows`
+    at 8,15 does not set the second. The driver reaches the tile and the flag stays false.
+  - `mold` (the prentice's mold, `foundry_yard`): Cinderpup is one of seven creatures in the yard grass at weight 4, so
+    the sweep can run out before one turns up. Next: let the sweep cross both grass patches, and cap it with a clear
+    failure.

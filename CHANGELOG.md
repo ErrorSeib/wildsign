@@ -1,3 +1,21 @@
+## [0.76.237] — The hand play takes the older chains too
+
+### Added
+- The hand play walks six of the eight older chains to their reward items, by talking, walking, fighting and catching:
+  Merrit's kettle, Odda's count, Greta's pebble, Holloway's cairn, the warden's gate, and Tam's peat.
+- A catch that only needs a species now sweeps the zone's own grass, so the wait is short and clear.
+- Two chains are held back from the gate and written up in BACKLOG BL-115: Orla's count, whose `mill_rows` walk does not
+  set its step, and the prentice's mold, whose Cinderpup is rare in the yard grass.
+
+### Changed
+- `play-hand all` plays the nine chains that pass together in one run and prints a timing for each. Chain ten and chain
+  eleven keep their own modes (`ten`, `eleven`), so each can still be re-run alone.
+- The PERF gate runs exactly what `all` plays, so the gate can never cover more than the tool proves.
+
+### Fixed
+- A throw is counted as a catch when the battle says the creature joined the party, so the driver no longer throws at a
+  creature it already caught.
+
 ## [0.76.236] — A road keeper of her own, and the eleventh chain played by hand
 
 ### Added

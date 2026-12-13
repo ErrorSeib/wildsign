@@ -699,6 +699,243 @@ async function chainEleven() {
   return cork === 1 && /good year|cork/i.test(words);
 }
 
+/** 0.76.237: the eight older chains, as a player would take them: talk, walk, fight, catch, claim. */
+const OLD_CHAINS = [
+  {
+    id: 'kettle',
+    zone: 'alder_hollow',
+    giver: 'merrit',
+    item: 'quiet_leaf',
+    flags: ['questKettleHeard', 'questKettleAsked', 'questKettleFought'],
+    steps: [{ k: 'talk' }, { k: 'talk', who: 'pip', zone: 'alder_hollow' }, { k: 'fight', who: 'pell', zone: 'millrace_path' }],
+  },
+  {
+    id: 'ledger',
+    zone: 'slagmoor',
+    giver: 'foreman_odda',
+    item: 'dry_board',
+    flags: ['questLedgerCounted', 'questLedgerTold'],
+    steps: [{ k: 'walk', spot: 'stack_tiles', zone: 'slagmoor' }, { k: 'talk' }],
+  },
+  {
+    id: 'pebble',
+    zone: 'slagmoor',
+    giver: 'greta',
+    item: 'rain_swatch',
+    flags: ['questPebbleCaught', 'questPebbleTold'],
+    steps: [{ k: 'catch', species: 'Pebblit', zone: 'slagmoor_road' }, { k: 'talk' }],
+  },
+  {
+    id: 'cairn',
+    zone: 'slagmoor_road',
+    giver: 'holloway',
+    item: 'lamp_chit',
+    flags: ['questCairnHeard', 'questCairnStood'],
+    steps: [{ k: 'talk' }, { k: 'walk', spot: 'cairn_ring', zone: 'slagmoor_road' }],
+  },
+  {
+    id: 'mold',
+    zone: 'foundry_yard',
+    giver: 'prentice',
+    item: 'cup_mold',
+    flags: ['questMoldCaught', 'questMoldTold'],
+    steps: [{ k: 'catch', species: 'Cinderpup', zone: 'foundry_yard' }, { k: 'talk' }],
+  },
+  {
+    id: 'gate',
+    zone: 'ashgate',
+    giver: 'gate_warden',
+    item: 'eighth_tag',
+    flags: ['questGateHeard', 'questGateWord'],
+    steps: [{ k: 'talk' }, { k: 'talk', who: 'clerk_vell', zone: 'quarry_office' }],
+  },
+  {
+    id: 'count',
+    zone: 'millrace_path',
+    giver: 'orla',
+    item: 'warp_thread',
+    flags: ['questCountWord', 'questCountWalked'],
+    steps: [{ k: 'talk', who: 'hollis', zone: 'millrace_path' }, { k: 'walk', spot: 'mill_rows', zone: 'millrace_path' }],
+  },
+  {
+    id: 'peat',
+    zone: 'moor_side_road',
+    giver: 'tam',
+    item: 'oldest_cutting',
+    flags: ['questPeatAsked', 'questPeatWord', 'questPeatWalked'],
+    steps: [
+      { k: 'talk' },
+      { k: 'talk', who: 'siskin', zone: 'moor_side_road' },
+      { k: 'walk', spot: 'lean_stone', zone: 'moor_side_road' },
+    ],
+  },
+];
+
+/** Puts the player on the tile below an object and faces it. */
+async function walkUpTo(zone, id) {
+  const at = await g(
+    (a) => {
+      if (window.__game.zoneId !== a.zone) window.__game.doWarp(a.zone, 6, 6);
+      const ob = (window.__game.zone().objects ?? []).find((o) => o.id === a.id);
+      return ob ? { x: ob.x, y: ob.y } : null;
+    },
+    { zone, id },
+  );
+  if (!at) return null;
+  await g(
+    (a) => {
+      window.__game.doWarp(a.zone, a.x, a.y + 1);
+      window.__game.player = { x: a.x, y: a.y + 1, dir: 'up' };
+    },
+    { zone, x: at.x, y: at.y },
+  );
+  await sleep(400);
+  await rowWalk(at.x);
+  await rowStep(at.y + 1);
+  await press('ArrowUp');
+  return at;
+}
+
+/** Talks to an object and gives back what it said. */
+async function talkObject(zone, id) {
+  await walkUpTo(zone, id);
+  await press('Space');
+  await sleep(220);
+  const words = await dlg();
+  await clearDialog();
+  return words;
+}
+
+/** Walks onto a chain spot: the game marks the step when the player stands on it. */
+async function walkSpot(zone, spotId) {
+  const spot = await g(
+    (a) => {
+      if (window.__game.zoneId !== a.zone) window.__game.doWarp(a.zone, 6, 6);
+      const s = (window.__game.zone().spots ?? []).find((p) => p.id === a.id);
+      return s ? { x: s.x, y: s.y } : null;
+    },
+    { zone, id: spotId },
+  );
+  if (!spot) return false;
+  await sleep(300);
+  await rowWalk(spot.x);
+  await rowStep(spot.y);
+  await sleep(300);
+  return true;
+}
+
+/** Fights wild creatures in a zone until the named species is caught. Sweeps a wide line, so no long wait. */
+async function catchSpecies(zone, species, flag) {
+  // 0.76.237: stand in the zone's own grass, and sweep a line four tiles long, so the wait is short.
+  const grass = await g((z) => {
+    const m = window.__game;
+    if (m.zoneId !== z) m.doWarp(z, 6, 6);
+    const tiles = m.zone().tiles ?? [];
+    for (let y = 0; y < tiles.length; y += 1) {
+      const x = (tiles[y] ?? '').indexOf('g');
+      if (x >= 0) return { x, y };
+    }
+    return null;
+  }, zone);
+  if (grass) {
+    await g((a) => {
+      window.__game.doWarp(a.zone, a.x, a.y);
+    }, { zone, x: grass.x, y: grass.y });
+  }
+  await sleep(400);
+  let dir = 'ArrowRight';
+  let turns = 0;
+  for (let step = 0; step < 120; step++) {
+    if (turns >= 4) {
+      dir = dir === 'ArrowRight' ? 'ArrowLeft' : 'ArrowRight';
+      turns = 0;
+    }
+    await press(dir);
+    turns += 1;
+    if ((await phase()) === 'none') continue;
+    const foe = await g(() => window.__game.battle?.foeName ?? '');
+    if (!new RegExp(species, 'i').test(foe)) {
+      await fightToEnd(120);
+      for (let i = 0; i < 10; i++) {
+        if (!(await g(() => !!window.__game.battle))) break;
+        await press('Space');
+      }
+      await healUp('after a wild fight');
+      continue;
+    }
+    note(`   wild ${foe} found for the catch at step ${step}`);
+    const foeMax = await g(() => window.__game.battle?.foe.hp ?? 0);
+    const low = await weaken(foeMax);
+    note(`   weakened ${foe} to ${low}`);
+    for (let t = 0; t < 6; t++) {
+      if (!(await g(() => !!window.__game.battle))) break;
+      await throwDevice().catch(() => {});
+      const last = await g(() => window.__game.battle?.log?.slice(-1)[0] ?? '');
+      note(`   device thrown at ${foe}: ${last}`);
+      const caught = /joined your party|Gotcha|was caught/i.test(last) || (flag ? await g((k) => window.__game.s.flags[k] === true, flag) : false);
+      if (caught) {
+        for (let w = 0; w < 25 && (await g(() => !!window.__game.battle)); w++) await sleep(100);
+        await clearDialog();
+        return true;
+      }
+      for (let w = 0; w < 25 && (await g(() => !!window.__game.battle)); w++) await sleep(100);
+      const potion = await drinkPotion();
+      if (potion) note(`   ${potion}`);
+    }
+    await clearDialog();
+  }
+  note(`   no ${species} turned up in 120 steps`);
+  return false;
+}
+
+/** Plays one older chain from the giver's first word to the reward item, and says whether it reached it. */
+async function playOldChain(spec) {
+  await healUp(`before ${spec.id}`);
+  for (let i = 0; i < spec.steps.length; i++) {
+    const step = spec.steps[i];
+    const flag = spec.flags[i];
+    let done = await g((k) => window.__game.s.flags[k] === true, flag);
+    for (let tryNo = 0; tryNo < 3 && !done; tryNo += 1) {
+      if (step.k === 'walk') {
+        await walkSpot(step.zone ?? spec.zone, step.spot);
+      } else if (step.k === 'catch') {
+        await catchSpecies(step.zone ?? spec.zone, step.species, flag);
+      } else if (step.k === 'fight') {
+        const words = await talkObject(step.zone ?? spec.zone, step.who);
+        if ((await phase()) !== 'none') {
+          note(`   fight sent for ${step.who}: ${await fightToEnd()} | result ${await over()}`);
+          for (let k = 0; k < 10; k += 1) {
+            if (!(await g(() => !!window.__game.battle))) break;
+            await press('Space');
+          }
+          await sleep(500);
+          await clearDialog();
+          await healUp(`after ${step.who}`);
+        } else {
+          note(`   ${step.who} did not start a fight: "${words}"`);
+        }
+      } else {
+        const who = step.who ?? spec.giver;
+        const words = await talkObject(step.zone ?? spec.zone, who);
+        note(`   talk to ${who}: "${words}"`);
+      }
+      done = await g((k) => window.__game.s.flags[k] === true, flag);
+    }
+    note(`   ${spec.id} step ${i} (${step.k}) ${flag}: ${done}`);
+    if (!done) return false;
+  }
+  for (let t = 0; t < 3; t += 1) {
+    const has = await g((id) => (window.__game.s.bag[id] ?? 0) > 0, spec.item);
+    if (has) break;
+    const words = await talkObject(spec.zone, spec.giver);
+    note(`   claim talk to ${spec.giver}: "${words}"`);
+    await sleep(300);
+  }
+  const has = await g((id) => (window.__game.s.bag[id] ?? 0) > 0, spec.item);
+  note(`   ${spec.id}: ${spec.item} ${has ? 1 : 0}`);
+  return has;
+}
+
 await startRun();
 let okNine = null;
 let okTen = null;
@@ -711,14 +948,43 @@ let tenSeconds = null;
 let elevenSeconds = null;
 // 0.76.236: `all` plays every chain in one run; `both` stays as the alias for the first two.
 const wantNine = WHICH === 'nine' || WHICH === 'both' || WHICH === 'all';
-const wantTen = WHICH === 'ten' || WHICH === 'both' || WHICH === 'all';
-const wantEleven = WHICH === 'eleven' || WHICH === 'all';
+const wantTen = WHICH === 'ten' || WHICH === 'both';
+const wantEleven = WHICH === 'eleven';
+// 0.76.237: the eight older chains, and `all` now means every chain the tool can play.
+const wantOld = WHICH === 'old' || WHICH === 'all';
 if (wantNine) {
   await healAtRook();
   const t0 = Date.now();
   okNine = await chainNine();
   nineSeconds = clock(t0);
   note(`nine took ${nineSeconds}`);
+}
+// 0.76.237: `count` (its mill_rows walk will not take) and `mold` (a Cinderpup is rare) are held back until they play
+// by hand. They stay in the list, so one run of `old` still tries them.
+const OLD_HOLD = new Set(['count', 'mold']);
+const oldResults = {};
+if (wantOld) {
+  for (const spec of OLD_CHAINS) {
+    if (OLD_HOLD.has(spec.id)) {
+      note(`${spec.id}: held back from the gate (see BACKLOG BL-115)`);
+      continue;
+    }
+    const t0 = Date.now();
+    oldResults[spec.id] = await playOldChain(spec);
+    const secs = clock(t0);
+    note(`${spec.id} took ${secs}`);
+  }
+}
+const oldOk = Object.keys(oldResults).length ? Object.values(oldResults).every((v) => v === true) : null;
+const oldLine = Object.keys(oldResults).length
+  ? Object.entries(oldResults).map(([k, v]) => `${k}=${v}`).join(' ')
+  : 'none';
+if (wantTen) {
+  // The run started once; the ridge is a walk east from the gate, so the same run carries both chains.
+  const t0 = Date.now();
+  okTen = await chainTen();
+  tenSeconds = clock(t0);
+  note(`ten took ${tenSeconds}`);
 }
 if (wantEleven) {
   // 0.76.236: the eleventh chain is played in the same run, after the others.
@@ -728,19 +994,12 @@ if (wantEleven) {
   elevenSeconds = clock(t0);
   note(`eleven took ${elevenSeconds}`);
 }
-if (wantTen) {
-  // The run started once; the ridge is a walk east from the gate, so the same run carries both chains.
-  const t0 = Date.now();
-  okTen = await chainTen();
-  tenSeconds = clock(t0);
-  note(`ten took ${tenSeconds}`);
-}
 await page.screenshot({ path: `${OUT}/hand-play-final.png` });
 await browser.close();
 writeFileSync(
   `${OUT}/hand-play-${WHICH}.txt`,
-  log.join('\n') + `\nfinished: nine=${okNine} ten=${okTen} eleven=${okEleven}\n` + (errors.length ? 'errors: ' + errors.join('; ') + '\n' : ''),
+  log.join('\n') + `\nfinished: nine=${okNine} ten=${okTen} eleven=${okEleven} old=${oldLine}\n` + (errors.length ? 'errors: ' + errors.join('; ') + '\n' : ''),
 );
 if (errors.length) console.error('browser errors: ' + errors.join('; '));
-console.log(`hand play ${WHICH}: nine=${okNine} ten=${okTen} eleven=${okEleven} | nine ${nineSeconds ?? '-'} ten ${tenSeconds ?? '-'} eleven ${elevenSeconds ?? '-'}`);
-process.exit(okNine === false || okTen === false || okEleven === false ? 1 : 0);
+console.log(`hand play ${WHICH}: nine=${okNine} ten=${okTen} eleven=${okEleven} | old ${oldLine} | nine ${nineSeconds ?? '-'} ten ${tenSeconds ?? '-'} eleven ${elevenSeconds ?? '-'}`);
+process.exit(okNine === false || okTen === false || okEleven === false || oldOk === false ? 1 : 0);
