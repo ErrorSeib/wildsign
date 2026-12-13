@@ -235,6 +235,11 @@ async function fightToEnd(limit = 400) {
     }
     const sent = await battleTurn();
     if (seen[seen.length - 1] !== sent) seen.push(sent);
+    // 0.76.254: a player drinks when the partner in front is low, so a long Warden fight is not lost to attrition.
+    if (i % 3 === 2) {
+      const drank = await drinkPotion();
+      if (drank) note(`   ${drank}`);
+    }
     await sleep(60);
   }
   return seen.join(' > ');
@@ -1264,15 +1269,29 @@ const STORY_GOALS = [
   { id: 'partner', label: "Choose a partner in Rook's workshop", flag: 'starter' },
   { id: 'first-catch', label: 'Catch your first Undermon', counter: 'caught', atLeast: 1 },
   { id: 'full-team', label: 'Fill a team of six', counter: 'partySize', atLeast: 6 },
-  { id: 'warden', label: 'Beat a Warden in a standing battle', counter: 'warden' },
+  { id: 'warden', label: 'Beat a Warden in a standing battle', counter: 'warden', atLeast: 1 },
   { id: 'sigil-hollow', label: 'Earn the Hollow sigil', flag: 'sigilHollow' },
   { id: 'hatchling', label: 'Find the lost hatchling', flag: 'foundHatch' },
   { id: 'keeper', label: 'Catch one of the three Keepers', counter: 'keepers', atLeast: 1 },
   // 0.76.253: stage two, so the run says where chapter one ends and chapter two starts.
   { id: 'reach-slagmoor', label: 'Climb the road to Slagmoor', flag: 'visited_slagmoor' },
   { id: 'reach-cairn', label: 'Find the Cairn above the moor', flag: 'foundCairn' },
+  { id: 'serle', label: 'Get past Gate-warden Serle', flag: 'beat_serle' },
+  { id: 'moor-battles', label: 'Win five trainer battles', counter: 'trainersBeaten', atLeast: 5 },
+  { id: 'keepers', label: 'Catch all three Keepers', counter: 'keepers', atLeast: 3 },
+  { id: 'wildsign', label: 'Put the Keepers back together at the Cairn', flag: 'wildsignMade' },
+  { id: 'foundry', label: 'Open the Ashgate and take the Foundry Sigil', flag: 'sigilFoundry' },
   { id: 'juno', label: 'Beat Juno at the Millrace lock', flag: 'junoBeaten' },
 ];
+
+// 0.76.254: a counter aim with no threshold compared against `undefined` and read false for a catch that had happened. Every
+// counter aim must carry `atLeast`, and every aim must carry a flag or a counter, or the driver refuses to start.
+for (const aim of STORY_GOALS) {
+  if (!aim.flag && !aim.counter) throw new Error(`story aim ${aim.id} has no requirement`);
+  if (aim.counter && typeof aim.atLeast !== 'number') {
+    throw new Error(`story aim ${aim.id} reads the counter ${aim.counter} with no atLeast`);
+  }
+}
 
 const goalDone = (goal) =>
   g((o) => {
@@ -1282,6 +1301,10 @@ const goalDone = (goal) =>
     if (o.counter === 'caught') return (m.s.caught ?? []).length >= o.atLeast;
     if (o.counter === 'partySize') return (m.s.party ?? []).length >= o.atLeast;
     if (o.counter === 'keepers') return (m.keepersCaught ? m.keepersCaught() : 0) >= o.atLeast;
+    if (o.counter === 'trainersBeaten') {
+      // `beat_` keys are written only by a won trainer battle, which is the record the journal counts.
+      return Object.keys(f).filter((k) => k.startsWith('beat_')).length >= o.atLeast;
+    }
     if (o.counter === 'warden') {
       // The standing battle the story walks to: the trainer's own beat flag, read from the save.
       return !!f['beat_ridge_warden'];
@@ -1342,6 +1365,41 @@ async function storyCatchOne(zone) {
   }
   await clearDialog();
   return caught ? 'caught' : 'the throw did not take';
+}
+
+/**
+ * A trainer fight: talk, fight to the end, and read the trainer's own beat flag off the object. The talk is made three times
+ * when the first lands on nothing, because a page that is still settling can swallow it.
+ */
+async function storyFight(zone, who) {
+  await healUp(`before ${who}`);
+  const id = await g((a) => {
+    const m = window.__game;
+    if (m.zoneId !== a.zone) m.doWarp(a.zone, 6, 6);
+    const ob = (m.zone().objects ?? []).find((o) => o.id === a.who);
+    return ob?.trainer?.id ?? null;
+  }, { zone, who });
+  for (let tryNo = 0; tryNo < 3; tryNo += 1) {
+    const words = await talkObject(zone, who);
+    note(`   ${who} (talk ${tryNo + 1}): "${words}"`);
+    if ((await phase()) !== 'none') break;
+    await sleep(300);
+  }
+  if ((await phase()) === 'none') {
+    note(`   ${who} did not start a fight (trainer id ${id ?? 'none'})`);
+    return false;
+  }
+  const how = await fightToEnd();
+  note(`   ${who} fight: ${how} | result ${await over()}`);
+  for (let k = 0; k < 12; k += 1) {
+    if (!(await g(() => !!window.__game.battle))) break;
+    await press('Space');
+  }
+  await clearDialog();
+  await healUp(`after ${who}`);
+  const won = id ? await g((k) => window.__game.s.flags['beat_' + k] === true, id) : false;
+  note(`   ${who}: beat_${id ?? who} ${won}`);
+  return won;
 }
 
 async function playStory() {
@@ -1486,6 +1544,50 @@ async function playStory() {
   const cairnWords = await talkObject('cairn_hollow', 'the_cairn');
   note(`   the cairn: "${cairnWords}"`);
   await say('find the Cairn');
+
+  // 0.76.254: stage two.
+  await storyAt('ashgate');
+  await storyFight('ashgate', 'serle');
+  await say('get past Serle');
+  const fiveBattles = STORY_GOALS.find((a) => a.id === 'moor-battles');
+  for (const other of [
+    { zone: 'millrace_path', who: 'mira' },
+    { zone: 'millrace_path', who: 'wat' },
+    { zone: 'millrace_path', who: 'pell' },
+    { zone: 'millrace_path', who: 'sedge' },
+    { zone: 'ashgate', who: 'merrit' },
+  ]) {
+    if (await goalDone(fiveBattles)) break;
+    await storyFight(other.zone, other.who);
+    await say(`battles after ${other.who}`);
+  }
+  await say('five trainer battles');
+  for (const keeper of [
+    { zone: 'cairn_hollow', who: 'keeper_sunder' },
+    { zone: 'ashgate', who: 'keeper_wander' },
+  ]) {
+    await storyAt(keeper.zone);
+    const keeperWords = await talkObject(keeper.zone, keeper.who);
+    note(`   ${keeper.who}: "${keeperWords}"`);
+    if ((await phase()) !== 'none') {
+      const got = await catchHere(null, null);
+      note(`   ${keeper.who} catch: ${got}`);
+      for (let k = 0; k < 12; k += 1) {
+        if (!(await g(() => !!window.__game.battle))) break;
+        await press('Space');
+      }
+      await clearDialog();
+    }
+    await say(`catch ${keeper.who}`);
+  }
+  await say('all three keepers');
+  await storyAt('cairn_hollow');
+  const fuseWords = await talkObject('cairn_hollow', 'the_cairn');
+  note(`   the cairn again: "${fuseWords}"`);
+  await say('put the keepers back together');
+  await storyAt('foundry_yard');
+  await storyFight('foundry_yard', 'coyle');
+  await say('take the Foundry sigil');
 
   // The journal's own order, read back: the first goal that is not true is where the story stops.
   for (const goal of STORY_GOALS) {

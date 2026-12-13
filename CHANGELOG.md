@@ -1,3 +1,19 @@
+## [0.76.254] — Stage two plays to the Foundry Warden
+
+### Added
+- The story spec now throws at load when an aim has no requirement, or a counter aim has no `atLeast`. The old keeper aim
+  compared a counter against `undefined` and read false for a catch that had happened; that shape can no longer load.
+- Stage two is walked by hand: `serle` at the Ashgate, five trainer battles, the other two keepers (`Sunder`, `Wander`),
+  the Cairn fusion, and the Foundry Warden `coyle`.
+
+### Fixed
+- Every aim check in the story spec is strict. `warden` gained its missing `atLeast: 1` (the new check refused to load it).
+- A trainer fight starts with a rested party, and the fight loop tries a potion every third turn.
+
+### Tested
+- `story` completes `serle`, `moor-battles`, `keepers` (three of three) and `wildsign` (the Cairn fusion) in one run, and
+  stops at `foundry`: the party loses the `coyle` fight with four partners still standing.
+
 ## [0.76.253] — The keeper counts, and chapter one plays to its end
 
 ### Fixed
