@@ -7,7 +7,7 @@
  */
 
 import { ZONES, trainerClassOf } from './zones';
-import { SIDE_QUESTS } from './sidequest';
+import { SIDE_QUESTS, questStarted } from './sidequest';
 
 export type CounterKey =
   | 'caught'
@@ -248,6 +248,8 @@ export interface JournalState {
   total: number;
   /** 0.76.216: every list on show: the stage chapter first, then each started chain. */
   chapters: JournalState[];
+  /** 0.76.218: a finished chain folds to one line: its tick and its done line. */
+  folded: boolean;
 }
 
 /**
@@ -265,8 +267,7 @@ export function journalState(ctx: JournalContext): JournalState {
   const chains: JournalState[] = [];
   for (const q of SIDE_QUESTS) {
     const flags = ctx.flags;
-    const started =
-      q.steps.some((st) => !!flags[st.flag]) || !!flags[q.claimedFlag] || !!flags[q.keepsakeFlag];
+    const started = questStarted(q, flags);
     if (!started) continue;
     const goals: GoalProgress[] = q.steps.map((st) => ({
       id: st.id,
@@ -290,6 +291,8 @@ export function journalState(ctx: JournalContext): JournalState {
       done: goals.filter((g) => g.done).length,
       total: goals.length,
       chapters: [],
+      // 0.76.218: a finished chain folds to its done line, so a fourth and fifth chain still fit.
+      folded: goals.every((g) => g.done),
     });
   }
   const stageGoals = evaluate(stage.goals, ctx);
@@ -299,6 +302,10 @@ export function journalState(ctx: JournalContext): JournalState {
     done: stageGoals.filter((g) => g.done).length,
     total: stageGoals.length,
     chapters: [],
+    // The stage chapter is always open, whatever state it is in.
+    folded: false,
   };
-  return { ...stageState, chapters: [stageState, ...chains] };
+  // A finished chain shows one line: its last goal, the done line, already ticked.
+  const shown = chains.map((c) => (c.folded ? { ...c, goals: [c.goals[c.goals.length - 1]] } : c));
+  return { ...stageState, chapters: [stageState, ...shown] };
 }

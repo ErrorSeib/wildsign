@@ -168,3 +168,10 @@ the current milestone, P2 next, P3 later.
   - Chain spots draw a small gold floor mark on the floor layer; the mark never blocks a step.
   - Catch steps match on species id, so a rename is safe.
   - `CHAPTERS` no longer carries a static `side-quests` chapter; the journal builds each list from `SIDE_QUESTS`.
+
+- **BL-040** Folded chain lists, live spots, and a 35 character label limit (0.76.218).
+  - A finished chain folds to its done line; a live chain stays open; the stage chapter is always open and first.
+  - A spot draws only while a live chain names it, through `spotIsLive`, so a finished chain leaves no mark.
+  - `startedFlag` lets a walk-first chain count as started, which the mark and the journal both use.
+  - Open: the mark is hidden by the player at 1x, so only its left corners show. Next: a frame drawn outside the
+    sprite, or a marker above the head.

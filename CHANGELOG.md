@@ -1,3 +1,18 @@
+## [0.76.218] — Folded lists, live spots, and a label limit
+
+### Added
+- The journal folds a finished chain to one line: a tick and its done line. A live chain stays open, and the stage
+  chapter is always first and always open.
+- A chain records a `startedFlag`, set by the giver's first talk, so a chain whose first step is a walk still
+  counts as started.
+- A label test: every chain label is 35 characters or fewer, so no journal row can be clipped.
+- Tests: the fold rules, a spot that no chain names drawing nothing, a finished chain drawing nothing, and the
+  label limit.
+
+### Changed
+- A spot draws only while a live chain names it. An unnamed spot, or one whose chain is finished, draws nothing.
+- The journal's walk line is shorter: 'Win the fight Pell asks for'.
+
 ## [0.76.217] — A journal that fits, visible spots, and ids
 
 ### Changed

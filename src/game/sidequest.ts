@@ -60,6 +60,11 @@ export interface SideQuest {
   afterLines?: string[];
   /** The journal's done line for this chain. */
   doneLabel: string;
+  /**
+   * 0.76.218: set by the giver's first talk, so a chain whose first step is a walk or a catch can still
+   * be told apart from a chain nobody has started. Without it a walk spot could never light up.
+   */
+  startedFlag: string;
   steps: QuestStep[];
 }
 
@@ -74,6 +79,7 @@ export const KETTLE_QUEST: SideQuest = {
   claimedFlag: 'questKettleClaimed',
   keepsakeFlag: 'questKettleDone',
   doneLabel: 'Take the kettle back to Old Merrit',
+  startedFlag: 'questKettleHeard',
   fightLines: ['Pell puts the kettle down.', 'Fight me for it. One round.'],
   helperSay: [
     { atStep: 0, say: ['A kettle? Ask Old Merrit.', 'By the square. Alder Hollow.'] },
@@ -101,7 +107,7 @@ export const KETTLE_QUEST: SideQuest = {
     {
       id: 'kettle-won',
       flag: 'questKettleFought',
-      label: 'Win the fight Pell asks for at the mill',
+      label: 'Win the fight Pell asks for',
       say: ['Pell gave it back? Good.', 'Here. A Quiet Leaf, and my thanks.'],
     },
   ],
@@ -122,6 +128,7 @@ export const LEDGER_QUEST: SideQuest = {
   claimedFlag: 'questLedgerClaimed',
   keepsakeFlag: 'questLedgerDone',
   doneLabel: 'Report the count to Foreman Odda',
+  startedFlag: 'questLedgerBriefed',
   afterLines: ['The yard is counted and open.', 'Mind the loose slats on your way out.'],
   steps: [
     {
@@ -160,6 +167,7 @@ export const PEBBLE_QUEST: SideQuest = {
   claimedFlag: 'questPebbleClaimed',
   keepsakeFlag: 'questPebbleDone',
   doneLabel: 'Show Greta the Pebblit',
+  startedFlag: 'questPebbleBriefed',
   afterLines: ['That swatch is yours.', 'Keep it dry and it keeps the rain off.'],
   steps: [
     {
@@ -189,6 +197,26 @@ export function questStep(quest: SideQuest, flags: Record<string, unknown>): num
     step += 1;
   }
   return step;
+}
+
+/**
+ * 0.76.218: a spot is drawn only while a chain that names it is live: started, and that step not done.
+ * A spot no chain names is never drawn, and neither is a spot whose chain is finished.
+ */
+export function questStarted(quest: SideQuest, flags: Record<string, unknown>): boolean {
+  return (
+    !!flags[quest.startedFlag] ||
+    quest.steps.some((st) => !!flags[st.flag]) ||
+    !!flags[quest.claimedFlag] ||
+    !!flags[quest.keepsakeFlag]
+  );
+}
+
+export function spotIsLive(spotId: string, flags: Record<string, unknown>): boolean {
+  return SIDE_QUESTS.some((q) => {
+    if (!questStarted(q, flags)) return false;
+    return q.steps.some((st) => st.kind === 'walk' && st.walkTo === spotId && !flags[st.flag]);
+  });
 }
 
 export function questDone(quest: SideQuest, flags: Record<string, unknown>): boolean {

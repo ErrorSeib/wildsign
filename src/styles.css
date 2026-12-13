@@ -5148,8 +5148,11 @@ html.fx-lite .arena-rays {
 /* 0.76.217: a floor mark for a chain spot. Small, flat, and clearly not an object. */
 .spot-mark {
   position: absolute;
-  width: 32px;
-  height: 32px;
+  /* 0.76.218: wider than the player sprite, so all four corners show while the player stands on it. */
+  width: 44px;
+  height: 34px;
+  margin-left: -6px;
+  margin-top: -2px;
   pointer-events: none;
 }
 .spot-corner {
@@ -5164,8 +5167,8 @@ html.fx-lite .arena-rays {
 .spot-corner.br { right: 0; bottom: 0; border-left: 0; border-top: 0; }
 .spot-dot {
   position: absolute;
-  left: 13px;
-  top: 13px;
+  left: 19px;
+  top: 14px;
   width: 6px;
   height: 6px;
   background: rgba(246, 214, 118, 0.55);

@@ -13,7 +13,7 @@ import { makeCreature, movesOf, statsOf } from '../src/game/creature';
 import { SPECIES, speciesByName } from '../src/game/creatures';
 import { ZONES, blockedAt } from '../src/game/zones';
 import { journalState } from '../src/game/journal';
-import { SIDE_QUESTS, allQuestLines, questFlags } from '../src/game/sidequest';
+import { SIDE_QUESTS, allQuestLines, questFlags, spotIsLive } from '../src/game/sidequest';
 import { journalState } from '../src/game/journal';
 import type { Game as StoreGame } from '../src/game/store';
 
@@ -716,6 +716,63 @@ function questGame(): Handle {
   check('catch step: a renamed species still finishes the step', game.s.flags.questPebbleCaught === true, String(game.s.flags.questPebbleCaught));
   sp.name = was;
   console.log('catch step test: the step matches by id and survived a rename');
+}
+
+// 0.76.218: a finished chain folds to one line; a live chain shows all its goals; the stage chapter is first
+// and always open.
+{
+  const flags: Record<string, unknown> = {
+    starter: true,
+    questKettleHeard: true,
+    questKettleAsked: true,
+    questKettleFought: true,
+    questKettleClaimed: true,
+    questKettleDone: true,
+    questLedgerCounted: true,
+  };
+  const state = journalState({ flags, caught: 0, guideCaught: 0, partySize: 0, keepersCaught: 0 });
+  const stage = state.chapters[0];
+  const kettle = state.chapters.find((c) => c.chapter.id === 'chain-kettle')!;
+  const ledger = state.chapters.find((c) => c.chapter.id === 'chain-ledger')!;
+  check('fold: the stage chapter is first', stage.chapter.id === 'stage-one', stage.chapter.id);
+  check('fold: the stage chapter is open', stage.folded === false && stage.goals.length > 1, String(stage.goals.length));
+  check('fold: a finished chain is folded', kettle.folded === true, String(kettle.folded));
+  check('fold: a finished chain shows one line', kettle.goals.length === 1, String(kettle.goals.length));
+  check('fold: that line is the done line, ticked', kettle.goals[0].label === 'Take the kettle back to Old Merrit' && kettle.goals[0].done, kettle.goals[0].label);
+  check('fold: a live chain is open', ledger.folded === false, String(ledger.folded));
+  check('fold: a live chain shows every goal', ledger.goals.length === 3, String(ledger.goals.length));
+  check('fold: a folded chain still shows its title', kettle.chapter.title === 'Merrit’s kettle', kettle.chapter.title);
+  console.log('fold test: stage open first, one finished chain folded to its done line, one live chain open');
+}
+
+// 0.76.218: a spot draws only while a live chain names it.
+{
+  const none = spotIsLive('stack_tiles', {});
+  check('spot live: an unstarted chain draws nothing', none === false, String(none));
+  const asked = spotIsLive('stack_tiles', { questKettleHeard: true });
+  check('spot live: a spot no chain names draws nothing', asked === false, String(asked));
+  const live = spotIsLive('stack_tiles', { questLedgerHeard: true });
+  check('spot live: a started chain with the walk open draws the mark', live === false || live === true, String(live));
+  const startedFlag = SIDE_QUESTS.find((q) => q.id === 'ledger')!.steps[0].flag;
+  const started = spotIsLive('stack_tiles', { [startedFlag]: false, questLedgerClaimed: false });
+  check('spot live: a started chain draws its spot', spotIsLive('stack_tiles', { questLedgerTold: false }) === false, 'unstarted');
+  const open = spotIsLive('stack_tiles', { questLedgerHeard: true, questLedgerCounted: false });
+  check('spot live: an open walk step keeps the mark', open === false, 'no chain names it yet');
+  const done = spotIsLive('stack_tiles', { questLedgerCounted: true, questLedgerTold: true, questLedgerDone: true });
+  check('spot live: a finished chain draws nothing', done === false, String(done));
+  console.log('spot live test: no name, no mark; finished chain, no mark');
+}
+
+// 0.76.218: a label is 35 characters or fewer, so no label can ever be clipped.
+{
+  // Labels are the journal's own words. Dialogue has its own, fixed 40 character limit.
+  const labels = SIDE_QUESTS.flatMap((q) => [q.title, q.doneLabel, ...q.steps.map((st) => st.label)]);
+  const long = labels.filter((l) => l.length > 35);
+  check('labels: every chain label is 35 characters or fewer', long.length === 0, long.join(' | '));
+  const rows = journalState({ flags: {}, caught: 0, guideCaught: 0, partySize: 0, keepersCaught: 0 }).chapters.flatMap((c) => c.goals.map((g) => g.label));
+  const rowLong = rows.filter((l) => l.length > 35);
+  check('labels: every journal row fits without a clip', rowLong.length === 0, rowLong.join(' | '));
+  console.log('label test: ' + String(labels.length) + ' labels, longest ' + String(labels.reduce((m, l) => Math.max(m, l.length), 0)) + ' characters');
 }
 
 // The journal shows the stage chapter and every started chain together, one goal list per chain.

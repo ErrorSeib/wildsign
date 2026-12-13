@@ -13,6 +13,7 @@ import { TYPE_STYLE } from '../game/types';
 import { LOOKS, npcHat, npcSkin } from '../game/looks';
 import { tileAt } from '../game/zones';
 import type { Zone } from '../game/zones';
+import { spotIsLive } from '../game/sidequest';
 import { speciesByName } from '../game/creatures';
 import { CreatureSprite, PersonSprite, PropSprite } from './sprites';
 import {
@@ -166,8 +167,10 @@ export function WorldView({
 
   // 0.76.217: a floor mark under every chain spot, so a player can see where to stand. It is flat, it is
   // drawn below the people, and it is not an object: it cannot be picked up and it cannot block a step.
+  // 0.76.218: only a spot a live chain names is drawn. A spot no chain names, or one whose chain is
+  // finished, draws nothing.
   const spotsOf = (layer: Zone): ReactNode =>
-    layer.spots?.map((sp) => {
+    layer.spots?.filter((sp) => spotIsLive(sp.id, game.s.flags)).map((sp) => {
       const h = terrainHeight(layer, sp.x, sp.y);
       return (
         <div

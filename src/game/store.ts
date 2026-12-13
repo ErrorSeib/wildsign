@@ -1016,6 +1016,7 @@ export class Game {
     }
     if (step < q.steps.length) {
       // Say the step the player is on, then mark it done, if this step completes by talking.
+      this.s.flags[q.startedFlag] = true;
       const st = q.steps[step];
       const lines = [...st.say];
       const byTalk = !st.kind || st.kind === 'talk';
