@@ -1,3 +1,15 @@
+## [0.76.221] — The mark leaves the player alone, a voice on the count, and a fifth chain
+
+### Fixed
+- The spot mark no longer paints the player. While the player stands on a spot, the band the sprite's box
+  covers is clipped away, so nothing is drawn on the sprite. Visible mark pixels outside the sprite's box stay at
+  167; the 295 that used to fall inside it are now 0.
+
+### Added
+- `arriveSay` on the ledger walk step, so the count speaks on the tiles instead of ending in silence.
+- The fifth chain, in the foundry yard: catch a Cinderpup, then take it to the prentice, for a Cup Mold, once.
+- `LAYER_OVERLAY` in `src/game/layers.ts`: one named depth for anything drawn over the world.
+
 ## [0.76.220] — The floor mark above the player, and words on the walk
 
 ### Fixed

@@ -192,3 +192,9 @@ the current milestone, P2 next, P3 later.
   box, up from 251. The scuff has a stronger wash and a dashed edge.
 - **BL-044** A walk step can speak on its tile via `arriveSay` (0.76.220), and a finished walk stops the move so the
   words are not replaced by a hint or an encounter.
+
+- **BL-045** The spot mark clips the player's own box while the player stands on a spot (0.76.221). 167 mark pixels
+  outside the sprite's box, 0 inside it.
+- **BL-046** The ledger walk speaks on its tiles (0.76.221) via `arriveSay`.
+- **BL-047** Fifth chain: the prentice in the foundry yard. Catch a Cinderpup, take it to him, Cup Mold, once.
+- **BL-048** `LAYER_OVERLAY` names the depth for anything drawn over the world (0.76.221).

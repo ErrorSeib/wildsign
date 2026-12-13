@@ -14,6 +14,7 @@ import { SPECIES, speciesByName } from '../src/game/creatures';
 import { ZONES, blockedAt } from '../src/game/zones';
 import { journalState } from '../src/game/journal';
 import { SIDE_QUESTS, allQuestLines, questFlags, spotIsLive } from '../src/game/sidequest';
+import { readFileSync } from 'node:fs';
 import { journalState } from '../src/game/journal';
 import type { Game as StoreGame } from '../src/game/store';
 
@@ -632,6 +633,9 @@ function questGame(): Handle {
   game.move('down');
   check('walk: the player stands on the stack tiles', game.player.x === 20 && game.player.y === 8, game.player.x + ',' + game.player.y);
   check('walk: standing on the tiles sets the step', game.s.flags.questLedgerCounted === true, String(game.s.flags.questLedgerCounted));
+  // 0.76.221: the count speaks on the tiles, so the step does not end in silence.
+  check('walk: the count speaks on the tiles', /that is the count/i.test(JSON.stringify(game.dialog)), JSON.stringify(game.dialog).slice(0, 80));
+  drain(game);
   game.talkTo(odda);
   drain(game);
   check('walk: Odda can finish after the walk', game.s.flags.questLedgerTold === true, String(game.s.flags.questLedgerTold));
@@ -797,6 +801,73 @@ function questGame(): Handle {
   check('quest4: the journal carries its done line', list.goals[list.goals.length - 1].label === 'Take the lamp chit to Holloway' && list.goals.every((g) => g.done), list.goals[list.goals.length - 1].label);
   console.log('quest test: fourth chain done, walk step on the ring, item 0 to 1, second claim gave nothing');
 }
+// 0.76.221: the fifth chain, in the foundry yard after the moor: a catch, then a hand-over, one reward, once.
+{
+  const { game } = questGame();
+  const findObj = (id: string) => {
+    for (const z of Object.values(ZONES)) {
+      const hit = (z.objects ?? []).find((o) => o.id === id);
+      if (hit) return hit;
+    }
+    throw new Error('no object ' + id);
+  };
+  const prentice = findObj('prentice');
+  const chain = SIDE_QUESTS.find((q) => q.id === 'mold')!;
+  check('quest5: the giver stands in the foundry yard', prentice.name === 'Foundry prentice' && chain.zone === 'foundry_yard', chain.zone);
+  check('quest5: the chain has two steps', chain.steps.length === 2, String(chain.steps.length));
+  check(
+    'quest5: the catch step names a species id',
+    chain.steps[0].kind === 'catch' && typeof chain.steps[0].catchId === 'number',
+    String(chain.steps[0].catchId),
+  );
+  const labels = [...chain.steps.map((st) => st.label), chain.doneLabel];
+  check('quest5: every label fits 35 characters', labels.every((l) => l.length <= 35), labels.join(' | '));
+  game.zoneId = 'foundry_yard';
+  game.player = { x: 21, y: 7, dir: 'up' };
+  game.talkTo(prentice);
+  drain(game);
+  check('quest5: the first word starts the chain', game.s.flags.questMoldBriefed === true, String(game.s.flags.questMoldBriefed));
+  check('quest5: the first word does not finish the catch step', !game.s.flags.questMoldCaught, String(game.s.flags.questMoldCaught));
+  (game as unknown as { recordCaught: (id: number) => void }).recordCaught(speciesByName('Spriglet').id);
+  check('quest5: another species does not set the step', !game.s.flags.questMoldCaught, String(game.s.flags.questMoldCaught));
+  (game as unknown as { recordCaught: (id: number) => void }).recordCaught(speciesByName('Cinderpup').id);
+  check('quest5: the catch sets its own step', game.s.flags.questMoldCaught === true, String(game.s.flags.questMoldCaught));
+  const midList = journalState({ flags: game.s.flags, caught: 0, guideCaught: 0, partySize: 0, keepersCaught: 0 }).chapters.find(
+    (c) => c.chapter.id === 'chain-mold',
+  )!;
+  check('quest5: the live chain has its own list', !!midList && midList.goals.length === 3 && midList.folded === false, String(midList ? midList.goals.length : 'none'));
+  game.talkTo(prentice);
+  drain(game);
+  const mold = game.s.bag.cup_mold ?? 0;
+  check('quest5: the hand-over sets the last step', game.s.flags.questMoldTold === true, String(game.s.flags.questMoldTold));
+  check('quest5: the reward arrives once', mold === 1, String(mold));
+  check('quest5: the chain keeps its done flag', game.s.flags.questMoldDone === true, String(game.s.flags.questMoldDone));
+  game.talkTo(prentice);
+  drain(game);
+  check('quest5: a second claim gives nothing', (game.s.bag.cup_mold ?? 0) === mold, String(game.s.bag.cup_mold ?? 0));
+  const list = journalState({ flags: game.s.flags, caught: 0, guideCaught: 0, partySize: 0, keepersCaught: 0 }).chapters.find(
+    (c) => c.chapter.id === 'chain-mold',
+  )!;
+  check('quest5: the journal keeps its own list', list.chapter.title === 'The prentice’s mold', list.chapter.title);
+  check(
+    'quest5: the journal carries its done line',
+    list.goals[list.goals.length - 1].label === 'Take the cup mold to the prentice' && list.goals.every((g) => g.done),
+    list.goals[list.goals.length - 1].label,
+  );
+  check('quest5: a finished chain folds to one line', list.folded === true && list.goals.length === 1, String(list.goals.length));
+  console.log('quest test: fifth chain done, catch then hand-over, item 0 to 1, second claim gave nothing');
+}
+
+// 0.76.221: the overlay depth is one named value, so a mark and an overlay cannot drift apart.
+{
+  const layer = readFileSync('src/game/layers.ts', 'utf8');
+  const view = readFileSync('src/ui/WorldView.tsx', 'utf8');
+  check('layer: one named overlay depth', /export const LAYER_OVERLAY = \d+;/.test(layer), 'no named depth');
+  check('layer: the mark draws at that depth', view.includes('zIndex: LAYER_OVERLAY'), 'the mark is not on the constant');
+  check('layer: no bare depth is left in the world view', !new RegExp('zIndex: [0-9]{4,}').test(view), 'bare depth found');
+  console.log('layer test: the overlay depth lives in one named value');
+}
+
 
 // 0.76.218: a label is 35 characters or fewer, so no label can ever be clipped.
 {
@@ -857,7 +928,7 @@ function questGame(): Handle {
   // Both chains were played above; every step flag they name is set, and every keepsake survives.
   const played = new Game();
   played.newGame({ name: 'Flags' });
-  check('quest text: the list holds four chains', SIDE_QUESTS.length === 4, String(SIDE_QUESTS.length));
+  check('quest text: the list holds five chains', SIDE_QUESTS.length === 5, String(SIDE_QUESTS.length));
   console.log('quest test: ' + String(allQuestLines().length) + ' chain lines, longest ' + String(longest) + ' characters, ' + String(flags.length) + ' distinct flags');
 }
 

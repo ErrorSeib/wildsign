@@ -11,6 +11,7 @@ import { stepMs } from '../game/motion';
 import { game } from '../game/store';
 import { TYPE_STYLE } from '../game/types';
 import { LOOKS, npcHat, npcSkin } from '../game/looks';
+import { LAYER_OVERLAY } from '../game/layers';
 import { tileAt } from '../game/zones';
 import type { Zone } from '../game/zones';
 import { spotIsLive } from '../game/sidequest';
@@ -169,18 +170,23 @@ export function WorldView({
   // drawn below the people, and it is not an object: it cannot be picked up and it cannot block a step.
   // 0.76.218: only a spot a live chain names is drawn. A spot no chain names, or one whose chain is
   // finished, draws nothing.
+  // 0.76.221: the mark leaves the player's own box unpainted while the player stands on the spot.
+  const onPlayer = (sp: { x: number; y: number }): boolean =>
+    game.player.x === sp.x && game.player.y === sp.y;
+
   const spotsOf = (layer: Zone): ReactNode =>
     layer.spots?.filter((sp) => spotIsLive(sp.id, game.s.flags)).map((sp) => {
       const h = terrainHeight(layer, sp.x, sp.y);
       return (
         <div
           key={sp.id}
-          className="spot-mark"
+          className={onPlayer(sp) ? 'spot-mark player-on' : 'spot-mark'}
           style={{
             transform: `translate3d(${sp.x * TILE - h * WORLD_SHEAR}px, ${sp.y * TILE - h}px, 0)`,
             // 0.76.220: the mark draws above the player, the way fog and overlays do. A mark on the ground
             // loses to the sprite that stands on it, whatever its size.
-            zIndex: 5000,
+            // 0.76.221: the depth is one named value, shared by every overlay, so it cannot drift.
+            zIndex: LAYER_OVERLAY,
           }}
           aria-hidden="true"
         >

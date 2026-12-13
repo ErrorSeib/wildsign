@@ -5155,6 +5155,13 @@ html.fx-lite .arena-rays {
   margin-top: -11px;
   pointer-events: none;
 }
+/* 0.76.221: when the player stands on the spot, the mark is not drawn over the sprite. The sprite's box starts
+   26 local pixels into the mark and runs past its right edge, and it is taller than the mark, so the whole
+   band from 26 to 64 is the player's own box. That band is clipped away and the left 26 pixels are kept: the
+   two left corner ticks, the left half of the scuff and its dashed edge. Nothing is painted on the sprite. */
+.spot-mark.player-on {
+  clip-path: inset(0 38px 0 0);
+}
 .spot-scuff {
   position: absolute;
   left: 17px;

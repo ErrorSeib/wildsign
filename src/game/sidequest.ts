@@ -142,6 +142,8 @@ export const LEDGER_QUEST: SideQuest = {
       kind: 'walk',
       walkTo: 'stack_tiles',
       say: ['Half the stacks are down.', 'Walk the stack tiles, east of me.'],
+      // 0.76.221: the count speaks on the tiles, so the player is not left in silence where the step ends.
+      arriveSay: ['Nine stacks, and the loose ones counted.', 'That is the count. Odda will want it.'],
     },
     {
       id: 'ledger-tell',
@@ -226,7 +228,45 @@ export const CAIRN_QUEST: SideQuest = {
   ],
 };
 
-export const SIDE_QUESTS: SideQuest[] = [KETTLE_QUEST, LEDGER_QUEST, PEBBLE_QUEST, CAIRN_QUEST];
+
+/**
+ * The fifth chain (0.76.221): the foundry yard, after the moor. A catch and a hand-over, one reward, once.
+ * The prentice is already in the yard; the chain only gives him work.
+ */
+const CINDERPUP_ID = speciesByName('Cinderpup').id;
+
+export const MOLD_QUEST: SideQuest = {
+  id: 'mold',
+  title: 'The prentice’s mold',
+  zone: 'foundry_yard',
+  giver: 'prentice',
+  helper: '',
+  trainer: '',
+  rewardItem: 'cup_mold',
+  claimedFlag: 'questMoldClaimed',
+  keepsakeFlag: 'questMoldDone',
+  doneLabel: 'Take the cup mold to the prentice',
+  startedFlag: 'questMoldBriefed',
+  afterLines: ['The mold set clean, first try.', 'The cups will come out straight.'],
+  steps: [
+    {
+      id: 'mold-catch',
+      flag: 'questMoldCaught',
+      label: 'Catch a Cinderpup in the yard',
+      kind: 'catch',
+      catchId: CINDERPUP_ID,
+      say: ['A Cinderpup got into the mold store.', 'Catch one and bring it here.'],
+    },
+    {
+      id: 'mold-take',
+      flag: 'questMoldTold',
+      label: 'Take the Cinderpup to the prentice',
+      say: ['That is the one. It ate the wax.', 'Here. A mold, before it sets.'],
+    },
+  ],
+};
+
+export const SIDE_QUESTS: SideQuest[] = [KETTLE_QUEST, LEDGER_QUEST, PEBBLE_QUEST, CAIRN_QUEST, MOLD_QUEST];
 
 /** 0 at the first step, 1 after the first flag, and so on; steps.length once every step is done. */
 export function questStep(quest: SideQuest, flags: Record<string, unknown>): number {
