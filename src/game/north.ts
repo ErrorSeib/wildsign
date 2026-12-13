@@ -1066,6 +1066,9 @@ export const NORTH_ZONES: Record<string, Zone> = {
         },
       },
       { x: 14, y: 19, to: 'coppervale', tx: 14, ty: 1 },
+      // 0.76.226: the moor's side road opens off both gates of Highfen.
+      { x: 1, y: 17, to: 'moor_side_road', tx: 1, ty: 10, label: 'the moor side road' },
+      { x: 28, y: 17, to: 'moor_side_road', tx: 38, ty: 10, label: 'the moor side road' },
     ],
     objects: [
       {

@@ -1,3 +1,14 @@
+## [0.76.226] — The moor's side road, and two people on it
+
+### Added
+- `moor_side_road`: a small walkable place east of Highfen. A narrow lane at both ends, one wide spot with a leaning
+  stone in the middle, and a signpost that names the way back. Both ends lead to Highfen.
+- Tam, an old peat-cutter, in the wide spot, and Siskin at the far end. Each has a look of their own, a name line
+  and three short lines that hint at warm peat and a cart that never came back.
+
+### Changed
+- The zone list, the walk check and the header now count 37 zones.
+
 ## [0.76.225] — Hand-overs with words, one dead spot gone, a millrace hand play
 
 ### Fixed

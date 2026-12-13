@@ -1098,6 +1098,76 @@ function questGame(): Handle {
   console.log('quest test: ' + String(allQuestLines().length) + ' chain lines, longest ' + String(longest) + ' characters, ' + String(flags.length) + ' distinct flags');
 }
 
+// -------------------------------------------------------------- moor side road (0.76.226)
+//
+// The place and its two people. The walk check: from either Highfen door, both people are reachable on foot and can
+// be spoken to from the front; and both ends of the road lead back to Highfen.
+{
+  const road = ZONES.moor_side_road;
+  check('moor: the side road is a zone of its own', !!road, road ? road.name : 'missing');
+  check('moor: the zone list counts it', Object.keys(ZONES).includes('moor_side_road'), String(Object.keys(ZONES).length));
+  check('moor: the tiles are 40 by 20', road.tiles.length === 20 && road.tiles.every((r) => r.length === 40), String(road.tiles.length));
+  const back = (road.warps ?? []).filter((w) => w.to === 'highfen');
+  check('moor: both ends lead back to Highfen', back.length === 2, String(back.length));
+  check('moor: each way out stands somewhere walkable', (road.warps ?? []).every((w) => !blockedAt(road, w.x, w.y)), '');
+  const highfen = ZONES.highfen;
+  const inFromFen = (highfen.warps ?? []).filter((w) => w.to === 'moor_side_road');
+  check('moor: Highfen has two doors onto it', inFromFen.length === 2, String(inFromFen.length));
+  check(
+    'moor: each Highfen door stands on walkable ground',
+    inFromFen.every((w) => !blockedAt(highfen, w.x, w.y)),
+    inFromFen.map((w) => `${w.x},${w.y}`).join(' '),
+  );
+  // Reachable on foot from the tile each Highfen door lands you on.
+  const reach = (sx: number, sy: number): Set<string> => {
+    const seen = new Set([`${sx},${sy}`]);
+    const q: Array<[number, number]> = [[sx, sy]];
+    while (q.length) {
+      const [x, y] = q.shift()!;
+      for (const [dx, dy] of [
+        [0, -1],
+        [0, 1],
+        [-1, 0],
+        [1, 0],
+      ]) {
+        const nx = x + dx;
+        const ny = y + dy;
+        const k = `${nx},${ny}`;
+        if (seen.has(k)) continue;
+        if (blockedAt(road, nx, ny)) continue;
+        seen.add(k);
+        q.push([nx, ny]);
+      }
+    }
+    return seen;
+  };
+  const west = reach(1, 10);
+  const east = reach(38, 10);
+  const people = (road.objects ?? []).filter((o) => o.kind === 'npc');
+  check('moor: two people live on the road', people.length === 2, people.map((o) => o.name).join(', '));
+  const front: Record<string, [number, number]> = { tam: [17, 11], siskin: [33, 9] };
+  for (const p of people) {
+    const spot = front[p.id];
+    check(`moor: ${p.name} stands on walkable ground`, blockedAt(road, p.x, p.y) === true, `${p.x},${p.y}`);
+    check(`moor: ${p.name} can be reached from the west door`, !!spot && west.has(`${spot[0]},${spot[1]}`), spot ? spot.join(',') : 'no front tile');
+    check(`moor: ${p.name} can be reached from the east door`, !!spot && east.has(`${spot[0]},${spot[1]}`), spot ? spot.join(',') : 'no front tile');
+  }
+  const spoken = questGame();
+  for (const p of people) {
+    spoken.game.talkTo(p);
+    const d = spoken.game.dialog as unknown as { name?: string; lines?: string[] } | null;
+    check(
+      `moor: talking to ${p.name} opens a talk box from the front`,
+      !!d && d.name === p.name && Array.isArray(d.lines) && d.lines.length === (p.lines ?? []).length,
+      d ? `${d.name}: ${String(d.lines?.length)} lines` : 'no box',
+    );
+    while (spoken.game.dialog) spoken.game.advanceDialog();
+  }
+  const sign = (road.objects ?? []).find((o) => o.id === 'moor_sign');
+  check('moor: a sign names the way back', !!sign && (sign.lines ?? []).some((l) => l.includes('Highfen')), sign ? 'named' : 'missing');
+  console.log(`moor test: ${people.map((o) => o.name).join(' and ')} reachable both ways; ${Object.keys(ZONES).length} zones in the game`);
+}
+
 console.log(`\nact pass: ${checks - failures.length}/${checks} checks passed`);
 console.log(
   `authored acts: ${authoredActSpecies().length} species; roster covered: ${SPECIES.length}; ` +

@@ -1502,9 +1502,11 @@ check('start position walkable', WALKABLE.has(ZONES[START_ZONE].tiles[START_POS.
   const trainers = Object.values(ZONES).flatMap((z) => z.objects.filter((o) => o.kind === 'trainer'));
   check('thirty-six trainers in the valley', trainers.length >= 36, String(trainers.length));
   check(
+    // A quiet route (0.76.226: the moor road) says in its data that it carries no trainer, and only that kind of
+    // route is exempt. Every other route still owes four.
     'every route carries at least four trainers',
     Object.values(ZONES)
-      .filter((z) => z.kind === 'route')
+      .filter((z) => z.kind === 'route' && !z.quiet)
       .every((z) => z.objects.filter((o) => o.kind === 'trainer').length >= 4),
   );
   const trainerIds = trainers.map((o) => o.trainer!.id);

@@ -214,6 +214,11 @@ export interface Zone {
   id: string;
   name: string;
   kind: 'town' | 'route' | 'interior';
+  /**
+   * 0.76.226: a short road with no trainer. Every other route in the game carries four trainers; a side road two
+   * screens long that holds two people says so here, and only the content check reads it.
+   */
+  quiet?: boolean;
   /** Outdoor zones are laid out in one shared tile grid; interiors have none. */
   world?: { x: number; y: number };
   /** A seam that refuses passage until a story flag is set. */
@@ -1505,6 +1510,102 @@ const BASE_ZONES: Record<string, Zone> = {
         count: 2,
         hidden: true,
         lines: ['Behind the last stack, wrapped in a quarryman\'s coat.'],
+      },
+    ],
+  },
+  // 0.76.226: the moor's side road. A narrow lane at both ends, one wide spot in the middle, one thing to look at,
+  // and two people. Empty on purpose: the fog does the work, and the middle stays quiet.
+  moor_side_road: {
+    id: 'moor_side_road',
+    mood: { tint: '#9aa8b8', alpha: 0.14 },
+    world: { x: 90, y: -140 }, // east of Highfen, so the art meets the town and no zone overlaps it
+    name: 'Moor Road',
+    kind: 'route',
+    quiet: true,
+    palette: moorPalette,
+    encounterRate: 0.1,
+    tiles: [
+      'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,.g..f........g.,,,,,,,,,,,T',
+      'Tgggggggggggg..c..........c.gggggggggggT',
+      'T......................................T',
+      '........................................',
+      'Tgggggggggggg...............gggggggggggT',
+      'T,,,,,,,,,,,,.g.........f.g.,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
+      'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
+    ],
+    warps: [
+      // Both ends come back to Highfen, so the way home is never a guess.
+      { x: 0, y: 10, to: 'highfen', tx: 1, ty: 17, label: 'Highfen, the west gate' },
+      { x: 39, y: 10, to: 'highfen', tx: 28, ty: 17, label: 'Highfen, the east gate' },
+    ],
+    encounters: [
+      { species: 'Mothlet', min: 12, max: 14, weight: 10 },
+      { species: 'Driftwing', min: 12, max: 14, weight: 8 },
+      { species: 'Thistlevine', min: 12, max: 15, weight: 6 },
+      { species: 'Ashling', min: 12, max: 14, weight: 4 },
+    ],
+    objects: [
+      {
+        id: 'moor_sign',
+        x: 3,
+        y: 8,
+        kind: 'sign',
+        lines: ['SIDE ROAD. Highfen both ways. No carts past the stone.', 'Someone has scratched under it: "the peat is warm."'],
+      },
+      {
+        // The one thing to look at, halfway: a leaning stone with a name worn off.
+        id: 'moor_stone',
+        x: 20,
+        y: 7,
+        kind: 'sign',
+        sprite: 'stone',
+        lines: [
+          'A leaning stone, taller than it needs to be. The name is worn to two letters, and one is wrong.',
+          'The base is warm. Nothing on this road should be warm.',
+        ],
+      },
+      {
+        id: 'tam',
+        x: 17,
+        y: 10,
+        kind: 'npc',
+        name: 'Tam',
+        dir: 'down',
+        color: '#6d7a62',
+        hair: '#cfc9bb',
+        lines: [
+          'The peat here used to be cut and stacked.',
+          'Now it comes up warm. Nobody cuts warm peat.',
+          'Ask Siskin. She counts the carts at the far end.',
+        ],
+      },
+      {
+        id: 'siskin',
+        x: 34,
+        y: 9,
+        kind: 'npc',
+        name: 'Siskin',
+        dir: 'left',
+        color: '#8a5f3a',
+        hair: '#2b1d16',
+        lines: [
+          'Nine carts came up this road last week.',
+          'Eight went back down. I keep the tally.',
+          'The peat is warm. I would not dig here.',
+        ],
       },
     ],
   },

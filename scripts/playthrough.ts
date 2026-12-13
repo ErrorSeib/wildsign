@@ -170,7 +170,10 @@ function stepsFrom(p: Pos): Step[] {
   return out;
 }
 
-function bfs(from: Pos, goal: (p: Pos) => boolean): Step[] | null {
+// 0.76.226: `stayZone` keeps a planned route inside the zone the sweep is walking. Without it a route may take a
+// warp into a neighbour and come back through another door, which is a legal world route but not a walk over this
+// map: the first warp step ends the walk in the wrong zone and reads as a collision failure.
+function bfs(from: Pos, goal: (p: Pos) => boolean, stayZone?: string): Step[] | null {
   if (goal(from)) return [];
   type Node = { pos: Pos; step: Step | null; parent: string | null };
   const byKey = new Map<string, Node>();
@@ -180,6 +183,7 @@ function bfs(from: Pos, goal: (p: Pos) => boolean): Step[] | null {
   while (queue.length) {
     const node = queue.shift()!;
     for (const step of stepsFrom(node.pos)) {
+      if (stayZone && step.next.zone !== stayZone) continue;
       const k = key(step.next);
       if (byKey.has(k)) continue;
       const child: Node = { pos: step.next, step, parent: key(node.pos) };
@@ -340,6 +344,7 @@ async function collisionSweep(): Promise<number> {
       const path = bfs(
         from,
         (p) => p.zone === zoneId && p.x === target.approach.x && p.y === target.approach.y,
+        zoneId,
       );
       if (!path) {
         failures.push(`${zoneId}: no route to ${target.label} from ${from.x},${from.y}`);

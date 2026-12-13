@@ -413,7 +413,9 @@ for (const zone of Object.values(ZONES)) {
   // travelling team, so both are allowed a wider list than the local spawns.
   const defs = all.filter((t) => trainerClassOf(t) === 'ace');
   if (all.length === 0) {
-    if (!OUTDOOR_EXEMPT.has(zone.id)) fail(`zone: ${zone.id} is outdoor and has no trainer`);
+    // 0.76.226: a quiet road (the moor road) carries no trainer and says so in its data. Its fights come from the
+    // wild pool instead. Every other outdoor zone still owes one.
+    if (!OUTDOOR_EXEMPT.has(zone.id) && !zone.quiet) fail(`zone: ${zone.id} is outdoor and has no trainer`);
     continue;
   }
   const pool = new Set([
