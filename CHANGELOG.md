@@ -1,3 +1,20 @@
+## [0.76.232] — The battle takes input, the post is square, and the ridge grows grass
+
+### Added
+- `scripts/play-hand.mjs`: the hand play as a repo script. It plays a chain from a new game, the way a player does: keys
+  to walk and talk, a digit to pick a move, and a pointer press on the Strike button when the meter's light is in the
+  band. It logs one line per step and writes the log to the proof folder.
+- Grass on the ridge, two patches either side of the road, so its creature pool can be met and the Charhide for the
+  tenth chain can be found there at all.
+
+### Changed
+- The gate post is a square post with a shoulder instead of a capped column, so it stops reading as a hinge plate.
+
+### Fixed
+- The battle takes input from a driver. The move panel wants a digit (1 to 4), not Space, and the strike meter wants a
+  pointer press on its own Strike button while the light is in the band. With that, turns are spent, damage lands, and
+  the fight resolves.
+
 ## [0.76.231] — A gate you could open, a ridge east of it, and the fault at Hesk
 
 ### Added

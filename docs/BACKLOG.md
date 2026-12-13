@@ -244,3 +244,9 @@ the current milestone, P2 next, P3 later.
   fight with `useBattleMove`, and then play the ninth and tenth chains end to end by hand.
 - **BL-109** The gate's post reads like a hinge plate at 2x. A square post with a shoulder would read better than the
   capped column.
+- **BL-110** Hesk's fight beats a starter. The ninth chain cannot be finished by hand at level 6, and the gate road has
+  no grass to train on. Either Hesk's team comes down a level or two, or the gate road gets a grass patch.
+- **BL-111** The tenth chain has still not been played by hand. The driver's fight loop is now right; what is missing is
+  a party that can win and the catch-by-device path.
+- **BL-112** A `fight` step kind: a trainer on the ridge who must be beaten for the step, sharing the code with the catch
+  and walk steps. Planned for this pass, not built.

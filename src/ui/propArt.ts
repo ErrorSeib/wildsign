@@ -80,18 +80,23 @@ export function propGrid(kind: DecorKind): Grid {
     // bay's edge so the wide spot reads as a place with an end.
     // 0.76.231: the far moor's gate is two tiles across the road. A post over the road at (28,9), and a bar across the
     // lane below it at (28,10) with a latch, so it reads as a gate that is shut and could be opened.
+    // 0.76.232: a square post with a shoulder. The capped column read as a hinge plate; a plain square with one
+    // shoulder step reads as a post holding a gate.
     case 'gate_post': {
       shadow(8, 25, 5, 1);
       const post = '#6b6152';
       const lit = '#8a7f6c';
       const dark = '#463f35';
-      rect(g, 6, 6, 4, 19, post);
-      rect(g, 6, 6, 1, 19, lit);
-      rect(g, 9, 6, 1, 19, dark);
-      // A cap on the post, and a stone footing so it stands on the moor rather than float on it.
-      rect(g, 4, 4, 8, 3, post);
-      rect(g, 4, 4, 8, 1, lit);
-      rect(g, 5, 23, 6, 2, '#57503f');
+      // The post, square and straight, four pixels wide.
+      rect(g, 6, 8, 4, 18, post);
+      rect(g, 6, 8, 1, 18, lit);
+      rect(g, 9, 8, 1, 18, dark);
+      // The shoulder: one step wider on the road side, where the bar meets it.
+      rect(g, 4, 12, 8, 3, post);
+      rect(g, 4, 12, 8, 1, lit);
+      rect(g, 4, 14, 8, 1, dark);
+      // A stone footing so it stands on the moor.
+      rect(g, 5, 24, 6, 2, '#57503f');
       break;
     }
     case 'gate_bar': {
