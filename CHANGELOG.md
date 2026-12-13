@@ -1,3 +1,19 @@
+## [0.76.216] — A real errand, one list per chain, and a catch
+
+### Added
+- Zone `spots`: floor marks a chain step can check. Odda's count completes when the player stands on the stack
+  tiles in the Slagmoor yard, not when the player talks to him again.
+- Greta's pebble, a third chain from the same list and the first with a **catch** step: catch a Pebblit, then take
+  it to Greta. Any other species leaves the step open. One Rain Swatch, once.
+- The journal now shows the stage chapter and one goal list per started chain, each with its own done line. No
+  chain can hide another, and an unstarted chain stays hidden.
+- Tests: the walk check (on the tile, not next to it), the third chain from the first word to the done line, its
+  second claim, and the journal's list order.
+
+### Changed
+- The chain line test names the panel font: the pixel UI font at 1x fits 40 characters, and the limit moves with
+  the font, not with taste.
+
 ## [0.76.215] — Chains that survive a reload, and a second chain
 
 ### Changed

@@ -14,6 +14,7 @@ import { SPECIES, speciesByName } from '../src/game/creatures';
 import { ZONES } from '../src/game/zones';
 import { CHAPTERS } from '../src/game/journal';
 import { SIDE_QUESTS, allQuestLines, questFlags } from '../src/game/sidequest';
+import { journalState } from '../src/game/journal';
 import type { Game as StoreGame } from '../src/game/store';
 
 // --- browser stubs, installed before the store module loads ------------------
@@ -606,7 +607,8 @@ function questGame(): Handle {
   console.log('quest test: a reload mid-fight leaves the chain free, and the win and the claim still work');
 }
 
-// 0.76.215: the second chain, from the same list. Two steps, no fight, one small reward, once.
+// 0.76.216: Odda's count is checked by walking. Standing next to the tiles does nothing, and Odda cannot
+// finish step one before the player has stood on them.
 {
   const { game } = questGame();
   const findObj = (id: string) => {
@@ -617,27 +619,81 @@ function questGame(): Handle {
     throw new Error('no object ' + id);
   };
   const odda = findObj('foreman_odda');
-  check('quest2: the giver stands in the later zone', odda.name === 'Foreman Odda', String(odda.name));
+  game.zoneId = 'slagmoor';
+  game.player = { x: 20, y: 7, dir: 'down' };
   game.talkTo(odda);
   drain(game);
-  check('quest2: the first word sets step one', game.s.flags.questLedgerCounted === true, String(game.s.flags.questLedgerCounted));
+  check('walk: the first talk does not set the walk step', !game.s.flags.questLedgerCounted, String(game.s.flags.questLedgerCounted));
   game.talkTo(odda);
   drain(game);
-  const board = game.s.bag.dry_board ?? 0;
-  check('quest2: the last step is set', game.s.flags.questLedgerTold === true, String(game.s.flags.questLedgerTold));
-  check('quest2: the reward arrives once', board === 1, String(board));
-  check('quest2: the chain keeps its done flag', game.s.flags.questLedgerDone === true, String(game.s.flags.questLedgerDone));
-  check('quest2: the claim flag is set', game.s.flags.questLedgerClaimed === true, String(game.s.flags.questLedgerClaimed));
+  check('walk: a second talk still does not set it', !game.s.flags.questLedgerCounted, String(game.s.flags.questLedgerCounted));
+  check('walk: standing next to the tiles does not set it', !game.s.flags.questLedgerCounted, 'next to the spot');
+  game.move('down');
+  check('walk: the player stands on the stack tiles', game.player.x === 20 && game.player.y === 8, game.player.x + ',' + game.player.y);
+  check('walk: standing on the tiles sets the step', game.s.flags.questLedgerCounted === true, String(game.s.flags.questLedgerCounted));
   game.talkTo(odda);
   drain(game);
-  check('quest2: a second claim gives nothing', (game.s.bag.dry_board ?? 0) === board, String(game.s.bag.dry_board));
-  const chapter = CHAPTERS.find((c) => c.id === 'side-quests')!;
-  const goal = chapter.goals.find((g) => g.flag === 'questLedgerDone')!;
-  check('quest2: the journal carries its done line', !!goal && !!game.s.flags[goal.flag], goal ? goal.label : 'no goal');
-  console.log('quest test: second chain done, item 0 to 1, second claim gave nothing, done line: ' + (goal ? goal.label : ''));
+  check('walk: Odda can finish after the walk', game.s.flags.questLedgerTold === true, String(game.s.flags.questLedgerTold));
+  check('walk: the reward arrives once', (game.s.bag.dry_board ?? 0) === 1, String(game.s.bag.dry_board ?? 0));
+  game.talkTo(odda);
+  drain(game);
+  check('walk: a second claim gives nothing', (game.s.bag.dry_board ?? 0) === 1, String(game.s.bag.dry_board ?? 0));
+  console.log('quest test: the walk check sets the step on the tile, not next to it');
+}
+
+// 0.76.216: the third chain, and the first catch step. Greta asks for a Pebblit; the catch itself sets the step.
+{
+  const { game } = questGame();
+  const findObj = (id: string) => {
+    for (const z of Object.values(ZONES)) {
+      const hit = (z.objects ?? []).find((o) => o.id === id);
+      if (hit) return hit;
+    }
+    throw new Error('no object ' + id);
+  };
+  const greta = findObj('greta');
+  check('quest3: the giver stands in the later zone', greta.name === 'Greta', String(greta.name));
+  game.zoneId = 'slagmoor';
+  game.talkTo(greta);
+  drain(game);
+  check('quest3: the first word does not finish the catch step', !game.s.flags.questPebbleCaught, String(game.s.flags.questPebbleCaught));
+  // A catch of another species does nothing.
+  (game as unknown as { recordCaught: (id: number) => void }).recordCaught(speciesByName('Spriglet').id);
+  check('quest3: another species does not set the step', !game.s.flags.questPebbleCaught, String(game.s.flags.questPebbleCaught));
+  (game as unknown as { recordCaught: (id: number) => void }).recordCaught(speciesByName('Pebblit').id);
+  check('quest3: the catch sets its own step', game.s.flags.questPebbleCaught === true, String(game.s.flags.questPebbleCaught));
+  game.talkTo(greta);
+  drain(game);
+  const swatch = game.s.bag.rain_swatch ?? 0;
+  check('quest3: the second step is set', game.s.flags.questPebbleTold === true, String(game.s.flags.questPebbleTold));
+  check('quest3: the reward arrives once', swatch === 1, String(swatch));
+  check('quest3: the chain keeps its done flag', game.s.flags.questPebbleDone === true, String(game.s.flags.questPebbleDone));
+  game.talkTo(greta);
+  drain(game);
+  check('quest3: a second claim gives nothing', (game.s.bag.rain_swatch ?? 0) === swatch, String(game.s.bag.rain_swatch ?? 0));
+  console.log('quest test: third chain done, catch step set by the catch, item 0 to 1, second claim gave nothing');
+}
+
+// The journal shows the stage chapter and every started chain together, one goal list per chain.
+{
+  const { game } = questGame();
+  game.s.flags.questKettleHeard = true;
+  game.s.flags.questLedgerCounted = true;
+  const state = journalState({ flags: game.s.flags, caught: 0, guideCaught: 0, partySize: 0, keepersCaught: 0 });
+  const ids = state.chapters.map((c) => c.chapter.id);
+  check('journal: the stage chapter is on show', ids[0] === 'stage-one', ids.join(', '));
+  check('journal: the first chain has its own list', ids.includes('chain-kettle'), ids.join(', '));
+  check('journal: the second chain has its own list', ids.includes('chain-ledger'), ids.join(', '));
+  check('journal: an unstarted chain stays hidden', !ids.includes('chain-pebble'), ids.join(', '));
+  const kettle = state.chapters.find((c) => c.chapter.id === 'chain-kettle')!;
+  check('journal: a chain list ends with its done line', kettle.goals[kettle.goals.length - 1].label === 'Take the kettle back to Old Merrit', kettle.goals[kettle.goals.length - 1].label);
+  check('journal: one chain cannot hide another', new Set(ids).size === ids.length, ids.join(', '));
+  console.log('journal test: stage chapter plus two chain lists, each with its own done line');
 }
 
 // 0.76.215: every chain line stays under 40 characters, and every flag a chain names is its own.
+// 0.76.216: the limit is tied to the panel font: the pixel UI font at 1x fits 40 characters in the speech box.
+// If that font or its size changes, measure the box again and move this limit with it.
 {
   const long = allQuestLines().filter((l) => l.line.length >= 40);
   check('quest text: every chain line is under 40 characters', long.length === 0, long.map((l) => l.chain + '/' + l.where + ': ' + l.line).join(' | '));
@@ -665,7 +721,7 @@ function questGame(): Handle {
   // Both chains were played above; every step flag they name is set, and every keepsake survives.
   const played = new Game();
   played.newGame({ name: 'Flags' });
-  check('quest text: the list holds two chains', SIDE_QUESTS.length === 2, String(SIDE_QUESTS.length));
+  check('quest text: the list holds three chains', SIDE_QUESTS.length === 3, String(SIDE_QUESTS.length));
   console.log('quest test: ' + String(allQuestLines().length) + ' chain lines, longest ' + String(longest) + ' characters, ' + String(flags.length) + ' distinct flags');
 }
 

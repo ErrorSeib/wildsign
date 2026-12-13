@@ -7,6 +7,7 @@
  */
 
 import { ZONES, trainerClassOf } from './zones';
+import { SIDE_QUESTS } from './sidequest';
 
 export type CounterKey =
   | 'caught'
@@ -260,6 +261,8 @@ export interface JournalState {
   goals: GoalProgress[];
   done: number;
   total: number;
+  /** 0.76.216: every list on show: the stage chapter first, then each started chain. */
+  chapters: JournalState[];
 }
 
 /**
@@ -268,22 +271,49 @@ export interface JournalState {
  */
 export function journalState(ctx: JournalContext): JournalState {
   const chapters = CHAPTERS.length ? CHAPTERS : [{ id: 'empty', title: 'Journal', goals: [] }];
-  // 0.76.215: a side-quest chain the player has started is what the player is doing, so the journal shows that
-  // chapter, even though the stage chapters come first. A chain nobody has started stays out of the way.
-  const started = chapters.find((c) => {
-    if (c.id !== 'side-quests') return false;
-    const goals = evaluate(c.goals, ctx);
-    return goals.some((g) => g.done) && goals.some((g) => !g.done);
-  });
-  const active =
-    started ??
-    chapters.find((c) => evaluate(c.goals, ctx).some((g) => !g.done)) ??
-    chapters[chapters.length - 1];
-  const goals = evaluate(active.goals, ctx);
-  return {
-    chapter: active,
-    goals,
-    done: goals.filter((g) => g.done).length,
-    total: goals.length,
+  const stageChapters = chapters.filter((c) => c.id !== 'side-quests');
+  // The stage chapter is always on show: a chain must never hide it.
+  const stage =
+    stageChapters.find((c) => evaluate(c.goals, ctx).some((g) => !g.done)) ??
+    stageChapters[stageChapters.length - 1] ?? chapters[0];
+  // 0.76.216: one goal list per chain, in chain order, for every chain the player has started.
+  const chains: JournalState[] = [];
+  for (const q of SIDE_QUESTS) {
+    const flags = ctx.flags;
+    const started =
+      q.steps.some((st) => !!flags[st.flag]) || !!flags[q.claimedFlag] || !!flags[q.keepsakeFlag];
+    if (!started) continue;
+    const goals: GoalProgress[] = q.steps.map((st) => ({
+      id: st.id,
+      label: st.label,
+      done: !!flags[st.flag],
+      note: '',
+    }));
+    goals.push({
+      id: q.id + '-done',
+      label: q.doneLabel,
+      done: !!flags[q.keepsakeFlag],
+      note: '',
+    });
+    chains.push({
+      chapter: {
+        id: 'chain-' + q.id,
+        title: q.title,
+        goals: goals.map((g) => ({ id: g.id, label: g.label })),
+      },
+      goals,
+      done: goals.filter((g) => g.done).length,
+      total: goals.length,
+      chapters: [],
+    });
+  }
+  const stageGoals = evaluate(stage.goals, ctx);
+  const stageState: JournalState = {
+    chapter: stage,
+    goals: stageGoals,
+    done: stageGoals.filter((g) => g.done).length,
+    total: stageGoals.length,
+    chapters: [],
   };
+  return { ...stageState, chapters: [stageState, ...chains] };
 }

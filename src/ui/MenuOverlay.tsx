@@ -438,7 +438,27 @@ export function MenuOverlay() {
               </div>
               <div className="journal">
                 <div className="journal-main">
-                  <div className="journal-chapter">{journal.chapter.title}</div>
+                  {/* 0.76.216: the stage chapter, then one goal list per started chain. */}
+                  {journal.chapters.map((list) => (
+                    <div className="journal-block" key={list.chapter.id}>
+                      <div className="journal-chapter">{list.chapter.title}</div>
+                      <div className="journal-meter">
+                        <div
+                          className="journal-meter-fill"
+                          style={{ width: `${(list.done / list.total) * 100}%` }}
+                        />
+                      </div>
+                      <ol className="goal-list">
+                        {list.goals.map((g) => (
+                          <li key={list.chapter.id + g.label} className={`goal ${g.done ? 'done' : ''}`}>
+                            <span className="goal-mark">{g.done ? '✓' : '·'}</span>
+                            <span className="goal-label">{g.label}</span>
+                            {g.note ? <span className="goal-note">{g.note}</span> : null}
+                          </li>
+                        ))}
+                      </ol>
+                    </div>
+                  ))}
                   {flags.creditsSeen ? (
                     <p className="journal-note">
                       The long road: wild Undermon now follow your party’s median level, up to
@@ -448,21 +468,7 @@ export function MenuOverlay() {
                       authored ladders.
                     </p>
                   ) : null}
-                  <div className="journal-meter">
-                    <div
-                      className="journal-meter-fill"
-                      style={{ width: `${(doneCount / goals.length) * 100}%` }}
-                    />
-                  </div>
-                  <ol className="goal-list">
-                    {goals.map((g) => (
-                      <li key={g.label} className={`goal ${g.done ? 'done' : ''}`}>
-                        <span className="goal-mark">{g.done ? '✓' : '·'}</span>
-                        <span className="goal-label">{g.label}</span>
-                        {g.note ? <span className="goal-note">{g.note}</span> : null}
-                      </li>
-                    ))}
-                  </ol>
+
                 </div>
                 <aside className="journal-side">
                   <div className="journal-stat">

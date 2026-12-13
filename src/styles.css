@@ -1935,6 +1935,8 @@ img.pixel,
 
 .menu-card {
   width: 904px;
+  /* 0.76.216: the cap stays tied to the game frame, not the window, because the menu lives inside the frame.
+     A longer journal scrolls inside the body. */
   max-height: 664px;
   display: flex;
   flex-direction: column;
@@ -3289,9 +3291,14 @@ img.pixel,
 }
 
 .journal-main {
+  /* 0.76.216: the stage list and each started chain stack in reading order. Two lists do not fit one
+     frame at 720p, so the body scrolls and the card cap stays where it was. */
   display: flex;
   flex-direction: column;
   gap: 16px;
+  min-width: 0;
+}
+.journal-block {
   min-width: 0;
 }
 

@@ -16,6 +16,14 @@ export interface QuestStep {
   flag: string;
   /** What the giver says when this step is the one in front of the player. */
   say: string[];
+  /** How the step completes: a talk with the giver (the default), a walk onto a spot, or a catch. */
+  kind?: 'talk' | 'walk' | 'catch';
+  /** For kind 'walk': the id of the spot the player must stand on. */
+  walkTo?: string;
+  /** For kind 'catch': the species name the player must catch. */
+  catchSpecies?: string;
+  /** The journal line for this step. */
+  label: string;
 }
 
 /** What the helper says at one step, and the flag that talk completes, if any. */
@@ -48,6 +56,8 @@ export interface SideQuest {
   helperSay?: HelperSay[];
   /** What the giver says once the reward is gone. */
   afterLines?: string[];
+  /** The journal's done line for this chain. */
+  doneLabel: string;
   steps: QuestStep[];
 }
 
@@ -61,6 +71,7 @@ export const KETTLE_QUEST: SideQuest = {
   rewardItem: 'quiet_leaf',
   claimedFlag: 'questKettleClaimed',
   keepsakeFlag: 'questKettleDone',
+  doneLabel: 'Take the kettle back to Old Merrit',
   fightLines: ['Pell puts the kettle down.', 'Fight me for it. One round.'],
   helperSay: [
     { atStep: 0, say: ['A kettle? Ask Old Merrit.', 'By the square. Alder Hollow.'] },
@@ -76,16 +87,19 @@ export const KETTLE_QUEST: SideQuest = {
     {
       id: 'kettle-hear',
       flag: 'questKettleHeard',
+      label: 'Ask Old Merrit what he lost',
       say: ['My kettle is gone.', 'Ask Pip. Pip is by the west millrace.'],
     },
     {
       id: 'kettle-ask',
       flag: 'questKettleAsked',
+      label: 'Ask Pip by the west millrace',
       say: ['Pip says Pell has it.', 'The mill is east of the square.'],
     },
     {
       id: 'kettle-won',
       flag: 'questKettleFought',
+      label: 'Win the fight Pell asks for at the mill',
       say: ['Pell gave it back? Good.', 'Here. A Quiet Leaf, and my thanks.'],
     },
   ],
@@ -105,22 +119,63 @@ export const LEDGER_QUEST: SideQuest = {
   rewardItem: 'dry_board',
   claimedFlag: 'questLedgerClaimed',
   keepsakeFlag: 'questLedgerDone',
+  doneLabel: 'Report the count to Foreman Odda',
   afterLines: ['The yard is counted and open.', 'Mind the loose slats on your way out.'],
   steps: [
     {
       id: 'ledger-count',
       flag: 'questLedgerCounted',
-      say: ['Half the stacks are down.', 'Walk east to the scree and count.'],
+      label: 'Walk the stack tiles for Odda',
+      // 0.76.216: the count is checked by walking, not by a talk. Odda cannot finish this step, and the
+      // words promise only the walk the game really checks.
+      kind: 'walk',
+      walkTo: 'stack_tiles',
+      say: ['Half the stacks are down.', 'Walk the stack tiles, east of me.'],
     },
     {
       id: 'ledger-tell',
       flag: 'questLedgerTold',
+      label: 'Tell Foreman Odda the count',
       say: ['You walked the whole yard?', 'Then it is counted. Good.'],
     },
   ],
 };
 
-export const SIDE_QUESTS: SideQuest[] = [KETTLE_QUEST, LEDGER_QUEST];
+/**
+ * The third chain (0.76.216), and the first with a catch step: the player must catch a Pebblit. Two steps, no
+ * fight, one small reward, once. It exists to prove one new step kind, not to be a third big chain.
+ */
+export const PEBBLE_QUEST: SideQuest = {
+  id: 'pebble',
+  title: 'Greta’s pebble',
+  zone: 'slagmoor',
+  giver: 'greta',
+  helper: '',
+  trainer: '',
+  rewardItem: 'rain_swatch',
+  claimedFlag: 'questPebbleClaimed',
+  keepsakeFlag: 'questPebbleDone',
+  doneLabel: 'Show Greta the Pebblit',
+  afterLines: ['That swatch is yours.', 'Keep it dry and it keeps the rain off.'],
+  steps: [
+    {
+      id: 'pebble-catch',
+      flag: 'questPebbleCaught',
+      label: 'Catch a Pebblit for Greta',
+      kind: 'catch',
+      catchSpecies: 'Pebblit',
+      say: ['Bring me one live Pebblit.', 'The scree is full of them.'],
+    },
+    {
+      id: 'pebble-tell',
+      flag: 'questPebbleTold',
+      label: 'Take the Pebblit to Greta',
+      say: ['A whole one, still warm.', 'Good. That is what I wanted.'],
+    },
+  ],
+};
+
+export const SIDE_QUESTS: SideQuest[] = [KETTLE_QUEST, LEDGER_QUEST, PEBBLE_QUEST];
 
 /** 0 at the first step, 1 after the first flag, and so on; steps.length once every step is done. */
 export function questStep(quest: SideQuest, flags: Record<string, unknown>): number {

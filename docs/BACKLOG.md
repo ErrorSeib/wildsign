@@ -151,3 +151,14 @@ the current milestone, P2 next, P3 later.
   - Tests: the two-step run and the second claim, plus the line-length and flag-ownership test in `scripts/act-pass.ts`.
 
 - **BL-036** The journal shows a started side-quest chapter first (0.76.215). A chain nobody has started stays hidden.
+
+- **BL-037** The third side-quest chain: Greta’s pebble (done in 0.76.216). It proves the catch step kind.
+  - Giver: Greta, the Slagmoor yard (`slagmoor`), a person already written there.
+  - Step 1 `questPebbleCaught`: kind `catch`, species Pebblit. The catch itself sets the flag; another species does not.
+  - Step 2 `questPebbleTold`: talk to Greta and take the reward in the same talk.
+  - Reward: one Rain Swatch, once (`questPebbleClaimed`), plus the keepsake flag `questPebbleDone`.
+  - Data: `PEBBLE_QUEST` in `src/game/sidequest.ts`; the catch hook is in `recordCaught` in `store.ts`.
+  - Tests: the chain run, the second claim, and the catch-kind check that another species leaves it open.
+
+- **BL-038** The journal shows the stage chapter and every started chain (0.76.216), one goal list per chain.
+  - Two lists do not fit one 720p frame, so the body scrolls. A later pass can compact the goal rows.

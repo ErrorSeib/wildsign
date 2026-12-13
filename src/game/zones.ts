@@ -226,6 +226,11 @@ export interface Zone {
   tiles: string[];
   warps: WarpDef[];
   objects: Interactable[];
+  /**
+   * 0.76.216: floor marks that a chain step can check. Kept out of `objects` so standing on one is
+   * possible, and out of `decor` so a step is never a matter of pixels.
+   */
+  spots?: { id: string; x: number; y: number; lines?: string[] }[];
   /** Non-blocking scenery. Kept out of `objects` so it cannot block a path. */
   decor?: DecorDef[];
   encounters?: EncounterDef[];
@@ -1331,6 +1336,8 @@ const BASE_ZONES: Record<string, Zone> = {
     world: { x: 30, y: -42 },
     name: 'Slagmoor',
     kind: 'town',
+    // 0.76.216: the stack tiles. Odda's count is checked by standing here.
+    spots: [{ id: 'stack_tiles', x: 20, y: 8, lines: ['Stack tiles. Numbers, painted long ago.'] }],
     palette: moorPalette,
     tiles: [
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
@@ -1391,6 +1398,7 @@ const BASE_ZONES: Record<string, Zone> = {
           'You want through to the Ashgate, you go round the scree. Mind the ledge, it drops a full course.',
         ],
       },
+
       {
         id: 'greta',
         x: 12,

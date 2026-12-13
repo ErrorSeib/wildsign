@@ -743,6 +743,8 @@ export class Game {
     // discovery: reveal it (sparkle and line) instead of bumping a wall.
     const under = this.objectAt(this.player.x, this.player.y);
     if (under?.kind === 'item' && under.hidden) this.revealHidden(under);
+    // 0.76.216: a chain step of kind 'walk' completes the moment the player stands on its spot.
+    this.questWalk();
 
     this.touch();
 
@@ -1013,12 +1015,14 @@ export class Game {
       return;
     }
     if (step < q.steps.length) {
-      // Say the step the player is on, then mark it done, so the first talk opens with the first line.
-      const lines = [...q.steps[step].say];
-      this.s.flags[q.steps[step].flag] = true;
+      // Say the step the player is on, then mark it done, if this step completes by talking.
+      const st = q.steps[step];
+      const lines = [...st.say];
+      const byTalk = !st.kind || st.kind === 'talk';
+      if (byTalk) this.s.flags[st.flag] = true;
       // A chain with no fight hands over its reward on the last step, in the same talk.
       const last = step === q.steps.length - 1;
-      if (last && !q.trainer) {
+      if (byTalk && last && !q.trainer) {
         this.grantQuestReward(q, lines, obj.name ?? 'Giver');
         return;
       }
@@ -1885,6 +1889,17 @@ export class Game {
     }
   }
 
+  /** Mark any chain step whose floor spot the player now stands on. */
+  private questWalk(): void {
+    const here = (this.zone().spots ?? []).find((s) => s.x === this.player.x && s.y === this.player.y);
+    if (!here) return;
+    for (const q of SIDE_QUESTS) {
+      for (const step of q.steps) {
+        if (step.kind === 'walk' && step.walkTo === here.id) this.s.flags[step.flag] = true;
+      }
+    }
+  }
+
   private recordSeen(id: number): void {
     if (!this.s.seen.includes(id)) this.s.seen.push(id);
   }
@@ -1892,6 +1907,13 @@ export class Game {
   private recordCaught(id: number): void {
     this.recordSeen(id);
     if (!this.s.caught.includes(id)) this.s.caught.push(id);
+    // 0.76.216: a chain step of kind 'catch' completes on the catch itself.
+    const name = getSpecies(id)?.name;
+    for (const q of SIDE_QUESTS) {
+      for (const step of q.steps) {
+        if (step.kind === 'catch' && !!name && step.catchSpecies === name) this.s.flags[step.flag] = true;
+      }
+    }
   }
 
   private isPlayerFirst(): boolean {
