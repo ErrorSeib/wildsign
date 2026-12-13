@@ -669,6 +669,7 @@ async function walkToTile(tx, ty) {
       }
       if (catching) {
         await fleeQuick('walk');
+        await healUp('after the fight on the walk');
         continue;
       }
       note('   wild fight on the walk; winning it');
@@ -884,7 +885,6 @@ async function catchSpecies(zone, species, flag) {
       for (const x of xs) ordered.push({ x, y });
     });
 
-  await healUp('before the sweep');
   const cache = readCatchCache();
   const key = `${zone}:${species}`;
   const hint = cache[key];
@@ -895,14 +895,19 @@ async function catchSpecies(zone, species, flag) {
   }
 
   catching = { species, flag };
-  for (let pass = 0; pass < 4; pass += 1) {
+  // 0.76.242: more passes. A weight-4 creature can miss four times in a row; eight passes cover the pool.
+  for (let pass = 0; pass < 8; pass += 1) {
+    // 0.76.242: a rest before every pass. Rest heals and rouses the whole party, so a throw never goes with a partner out.
+    await healUp(`before sweep ${pass + 1}`);
     note(`   grass sweep ${pass + 1} for ${species} (${ordered.length} tiles)`);
     for (const tile of ordered) {
       if ((await phase()) !== 'none') {
         const foe = await g(() => window.__game.battle?.foeName ?? '');
         if (new RegExp(species, 'i').test(foe)) {
           note(`   wild ${foe} on sweep ${pass + 1}`);
-          if (await catchHere(species, flag)) {
+          const caughtNow = await catchHere(species, flag);
+          await healUp(`after the wild on sweep ${pass + 1}`);
+          if (caughtNow) {
             const here = await pos();
             cache[key] = { x: here.x, y: here.y };
             writeCatchCache(cache);
@@ -911,6 +916,7 @@ async function catchSpecies(zone, species, flag) {
           }
         } else {
           await fleeQuick(`sweep ${pass + 1}`);
+          await healUp(`after the fight on sweep ${pass + 1}`);
         }
       }
       if ((await phase()) === 'none') {
@@ -932,7 +938,7 @@ async function catchSpecies(zone, species, flag) {
     }
   }
   catching = null;
-  note(`   no ${species} turned up in 4 sweeps of the grass`);
+  note(`   no ${species} turned up in 8 sweeps of the grass`);
   return false;
 }
 /** Plays one older chain from the giver's first word to the reward item, and says whether it reached it. */
@@ -1166,9 +1172,9 @@ if (wantNine) {
 }
 // 0.76.237: `count` (its mill_rows walk will not take) and `mold` (a Cinderpup is rare) are held back until they play
 // by hand. They stay in the list, so one run of `old` still tries them.
-// 0.76.241: `pebble` and `mold` play alone but not yet inside `all` — the run out of time before both were proven
-// together. BL-115 carries the state.
-const OLD_HOLD = new Set(['pebble', 'mold']);
+// 0.76.242: `mold` is the one chain still out. Eight sweeps of the yard's grass can miss a weight-4 Cinderpup, and the
+// pass had no time left to widen the walk. BL-115 carries it.
+const OLD_HOLD = new Set(['mold']);
 const oldResults = {};
 if (wantTen) {
   // The run started once; the ridge is a walk east from the gate, so the same run carries both chains.

@@ -1,3 +1,17 @@
+## [0.76.242] — A rest before every pass, and Greta's pebble in the run
+
+### Changed
+- The catch sweep rests before every pass and after every fight it wins or leaves, so a throw never goes with a partner
+  at 0 HP. Rest heals and rouses the whole party (`restCreature` sets HP to max), so no new item or rule was needed.
+- The sweep takes eight passes over the patch instead of four: a weight-4 creature can miss four times in a row.
+
+### Fixed
+- Greta's pebble plays inside `play-hand all` (150.9 s) and reaches its rain swatch.
+
+### Held back
+- The prentice's mold: eight sweeps of the yard's biggest patch (18 tiles) can still miss a weight-4 Cinderpup. The walk
+  covers half the yard's grass. BL-115 keeps it with the next step: sweep both patches.
+
 ## [0.76.241] — The sweep leaves the fight it did not come for
 
 ### Added
