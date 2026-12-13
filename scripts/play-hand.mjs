@@ -128,6 +128,43 @@ async function battleTurn(style = 'best') {
       return `swap to partner ${swap + 1}`;
     }
   }
+  // 0.76.258: the same party-wide thinking the keeper catch has. If a healthy partner on the bench has a strictly better
+  // type match against the foe in front, a player swaps to it before attacking, so a badly matched partner is changed out
+  // rather than left to faint. Nothing here reads the foe's HP or its name: only the game's own chart.
+  if (style === 'best') {
+    const swap = await g(() => {
+      const m = window.__game;
+      const b = m.battle;
+      if (!b) return null;
+      const bestEff = (c) => {
+        let e = 0;
+        for (const mv of m.usableMoves(c)) {
+          if ((mv.power ?? 0) <= 0 || m.movePp(c, mv.id) <= 0) continue;
+          e = Math.max(e, m.moveEffectiveness ? m.moveEffectiveness(mv.id, b.foe.speciesId) : 1);
+        }
+        return e;
+      };
+      const front = bestEff(m.s.party[b.activeIndex]);
+      let pick = -1;
+      let bestE = front;
+      // 0.76.258: a swap costs a turn, so it is only made for a truly better match: the bench must land more than x1 and
+      // must beat the partner in front. A party where everyone lands x0.5 keeps the partner it has.
+      m.s.party.forEach((c, i) => {
+        if (i === b.activeIndex || c.hp <= 0) return;
+        const e = bestEff(c);
+        if (e > bestE && e > 1.5) {
+          bestE = e;
+          pick = i;
+        }
+      });
+      return pick >= 0 ? { pick, front, bestE } : null;
+    });
+    if (swap) {
+      await g((k) => window.__game.switchTo(k), swap.pick).catch(() => {});
+      await sleep(220);
+      return `swap to partner ${swap.pick + 1} (x${swap.front} -> x${swap.bestE})`;
+    }
+  }
   // 0.76.255: a player heals before attacking when the partner in front is low.
   const drank = await drinkPotion();
   if (drank) return drank;
@@ -156,6 +193,17 @@ async function battleTurn(style = 'best') {
     });
     return pick;
   }, style);
+  // 0.76.258: the attack line names the move, its type and its match, so a reader can see the type work in the log.
+  const atk = await g((k) => {
+    const m = window.__game;
+    const b = m.battle;
+    if (!b) return null;
+    const active = m.s.party[b.activeIndex];
+    const mv = m.usableMoves(active)[k];
+    const eff = mv && m.moveEffectiveness ? m.moveEffectiveness(mv.id, b.foe.speciesId) : 1;
+    return { foe: b.foeName, hp: b.foe.hp, move: mv?.name ?? '?', type: mv?.type ?? '?', eff };
+  }, best);
+  if (atk) note(`   attack: ${atk.move} (${atk.type}) x${atk.eff} on ${atk.foe} at ${atk.hp}`);
   // 0.76.245: press the move card itself. A digit key can be swallowed, and a spent card is disabled, so the card is
   // read first: its name, its PP and whether it takes a click.
   let moveName = '';
