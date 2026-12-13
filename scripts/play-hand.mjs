@@ -1458,10 +1458,8 @@ function stopAt(id, where, did, said, marks) {
 if (WHICH === 'story') {
   const okStory = await playStory();
   await page.screenshot({ path: `${OUT}/hand-play-story.png` });
-  writeFileSync(`${OUT}/hand-play-story.txt`, log.join('
-') + `
-finished: story=${okStory}
-`);
+  const record = log.concat(['finished: story=' + okStory, '']).join(String.fromCharCode(10));
+  writeFileSync(`${OUT}/hand-play-story.txt`, record);
   console.log(`hand play story: story=${okStory}`);
   await Promise.race([browser.close().catch(() => {}), new Promise((r) => setTimeout(r, 10000))]);
   process.exit(okStory === true ? 0 : 1);
