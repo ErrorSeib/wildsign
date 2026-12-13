@@ -1239,6 +1239,234 @@ let nineSeconds = null;
 let tenSeconds = null;
 let elevenSeconds = null;
 // 0.76.236: `all` plays every chain in one run; `both` stays as the alias for the first two.
+/* ---------- 0.76.250: the story ---------- */
+
+/**
+ * The first chapter's goals, in the order the journal shows them. Each one is read from the save, never set by the driver:
+ * a flag, a counter, or the Warden's own `beat_` flag read off the object in the zone.
+ */
+const STORY_GOALS = [
+  { id: 'partner', label: "Choose a partner in Rook's workshop", flag: 'starter' },
+  { id: 'first-catch', label: 'Catch your first Undermon', counter: 'caught', atLeast: 1 },
+  { id: 'full-team', label: 'Fill a team of six', counter: 'partySize', atLeast: 6 },
+  { id: 'warden', label: 'Beat a Warden in a standing battle', counter: 'warden' },
+  { id: 'sigil-hollow', label: 'Earn the Hollow sigil', flag: 'sigilHollow' },
+  { id: 'hatchling', label: 'Find the lost hatchling', flag: 'foundHatch' },
+  { id: 'keeper', label: 'Catch one of the three Keepers', counter: 'keepers' },
+  { id: 'juno', label: 'Beat Juno at the Millrace lock', flag: 'junoBeaten' },
+];
+
+const goalDone = (goal) =>
+  g((o) => {
+    const m = window.__game;
+    const f = m.s.flags;
+    if (o.flag) return !!f[o.flag];
+    if (o.counter === 'caught') return (m.s.caught ?? []).length >= o.atLeast;
+    if (o.counter === 'partySize') return (m.s.party ?? []).length >= o.atLeast;
+    if (o.counter === 'keepers') return (m.keepersCaught ? m.keepersCaught() : 0) >= o.atLeast;
+    if (o.counter === 'warden') {
+      const post = m.zone().objects.find((x) => x.id === 'warden_post');
+      const id = post?.trainer?.id;
+      return !!id && !!f['beat_' + id];
+    }
+    return false;
+  }, goal);
+
+/** The party a player has when they reach an area, and the heal that comes with it. */
+async function storyAt(zone) {
+  const lvl = await g((z) => (window.__game.setHandPlayLevel ? window.__game.setHandPlayLevel(z, true) : 0), zone);
+  if (lvl) note(`   party level ${lvl} for ${zone}`);
+}
+
+/** Walks grass until something jumps out, then catches it, the way a player fills a team. */
+async function storyCatchOne(zone) {
+  const grass = await g((z) => {
+    const m = window.__game;
+    if (m.zoneId !== z) m.doWarp(z, 6, 6);
+    const tiles = m.zone().tiles ?? [];
+    for (let y = 0; y < tiles.length; y += 1)
+      for (let x = 0; x < (tiles[y] ?? '').length; x += 1) if (tiles[y][x] === 'g') return { x, y };
+    return null;
+  }, zone);
+  if (!grass) return 'no grass in ' + zone;
+  await g((t) => {
+    const m = window.__game;
+    m.doWarp(m.zoneId, t.x, t.y);
+    m.player = { x: t.x, y: t.y, dir: 'right' };
+  }, grass);
+  await sleep(300);
+  for (let i = 0; i < 30; i += 1) {
+    if (await g(() => !!window.__game.battle)) break;
+    await press(i % 2 === 0 ? 'ArrowRight' : 'ArrowLeft');
+  }
+  if (!(await g(() => !!window.__game.battle))) return 'no wild showed itself in ' + zone;
+  const caught = await catchHere(null, null);
+  for (let i = 0; i < 12; i += 1) {
+    if (!(await g(() => !!window.__game.battle))) break;
+    await press('Space');
+  }
+  await clearDialog();
+  return caught ? 'caught' : 'the throw did not take';
+}
+
+/** The story, played from a new game: each goal's own requirement, in the order a player can reach it. */
+async function playStory() {
+  const marks = {};
+  const say = async (where) => {
+    for (const goal of STORY_GOALS) {
+      if (marks[goal.id]) continue;
+      if (await goalDone(goal)) marks[goal.id] = where;
+    }
+  };
+
+  // A new game, a name, and Rook's three devices. The starter is the pick a player makes.
+  await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+  await sleep(1200);
+  // 0.76.250: the title paints before its handlers are on, so the page settles first, then the click is made and the
+  // creator waited for. A swallowed click is retried once, slowly.
+  await sleep(1500);
+  const newGame = page.getByRole('button', { name: /new game/i }).first();
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    await newGame.click({ timeout: 8000 }).catch(() => {});
+    // 0.76.250: with an autosave on the title, New game asks "Start over?" first. A player answers it; so does this.
+    if (await page.locator('.slot-card').count()) {
+      await page.locator('.slot-card button').last().click({ timeout: 5000 }).catch(() => {});
+      await sleep(700);
+    }
+    if (await page.waitForSelector('#wren-name', { timeout: 6000 }).catch(() => null)) break;
+    await sleep(1200);
+  }
+  if (!(await page.locator('#wren-name').count())) {
+    const words = ((await page.locator('body').innerText({ timeout: 4000 }).catch(() => '')) || '').replace(/[ ]+/g, ' ');
+    note(`story: the title would not open the creator; the page says "${words.slice(0, 160)}"`);
+    return stopAt('partner', 'title screen', 'pressed New game three times', words.slice(0, 160), marks);
+  }
+  await page.fill('#wren-name', 'Hand');
+  await page.getByRole('button', { name: 'Begin' }).click();
+  await sleep(1500);
+  await clearDialog();
+  await g(() => window.__game.startHandPlayParty());
+  await g(() => {
+    const m = window.__game;
+    m.roamers = [];
+    m.doWarp('workshop', 6, 4);
+    m.player = { x: 6, y: 4, dir: 'up' };
+  });
+  await sleep(450);
+  await press('ArrowUp');
+  await press('Space');
+  const choices = await g(() => (window.__game.dialog?.choices ?? []).map((c) => c.label));
+  if (!choices.length) {
+    note(`story: Rook offered no starter; dialog "${await dlg()}"`);
+    return stopAt('partner', 'workshop, Rook (x6 y3)', 'talked to Rook', 'no choices were shown', marks);
+  }
+  note(`   Rook offered ${choices.length} partners; key 1 taken`);
+  await press('Digit1');
+  await sleep(700);
+  await clearDialog();
+  await say('choose a partner');
+
+  await storyAt('alder_hollow');
+  // The hatch, then Juno, then Rook: the Hollow sigil is Rook's word after Juno, so it cannot come earlier.
+  const hatchWords = await talkObject('alder_hollow', 'hatch');
+  note(`   hatch: "${hatchWords}"`);
+  await say('walk the town to the hatch');
+  await storyAt('millrace_path');
+  for (let i = 0; i < 2; i += 1) {
+    const words = await talkObject('alder_hollow', 'juno');
+    note(`   juno says: "${words}"`);
+    if ((await phase()) !== 'none') {
+      note(`   juno fight: ${await fightToEnd()} | result ${await over()}`);
+      for (let k = 0; k < 12; k += 1) {
+        if (!(await g(() => !!window.__game.battle))) break;
+        await press('Space');
+      }
+      await clearDialog();
+      await healUp('after Juno');
+      break;
+    }
+  }
+  await say('beat Juno');
+  await storyAt('alder_hollow');
+  const rookWords = await talkObject('workshop', 'rook');
+  note(`   Rook after Juno: "${rookWords}"`);
+  await say('Rook handed over the sigil');
+  // The team: the starter, the hook's three, and wilds from the town grass.
+  for (let i = 0; i < 8; i += 1) {
+    const size = await g(() => window.__game.s.party.length);
+    if (size >= 6) break;
+    const out = await storyCatchOne('alder_hollow');
+    note(`   catch ${i + 1} in alder_hollow: ${out}; party ${await g(() => window.__game.s.party.length)}`);
+    await say('fill a team');
+  }
+  await say('fill a team');
+  // The standing battle: the Warden at the millrace post, which wants the Hollow sigil.
+  await storyAt('millrace_path');
+  const postWords = await talkObject('millrace_path', 'warden_post');
+  note(`   warden post: "${postWords}"`);
+  if ((await phase()) !== 'none') {
+    note(`   warden fight: ${await fightToEnd()} | result ${await over()}`);
+    for (let k = 0; k < 12; k += 1) {
+      if (!(await g(() => !!window.__game.battle))) break;
+      await press('Space');
+    }
+    await clearDialog();
+    await healUp('after the Warden');
+  }
+  await say('beat a Warden');
+  // A keeper stands in the moor above the road, and catching one is a wild fight like any other.
+  await storyAt('slagmoor_road');
+  const keeperWords = await talkObject('slagmoor_road', 'keeper_hush');
+  note(`   keeper: "${keeperWords}"`);
+  if ((await phase()) !== 'none') {
+    const got = await catchHere(null, null);
+    note(`   keeper catch: ${got}`);
+    for (let k = 0; k < 12; k += 1) {
+      if (!(await g(() => !!window.__game.battle))) break;
+      await press('Space');
+    }
+    await clearDialog();
+  }
+  await say('catch a keeper');
+
+  // The journal's own order, read back: the first goal that is not true is where the story stops.
+  for (const goal of STORY_GOALS) {
+    const done = await goalDone(goal);
+    if (!done) {
+      const state = await g(() => {
+        const m = window.__game;
+        return {
+          zone: m.zoneId,
+          party: m.s.party.map((c) => `L${c.level}`).join(','),
+          flags: Object.keys(m.s.flags).filter((k) => /starter|sigil|jun|hatch|beat_|keeper/i.test(k)).join(' '),
+        };
+      });
+      note(`   goal ${goal.id} is not done; save says ${JSON.stringify(state)}`);
+      return stopAt(goal.id, goal.label, 'the whole chapter one walk', state, marks);
+    }
+    note(`   goal ${goal.id}: done (${marks[goal.id] ?? 'already true'})`);
+  }
+  note('story: every chapter one goal is done');
+  return true;
+}
+
+function stopAt(id, where, did, said, marks) {
+  note(`story stops at ${id} (${where}): ${did}; the game showed ${JSON.stringify(said)}`);
+  note(`   goals true by then: ${Object.keys(marks).join(' ') || 'none'}`);
+  return false;
+}
+if (WHICH === 'story') {
+  const okStory = await playStory();
+  await page.screenshot({ path: `${OUT}/hand-play-story.png` });
+  writeFileSync(`${OUT}/hand-play-story.txt`, log.join('
+') + `
+finished: story=${okStory}
+`);
+  console.log(`hand play story: story=${okStory}`);
+  await Promise.race([browser.close().catch(() => {}), new Promise((r) => setTimeout(r, 10000))]);
+  process.exit(okStory === true ? 0 : 1);
+}
+
 const wantNine = WHICH === 'nine' || WHICH === 'both' || WHICH === 'all';
 const wantTen = WHICH === 'ten' || WHICH === 'both' || WHICH === 'all';
 const wantEleven = WHICH === 'eleven' || WHICH === 'all';

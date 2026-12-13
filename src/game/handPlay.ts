@@ -34,3 +34,31 @@ export const HAND_PLAY_ZONE_LEVEL: Record<string, number> = {
 export function handPlayLevelFor(zoneId: string): number {
   return HAND_PLAY_ZONE_LEVEL[zoneId] ?? HAND_PLAY_LEVEL;
 }
+
+/**
+ * 0.76.250: the story's own party level, per area. A chain walks one area; the story walks the route, so the party has to
+ * be the party a player would have when they arrive. These are the authored peaks of `src/game/campaign.ts`, one step
+ * under the area's strongest trainer, so a fight is a fight and not a wall.
+ */
+export const STORY_ZONE_LEVEL: Record<string, number> = {
+  alder_hollow: 10,
+  workshop: 10,
+  millrace_path: 10,
+  slagmoor_road: 16,
+  slagmoor: 16,
+  cairn_hollow: 24,
+  ashgate: 32,
+  quarry_office: 32,
+  foundry_yard: 40,
+  bellwether: 48,
+  saltmarch: 56,
+  coppervale: 64,
+  highfen: 72,
+  thornhollow: 80,
+  vesper_keep: 100,
+};
+
+/** The party's level for a story area: the area's peak, and the flat level when the area is not on the route. */
+export function storyLevelFor(zoneId: string): number {
+  return STORY_ZONE_LEVEL[zoneId] ?? HAND_PLAY_LEVEL;
+}
