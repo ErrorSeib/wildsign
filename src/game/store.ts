@@ -1138,8 +1138,17 @@ export class Game {
       SIDE_QUESTS.some(
         (c) => !!c.helper && c.helper === obj.id && (c.helperSay ?? []).some((h) => !!h.requiresFlag),
       );
+    // 0.76.261: a giver or helper who is also a trainer had no way to his own fight. Every talk went to the chain, and after the
+    // chain was claimed it only repeated the after lines, so Tam, Orla, Hollis and Merrit could never be beaten. Once the chain is
+    // claimed, the talk is his fight; before that it is still the chain, so the chain's words cannot be skipped.
+    const claimedTrainer =
+      !!obj &&
+      obj.kind === 'trainer' &&
+      !!obj.trainer &&
+      !this.s.flags[`beat_${obj.trainer.id}`] &&
+      SIDE_QUESTS.some((c) => (c.giver === obj.id || (!!c.helper && c.helper === obj.id)) && this.s.flags[c.claimedFlag] === true);
     // A giver always speaks his chain first, even if he is also a trainer (Orla is).
-    if (obj && (isGiver || (isHelper && !(gatedHelper && unbeatenTrainer)))) {
+    if (obj && (isGiver || (isHelper && !(gatedHelper && unbeatenTrainer))) && !claimedTrainer) {
       this.talkQuest(obj);
       return;
     }

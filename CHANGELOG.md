@@ -1,3 +1,18 @@
+## [0.76.261] — The road to the last six trainers, and a fight they could not give
+
+### Added
+- A `route` target: six trainers the earlier chains could not reach are walked to and beaten — Tam, Orla and Hollis on the
+  millrace path, Merrit on the Ashgate, the far moor walker at the gate, and Ivy on the ridge. The far-moor gate and the ridge
+  had no step at all before this.
+- The route rules a player uses: drinks bought before a stretch (`stockDrinks`), the party healed before a bout, a lost bout
+  rested and asked again once, and no fight started with two partners at 0 HP. The fight already picks the move the game's own
+  chart calls strong.
+
+### Fixed
+- A trainer who also gives or helps a side chain could never be fought. `talkTo` sent every talk to the chain, and after the
+  chain was claimed it only repeated the after lines, so Tam, Orla, Hollis and Merrit had a battle no player could reach. Once
+  the chain is claimed the talk is their fight; before that it is still the chain, so the chain's words cannot be skipped.
+
 ## [0.76.260] — The postgame target, and a save that outlives the run
 
 ### Added

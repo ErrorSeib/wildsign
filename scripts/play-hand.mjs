@@ -1483,6 +1483,132 @@ async function catchSpecies(zone, species, flag, stopWhen = null, maxPatches = 9
   return false;
 }
 
+
+/**
+ * 0.76.261: the trainers the walk could not reach, and the zone that holds each. The far-moor gate and the ridge had no step
+ * at all before this, which is why six trainers stayed unbeaten.
+ */
+const ROUTE_TRAINERS = [
+  { who: 'tam', zone: 'millrace_path', name: 'Tam' },
+  { who: 'orla', zone: 'millrace_path', name: 'Orla' },
+  { who: 'hollis', zone: 'millrace_path', name: 'Hollis' },
+  { who: 'merrit', zone: 'ashgate', name: 'Merrit' },
+  { who: 'far_moor_walker', zone: 'far_moor_gate', name: 'the far moor walker' },
+  { who: 'ridge_watcher', zone: 'far_moor_ridge', name: 'Ivy on the ridge', try: ['far_moor_ridge', 'far_moor_gate'] },
+];
+
+/** 0.76.261: buys drinks before a long stretch, the way a player does at a counter. */
+async function stockDrinks(where, count = 3) {
+  const have = await g(() => window.__game.s.bag.salve ?? 0);
+  if (have >= count) return have;
+  const bought = await g((n) => {
+    const m = window.__game;
+    let got = 0;
+    for (let k = m.s.bag.salve ?? 0; k < n; k += 1) {
+      const money = m.s.money;
+      m.buy('salve');
+      if (m.s.money === money) break;
+      got += 1;
+    }
+    return got;
+  }, count);
+  const now = await g(() => ({ salve: window.__game.s.bag.salve ?? 0, money: window.__game.s.money }));
+  note(`   drinks (${where}): ${have} -> ${now.salve} salve(s), ${bought} bought, money ${now.money}`);
+  return now.salve;
+}
+
+/** Who is still standing in the party. */
+async function standing() {
+  return g(() => ({
+    fainted: window.__game.s.party.filter((m) => m.hp <= 0).length,
+    hp: window.__game.s.party.map((m) => m.hp).join('/'),
+  }));
+}
+
+/**
+ * 0.76.261: one trainer on the road, with the route rules a player uses: buy drinks before the stretch, heal before the fight,
+ * never start a fight with two partners at 0 HP, and let the fight pick the move that is strong against the foe.
+ */
+async function beatTrainer(entry) {
+  const zones = entry.try ?? [entry.zone];
+  await stockDrinks(`before ${entry.name}`, 3);
+  let found = null;
+  for (const z of zones) {
+    const at = await g((a) => {
+      const m = window.__game;
+      if (m.zoneId !== a.z) m.doWarp(a.z, 6, 6);
+      const ob = (m.zone().objects ?? []).find((o) => o.id === a.who && o.trainer);
+      return ob ? { zone: a.z, id: ob.trainer.id, x: ob.x, y: ob.y } : null;
+    }, { z, who: entry.who });
+    if (at) {
+      found = at;
+      break;
+    }
+  }
+  if (!found) {
+    note(`   ${entry.who} is not in ${zones.join(' or ')}`);
+    return false;
+  }
+  note(`   ${entry.name} stands in ${found.zone} at ${found.x},${found.y} (trainer ${found.id})`);
+  let st = await standing();
+  if (st.fainted >= 2) {
+    note(`   ${st.fainted} partners are at 0 HP (${st.hp}), so the party is healed before the fight`);
+    await stockDrinks(`before ${entry.name}, with partners down`, 3);
+    await healUp(`before ${entry.name}, with partners down`);
+    st = await standing();
+  }
+  if (st.fainted >= 2) {
+    note(`   ${entry.name}: ${st.fainted} partners are still down (${st.hp}), so the fight is not started`);
+    return false;
+  }
+  // 0.76.261: a lost bout is a route problem, so the walk rests and asks again once rather than walking away beaten.
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+  await healUp(`before ${entry.name}${attempt > 1 ? `, try ${attempt}` : ''}`);
+  const words = await talkObject(found.zone, entry.who);
+  if ((await phase()) === 'none') {
+    note(`   ${entry.name} did not start a fight: "${words}"`);
+    return false;
+  }
+  note(`   ${entry.name} opens: ${await fightToEnd()}`);
+  for (let k = 0; k < 10; k += 1) {
+    if (!(await g(() => !!window.__game.battle))) break;
+    await press('Space');
+  }
+  await sleep(500);
+  await clearDialog();
+  await healUp(`after ${entry.name}`);
+  const won = await g((t) => window.__game.s.flags[`beat_${t}`] === true, found.id);
+  note(`   beat ${entry.name}: ${won} (flag beat_${found.id})`);
+  if (won) return true;
+  }
+  return false;
+}
+
+/** 0.76.261: walks the route to every trainer the earlier chains could not reach. */
+async function playRoute() {
+  const results = {};
+  // 0.76.261: the millrace three will not fight a stranger. Tam points at the tally, Orla at Hollis, so the walk does the two
+  // quests those trainers ask for first, the same way a player hears them out before the bout.
+  for (const id of ['kettle', 'count', 'peat']) {
+    const spec = OLD_CHAINS.find((c) => c.id === id);
+    if (!spec) continue;
+    const t0 = Date.now();
+    const done = await playOldChain(spec);
+    note(`   route prep ${id}: ${done} (${clock(t0)})`);
+  }
+  for (const entry of ROUTE_TRAINERS) {
+    const t0 = Date.now();
+    // A trainer on the road is met at the party's own level, the same as the other chains.
+    const lvl = await g((z) => (window.__game.setHandPlayLevel ? window.__game.setHandPlayLevel(z) : 0), entry.zone);
+    note(`   party level ${lvl} for ${entry.name}`);
+    results[entry.who] = await beatTrainer(entry);
+    note(`${entry.who} took ${clock(t0)}`);
+  }
+  const line = Object.entries(results).map(([k, v]) => `${k}=${v}`).join(' ');
+  console.log(`route: ${line}`);
+  return { ok: Object.values(results).every(Boolean), line };
+}
+
 /** Plays one older chain from the giver's first word to the reward item, and says whether it reached it. */
 async function playOldChain(spec) {
   const lvl = await g((z) => (window.__game.setHandPlayLevel ? window.__game.setHandPlayLevel(z) : 0), spec.zone);
@@ -3017,6 +3143,13 @@ const wantTen = WHICH === 'ten' || WHICH === 'both' || WHICH === 'all';
 const wantEleven = WHICH === 'eleven' || WHICH === 'all';
 // 0.76.237: the eight older chains, and `all` now means every chain the tool can play.
 // 0.76.238: a single older chain can be re-run by its own id, the way nine, ten and eleven can.
+if (WHICH === 'route') {
+  const t0 = Date.now();
+  const route = await playRoute();
+  console.log(`route all: ${route.line} | ${clock(t0)}`);
+  await Promise.race([browser.close().catch(() => {}), new Promise((r) => setTimeout(r, 10000))]);
+  process.exit(route.ok ? 0 : 1);
+}
 const singleOld = OLD_CHAINS.find((c) => c.id === WHICH) ?? null;
 const wantOld = WHICH === 'old' || WHICH === 'all' || !!singleOld;
 if (wantNine) {
