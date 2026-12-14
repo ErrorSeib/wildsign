@@ -1454,25 +1454,46 @@ let elevenSeconds = null;
  * a flag, a counter, or the Warden's own `beat_` flag read off the object in the zone.
  */
 const STORY_GOALS = [
+  // 0.76.259: the whole journal, chapter by chapter, in the order the journal prints it. Every aim keeps a flag or a
+  // counter and every counter its `atLeast`, and the load-time rule below refuses a start if one does not.
+  // Stage one — Alder Hollow.
+  { id: 'hatchling', label: 'Find the lost hatchling', flag: 'foundHatch' },
   { id: 'partner', label: "Choose a partner in Rook's workshop", flag: 'starter' },
   { id: 'first-catch', label: 'Catch your first Undermon', counter: 'caught', atLeast: 1 },
   { id: 'full-team', label: 'Fill a team of six', counter: 'partySize', atLeast: 6 },
   { id: 'warden', label: 'Beat a Warden in a standing battle', counter: 'warden', atLeast: 1 },
+  { id: 'juno', label: 'Beat Juno at the Millrace lock', flag: 'junoBeaten' },
   { id: 'sigil-hollow', label: 'Earn the Hollow sigil', flag: 'sigilHollow' },
-  { id: 'hatchling', label: 'Find the lost hatchling', flag: 'foundHatch' },
-  { id: 'keeper', label: 'Catch one of the three Keepers', counter: 'keepers', atLeast: 1 },
-  // 0.76.253: stage two, so the run says where chapter one ends and chapter two starts.
+  // Stage two — Slagmoor.
   { id: 'reach-slagmoor', label: 'Climb the road to Slagmoor', flag: 'visited_slagmoor' },
   { id: 'reach-cairn', label: 'Find the Cairn above the moor', flag: 'foundCairn' },
   { id: 'serle', label: 'Get past Gate-warden Serle', flag: 'beat_serle' },
   { id: 'moor-battles', label: 'Win five trainer battles', counter: 'trainersBeaten', atLeast: 5 },
+  { id: 'keeper', label: 'Catch one of the three Keepers', counter: 'keepers', atLeast: 1 },
   { id: 'keepers', label: 'Catch all three Keepers', counter: 'keepers', atLeast: 3 },
-  // 0.76.258: the Ember/Stone Foundry pair is only touched by Tide and Gloom, and the story party had neither, so the road
-  // gives the player a Tide partner to catch before the gate.
   { id: 'tide-partner', label: 'Catch a Tide partner on the Ashgate road', counter: 'tide', atLeast: 1 },
   { id: 'wildsign', label: 'Put the Keepers back together at the Cairn', flag: 'wildsignMade' },
   { id: 'foundry', label: 'Open the Ashgate and take the Foundry Sigil', flag: 'sigilFoundry' },
-  { id: 'juno', label: 'Beat Juno at the Millrace lock', flag: 'junoBeaten' },
+  // Stage three — the counting room.
+  { id: 'sigil-foundry', label: 'Earn the Foundry sigil', flag: 'sigilFoundry' },
+  { id: 'shift-drained', label: 'Drain the flooded shift', flag: 'shiftDrained' },
+  { id: 'sigil-keep', label: 'Earn the Keep sigil', flag: 'sigilKeep' },
+  { id: 'counting-room', label: 'Climb to the counting room above the yard', flag: 'cassielMet' },
+  { id: 'end-chapter', label: 'Decide what the Wildsign is worth', flag: 'endingChapterOne' },
+  // Stage four — the northern reach.
+  { id: 'north-road', label: 'Take the north road out of the foundry', flag: 'visited_bellwether' },
+  { id: 'sigil-bell', label: 'Earn the Bell sigil', flag: 'sigilBell' },
+  { id: 'sigil-salt', label: 'Earn the Salt sigil', flag: 'sigilSalt' },
+  { id: 'sigil-copper', label: 'Earn the Copper sigil', flag: 'sigilCopper' },
+  { id: 'sigil-fen', label: 'Earn the Fen sigil', flag: 'sigilFen' },
+  { id: 'sigil-thorn', label: 'Earn the Thorn sigil', flag: 'sigilThorn' },
+  // Stage five — the long road.
+  { id: 'rematch-one', label: 'Fight any trainer again', counter: 'rematchWins', atLeast: 1 },
+  { id: 'rematch-five', label: 'Climb one rematch ladder to tier 5', counter: 'rematchPeak', atLeast: 5 },
+  { id: 'level-100', label: 'Raise a partner to Lv. 100', flag: 'level100' },
+  { id: 'long-road', label: 'Win 10 wild battles after the credits', counter: 'postgameWins', atLeast: 10 },
+  { id: 'trainers-all', label: 'Beat every trainer on the road', counter: 'trainersBeaten', atLeast: 36 },
+  { id: 'guide-all', label: 'Complete the field guide', counter: 'guideCaught', atLeast: 151 },
 ];
 
 // 0.76.254: a counter aim with no threshold compared against `undefined` and read false for a catch that had happened. Every
@@ -1497,6 +1518,16 @@ const goalDone = (goal) =>
       // `beat_` keys are written only by a won trainer battle, which is the record the journal counts.
       return Object.keys(f).filter((k) => k.startsWith('beat_')).length >= o.atLeast;
     }
+    if (o.counter === 'rematchWins' || o.counter === 'rematchPeak') {
+      const tiers = Object.entries(f)
+        .filter(([k]) => k.startsWith('rematch_'))
+        .map(([, v]) => Math.min(5, Number(v) || 0));
+      if (o.counter === 'rematchWins') return tiers.filter((n) => n > 0).length >= o.atLeast;
+      return Math.max(0, ...tiers) >= o.atLeast;
+    }
+    if (o.counter === 'postgameWins') return (Number(f.postgameWins) || 0) >= o.atLeast;
+    // 0.76.259: the field guide counts species the save has caught, which is the list the guide itself reads.
+    if (o.counter === 'guideCaught') return new Set(m.s.caught ?? []).size >= o.atLeast;
     if (o.counter === 'warden') {
       // The standing battle the story walks to: the trainer's own beat flag, read from the save.
       return !!f['beat_ridge_warden'];
@@ -1993,6 +2024,52 @@ async function playStory() {
   await storyAt('foundry_yard');
   await storyFight('foundry_yard', 'coyle');
   await say('take the Foundry sigil');
+
+  // 0.76.259: stage three, the rest of chapter one. Three wheels drain the shift, the counting room is above the yard, and
+  // Cassiel ends the chapter on the one choice the game asks the player to make.
+  await storyAt('drowned_shift');
+  for (const valve of ['shift_valve_a', 'shift_valve_b', 'shift_valve_c']) {
+    const words = await talkObject('drowned_shift', valve);
+    note(`   ${valve}: "${words}"`);
+  }
+  const drained = await g(() => !!window.__game.s.flags.shiftDrained);
+  note(`   shift drained: ${drained}`);
+  if (!drained) {
+    const state = await g(() => ({
+      valves: ['shiftValveA', 'shiftValveB', 'shiftValveC'].map((k) => !!window.__game.s.flags[k]).join(','),
+    }));
+    return stopAt('shift-drained', 'drowned_shift, the three sluice wheels', 'turned all three', { state }, marks);
+  }
+  await say('drain the flooded shift');
+
+  await walkUpTo('counting_room', 'cassiel');
+  await press('Space');
+  await sleep(220);
+  for (let i = 0; i < 24; i += 1) {
+    if ((await g(() => (window.__game.dialog?.choices ?? []).length)) > 0) break;
+    await press('Space');
+    await sleep(180);
+  }
+  const cassielChoices = await g(() => (window.__game.dialog?.choices ?? []).map((c) => c.label));
+  note(`   Cassiel offered: ${cassielChoices.join(' | ') || 'no choice'}`);
+  const keepIdx = cassielChoices.findIndex((label) => /keep/i.test(label));
+  if (keepIdx >= 0) await press('Digit' + String(keepIdx + 1));
+  await sleep(320);
+  await clearDialog();
+  const ending = await g(() => window.__game.s.flags.endingChapterOne ?? '');
+  note(`   counting room: cassielMet ${await g(() => !!window.__game.s.flags.cassielMet)}, ending ${ending || 'none'}`);
+  if (!ending) {
+    return stopAt('end-chapter', 'counting_room, Cassiel', 'read the offer and chose to keep it', 'no ending flag was written', marks);
+  }
+  await say('decide what the Wildsign is worth');
+
+  // 0.76.259: the first step of stage four: the north road out of the foundry. The town's own gate reads the step, so the
+  // driver walks in through it rather than setting the flag.
+  await walkUpTo('bellwether', 'bell_sign');
+  await clearDialog();
+  const north = await g(() => !!window.__game.s.flags.visited_bellwether);
+  note(`   north road: visited_bellwether ${north}`);
+  await say('take the north road');
 
   // The journal's own order, read back: the first goal that is not true is where the story stops.
   for (const goal of STORY_GOALS) {

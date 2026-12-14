@@ -1,3 +1,19 @@
+## [0.76.259] — The story target reads the whole journal, and plays chapter one to its end
+
+### Changed
+- The `story` target's aim list is now the journal's own list, chapter by chapter: thirty-four goal entries across five
+  stages, each with a flag or a counter, and every counter with its `atLeast`. The load-time rule still refuses a start if
+  an aim has neither.
+- The story now drains the Drowned Shift (three sluice wheels), climbs to the counting room, and takes Cassiel's offer with
+  the "keep it" choice, so chapter one ends where the game ends it. It then walks the north road into Bellwether.
+- A stop names the first goal in journal order that is not true and prints the save beside it, so the next gap is read from
+  the game, not from a guess.
+
+### Tested
+- `story` played every chapter-one goal and the north road in one run: `shift drained: true`,
+  `Cassiel offered: Sell him the Wildsign — ₹5,000 | Keep it. It is not his to count.`, `ending kept`,
+  `north road: visited_bellwether true`. It then stopped at `sigil-keep` (Earn the Keep sigil), which is chapter two.
+
 ## [0.76.258] — A Tide partner on the Ashgate road, and a fight that holds its hand
 
 ### Added
