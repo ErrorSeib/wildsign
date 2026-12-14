@@ -1,3 +1,21 @@
+## [0.76.259] — A Volt partner on the Ashgate road, so a player arrives at Bellwether with an answer
+
+### Added
+- `Zaplet` (Volt) in the Ashgate road's grass: `{ species: 'Zaplet', min: 12, max: 14, weight: 8 }`, the same shape as the
+  Crabble. Volt is strong against Gale and Frost on the chart, so it lands **x2** on Bellwether's Gale team, where the story
+  party's Verdant and Gale moves land x0.5. No other spawn, weight, band, creature or warden changed.
+- Aim `gale-partner` ("Catch a Volt partner on the Ashgate road") beside `tide-partner`, reading a new `voltCaught()` counter
+  at `atLeast: 1`. The story plan catches it in the road grass before the north road, holds its hand so the throw is not
+  spoiled, and makes the menu move a player makes: the weakest partner goes to the box and the Volt partner comes up.
+
+### Tested
+- `npm run test:smoke`: 900 checks, all passing. New: the Volt partner has a damaging Volt move, Volt lands above x1 on a Gale
+  foe while the party staple does not, and the plan's own score (type match, then power) picks the Volt move in a Gale fight.
+- Whole `story` run from a new game: `gale partner try 1: swept; Volt caught 1`, and the partner came up from the box. **Iris
+  was beaten** (`bellwether: sigilBell true`), then Salt, Copper and Fen. The run stopped at `sigil-thorn`.
+- A defect the run showed: Coyle was lost this time (`beat_coyle false`) and the run **went on to chapter two anyway**. A lost
+  story fight must stop the target, the way a missed catch does.
+
 ## [0.76.259] — The hand-play party levels the way a player does
 
 ### Fixed

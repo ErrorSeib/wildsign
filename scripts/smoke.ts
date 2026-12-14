@@ -1375,6 +1375,32 @@ if (game.battle) {
   );
 }
 
+// 0.76.259: the Gale answer. The plan picks a move by type match and then power (the driver's own score), so the Volt partner
+// it catches must beat the party's Verdant and Gale moves into Bellwether's Gale team.
+{
+  const galeFoe = makeCreature(speciesByName('Warblewing').id, 45);
+  const volt = makeCreature(speciesByName('Zaplet').id, 14);
+  const voltMove = movesOf(volt).find((m) => m.kind === 'damage' && m.type === 'Volt');
+  const verdantMove = MOVES['bramble_hook'];
+  check('the Volt partner has a damaging Volt move', !!voltMove, voltMove?.name ?? 'none');
+  if (voltMove) {
+    const voltEff = game.moveEffectiveness(voltMove.id, galeFoe.speciesId);
+    const verdantEff = game.moveEffectiveness(verdantMove.id, galeFoe.speciesId);
+    check(
+      'Volt lands above x1 on a Gale foe and the party staple does not',
+      voltEff > 1 && verdantEff <= 1,
+      `${voltMove.name} x${voltEff}, ${verdantMove.name} x${verdantEff} on ${speciesOf(galeFoe).name}`,
+    );
+    const points = (mv: { id: string; power?: number }) =>
+      game.moveEffectiveness(mv.id, galeFoe.speciesId) * 1000 + (mv.power ?? 0);
+    check(
+      "the plan's own score picks the Volt move in a Gale fight",
+      points(voltMove) > points(verdantMove as { id: string; power?: number }),
+      `volt ${points(voltMove)} vs verdant ${points(verdantMove as { id: string; power?: number })}`,
+    );
+  }
+}
+
 // 0.76.259: a wipe is a loss. A fight where the last partner goes down must record `lose`, not nothing.
 {
   const trainer = Object.values(ZONES)

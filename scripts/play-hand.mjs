@@ -1490,6 +1490,9 @@ const STORY_GOALS = [
   { id: 'keeper', label: 'Catch one of the three Keepers', counter: 'keepers', atLeast: 1 },
   { id: 'keepers', label: 'Catch all three Keepers', counter: 'keepers', atLeast: 3 },
   { id: 'tide-partner', label: 'Catch a Tide partner on the Ashgate road', counter: 'tide', atLeast: 1 },
+  // 0.76.259: the Gale answer, beside the Tide one. Bellwether's warden is Gale and the story party had nothing better than
+  // x0.5 into it; Volt lands x2.
+  { id: 'gale-partner', label: 'Catch a Volt partner on the Ashgate road', counter: 'volt', atLeast: 1 },
   { id: 'wildsign', label: 'Put the Keepers back together at the Cairn', flag: 'wildsignMade' },
   { id: 'foundry', label: 'Open the Ashgate and take the Foundry Sigil', flag: 'sigilFoundry' },
   // Stage three — the counting room.
@@ -1532,6 +1535,7 @@ const goalDone = (goal) =>
     if (o.counter === 'partySize') return (m.s.party ?? []).length >= o.atLeast;
     if (o.counter === 'keepers') return (m.keepersCaught ? m.keepersCaught() : 0) >= o.atLeast;
     if (o.counter === 'tide') return (m.tideCaught ? m.tideCaught() : 0) >= o.atLeast;
+    if (o.counter === 'volt') return (m.voltCaught ? m.voltCaught() : 0) >= o.atLeast;
     if (o.counter === 'trainersBeaten') {
       // `beat_` keys are written only by a won trainer battle, which is the record the journal counts.
       return Object.keys(f).filter((k) => k.startsWith('beat_')).length >= o.atLeast;
@@ -2048,6 +2052,38 @@ async function playStory(from = '') {
       note(`   tide partner in the party: ${JSON.stringify(swapped)}`);
     }
     await say('catch a Tide partner');
+  }
+  // 0.76.259: the Volt partner, caught in the same road grass, for the Gale warden at Bellwether. Same shape as the Crabble
+  // step: the hold-back turn keeps the wild alive for the throw, and the weakest partner makes way for it in the party.
+  await storyAt('ashgate');
+  for (let t = 0; t < 3; t += 1) {
+    if (await goalDone(STORY_GOALS.find((a) => a.id === 'gale-partner'))) break;
+    const out = (await catchSpecies('ashgate', 'Zaplet', null)) ? 'swept' : 'the sweep found nothing';
+    const volt = await g(() => (window.__game.voltCaught ? window.__game.voltCaught() : 0));
+    note(`   gale partner try ${t + 1}: ${out}; Volt caught ${volt}`);
+    if (volt > 0) {
+      const swapped = await g(() => {
+        const m = window.__game;
+        const isVolt = (c) => {
+          const sp = m.speciesById(c.speciesId);
+          return sp && sp.types.includes('Volt');
+        };
+        if ((m.s.party ?? []).some(isVolt)) return { already: true };
+        const boxed = (m.s.box ?? []).find(isVolt);
+        if (!boxed) return { already: false, boxed: false };
+        if (m.s.party.length >= 6) {
+          let weakest = m.s.party[0];
+          for (const c of m.s.party) {
+            if (c.level < weakest.level || (c.level === weakest.level && c.hp < weakest.hp)) weakest = c;
+          }
+          m.depositCreature(weakest.uid);
+        }
+        m.withdrawCreature(boxed.uid);
+        return { already: false, boxed: true, party: m.s.party.map((c) => m.speciesById(c.speciesId).name) };
+      });
+      note(`   gale partner in the party: ${JSON.stringify(swapped)}`);
+    }
+    await say('catch a Volt partner');
   }
   for (const keeper of [
     { zone: 'cairn_hollow', who: 'keeper_sunder' },

@@ -3095,6 +3095,11 @@ export class Game {
     return this.s.caught.filter((id) => getSpecies(id).types.includes('Tide')).length;
   }
 
+  /** 0.76.259: the Volt partner, the answer to a Gale warden. A type the chart says lands x2 on Gale. */
+  voltCaught(): number {
+    return this.s.caught.filter((id) => getSpecies(id).types.includes('Volt')).length;
+  }
+
   keepersCaught(): number {
     return KEEPERS.filter((sp) => this.s.caught.includes(sp.id)).length;
   }
