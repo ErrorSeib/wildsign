@@ -1307,8 +1307,9 @@ async function freeToWalk(where) {
  * second stop, for a hunt that is unlucky past its cap.
  */
 const HUNT_PLAN = {
-  Charhide: { fights: 24, minutes: 6, odds: '14 of 60 a fight (23.3%), so 24 fights cover 99.8%' },
-  Cinderpup: { fights: 60, minutes: 8, odds: '4 of 60 a fight (6.7%), so 60 fights cover 98.4%' },
+  // The minutes leave room for the chain around the hunt: `ten` must land under six minutes in all, so its hunt stops at 4.5.
+  Charhide: { fights: 24, minutes: 4.5, odds: '14 of 60 a fight (23.3%), so 24 fights cover 99.8%' },
+  Cinderpup: { fights: 80, minutes: 8, odds: '4 of 60 a fight (6.7%), so 80 fights cover 99.6%' },
 };
 
 async function catchSpecies(zone, species, flag, stopWhen = null, maxPatches = 99, maxFights = 99) {
