@@ -1,231 +1,26 @@
-## [0.76.259] — The Gale answer before the gate, and a story that ends at the Keep
-
-### Changed
-- The `gale-partner` aim and the Zaplet catch now sit **before `serle`** in the aim order and in the walk: the party catches the
-  Volt partner on the Ashgate road, with the hold-back turn, and boxes the weakest partner for it, then walks up to the gate.
-  Serle and his team are untouched.
-- The five stage-five aims (`rematch-one`, `rematch-five`, `long-road`, `trainers-all`, `guide-all`) are counted **apart** from
-  the story aims: they stay in the journal for the postgame, and the story walk ends at the Keep with its own goal count.
-
-### Tested
-- `npm run test:smoke`: 914 checks, all passing, including the postgame split, the nested stop, the named open aims, the
-  no-power move rule and the throw chance.
-- Whole `story` run from a new game: Zaplet caught on the road before the gate (`gale partner try 1: swept; Volt caught 1`),
-  **Serle beaten**, both keepers caught, every sigil earned, `level-100`. Before the split that run reported the five postgame
-  aims as open; the split is what makes the story's own count the test.
-
-## [0.76.259] — A Volt partner; a lost fight stops the run; every open aim is named
-
-### Added
-- `Zaplet` (Volt) in the Ashgate road's grass, `{ species: 'Zaplet', min: 12, max: 14, weight: 8 }`, the same shape as the
-  Crabble, with the aim `gale-partner` reading a new `voltCaught()` counter. Volt lands x2 on Gale; the story party's Verdant
-  and Gale moves land x0.5.
-- `catchChanceFor(deviceId)`, a read-only call to the engine's own `catchChance`, so every throw is logged with the chance the
-  game computes, the roll and the outcome. No rate changed.
-
-### Fixed
-- A lost story fight ends the run at that aim, with the party, the sigils and the result. Serle carries an aim too, so a loss at
-  the gate stops the walk there instead of leaving an aim open for the end to find.
-- A goal that reads a save flag counts only if this run earned it, so a save from an earlier run cannot pass a goal.
-- The final check names **every** open aim in one failure line, with a count, so a partial pass cannot look like a pass.
-- The keeper catch: a no-power move no longer scores as an attack, a weaken turn that lowers no HP hands over to the throws,
-  and the throw loop says the foe was felled instead of throwing into a battle that is over.
-
-### Tested
-- `npm run test:smoke`: 912 checks, all passing, including the nested stop, the failure line naming two open aims, the
-  no-power move rule, the stall rule and the carried-in sigil rule.
-- Whole `story` runs from a new game: every warden beaten, every sigil earned, both keepers caught. The reporting fix is in
-  this commit; the clean run that prints `story=true` is the next step.
-
-## [0.76.259] — A Volt partner; a lost fight stops the run; the keeper catch shows its chance
+## [0.76.259] — A Volt partner before the gate, a run that stops on a loss, and a story that ends at the Keep
 
 ### Added
 - `Zaplet` (Volt) in the Ashgate road's grass: `{ species: 'Zaplet', min: 12, max: 14, weight: 8 }`, the same shape as the
-  Crabble. Volt is strong against Gale and Frost on the chart, so it lands **x2** on Bellwether's Gale team. Aim `gale-partner`
-  reads a new `voltCaught()` counter. The plan catches it with the hold-back turn and boxes the weakest partner for it.
-- `catchChanceFor(deviceId)`: a read-only call to the engine's own `catchChance`, so a run writes the chance down before a
-  throw. No rate changed.
+  Crabble. Volt is strong against Gale and Frost on the chart, so it lands **x2** on Serle's and Iris's Gale teams, where the
+  story party's Verdant moves land x0.5. Aim `gale-partner`, read by a new `voltCaught()` counter, sits **before `serle`**: the
+  plan catches the partner on the road with the hold-back turn, then boxes the weakest partner for it, and walks up to the gate.
+- `catchChanceFor(deviceId)`: a read-only call to the engine's own `catchChance`, so every throw logs the foe's HP and max, the
+  partner in front, the device and its match, the chance the game computes, the roll and the outcome. No rate changed.
 
 ### Fixed
-- A lost story fight ends the run at that aim, with the party, the sigils and the result. A flagged goal counts only if this
-  run earned it, so a save from an earlier run cannot pass a goal.
-- **The keeper-catch regression.** With the levelled move set a partner holds a no-power move, and the attack pick scored it by
-  type match alone (`eff * 1000 + 0`), so the weaken itself took a status move, the wild stayed at full HP, the next real hit
-  felled it, and the loop then threw eighteen devices into a battle that was over and reported "no catch". Now a no-power move
-  never scores as an attack, a weaken turn that lowers no HP hands over to the throws, and the throw loop says the foe was
-  felled instead of throwing at nothing.
+- A story fight that is lost **ends the run at that aim** with the party, the sigils and the result; Serle carries an aim too. No
+  inner check returns false and lets the walk carry on.
+- A goal that reads a save flag counts only if **this run** earned it, so a save from an earlier run cannot pass a goal.
+- The final check names **every** open aim in one line with a count, and the five stage-five aims are counted apart from the
+  story aims: they stay in the journal for the postgame.
+- The keeper catch: a no-power move no longer scores as an attack (the level-set move list brought one in), a weaken turn that
+  lowers no HP hands over to the throws, and the throw loop says the foe was felled instead of throwing into a battle that ended.
 
 ### Tested
-- `npm run test:smoke`: 909 checks, all passing. New: a no-power move never scores, the old rule is shown taking it, the new
-  rule takes the hit, a flat turn counts as a stall, a lost fight stops at its aim, and a carried-in sigil does not count.
-- Whole `story` run from a new game: keepers caught (`keeper_sunder catch: caught`, `keeper_wander catch: caught`), Coyle,
-  chapter one end, Iris, Salt, Copper, Fen, Bram, and the Provost: the log holds `sigilBell`, `sigilSalt`, `sigilCopper`,
-  `sigilFen`, `sigilThorn`, `sigilKeep`, `level-100`. Every throw now logs its chance and roll, e.g. `23.5%` on a Gale Net at
-  full HP. The run still printed `story=false`, and one nested stop line names Serle; that is the next thing to read.
-
-## [0.76.259] — A Volt partner on the Ashgate road; a lost fight now stops the run
-
-### Added
-- `Zaplet` (Volt) in the Ashgate road's grass: `{ species: 'Zaplet', min: 12, max: 14, weight: 8 }`, the same shape as the
-  Crabble. Volt is strong against Gale and Frost on the chart, so it lands **x2** on Bellwether's Gale team, where the story
-  party's Verdant and Gale moves land x0.5. No other spawn, weight, band or warden changed.
-- Aim `gale-partner` beside `tide-partner`, read by a new `voltCaught()` counter. The plan catches the partner with the
-  hold-back turn, then boxes the weakest partner for it.
-
-### Fixed
-- A story fight that is lost now **ends the run at that aim**, with the party, the sigils and the result in the log. A run that
-  walked on past a lost fight proved nothing: the last pass lost Coyle and still entered chapter two.
-- A goal that reads a save flag counts only if **this run earned it**. The flags a save starts with are recorded at the start,
-  and a sigil already in the save stops the run instead of counting. One rule for both, in `scripts/story-rules.mjs`, read by
-  the driver and by the smoke check.
-
-### Tested
-- `npm run test:smoke`: 904 checks, all passing. New: a lost fight stops at the aim it names, a won fight carries on, a sigil
-  earned in the run counts, and a sigil the save carried in does not.
-- Whole `story` run from a new game: the Volt partner was caught (`gale partner try 1: swept; Volt caught 1`), then the run
-  stopped at `keepers`: Wild Wander in the Ashgate grass took eighteen devices across three visits and was not caught, with
-  four partners on 6 HP. Logged for the next pass; no number moved.
-
-## [0.76.259] — A Volt partner on the Ashgate road, so a player arrives at Bellwether with an answer
-
-### Added
-- `Zaplet` (Volt) in the Ashgate road's grass: `{ species: 'Zaplet', min: 12, max: 14, weight: 8 }`, the same shape as the
-  Crabble. Volt is strong against Gale and Frost on the chart, so it lands **x2** on Bellwether's Gale team, where the story
-  party's Verdant and Gale moves land x0.5. No other spawn, weight, band, creature or warden changed.
-- Aim `gale-partner` ("Catch a Volt partner on the Ashgate road") beside `tide-partner`, reading a new `voltCaught()` counter
-  at `atLeast: 1`. The story plan catches it in the road grass before the north road, holds its hand so the throw is not
-  spoiled, and makes the menu move a player makes: the weakest partner goes to the box and the Volt partner comes up.
-
-### Tested
-- `npm run test:smoke`: 900 checks, all passing. New: the Volt partner has a damaging Volt move, Volt lands above x1 on a Gale
-  foe while the party staple does not, and the plan's own score (type match, then power) picks the Volt move in a Gale fight.
-- Whole `story` run from a new game: `gale partner try 1: swept; Volt caught 1`, and the partner came up from the box. **Iris
-  was beaten** (`bellwether: sigilBell true`), then Salt, Copper and Fen. The run stopped at `sigil-thorn`.
-- A defect the run showed: Coyle was lost this time (`beat_coyle false`) and the run **went on to chapter two anyway**. A lost
-  story fight must stop the target, the way a missed catch does.
-
-## [0.76.259] — The hand-play party levels the way a player does
-
-### Fixed
-- `setHandPlayLevel` raised a partner's level and HP but left the four moves it learned by level 6, while the warden it was
-  sent at was built at its own level with the moves for that level. The level is now reached through the game's own learning
-  path, `learnToLevel`: `giveXp` offers every move the level crosses, and each offer is taken by replacing the oldest slot —
-  the choice a player makes who wants the new move. The test party and a played party end with the same set.
-- The run log's turn label says what the turn was: `attack:` for a damaging move, `heal:`, `status:`, `buff:` or `debuff:`
-  for the rest.
-
-### Added
-- `story` can start at chapter two on the save a full run leaves behind:
-  `node scripts/play-hand.mjs <out> story <save-profile> bellwether`. It refuses to start unless every goal before the north
-  road is already true, and the aim loop still checks the whole journal.
-- `node scripts/play-hand.mjs <out> warden <zone> <trainer-id>` fights one warden with the hand-play party at the story's
-  level and prints a table line per turn: foe level, HP, max HP, our HP, the move, its type match and the damage.
-
-### Tested
-- `npm run test:smoke`: 896 checks, all passing. New: a creature grown to level 48 has the moves for its level and not its
-  starting set, hand play reaches the same set because both call `learnToLevel`, and every levelled move has PP.
-- Whole `story` run from a new game: chapter one to its end, Hush, Sunder, Wander and Coyle won, then **lost the
-  Bell-warden** (`result lose`). The party now hits for real (`Breath Steal (Gale) x1` 13 a hit, `Maelstrom (Tide) x1` 44),
-  but Iris's team still stood. That is the content question, with the table in the handoff.
-
-## [0.76.259] — A levelled party gets the moves for its level, and one fight can be measured in a minute
-
-### Fixed
-- A partner raised to a level kept the four moves it learned by level 6 while the warden it was sent at was built at its own
-  level with the moves for that level. One side was scaled, the other only had its numbers raised: a level 48 party swinging
-  level 6 moves for 13 damage. `setHandPlayLevel` now gives the moveset for the level, with its own PP, so both sides use one
-  rule.
-- The run log's turn label names what the turn does: `attack:` for a damaging move, `heal:`, `status:`, `buff:` or `debuff:`
-  for the rest. Confirmed on a short fight (`heal: Mend (Verdant) x0.5`, `attack: Cyclone Cut (Gale) x1`).
-
-### Added
-- `story` can start at chapter two on the save the full run itself leaves behind:
-  `node scripts/play-hand.mjs <out> story <save-profile> bellwether`. It refuses to start unless every goal before the north
-  road is already true in that save, and the aim loop still checks the whole journal.
-- A warden measurement: `node scripts/play-hand.mjs <out> warden bellwether bell_warden` fights one warden with the hand-play
-  party at the story's level and prints a table line per turn: foe level, HP and max HP, our partner's HP, the move, its type
-  match and the damage.
-- A read-only `statsOf` on the store, so a run can print those numbers.
-
-### Tested
-- `npm run test:smoke`: 894 checks, all passing.
-- With the scaling fix, a level 48 partner's `Cyclone Cut` took Iris's Warblewing from `109 -> 16` in one hit; before the fix
-  the same party was doing 13 with a level 6 moveset.
-
-## [0.76.259] — A spent move spends a Struggle turn, a wipe reads as a loss, and the curve is measured
-
-### Fixed
-- A click on a spent move card answered with nothing at all: no turn, no line, no sound. When the partner has no move with PP
-  left, `useBattleMove` now spends the same Struggle turn the foe's side already falls back to, so the fight can always end.
-- A lost fight could be read as `result none`: the fight itself writes `lose` when the last partner goes down (now proven in
-  the smoke checks), and the run log kept showing `none` because it read the live battle after the white-out had cleared it.
-  The driver keeps the last result the fight showed and returns it when the battle is gone.
-- The run log's turn label names what the turn does: `attack:` for a damaging move, `heal:`, `status:`, `buff:` or `debuff:`
-  for the rest. Calling a heal an attack is what hid a lost fight for a week of runs.
-
-### Tested
-- `npm run test:smoke`: 893 checks, all passing. New: the strongest neutral move at levels 15, 28, 40 and 48 against the same
-  level-15 defender (`L15 16, L28 47, L40 87, L48 122`, x7.6 from 15 to 48), and a wipe recorded as a loss.
-- The Struggle check fails without the fix: `clicked move 0 of 4 (all pp 0) | no Struggle line | foe 22 -> 22`.
-
-## [0.76.259] — A spent move card spends a Struggle turn, and the log says what a turn is
-
-### Fixed
-- A click on a spent move card answered with nothing at all: no turn, no line, no sound. When the partner has no move with PP
-  left, `useBattleMove` now spends the same Struggle turn the foe's side already falls back to, so the fight can always end
-  and the turn still passes to the other side.
-- The run log's turn label now names what the turn does: `attack:` only for a damaging move, `heal:` for a heal, `status:`
-  for a status move, `buff:` and `debuff:` for the rest. Calling a heal an attack is what hid a lost fight for a week of runs,
-  because `Mend` read like a hit that moved no HP. No number changed.
-
-### Tested
-- `npm run test:smoke` is 889 checks, all passing. New checks on the Bell-warden fight: a level 48 Tide hit on Iris's
-  Warblewing and Swoopclaw is never zero, the foe's HP falls by exactly the damage computed, the HP the battle shows is the
-  HP the hit wrote on the same foe object, `Mend` heals and `Spore Cloud` poisons, and a partner with every move spent
-  leaves a Struggle line and a fight that can carry on.
-- The Struggle check fails without the fix: `clicked move 0 of 4 (all pp 0) | no Struggle line | foe 22 -> 22`.
-- `story` on this tree stops at `sigil-bell` again, this time with the fight ending `result none` rather than a loss, and
-  Iris's Swoopclaw at 112 HP after a `Feather Cut (Gale) x1`. That is the open content question in the handoff.
-
-## [0.76.259] — The story target reads the whole journal, and the Bell-warden fight is measured
-
-### Changed
-- The `story` target's aim list is now the journal's own list, chapter by chapter: thirty-four goal entries across five
-  stages, each with a flag or a counter, and every counter with its `atLeast`.
-- Chapter one plays to its end: the Drowned Shift is drained, the counting room is climbed to, Cassiel's offer is taken with
-  "keep it", and the north road is walked into Bellwether. Chapter two is written in: the Bell, Salt, Copper, Fen and Thorn
-  wardens, then the Provost for the Keep.
-- `useBattleMove` no longer answers a spent move card with silence: when the partner has no move with PP left, the turn is a
-  Struggle turn, the same fallback the foe's side has. This is written but **not yet proven** (see below).
-
-### Tested
-- New smoke checks on the Bell-warden fight: a level 48 Tide hit on Iris's Warblewing and Swoopclaw is never zero damage,
-  the foe's HP falls by exactly the damage computed, and the HP the battle shows is the HP the hit wrote, on the same foe
-  object. **All four pass on this tree**, so the damage path is not dropping the hit.
-- The x1 line in the run log was `Maelstrom` (Tide, power 110), which did 57 and took Warblewing to 0. The lines beside it
-  that moved no HP were `Mend` (kind: heal) and `Spore Cloud` (kind: status, poison); their `x0.5` is the type match, not
-  damage. The run log calls every turn an attack, which is the misleading part.
-- A fifth check, that a partner with every move spent still takes a turn, **fails**: `choose, queue 0`. So a spent move
-  card still does nothing on this tree, and the guard added to `useBattleMove` does not reach that path yet.
-
-## [0.76.259] — The story target reads the whole journal, and walks into chapter two
-
-### Changed
-- The `story` target's aim list is now the journal's own list, chapter by chapter: thirty-four goal entries across five
-  stages, each with a flag or a counter, and every counter with its `atLeast`. The load-time rule still refuses a start if
-  an aim has neither.
-- Chapter one plays to its end: the Drowned Shift is drained at its three wheels, the counting room is climbed to, and
-  Cassiel's offer is taken with the "keep it" choice. The walk then takes the north road into Bellwether.
-- Chapter two opens: the story walks to Bellwether's Bell-warden and fights her for the Bell sigil, then the Salt, Copper, Fen
-  and Thorn wardens, then the Provost for the Keep. A stop before any sigil names the town, the warden and the save.
-
-### Tested
-- `story` played every chapter-one goal and the north road in one run: `shift drained: true`,
-  `Cassiel offered: Sell him the Wildsign — ₹5,000 | Keep it. It is not his to count.`, `ending kept`,
-  `north road: visited_bellwether true`.
-- At Bellwether the Bell-warden fight ran and was **lost** at round 50: party L48 at 150/150/150/150/130/116, Iris's
-  Warblewing at 109 and Swoopclaw at 112, the party's hits logged at x0.5 and x1 with the foe's HP unchanged, and an empty
-  bag. The run stopped there, at `sigil-bell`, with those numbers in the log.
+- `npm run test:smoke`: 914 checks, all passing.
+- Whole `story` run from a new game: **`story=true`, 29 story aims true and 0 open**, with the five postgame aims named apart and
+  still open. `serle opens: ours L33, foe L28 72 HP` — the level is set once, by `storyAt` -> `storyLevelFor` (ashgate 32).
 
 ## [0.76.258] — A Tide partner on the Ashgate road, and a fight that holds its hand
 

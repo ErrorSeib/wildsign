@@ -1888,6 +1888,20 @@ async function storyFight(zone, who, aim = null) {
     note(`   ${who} did not start a fight (trainer id ${id ?? 'none'})`);
     return false;
   }
+  // 0.76.259: the levels are written down at the moment the fight opens, so a story fight's band is a number in the log and
+  // not a guess from a nearby wild. A player's level comes from one place: `storyAt` -> `setHandPlayLevel(zone, true)`.
+  const band = await g(() => {
+    const m = window.__game;
+    const b = m.battle;
+    if (!b) return null;
+    return {
+      ours: m.s.party[b.activeIndex]?.level ?? 0,
+      foe: b.foe.level ?? 0,
+      foeMax: m.statsOf(b.foe).maxHp,
+      party: m.s.party.map((c) => `L${c.level} ${c.hp}/${m.statsOf(c).maxHp}`).join(','),
+    };
+  });
+  if (band) note(`   ${who} opens: ours L${band.ours}, foe L${band.foe} ${band.foeMax} HP; party ${band.party}`);
   const how = await fightToEnd();
   note(`   ${who} fight: ${how} | result ${await over()}`);
   for (let k = 0; k < 12; k += 1) {
