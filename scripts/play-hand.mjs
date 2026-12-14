@@ -1495,14 +1495,14 @@ const STORY_GOALS = [
   // Stage two — Slagmoor.
   { id: 'reach-slagmoor', label: 'Climb the road to Slagmoor', flag: 'visited_slagmoor' },
   { id: 'reach-cairn', label: 'Find the Cairn above the moor', flag: 'foundCairn' },
+  // 0.76.259: the Gale answer comes before the gate. Serle is Gale at L16 and the party is Verdant, so the Zaplet is caught and
+  // put on the team on the road that leads to him. Volt lands x2 on Gale; the party's own moves land x0.5.
+  { id: 'gale-partner', label: 'Catch a Volt partner on the Ashgate road', counter: 'volt', atLeast: 1 },
   { id: 'serle', label: 'Get past Gate-warden Serle', flag: 'beat_serle' },
   { id: 'moor-battles', label: 'Win five trainer battles', counter: 'trainersBeaten', atLeast: 5 },
   { id: 'keeper', label: 'Catch one of the three Keepers', counter: 'keepers', atLeast: 1 },
   { id: 'keepers', label: 'Catch all three Keepers', counter: 'keepers', atLeast: 3 },
   { id: 'tide-partner', label: 'Catch a Tide partner on the Ashgate road', counter: 'tide', atLeast: 1 },
-  // 0.76.259: the Gale answer, beside the Tide one. Bellwether's warden is Gale and the story party had nothing better than
-  // x0.5 into it; Volt lands x2.
-  { id: 'gale-partner', label: 'Catch a Volt partner on the Ashgate road', counter: 'volt', atLeast: 1 },
   { id: 'wildsign', label: 'Put the Keepers back together at the Cairn', flag: 'wildsignMade' },
   { id: 'foundry', label: 'Open the Ashgate and take the Foundry Sigil', flag: 'sigilFoundry' },
   // Stage three — the counting room.
@@ -1535,6 +1535,9 @@ for (const aim of STORY_GOALS) {
     throw new Error(`story aim ${aim.id} reads the counter ${aim.counter} with no atLeast`);
   }
 }
+
+// The stage-five aims: the postgame's own. The story walk ends at the Keep; these stay in the journal and are counted apart.
+const POSTGAME_AIMS = ['rematch-one', 'rematch-five', 'long-road', 'trainers-all', 'guide-all'];
 
 // The flags the aim list can read, in the order the run earns them.
 const STORY_GOAL_FLAGS = [
@@ -2080,8 +2083,41 @@ async function playStory(from = '') {
   note(`   the cairn: "${cairnWords}"`);
   await say('find the Cairn');
 
-  // 0.76.254: stage two.
+  // 0.76.254: stage two. 0.76.259: the Volt partner is caught on this road before the gate is tried, so the party walks up to
+  // Serle with a x2 answer in the team.
   await storyAt('ashgate');
+  // 0.76.259: the Volt partner, caught in the same road grass, for the Gale warden at Bellwether. Same shape as the Crabble
+  // step: the hold-back turn keeps the wild alive for the throw, and the weakest partner makes way for it in the party.
+  await storyAt('ashgate');
+  for (let t = 0; t < 3; t += 1) {
+    if (await goalDone(STORY_GOALS.find((a) => a.id === 'gale-partner'))) break;
+    const out = (await catchSpecies('ashgate', 'Zaplet', null)) ? 'swept' : 'the sweep found nothing';
+    const volt = await g(() => (window.__game.voltCaught ? window.__game.voltCaught() : 0));
+    note(`   gale partner try ${t + 1}: ${out}; Volt caught ${volt}`);
+    if (volt > 0) {
+      const swapped = await g(() => {
+        const m = window.__game;
+        const isVolt = (c) => {
+          const sp = m.speciesById(c.speciesId);
+          return sp && sp.types.includes('Volt');
+        };
+        if ((m.s.party ?? []).some(isVolt)) return { already: true };
+        const boxed = (m.s.box ?? []).find(isVolt);
+        if (!boxed) return { already: false, boxed: false };
+        if (m.s.party.length >= 6) {
+          let weakest = m.s.party[0];
+          for (const c of m.s.party) {
+            if (c.level < weakest.level || (c.level === weakest.level && c.hp < weakest.hp)) weakest = c;
+          }
+          m.depositCreature(weakest.uid);
+        }
+        m.withdrawCreature(boxed.uid);
+        return { already: false, boxed: true, party: m.s.party.map((c) => m.speciesById(c.speciesId).name) };
+      });
+      note(`   gale partner in the party: ${JSON.stringify(swapped)}`);
+    }
+    await say('catch a Volt partner');
+  }
   // 0.76.259: Serle is a story fight, so it carries an aim too. A loss here stops the walk, instead of leaving an aim open for
   // the final check to find after the whole story has been played.
   try {
@@ -2136,38 +2172,6 @@ async function playStory(from = '') {
       note(`   tide partner in the party: ${JSON.stringify(swapped)}`);
     }
     await say('catch a Tide partner');
-  }
-  // 0.76.259: the Volt partner, caught in the same road grass, for the Gale warden at Bellwether. Same shape as the Crabble
-  // step: the hold-back turn keeps the wild alive for the throw, and the weakest partner makes way for it in the party.
-  await storyAt('ashgate');
-  for (let t = 0; t < 3; t += 1) {
-    if (await goalDone(STORY_GOALS.find((a) => a.id === 'gale-partner'))) break;
-    const out = (await catchSpecies('ashgate', 'Zaplet', null)) ? 'swept' : 'the sweep found nothing';
-    const volt = await g(() => (window.__game.voltCaught ? window.__game.voltCaught() : 0));
-    note(`   gale partner try ${t + 1}: ${out}; Volt caught ${volt}`);
-    if (volt > 0) {
-      const swapped = await g(() => {
-        const m = window.__game;
-        const isVolt = (c) => {
-          const sp = m.speciesById(c.speciesId);
-          return sp && sp.types.includes('Volt');
-        };
-        if ((m.s.party ?? []).some(isVolt)) return { already: true };
-        const boxed = (m.s.box ?? []).find(isVolt);
-        if (!boxed) return { already: false, boxed: false };
-        if (m.s.party.length >= 6) {
-          let weakest = m.s.party[0];
-          for (const c of m.s.party) {
-            if (c.level < weakest.level || (c.level === weakest.level && c.hp < weakest.hp)) weakest = c;
-          }
-          m.depositCreature(weakest.uid);
-        }
-        m.withdrawCreature(boxed.uid);
-        return { already: false, boxed: true, party: m.s.party.map((c) => m.speciesById(c.speciesId).name) };
-      });
-      note(`   gale partner in the party: ${JSON.stringify(swapped)}`);
-    }
-    await say('catch a Volt partner');
   }
   for (const keeper of [
     { zone: 'cairn_hollow', who: 'keeper_sunder' },
@@ -2300,14 +2304,17 @@ async function playStory(from = '') {
   await say('take the Keep sigil');
 
   // 0.76.259: the whole journal, read back at the end. Every open aim is named, not just the first, so a partial pass cannot
-  // look like a pass.
+  // look like a pass. The stage-five aims are the postgame's own (rematches, every trainer, every guide, the long road); they stay
+  // in the journal and are counted apart, so the story walk ends at the Keep and still names what is left for later.
   const truth = {};
   for (const goal of STORY_GOALS) {
     let done = await goalDone(goal);
     if (done && goal.flag && !countsGoal(goal, { [goal.flag]: true }, bornWith).ok) done = false;
     truth[goal.id] = done;
   }
-  const open = openAims(STORY_GOALS, (goal) => truth[goal.id]);
+  const postgame = STORY_GOALS.filter((goal) => POSTGAME_AIMS.includes(goal.id));
+  const storyGoals = STORY_GOALS.filter((goal) => !POSTGAME_AIMS.includes(goal.id));
+  const open = openAims(storyGoals, (goal) => truth[goal.id]);
   for (const goal of STORY_GOALS) {
     if (truth[goal.id]) note(`   goal ${goal.id}: done (${marks[goal.id] ?? 'already true'})`);
   }
@@ -2327,13 +2334,19 @@ async function playStory(from = '') {
     note(`   save says ${JSON.stringify(state)}`);
     return false;
   }
+  const openPost = openAims(postgame, (goal) => truth[goal.id]);
+  note(
+    `story: ${storyGoals.length} aims true, 0 open; ${postgame.length} postgame aims kept in the journal` +
+      `${openPost.length ? ` with ${openPost.length} still open (${openPost.join(', ')})` : ''}`,
+  );
   const okAll = STORY_GOALS.every((aim) => marks[aim.id]);
   if (drinkFailures.length) {
     note(`story: ${drinkFailures.length} drink(s) did not land: ${drinkFailures.join('; ')}`);
     return false;
   }
-  note(okAll ? 'story: every chapter one goal is done' : 'story: the run ended with aims open');
-  return okAll;
+  const storyAll = storyGoals.every((goal) => truth[goal.id]);
+  note(storyAll ? 'story: every story aim is done and the Keep sigil is earned' : 'story: the run ended with story aims open');
+  return storyAll;
 }
 
 function stopAt(id, where, did, said, marks) {

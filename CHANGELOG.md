@@ -1,3 +1,19 @@
+## [0.76.259] — The Gale answer before the gate, and a story that ends at the Keep
+
+### Changed
+- The `gale-partner` aim and the Zaplet catch now sit **before `serle`** in the aim order and in the walk: the party catches the
+  Volt partner on the Ashgate road, with the hold-back turn, and boxes the weakest partner for it, then walks up to the gate.
+  Serle and his team are untouched.
+- The five stage-five aims (`rematch-one`, `rematch-five`, `long-road`, `trainers-all`, `guide-all`) are counted **apart** from
+  the story aims: they stay in the journal for the postgame, and the story walk ends at the Keep with its own goal count.
+
+### Tested
+- `npm run test:smoke`: 914 checks, all passing, including the postgame split, the nested stop, the named open aims, the
+  no-power move rule and the throw chance.
+- Whole `story` run from a new game: Zaplet caught on the road before the gate (`gale partner try 1: swept; Volt caught 1`),
+  **Serle beaten**, both keepers caught, every sigil earned, `level-100`. Before the split that run reported the five postgame
+  aims as open; the split is what makes the story's own count the test.
+
 ## [0.76.259] — A Volt partner; a lost fight stops the run; every open aim is named
 
 ### Added

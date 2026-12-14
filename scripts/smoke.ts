@@ -1377,6 +1377,16 @@ if (game.battle) {
   );
 }
 
+// 0.76.259: the stage-five aims are counted apart from the story aims, so a finished story is not called a partial pass.
+{
+  const aims = [{ id: 'sigil-keep' }, { id: 'rematch-one' }, { id: 'trainers-all' }];
+  const post = ['rematch-one', 'trainers-all'];
+  const story = aims.filter((goal) => !post.includes(goal.id));
+  const truth: Record<string, boolean> = { 'sigil-keep': true, 'rematch-one': false, 'trainers-all': false };
+  check('the postgame aims are not story aims', story.length === 1 && story[0].id === 'sigil-keep', String(story.length));
+  check('a finished story has no open story aim', openAims(story, (goal) => truth[goal.id]).length === 0);
+}
+
 // 0.76.259: a nested stop ends the run at the aim it names, and the final line names every open aim.
 {
   const nested = fightOutcome(false, 'serle', 'ashgate', 'serle', { result: 'lose' });
