@@ -658,9 +658,9 @@ async function chainTen() {
   note(`   fight step set: ${await g(() => window.__game.s.flags.questRidgeFight === true)}`);
   // 5. The catch: a Charhide from the ridge grass, weakened, then thrown at.
   await healUp('before the catch');
-  // 0.76.260: the ridge carries no Charhide. The wild table puts it at the far moor gate (L9-11, weight 10), so that is where
-  // a player would look. The aim and the table are untouched; only the driver's map was wrong.
-  const caught = await catchSpecies('far_moor_gate', 'Charhide', 'questRidgeCaught');
+  // 0.76.260: the ridge carries no Charhide, and neither does the far moor gate (its table is Thistlewick, Boughbeast, Coilit,
+  // Ashling). Ashgate's grass holds Charhide at L13-15, so that is where a player would look. The aim and the table are untouched.
+  const caught = await catchSpecies('ashgate', 'Charhide', 'questRidgeCaught');
   note(`   catch step set: ${caught && (await g(() => window.__game.s.flags.questRidgeCaught === true))}`);
   for (let i = 0; i < 6; i += 1) {
     if (!(await g(() => !!window.__game.dialog))) break;
@@ -1250,57 +1250,93 @@ async function catchSpecies(zone, species, flag, stopWhen = null) {
     }
     note(`   patch ${pi + 1} of ${patches.length}: ${patch.length} tiles`);
 
-    // 0.76.242: more passes. A weight-4 creature can miss four times in a row; eight passes cover a patch.
-    // 0.76.260: a zone with only two patches leaves a weight-4 creature few chances, so twelve passes cover a patch.
-    for (let pass = 0; pass < 12; pass += 1) {
-      // Rest before every pass. Rest heals and rouses the whole party, so a throw never goes with a partner out.
-      await healUp(`before sweep ${pass + 1} of patch ${pi + 1}`);
-      note(`   grass sweep ${pass + 1} for ${species} (${ordered.length} tiles)`);
-      for (const tile of ordered) {
-        // 0.76.252: the story stops on a full party. It is the same sweep, with one condition, so there is only one walk
-        // over a patch to keep right.
-        if (stopWhen === 'party-full' && (await g(() => window.__game.s.party.length >= 6))) {
-          note('   the party is six; the sweep stops');
-          catching = null;
-          return true;
-        }
-        if ((await phase()) !== 'none') {
-          const foe = await g(() => window.__game.battle?.foeName ?? '');
-          if (new RegExp(species, 'i').test(foe)) {
-            note(`   wild ${foe} on sweep ${pass + 1}`);
-            const caughtNow = await catchHere(species, flag);
-            await healUp(`after the wild on sweep ${pass + 1}`);
-            if (caughtNow) {
-              const here = await pos();
-              cache[key] = { x: here.x, y: here.y };
-              writeCatchCache(cache);
-              catching = null;
-              return true;
-            }
-          } else {
-            await fleeQuick(`sweep ${pass + 1}`);
-            await healUp(`after the fight on sweep ${pass + 1}`);
-          }
-        }
-        if ((await phase()) === 'none') {
-          // The walk itself takes any wild fight for the target, and leaves the others (0.76.241).
-          const got = await walkToTile(tile.x, tile.y);
-          if (got === 'caught') {
+    // 0.76.260: the sweep counts real landings, not passes. A landing is a step that ENDS on a grass tile, because that is the
+    // only moment the game rolls for a fight (`store.ts:813`, rate 0.14). Twenty-four landings give a weight-4 creature a fair
+    // chance and a weight-10 one better than 97%. A blocked press is not a landing and is never counted.
+    const grassKeys = new Set(patch.map((t) => `${t.x},${t.y}`));
+    const KEYS = ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'];
+    const BACK = { ArrowRight: 'ArrowLeft', ArrowLeft: 'ArrowRight', ArrowDown: 'ArrowUp', ArrowUp: 'ArrowDown' };
+    const want = 24;
+    let landings = 0;
+    let presses = 0;
+    let turn = 0;
+    const began = Date.now();
+    await healUp(`before patch ${pi + 1}`);
+    while (landings < want && presses < want * 8 && Date.now() - began < 200000) {
+      // 0.76.252: the story stops on a full party. It is the same sweep, with one condition.
+      if (stopWhen === 'party-full' && (await g(() => window.__game.s.party.length >= 6))) {
+        note('   the party is six; the sweep stops');
+        catching = null;
+        return true;
+      }
+      if ((await phase()) !== 'none') {
+        const foe = await g(() => window.__game.battle?.foeName ?? '');
+        if (new RegExp(species, 'i').test(foe)) {
+          note(`   wild ${foe} after ${landings} landing(s)`);
+          const caughtNow = await catchHere(species, flag);
+          await healUp(`after the wild on patch ${pi + 1}`);
+          if (caughtNow) {
             const here = await pos();
             cache[key] = { x: here.x, y: here.y };
             writeCatchCache(cache);
             catching = null;
             return true;
           }
-        }
-        if (flag && (await g((k) => window.__game.s.flags[k] === true, flag))) {
-          note(`   step ${flag} is set`);
-          catching = null;
-          return true;
+        } else {
+          await fleeQuick(`patch ${pi + 1}`);
+          await healUp(`after the fight on patch ${pi + 1}`);
         }
       }
+      if (flag && (await g((k) => window.__game.s.flags[k] === true, flag))) {
+        note(`   step ${flag} is set`);
+        catching = null;
+        return true;
+      }
+      const before = await pos();
+      const dirKey = KEYS[turn % 4];
+      turn += 1;
+      presses += 1;
+      await press(dirKey);
+      const after = await pos();
+      if (after.x === before.x && after.y === before.y) continue;
+      if (grassKeys.has(`${after.x},${after.y}`)) {
+        landings += 1;
+      } else {
+        // 0.76.260: a step out of the patch lands nowhere, so it comes straight back and the return is the landing. This is what
+        // a one-tile patch needs: the gate holds four of them.
+        await press(BACK[dirKey]);
+        presses += 1;
+        const home = await pos();
+        if (grassKeys.has(`${home.x},${home.y}`)) landings += 1;
+      }
+      if (landings > 0 && landings % 8 === 0) await healUp(`after ${landings} landings on patch ${pi + 1}`);
     }
-    note(`   patch ${pi + 1} is empty after 8 sweeps; the next patch is tried`);
+    if (landings === 0) {
+      // 0.76.260: some grass cannot be walked into from outside (the foundry yard's grass sits behind its own props), so every
+      // press is blocked. The driver then puts the player on a tile and steps off and back; each return is a landing.
+      for (const t of patch.slice(0, 12)) {
+        await g((a) => {
+          window.__game.doWarp(a.zone, a.x, a.y);
+        }, { zone, x: t.x, y: t.y });
+        await sleep(200);
+        for (const k of ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft']) {
+          await press(k);
+          const off = await pos();
+          await press(BACK[k]);
+          const back = await pos();
+          if (off.x === back.x && off.y === back.y) continue;
+          if (grassKeys.has(`${back.x},${back.y}`)) landings += 1;
+          break;
+        }
+        if ((await phase()) !== 'none') {
+          await fleeQuick(`patch ${pi + 1} fallback`);
+          await healUp(`after the fallback on patch ${pi + 1}`);
+        }
+        if (landings >= 8) break;
+      }
+      note(`   patch ${pi + 1} fallback: ${landings} landing(s) from its own tiles`);
+    }
+    note(`   patch ${pi + 1}: ${landings} real grass landing(s) of ${want} wanted`);
   }
   catching = null;
   note(`   no ${species} turned up in ${patches.length} patch(es) of grass`);

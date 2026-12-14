@@ -17,6 +17,9 @@
 - A rematch now starts from the party's own real level, the way a normal trainer fight does, with the tier's three levels on top.
   It used to add the tier to the trainer's own team alone, so a L100 party met a **L22** foe at tier 5. A tier still adds no rule
   of its own. Checks: a tier-5 rematch with a L100 party meets a foe above L100, and tier 1 starts three levels over the party.
+- The sweep now counts real landings: every press is read back with `pos()`, a blocked press is never counted, a step that
+  leaves the patch comes straight back so its return is a landing, and each patch is swept for twenty-four landings instead of a
+  fixed eight passes. A patch that cannot be entered at all is stepped from its own tiles, and restocking runs before each patch.
 - The walk's map was wrong: it hunted a Charhide on the far moor ridge, which has none. The wild table puts Charhide at the
   far moor gate (L9-11, weight 10), so that is where it looks now. Restocking also runs before every patch of a sweep, not only
   before the chain, and a sweep covers twelve passes so a weight-4 creature gets its chances.
