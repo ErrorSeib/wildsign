@@ -7,6 +7,8 @@
   which had turned an eight-minute hunt into twenty-five. Restock happens only when the bag is actually low.
 
 ### Fixed
+- A drink that was spent is no longer called a failure when the foe strikes first or the partner faints: the bag proves the
+  drink, and the HP is read from the partner and `statsOf`.
 - A drink in a fight was read from the screen's `.hp-numbers` label, which shows `?` after a use, so every drink looked like it
   failed. The HP, the bag and the partner's PP are read from the game's own state.
 

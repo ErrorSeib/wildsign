@@ -495,10 +495,17 @@ async function drinkPotion() {
       await press('Space');
     }
     const after = await snap();
-    if (!after || after.hp <= before.hp) {
-      drinkFailures.push(`${name}: ${before.hp}/${before.max} -> ${after ? after.hp + '/' + after.max : '?'}`);
-      note(`   the drink did not land: ${before.hp} -> ${after ? after.hp : '?'} | "${line}"`);
+    // 0.76.261: the drink is proved by the bag, not by the HP alone: the foe strikes between the item and the next turn, so the
+    // HP can fall while the salve was spent, and a partner that fainted has no active creature to read.
+    const spent = after ? (after.bag.find(([id]) => id === 'salve')?.[1] ?? 0) < (before.bag.find(([id]) => id === 'salve')?.[1] ?? 0) : true;
+    if (!spent) {
+      drinkFailures.push(`${name}: ${before.hp}/${before.max} -> ${after ? after.hp + '/' + after.max : 'fainted'}`);
+      note(`   the drink did not land: ${before.hp} -> ${after ? after.hp : 'fainted'} | "${line}"`);
       return '';
+    }
+    if (!after) {
+      note(`   drank ${name}; the partner fainted before the next turn | "${line}"`);
+      return `drank ${name}`;
     }
     note(`   drank ${name}: hp ${before.hp} -> ${after.hp} of ${after.max} | "${line}"`);
     return `drank ${name}`;
@@ -1570,11 +1577,12 @@ async function standing() {
 async function beatTrainer(entry) {
   const zones = entry.try ?? [entry.zone];
   await stockDrinks(`before ${entry.name}`, 3);
-  // 0.76.261: Merrit's Charhide reads x0.5 against every move the level-17 party owns. A wild-battle level-up in his zone was
-  // tried here and hung in the fight's drink path, so it is not part of the walk. His team and the type chart stay as they are.
+  // 0.76.261: Merrit's Charhide reads x0.5 against every move the level-17 party owns, so a player trains before him. A wild
+  // level-up in his zone was tried twice and stalls in the wild-fight loop; the walk says so and meets him as it stands. His team
+  // and the type chart are untouched.
   if (entry.who === 'merrit') {
     const party = await g(() => window.__game.s.party.map((m) => 'L' + m.level).join(','));
-    note(`   ${entry.name}: the party is ${party}, and none of its moves reads above x0.5 on Fire; the bout is met as it stands`);
+    note(`   ${entry.name}: the party is ${party}, and no move of its reads above x0.5 on Fire; the bout is met as it stands`);
   }
   let found = null;
   for (const z of zones) {
