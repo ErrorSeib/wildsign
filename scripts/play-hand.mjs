@@ -456,7 +456,19 @@ const drinkFailures = [];
  * from the battle view, and the heal is proved by a second reading: the HP after the drink must be higher, or the run fails.
  */
 async function drinkPotion() {
-  const before = await battleHp();
+  // 0.76.261: the HP and the bag are read from the game's own state, not from the screen's `.hp-numbers` label, which reads "?"
+  // after a use and made every drink look like a failure. The partner's own HP and `statsOf` give the numbers.
+  const snap = () =>
+    g(() => {
+      const m = window.__game;
+      const b = m.battle;
+      if (!b) return null;
+      const c = m.s.party[b.activeIndex];
+      if (!c) return null;
+      const bag = Object.entries(m.s.bag ?? {}).filter(([, n]) => n > 0);
+      return { hp: c.hp, max: m.statsOf(c).maxHp, bag, pp: m.usableMoves(c).map((mv) => `${mv.id}:${m.movePp(c, mv.id)}`) };
+    });
+  const before = await snap();
   if (!before || before.hp <= 0 || before.max <= 0) return '';
   if (before.hp > Math.floor(before.max / 3)) return '';
   try {
@@ -482,7 +494,7 @@ async function drinkPotion() {
       if ((await phase()) === 'choose') break;
       await press('Space');
     }
-    const after = await battleHp();
+    const after = await snap();
     if (!after || after.hp <= before.hp) {
       drinkFailures.push(`${name}: ${before.hp}/${before.max} -> ${after ? after.hp + '/' + after.max : '?'}`);
       note(`   the drink did not land: ${before.hp} -> ${after ? after.hp : '?'} | "${line}"`);
@@ -1280,8 +1292,20 @@ async function freeToWalk(where) {
   return false;
 }
 
+
+/**
+ * 0.76.261: the odds behind each hunt, so the cap comes from the numbers and not from luck. A foundry-yard fight is one of six
+ * rolls: Slagmaw 16, Charhide 14, Cindertail 10, Ashwarden 8, Loamling 8, Cinderpup 4 (60 in all). Charhide is 23.3% a fight, so
+ * 24 fights cover 99.8% of hunts; Cinderpup is 6.7% a fight, so 60 fights cover 98.4%. No weight is touched. The minutes are the
+ * second stop, for a hunt that is unlucky past its cap.
+ */
+const HUNT_PLAN = {
+  Charhide: { fights: 24, minutes: 6, odds: '14 of 60 a fight (23.3%), so 24 fights cover 99.8%' },
+  Cinderpup: { fights: 60, minutes: 8, odds: '4 of 60 a fight (6.7%), so 60 fights cover 98.4%' },
+};
+
 async function catchSpecies(zone, species, flag, stopWhen = null, maxPatches = 99, maxFights = 99) {
-  await restockIfLow(`before the ${species} catch`);
+  await restockIfLow(`before the ${species} catch`, 6);
   await freeToWalk(`before the ${species} catch`);
   // 0.76.260: the yard is a level-40 area, so a level-20 party cannot bring its Charhide into the catch band. The game's own
   // dev hook sets the level the zone asks for; a bench of the yard read 101/101 against three orbs without it.
@@ -1334,14 +1358,26 @@ async function catchSpecies(zone, species, flag, stopWhen = null, maxPatches = 9
   note(`   ${patches.length} grass patch(es) in ${zone}: ${patches.map((p) => p.length).join(', ')} tiles`);
 
   const stepBegan = Date.now();
+  const hunt = HUNT_PLAN[species] ?? { fights: 20, minutes: 5, odds: '20 fights at a guess' };
+  let fightsUsed = 0;
+  const huntDeadline = stepBegan + hunt.minutes * 60000;
+  note(`   hunt plan for ${species}: ${hunt.odds}; the hunt stops at ${hunt.fights} fight(s) or ${hunt.minutes} minute(s)`);
   const cache = readCatchCache();
   const key = `${zone}:${species}`;
   const hint = cache[key];
   catching = { species, flag };
 
-  for (let pi = 0; pi < patches.length; pi += 1) {
+  // 0.76.261: a hunt that comes up empty at its cap is tried once more from a fresh patch order, and says so.
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const order = patches.map((_, i) => i);
+    if (attempt === 1) {
+      order.reverse();
+      note(`   ${species} did not come up at the cap, so the hunt is retried once from a fresh patch order`);
+    }
+    for (const pi of order) {
+      if (fightsUsed >= hunt.fights || Date.now() > huntDeadline) break;
     // 0.76.260: the counter comes before every patch, not only before the chain, so a sweep that empties the bag restocks.
-    await restockIfLow(`before patch ${pi + 1} of the ${species} sweep`);
+    await restockIfLow(`before patch ${pi + 1} of the ${species} sweep`, 6);
     const patch = patches[pi];
     await g((a) => {
       window.__game.doWarp(a.zone, a.x, a.y);
@@ -1410,8 +1446,9 @@ async function catchSpecies(zone, species, flag, stopWhen = null, maxPatches = 9
           const hurt = await g(() => window.__game.s.party.some((m) => m.hp > 0 && m.hp * 2 < (m.maxHp ?? 0)));
           if (hurt) await healUp(`after the fight on patch ${pi + 1}`);
           fights += 1;
-          if (fights >= maxFights) {
-            note(`   ${fights} fight(s) on patch ${pi + 1} without the one wanted, so the next patch comes first`);
+          fightsUsed += 1;
+          if (fightsUsed >= hunt.fights) {
+            note(`   the hunt is at its cap of ${hunt.fights} fight(s) without the one wanted`);
             break;
           }
         }
@@ -1445,8 +1482,8 @@ async function catchSpecies(zone, species, flag, stopWhen = null, maxPatches = 9
         if (grassKeys.has(`${home.x},${home.y}`)) landings += 1;
       }
       if (landings > 0 && landings % 16 === 0) await healUp(`after ${landings} landings on patch ${pi + 1}`);
-      if (Date.now() - stepBegan > 300000) {
-        note(`   the catch step is at five minutes with ${landings} landing(s) on patch ${pi + 1}; the next patch is not walked`);
+      if (Date.now() > huntDeadline) {
+        note(`   the hunt is at its ${hunt.minutes}-minute cap with ${landings} landing(s) on patch ${pi + 1}, ${fightsUsed} fight(s) done`);
         break;
       }
     }
@@ -1476,7 +1513,8 @@ async function catchSpecies(zone, species, flag, stopWhen = null, maxPatches = 9
       }
       note(`   patch ${pi + 1} fallback: ${landings} landing(s) from its own tiles`);
     }
-    note(`   patch ${pi + 1}: ${landings} real grass landing(s) of ${want} wanted`);
+    note(`   patch ${pi + 1}: ${landings} real grass landing(s) of ${want} wanted${attempt ? ' (second pass)' : ''}`);
+    }
   }
   catching = null;
   note(`   no ${species} turned up in ${patches.length} patch(es) of grass`);
@@ -1624,7 +1662,9 @@ async function playOldChain(spec) {
     const step = spec.steps[i];
     const flag = spec.flags[i];
     let done = await g((k) => window.__game.s.flags[k] === true, flag);
-    for (let tryNo = 0; tryNo < 3 && !done; tryNo += 1) {
+    // 0.76.261: a catch step brings its own retry (a fresh patch order) and its own cap, so the chain does not try it
+    // three more times: three tries of an eight-minute hunt cost twenty-five minutes and still came up empty.
+    for (let tryNo = 0; tryNo < (step.k === 'catch' ? 1 : 3) && !done; tryNo += 1) {
       if (step.k === 'walk') {
         await walkSpot(step.zone ?? spec.zone, step.spot, flag);
       } else if (step.k === 'catch') {

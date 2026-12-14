@@ -1,5 +1,15 @@
 ## [0.76.261] — The road to the last six trainers, and a fight they could not give
 
+### Changed
+- Both hunts are steady now, not lucky. `HUNT_PLAN` sets the cap from the odds of the yard's own table: Charhide is 14 of 60 a
+  fight (23.3%), so 24 fights cover 99.8%; Cinderpup is 4 of 60 (6.7%), so 60 fights cover 98.4%. A hunt that comes up empty at
+  its cap is retried once from a fresh patch order and says so. A catch step is no longer tried three more times by its chain,
+  which had turned an eight-minute hunt into twenty-five. Restock happens only when the bag is actually low.
+
+### Fixed
+- A drink in a fight was read from the screen's `.hp-numbers` label, which shows `?` after a use, so every drink looked like it
+  failed. The HP, the bag and the partner's PP are read from the game's own state.
+
 ### Added
 - An `aims` target (the same run as `postgame`, under a plainer name): it opens whatever save `PLAY_PROFILE` points at from the
   title's own Continue button and runs only the six aim checks. No story phase, no chapter walk, no new game.
