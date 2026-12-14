@@ -7,6 +7,9 @@
   which had turned an eight-minute hunt into twenty-five. Restock happens only when the bag is actually low.
 
 ### Fixed
+- The two hunts are sized by the yard's real table: 98 of weight, with Cinderpup 4 in it and a fight on 16 landings in a
+  hundred. `mold` now walks 360 landings a patch and stops at 130 fights or eight minutes, and `ten` at 120 landings and 24.
+- A sweep step reads the page once and rests every 48 landings, so a hunt spends its minutes on landings, not on reads.
 - A drink that was spent is no longer called a failure when the foe strikes first or the partner faints: the bag proves the
   drink, and the HP is read from the partner and `statsOf`.
 - A drink in a fight was read from the screen's `.hp-numbers` label, which shows `?` after a use, so every drink looked like it
