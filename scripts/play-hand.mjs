@@ -1376,11 +1376,13 @@ async function catchSpecies(zone, species, flag, stopWhen = null, maxPatches = 9
   catching = { species, flag };
 
   // 0.76.261: a hunt that comes up empty at its cap is tried once more from a fresh patch order, and says so.
-  for (let attempt = 0; attempt < 2; attempt += 1) {
+  // Two passes are four sweeps of the yard; a rare Cinderpup needs six, so its hunt gets a third pass inside its eight minutes.
+  const passes = species === 'Cinderpup' ? 3 : 2;
+  for (let attempt = 0; attempt < passes; attempt += 1) {
     const order = patches.map((_, i) => i);
-    if (attempt === 1) {
+    if (attempt > 0) {
       order.reverse();
-      note(`   ${species} did not come up at the cap, so the hunt is retried once from a fresh patch order`);
+      note(`   ${species} did not come up at the cap, so the hunt is retried from a fresh patch order (pass ${attempt + 1} of ${passes})`);
     }
     for (const pi of order) {
       if (fightsUsed >= hunt.fights || Date.now() > huntDeadline) break;
