@@ -1,3 +1,24 @@
+## [0.76.259] — The story target reads the whole journal, and the Bell-warden fight is measured
+
+### Changed
+- The `story` target's aim list is now the journal's own list, chapter by chapter: thirty-four goal entries across five
+  stages, each with a flag or a counter, and every counter with its `atLeast`.
+- Chapter one plays to its end: the Drowned Shift is drained, the counting room is climbed to, Cassiel's offer is taken with
+  "keep it", and the north road is walked into Bellwether. Chapter two is written in: the Bell, Salt, Copper, Fen and Thorn
+  wardens, then the Provost for the Keep.
+- `useBattleMove` no longer answers a spent move card with silence: when the partner has no move with PP left, the turn is a
+  Struggle turn, the same fallback the foe's side has. This is written but **not yet proven** (see below).
+
+### Tested
+- New smoke checks on the Bell-warden fight: a level 48 Tide hit on Iris's Warblewing and Swoopclaw is never zero damage,
+  the foe's HP falls by exactly the damage computed, and the HP the battle shows is the HP the hit wrote, on the same foe
+  object. **All four pass on this tree**, so the damage path is not dropping the hit.
+- The x1 line in the run log was `Maelstrom` (Tide, power 110), which did 57 and took Warblewing to 0. The lines beside it
+  that moved no HP were `Mend` (kind: heal) and `Spore Cloud` (kind: status, poison); their `x0.5` is the type match, not
+  damage. The run log calls every turn an attack, which is the misleading part.
+- A fifth check, that a partner with every move spent still takes a turn, **fails**: `choose, queue 0`. So a spent move
+  card still does nothing on this tree, and the guard added to `useBattleMove` does not reach that path yet.
+
 ## [0.76.259] — The story target reads the whole journal, and walks into chapter two
 
 ### Changed

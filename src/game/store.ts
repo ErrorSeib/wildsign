@@ -2033,9 +2033,16 @@ export class Game {
     const b = this.battle;
     if (!b || b.phase !== 'choose') return;
     const active = this.s.party[b.activeIndex];
-    const move = movesOf(active)[index];
-    if (!move) return;
-    if ((active.pp[move.id] ?? 0) <= 0) return;
+    const list = movesOf(active);
+    const move = list[index];
+    // 0.76.259: a click on a spent card, or on a card the move list no longer holds, did nothing at all - no turn, no
+    // line, no sound - so a battle whose every move was spent could not be finished from the move cards. The foe's side
+    // already falls back to Struggle; the player's does the same here, so one free swing keeps the fight able to end.
+    const anyPp = list.some((mv) => (active.pp[mv.id] ?? 0) > 0);
+    if (!move || (active.pp[move.id] ?? 0) <= 0) {
+      if (!anyPp) this.takeTurn(active, STRUGGLE, false);
+      return;
+    }
     const scale = Number.isFinite(timing) ? Math.max(0.5, Math.min(2, timing)) : 1;
     this.takeTurn(active, move, true, scale);
   }

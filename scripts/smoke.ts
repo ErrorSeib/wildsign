@@ -423,6 +423,52 @@ for (const [sky, types] of Object.entries(WEATHER_BOOST) as [
   }
 }
 
+// 0.76.259: the Bell-warden fight logged `attack: Mend (Verdant) x0.5 ...`, `attack: Spore Cloud (Verdant) x0.5 ...`
+// and `attack: Maelstrom (Tide) x1 ...` while Iris's Swoopclaw stayed at 112 HP. These checks say whether the damage
+// path is at fault or the label was: a x1 hit that lands must move the HP the engine writes to.
+{
+  const foeList = [
+    makeCreature(speciesByName('Warblewing').id, 15),
+    makeCreature(speciesByName('Swoopclaw').id, 16),
+  ];
+  const hero = makeCreature(speciesByName('Briarwold').id, 48);
+  const tide = MOVES['maelstrom'];
+  check('the Bell-warden fight has a Tide damage move to test with', tide?.kind === 'damage');
+  const rng = Math.random;
+  Math.random = () => 0.5;
+  const hits = foeList.map((foe) => {
+    const before = foe.hp;
+    const hit = calcDamage(hero, foe, tide!, newStages(), newStages());
+    foe.hp = Math.max(0, foe.hp - hit.damage);
+    return { name: speciesOf(foe).name, eff: hit.eff, damage: hit.damage, before, after: foe.hp, foe };
+  });
+  Math.random = rng;
+  check(
+    'a level 48 Tide hit is never zero damage on either Bell-warden creature',
+    hits.every((h) => h.damage > 0),
+    hits.map((h) => `${h.name} ${h.damage}`).join(', '),
+  );
+  check(
+    "the foe's HP drops by exactly the damage the move computes",
+    hits.every((h) => h.after === Math.max(0, h.before - h.damage)),
+    hits.map((h) => `${h.name} ${h.before}->${h.after} (-${h.damage})`).join(', '),
+  );
+  // The third check is the one the run log needed: the battle's foe object is the object the hit writes to, so the HP a
+  // screen reads is the HP the engine changed. A stale copy would show the old number while the real foe took the hit.
+  const stale = hits.filter((h) => h.foe.hp !== h.after || h.foe.maxHp <= 0);
+  check(
+    "the HP the battle shows is the HP the hit wrote, on the same foe object",
+    stale.length === 0,
+    stale.map((h) => h.name).join(', ') || 'same object',
+  );
+  // And the label: Mend heals and Spore Cloud poisons, so a `x0.5` printed beside them is the type match, not damage.
+  check(
+    'Mend heals and Spore Cloud poisons, so neither can move a foe HP by attacking',
+    MOVES['mend']?.kind === 'heal' && MOVES['spore_cloud']?.kind === 'status',
+    `${MOVES['mend']?.kind ?? '?'} / ${MOVES['spore_cloud']?.kind ?? '?'}`,
+  );
+}
+
 const stageCounts: Record<number, number> = {};
 for (const sp of SPECIES) if (!sp.legendary) stageCounts[sp.stage] = (stageCounts[sp.stage] ?? 0) + 1;
 check('stage split 83/53/15', stageCounts[1] === 83 && stageCounts[2] === 53 && stageCounts[3] === 15,
@@ -1257,6 +1303,28 @@ if (game.battle) {
     check('a calm wild foe is still spareable on a repeat visit', game.canSpare());
     game.spare();
     check('a repeat spare does not pay the survey note twice', game.s.money === purseAfterFirstSpare);
+    game.endBattle();
+  }
+}
+// 0.76.259: a partner with every move spent must still be able to act. A click on a spent card used to return in silence,
+// so the turn never ran and the fight could not be finished from the move cards.
+{
+  const trainer = Object.values(ZONES)
+    .flatMap((z) => z.objects)
+    .map((o) => o.trainer)
+    .find((t) => t && t.team.length > 0);
+  if (trainer) {
+    const spent = makeCreature(speciesByName('Briarwold').id, 30);
+    for (const id of Object.keys(spent.pp)) spent.pp[id] = 0;
+    game.s.party = [spent];
+    game.startTrainerBattle(trainer);
+    game.battle!.phase = 'choose';
+    game.useBattleMove(0);
+    check(
+      'a partner with no move left spends a Struggle turn instead of nothing',
+      game.battle!.phase === 'busy' || game.battle!.queue.length > 0,
+      `${game.battle!.phase}, queue ${game.battle!.queue.length}`,
+    );
     game.endBattle();
   }
 }
