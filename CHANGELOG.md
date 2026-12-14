@@ -1,3 +1,19 @@
+## [0.76.259] — A spent move spends a Struggle turn, a wipe reads as a loss, and the curve is measured
+
+### Fixed
+- A click on a spent move card answered with nothing at all: no turn, no line, no sound. When the partner has no move with PP
+  left, `useBattleMove` now spends the same Struggle turn the foe's side already falls back to, so the fight can always end.
+- A lost fight could be read as `result none`: the fight itself writes `lose` when the last partner goes down (now proven in
+  the smoke checks), and the run log kept showing `none` because it read the live battle after the white-out had cleared it.
+  The driver keeps the last result the fight showed and returns it when the battle is gone.
+- The run log's turn label names what the turn does: `attack:` for a damaging move, `heal:`, `status:`, `buff:` or `debuff:`
+  for the rest. Calling a heal an attack is what hid a lost fight for a week of runs.
+
+### Tested
+- `npm run test:smoke`: 893 checks, all passing. New: the strongest neutral move at levels 15, 28, 40 and 48 against the same
+  level-15 defender (`L15 16, L28 47, L40 87, L48 122`, x7.6 from 15 to 48), and a wipe recorded as a loss.
+- The Struggle check fails without the fix: `clicked move 0 of 4 (all pp 0) | no Struggle line | foe 22 -> 22`.
+
 ## [0.76.259] — A spent move card spends a Struggle turn, and the log says what a turn is
 
 ### Fixed

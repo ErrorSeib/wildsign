@@ -1306,6 +1306,60 @@ if (game.battle) {
     game.endBattle();
   }
 }
+// 0.76.259: the damage curve, measured and not changed. A level 48 partner's strongest neutral hit on a level 15 defender,
+// then the same move at each level, so growth can be read as a table instead of argued about.
+{
+  const strong = Object.values(MOVES)
+    .filter((m) => m.kind === 'damage' && (m.power ?? 0) > 0)
+    .sort((a, b) => (b.power ?? 0) - (a.power ?? 0))[0];
+  const def = makeCreature(speciesByName('Warblewing').id, 15);
+  const rng = Math.random;
+  Math.random = () => 0.5;
+  const table = [15, 28, 40, 48].map((lvl) => {
+    const atk = makeCreature(speciesByName('Briarwold').id, lvl);
+    const hit = calcDamage(atk, def, strong, newStages(), newStages());
+    return { lvl, damage: hit.damage, eff: hit.eff };
+  });
+  Math.random = rng;
+  const line = table.map((r) => `L${r.lvl} ${r.damage} (x${r.eff})`).join(', ');
+  check('the strongest neutral move is measured at four levels', table.length === 4, line);
+  check(
+    'damage grows with the partner level on the same defender',
+    table.every((r, i) => i === 0 || r.damage > table[i - 1].damage),
+    line,
+  );
+  const ratio = table[3].damage / table[0].damage;
+  check(
+    'a level 48 partner hits a level 15 defender at least twice as hard as a level 15 partner',
+    ratio >= 2,
+    `${line} (L48/L15 = ${ratio.toFixed(2)}x)`,
+  );
+}
+
+// 0.76.259: a wipe is a loss. A fight where the last partner goes down must record `lose`, not nothing.
+{
+  const trainer = Object.values(ZONES)
+    .flatMap((z) => z.objects)
+    .map((o) => o.trainer)
+    .find((t) => t && t.team.length > 0);
+  if (trainer) {
+    const last = makeCreature(speciesByName('Mossip').id, 3);
+    last.hp = 1;
+    game.s.party = [last];
+    game.startTrainerBattle(trainer);
+    game.battle!.phase = 'choose';
+    game.useBattleMove(0);
+    // Let the foe's turn land: the fight may need a press or two to reach the faint.
+    for (let i = 0; i < 6 && game.battle && !game.battle.over; i += 1) game.useBattleMove(0);
+    check(
+      'a fight where the last partner goes down records a loss',
+      game.battle?.over?.result === 'lose',
+      `party hp ${last.hp}, over ${game.battle?.over?.result ?? 'none'}, phase ${game.battle?.phase ?? 'gone'}`,
+    );
+    game.endBattle();
+  }
+}
+
 // 0.76.259: a partner with every move spent must still be able to act. A click on a spent card used to return in silence,
 // so the turn never ran and the fight could not be finished from the move cards.
 {

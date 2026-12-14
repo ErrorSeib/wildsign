@@ -38,7 +38,18 @@ const sleep = (ms) => page.waitForTimeout(ms);
 const pos = () => g(() => ({ z: window.__game.zoneId, x: window.__game.player.x, y: window.__game.player.y }));
 const dlg = () => g(() => (window.__game.dialog ? window.__game.dialog.lines.join(' / ') : 'none'));
 const phase = () => g(() => window.__game.battle?.phase ?? 'none');
-const over = () => g(() => window.__game.battle?.over?.result ?? 'none');
+// 0.76.259: a wipe is a loss, and the fight itself records one (proven in the smoke checks). The driver used to read
+// `battle.over` only, so once the white-out cleared the battle the answer was `none` and a lost fight looked like a fight
+// that never happened. The last result the fight showed is kept and returned when the battle is gone.
+const over = () =>
+  g(() => {
+    const b = window.__game.battle;
+    if (b) {
+      if (b.over?.result) window.__lastResult = b.over.result;
+      return b.over?.result ?? 'none';
+    }
+    return window.__lastResult ?? 'none';
+  });
 const press = async (k) => {
   await page.keyboard.press(k);
   await sleep(120);
@@ -241,10 +252,13 @@ async function battleTurn(style = 'best') {
     const active = m.s.party[b.activeIndex];
     const mv = m.usableMoves(active)[k];
     const eff = mv && m.moveEffectiveness ? m.moveEffectiveness(mv.id, b.foe.speciesId) : 1;
-    return { foe: b.foeName, hp: b.foe.hp, move: mv?.name ?? '?', type: mv?.type ?? '?', eff };
+    return { foe: b.foeName, hp: b.foe.hp, move: mv?.name ?? '?', type: mv?.type ?? '?', eff, kind: mv?.kind ?? '' };
   }, best);
   if (atk) {
-    note(`   attack: ${atk.move} (${atk.type}) x${atk.eff} on ${atk.foe} at ${atk.hp}`);
+    // 0.76.259: the label says what the turn was. Calling a heal or a poison `attack:` is what hid a lost fight: a `Mend`
+    // line read like a hit that moved no HP.
+    const what = atk.kind === 'damage' ? 'attack' : atk.kind || 'move';
+    note(`   ${what}: ${atk.move} (${atk.type}) x${atk.eff} on ${atk.foe} at ${atk.hp}`);
     lastFoeHp = { foe: atk.foe, hp: atk.hp };
   }
   // 0.76.245: press the move card itself. A digit key can be swallowed, and a spent card is disabled, so the card is
@@ -339,6 +353,10 @@ async function battleTurn(style = 'best') {
 /** Fights to the end, and says what it sent. */
 async function fightToEnd(limit = 400) {
   const seen = [];
+  // A new fight clears the remembered result, so a win or a loss can never be carried into the next one.
+  await g(() => {
+    window.__lastResult = null;
+  });
   for (let i = 0; i < limit; i++) {
     if ((await over()) !== 'none') break;
     if (!(await g(() => !!window.__game.battle))) break;
