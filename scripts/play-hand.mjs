@@ -17,6 +17,7 @@
  */
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { countsGoal, fightOutcome } from './story-rules.mjs';
 
 const OUT = process.argv[2] ?? 'C:/work/wildsign-review/art-0.76.232';
 const WHICH = process.argv[3] ?? 'nine';
@@ -1526,6 +1527,12 @@ for (const aim of STORY_GOALS) {
   }
 }
 
+// The flags the aim list can read, in the order the run earns them.
+const STORY_GOAL_FLAGS = [
+  'sigilHollow', 'sigilFoundry', 'visited_bellwether', 'sigilBell', 'sigilSalt', 'sigilCopper', 'sigilFen', 'sigilThorn',
+  'sigilKeep',
+];
+
 const goalDone = (goal) =>
   g((o) => {
     const m = window.__game;
@@ -1810,7 +1817,18 @@ async function keeperCatch(zone, who) {
   return last;
 }
 
-async function storyFight(zone, who) {
+// 0.76.259: a story fight that is lost throws, so the run stops at that aim with the numbers. Nothing walks on.
+class LostFight extends Error {
+  constructor(aim, zone, who, said) {
+    super(`lost ${zone}/${who}`);
+    this.aim = aim;
+    this.zone = zone;
+    this.who = who;
+    this.said = said;
+  }
+}
+
+async function storyFight(zone, who, aim = null) {
   await healUp(`before ${who}`);
   const id = await g((a) => {
     const m = window.__game;
@@ -1838,15 +1856,35 @@ async function storyFight(zone, who) {
   await healUp(`after ${who}`);
   const won = id ? await g((k) => window.__game.s.flags['beat_' + k] === true, id) : false;
   note(`   ${who}: beat_${id ?? who} ${won}`);
+  if (aim) {
+    const said = await g(() => ({
+      result: window.__lastResult ?? null,
+      zone: window.__game.zoneId,
+      party: window.__game.s.party.map((c) => `L${c.level} ${c.hp}/${c.maxHp ?? c.hp}`).join(','),
+      sigils: ['sigilHollow', 'sigilFoundry', 'sigilBell', 'sigilSalt', 'sigilCopper', 'sigilFen', 'sigilThorn', 'sigilKeep']
+        .filter((k) => window.__game.s.flags[k])
+        .join(' '),
+    }));
+    if (fightOutcome(won, aim, zone, who, said).stop) throw new LostFight(aim, zone, who, said);
+  }
   return won;
 }
 
 async function playStory(from = '') {
   const marks = {};
+  // 0.76.259: every flagged goal must be earned in this run, so the flags the save starts with are recorded here and never
+  // count as this run's work.
+  await sleep(1400);
+  const bornWith = await g((list) => list.filter((f) => !!window.__game.s.flags[f]), STORY_GOAL_FLAGS);
   const say = async (where) => {
     for (const goal of STORY_GOALS) {
       if (marks[goal.id]) continue;
-      if (await goalDone(goal)) marks[goal.id] = where;
+      if (!(await goalDone(goal))) continue;
+      if (goal.flag) {
+        const flags = { [goal.flag]: true };
+        if (!countsGoal(goal, flags, bornWith).ok) continue;
+      }
+      marks[goal.id] = where;
     }
   };
 
@@ -2101,7 +2139,7 @@ async function playStory(from = '') {
   note(`   the cairn again: "${fuseWords}"`);
   await say('put the keepers back together');
   await storyAt('foundry_yard');
-  await storyFight('foundry_yard', 'coyle');
+  await storyFight('foundry_yard', 'coyle', 'sigil-foundry');
   await say('take the Foundry sigil');
 
   // 0.76.259: stage three, the rest of chapter one. Three wheels drain the shift, the counting room is above the yard, and
@@ -2164,7 +2202,16 @@ async function playStory(from = '') {
   ];
   for (const w of wardens) {
     await storyAt(w.zone);
-    await storyFight(w.zone, w.who);
+    // A save that already holds this sigil did not earn it in this run: stop rather than count it.
+    if (await g((f) => !!window.__game.s.flags[f], w.flag)) {
+      return stopAt(w.aim, `${w.zone}, ${w.who}`, 'the save already carried this sigil before the fight (stale save)', { flag: w.flag }, marks);
+    }
+    try {
+      await storyFight(w.zone, w.who, w.aim);
+    } catch (err) {
+      if (err instanceof LostFight) return stopAt(err.aim, `${err.zone}, ${err.who}`, 'lost the fight', err.said, marks);
+      throw err;
+    }
     const got = await g((f) => !!window.__game.s.flags[f], w.flag);
     note(`   ${w.zone}: ${w.flag} ${got}`);
     if (!got) {
@@ -2183,7 +2230,15 @@ async function playStory(from = '') {
 
   // The eighth: the Provost of the Keep, who only stands down once the seven are in the bag.
   await storyAt('vesper_keep');
-  await storyFight('vesper_keep', 'provost');
+  if (await g(() => !!window.__game.s.flags.sigilKeep)) {
+    return stopAt('sigil-keep', 'vesper_keep, the Provost', 'the save already carried the Keep sigil (stale save)', { flag: 'sigilKeep' }, marks);
+  }
+  try {
+    await storyFight('vesper_keep', 'provost', 'sigil-keep');
+  } catch (err) {
+    if (err instanceof LostFight) return stopAt(err.aim, `${err.zone}, ${err.who}`, 'lost the fight', err.said, marks);
+    throw err;
+  }
   const kept = await g(() => !!window.__game.s.flags.sigilKeep);
   note(`   vesper_keep: sigilKeep ${kept}`);
   if (!kept) {

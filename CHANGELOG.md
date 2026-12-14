@@ -1,3 +1,26 @@
+## [0.76.259] — A Volt partner on the Ashgate road; a lost fight now stops the run
+
+### Added
+- `Zaplet` (Volt) in the Ashgate road's grass: `{ species: 'Zaplet', min: 12, max: 14, weight: 8 }`, the same shape as the
+  Crabble. Volt is strong against Gale and Frost on the chart, so it lands **x2** on Bellwether's Gale team, where the story
+  party's Verdant and Gale moves land x0.5. No other spawn, weight, band or warden changed.
+- Aim `gale-partner` beside `tide-partner`, read by a new `voltCaught()` counter. The plan catches the partner with the
+  hold-back turn, then boxes the weakest partner for it.
+
+### Fixed
+- A story fight that is lost now **ends the run at that aim**, with the party, the sigils and the result in the log. A run that
+  walked on past a lost fight proved nothing: the last pass lost Coyle and still entered chapter two.
+- A goal that reads a save flag counts only if **this run earned it**. The flags a save starts with are recorded at the start,
+  and a sigil already in the save stops the run instead of counting. One rule for both, in `scripts/story-rules.mjs`, read by
+  the driver and by the smoke check.
+
+### Tested
+- `npm run test:smoke`: 904 checks, all passing. New: a lost fight stops at the aim it names, a won fight carries on, a sigil
+  earned in the run counts, and a sigil the save carried in does not.
+- Whole `story` run from a new game: the Volt partner was caught (`gale partner try 1: swept; Volt caught 1`), then the run
+  stopped at `keepers`: Wild Wander in the Ashgate grass took eighteen devices across three visits and was not caught, with
+  four partners on 6 HP. Logged for the next pass; no number moved.
+
 ## [0.76.259] — A Volt partner on the Ashgate road, so a player arrives at Bellwether with an answer
 
 ### Added

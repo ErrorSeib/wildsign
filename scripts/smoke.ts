@@ -29,6 +29,8 @@ import {
 } from '../src/game/creatures';
 import { ITEMS } from '../src/game/items';
 import { checkInputStride } from './input-tests';
+// @ts-expect-error -- the driver's rules module is plain JS so both the driver and this check read one rule.
+import { countsGoal, fightOutcome } from './story-rules.mjs';
 import { actOptionsFor, battleBanter, checkText, wildFieldNote } from '../src/game/acts';
 import {
   CHAPTERS,
@@ -1373,6 +1375,17 @@ if (game.battle) {
     movesOf(grown).every((m) => (grown.pp[m.id] ?? 0) > 0),
     movesOf(grown).map((m) => `${m.name} ${grown.pp[m.id] ?? 0}`).join(', '),
   );
+}
+
+// 0.76.259: a lost story fight ends the aim loop at that aim, and a save that carried a flag in does not count it.
+{
+  const loss = fightOutcome(false, 'sigil-thorn', 'thornhollow', 'thorn_warden', { result: 'lose' });
+  check('a lost story fight stops the run at that aim', loss.stop === true && loss.goal === 'sigil-thorn', loss.why);
+  check('a won story fight carries on', fightOutcome(true, 'sigil-thorn', 'thornhollow', 'thorn_warden', {}).stop === false);
+  const fresh = countsGoal({ id: 'sigil-bell', flag: 'sigilBell' }, { sigilBell: true }, []);
+  check('a sigil earned in this run counts', fresh.ok === true && fresh.stale === false, fresh.why);
+  const stale = countsGoal({ id: 'sigil-bell', flag: 'sigilBell' }, { sigilBell: true }, ['sigilBell']);
+  check('a sigil the save carried in does not count', stale.ok === false && stale.stale === true, stale.why);
 }
 
 // 0.76.259: the Gale answer. The plan picks a move by type match and then power (the driver's own score), so the Volt partner
