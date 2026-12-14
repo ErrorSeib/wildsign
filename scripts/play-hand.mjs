@@ -658,7 +658,9 @@ async function chainTen() {
   note(`   fight step set: ${await g(() => window.__game.s.flags.questRidgeFight === true)}`);
   // 5. The catch: a Charhide from the ridge grass, weakened, then thrown at.
   await healUp('before the catch');
-  const caught = await catchSpecies('far_moor_ridge', 'Charhide', 'questRidgeCaught');
+  // 0.76.260: the ridge carries no Charhide. The wild table puts it at the far moor gate (L9-11, weight 10), so that is where
+  // a player would look. The aim and the table are untouched; only the driver's map was wrong.
+  const caught = await catchSpecies('far_moor_gate', 'Charhide', 'questRidgeCaught');
   note(`   catch step set: ${caught && (await g(() => window.__game.s.flags.questRidgeCaught === true))}`);
   for (let i = 0; i < 6; i += 1) {
     if (!(await g(() => !!window.__game.dialog))) break;
@@ -1220,6 +1222,8 @@ async function catchSpecies(zone, species, flag, stopWhen = null) {
   catching = { species, flag };
 
   for (let pi = 0; pi < patches.length; pi += 1) {
+    // 0.76.260: the counter comes before every patch, not only before the chain, so a sweep that empties the bag restocks.
+    await restockIfLow(`before patch ${pi + 1} of the ${species} sweep`);
     const patch = patches[pi];
     await g((a) => {
       window.__game.doWarp(a.zone, a.x, a.y);
@@ -1247,7 +1251,8 @@ async function catchSpecies(zone, species, flag, stopWhen = null) {
     note(`   patch ${pi + 1} of ${patches.length}: ${patch.length} tiles`);
 
     // 0.76.242: more passes. A weight-4 creature can miss four times in a row; eight passes cover a patch.
-    for (let pass = 0; pass < 8; pass += 1) {
+    // 0.76.260: a zone with only two patches leaves a weight-4 creature few chances, so twelve passes cover a patch.
+    for (let pass = 0; pass < 12; pass += 1) {
       // Rest before every pass. Rest heals and rouses the whole party, so a throw never goes with a partner out.
       await healUp(`before sweep ${pass + 1} of patch ${pi + 1}`);
       note(`   grass sweep ${pass + 1} for ${species} (${ordered.length} tiles)`);
