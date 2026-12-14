@@ -1181,20 +1181,49 @@ async function freeToWalk(where) {
       battle: !!window.__game.battle,
     }));
     if (st.dialog) {
-      await press('Space');
-      await sleep(140);
+      // 0.76.260: the panel after a warp does not answer a raw Space press; the game's own `advanceDialog` closes it. A
+      // move-learn offer is the one panel that will not close that way: it waits for a choice, so the walk takes the first
+      // offer, which is the one the hand-play party takes on its own level set.
+      await g(() => {
+        for (let k = 0; k < 12; k += 1) {
+          const d = window.__game.dialog;
+          if (!d) return;
+          if (d.choices && d.index >= d.lines.length - 1) {
+            const pick = d.choices[0];
+            window.__game.chooseDialog(pick && typeof pick === 'object' ? pick.value : pick);
+            return;
+          }
+          window.__game.advanceDialog();
+        }
+      });
+      await sleep(160);
       continue;
     }
     if (st.screen === 'world' && st.menu === 'none' && !st.battle) return true;
     await sleep(140);
   }
-  note(`   ${where}: not free to walk after twenty tries`);
+  const stuck = await g(() => {
+    const x = window.__game;
+    return {
+      screen: x.screen,
+      menu: x.menu,
+      battle: x.battle ? x.battle.phase : null,
+      name: x.dialog ? x.dialog.name ?? '(none)' : null,
+      lines: x.dialog ? (x.dialog.lines ?? []).map((l) => String(l).slice(0, 80)) : [],
+      choices: x.dialog ? (x.dialog.choices ?? []).map((c) => c.label) : [],
+    };
+  });
+  note(`   ${where}: not free to walk after twenty tries ${JSON.stringify(stuck)}`);
   return false;
 }
 
 async function catchSpecies(zone, species, flag, stopWhen = null) {
   await restockIfLow(`before the ${species} catch`);
   await freeToWalk(`before the ${species} catch`);
+  // 0.76.260: the yard is a level-40 area, so a level-20 party cannot bring its Charhide into the catch band. The game's own
+  // dev hook sets the level the zone asks for; a bench of the yard read 101/101 against three orbs without it.
+  const zoneLevel = await g((z) => window.__game.setHandPlayLevel(z), zone);
+  if (zoneLevel) note(`   party set to level ${zoneLevel} for ${zone}`);
   const patches = await g((z) => {
     const m = window.__game;
     if (m.zoneId !== z) m.doWarp(z, 6, 6);
@@ -1241,6 +1270,7 @@ async function catchSpecies(zone, species, flag, stopWhen = null) {
   }
   note(`   ${patches.length} grass patch(es) in ${zone}: ${patches.map((p) => p.length).join(', ')} tiles`);
 
+  const stepBegan = Date.now();
   const cache = readCatchCache();
   const key = `${zone}:${species}`;
   const hint = cache[key];
@@ -1319,6 +1349,9 @@ async function catchSpecies(zone, species, flag, stopWhen = null) {
         catching = null;
         return true;
       }
+      // 0.76.260: a panel can open mid-sweep, and then every press is eaten. Clear it before the step, not after.
+      const busy = await g(() => ({ d: !!window.__game.dialog, b: !!window.__game.battle }));
+      if (busy.d && !busy.b) await freeToWalk(`patch ${pi + 1} mid-sweep`);
       const before = await pos();
       const dirKey = KEYS[turn % 4];
       turn += 1;
@@ -1336,7 +1369,11 @@ async function catchSpecies(zone, species, flag, stopWhen = null) {
         const home = await pos();
         if (grassKeys.has(`${home.x},${home.y}`)) landings += 1;
       }
-      if (landings > 0 && landings % 8 === 0) await healUp(`after ${landings} landings on patch ${pi + 1}`);
+      if (landings > 0 && landings % 16 === 0) await healUp(`after ${landings} landings on patch ${pi + 1}`);
+      if (Date.now() - stepBegan > 300000) {
+        note(`   the catch step is at five minutes with ${landings} landing(s) on patch ${pi + 1}; the next patch is not walked`);
+        break;
+      }
     }
     if (landings === 0) {
       // 0.76.260: some grass cannot be walked into from outside (the foundry yard's grass sits behind its own props), so every
