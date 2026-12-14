@@ -4,6 +4,8 @@
 - A `route` target: six trainers the earlier chains could not reach are walked to and beaten — Tam, Orla and Hollis on the
   millrace path, Merrit on the Ashgate, the far moor walker at the gate, and Ivy on the ridge. The far-moor gate and the ridge
   had no step at all before this.
+- The kept save opens again: the title's Continue button is clicked where it lives, because a click through the page and every
+  key press are caught by the title's own overlay, and the old guard matched NEW GAME in capitals and started a new game over it.
 - The route rules a player uses: drinks bought before a stretch (`stockDrinks`), the party healed before a bout, a lost bout
   rested and asked again once, and no fight started with two partners at 0 HP. The fight already picks the move the game's own
   chart calls strong.

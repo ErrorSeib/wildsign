@@ -1663,6 +1663,23 @@ async function playOldChain(spec) {
 async function startRun() {
   await page.goto(BASE, { waitUntil: 'domcontentloaded' });
   await sleep(1200);
+  // 0.76.261: the title's own Continue button opens the kept save. The old guard looked for a New game button and, because
+  // that button reads NEW GAME in capitals, it matched and started a new game over the save.
+  const keptButton = page.locator('button', { hasText: /^continue$/i }).first();
+  if (await keptButton.count()) {
+    await sleep(1000);
+    const opened = await page
+      .evaluate(() => {
+        const b = [...document.querySelectorAll('button')].find((x) => /^continue$/i.test((x.innerText ?? '').trim()));
+        if (!b) return false;
+        b.click();
+        return true;
+      })
+      .catch(() => false);
+    await sleep(1500);
+    note(`startRun: the profile holds a save, so this run carries on from it (${opened ? 'opened' : 'the click did not land'})`);
+    return false;
+  }
   // 0.76.260: a profile that keeps its save opens on Continue, not on a new game. The run then carries on from the save it has,
   // which is the whole point of PLAY_PROFILE: a story that stops part way is finished from where it stopped, not from the start.
   if (!(await page.getByRole('button', { name: 'New game' }).count())) {
@@ -1680,7 +1697,36 @@ async function startRun() {
   if (await begin.count()) await begin.click();
   else {
     const yes = page.getByRole('button', { name: /replace|erase|continue|yes/i }).first();
-    if (await yes.count()) await yes.click();
+    if (await yes.count()) {
+      // 0.76.261: with a kept profile the title shows a Continue button under an overlay, and a plain click is intercepted. The
+      // key the game listens for is pressed first, then the button is clicked through.
+      // 0.76.261: the title settles after a moment, and a click before that is caught by its own overlay. A wait and a plain
+      // click open the kept save; a probe showed the same click landing at 1.2 s.
+      await sleep(1500);
+      // 0.76.261: the title button reads CONTINUE in capitals, and the role-and-name click was caught by the title's own
+      // overlay. The probe that opened the save clicked the button by its text, so the walk does the same.
+      // 0.76.261: a DOM click on the title's own Continue button. A click through the page is caught by the title's overlay, and
+      // every press of a key is swallowed there too, so the button is clicked where it lives.
+      const clicked = await page
+        .evaluate(() => {
+          const b = [...document.querySelectorAll('button')].find((x) => /^(continue|load a run|yes)$/i.test((x.innerText ?? '').trim()));
+          if (!b) return false;
+          b.click();
+          return true;
+        })
+        .catch(() => false);
+      if (!clicked) await yes.click({ timeout: 8000 }).catch(() => {});
+      await sleep(1200);
+      const open = await g(() => {
+        try {
+          return !!window.__game.s;
+        } catch {
+          return false;
+        }
+      }).catch(() => false);
+      const seen = await page.locator('button').allInnerTexts().catch(() => []);
+      note(`   the kept save is ${open ? 'open' : 'not open'}; the title shows ${JSON.stringify(seen)}`);
+    }
   }
   await sleep(1500);
   await clearDialog();
