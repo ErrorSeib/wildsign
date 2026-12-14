@@ -1,3 +1,29 @@
+## [0.76.258] — A Tide partner on the Ashgate road, and a fight that holds its hand
+
+### Added
+- `Crabble` (Tide/Stone) in the Ashgate road's grass: `{ species: 'Crabble', min: 12, max: 14, weight: 8 }`. A Tide move lands
+  x4 on the Ember/Stone pair at the Foundry, which no story party move touched before. No other spawn, weight, band or
+  creature changed, and no grass was added.
+- Story aim `tide-partner` ("Catch a Tide partner on the Ashgate road") reading a new `tideCaught()` counter at `atLeast: 1`,
+  so the load-time aim rule holds. The story step catches it in the grass the player already walks.
+- A keeper catch that walks back to the counter: each visit buys a fuller bag, rests, talks and throws, with the bag and
+  purse written down, up to three visits, and every throw recorded (foe HP, bag, line) so a keeper that will not stay in the
+  bag is measured rather than guessed at.
+
+### Changed
+- The fight holds its hand on a weak wild: it picks the weakest damaging move (`hold`), and when the last hit would leave the
+  foe under a third it stops attacking and lets the devices do the work, so a catch is never felled by a move. A wild far
+  below the party is not struck at all.
+- A catch that lands with a full party comes up from the box through the party's own menu swap, so it can fight.
+- The fight takes no swap while a catch is wearing a keeper down, and a tuned device counts as headway in the mid-catch guard.
+- `storyAt` clears an evolution cutscene with Space, so a talk is never blocked by it.
+- Each attack writes its move, its type match and the damage into the run log.
+
+### Tested
+- `story` passed end to end: `hand play story: story=true`. `caught Wild Hush`, `caught Wild Sunder`, `caught Wild Wander`,
+  `goal keepers: done`, the Crabble caught (`tide partner try 1: swept; Tide caught 1`) and brought into the party, then
+  `coyle: beat_coyle true` with `swap to partner 5 (x1 -> x2)` and `goal foundry: done`.
+
 ## [0.76.257] — The Gale net at Seppa's counter, and a keeper the whole party cannot touch
 
 ### Added

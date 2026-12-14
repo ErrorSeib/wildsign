@@ -3077,6 +3077,12 @@ export class Game {
     return KEEPERS;
   }
 
+  /** 0.76.258: the Tide partners the player has caught. The Foundry pair is Ember/Stone, and only Tide and Gloom land hard
+   * on that, so this is the record the story reads for its Tide step. */
+  tideCaught(): number {
+    return this.s.caught.filter((id) => getSpecies(id).types.includes('Tide')).length;
+  }
+
   keepersCaught(): number {
     return KEEPERS.filter((sp) => this.s.caught.includes(sp.id)).length;
   }
