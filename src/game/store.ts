@@ -6,6 +6,7 @@ import {
   STARTERS,
   WILDSIGN,
   getSpecies,
+  movesFor,
   speciesByName,
 } from './creatures';
 import { canFuse, fuseKeepers, missingKeepers } from './legendaries';
@@ -639,6 +640,14 @@ export class Game {
     const level = story ? storyLevelFor(zoneId) : handPlayLevelFor(zoneId);
     for (const partner of this.s.party) {
       partner.level = level;
+      // 0.76.259: a level set used to leave the partner with the moves it had at level 6, while the warden it is sent at
+      // is built at its own level with the moves for that level. One side was scaled and the other only had its numbers
+      // raised, so a level 48 party was swinging level 6 moves. Both sides now use one rule: the moveset for the level.
+      const learned = movesFor(speciesOf(partner), level).map((m) => m.moveId);
+      const moveset = learned.slice(-4);
+      if (moveset.length) partner.moves = moveset;
+      partner.pp = {};
+      for (const id of partner.moves ?? []) partner.pp[id] = getMove(id).pp;
       partner.hp = statsOf(partner).maxHp;
       clearStatus(partner);
     }
@@ -3204,6 +3213,11 @@ export class Game {
 
   movePp(c: Creature, moveId: string): number {
     return c.pp[moveId] ?? 0;
+  }
+
+  /** 0.76.259: the stats the fight uses, read-only, so a measurement can print a table instead of guessing. */
+  statsOf(c: Creature): { maxHp: number; atk: number; def: number; spd: number } {
+    return statsOf(c);
   }
 
   totalSpecies(): number {

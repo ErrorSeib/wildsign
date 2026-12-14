@@ -1,3 +1,27 @@
+## [0.76.259] — A levelled party gets the moves for its level, and one fight can be measured in a minute
+
+### Fixed
+- A partner raised to a level kept the four moves it learned by level 6 while the warden it was sent at was built at its own
+  level with the moves for that level. One side was scaled, the other only had its numbers raised: a level 48 party swinging
+  level 6 moves for 13 damage. `setHandPlayLevel` now gives the moveset for the level, with its own PP, so both sides use one
+  rule.
+- The run log's turn label names what the turn does: `attack:` for a damaging move, `heal:`, `status:`, `buff:` or `debuff:`
+  for the rest. Confirmed on a short fight (`heal: Mend (Verdant) x0.5`, `attack: Cyclone Cut (Gale) x1`).
+
+### Added
+- `story` can start at chapter two on the save the full run itself leaves behind:
+  `node scripts/play-hand.mjs <out> story <save-profile> bellwether`. It refuses to start unless every goal before the north
+  road is already true in that save, and the aim loop still checks the whole journal.
+- A warden measurement: `node scripts/play-hand.mjs <out> warden bellwether bell_warden` fights one warden with the hand-play
+  party at the story's level and prints a table line per turn: foe level, HP and max HP, our partner's HP, the move, its type
+  match and the damage.
+- A read-only `statsOf` on the store, so a run can print those numbers.
+
+### Tested
+- `npm run test:smoke`: 894 checks, all passing.
+- With the scaling fix, a level 48 partner's `Cyclone Cut` took Iris's Warblewing from `109 -> 16` in one hit; before the fix
+  the same party was doing 13 with a level 6 moveset.
+
 ## [0.76.259] — A spent move spends a Struggle turn, a wipe reads as a loss, and the curve is measured
 
 ### Fixed

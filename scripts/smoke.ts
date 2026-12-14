@@ -1336,6 +1336,22 @@ if (game.battle) {
   );
 }
 
+// 0.76.259: both sides scale by one rule. A warden's team is built at its level with the moves for that level, so a
+// partner that is raised to a level must carry the moveset for that level too, not the four moves it learned by level 6.
+{
+  const powerAt = (lvl: number) =>
+    movesFor(speciesByName('Briarwold'), lvl)
+      .slice(-4)
+      .map((m) => MOVES[m.moveId]?.power ?? 0);
+  const low = powerAt(6);
+  const high = powerAt(48);
+  check(
+    'a level 48 moveset hits harder than a level 6 one, which is the rule both sides now use',
+    Math.max(...high) > Math.max(...low),
+    `L6 ${low.join('/')} vs L48 ${high.join('/')}`,
+  );
+}
+
 // 0.76.259: a wipe is a loss. A fight where the last partner goes down must record `lose`, not nothing.
 {
   const trainer = Object.values(ZONES)

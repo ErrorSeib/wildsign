@@ -1,0 +1,31 @@
+0. starter: Rook offered choices, key 1 taken; hand-play party taken: L17, L17, L6
+warden table: party set to L48 for bellwether
+warden table: bell_warden from the data: {"name":"Iris","team":"Warblewing L45, Swoopclaw L48","rule":"rally"}
+   heal: Mend (Verdant) x0.5 on Iris's Warblewing at 109
+   table r0: foe Iris's Warblewing L45 109/109 | ours L48 110/110 (Vine Snap/Mend/Root Quake/Bloom Burst) | move
+   heal: Mend (Verdant) x0.5 on Iris's Warblewing at 109
+   table r0: foe Iris's Warblewing L45 109/109 | ours L48 92/110 (Vine Snap/Mend/Root Quake/Bloom Burst) | move
+   heal: Mend (Verdant) x0.5 on Iris's Warblewing at 109
+   table r0: foe Iris's Warblewing L45 109/109 | ours L48 110/110 (Vine Snap/Mend/Root Quake/Bloom Burst) | move
+   heal: Mend (Verdant) x0.5 on Iris's Warblewing at 109
+   table r0: foe Iris's Warblewing L45 109/109 | ours L48 110/110 (Vine Snap/Mend/Root Quake/Bloom Burst) | move
+   table r0: foe Iris's Warblewing L45 109/109 | ours L48 0/110 (Vine Snap/Mend/Root Quake/Bloom Burst) | next partner
+   attack: Cyclone Cut (Gale) x1 on Iris's Warblewing at 109
+   table r0: foe Iris's Warblewing L45 109/109 | ours L48 116/116 (Updraft/Wing Slash/Cyclone Cut/Breath Steal) | timing 46.0%
+   damage: Iris's Warblewing 109 -> 16 (-93)
+   attack: Cyclone Cut (Gale) x1 on Iris's Warblewing at 16
+   table r0: foe Iris's Warblewing L45 16/109 | ours L48 116/116 (Updraft/Wing Slash/Cyclone Cut/Breath Steal) | timing 46.3%
+   damage: Iris's Warblewing 16 -> 0 (-16)
+   damage: Iris's Swoopclaw 0 -> 112 (-0)
+   attack: Cyclone Cut (Gale) x1 on Iris's Swoopclaw at 112
+   table r0: foe Iris's Swoopclaw L48 112/112 | ours L48 116/116 (Updraft/Wing Slash/Cyclone Cut/Breath Steal) | timing 46.3%
+   damage: Iris's Swoopclaw 112 -> 58 (-54)
+   attack: Cyclone Cut (Gale) x1 on Iris's Swoopclaw at 58
+   table r0: foe Iris's Swoopclaw L48 58/112 | ours L48 61/116 (Updraft/Wing Slash/Cyclone Cut/Breath Steal) | timing 46.3%
+   damage: Iris's Swoopclaw 58 -> 4 (-54)
+   table r0: foe Iris's Swoopclaw L48 4/112 | ours L48 1/116 (Updraft/Wing Slash/Cyclone Cut/Breath Steal) | swap to partner 5
+   attack: Cyclone Cut (Gale) x1 on Iris's Swoopclaw at 4
+   table r0: foe Iris's Swoopclaw L48 4/112 | ours L48 116/116 (Updraft/Wing Slash/Cyclone Cut/Breath Steal) | timing 46.4%
+   damage: Iris's Swoopclaw 4 -> 0 (-4)
+warden table: bell_warden ended win after about 0 rounds
+finished: nine=null ten=null eleven=null old=none

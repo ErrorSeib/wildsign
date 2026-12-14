@@ -1837,7 +1837,7 @@ async function storyFight(zone, who) {
   return won;
 }
 
-async function playStory() {
+async function playStory(from = '') {
   const marks = {};
   const say = async (where) => {
     for (const goal of STORY_GOALS) {
@@ -1846,6 +1846,31 @@ async function playStory() {
     }
   };
 
+  // 0.76.259: a chapter start, so one fight can be reached in a minute instead of forty. It does not skip a goal: it opens
+  // the save the full run itself left behind and refuses to start unless every goal before that chapter is already true in
+  // that save. The aim loop at the end still checks the whole journal, and the full run is the one that proves the walk.
+  const fromChapterTwo = from === 'bellwether';
+  if (fromChapterTwo) {
+    await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+    await sleep(1600);
+    const start = await g(() => ({
+      zone: window.__game.zoneId,
+      screen: window.__game.screen,
+      starter: !!window.__game.s.flags.starter,
+      party: window.__game.s.party.map((c) => `L${c.level}`).join(','),
+    }));
+    note(`chapter start: save at ${start.zone} (${start.screen}), party ${start.party}`);
+    const upTo = STORY_GOALS.findIndex((goal) => goal.id === 'north-road');
+    const open = [];
+    for (const goal of STORY_GOALS.slice(0, upTo + 1)) {
+      if (!(await goalDone(goal))) open.push(goal.id);
+    }
+    if (open.length) {
+      note(`chapter start refused: the save has ${open.join(', ')} still open; run the whole story first`);
+      return false;
+    }
+    note('chapter start: every goal before the north road is already true in this save');
+  } else {
   // A new game, a name, and Rook's three devices. The starter is the pick a player makes.
   await page.goto(BASE, { waitUntil: 'domcontentloaded' });
   await sleep(1200);
@@ -2089,6 +2114,8 @@ async function playStory() {
   note(`   north road: visited_bellwether ${north}`);
   await say('take the north road');
 
+  }
+
   // 0.76.259: chapter two. Each town keeps its sigil behind the warden who stands in it, so the walk is town by town and
   // the fight is the same standing talk the story already takes. The eighth is the Provost, and the Keep is shut until the
   // other seven are in the bag, which the game itself checks.
@@ -2170,8 +2197,84 @@ function stopAt(id, where, did, said, marks) {
   note(`   goals true by then: ${Object.keys(marks).join(' ') || 'none'}`);
   return false;
 }
+/**
+ * 0.76.259: the warden measurement. A new game with the hand-play party, the level the story sets at that town, and one
+ * fight, with a table line per turn: the foe's level and max HP as the game builds it, our partner's HP, the move, its type
+ * match and the damage. It starts no save state of its own and skips no goal.
+ */
+async function playWarden(zone, who) {
+  await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+  await sleep(1400);
+  if ((await g(() => window.__game.screen)) === 'title') {
+    // A profile can hold a save from an earlier run: then the title offers Continue, not a name field.
+    const nameBox = page.locator('#wren-name');
+    if (await nameBox.count()) {
+      await nameBox.fill('Hand');
+      await page.getByRole('button', { name: 'Begin' }).click();
+    } else {
+      await page.getByRole('button', { name: /continue/i }).first().click();
+    }
+    await sleep(1400);
+    await clearDialog();
+  }
+  await g(() => window.__game.startHandPlayParty());
+  await sleep(400);
+  const lvl = await g((z) => (window.__game.setHandPlayLevel ? window.__game.setHandPlayLevel(z, true) : 0), zone);
+  note(`warden table: party set to L${lvl} for ${zone}`);
+  await walkUpTo(zone, who);
+  await sleep(200);
+  const foe = await g((a) => {
+    const ob = (window.__game.zone().objects ?? []).find((o) => o.id === a.who);
+    const t = ob?.trainer;
+    return t ? { name: t.name, team: t.team.map((m) => `${m.species} L${m.level}`).join(', '), rule: t.rule ?? 'none' } : null;
+  }, { who });
+  note(`warden table: ${who} from the data: ${JSON.stringify(foe)}`);
+  await press('Space');
+  await sleep(300);
+  for (let i = 0; i < 8 && !(await g(() => !!window.__game.battle)); i += 1) {
+    await press('Space');
+    await sleep(260);
+  }
+  let round = 0;
+  for (let i = 0; i < 200; i += 1) {
+    if ((await over()) !== 'none') break;
+    if (!(await g(() => !!window.__game.battle))) break;
+    const before = await g(() => {
+      const b = window.__game.battle;
+      if (!b) return null;
+      const mine = window.__game.s.party[b.activeIndex];
+      const m = window.__game;
+      const line = (c) => `${m.usableMoves(c).map((x) => x.name).join('/')}`;
+      return {
+        round: b.turn ?? 0,
+        foe: b.foeName,
+        foeHp: b.foe.hp,
+        foeMax: m.statsOf ? m.statsOf(b.foe).maxHp : null,
+        foeLevel: b.foe.level,
+        ourLevel: mine.level,
+        ourHp: mine.hp,
+        ourMax: m.statsOf ? m.statsOf(mine).maxHp : null,
+        ourMoves: line(mine),
+      };
+    });
+    const how = await battleTurn();
+    if (before && how !== 'log') {
+      round = before.round;
+      note(
+        `   table r${before.round}: foe ${before.foe} L${before.foeLevel} ${before.foeHp}/${before.foeMax} | ours L${before.ourLevel} ${before.ourHp}/${before.ourMax} (${before.ourMoves}) | ${how}`,
+      );
+    }
+  }
+  note(`warden table: ${who} ended ${await over()} after about ${round} rounds`);
+  return (await over()) === 'win';
+}
+if (WHICH === 'warden') {
+  const zone = process.argv[4] ?? 'bellwether';
+  const who = process.argv[5] ?? 'bell_warden';
+  await playWarden(zone, who);
+}
 if (WHICH === 'story') {
-  const okStory = await playStory();
+  const okStory = await playStory(process.argv[4] ?? '');
   await page.screenshot({ path: `${OUT}/hand-play-story.png` });
   const record = log.concat(['finished: story=' + okStory, '']).join(String.fromCharCode(10));
   writeFileSync(`${OUT}/hand-play-story.txt`, record);
