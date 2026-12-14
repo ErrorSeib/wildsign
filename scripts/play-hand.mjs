@@ -424,6 +424,23 @@ async function throwDevice(name) {
 }
 
 /** A rest between fights: the game's own heal, the same one the workshop rest calls. */
+/** 0.76.261: everything a step needs, in one page read. Three reads a step cost a second a landing. */
+async function sweepState() {
+  return g(() => {
+    const m = window.__game;
+    return {
+      partyFull: m.s.party.length >= 6,
+      phase: m.dialog ? 'dialog' : m.battle ? 'battle' : 'none',
+      screen: m.screen,
+      dialog: !!m.dialog,
+      battle: !!m.battle,
+      foe: m.battle?.foeName ?? '',
+      x: m.player.x,
+      y: m.player.y,
+    };
+  });
+}
+
 async function healUp(where) {
   const before = await g(() => window.__game.s.party.map((m) => `${m.hp}`).join('/'));
   await g(() => window.__game.healParty());
@@ -1306,10 +1323,12 @@ async function freeToWalk(where) {
  * 24 fights cover 99.8% of hunts; Cinderpup is 6.7% a fight, so 60 fights cover 98.4%. No weight is touched. The minutes are the
  * second stop, for a hunt that is unlucky past its cap.
  */
+// 0.76.261: the yard's table is 98 of weight, not 60: Charhide 14 and Cinderpup 4 of it. The step rolls a fight on 16 landings
+// in a hundred (`encounterRate 0.16`), so a sweep needs landings, not passes, and the numbers here come from that table.
 const HUNT_PLAN = {
   // The minutes leave room for the chain around the hunt: `ten` must land under six minutes in all, so its hunt stops at 4.5.
-  Charhide: { fights: 24, minutes: 4.5, odds: '14 of 60 a fight (23.3%), so 24 fights cover 99.8%' },
-  Cinderpup: { fights: 80, minutes: 8, odds: '4 of 60 a fight (6.7%), so 80 fights cover 99.6%' },
+  Charhide: { fights: 24, minutes: 4.5, want: 120, odds: '14 of 98 a fight (14.3%), so 24 fights cover 97.6%' },
+  Cinderpup: { fights: 130, minutes: 8, want: 360, odds: '4 of 98 a fight (4.1%), so 110 fights cover 99.0%' },
 };
 
 async function catchSpecies(zone, species, flag, stopWhen = null, maxPatches = 99, maxFights = 99) {
@@ -1422,7 +1441,7 @@ async function catchSpecies(zone, species, flag, stopWhen = null, maxPatches = 9
     const grassKeys = new Set(patch.map((t) => `${t.x},${t.y}`));
     const KEYS = ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'];
     const BACK = { ArrowRight: 'ArrowLeft', ArrowLeft: 'ArrowRight', ArrowDown: 'ArrowUp', ArrowUp: 'ArrowDown' };
-    const want = 80;
+    const want = hunt.want ?? 80;
     let landings = 0;
     let presses = 0;
     let turn = 0;
@@ -1430,14 +1449,15 @@ async function catchSpecies(zone, species, flag, stopWhen = null, maxPatches = 9
     await healUp(`before patch ${pi + 1}`);
     let fights = 0;
     while (landings < want && presses < want * 8 && Date.now() - began < 200000) {
+      const st = await sweepState();
       // 0.76.252: the story stops on a full party. It is the same sweep, with one condition.
-      if (stopWhen === 'party-full' && (await g(() => window.__game.s.party.length >= 6))) {
+      if (stopWhen === 'party-full' && st.partyFull) {
         note('   the party is six; the sweep stops');
         catching = null;
         return true;
       }
-      if ((await phase()) !== 'none') {
-        const foe = await g(() => window.__game.battle?.foeName ?? '');
+      if (st.phase !== 'none') {
+        const foe = st.foe;
         if (new RegExp(species, 'i').test(foe)) {
           note(`   wild ${foe} after ${landings} landing(s)`);
           const caughtNow = await catchHere(species, flag);
@@ -1470,11 +1490,10 @@ async function catchSpecies(zone, species, flag, stopWhen = null, maxPatches = 9
       }
       // 0.76.260: an open fight leaves the page in `battle`, where the arrow keys do nothing. The bench read nine landings
       // of eighty on a patch the fight had taken over, so the sweep now leaves an open fight before it steps.
-      if ((await g(() => window.__game.screen)) === 'battle') await fleeQuick(`patch ${pi + 1} open fight`);
+      if (st.screen === 'battle') await fleeQuick(`patch ${pi + 1} open fight`);
       // 0.76.260: a panel can open mid-sweep, and then every press is eaten. Clear it before the step, not after.
-      const busy = await g(() => ({ d: !!window.__game.dialog, b: !!window.__game.battle }));
-      if (busy.d && !busy.b) await freeToWalk(`patch ${pi + 1} mid-sweep`);
-      const before = await pos();
+      if (st.dialog && !st.battle) await freeToWalk(`patch ${pi + 1} mid-sweep`);
+      const before = { x: st.x, y: st.y };
       const dirKey = KEYS[turn % 4];
       turn += 1;
       presses += 1;
@@ -1491,7 +1510,7 @@ async function catchSpecies(zone, species, flag, stopWhen = null, maxPatches = 9
         const home = await pos();
         if (grassKeys.has(`${home.x},${home.y}`)) landings += 1;
       }
-      if (landings > 0 && landings % 16 === 0) await healUp(`after ${landings} landings on patch ${pi + 1}`);
+      if (landings > 0 && landings % 48 === 0) await healUp(`after ${landings} landings on patch ${pi + 1}`);
       if (Date.now() > huntDeadline) {
         note(`   the hunt is at its ${hunt.minutes}-minute cap with ${landings} landing(s) on patch ${pi + 1}, ${fightsUsed} fight(s) done`);
         break;
