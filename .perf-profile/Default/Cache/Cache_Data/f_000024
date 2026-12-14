@@ -1,0 +1,260 @@
+export const STONE_ACTS = {
+  Gritling: [
+    {
+      id: "interesting",
+      label: "Show it something",
+      hint: "Calm +1. Find what it is digging for.",
+      effect: "calm",
+      line: "You turn over a stone with a fossil in it and hold it out. It stops punching the ground to look, and does not start again."
+    },
+    {
+      id: "brace_grit",
+      label: "Brace",
+      hint: "Calm +1, its Attack drops.",
+      effect: "guard_down",
+      line: "You put your boot where it is about to hit and take the blow on the sole. It shakes its fist out and lowers it."
+    }
+  ],
+  Shalefist: [
+    {
+      id: "shale_plate",
+      label: "Peel a plate",
+      hint: "Calm +2. Take the loose shale off.",
+      effect: "calm_deep",
+      line: "You peel the loose shale off its knuckles, flake by flake. It holds the other hand out for the same without being asked."
+    },
+    {
+      id: "spar",
+      label: "Spar",
+      hint: "Calm +1, its Attack drops.",
+      effect: "guard_down",
+      line: "You put up your hands and let it throw one, then tap its wrist. It laughs in gravel and drops the guard you tapped."
+    }
+  ],
+  Bedrockon: [
+    {
+      id: "sit",
+      label: "Sit with it",
+      hint: "Calm +2. Sit at the bottom of the quarry.",
+      effect: "calm_deep",
+      line: "You sit at the bottom of its quarry and let the day go by. It sits down too, which takes a while, and stays."
+    },
+    {
+      id: "seam",
+      label: "Read the seam",
+      hint: "Calm +1, its Defence drops.",
+      effect: "reveal",
+      line: "You follow the seam across its chest with a finger and name the layers. It lets you read it, and the armour opens along the line."
+    }
+  ],
+  Flintlet: [
+    {
+      id: "strike",
+      label: "Strike for sparks",
+      hint: "Calm +1. Give it something to spark off.",
+      effect: "calm",
+      line: "You hold out a striker and let it hit. The spark lands, it stares at the bright spot, and the boredom goes out of it."
+    },
+    {
+      id: "dull",
+      label: "Dull the edge",
+      hint: "Calm +1, its Speed drops.",
+      effect: "slow",
+      line: "You drag its edge along the wet stone until the keenness goes. It moves carefully after, as though something might break."
+    }
+  ],
+  Flintlance: [
+    {
+      id: "aim",
+      label: "Set the aim",
+      hint: "Calm +2. Point it at the target, not at you.",
+      effect: "calm_deep",
+      line: "You turn the lance toward the quarry wall and hold the line for it. It takes the aim, and the whole body relaxes around it."
+    },
+    {
+      id: "haft",
+      label: "Grip the haft",
+      hint: "Calm +1, its Attack drops.",
+      effect: "guard_down",
+      line: "You put your hand on the haft where it cannot see and press down. It lowers the point to keep the balance, and forgets to charge."
+    }
+  ],
+  Marlbug: [
+    {
+      id: "dig_out",
+      label: "Dig it out",
+      hint: "Calm +1. Help it out of the clay.",
+      effect: "calm",
+      line: "You dig the wet clay away from its back with your hands. It comes out blinking and does not immediately bury itself again."
+    },
+    {
+      id: "sun",
+      label: "Warm the clay",
+      hint: "Calm +1, its Speed drops.",
+      effect: "slow",
+      line: "You break the clay crust so the sun gets at it. It slows down to be warm, which is the whole point of being a marlbug."
+    }
+  ],
+  Marlcarapace: [
+    {
+      id: "wade",
+      label: "Wade out",
+      hint: "Calm +2. Stand in the clay with it.",
+      effect: "calm_deep",
+      line: "You wade into the clay up to your knees and stand there. It surfaces beside you, and the two of you are ridiculous together."
+    },
+    {
+      id: "clear_eyes",
+      label: "Clear its eyes",
+      hint: "Calm +1, its Defence drops.",
+      effect: "reveal",
+      line: "You wipe the clay off its eye-ridges. It can see you properly for the first time, and the shell gapes open."
+    }
+  ],
+  Quarrycub: [
+    {
+      id: "throw_far",
+      label: "Throw it far",
+      hint: "Calm +1. Give it a stone to chase.",
+      effect: "calm",
+      line: "You throw a stone across the quarry and it digs the whole way to it. It brings the stone back, which is not the game, but it tries."
+    },
+    {
+      id: "fill_hole",
+      label: "Fill the hole",
+      hint: "Calm +1, its Speed drops.",
+      effect: "slow",
+      line: "You fill in the hole it just made. It looks at the flat ground, then at you, and sits down to think about it."
+    }
+  ],
+  Quarryclaw: [
+    {
+      id: "vein",
+      label: "Follow the vein",
+      hint: "Calm +2. Dig alongside it.",
+      effect: "calm_deep",
+      line: "You take the other side of the vein and dig toward it. When you meet in the middle it makes a sound that is almost a purr."
+    },
+    {
+      id: "blunt",
+      label: "Blunt the claws",
+      hint: "Calm +1, its Attack drops.",
+      effect: "guard_down",
+      line: "You work the grit out from between its claws with a chisel. The paw goes loose in your hand and the arm drops."
+    }
+  ],
+  Gneissel: [
+    {
+      id: "band",
+      label: "Read the bands",
+      hint: "Calm +1. Count the bands on its back.",
+      effect: "calm",
+      line: "You count the bands down its back, oldest first. It lies still for the count, which takes most of the afternoon."
+    },
+    {
+      id: "uncoil",
+      label: "Loosen the coil",
+      hint: "Calm +1, its Speed drops.",
+      effect: "slow",
+      line: "You put a hand under the tightest coil and lift. It unwinds a turn and stays unwound, too tired to tighten again."
+    }
+  ],
+  Sandwrithe: [
+    {
+      id: "smooth",
+      label: "Smooth the sand",
+      hint: "Calm +2. Rake the sand flat in front of it.",
+      effect: "calm_deep",
+      line: "You rake the sand flat and step back. It writes something in the new surface, and what it writes is your name."
+    },
+    {
+      id: "grit",
+      label: "Take the grit",
+      hint: "Calm +1, its Defence drops.",
+      effect: "reveal",
+      line: "You brush the loose grit off its plates. Underneath they are smooth, and patterned, and it lets you see the pattern."
+    }
+  ],
+  Basaltine: [
+    {
+      id: "warm",
+      label: "Warm it",
+      hint: "Calm +1. Sit on the warm side.",
+      effect: "calm",
+      line: "You sit on the side the sun has been on all morning. It leans a degree toward you and goes on refusing to move."
+    },
+    {
+      id: "roll",
+      label: "Roll it",
+      hint: "Calm +1, its Speed drops.",
+      effect: "slow",
+      line: "You put your shoulder to it and roll it one turn to a cooler patch. It grumbles the whole way, and then stays."
+    }
+  ],
+  Obsidrake: [
+    {
+      id: "glass",
+      label: "Look through the glass",
+      hint: "Calm +2. Hold its edge up to the light.",
+      effect: "calm_deep",
+      line: "You hold one of its shed scales to the light and look at the valley through it. It watches you do it, and then does not take the scale back."
+    },
+    {
+      id: "temper",
+      label: "Temper it",
+      hint: "Calm +1, its Attack drops.",
+      effect: "guard_down",
+      line: "You pour a little water where the glass is still hot. It cracks, harmlessly, and the temper goes out of the whole flank."
+    }
+  ],
+  Monolith: [
+    {
+      id: "rings",
+      label: "Count the rings",
+      hint: "Calm +2. Count the quarry rings.",
+      effect: "calm_deep",
+      line: "You count the rings the quarry left across its back, aloud, one per year. It stands through the count and then sits, which it has not done in a decade."
+    },
+    {
+      id: "lean",
+      label: "Lean on it",
+      hint: "Calm +1, its Defence drops.",
+      effect: "reveal",
+      line: "You lean your whole weight on the old stone. A plate shifts under your shoulder, and the seam behind it opens."
+    }
+  ],
+  Sunder: [
+    {
+      id: "rest",
+      label: "Rest",
+      hint: "Calm +2. Tell it it can stop.",
+      effect: "calm_deep",
+      line: "You sit down at its foot and tell it it can stop now. It sags a hand width against the anchor, and the grinding in it goes quiet."
+    },
+    {
+      id: "ease_seal",
+      label: "Ease the seal",
+      hint: "Calm +1, it is ready one step sooner.",
+      effect: "open",
+      line: "You put your weight against the seal it has held for twenty years. It leans off the job for one breath, and is ready that much sooner."
+    }
+  ],
+  Wildsign: [
+    {
+      id: "sigils",
+      label: "Sigils",
+      hint: "Calm +1, it is ready one step sooner.",
+      effect: "open",
+      line: "You lay the eight sigils out where it can see them. It reads them in order, slowly, and settles before the last one."
+    },
+    {
+      id: "names",
+      label: "Names",
+      hint: "Calm +2. Name the three it was made of.",
+      effect: "calm_deep",
+      line: "You name Sunder, Hush and Wander, one at a time. Each name quiets a part of it, and by the third it is standing still."
+    }
+  ]
+};
+
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbInN0b25lLnRzIl0sInNvdXJjZXNDb250ZW50IjpbImltcG9ydCB0eXBlIHsgQWN0RGVmIH0gZnJvbSAnLi4vYWN0JztcblxuLyoqIEF1dGhvcmVkIEFDVCBwYWlycywgU3RvbmUuIFNlZSBgYWN0cy92ZXJkYW50LnRzYCBmb3IgdGhlIHNoYXBlLiAqL1xuZXhwb3J0IGNvbnN0IFNUT05FX0FDVFM6IFJlY29yZDxzdHJpbmcsIFtBY3REZWYsIEFjdERlZl0+ID0ge1xuICBHcml0bGluZzogW1xuICAgIHtcbiAgICAgIGlkOiAnaW50ZXJlc3RpbmcnLFxuICAgICAgbGFiZWw6ICdTaG93IGl0IHNvbWV0aGluZycsXG4gICAgICBoaW50OiAnQ2FsbSArMS4gRmluZCB3aGF0IGl0IGlzIGRpZ2dpbmcgZm9yLicsXG4gICAgICBlZmZlY3Q6ICdjYWxtJyxcbiAgICAgIGxpbmU6ICdZb3UgdHVybiBvdmVyIGEgc3RvbmUgd2l0aCBhIGZvc3NpbCBpbiBpdCBhbmQgaG9sZCBpdCBvdXQuIEl0IHN0b3BzIHB1bmNoaW5nIHRoZSBncm91bmQgdG8gbG9vaywgYW5kIGRvZXMgbm90IHN0YXJ0IGFnYWluLicsXG4gICAgfSxcbiAgICB7XG4gICAgICBpZDogJ2JyYWNlX2dyaXQnLFxuICAgICAgbGFiZWw6ICdCcmFjZScsXG4gICAgICBoaW50OiAnQ2FsbSArMSwgaXRzIEF0dGFjayBkcm9wcy4nLFxuICAgICAgZWZmZWN0OiAnZ3VhcmRfZG93bicsXG4gICAgICBsaW5lOiAnWW91IHB1dCB5b3VyIGJvb3Qgd2hlcmUgaXQgaXMgYWJvdXQgdG8gaGl0IGFuZCB0YWtlIHRoZSBibG93IG9uIHRoZSBzb2xlLiBJdCBzaGFrZXMgaXRzIGZpc3Qgb3V0IGFuZCBsb3dlcnMgaXQuJyxcbiAgICB9LFxuICBdLFxuICBTaGFsZWZpc3Q6IFtcbiAgICB7XG4gICAgICBpZDogJ3NoYWxlX3BsYXRlJyxcbiAgICAgIGxhYmVsOiAnUGVlbCBhIHBsYXRlJyxcbiAgICAgIGhpbnQ6ICdDYWxtICsyLiBUYWtlIHRoZSBsb29zZSBzaGFsZSBvZmYuJyxcbiAgICAgIGVmZmVjdDogJ2NhbG1fZGVlcCcsXG4gICAgICBsaW5lOiAnWW91IHBlZWwgdGhlIGxvb3NlIHNoYWxlIG9mZiBpdHMga251Y2tsZXMsIGZsYWtlIGJ5IGZsYWtlLiBJdCBob2xkcyB0aGUgb3RoZXIgaGFuZCBvdXQgZm9yIHRoZSBzYW1lIHdpdGhvdXQgYmVpbmcgYXNrZWQuJyxcbiAgICB9LFxuICAgIHtcbiAgICAgIGlkOiAnc3BhcicsXG4gICAgICBsYWJlbDogJ1NwYXInLFxuICAgICAgaGludDogJ0NhbG0gKzEsIGl0cyBBdHRhY2sgZHJvcHMuJyxcbiAgICAgIGVmZmVjdDogJ2d1YXJkX2Rvd24nLFxuICAgICAgbGluZTogJ1lvdSBwdXQgdXAgeW91ciBoYW5kcyBhbmQgbGV0IGl0IHRocm93IG9uZSwgdGhlbiB0YXAgaXRzIHdyaXN0LiBJdCBsYXVnaHMgaW4gZ3JhdmVsIGFuZCBkcm9wcyB0aGUgZ3VhcmQgeW91IHRhcHBlZC4nLFxuICAgIH0sXG4gIF0sXG4gIEJlZHJvY2tvbjogW1xuICAgIHtcbiAgICAgIGlkOiAnc2l0JyxcbiAgICAgIGxhYmVsOiAnU2l0IHdpdGggaXQnLFxuICAgICAgaGludDogJ0NhbG0gKzIuIFNpdCBhdCB0aGUgYm90dG9tIG9mIHRoZSBxdWFycnkuJyxcbiAgICAgIGVmZmVjdDogJ2NhbG1fZGVlcCcsXG4gICAgICBsaW5lOiAnWW91IHNpdCBhdCB0aGUgYm90dG9tIG9mIGl0cyBxdWFycnkgYW5kIGxldCB0aGUgZGF5IGdvIGJ5LiBJdCBzaXRzIGRvd24gdG9vLCB3aGljaCB0YWtlcyBhIHdoaWxlLCBhbmQgc3RheXMuJyxcbiAgICB9LFxuICAgIHtcbiAgICAgIGlkOiAnc2VhbScsXG4gICAgICBsYWJlbDogJ1JlYWQgdGhlIHNlYW0nLFxuICAgICAgaGludDogJ0NhbG0gKzEsIGl0cyBEZWZlbmNlIGRyb3BzLicsXG4gICAgICBlZmZlY3Q6ICdyZXZlYWwnLFxuICAgICAgbGluZTogJ1lvdSBmb2xsb3cgdGhlIHNlYW0gYWNyb3NzIGl0cyBjaGVzdCB3aXRoIGEgZmluZ2VyIGFuZCBuYW1lIHRoZSBsYXllcnMuIEl0IGxldHMgeW91IHJlYWQgaXQsIGFuZCB0aGUgYXJtb3VyIG9wZW5zIGFsb25nIHRoZSBsaW5lLicsXG4gICAgfSxcbiAgXSxcbiAgRmxpbnRsZXQ6IFtcbiAgICB7XG4gICAgICBpZDogJ3N0cmlrZScsXG4gICAgICBsYWJlbDogJ1N0cmlrZSBmb3Igc3BhcmtzJyxcbiAgICAgIGhpbnQ6ICdDYWxtICsxLiBHaXZlIGl0IHNvbWV0aGluZyB0byBzcGFyayBvZmYuJyxcbiAgICAgIGVmZmVjdDogJ2NhbG0nLFxuICAgICAgbGluZTogJ1lvdSBob2xkIG91dCBhIHN0cmlrZXIgYW5kIGxldCBpdCBoaXQuIFRoZSBzcGFyayBsYW5kcywgaXQgc3RhcmVzIGF0IHRoZSBicmlnaHQgc3BvdCwgYW5kIHRoZSBib3JlZG9tIGdvZXMgb3V0IG9mIGl0LicsXG4gICAgfSxcbiAgICB7XG4gICAgICBpZDogJ2R1bGwnLFxuICAgICAgbGFiZWw6ICdEdWxsIHRoZSBlZGdlJyxcbiAgICAgIGhpbnQ6ICdDYWxtICsxLCBpdHMgU3BlZWQgZHJvcHMuJyxcbiAgICAgIGVmZmVjdDogJ3Nsb3cnLFxuICAgICAgbGluZTogJ1lvdSBkcmFnIGl0cyBlZGdlIGFsb25nIHRoZSB3ZXQgc3RvbmUgdW50aWwgdGhlIGtlZW5uZXNzIGdvZXMuIEl0IG1vdmVzIGNhcmVmdWxseSBhZnRlciwgYXMgdGhvdWdoIHNvbWV0aGluZyBtaWdodCBicmVhay4nLFxuICAgIH0sXG4gIF0sXG4gIEZsaW50bGFuY2U6IFtcbiAgICB7XG4gICAgICBpZDogJ2FpbScsXG4gICAgICBsYWJlbDogJ1NldCB0aGUgYWltJyxcbiAgICAgIGhpbnQ6ICdDYWxtICsyLiBQb2ludCBpdCBhdCB0aGUgdGFyZ2V0LCBub3QgYXQgeW91LicsXG4gICAgICBlZmZlY3Q6ICdjYWxtX2RlZXAnLFxuICAgICAgbGluZTogJ1lvdSB0dXJuIHRoZSBsYW5jZSB0b3dhcmQgdGhlIHF1YXJyeSB3YWxsIGFuZCBob2xkIHRoZSBsaW5lIGZvciBpdC4gSXQgdGFrZXMgdGhlIGFpbSwgYW5kIHRoZSB3aG9sZSBib2R5IHJlbGF4ZXMgYXJvdW5kIGl0LicsXG4gICAgfSxcbiAgICB7XG4gICAgICBpZDogJ2hhZnQnLFxuICAgICAgbGFiZWw6ICdHcmlwIHRoZSBoYWZ0JyxcbiAgICAgIGhpbnQ6ICdDYWxtICsxLCBpdHMgQXR0YWNrIGRyb3BzLicsXG4gICAgICBlZmZlY3Q6ICdndWFyZF9kb3duJyxcbiAgICAgIGxpbmU6ICdZb3UgcHV0IHlvdXIgaGFuZCBvbiB0aGUgaGFmdCB3aGVyZSBpdCBjYW5ub3Qgc2VlIGFuZCBwcmVzcyBkb3duLiBJdCBsb3dlcnMgdGhlIHBvaW50IHRvIGtlZXAgdGhlIGJhbGFuY2UsIGFuZCBmb3JnZXRzIHRvIGNoYXJnZS4nLFxuICAgIH0sXG4gIF0sXG4gIE1hcmxidWc6IFtcbiAgICB7XG4gICAgICBpZDogJ2RpZ19vdXQnLFxuICAgICAgbGFiZWw6ICdEaWcgaXQgb3V0JyxcbiAgICAgIGhpbnQ6ICdDYWxtICsxLiBIZWxwIGl0IG91dCBvZiB0aGUgY2xheS4nLFxuICAgICAgZWZmZWN0OiAnY2FsbScsXG4gICAgICBsaW5lOiAnWW91IGRpZyB0aGUgd2V0IGNsYXkgYXdheSBmcm9tIGl0cyBiYWNrIHdpdGggeW91ciBoYW5kcy4gSXQgY29tZXMgb3V0IGJsaW5raW5nIGFuZCBkb2VzIG5vdCBpbW1lZGlhdGVseSBidXJ5IGl0c2VsZiBhZ2Fpbi4nLFxuICAgIH0sXG4gICAge1xuICAgICAgaWQ6ICdzdW4nLFxuICAgICAgbGFiZWw6ICdXYXJtIHRoZSBjbGF5JyxcbiAgICAgIGhpbnQ6ICdDYWxtICsxLCBpdHMgU3BlZWQgZHJvcHMuJyxcbiAgICAgIGVmZmVjdDogJ3Nsb3cnLFxuICAgICAgbGluZTogJ1lvdSBicmVhayB0aGUgY2xheSBjcnVzdCBzbyB0aGUgc3VuIGdldHMgYXQgaXQuIEl0IHNsb3dzIGRvd24gdG8gYmUgd2FybSwgd2hpY2ggaXMgdGhlIHdob2xlIHBvaW50IG9mIGJlaW5nIGEgbWFybGJ1Zy4nLFxuICAgIH0sXG4gIF0sXG4gIE1hcmxjYXJhcGFjZTogW1xuICAgIHtcbiAgICAgIGlkOiAnd2FkZScsXG4gICAgICBsYWJlbDogJ1dhZGUgb3V0JyxcbiAgICAgIGhpbnQ6ICdDYWxtICsyLiBTdGFuZCBpbiB0aGUgY2xheSB3aXRoIGl0LicsXG4gICAgICBlZmZlY3Q6ICdjYWxtX2RlZXAnLFxuICAgICAgbGluZTogJ1lvdSB3YWRlIGludG8gdGhlIGNsYXkgdXAgdG8geW91ciBrbmVlcyBhbmQgc3RhbmQgdGhlcmUuIEl0IHN1cmZhY2VzIGJlc2lkZSB5b3UsIGFuZCB0aGUgdHdvIG9mIHlvdSBhcmUgcmlkaWN1bG91cyB0b2dldGhlci4nLFxuICAgIH0sXG4gICAge1xuICAgICAgaWQ6ICdjbGVhcl9leWVzJyxcbiAgICAgIGxhYmVsOiAnQ2xlYXIgaXRzIGV5ZXMnLFxuICAgICAgaGludDogJ0NhbG0gKzEsIGl0cyBEZWZlbmNlIGRyb3BzLicsXG4gICAgICBlZmZlY3Q6ICdyZXZlYWwnLFxuICAgICAgbGluZTogJ1lvdSB3aXBlIHRoZSBjbGF5IG9mZiBpdHMgZXllLXJpZGdlcy4gSXQgY2FuIHNlZSB5b3UgcHJvcGVybHkgZm9yIHRoZSBmaXJzdCB0aW1lLCBhbmQgdGhlIHNoZWxsIGdhcGVzIG9wZW4uJyxcbiAgICB9LFxuICBdLFxuICBRdWFycnljdWI6IFtcbiAgICB7XG4gICAgICBpZDogJ3Rocm93X2ZhcicsXG4gICAgICBsYWJlbDogJ1Rocm93IGl0IGZhcicsXG4gICAgICBoaW50OiAnQ2FsbSArMS4gR2l2ZSBpdCBhIHN0b25lIHRvIGNoYXNlLicsXG4gICAgICBlZmZlY3Q6ICdjYWxtJyxcbiAgICAgIGxpbmU6ICdZb3UgdGhyb3cgYSBzdG9uZSBhY3Jvc3MgdGhlIHF1YXJyeSBhbmQgaXQgZGlncyB0aGUgd2hvbGUgd2F5IHRvIGl0LiBJdCBicmluZ3MgdGhlIHN0b25lIGJhY2ssIHdoaWNoIGlzIG5vdCB0aGUgZ2FtZSwgYnV0IGl0IHRyaWVzLicsXG4gICAgfSxcbiAgICB7XG4gICAgICBpZDogJ2ZpbGxfaG9sZScsXG4gICAgICBsYWJlbDogJ0ZpbGwgdGhlIGhvbGUnLFxuICAgICAgaGludDogJ0NhbG0gKzEsIGl0cyBTcGVlZCBkcm9wcy4nLFxuICAgICAgZWZmZWN0OiAnc2xvdycsXG4gICAgICBsaW5lOiAnWW91IGZpbGwgaW4gdGhlIGhvbGUgaXQganVzdCBtYWRlLiBJdCBsb29rcyBhdCB0aGUgZmxhdCBncm91bmQsIHRoZW4gYXQgeW91LCBhbmQgc2l0cyBkb3duIHRvIHRoaW5rIGFib3V0IGl0LicsXG4gICAgfSxcbiAgXSxcbiAgUXVhcnJ5Y2xhdzogW1xuICAgIHtcbiAgICAgIGlkOiAndmVpbicsXG4gICAgICBsYWJlbDogJ0ZvbGxvdyB0aGUgdmVpbicsXG4gICAgICBoaW50OiAnQ2FsbSArMi4gRGlnIGFsb25nc2lkZSBpdC4nLFxuICAgICAgZWZmZWN0OiAnY2FsbV9kZWVwJyxcbiAgICAgIGxpbmU6ICdZb3UgdGFrZSB0aGUgb3RoZXIgc2lkZSBvZiB0aGUgdmVpbiBhbmQgZGlnIHRvd2FyZCBpdC4gV2hlbiB5b3UgbWVldCBpbiB0aGUgbWlkZGxlIGl0IG1ha2VzIGEgc291bmQgdGhhdCBpcyBhbG1vc3QgYSBwdXJyLicsXG4gICAgfSxcbiAgICB7XG4gICAgICBpZDogJ2JsdW50JyxcbiAgICAgIGxhYmVsOiAnQmx1bnQgdGhlIGNsYXdzJyxcbiAgICAgIGhpbnQ6ICdDYWxtICsxLCBpdHMgQXR0YWNrIGRyb3BzLicsXG4gICAgICBlZmZlY3Q6ICdndWFyZF9kb3duJyxcbiAgICAgIGxpbmU6ICdZb3Ugd29yayB0aGUgZ3JpdCBvdXQgZnJvbSBiZXR3ZWVuIGl0cyBjbGF3cyB3aXRoIGEgY2hpc2VsLiBUaGUgcGF3IGdvZXMgbG9vc2UgaW4geW91ciBoYW5kIGFuZCB0aGUgYXJtIGRyb3BzLicsXG4gICAgfSxcbiAgXSxcbiAgR25laXNzZWw6IFtcbiAgICB7XG4gICAgICBpZDogJ2JhbmQnLFxuICAgICAgbGFiZWw6ICdSZWFkIHRoZSBiYW5kcycsXG4gICAgICBoaW50OiAnQ2FsbSArMS4gQ291bnQgdGhlIGJhbmRzIG9uIGl0cyBiYWNrLicsXG4gICAgICBlZmZlY3Q6ICdjYWxtJyxcbiAgICAgIGxpbmU6ICdZb3UgY291bnQgdGhlIGJhbmRzIGRvd24gaXRzIGJhY2ssIG9sZGVzdCBmaXJzdC4gSXQgbGllcyBzdGlsbCBmb3IgdGhlIGNvdW50LCB3aGljaCB0YWtlcyBtb3N0IG9mIHRoZSBhZnRlcm5vb24uJyxcbiAgICB9LFxuICAgIHtcbiAgICAgIGlkOiAndW5jb2lsJyxcbiAgICAgIGxhYmVsOiAnTG9vc2VuIHRoZSBjb2lsJyxcbiAgICAgIGhpbnQ6ICdDYWxtICsxLCBpdHMgU3BlZWQgZHJvcHMuJyxcbiAgICAgIGVmZmVjdDogJ3Nsb3cnLFxuICAgICAgbGluZTogJ1lvdSBwdXQgYSBoYW5kIHVuZGVyIHRoZSB0aWdodGVzdCBjb2lsIGFuZCBsaWZ0LiBJdCB1bndpbmRzIGEgdHVybiBhbmQgc3RheXMgdW53b3VuZCwgdG9vIHRpcmVkIHRvIHRpZ2h0ZW4gYWdhaW4uJyxcbiAgICB9LFxuICBdLFxuICBTYW5kd3JpdGhlOiBbXG4gICAge1xuICAgICAgaWQ6ICdzbW9vdGgnLFxuICAgICAgbGFiZWw6ICdTbW9vdGggdGhlIHNhbmQnLFxuICAgICAgaGludDogJ0NhbG0gKzIuIFJha2UgdGhlIHNhbmQgZmxhdCBpbiBmcm9udCBvZiBpdC4nLFxuICAgICAgZWZmZWN0OiAnY2FsbV9kZWVwJyxcbiAgICAgIGxpbmU6ICdZb3UgcmFrZSB0aGUgc2FuZCBmbGF0IGFuZCBzdGVwIGJhY2suIEl0IHdyaXRlcyBzb21ldGhpbmcgaW4gdGhlIG5ldyBzdXJmYWNlLCBhbmQgd2hhdCBpdCB3cml0ZXMgaXMgeW91ciBuYW1lLicsXG4gICAgfSxcbiAgICB7XG4gICAgICBpZDogJ2dyaXQnLFxuICAgICAgbGFiZWw6ICdUYWtlIHRoZSBncml0JyxcbiAgICAgIGhpbnQ6ICdDYWxtICsxLCBpdHMgRGVmZW5jZSBkcm9wcy4nLFxuICAgICAgZWZmZWN0OiAncmV2ZWFsJyxcbiAgICAgIGxpbmU6ICdZb3UgYnJ1c2ggdGhlIGxvb3NlIGdyaXQgb2ZmIGl0cyBwbGF0ZXMuIFVuZGVybmVhdGggdGhleSBhcmUgc21vb3RoLCBhbmQgcGF0dGVybmVkLCBhbmQgaXQgbGV0cyB5b3Ugc2VlIHRoZSBwYXR0ZXJuLicsXG4gICAgfSxcbiAgXSxcbiAgQmFzYWx0aW5lOiBbXG4gICAge1xuICAgICAgaWQ6ICd3YXJtJyxcbiAgICAgIGxhYmVsOiAnV2FybSBpdCcsXG4gICAgICBoaW50OiAnQ2FsbSArMS4gU2l0IG9uIHRoZSB3YXJtIHNpZGUuJyxcbiAgICAgIGVmZmVjdDogJ2NhbG0nLFxuICAgICAgbGluZTogJ1lvdSBzaXQgb24gdGhlIHNpZGUgdGhlIHN1biBoYXMgYmVlbiBvbiBhbGwgbW9ybmluZy4gSXQgbGVhbnMgYSBkZWdyZWUgdG93YXJkIHlvdSBhbmQgZ29lcyBvbiByZWZ1c2luZyB0byBtb3ZlLicsXG4gICAgfSxcbiAgICB7XG4gICAgICBpZDogJ3JvbGwnLFxuICAgICAgbGFiZWw6ICdSb2xsIGl0JyxcbiAgICAgIGhpbnQ6ICdDYWxtICsxLCBpdHMgU3BlZWQgZHJvcHMuJyxcbiAgICAgIGVmZmVjdDogJ3Nsb3cnLFxuICAgICAgbGluZTogJ1lvdSBwdXQgeW91ciBzaG91bGRlciB0byBpdCBhbmQgcm9sbCBpdCBvbmUgdHVybiB0byBhIGNvb2xlciBwYXRjaC4gSXQgZ3J1bWJsZXMgdGhlIHdob2xlIHdheSwgYW5kIHRoZW4gc3RheXMuJyxcbiAgICB9LFxuICBdLFxuICBPYnNpZHJha2U6IFtcbiAgICB7XG4gICAgICBpZDogJ2dsYXNzJyxcbiAgICAgIGxhYmVsOiAnTG9vayB0aHJvdWdoIHRoZSBnbGFzcycsXG4gICAgICBoaW50OiAnQ2FsbSArMi4gSG9sZCBpdHMgZWRnZSB1cCB0byB0aGUgbGlnaHQuJyxcbiAgICAgIGVmZmVjdDogJ2NhbG1fZGVlcCcsXG4gICAgICBsaW5lOiAnWW91IGhvbGQgb25lIG9mIGl0cyBzaGVkIHNjYWxlcyB0byB0aGUgbGlnaHQgYW5kIGxvb2sgYXQgdGhlIHZhbGxleSB0aHJvdWdoIGl0LiBJdCB3YXRjaGVzIHlvdSBkbyBpdCwgYW5kIHRoZW4gZG9lcyBub3QgdGFrZSB0aGUgc2NhbGUgYmFjay4nLFxuICAgIH0sXG4gICAge1xuICAgICAgaWQ6ICd0ZW1wZXInLFxuICAgICAgbGFiZWw6ICdUZW1wZXIgaXQnLFxuICAgICAgaGludDogJ0NhbG0gKzEsIGl0cyBBdHRhY2sgZHJvcHMuJyxcbiAgICAgIGVmZmVjdDogJ2d1YXJkX2Rvd24nLFxuICAgICAgbGluZTogJ1lvdSBwb3VyIGEgbGl0dGxlIHdhdGVyIHdoZXJlIHRoZSBnbGFzcyBpcyBzdGlsbCBob3QuIEl0IGNyYWNrcywgaGFybWxlc3NseSwgYW5kIHRoZSB0ZW1wZXIgZ29lcyBvdXQgb2YgdGhlIHdob2xlIGZsYW5rLicsXG4gICAgfSxcbiAgXSxcbiAgTW9ub2xpdGg6IFtcbiAgICB7XG4gICAgICBpZDogJ3JpbmdzJyxcbiAgICAgIGxhYmVsOiAnQ291bnQgdGhlIHJpbmdzJyxcbiAgICAgIGhpbnQ6ICdDYWxtICsyLiBDb3VudCB0aGUgcXVhcnJ5IHJpbmdzLicsXG4gICAgICBlZmZlY3Q6ICdjYWxtX2RlZXAnLFxuICAgICAgbGluZTogJ1lvdSBjb3VudCB0aGUgcmluZ3MgdGhlIHF1YXJyeSBsZWZ0IGFjcm9zcyBpdHMgYmFjaywgYWxvdWQsIG9uZSBwZXIgeWVhci4gSXQgc3RhbmRzIHRocm91Z2ggdGhlIGNvdW50IGFuZCB0aGVuIHNpdHMsIHdoaWNoIGl0IGhhcyBub3QgZG9uZSBpbiBhIGRlY2FkZS4nLFxuICAgIH0sXG4gICAge1xuICAgICAgaWQ6ICdsZWFuJyxcbiAgICAgIGxhYmVsOiAnTGVhbiBvbiBpdCcsXG4gICAgICBoaW50OiAnQ2FsbSArMSwgaXRzIERlZmVuY2UgZHJvcHMuJyxcbiAgICAgIGVmZmVjdDogJ3JldmVhbCcsXG4gICAgICBsaW5lOiAnWW91IGxlYW4geW91ciB3aG9sZSB3ZWlnaHQgb24gdGhlIG9sZCBzdG9uZS4gQSBwbGF0ZSBzaGlmdHMgdW5kZXIgeW91ciBzaG91bGRlciwgYW5kIHRoZSBzZWFtIGJlaGluZCBpdCBvcGVucy4nLFxuICAgIH0sXG4gIF0sXG4gIFN1bmRlcjogW1xuICAgIHtcbiAgICAgIGlkOiAncmVzdCcsXG4gICAgICBsYWJlbDogJ1Jlc3QnLFxuICAgICAgaGludDogJ0NhbG0gKzIuIFRlbGwgaXQgaXQgY2FuIHN0b3AuJyxcbiAgICAgIGVmZmVjdDogJ2NhbG1fZGVlcCcsXG4gICAgICBsaW5lOiAnWW91IHNpdCBkb3duIGF0IGl0cyBmb290IGFuZCB0ZWxsIGl0IGl0IGNhbiBzdG9wIG5vdy4gSXQgc2FncyBhIGhhbmQgd2lkdGggYWdhaW5zdCB0aGUgYW5jaG9yLCBhbmQgdGhlIGdyaW5kaW5nIGluIGl0IGdvZXMgcXVpZXQuJyxcbiAgICB9LFxuICAgIHtcbiAgICAgIGlkOiAnZWFzZV9zZWFsJyxcbiAgICAgIGxhYmVsOiAnRWFzZSB0aGUgc2VhbCcsXG4gICAgICBoaW50OiAnQ2FsbSArMSwgaXQgaXMgcmVhZHkgb25lIHN0ZXAgc29vbmVyLicsXG4gICAgICBlZmZlY3Q6ICdvcGVuJyxcbiAgICAgIGxpbmU6ICdZb3UgcHV0IHlvdXIgd2VpZ2h0IGFnYWluc3QgdGhlIHNlYWwgaXQgaGFzIGhlbGQgZm9yIHR3ZW50eSB5ZWFycy4gSXQgbGVhbnMgb2ZmIHRoZSBqb2IgZm9yIG9uZSBicmVhdGgsIGFuZCBpcyByZWFkeSB0aGF0IG11Y2ggc29vbmVyLicsXG4gICAgfSxcbiAgXSxcbiAgV2lsZHNpZ246IFtcbiAgICB7XG4gICAgICBpZDogJ3NpZ2lscycsXG4gICAgICBsYWJlbDogJ1NpZ2lscycsXG4gICAgICBoaW50OiAnQ2FsbSArMSwgaXQgaXMgcmVhZHkgb25lIHN0ZXAgc29vbmVyLicsXG4gICAgICBlZmZlY3Q6ICdvcGVuJyxcbiAgICAgIGxpbmU6ICdZb3UgbGF5IHRoZSBlaWdodCBzaWdpbHMgb3V0IHdoZXJlIGl0IGNhbiBzZWUgdGhlbS4gSXQgcmVhZHMgdGhlbSBpbiBvcmRlciwgc2xvd2x5LCBhbmQgc2V0dGxlcyBiZWZvcmUgdGhlIGxhc3Qgb25lLicsXG4gICAgfSxcbiAgICB7XG4gICAgICBpZDogJ25hbWVzJyxcbiAgICAgIGxhYmVsOiAnTmFtZXMnLFxuICAgICAgaGludDogJ0NhbG0gKzIuIE5hbWUgdGhlIHRocmVlIGl0IHdhcyBtYWRlIG9mLicsXG4gICAgICBlZmZlY3Q6ICdjYWxtX2RlZXAnLFxuICAgICAgbGluZTogJ1lvdSBuYW1lIFN1bmRlciwgSHVzaCBhbmQgV2FuZGVyLCBvbmUgYXQgYSB0aW1lLiBFYWNoIG5hbWUgcXVpZXRzIGEgcGFydCBvZiBpdCwgYW5kIGJ5IHRoZSB0aGlyZCBpdCBpcyBzdGFuZGluZyBzdGlsbC4nLFxuICAgIH0sXG4gIF0sXG59O1xuIl0sIm1hcHBpbmdzIjoiQUFHTyxhQUFNLGFBQStDO0FBQUEsRUFDMUQsVUFBVTtBQUFBLElBQ1I7QUFBQSxNQUNFLElBQUk7QUFBQSxNQUNKLE9BQU87QUFBQSxNQUNQLE1BQU07QUFBQSxNQUNOLFFBQVE7QUFBQSxNQUNSLE1BQU07QUFBQSxJQUNSO0FBQUEsSUFDQTtBQUFBLE1BQ0UsSUFBSTtBQUFBLE1BQ0osT0FBTztBQUFBLE1BQ1AsTUFBTTtBQUFBLE1BQ04sUUFBUTtBQUFBLE1BQ1IsTUFBTTtBQUFBLElBQ1I7QUFBQSxFQUNGO0FBQUEsRUFDQSxXQUFXO0FBQUEsSUFDVDtBQUFBLE1BQ0UsSUFBSTtBQUFBLE1BQ0osT0FBTztBQUFBLE1BQ1AsTUFBTTtBQUFBLE1BQ04sUUFBUTtBQUFBLE1BQ1IsTUFBTTtBQUFBLElBQ1I7QUFBQSxJQUNBO0FBQUEsTUFDRSxJQUFJO0FBQUEsTUFDSixPQUFPO0FBQUEsTUFDUCxNQUFNO0FBQUEsTUFDTixRQUFRO0FBQUEsTUFDUixNQUFNO0FBQUEsSUFDUjtBQUFBLEVBQ0Y7QUFBQSxFQUNBLFdBQVc7QUFBQSxJQUNUO0FBQUEsTUFDRSxJQUFJO0FBQUEsTUFDSixPQUFPO0FBQUEsTUFDUCxNQUFNO0FBQUEsTUFDTixRQUFRO0FBQUEsTUFDUixNQUFNO0FBQUEsSUFDUjtBQUFBLElBQ0E7QUFBQSxNQUNFLElBQUk7QUFBQSxNQUNKLE9BQU87QUFBQSxNQUNQLE1BQU07QUFBQSxNQUNOLFFBQVE7QUFBQSxNQUNSLE1BQU07QUFBQSxJQUNSO0FBQUEsRUFDRjtBQUFBLEVBQ0EsVUFBVTtBQUFBLElBQ1I7QUFBQSxNQUNFLElBQUk7QUFBQSxNQUNKLE9BQU87QUFBQSxNQUNQLE1BQU07QUFBQSxNQUNOLFFBQVE7QUFBQSxNQUNSLE1BQU07QUFBQSxJQUNSO0FBQUEsSUFDQTtBQUFBLE1BQ0UsSUFBSTtBQUFBLE1BQ0osT0FBTztBQUFBLE1BQ1AsTUFBTTtBQUFBLE1BQ04sUUFBUTtBQUFBLE1BQ1IsTUFBTTtBQUFBLElBQ1I7QUFBQSxFQUNGO0FBQUEsRUFDQSxZQUFZO0FBQUEsSUFDVjtBQUFBLE1BQ0UsSUFBSTtBQUFBLE1BQ0osT0FBTztBQUFBLE1BQ1AsTUFBTTtBQUFBLE1BQ04sUUFBUTtBQUFBLE1BQ1IsTUFBTTtBQUFBLElBQ1I7QUFBQSxJQUNBO0FBQUEsTUFDRSxJQUFJO0FBQUEsTUFDSixPQUFPO0FBQUEsTUFDUCxNQUFNO0FBQUEsTUFDTixRQUFRO0FBQUEsTUFDUixNQUFNO0FBQUEsSUFDUjtBQUFBLEVBQ0Y7QUFBQSxFQUNBLFNBQVM7QUFBQSxJQUNQO0FBQUEsTUFDRSxJQUFJO0FBQUEsTUFDSixPQUFPO0FBQUEsTUFDUCxNQUFNO0FBQUEsTUFDTixRQUFRO0FBQUEsTUFDUixNQUFNO0FBQUEsSUFDUjtBQUFBLElBQ0E7QUFBQSxNQUNFLElBQUk7QUFBQSxNQUNKLE9BQU87QUFBQSxNQUNQLE1BQU07QUFBQSxNQUNOLFFBQVE7QUFBQSxNQUNSLE1BQU07QUFBQSxJQUNSO0FBQUEsRUFDRjtBQUFBLEVBQ0EsY0FBYztBQUFBLElBQ1o7QUFBQSxNQUNFLElBQUk7QUFBQSxNQUNKLE9BQU87QUFBQSxNQUNQLE1BQU07QUFBQSxNQUNOLFFBQVE7QUFBQSxNQUNSLE1BQU07QUFBQSxJQUNSO0FBQUEsSUFDQTtBQUFBLE1BQ0UsSUFBSTtBQUFBLE1BQ0osT0FBTztBQUFBLE1BQ1AsTUFBTTtBQUFBLE1BQ04sUUFBUTtBQUFBLE1BQ1IsTUFBTTtBQUFBLElBQ1I7QUFBQSxFQUNGO0FBQUEsRUFDQSxXQUFXO0FBQUEsSUFDVDtBQUFBLE1BQ0UsSUFBSTtBQUFBLE1BQ0osT0FBTztBQUFBLE1BQ1AsTUFBTTtBQUFBLE1BQ04sUUFBUTtBQUFBLE1BQ1IsTUFBTTtBQUFBLElBQ1I7QUFBQSxJQUNBO0FBQUEsTUFDRSxJQUFJO0FBQUEsTUFDSixPQUFPO0FBQUEsTUFDUCxNQUFNO0FBQUEsTUFDTixRQUFRO0FBQUEsTUFDUixNQUFNO0FBQUEsSUFDUjtBQUFBLEVBQ0Y7QUFBQSxFQUNBLFlBQVk7QUFBQSxJQUNWO0FBQUEsTUFDRSxJQUFJO0FBQUEsTUFDSixPQUFPO0FBQUEsTUFDUCxNQUFNO0FBQUEsTUFDTixRQUFRO0FBQUEsTUFDUixNQUFNO0FBQUEsSUFDUjtBQUFBLElBQ0E7QUFBQSxNQUNFLElBQUk7QUFBQSxNQUNKLE9BQU87QUFBQSxNQUNQLE1BQU07QUFBQSxNQUNOLFFBQVE7QUFBQSxNQUNSLE1BQU07QUFBQSxJQUNSO0FBQUEsRUFDRjtBQUFBLEVBQ0EsVUFBVTtBQUFBLElBQ1I7QUFBQSxNQUNFLElBQUk7QUFBQSxNQUNKLE9BQU87QUFBQSxNQUNQLE1BQU07QUFBQSxNQUNOLFFBQVE7QUFBQSxNQUNSLE1BQU07QUFBQSxJQUNSO0FBQUEsSUFDQTtBQUFBLE1BQ0UsSUFBSTtBQUFBLE1BQ0osT0FBTztBQUFBLE1BQ1AsTUFBTTtBQUFBLE1BQ04sUUFBUTtBQUFBLE1BQ1IsTUFBTTtBQUFBLElBQ1I7QUFBQSxFQUNGO0FBQUEsRUFDQSxZQUFZO0FBQUEsSUFDVjtBQUFBLE1BQ0UsSUFBSTtBQUFBLE1BQ0osT0FBTztBQUFBLE1BQ1AsTUFBTTtBQUFBLE1BQ04sUUFBUTtBQUFBLE1BQ1IsTUFBTTtBQUFBLElBQ1I7QUFBQSxJQUNBO0FBQUEsTUFDRSxJQUFJO0FBQUEsTUFDSixPQUFPO0FBQUEsTUFDUCxNQUFNO0FBQUEsTUFDTixRQUFRO0FBQUEsTUFDUixNQUFNO0FBQUEsSUFDUjtBQUFBLEVBQ0Y7QUFBQSxFQUNBLFdBQVc7QUFBQSxJQUNUO0FBQUEsTUFDRSxJQUFJO0FBQUEsTUFDSixPQUFPO0FBQUEsTUFDUCxNQUFNO0FBQUEsTUFDTixRQUFRO0FBQUEsTUFDUixNQUFNO0FBQUEsSUFDUjtBQUFBLElBQ0E7QUFBQSxNQUNFLElBQUk7QUFBQSxNQUNKLE9BQU87QUFBQSxNQUNQLE1BQU07QUFBQSxNQUNOLFFBQVE7QUFBQSxNQUNSLE1BQU07QUFBQSxJQUNSO0FBQUEsRUFDRjtBQUFBLEVBQ0EsV0FBVztBQUFBLElBQ1Q7QUFBQSxNQUNFLElBQUk7QUFBQSxNQUNKLE9BQU87QUFBQSxNQUNQLE1BQU07QUFBQSxNQUNOLFFBQVE7QUFBQSxNQUNSLE1BQU07QUFBQSxJQUNSO0FBQUEsSUFDQTtBQUFBLE1BQ0UsSUFBSTtBQUFBLE1BQ0osT0FBTztBQUFBLE1BQ1AsTUFBTTtBQUFBLE1BQ04sUUFBUTtBQUFBLE1BQ1IsTUFBTTtBQUFBLElBQ1I7QUFBQSxFQUNGO0FBQUEsRUFDQSxVQUFVO0FBQUEsSUFDUjtBQUFBLE1BQ0UsSUFBSTtBQUFBLE1BQ0osT0FBTztBQUFBLE1BQ1AsTUFBTTtBQUFBLE1BQ04sUUFBUTtBQUFBLE1BQ1IsTUFBTTtBQUFBLElBQ1I7QUFBQSxJQUNBO0FBQUEsTUFDRSxJQUFJO0FBQUEsTUFDSixPQUFPO0FBQUEsTUFDUCxNQUFNO0FBQUEsTUFDTixRQUFRO0FBQUEsTUFDUixNQUFNO0FBQUEsSUFDUjtBQUFBLEVBQ0Y7QUFBQSxFQUNBLFFBQVE7QUFBQSxJQUNOO0FBQUEsTUFDRSxJQUFJO0FBQUEsTUFDSixPQUFPO0FBQUEsTUFDUCxNQUFNO0FBQUEsTUFDTixRQUFRO0FBQUEsTUFDUixNQUFNO0FBQUEsSUFDUjtBQUFBLElBQ0E7QUFBQSxNQUNFLElBQUk7QUFBQSxNQUNKLE9BQU87QUFBQSxNQUNQLE1BQU07QUFBQSxNQUNOLFFBQVE7QUFBQSxNQUNSLE1BQU07QUFBQSxJQUNSO0FBQUEsRUFDRjtBQUFBLEVBQ0EsVUFBVTtBQUFBLElBQ1I7QUFBQSxNQUNFLElBQUk7QUFBQSxNQUNKLE9BQU87QUFBQSxNQUNQLE1BQU07QUFBQSxNQUNOLFFBQVE7QUFBQSxNQUNSLE1BQU07QUFBQSxJQUNSO0FBQUEsSUFDQTtBQUFBLE1BQ0UsSUFBSTtBQUFBLE1BQ0osT0FBTztBQUFBLE1BQ1AsTUFBTTtBQUFBLE1BQ04sUUFBUTtBQUFBLE1BQ1IsTUFBTTtBQUFBLElBQ1I7QUFBQSxFQUNGO0FBQ0Y7IiwibmFtZXMiOltdfQ==

@@ -25,8 +25,22 @@ const WHICH = process.argv[3] ?? 'nine';
 const BASE = (process.env.PLAY_URL ?? 'http://127.0.0.1:3000/') + '?handplay=1';
 mkdirSync(OUT, { recursive: true });
 
-const browser = await chromium.launch({ args: ['--no-sandbox', '--enable-unsafe-swiftshader'] });
-const page = await browser.newPage({ viewport: { width: 1024, height: 660 } });
+// 0.76.260: the game keeps its save in the browser's own storage, and a throwaway browser takes that save with it when it
+// closes. Every earlier run died that way, so `postgame` had no finished save to open. With PLAY_PROFILE set, the browser keeps
+// its profile in that folder, the save outlives the run, and the next target opens the save the last one left.
+const PLAY_PROFILE = process.env.PLAY_PROFILE ?? '';
+const browser = PLAY_PROFILE
+  ? await chromium.launchPersistentContext(PLAY_PROFILE, {
+      args: ['--no-sandbox', '--enable-unsafe-swiftshader'],
+      viewport: { width: 1024, height: 660 },
+    })
+  : await chromium.launch({ args: ['--no-sandbox', '--enable-unsafe-swiftshader'] });
+// A persistent context opens with one blank tab. The run needs its own page, opened the same way in both cases, so the walk
+// starts from the same screen whatever the profile is.
+const page = PLAY_PROFILE
+  ? await browser.newPage()
+  : await browser.newPage({ viewport: { width: 1024, height: 660 } });
+if (PLAY_PROFILE) console.log(`profile: ${PLAY_PROFILE} (the save is kept in this folder)`);
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 const log = [];
@@ -1523,7 +1537,7 @@ const STORY_GOALS = [
   { id: 'rematch-five', label: 'Climb one rematch ladder to tier 5', counter: 'rematchPeak', atLeast: 5 },
   { id: 'level-100', label: 'Raise a partner to Lv. 100', flag: 'level100' },
   { id: 'long-road', label: 'Win 10 wild battles after the credits', counter: 'postgameWins', atLeast: 10 },
-  { id: 'trainers-all', label: 'Beat every trainer on the road', counter: 'trainersBeaten', atLeast: 36 },
+  { id: 'trainers-all', label: 'Beat every trainer on the road', counter: 'trainerIds', atLeast: 54 },
   { id: 'guide-all', label: 'Complete the field guide', counter: 'guideCaught', atLeast: 151 },
 ];
 
@@ -1555,6 +1569,7 @@ const goalDone = (goal) =>
     if (o.counter === 'keepers') return (m.keepersCaught ? m.keepersCaught() : 0) >= o.atLeast;
     if (o.counter === 'tide') return (m.tideCaught ? m.tideCaught() : 0) >= o.atLeast;
     if (o.counter === 'volt') return (m.voltCaught ? m.voltCaught() : 0) >= o.atLeast;
+    if (o.counter === 'trainerIds') return (m.trainersBeaten ? m.trainersBeaten() : 0) >= o.atLeast;
     if (o.counter === 'trainersBeaten') {
       // `beat_` keys are written only by a won trainer battle, which is the record the journal counts.
       return Object.keys(f).filter((k) => k.startsWith('beat_')).length >= o.atLeast;
@@ -2730,6 +2745,25 @@ async function playPostgame() {
   return openAimsNow.length === 0;
 }
 
+// 0.76.260: the game keeps its save in the page's own storage, and the driver's browser takes that storage with it when it
+// closes. So the postgame is played in the session that finished the story: the story walk first, then the postgame on the save
+// it just left. Nothing is granted: `playPostgame` still reads the save and refuses it unless the story is finished.
+if (WHICH === 'poststory') {
+  let okChain = false;
+  try {
+    const okStory = await playStory(process.argv[4] ?? '');
+    note(`poststory: story=${okStory}`);
+    okChain = okStory ? await playPostgame() : false;
+  } catch (err) {
+    note(`poststory stopped on an error: ${err?.message ?? err}`);
+  }
+  await page.screenshot({ path: `${OUT}/hand-play-postgame.png` }).catch(() => {});
+  const record = log.concat(['finished: postgame=' + okChain, '']).join(String.fromCharCode(10));
+  writeFileSync(`${OUT}/hand-play-postgame.txt`, record);
+  console.log(`hand play postgame: postgame=${okChain}`);
+  await Promise.race([browser.close().catch(() => {}), new Promise((r) => setTimeout(r, 10000))]);
+  process.exit(okChain === true ? 0 : 1);
+}
 if (WHICH === 'postgame') {
   let okPost = false;
   try {

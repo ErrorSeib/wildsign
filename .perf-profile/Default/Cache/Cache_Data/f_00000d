@@ -1,0 +1,257 @@
+import { createHotContext as __vite__createHotContext } from "/@vite/client";import.meta.hot = __vite__createHotContext("/src/ui/CreditsScreen.tsx");import { jsxDEV } from "/node_modules/.vite/deps/react_jsx-dev-runtime.js?v=eae77e00";
+import RefreshRuntime from "/@react-refresh";
+const inWebWorker = typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope;
+let prevRefreshReg;
+let prevRefreshSig;
+if (import.meta.hot && !inWebWorker) {
+  if (!window.__vite_plugin_react_preamble_installed__) {
+    throw new Error("@vitejs/plugin-react can't detect preamble. Something is wrong. See https://github.com/vitejs/vite-plugin-react/pull/11#discussion_r430879201");
+  }
+  prevRefreshReg = window.$RefreshReg$;
+  prevRefreshSig = window.$RefreshSig$;
+  window.$RefreshReg$ = (type, id) => {
+    RefreshRuntime.register(type, "C:/work/wildsign/src/ui/CreditsScreen.tsx " + id);
+  };
+  window.$RefreshSig$ = RefreshRuntime.createSignatureFunctionForTransform;
+}
+import { displayName } from "/src/game/creature.ts";
+import { game } from "/src/game/store.ts";
+function playtime(seconds) {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor(seconds % 3600 / 60);
+  return h > 0 ? `${h}h ${String(m).padStart(2, "0")}m` : `${Math.max(1, m)}m`;
+}
+export function CreditsScreen() {
+  const s = game.s;
+  const caught = game.guideCaughtCount();
+  const total = game.totalSpecies();
+  const sigils = game.sigilCount();
+  const lead = s.party[0];
+  return /* @__PURE__ */ jsxDEV("div", { className: "credits-screen", role: "dialog", "aria-modal": "true", "aria-label": "End of chapter two", children: [
+    /* @__PURE__ */ jsxDEV("div", { className: "credits-sky", "aria-hidden": "true" }, void 0, false, {
+      fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+      lineNumber: 23,
+      columnNumber: 7
+    }, this),
+    /* @__PURE__ */ jsxDEV("div", { className: "credits-inner", children: [
+      /* @__PURE__ */ jsxDEV("p", { className: "credits-kicker", children: "END OF CHAPTER TWO" }, void 0, false, {
+        fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+        lineNumber: 25,
+        columnNumber: 9
+      }, this),
+      /* @__PURE__ */ jsxDEV("h1", { className: "credits-logo", children: "WILDSIGN" }, void 0, false, {
+        fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+        lineNumber: 26,
+        columnNumber: 9
+      }, this),
+      /* @__PURE__ */ jsxDEV("p", { className: "credits-sub", children: "a Vespera chronicle" }, void 0, false, {
+        fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+        lineNumber: 27,
+        columnNumber: 9
+      }, this),
+      /* @__PURE__ */ jsxDEV("p", { className: "credits-line", children: "Eight sigils. Three keepers. One valley, still standing." }, void 0, false, {
+        fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+        lineNumber: 29,
+        columnNumber: 9
+      }, this),
+      /* @__PURE__ */ jsxDEV("p", { className: "credits-quote", children: "“The road north is open. What you do with it is yours.”" }, void 0, false, {
+        fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+        lineNumber: 32,
+        columnNumber: 9
+      }, this),
+      /* @__PURE__ */ jsxDEV("div", { className: "credits-stats", children: [
+        /* @__PURE__ */ jsxDEV("div", { children: [
+          /* @__PURE__ */ jsxDEV("span", { children: "Trainer" }, void 0, false, {
+            fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+            lineNumber: 38,
+            columnNumber: 13
+          }, this),
+          /* @__PURE__ */ jsxDEV("strong", { children: s.name }, void 0, false, {
+            fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+            lineNumber: 39,
+            columnNumber: 13
+          }, this)
+        ] }, void 0, true, {
+          fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+          lineNumber: 37,
+          columnNumber: 11
+        }, this),
+        /* @__PURE__ */ jsxDEV("div", { children: [
+          /* @__PURE__ */ jsxDEV("span", { children: "Played" }, void 0, false, {
+            fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+            lineNumber: 42,
+            columnNumber: 13
+          }, this),
+          /* @__PURE__ */ jsxDEV("strong", { children: playtime(s.playtimeSec) }, void 0, false, {
+            fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+            lineNumber: 43,
+            columnNumber: 13
+          }, this)
+        ] }, void 0, true, {
+          fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+          lineNumber: 41,
+          columnNumber: 11
+        }, this),
+        /* @__PURE__ */ jsxDEV("div", { children: [
+          /* @__PURE__ */ jsxDEV("span", { children: "Sigils" }, void 0, false, {
+            fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+            lineNumber: 46,
+            columnNumber: 13
+          }, this),
+          /* @__PURE__ */ jsxDEV("strong", { children: [
+            sigils,
+            " / 8"
+          ] }, void 0, true, {
+            fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+            lineNumber: 47,
+            columnNumber: 13
+          }, this)
+        ] }, void 0, true, {
+          fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+          lineNumber: 45,
+          columnNumber: 11
+        }, this),
+        /* @__PURE__ */ jsxDEV("div", { children: [
+          /* @__PURE__ */ jsxDEV("span", { children: "Guide" }, void 0, false, {
+            fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+            lineNumber: 50,
+            columnNumber: 13
+          }, this),
+          /* @__PURE__ */ jsxDEV("strong", { children: [
+            caught,
+            " / ",
+            total
+          ] }, void 0, true, {
+            fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+            lineNumber: 51,
+            columnNumber: 13
+          }, this)
+        ] }, void 0, true, {
+          fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+          lineNumber: 49,
+          columnNumber: 11
+        }, this),
+        /* @__PURE__ */ jsxDEV("div", { children: [
+          /* @__PURE__ */ jsxDEV("span", { children: "Lead" }, void 0, false, {
+            fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+            lineNumber: 56,
+            columnNumber: 13
+          }, this),
+          /* @__PURE__ */ jsxDEV("strong", { children: lead ? `${displayName(lead)} Lv ${lead.level}` : "—" }, void 0, false, {
+            fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+            lineNumber: 57,
+            columnNumber: 13
+          }, this)
+        ] }, void 0, true, {
+          fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+          lineNumber: 55,
+          columnNumber: 11
+        }, this),
+        /* @__PURE__ */ jsxDEV("div", { children: [
+          /* @__PURE__ */ jsxDEV("span", { children: "Wildsign" }, void 0, false, {
+            fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+            lineNumber: 60,
+            columnNumber: 13
+          }, this),
+          /* @__PURE__ */ jsxDEV("strong", { children: game.wildsignCaught() ? "walks again" : "unmade" }, void 0, false, {
+            fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+            lineNumber: 61,
+            columnNumber: 13
+          }, this)
+        ] }, void 0, true, {
+          fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+          lineNumber: 59,
+          columnNumber: 11
+        }, this)
+      ] }, void 0, true, {
+        fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+        lineNumber: 36,
+        columnNumber: 9
+      }, this),
+      /* @__PURE__ */ jsxDEV("div", { className: "credits-roll", children: [
+        /* @__PURE__ */ jsxDEV("p", { children: [
+          /* @__PURE__ */ jsxDEV("span", { children: "Design, code, art and sound" }, void 0, false, {
+            fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+            lineNumber: 67,
+            columnNumber: 13
+          }, this),
+          "made for this valley"
+        ] }, void 0, true, {
+          fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+          lineNumber: 66,
+          columnNumber: 11
+        }, this),
+        /* @__PURE__ */ jsxDEV("p", { children: [
+          /* @__PURE__ */ jsxDEV("span", { children: "Every tile, creature and note" }, void 0, false, {
+            fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+            lineNumber: 71,
+            columnNumber: 13
+          }, this),
+          "drawn and synthesised in code"
+        ] }, void 0, true, {
+          fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+          lineNumber: 70,
+          columnNumber: 11
+        }, this),
+        /* @__PURE__ */ jsxDEV("p", { children: [
+          /* @__PURE__ */ jsxDEV("span", { children: "Built with" }, void 0, false, {
+            fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+            lineNumber: 75,
+            columnNumber: 13
+          }, this),
+          "React, TypeScript and Vite"
+        ] }, void 0, true, {
+          fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+          lineNumber: 74,
+          columnNumber: 11
+        }, this)
+      ] }, void 0, true, {
+        fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+        lineNumber: 65,
+        columnNumber: 9
+      }, this),
+      /* @__PURE__ */ jsxDEV("p", { className: "credits-thanks", children: "Thank you for walking the moor." }, void 0, false, {
+        fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+        lineNumber: 80,
+        columnNumber: 9
+      }, this),
+      /* @__PURE__ */ jsxDEV("button", { className: "btn btn-primary credits-close", onClick: () => game.closeCredits(), children: "Return to the valley" }, void 0, false, {
+        fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+        lineNumber: 81,
+        columnNumber: 9
+      }, this),
+      /* @__PURE__ */ jsxDEV("p", { className: "credits-foot", children: caught === total ? "The guide is complete. Rook would be insufferable about it." : "The guide still has room in it. The valley is not going anywhere." }, void 0, false, {
+        fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+        lineNumber: 84,
+        columnNumber: 9
+      }, this)
+    ] }, void 0, true, {
+      fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+      lineNumber: 24,
+      columnNumber: 7
+    }, this)
+  ] }, void 0, true, {
+    fileName: "C:/work/wildsign/src/ui/CreditsScreen.tsx",
+    lineNumber: 22,
+    columnNumber: 5
+  }, this);
+}
+_c = CreditsScreen;
+var _c;
+$RefreshReg$(_c, "CreditsScreen");
+if (import.meta.hot && !inWebWorker) {
+  window.$RefreshReg$ = prevRefreshReg;
+  window.$RefreshSig$ = prevRefreshSig;
+}
+if (import.meta.hot && !inWebWorker) {
+  RefreshRuntime.__hmr_import(import.meta.url).then((currentExports) => {
+    RefreshRuntime.registerExportsForReactRefresh("C:/work/wildsign/src/ui/CreditsScreen.tsx", currentExports);
+    import.meta.hot.accept((nextExports) => {
+      if (!nextExports) return;
+      const invalidateMessage = RefreshRuntime.validateRefreshBoundaryAndEnqueueUpdate("C:/work/wildsign/src/ui/CreditsScreen.tsx", currentExports, nextExports);
+      if (invalidateMessage) import.meta.hot.invalidate(invalidateMessage);
+    });
+  });
+}
+
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJtYXBwaW5ncyI6IkFBc0JNO0FBdEJOLDJCQUFvQjtBQUFRLE1BQWtCO0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUFBO0FBQUE7QUFBQTtBQUM5QyxTQUFTQSxZQUFZO0FBRXJCLFNBQVNDLFNBQVNDLFNBQXlCO0FBQ3pDLFFBQU1DLElBQUlDLEtBQUtDLE1BQU1ILFVBQVUsSUFBSTtBQUNuQyxRQUFNSSxJQUFJRixLQUFLQyxNQUFPSCxVQUFVLE9BQVEsRUFBRTtBQUMxQyxTQUFPQyxJQUFJLElBQUksR0FBR0EsQ0FBQyxLQUFLSSxPQUFPRCxDQUFDLEVBQUVFLFNBQVMsR0FBRyxHQUFHLENBQUMsTUFBTSxHQUFHSixLQUFLSyxJQUFJLEdBQUdILENBQUMsQ0FBQztBQUMzRTtBQU1PLGdCQUFTSSxnQkFBZ0I7QUFDOUIsUUFBTUMsSUFBSVgsS0FBS1c7QUFDZixRQUFNQyxTQUFTWixLQUFLYSxpQkFBaUI7QUFDckMsUUFBTUMsUUFBUWQsS0FBS2UsYUFBYTtBQUNoQyxRQUFNQyxTQUFTaEIsS0FBS2lCLFdBQVc7QUFDL0IsUUFBTUMsT0FBT1AsRUFBRVEsTUFBTSxDQUFDO0FBRXRCLFNBQ0UsdUJBQUMsU0FBSSxXQUFVLGtCQUFpQixNQUFLLFVBQVMsY0FBVyxRQUFPLGNBQVcsc0JBQ3pFO0FBQUEsMkJBQUMsU0FBSSxXQUFVLGVBQWMsZUFBWSxVQUF6QztBQUFBO0FBQUE7QUFBQTtBQUFBLFdBQStDO0FBQUEsSUFDL0MsdUJBQUMsU0FBSSxXQUFVLGlCQUNiO0FBQUEsNkJBQUMsT0FBRSxXQUFVLGtCQUFpQixrQ0FBOUI7QUFBQTtBQUFBO0FBQUE7QUFBQSxhQUFnRDtBQUFBLE1BQ2hELHVCQUFDLFFBQUcsV0FBVSxnQkFBZSx3QkFBN0I7QUFBQTtBQUFBO0FBQUE7QUFBQSxhQUFxQztBQUFBLE1BQ3JDLHVCQUFDLE9BQUUsV0FBVSxlQUFjLG1DQUEzQjtBQUFBO0FBQUE7QUFBQTtBQUFBLGFBQThDO0FBQUEsTUFFOUMsdUJBQUMsT0FBRSxXQUFVLGdCQUFjLHdFQUEzQjtBQUFBO0FBQUE7QUFBQTtBQUFBLGFBRUE7QUFBQSxNQUNBLHVCQUFDLE9BQUUsV0FBVSxpQkFBZSx1RUFBNUI7QUFBQTtBQUFBO0FBQUE7QUFBQSxhQUVBO0FBQUEsTUFFQSx1QkFBQyxTQUFJLFdBQVUsaUJBQ2I7QUFBQSwrQkFBQyxTQUNDO0FBQUEsaUNBQUMsVUFBSyx1QkFBTjtBQUFBO0FBQUE7QUFBQTtBQUFBLGlCQUFhO0FBQUEsVUFDYix1QkFBQyxZQUFRUixZQUFFUyxRQUFYO0FBQUE7QUFBQTtBQUFBO0FBQUEsaUJBQWdCO0FBQUEsYUFGbEI7QUFBQTtBQUFBO0FBQUE7QUFBQSxlQUdBO0FBQUEsUUFDQSx1QkFBQyxTQUNDO0FBQUEsaUNBQUMsVUFBSyxzQkFBTjtBQUFBO0FBQUE7QUFBQTtBQUFBLGlCQUFZO0FBQUEsVUFDWix1QkFBQyxZQUFRbkIsbUJBQVNVLEVBQUVVLFdBQVcsS0FBL0I7QUFBQTtBQUFBO0FBQUE7QUFBQSxpQkFBaUM7QUFBQSxhQUZuQztBQUFBO0FBQUE7QUFBQTtBQUFBLGVBR0E7QUFBQSxRQUNBLHVCQUFDLFNBQ0M7QUFBQSxpQ0FBQyxVQUFLLHNCQUFOO0FBQUE7QUFBQTtBQUFBO0FBQUEsaUJBQVk7QUFBQSxVQUNaLHVCQUFDLFlBQVFMO0FBQUFBO0FBQUFBLFlBQU87QUFBQSxlQUFoQjtBQUFBO0FBQUE7QUFBQTtBQUFBLGlCQUFvQjtBQUFBLGFBRnRCO0FBQUE7QUFBQTtBQUFBO0FBQUEsZUFHQTtBQUFBLFFBQ0EsdUJBQUMsU0FDQztBQUFBLGlDQUFDLFVBQUsscUJBQU47QUFBQTtBQUFBO0FBQUE7QUFBQSxpQkFBVztBQUFBLFVBQ1gsdUJBQUMsWUFDRUo7QUFBQUE7QUFBQUEsWUFBTztBQUFBLFlBQUlFO0FBQUFBLGVBRGQ7QUFBQTtBQUFBO0FBQUE7QUFBQSxpQkFFQTtBQUFBLGFBSkY7QUFBQTtBQUFBO0FBQUE7QUFBQSxlQUtBO0FBQUEsUUFDQSx1QkFBQyxTQUNDO0FBQUEsaUNBQUMsVUFBSyxvQkFBTjtBQUFBO0FBQUE7QUFBQTtBQUFBLGlCQUFVO0FBQUEsVUFDVix1QkFBQyxZQUFRSSxpQkFBTyxHQUFHSSxZQUFZSixJQUFJLENBQUMsT0FBT0EsS0FBS0ssS0FBSyxLQUFLLE9BQTFEO0FBQUE7QUFBQTtBQUFBO0FBQUEsaUJBQThEO0FBQUEsYUFGaEU7QUFBQTtBQUFBO0FBQUE7QUFBQSxlQUdBO0FBQUEsUUFDQSx1QkFBQyxTQUNDO0FBQUEsaUNBQUMsVUFBSyx3QkFBTjtBQUFBO0FBQUE7QUFBQTtBQUFBLGlCQUFjO0FBQUEsVUFDZCx1QkFBQyxZQUFRdkIsZUFBS3dCLGVBQWUsSUFBSSxnQkFBZ0IsWUFBakQ7QUFBQTtBQUFBO0FBQUE7QUFBQSxpQkFBMEQ7QUFBQSxhQUY1RDtBQUFBO0FBQUE7QUFBQTtBQUFBLGVBR0E7QUFBQSxXQTFCRjtBQUFBO0FBQUE7QUFBQTtBQUFBLGFBMkJBO0FBQUEsTUFFQSx1QkFBQyxTQUFJLFdBQVUsZ0JBQ2I7QUFBQSwrQkFBQyxPQUNDO0FBQUEsaUNBQUMsVUFBSywyQ0FBTjtBQUFBO0FBQUE7QUFBQTtBQUFBLGlCQUFpQztBQUFBLFVBQU07QUFBQSxhQUR6QztBQUFBO0FBQUE7QUFBQTtBQUFBLGVBR0E7QUFBQSxRQUNBLHVCQUFDLE9BQ0M7QUFBQSxpQ0FBQyxVQUFLLDZDQUFOO0FBQUE7QUFBQTtBQUFBO0FBQUEsaUJBQW1DO0FBQUEsVUFBTTtBQUFBLGFBRDNDO0FBQUE7QUFBQTtBQUFBO0FBQUEsZUFHQTtBQUFBLFFBQ0EsdUJBQUMsT0FDQztBQUFBLGlDQUFDLFVBQUssMEJBQU47QUFBQTtBQUFBO0FBQUE7QUFBQSxpQkFBZ0I7QUFBQSxVQUFNO0FBQUEsYUFEeEI7QUFBQTtBQUFBO0FBQUE7QUFBQSxlQUdBO0FBQUEsV0FaRjtBQUFBO0FBQUE7QUFBQTtBQUFBLGFBYUE7QUFBQSxNQUVBLHVCQUFDLE9BQUUsV0FBVSxrQkFBaUIsK0NBQTlCO0FBQUE7QUFBQTtBQUFBO0FBQUEsYUFBNkQ7QUFBQSxNQUM3RCx1QkFBQyxZQUFPLFdBQVUsaUNBQWdDLFNBQVMsTUFBTXhCLEtBQUt5QixhQUFhLEdBQUUsb0NBQXJGO0FBQUE7QUFBQTtBQUFBO0FBQUEsYUFFQTtBQUFBLE1BQ0EsdUJBQUMsT0FBRSxXQUFVLGdCQUNWYixxQkFBV0UsUUFDUixnRUFDQSx1RUFITjtBQUFBO0FBQUE7QUFBQTtBQUFBLGFBSUE7QUFBQSxTQWhFRjtBQUFBO0FBQUE7QUFBQTtBQUFBLFdBaUVBO0FBQUEsT0FuRUY7QUFBQTtBQUFBO0FBQUE7QUFBQSxTQW9FQTtBQUVKO0FBQUNZLEtBOUVlaEI7QUFBYSxJQUFBZ0I7QUFBQSxhQUFBQSxJQUFBIiwibmFtZXMiOlsiZ2FtZSIsInBsYXl0aW1lIiwic2Vjb25kcyIsImgiLCJNYXRoIiwiZmxvb3IiLCJtIiwiU3RyaW5nIiwicGFkU3RhcnQiLCJtYXgiLCJDcmVkaXRzU2NyZWVuIiwicyIsImNhdWdodCIsImd1aWRlQ2F1Z2h0Q291bnQiLCJ0b3RhbCIsInRvdGFsU3BlY2llcyIsInNpZ2lscyIsInNpZ2lsQ291bnQiLCJsZWFkIiwicGFydHkiLCJuYW1lIiwicGxheXRpbWVTZWMiLCJkaXNwbGF5TmFtZSIsImxldmVsIiwid2lsZHNpZ25DYXVnaHQiLCJjbG9zZUNyZWRpdHMiLCJfYyJdLCJpZ25vcmVMaXN0IjpbXSwic291cmNlcyI6WyJDcmVkaXRzU2NyZWVuLnRzeCJdLCJzb3VyY2VzQ29udGVudCI6WyJpbXBvcnQgeyBkaXNwbGF5TmFtZSB9IGZyb20gJy4uL2dhbWUvY3JlYXR1cmUnO1xuaW1wb3J0IHsgZ2FtZSB9IGZyb20gJy4uL2dhbWUvc3RvcmUnO1xuXG5mdW5jdGlvbiBwbGF5dGltZShzZWNvbmRzOiBudW1iZXIpOiBzdHJpbmcge1xuICBjb25zdCBoID0gTWF0aC5mbG9vcihzZWNvbmRzIC8gMzYwMCk7XG4gIGNvbnN0IG0gPSBNYXRoLmZsb29yKChzZWNvbmRzICUgMzYwMCkgLyA2MCk7XG4gIHJldHVybiBoID4gMCA/IGAke2h9aCAke1N0cmluZyhtKS5wYWRTdGFydCgyLCAnMCcpfW1gIDogYCR7TWF0aC5tYXgoMSwgbSl9bWA7XG59XG5cbi8qKlxuICogVGhlIG9uZSBzY3JlZW4gdGhlIGdhbWUgaGFzIGJlZW4gd2Fsa2luZyB0b3dhcmRzLiBJdCBzaG93cyB0aGUgcnVuJ3Mgb3duXG4gKiBudW1iZXJzIHJhdGhlciB0aGFuIGEgZ2VuZXJpYyBjb25ncmF0dWxhdGlvbnMsIHRoZW4gZ2V0cyBvdXQgb2YgdGhlIHdheS5cbiAqL1xuZXhwb3J0IGZ1bmN0aW9uIENyZWRpdHNTY3JlZW4oKSB7XG4gIGNvbnN0IHMgPSBnYW1lLnM7XG4gIGNvbnN0IGNhdWdodCA9IGdhbWUuZ3VpZGVDYXVnaHRDb3VudCgpO1xuICBjb25zdCB0b3RhbCA9IGdhbWUudG90YWxTcGVjaWVzKCk7XG4gIGNvbnN0IHNpZ2lscyA9IGdhbWUuc2lnaWxDb3VudCgpO1xuICBjb25zdCBsZWFkID0gcy5wYXJ0eVswXTtcblxuICByZXR1cm4gKFxuICAgIDxkaXYgY2xhc3NOYW1lPVwiY3JlZGl0cy1zY3JlZW5cIiByb2xlPVwiZGlhbG9nXCIgYXJpYS1tb2RhbD1cInRydWVcIiBhcmlhLWxhYmVsPVwiRW5kIG9mIGNoYXB0ZXIgdHdvXCI+XG4gICAgICA8ZGl2IGNsYXNzTmFtZT1cImNyZWRpdHMtc2t5XCIgYXJpYS1oaWRkZW49XCJ0cnVlXCIgLz5cbiAgICAgIDxkaXYgY2xhc3NOYW1lPVwiY3JlZGl0cy1pbm5lclwiPlxuICAgICAgICA8cCBjbGFzc05hbWU9XCJjcmVkaXRzLWtpY2tlclwiPkVORCBPRiBDSEFQVEVSIFRXTzwvcD5cbiAgICAgICAgPGgxIGNsYXNzTmFtZT1cImNyZWRpdHMtbG9nb1wiPldJTERTSUdOPC9oMT5cbiAgICAgICAgPHAgY2xhc3NOYW1lPVwiY3JlZGl0cy1zdWJcIj5hIFZlc3BlcmEgY2hyb25pY2xlPC9wPlxuXG4gICAgICAgIDxwIGNsYXNzTmFtZT1cImNyZWRpdHMtbGluZVwiPlxuICAgICAgICAgIEVpZ2h0IHNpZ2lscy4gVGhyZWUga2VlcGVycy4gT25lIHZhbGxleSwgc3RpbGwgc3RhbmRpbmcuXG4gICAgICAgIDwvcD5cbiAgICAgICAgPHAgY2xhc3NOYW1lPVwiY3JlZGl0cy1xdW90ZVwiPlxuICAgICAgICAgIOKAnFRoZSByb2FkIG5vcnRoIGlzIG9wZW4uIFdoYXQgeW91IGRvIHdpdGggaXQgaXMgeW91cnMu4oCdXG4gICAgICAgIDwvcD5cblxuICAgICAgICA8ZGl2IGNsYXNzTmFtZT1cImNyZWRpdHMtc3RhdHNcIj5cbiAgICAgICAgICA8ZGl2PlxuICAgICAgICAgICAgPHNwYW4+VHJhaW5lcjwvc3Bhbj5cbiAgICAgICAgICAgIDxzdHJvbmc+e3MubmFtZX08L3N0cm9uZz5cbiAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICA8ZGl2PlxuICAgICAgICAgICAgPHNwYW4+UGxheWVkPC9zcGFuPlxuICAgICAgICAgICAgPHN0cm9uZz57cGxheXRpbWUocy5wbGF5dGltZVNlYyl9PC9zdHJvbmc+XG4gICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgPGRpdj5cbiAgICAgICAgICAgIDxzcGFuPlNpZ2lsczwvc3Bhbj5cbiAgICAgICAgICAgIDxzdHJvbmc+e3NpZ2lsc30gLyA4PC9zdHJvbmc+XG4gICAgICAgICAgPC9kaXY+XG4gICAgICAgICAgPGRpdj5cbiAgICAgICAgICAgIDxzcGFuPkd1aWRlPC9zcGFuPlxuICAgICAgICAgICAgPHN0cm9uZz5cbiAgICAgICAgICAgICAge2NhdWdodH0gLyB7dG90YWx9XG4gICAgICAgICAgICA8L3N0cm9uZz5cbiAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICA8ZGl2PlxuICAgICAgICAgICAgPHNwYW4+TGVhZDwvc3Bhbj5cbiAgICAgICAgICAgIDxzdHJvbmc+e2xlYWQgPyBgJHtkaXNwbGF5TmFtZShsZWFkKX0gTHYgJHtsZWFkLmxldmVsfWAgOiAn4oCUJ308L3N0cm9uZz5cbiAgICAgICAgICA8L2Rpdj5cbiAgICAgICAgICA8ZGl2PlxuICAgICAgICAgICAgPHNwYW4+V2lsZHNpZ248L3NwYW4+XG4gICAgICAgICAgICA8c3Ryb25nPntnYW1lLndpbGRzaWduQ2F1Z2h0KCkgPyAnd2Fsa3MgYWdhaW4nIDogJ3VubWFkZSd9PC9zdHJvbmc+XG4gICAgICAgICAgPC9kaXY+XG4gICAgICAgIDwvZGl2PlxuXG4gICAgICAgIDxkaXYgY2xhc3NOYW1lPVwiY3JlZGl0cy1yb2xsXCI+XG4gICAgICAgICAgPHA+XG4gICAgICAgICAgICA8c3Bhbj5EZXNpZ24sIGNvZGUsIGFydCBhbmQgc291bmQ8L3NwYW4+XG4gICAgICAgICAgICBtYWRlIGZvciB0aGlzIHZhbGxleVxuICAgICAgICAgIDwvcD5cbiAgICAgICAgICA8cD5cbiAgICAgICAgICAgIDxzcGFuPkV2ZXJ5IHRpbGUsIGNyZWF0dXJlIGFuZCBub3RlPC9zcGFuPlxuICAgICAgICAgICAgZHJhd24gYW5kIHN5bnRoZXNpc2VkIGluIGNvZGVcbiAgICAgICAgICA8L3A+XG4gICAgICAgICAgPHA+XG4gICAgICAgICAgICA8c3Bhbj5CdWlsdCB3aXRoPC9zcGFuPlxuICAgICAgICAgICAgUmVhY3QsIFR5cGVTY3JpcHQgYW5kIFZpdGVcbiAgICAgICAgICA8L3A+XG4gICAgICAgIDwvZGl2PlxuXG4gICAgICAgIDxwIGNsYXNzTmFtZT1cImNyZWRpdHMtdGhhbmtzXCI+VGhhbmsgeW91IGZvciB3YWxraW5nIHRoZSBtb29yLjwvcD5cbiAgICAgICAgPGJ1dHRvbiBjbGFzc05hbWU9XCJidG4gYnRuLXByaW1hcnkgY3JlZGl0cy1jbG9zZVwiIG9uQ2xpY2s9eygpID0+IGdhbWUuY2xvc2VDcmVkaXRzKCl9PlxuICAgICAgICAgIFJldHVybiB0byB0aGUgdmFsbGV5XG4gICAgICAgIDwvYnV0dG9uPlxuICAgICAgICA8cCBjbGFzc05hbWU9XCJjcmVkaXRzLWZvb3RcIj5cbiAgICAgICAgICB7Y2F1Z2h0ID09PSB0b3RhbFxuICAgICAgICAgICAgPyAnVGhlIGd1aWRlIGlzIGNvbXBsZXRlLiBSb29rIHdvdWxkIGJlIGluc3VmZmVyYWJsZSBhYm91dCBpdC4nXG4gICAgICAgICAgICA6ICdUaGUgZ3VpZGUgc3RpbGwgaGFzIHJvb20gaW4gaXQuIFRoZSB2YWxsZXkgaXMgbm90IGdvaW5nIGFueXdoZXJlLid9XG4gICAgICAgIDwvcD5cbiAgICAgIDwvZGl2PlxuICAgIDwvZGl2PlxuICApO1xufVxuIl0sImZpbGUiOiJDOi93b3JrL3dpbGRzaWduL3NyYy91aS9DcmVkaXRzU2NyZWVuLnRzeCJ9

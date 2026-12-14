@@ -1,0 +1,276 @@
+export const GALE_ACTS = {
+  Chirpet: [
+    {
+      id: "answer",
+      label: "Answer",
+      hint: "Calm +1. Answer the note, badly.",
+      effect: "calm",
+      line: "You answer its note a third too low. It stops to correct you, and the flock lands to listen to the correction."
+    },
+    {
+      id: "still_air",
+      label: "Still air",
+      hint: "Calm +1, its Speed drops.",
+      effect: "slow",
+      line: "You hold your coat closed and stand in its wind. The gust gives up before you do, and it drops a handspan."
+    }
+  ],
+  Warblewing: [
+    {
+      id: "harmony",
+      label: "Harmonise",
+      hint: "Calm +2. Find the third above it.",
+      effect: "calm_deep",
+      line: "You find the third above its line and hold it. The whole flock goes quiet to hear the two notes together."
+    },
+    {
+      id: "count_flock",
+      label: "Count the flock",
+      hint: "Calm +1, its Defence drops.",
+      effect: "reveal",
+      line: "You count the flock aloud and it turns to watch you get it right. Its guard-feathers lie flat while it listens."
+    }
+  ],
+  Songstorm: [
+    {
+      id: "sing_back",
+      label: "Sing back",
+      hint: "Calm +2. Sing the whole verse.",
+      effect: "calm_deep",
+      line: "You sing the verse it has been singing at you. It joins on the last line, and the storm in its throat turns to weather you can stand in."
+    },
+    {
+      id: "shelter_ear",
+      label: "Cover your ears",
+      hint: "Calm +1, it misses its turn.",
+      effect: "delay",
+      line: "You cover one ear and keep the other open. It stops mid-blast, unsure whether it has been answered or dismissed."
+    }
+  ],
+  Pipwing: [
+    {
+      id: "hat",
+      label: "Offer a hat",
+      hint: "Calm +1. Give it somewhere to land.",
+      effect: "calm",
+      line: "You hold out your hat. It lands on the brim and rides there, extremely pleased with the arrangement."
+    },
+    {
+      id: "pebble",
+      label: "Catch the pebble",
+      hint: "Calm +1, its Attack drops.",
+      effect: "guard_down",
+      line: "You catch the pebble it drops before it hits you. It lands, impressed despite itself, and folds its wings."
+    }
+  ],
+  Swoopclaw: [
+    {
+      id: "drop_line",
+      label: "Stand in the line",
+      hint: "Calm +2. Stand where it aims.",
+      effect: "calm_deep",
+      line: "You stand exactly where it is aiming and wait. It pulls up, circles twice, and decides you are not a target."
+    },
+    {
+      id: "tally",
+      label: "Tally",
+      hint: "Calm +1, its Speed drops.",
+      effect: "slow",
+      line: "You point at each stone it has already dropped and count. It has to keep track with you, and loses its height."
+    }
+  ],
+  Galecrest: [
+    {
+      id: "respect",
+      label: "Bow to the crest",
+      hint: "Calm +2. Acknowledge the crest.",
+      effect: "calm_deep",
+      line: "You bow, slowly, to the crest on its head. It bows back a full inch deeper, because it has been waiting all day."
+    },
+    {
+      id: "updraft",
+      label: "Give it the updraft",
+      hint: "Calm +1, its Speed drops.",
+      effect: "slow",
+      line: "You step back from the cliff edge and let the whole updraft go to it. It climbs, and comes back down tired."
+    }
+  ],
+  Mothlet: [
+    {
+      id: "lantern",
+      label: "Hold the lantern",
+      hint: "Calm +1. Be the light.",
+      effect: "calm",
+      line: "You hold the lantern still and let it come. It lands on the glass and stays there, warm, for as long as you hold it."
+    },
+    {
+      id: "dim",
+      label: "Dim",
+      hint: "Calm +1, it misses its turn.",
+      effect: "delay",
+      line: "You cup the flame down to a bead. It follows the dark, confused, and forgets it was in the middle of anything."
+    }
+  ],
+  Veilmoth: [
+    {
+      id: "veil",
+      label: "Lift the veil",
+      hint: "Calm +2. Lift the veil and look under it.",
+      effect: "calm_deep",
+      line: "You lift one corner of the veil and look underneath without flinching. It lets you, and then cannot think why it hid."
+    },
+    {
+      id: "dust_wing",
+      label: "Brush the dust",
+      hint: "Calm +1, its Defence drops.",
+      effect: "reveal",
+      line: "You brush the wing-dust off its shoulder. The pattern under it is a face, and it is not a frightening one."
+    }
+  ],
+  Driftling: [
+    {
+      id: "wait",
+      label: "Wait it out",
+      hint: "Calm +1. Wait for it to come down.",
+      effect: "calm",
+      line: "You sit down and wait. Some time later it touches ground beside you, which it has not done for days."
+    },
+    {
+      id: "anchor",
+      label: "Anchor",
+      hint: "Calm +1, its Speed drops.",
+      effect: "slow",
+      line: "You hold the hem of its drifting edge. It tugs, gives up, and lets itself be tethered for a while."
+    }
+  ],
+  Driftwing: [
+    {
+      id: "thermals",
+      label: "Read the thermals",
+      hint: "Calm +2. Name the wind it is riding.",
+      effect: "calm_deep",
+      line: "You name the thermal it is riding and where it will break. It circles to check, finds you right, and trusts you."
+    },
+    {
+      id: "roof",
+      label: "Give it a roof",
+      hint: "Calm +1, its Attack drops.",
+      effect: "guard_down",
+      line: "You hold up a board like a roof. It shelters under it and lets the wind out of its shoulders all at once."
+    }
+  ],
+  Swifttail: [
+    {
+      id: "cool",
+      label: "Cool the wake",
+      hint: "Calm +1. Wet your sleeve, wave it.",
+      effect: "calm",
+      line: "You wet your sleeve and wave it through the hot wake. Steam, a pause, and it comes down to see what you did."
+    },
+    {
+      id: "mark",
+      label: "Mark the pass",
+      hint: "Calm +1, its Speed drops.",
+      effect: "slow",
+      line: "You scratch a mark where its wake curls the leaves. It slows to read the mark, and does not build speed again."
+    }
+  ],
+  Talonstorm: [
+    {
+      id: "stand",
+      label: "Stand in the wake",
+      hint: "Calm +2. Stand where it will pass.",
+      effect: "calm_deep",
+      line: "You stand in the lane it is tearing and do not move. It breaks the line to miss you, and lands furious and impressed."
+    },
+    {
+      id: "heat",
+      label: "Vent the heat",
+      hint: "Calm +1, its Attack drops.",
+      effect: "guard_down",
+      line: "You open the flue of the old kiln and let it breathe the heat out. Its hackles cool, and the talons unclench."
+    }
+  ],
+  Cloudpup: [
+    {
+      id: "call_name",
+      label: "Call it down",
+      hint: "Calm +1. Whistle it down.",
+      effect: "calm",
+      line: "You whistle the two-note call every dog knows. It drops out of the cloud and lands as a dog, tail going."
+    },
+    {
+      id: "thunder",
+      label: "Answer the thunder",
+      hint: "Calm +1, it misses its turn.",
+      effect: "delay",
+      line: "You clap once, flat and loud. It barks back at the answer and forgets what it was going to do with the sky."
+    }
+  ],
+  Cloudhound: [
+    {
+      id: "fetch",
+      label: "Throw the stick",
+      hint: "Calm +2. Throw something it can chase.",
+      effect: "calm_deep",
+      line: "You throw a stick into the field. It goes after it in a straight line of thunder, and brings it back to you."
+    },
+    {
+      id: "rain",
+      label: "Let it rain",
+      hint: "Calm +1, its Defence drops.",
+      effect: "reveal",
+      line: "You stop sheltering and let the rain come through it. The cloud thins, and the dog-shape underneath is smaller than it was."
+    }
+  ],
+  Breezlet: [
+    {
+      id: "corner",
+      label: "Look sideways",
+      hint: "Calm +1. Look at it out of the corner of your eye.",
+      effect: "calm",
+      line: "You stop looking straight at it. It comes closer, out of the corner of your eye, and stays in view longer than usual."
+    },
+    {
+      id: "stall",
+      label: "Still the air",
+      hint: "Calm +1, its Speed drops.",
+      effect: "slow",
+      line: "You close the shutters and the draught dies. It hangs in the still air, and cannot get up the speed to leave."
+    }
+  ],
+  Aetherplume: [
+    {
+      id: "up",
+      label: "Let it fall up",
+      hint: "Calm +2. Open your hand and let go.",
+      effect: "calm_deep",
+      line: "You open your hand and let the feather go. It falls upward, and comes back down to you of its own accord."
+    },
+    {
+      id: "weight",
+      label: "Lend it weight",
+      hint: "Calm +1, its Defence drops.",
+      effect: "reveal",
+      line: "You set a flat stone in its palm. It takes the weight, surprised, and the light armour of it lies open."
+    }
+  ],
+  Wander: [
+    {
+      id: "circle",
+      label: "Circle",
+      hint: "Calm +2. Walk its circle with it, once.",
+      effect: "calm_deep",
+      line: "You walk the circle with it, once, at your own pace. It lets you set it, which it has not done on this hill in twenty years."
+    },
+    {
+      id: "still_air",
+      label: "Still air",
+      hint: "Calm +1, its Speed drops.",
+      effect: "slow",
+      line: "You stand in the middle of the hill and refuse to move. It has to slow to stay near you, and its circling pulls in tight."
+    }
+  ]
+};
+
+//# sourceMappingURL=data:application/json;base64,eyJ2ZXJzaW9uIjozLCJzb3VyY2VzIjpbImdhbGUudHMiXSwic291cmNlc0NvbnRlbnQiOlsiaW1wb3J0IHR5cGUgeyBBY3REZWYgfSBmcm9tICcuLi9hY3QnO1xuXG4vKiogQXV0aG9yZWQgQUNUIHBhaXJzLCBHYWxlLiBTZWUgYGFjdHMvdmVyZGFudC50c2AgZm9yIHRoZSBzaGFwZS4gKi9cbmV4cG9ydCBjb25zdCBHQUxFX0FDVFM6IFJlY29yZDxzdHJpbmcsIFtBY3REZWYsIEFjdERlZl0+ID0ge1xuICBDaGlycGV0OiBbXG4gICAge1xuICAgICAgaWQ6ICdhbnN3ZXInLFxuICAgICAgbGFiZWw6ICdBbnN3ZXInLFxuICAgICAgaGludDogJ0NhbG0gKzEuIEFuc3dlciB0aGUgbm90ZSwgYmFkbHkuJyxcbiAgICAgIGVmZmVjdDogJ2NhbG0nLFxuICAgICAgbGluZTogJ1lvdSBhbnN3ZXIgaXRzIG5vdGUgYSB0aGlyZCB0b28gbG93LiBJdCBzdG9wcyB0byBjb3JyZWN0IHlvdSwgYW5kIHRoZSBmbG9jayBsYW5kcyB0byBsaXN0ZW4gdG8gdGhlIGNvcnJlY3Rpb24uJyxcbiAgICB9LFxuICAgIHtcbiAgICAgIGlkOiAnc3RpbGxfYWlyJyxcbiAgICAgIGxhYmVsOiAnU3RpbGwgYWlyJyxcbiAgICAgIGhpbnQ6ICdDYWxtICsxLCBpdHMgU3BlZWQgZHJvcHMuJyxcbiAgICAgIGVmZmVjdDogJ3Nsb3cnLFxuICAgICAgbGluZTogJ1lvdSBob2xkIHlvdXIgY29hdCBjbG9zZWQgYW5kIHN0YW5kIGluIGl0cyB3aW5kLiBUaGUgZ3VzdCBnaXZlcyB1cCBiZWZvcmUgeW91IGRvLCBhbmQgaXQgZHJvcHMgYSBoYW5kc3Bhbi4nLFxuICAgIH0sXG4gIF0sXG4gIFdhcmJsZXdpbmc6IFtcbiAgICB7XG4gICAgICBpZDogJ2hhcm1vbnknLFxuICAgICAgbGFiZWw6ICdIYXJtb25pc2UnLFxuICAgICAgaGludDogJ0NhbG0gKzIuIEZpbmQgdGhlIHRoaXJkIGFib3ZlIGl0LicsXG4gICAgICBlZmZlY3Q6ICdjYWxtX2RlZXAnLFxuICAgICAgbGluZTogJ1lvdSBmaW5kIHRoZSB0aGlyZCBhYm92ZSBpdHMgbGluZSBhbmQgaG9sZCBpdC4gVGhlIHdob2xlIGZsb2NrIGdvZXMgcXVpZXQgdG8gaGVhciB0aGUgdHdvIG5vdGVzIHRvZ2V0aGVyLicsXG4gICAgfSxcbiAgICB7XG4gICAgICBpZDogJ2NvdW50X2Zsb2NrJyxcbiAgICAgIGxhYmVsOiAnQ291bnQgdGhlIGZsb2NrJyxcbiAgICAgIGhpbnQ6ICdDYWxtICsxLCBpdHMgRGVmZW5jZSBkcm9wcy4nLFxuICAgICAgZWZmZWN0OiAncmV2ZWFsJyxcbiAgICAgIGxpbmU6ICdZb3UgY291bnQgdGhlIGZsb2NrIGFsb3VkIGFuZCBpdCB0dXJucyB0byB3YXRjaCB5b3UgZ2V0IGl0IHJpZ2h0LiBJdHMgZ3VhcmQtZmVhdGhlcnMgbGllIGZsYXQgd2hpbGUgaXQgbGlzdGVucy4nLFxuICAgIH0sXG4gIF0sXG4gIFNvbmdzdG9ybTogW1xuICAgIHtcbiAgICAgIGlkOiAnc2luZ19iYWNrJyxcbiAgICAgIGxhYmVsOiAnU2luZyBiYWNrJyxcbiAgICAgIGhpbnQ6ICdDYWxtICsyLiBTaW5nIHRoZSB3aG9sZSB2ZXJzZS4nLFxuICAgICAgZWZmZWN0OiAnY2FsbV9kZWVwJyxcbiAgICAgIGxpbmU6ICdZb3Ugc2luZyB0aGUgdmVyc2UgaXQgaGFzIGJlZW4gc2luZ2luZyBhdCB5b3UuIEl0IGpvaW5zIG9uIHRoZSBsYXN0IGxpbmUsIGFuZCB0aGUgc3Rvcm0gaW4gaXRzIHRocm9hdCB0dXJucyB0byB3ZWF0aGVyIHlvdSBjYW4gc3RhbmQgaW4uJyxcbiAgICB9LFxuICAgIHtcbiAgICAgIGlkOiAnc2hlbHRlcl9lYXInLFxuICAgICAgbGFiZWw6ICdDb3ZlciB5b3VyIGVhcnMnLFxuICAgICAgaGludDogJ0NhbG0gKzEsIGl0IG1pc3NlcyBpdHMgdHVybi4nLFxuICAgICAgZWZmZWN0OiAnZGVsYXknLFxuICAgICAgbGluZTogJ1lvdSBjb3ZlciBvbmUgZWFyIGFuZCBrZWVwIHRoZSBvdGhlciBvcGVuLiBJdCBzdG9wcyBtaWQtYmxhc3QsIHVuc3VyZSB3aGV0aGVyIGl0IGhhcyBiZWVuIGFuc3dlcmVkIG9yIGRpc21pc3NlZC4nLFxuICAgIH0sXG4gIF0sXG4gIFBpcHdpbmc6IFtcbiAgICB7XG4gICAgICBpZDogJ2hhdCcsXG4gICAgICBsYWJlbDogJ09mZmVyIGEgaGF0JyxcbiAgICAgIGhpbnQ6ICdDYWxtICsxLiBHaXZlIGl0IHNvbWV3aGVyZSB0byBsYW5kLicsXG4gICAgICBlZmZlY3Q6ICdjYWxtJyxcbiAgICAgIGxpbmU6ICdZb3UgaG9sZCBvdXQgeW91ciBoYXQuIEl0IGxhbmRzIG9uIHRoZSBicmltIGFuZCByaWRlcyB0aGVyZSwgZXh0cmVtZWx5IHBsZWFzZWQgd2l0aCB0aGUgYXJyYW5nZW1lbnQuJyxcbiAgICB9LFxuICAgIHtcbiAgICAgIGlkOiAncGViYmxlJyxcbiAgICAgIGxhYmVsOiAnQ2F0Y2ggdGhlIHBlYmJsZScsXG4gICAgICBoaW50OiAnQ2FsbSArMSwgaXRzIEF0dGFjayBkcm9wcy4nLFxuICAgICAgZWZmZWN0OiAnZ3VhcmRfZG93bicsXG4gICAgICBsaW5lOiAnWW91IGNhdGNoIHRoZSBwZWJibGUgaXQgZHJvcHMgYmVmb3JlIGl0IGhpdHMgeW91LiBJdCBsYW5kcywgaW1wcmVzc2VkIGRlc3BpdGUgaXRzZWxmLCBhbmQgZm9sZHMgaXRzIHdpbmdzLicsXG4gICAgfSxcbiAgXSxcbiAgU3dvb3BjbGF3OiBbXG4gICAge1xuICAgICAgaWQ6ICdkcm9wX2xpbmUnLFxuICAgICAgbGFiZWw6ICdTdGFuZCBpbiB0aGUgbGluZScsXG4gICAgICBoaW50OiAnQ2FsbSArMi4gU3RhbmQgd2hlcmUgaXQgYWltcy4nLFxuICAgICAgZWZmZWN0OiAnY2FsbV9kZWVwJyxcbiAgICAgIGxpbmU6ICdZb3Ugc3RhbmQgZXhhY3RseSB3aGVyZSBpdCBpcyBhaW1pbmcgYW5kIHdhaXQuIEl0IHB1bGxzIHVwLCBjaXJjbGVzIHR3aWNlLCBhbmQgZGVjaWRlcyB5b3UgYXJlIG5vdCBhIHRhcmdldC4nLFxuICAgIH0sXG4gICAge1xuICAgICAgaWQ6ICd0YWxseScsXG4gICAgICBsYWJlbDogJ1RhbGx5JyxcbiAgICAgIGhpbnQ6ICdDYWxtICsxLCBpdHMgU3BlZWQgZHJvcHMuJyxcbiAgICAgIGVmZmVjdDogJ3Nsb3cnLFxuICAgICAgbGluZTogJ1lvdSBwb2ludCBhdCBlYWNoIHN0b25lIGl0IGhhcyBhbHJlYWR5IGRyb3BwZWQgYW5kIGNvdW50LiBJdCBoYXMgdG8ga2VlcCB0cmFjayB3aXRoIHlvdSwgYW5kIGxvc2VzIGl0cyBoZWlnaHQuJyxcbiAgICB9LFxuICBdLFxuICBHYWxlY3Jlc3Q6IFtcbiAgICB7XG4gICAgICBpZDogJ3Jlc3BlY3QnLFxuICAgICAgbGFiZWw6ICdCb3cgdG8gdGhlIGNyZXN0JyxcbiAgICAgIGhpbnQ6ICdDYWxtICsyLiBBY2tub3dsZWRnZSB0aGUgY3Jlc3QuJyxcbiAgICAgIGVmZmVjdDogJ2NhbG1fZGVlcCcsXG4gICAgICBsaW5lOiAnWW91IGJvdywgc2xvd2x5LCB0byB0aGUgY3Jlc3Qgb24gaXRzIGhlYWQuIEl0IGJvd3MgYmFjayBhIGZ1bGwgaW5jaCBkZWVwZXIsIGJlY2F1c2UgaXQgaGFzIGJlZW4gd2FpdGluZyBhbGwgZGF5LicsXG4gICAgfSxcbiAgICB7XG4gICAgICBpZDogJ3VwZHJhZnQnLFxuICAgICAgbGFiZWw6ICdHaXZlIGl0IHRoZSB1cGRyYWZ0JyxcbiAgICAgIGhpbnQ6ICdDYWxtICsxLCBpdHMgU3BlZWQgZHJvcHMuJyxcbiAgICAgIGVmZmVjdDogJ3Nsb3cnLFxuICAgICAgbGluZTogJ1lvdSBzdGVwIGJhY2sgZnJvbSB0aGUgY2xpZmYgZWRnZSBhbmQgbGV0IHRoZSB3aG9sZSB1cGRyYWZ0IGdvIHRvIGl0LiBJdCBjbGltYnMsIGFuZCBjb21lcyBiYWNrIGRvd24gdGlyZWQuJyxcbiAgICB9LFxuICBdLFxuICBNb3RobGV0OiBbXG4gICAge1xuICAgICAgaWQ6ICdsYW50ZXJuJyxcbiAgICAgIGxhYmVsOiAnSG9sZCB0aGUgbGFudGVybicsXG4gICAgICBoaW50OiAnQ2FsbSArMS4gQmUgdGhlIGxpZ2h0LicsXG4gICAgICBlZmZlY3Q6ICdjYWxtJyxcbiAgICAgIGxpbmU6ICdZb3UgaG9sZCB0aGUgbGFudGVybiBzdGlsbCBhbmQgbGV0IGl0IGNvbWUuIEl0IGxhbmRzIG9uIHRoZSBnbGFzcyBhbmQgc3RheXMgdGhlcmUsIHdhcm0sIGZvciBhcyBsb25nIGFzIHlvdSBob2xkIGl0LicsXG4gICAgfSxcbiAgICB7XG4gICAgICBpZDogJ2RpbScsXG4gICAgICBsYWJlbDogJ0RpbScsXG4gICAgICBoaW50OiAnQ2FsbSArMSwgaXQgbWlzc2VzIGl0cyB0dXJuLicsXG4gICAgICBlZmZlY3Q6ICdkZWxheScsXG4gICAgICBsaW5lOiAnWW91IGN1cCB0aGUgZmxhbWUgZG93biB0byBhIGJlYWQuIEl0IGZvbGxvd3MgdGhlIGRhcmssIGNvbmZ1c2VkLCBhbmQgZm9yZ2V0cyBpdCB3YXMgaW4gdGhlIG1pZGRsZSBvZiBhbnl0aGluZy4nLFxuICAgIH0sXG4gIF0sXG4gIFZlaWxtb3RoOiBbXG4gICAge1xuICAgICAgaWQ6ICd2ZWlsJyxcbiAgICAgIGxhYmVsOiAnTGlmdCB0aGUgdmVpbCcsXG4gICAgICBoaW50OiAnQ2FsbSArMi4gTGlmdCB0aGUgdmVpbCBhbmQgbG9vayB1bmRlciBpdC4nLFxuICAgICAgZWZmZWN0OiAnY2FsbV9kZWVwJyxcbiAgICAgIGxpbmU6ICdZb3UgbGlmdCBvbmUgY29ybmVyIG9mIHRoZSB2ZWlsIGFuZCBsb29rIHVuZGVybmVhdGggd2l0aG91dCBmbGluY2hpbmcuIEl0IGxldHMgeW91LCBhbmQgdGhlbiBjYW5ub3QgdGhpbmsgd2h5IGl0IGhpZC4nLFxuICAgIH0sXG4gICAge1xuICAgICAgaWQ6ICdkdXN0X3dpbmcnLFxuICAgICAgbGFiZWw6ICdCcnVzaCB0aGUgZHVzdCcsXG4gICAgICBoaW50OiAnQ2FsbSArMSwgaXRzIERlZmVuY2UgZHJvcHMuJyxcbiAgICAgIGVmZmVjdDogJ3JldmVhbCcsXG4gICAgICBsaW5lOiAnWW91IGJydXNoIHRoZSB3aW5nLWR1c3Qgb2ZmIGl0cyBzaG91bGRlci4gVGhlIHBhdHRlcm4gdW5kZXIgaXQgaXMgYSBmYWNlLCBhbmQgaXQgaXMgbm90IGEgZnJpZ2h0ZW5pbmcgb25lLicsXG4gICAgfSxcbiAgXSxcbiAgRHJpZnRsaW5nOiBbXG4gICAge1xuICAgICAgaWQ6ICd3YWl0JyxcbiAgICAgIGxhYmVsOiAnV2FpdCBpdCBvdXQnLFxuICAgICAgaGludDogJ0NhbG0gKzEuIFdhaXQgZm9yIGl0IHRvIGNvbWUgZG93bi4nLFxuICAgICAgZWZmZWN0OiAnY2FsbScsXG4gICAgICBsaW5lOiAnWW91IHNpdCBkb3duIGFuZCB3YWl0LiBTb21lIHRpbWUgbGF0ZXIgaXQgdG91Y2hlcyBncm91bmQgYmVzaWRlIHlvdSwgd2hpY2ggaXQgaGFzIG5vdCBkb25lIGZvciBkYXlzLicsXG4gICAgfSxcbiAgICB7XG4gICAgICBpZDogJ2FuY2hvcicsXG4gICAgICBsYWJlbDogJ0FuY2hvcicsXG4gICAgICBoaW50OiAnQ2FsbSArMSwgaXRzIFNwZWVkIGRyb3BzLicsXG4gICAgICBlZmZlY3Q6ICdzbG93JyxcbiAgICAgIGxpbmU6ICdZb3UgaG9sZCB0aGUgaGVtIG9mIGl0cyBkcmlmdGluZyBlZGdlLiBJdCB0dWdzLCBnaXZlcyB1cCwgYW5kIGxldHMgaXRzZWxmIGJlIHRldGhlcmVkIGZvciBhIHdoaWxlLicsXG4gICAgfSxcbiAgXSxcbiAgRHJpZnR3aW5nOiBbXG4gICAge1xuICAgICAgaWQ6ICd0aGVybWFscycsXG4gICAgICBsYWJlbDogJ1JlYWQgdGhlIHRoZXJtYWxzJyxcbiAgICAgIGhpbnQ6ICdDYWxtICsyLiBOYW1lIHRoZSB3aW5kIGl0IGlzIHJpZGluZy4nLFxuICAgICAgZWZmZWN0OiAnY2FsbV9kZWVwJyxcbiAgICAgIGxpbmU6ICdZb3UgbmFtZSB0aGUgdGhlcm1hbCBpdCBpcyByaWRpbmcgYW5kIHdoZXJlIGl0IHdpbGwgYnJlYWsuIEl0IGNpcmNsZXMgdG8gY2hlY2ssIGZpbmRzIHlvdSByaWdodCwgYW5kIHRydXN0cyB5b3UuJyxcbiAgICB9LFxuICAgIHtcbiAgICAgIGlkOiAncm9vZicsXG4gICAgICBsYWJlbDogJ0dpdmUgaXQgYSByb29mJyxcbiAgICAgIGhpbnQ6ICdDYWxtICsxLCBpdHMgQXR0YWNrIGRyb3BzLicsXG4gICAgICBlZmZlY3Q6ICdndWFyZF9kb3duJyxcbiAgICAgIGxpbmU6ICdZb3UgaG9sZCB1cCBhIGJvYXJkIGxpa2UgYSByb29mLiBJdCBzaGVsdGVycyB1bmRlciBpdCBhbmQgbGV0cyB0aGUgd2luZCBvdXQgb2YgaXRzIHNob3VsZGVycyBhbGwgYXQgb25jZS4nLFxuICAgIH0sXG4gIF0sXG4gIFN3aWZ0dGFpbDogW1xuICAgIHtcbiAgICAgIGlkOiAnY29vbCcsXG4gICAgICBsYWJlbDogJ0Nvb2wgdGhlIHdha2UnLFxuICAgICAgaGludDogJ0NhbG0gKzEuIFdldCB5b3VyIHNsZWV2ZSwgd2F2ZSBpdC4nLFxuICAgICAgZWZmZWN0OiAnY2FsbScsXG4gICAgICBsaW5lOiAnWW91IHdldCB5b3VyIHNsZWV2ZSBhbmQgd2F2ZSBpdCB0aHJvdWdoIHRoZSBob3Qgd2FrZS4gU3RlYW0sIGEgcGF1c2UsIGFuZCBpdCBjb21lcyBkb3duIHRvIHNlZSB3aGF0IHlvdSBkaWQuJyxcbiAgICB9LFxuICAgIHtcbiAgICAgIGlkOiAnbWFyaycsXG4gICAgICBsYWJlbDogJ01hcmsgdGhlIHBhc3MnLFxuICAgICAgaGludDogJ0NhbG0gKzEsIGl0cyBTcGVlZCBkcm9wcy4nLFxuICAgICAgZWZmZWN0OiAnc2xvdycsXG4gICAgICBsaW5lOiAnWW91IHNjcmF0Y2ggYSBtYXJrIHdoZXJlIGl0cyB3YWtlIGN1cmxzIHRoZSBsZWF2ZXMuIEl0IHNsb3dzIHRvIHJlYWQgdGhlIG1hcmssIGFuZCBkb2VzIG5vdCBidWlsZCBzcGVlZCBhZ2Fpbi4nLFxuICAgIH0sXG4gIF0sXG4gIFRhbG9uc3Rvcm06IFtcbiAgICB7XG4gICAgICBpZDogJ3N0YW5kJyxcbiAgICAgIGxhYmVsOiAnU3RhbmQgaW4gdGhlIHdha2UnLFxuICAgICAgaGludDogJ0NhbG0gKzIuIFN0YW5kIHdoZXJlIGl0IHdpbGwgcGFzcy4nLFxuICAgICAgZWZmZWN0OiAnY2FsbV9kZWVwJyxcbiAgICAgIGxpbmU6ICdZb3Ugc3RhbmQgaW4gdGhlIGxhbmUgaXQgaXMgdGVhcmluZyBhbmQgZG8gbm90IG1vdmUuIEl0IGJyZWFrcyB0aGUgbGluZSB0byBtaXNzIHlvdSwgYW5kIGxhbmRzIGZ1cmlvdXMgYW5kIGltcHJlc3NlZC4nLFxuICAgIH0sXG4gICAge1xuICAgICAgaWQ6ICdoZWF0JyxcbiAgICAgIGxhYmVsOiAnVmVudCB0aGUgaGVhdCcsXG4gICAgICBoaW50OiAnQ2FsbSArMSwgaXRzIEF0dGFjayBkcm9wcy4nLFxuICAgICAgZWZmZWN0OiAnZ3VhcmRfZG93bicsXG4gICAgICBsaW5lOiAnWW91IG9wZW4gdGhlIGZsdWUgb2YgdGhlIG9sZCBraWxuIGFuZCBsZXQgaXQgYnJlYXRoZSB0aGUgaGVhdCBvdXQuIEl0cyBoYWNrbGVzIGNvb2wsIGFuZCB0aGUgdGFsb25zIHVuY2xlbmNoLicsXG4gICAgfSxcbiAgXSxcbiAgQ2xvdWRwdXA6IFtcbiAgICB7XG4gICAgICBpZDogJ2NhbGxfbmFtZScsXG4gICAgICBsYWJlbDogJ0NhbGwgaXQgZG93bicsXG4gICAgICBoaW50OiAnQ2FsbSArMS4gV2hpc3RsZSBpdCBkb3duLicsXG4gICAgICBlZmZlY3Q6ICdjYWxtJyxcbiAgICAgIGxpbmU6ICdZb3Ugd2hpc3RsZSB0aGUgdHdvLW5vdGUgY2FsbCBldmVyeSBkb2cga25vd3MuIEl0IGRyb3BzIG91dCBvZiB0aGUgY2xvdWQgYW5kIGxhbmRzIGFzIGEgZG9nLCB0YWlsIGdvaW5nLicsXG4gICAgfSxcbiAgICB7XG4gICAgICBpZDogJ3RodW5kZXInLFxuICAgICAgbGFiZWw6ICdBbnN3ZXIgdGhlIHRodW5kZXInLFxuICAgICAgaGludDogJ0NhbG0gKzEsIGl0IG1pc3NlcyBpdHMgdHVybi4nLFxuICAgICAgZWZmZWN0OiAnZGVsYXknLFxuICAgICAgbGluZTogJ1lvdSBjbGFwIG9uY2UsIGZsYXQgYW5kIGxvdWQuIEl0IGJhcmtzIGJhY2sgYXQgdGhlIGFuc3dlciBhbmQgZm9yZ2V0cyB3aGF0IGl0IHdhcyBnb2luZyB0byBkbyB3aXRoIHRoZSBza3kuJyxcbiAgICB9LFxuICBdLFxuICBDbG91ZGhvdW5kOiBbXG4gICAge1xuICAgICAgaWQ6ICdmZXRjaCcsXG4gICAgICBsYWJlbDogJ1Rocm93IHRoZSBzdGljaycsXG4gICAgICBoaW50OiAnQ2FsbSArMi4gVGhyb3cgc29tZXRoaW5nIGl0IGNhbiBjaGFzZS4nLFxuICAgICAgZWZmZWN0OiAnY2FsbV9kZWVwJyxcbiAgICAgIGxpbmU6ICdZb3UgdGhyb3cgYSBzdGljayBpbnRvIHRoZSBmaWVsZC4gSXQgZ29lcyBhZnRlciBpdCBpbiBhIHN0cmFpZ2h0IGxpbmUgb2YgdGh1bmRlciwgYW5kIGJyaW5ncyBpdCBiYWNrIHRvIHlvdS4nLFxuICAgIH0sXG4gICAge1xuICAgICAgaWQ6ICdyYWluJyxcbiAgICAgIGxhYmVsOiAnTGV0IGl0IHJhaW4nLFxuICAgICAgaGludDogJ0NhbG0gKzEsIGl0cyBEZWZlbmNlIGRyb3BzLicsXG4gICAgICBlZmZlY3Q6ICdyZXZlYWwnLFxuICAgICAgbGluZTogJ1lvdSBzdG9wIHNoZWx0ZXJpbmcgYW5kIGxldCB0aGUgcmFpbiBjb21lIHRocm91Z2ggaXQuIFRoZSBjbG91ZCB0aGlucywgYW5kIHRoZSBkb2ctc2hhcGUgdW5kZXJuZWF0aCBpcyBzbWFsbGVyIHRoYW4gaXQgd2FzLicsXG4gICAgfSxcbiAgXSxcbiAgQnJlZXpsZXQ6IFtcbiAgICB7XG4gICAgICBpZDogJ2Nvcm5lcicsXG4gICAgICBsYWJlbDogJ0xvb2sgc2lkZXdheXMnLFxuICAgICAgaGludDogJ0NhbG0gKzEuIExvb2sgYXQgaXQgb3V0IG9mIHRoZSBjb3JuZXIgb2YgeW91ciBleWUuJyxcbiAgICAgIGVmZmVjdDogJ2NhbG0nLFxuICAgICAgbGluZTogJ1lvdSBzdG9wIGxvb2tpbmcgc3RyYWlnaHQgYXQgaXQuIEl0IGNvbWVzIGNsb3Nlciwgb3V0IG9mIHRoZSBjb3JuZXIgb2YgeW91ciBleWUsIGFuZCBzdGF5cyBpbiB2aWV3IGxvbmdlciB0aGFuIHVzdWFsLicsXG4gICAgfSxcbiAgICB7XG4gICAgICBpZDogJ3N0YWxsJyxcbiAgICAgIGxhYmVsOiAnU3RpbGwgdGhlIGFpcicsXG4gICAgICBoaW50OiAnQ2FsbSArMSwgaXRzIFNwZWVkIGRyb3BzLicsXG4gICAgICBlZmZlY3Q6ICdzbG93JyxcbiAgICAgIGxpbmU6ICdZb3UgY2xvc2UgdGhlIHNodXR0ZXJzIGFuZCB0aGUgZHJhdWdodCBkaWVzLiBJdCBoYW5ncyBpbiB0aGUgc3RpbGwgYWlyLCBhbmQgY2Fubm90IGdldCB1cCB0aGUgc3BlZWQgdG8gbGVhdmUuJyxcbiAgICB9LFxuICBdLFxuICBBZXRoZXJwbHVtZTogW1xuICAgIHtcbiAgICAgIGlkOiAndXAnLFxuICAgICAgbGFiZWw6ICdMZXQgaXQgZmFsbCB1cCcsXG4gICAgICBoaW50OiAnQ2FsbSArMi4gT3BlbiB5b3VyIGhhbmQgYW5kIGxldCBnby4nLFxuICAgICAgZWZmZWN0OiAnY2FsbV9kZWVwJyxcbiAgICAgIGxpbmU6ICdZb3Ugb3BlbiB5b3VyIGhhbmQgYW5kIGxldCB0aGUgZmVhdGhlciBnby4gSXQgZmFsbHMgdXB3YXJkLCBhbmQgY29tZXMgYmFjayBkb3duIHRvIHlvdSBvZiBpdHMgb3duIGFjY29yZC4nLFxuICAgIH0sXG4gICAge1xuICAgICAgaWQ6ICd3ZWlnaHQnLFxuICAgICAgbGFiZWw6ICdMZW5kIGl0IHdlaWdodCcsXG4gICAgICBoaW50OiAnQ2FsbSArMSwgaXRzIERlZmVuY2UgZHJvcHMuJyxcbiAgICAgIGVmZmVjdDogJ3JldmVhbCcsXG4gICAgICBsaW5lOiAnWW91IHNldCBhIGZsYXQgc3RvbmUgaW4gaXRzIHBhbG0uIEl0IHRha2VzIHRoZSB3ZWlnaHQsIHN1cnByaXNlZCwgYW5kIHRoZSBsaWdodCBhcm1vdXIgb2YgaXQgbGllcyBvcGVuLicsXG4gICAgfSxcbiAgXSxcbiAgV2FuZGVyOiBbXG4gICAge1xuICAgICAgaWQ6ICdjaXJjbGUnLFxuICAgICAgbGFiZWw6ICdDaXJjbGUnLFxuICAgICAgaGludDogJ0NhbG0gKzIuIFdhbGsgaXRzIGNpcmNsZSB3aXRoIGl0LCBvbmNlLicsXG4gICAgICBlZmZlY3Q6ICdjYWxtX2RlZXAnLFxuICAgICAgbGluZTogJ1lvdSB3YWxrIHRoZSBjaXJjbGUgd2l0aCBpdCwgb25jZSwgYXQgeW91ciBvd24gcGFjZS4gSXQgbGV0cyB5b3Ugc2V0IGl0LCB3aGljaCBpdCBoYXMgbm90IGRvbmUgb24gdGhpcyBoaWxsIGluIHR3ZW50eSB5ZWFycy4nLFxuICAgIH0sXG4gICAge1xuICAgICAgaWQ6ICdzdGlsbF9haXInLFxuICAgICAgbGFiZWw6ICdTdGlsbCBhaXInLFxuICAgICAgaGludDogJ0NhbG0gKzEsIGl0cyBTcGVlZCBkcm9wcy4nLFxuICAgICAgZWZmZWN0OiAnc2xvdycsXG4gICAgICBsaW5lOiAnWW91IHN0YW5kIGluIHRoZSBtaWRkbGUgb2YgdGhlIGhpbGwgYW5kIHJlZnVzZSB0byBtb3ZlLiBJdCBoYXMgdG8gc2xvdyB0byBzdGF5IG5lYXIgeW91LCBhbmQgaXRzIGNpcmNsaW5nIHB1bGxzIGluIHRpZ2h0LicsXG4gICAgfSxcbiAgXSxcbn07XG4iXSwibWFwcGluZ3MiOiJBQUdPLGFBQU0sWUFBOEM7QUFBQSxFQUN6RCxTQUFTO0FBQUEsSUFDUDtBQUFBLE1BQ0UsSUFBSTtBQUFBLE1BQ0osT0FBTztBQUFBLE1BQ1AsTUFBTTtBQUFBLE1BQ04sUUFBUTtBQUFBLE1BQ1IsTUFBTTtBQUFBLElBQ1I7QUFBQSxJQUNBO0FBQUEsTUFDRSxJQUFJO0FBQUEsTUFDSixPQUFPO0FBQUEsTUFDUCxNQUFNO0FBQUEsTUFDTixRQUFRO0FBQUEsTUFDUixNQUFNO0FBQUEsSUFDUjtBQUFBLEVBQ0Y7QUFBQSxFQUNBLFlBQVk7QUFBQSxJQUNWO0FBQUEsTUFDRSxJQUFJO0FBQUEsTUFDSixPQUFPO0FBQUEsTUFDUCxNQUFNO0FBQUEsTUFDTixRQUFRO0FBQUEsTUFDUixNQUFNO0FBQUEsSUFDUjtBQUFBLElBQ0E7QUFBQSxNQUNFLElBQUk7QUFBQSxNQUNKLE9BQU87QUFBQSxNQUNQLE1BQU07QUFBQSxNQUNOLFFBQVE7QUFBQSxNQUNSLE1BQU07QUFBQSxJQUNSO0FBQUEsRUFDRjtBQUFBLEVBQ0EsV0FBVztBQUFBLElBQ1Q7QUFBQSxNQUNFLElBQUk7QUFBQSxNQUNKLE9BQU87QUFBQSxNQUNQLE1BQU07QUFBQSxNQUNOLFFBQVE7QUFBQSxNQUNSLE1BQU07QUFBQSxJQUNSO0FBQUEsSUFDQTtBQUFBLE1BQ0UsSUFBSTtBQUFBLE1BQ0osT0FBTztBQUFBLE1BQ1AsTUFBTTtBQUFBLE1BQ04sUUFBUTtBQUFBLE1BQ1IsTUFBTTtBQUFBLElBQ1I7QUFBQSxFQUNGO0FBQUEsRUFDQSxTQUFTO0FBQUEsSUFDUDtBQUFBLE1BQ0UsSUFBSTtBQUFBLE1BQ0osT0FBTztBQUFBLE1BQ1AsTUFBTTtBQUFBLE1BQ04sUUFBUTtBQUFBLE1BQ1IsTUFBTTtBQUFBLElBQ1I7QUFBQSxJQUNBO0FBQUEsTUFDRSxJQUFJO0FBQUEsTUFDSixPQUFPO0FBQUEsTUFDUCxNQUFNO0FBQUEsTUFDTixRQUFRO0FBQUEsTUFDUixNQUFNO0FBQUEsSUFDUjtBQUFBLEVBQ0Y7QUFBQSxFQUNBLFdBQVc7QUFBQSxJQUNUO0FBQUEsTUFDRSxJQUFJO0FBQUEsTUFDSixPQUFPO0FBQUEsTUFDUCxNQUFNO0FBQUEsTUFDTixRQUFRO0FBQUEsTUFDUixNQUFNO0FBQUEsSUFDUjtBQUFBLElBQ0E7QUFBQSxNQUNFLElBQUk7QUFBQSxNQUNKLE9BQU87QUFBQSxNQUNQLE1BQU07QUFBQSxNQUNOLFFBQVE7QUFBQSxNQUNSLE1BQU07QUFBQSxJQUNSO0FBQUEsRUFDRjtBQUFBLEVBQ0EsV0FBVztBQUFBLElBQ1Q7QUFBQSxNQUNFLElBQUk7QUFBQSxNQUNKLE9BQU87QUFBQSxNQUNQLE1BQU07QUFBQSxNQUNOLFFBQVE7QUFBQSxNQUNSLE1BQU07QUFBQSxJQUNSO0FBQUEsSUFDQTtBQUFBLE1BQ0UsSUFBSTtBQUFBLE1BQ0osT0FBTztBQUFBLE1BQ1AsTUFBTTtBQUFBLE1BQ04sUUFBUTtBQUFBLE1BQ1IsTUFBTTtBQUFBLElBQ1I7QUFBQSxFQUNGO0FBQUEsRUFDQSxTQUFTO0FBQUEsSUFDUDtBQUFBLE1BQ0UsSUFBSTtBQUFBLE1BQ0osT0FBTztBQUFBLE1BQ1AsTUFBTTtBQUFBLE1BQ04sUUFBUTtBQUFBLE1BQ1IsTUFBTTtBQUFBLElBQ1I7QUFBQSxJQUNBO0FBQUEsTUFDRSxJQUFJO0FBQUEsTUFDSixPQUFPO0FBQUEsTUFDUCxNQUFNO0FBQUEsTUFDTixRQUFRO0FBQUEsTUFDUixNQUFNO0FBQUEsSUFDUjtBQUFBLEVBQ0Y7QUFBQSxFQUNBLFVBQVU7QUFBQSxJQUNSO0FBQUEsTUFDRSxJQUFJO0FBQUEsTUFDSixPQUFPO0FBQUEsTUFDUCxNQUFNO0FBQUEsTUFDTixRQUFRO0FBQUEsTUFDUixNQUFNO0FBQUEsSUFDUjtBQUFBLElBQ0E7QUFBQSxNQUNFLElBQUk7QUFBQSxNQUNKLE9BQU87QUFBQSxNQUNQLE1BQU07QUFBQSxNQUNOLFFBQVE7QUFBQSxNQUNSLE1BQU07QUFBQSxJQUNSO0FBQUEsRUFDRjtBQUFBLEVBQ0EsV0FBVztBQUFBLElBQ1Q7QUFBQSxNQUNFLElBQUk7QUFBQSxNQUNKLE9BQU87QUFBQSxNQUNQLE1BQU07QUFBQSxNQUNOLFFBQVE7QUFBQSxNQUNSLE1BQU07QUFBQSxJQUNSO0FBQUEsSUFDQTtBQUFBLE1BQ0UsSUFBSTtBQUFBLE1BQ0osT0FBTztBQUFBLE1BQ1AsTUFBTTtBQUFBLE1BQ04sUUFBUTtBQUFBLE1BQ1IsTUFBTTtBQUFBLElBQ1I7QUFBQSxFQUNGO0FBQUEsRUFDQSxXQUFXO0FBQUEsSUFDVDtBQUFBLE1BQ0UsSUFBSTtBQUFBLE1BQ0osT0FBTztBQUFBLE1BQ1AsTUFBTTtBQUFBLE1BQ04sUUFBUTtBQUFBLE1BQ1IsTUFBTTtBQUFBLElBQ1I7QUFBQSxJQUNBO0FBQUEsTUFDRSxJQUFJO0FBQUEsTUFDSixPQUFPO0FBQUEsTUFDUCxNQUFNO0FBQUEsTUFDTixRQUFRO0FBQUEsTUFDUixNQUFNO0FBQUEsSUFDUjtBQUFBLEVBQ0Y7QUFBQSxFQUNBLFdBQVc7QUFBQSxJQUNUO0FBQUEsTUFDRSxJQUFJO0FBQUEsTUFDSixPQUFPO0FBQUEsTUFDUCxNQUFNO0FBQUEsTUFDTixRQUFRO0FBQUEsTUFDUixNQUFNO0FBQUEsSUFDUjtBQUFBLElBQ0E7QUFBQSxNQUNFLElBQUk7QUFBQSxNQUNKLE9BQU87QUFBQSxNQUNQLE1BQU07QUFBQSxNQUNOLFFBQVE7QUFBQSxNQUNSLE1BQU07QUFBQSxJQUNSO0FBQUEsRUFDRjtBQUFBLEVBQ0EsWUFBWTtBQUFBLElBQ1Y7QUFBQSxNQUNFLElBQUk7QUFBQSxNQUNKLE9BQU87QUFBQSxNQUNQLE1BQU07QUFBQSxNQUNOLFFBQVE7QUFBQSxNQUNSLE1BQU07QUFBQSxJQUNSO0FBQUEsSUFDQTtBQUFBLE1BQ0UsSUFBSTtBQUFBLE1BQ0osT0FBTztBQUFBLE1BQ1AsTUFBTTtBQUFBLE1BQ04sUUFBUTtBQUFBLE1BQ1IsTUFBTTtBQUFBLElBQ1I7QUFBQSxFQUNGO0FBQUEsRUFDQSxVQUFVO0FBQUEsSUFDUjtBQUFBLE1BQ0UsSUFBSTtBQUFBLE1BQ0osT0FBTztBQUFBLE1BQ1AsTUFBTTtBQUFBLE1BQ04sUUFBUTtBQUFBLE1BQ1IsTUFBTTtBQUFBLElBQ1I7QUFBQSxJQUNBO0FBQUEsTUFDRSxJQUFJO0FBQUEsTUFDSixPQUFPO0FBQUEsTUFDUCxNQUFNO0FBQUEsTUFDTixRQUFRO0FBQUEsTUFDUixNQUFNO0FBQUEsSUFDUjtBQUFBLEVBQ0Y7QUFBQSxFQUNBLFlBQVk7QUFBQSxJQUNWO0FBQUEsTUFDRSxJQUFJO0FBQUEsTUFDSixPQUFPO0FBQUEsTUFDUCxNQUFNO0FBQUEsTUFDTixRQUFRO0FBQUEsTUFDUixNQUFNO0FBQUEsSUFDUjtBQUFBLElBQ0E7QUFBQSxNQUNFLElBQUk7QUFBQSxNQUNKLE9BQU87QUFBQSxNQUNQLE1BQU07QUFBQSxNQUNOLFFBQVE7QUFBQSxNQUNSLE1BQU07QUFBQSxJQUNSO0FBQUEsRUFDRjtBQUFBLEVBQ0EsVUFBVTtBQUFBLElBQ1I7QUFBQSxNQUNFLElBQUk7QUFBQSxNQUNKLE9BQU87QUFBQSxNQUNQLE1BQU07QUFBQSxNQUNOLFFBQVE7QUFBQSxNQUNSLE1BQU07QUFBQSxJQUNSO0FBQUEsSUFDQTtBQUFBLE1BQ0UsSUFBSTtBQUFBLE1BQ0osT0FBTztBQUFBLE1BQ1AsTUFBTTtBQUFBLE1BQ04sUUFBUTtBQUFBLE1BQ1IsTUFBTTtBQUFBLElBQ1I7QUFBQSxFQUNGO0FBQUEsRUFDQSxhQUFhO0FBQUEsSUFDWDtBQUFBLE1BQ0UsSUFBSTtBQUFBLE1BQ0osT0FBTztBQUFBLE1BQ1AsTUFBTTtBQUFBLE1BQ04sUUFBUTtBQUFBLE1BQ1IsTUFBTTtBQUFBLElBQ1I7QUFBQSxJQUNBO0FBQUEsTUFDRSxJQUFJO0FBQUEsTUFDSixPQUFPO0FBQUEsTUFDUCxNQUFNO0FBQUEsTUFDTixRQUFRO0FBQUEsTUFDUixNQUFNO0FBQUEsSUFDUjtBQUFBLEVBQ0Y7QUFBQSxFQUNBLFFBQVE7QUFBQSxJQUNOO0FBQUEsTUFDRSxJQUFJO0FBQUEsTUFDSixPQUFPO0FBQUEsTUFDUCxNQUFNO0FBQUEsTUFDTixRQUFRO0FBQUEsTUFDUixNQUFNO0FBQUEsSUFDUjtBQUFBLElBQ0E7QUFBQSxNQUNFLElBQUk7QUFBQSxNQUNKLE9BQU87QUFBQSxNQUNQLE1BQU07QUFBQSxNQUNOLFFBQVE7QUFBQSxNQUNSLE1BQU07QUFBQSxJQUNSO0FBQUEsRUFDRjtBQUNGOyIsIm5hbWVzIjpbXX0=

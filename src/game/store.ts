@@ -10,6 +10,7 @@ import {
 } from './creatures';
 import { canFuse, fuseKeepers, missingKeepers } from './legendaries';
 import { HAND_PLAY_PARTY, handPlayAllowed, handPlayLevelFor, storyLevelFor } from './handPlay';
+import { countTrainersBeaten } from './journal';
 import type { Creature } from './creature';
 import {
   clearStatus,
@@ -3093,6 +3094,15 @@ export class Game {
    * on that, so this is the record the story reads for its Tide step. */
   tideCaught(): number {
     return this.s.caught.filter((id) => getSpecies(id).types.includes('Tide')).length;
+  }
+
+  /**
+   * 0.76.260: the journal's own trainer count, read straight from the campaign's list. The aim `trainers-all` asks for every
+   * trainer on the road, so the hand play reads the same number the journal shows, not the count of `beat_` keys (which also
+   * holds wardens and keepers).
+   */
+  trainersBeaten(): number {
+    return countTrainersBeaten(this.s.flags);
   }
 
   /** 0.76.259: the Volt partner, the answer to a Gale warden. A type the chart says lands x2 on Gale. */
