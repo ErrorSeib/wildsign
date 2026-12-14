@@ -658,9 +658,9 @@ async function chainTen() {
   note(`   fight step set: ${await g(() => window.__game.s.flags.questRidgeFight === true)}`);
   // 5. The catch: a Charhide from the ridge grass, weakened, then thrown at.
   await healUp('before the catch');
-  // 0.76.260: the ridge carries no Charhide, and neither does the far moor gate (its table is Thistlewick, Boughbeast, Coilit,
-  // Ashling). Ashgate's grass holds Charhide at L13-15, so that is where a player would look. The aim and the table are untouched.
-  const caught = await catchSpecies('ashgate', 'Charhide', 'questRidgeCaught');
+  // 0.76.260: neither the ridge nor the far moor gate carries a Charhide. The foundry yard lists it at weight 14 in a smaller
+  // table, so that is where a player would look. The aim, the table and the weights are untouched.
+  const caught = await catchSpecies('foundry_yard', 'Charhide', 'questRidgeCaught');
   note(`   catch step set: ${caught && (await g(() => window.__game.s.flags.questRidgeCaught === true))}`);
   for (let i = 0; i < 6; i += 1) {
     if (!(await g(() => !!window.__game.dialog))) break;
@@ -1168,8 +1168,33 @@ async function restockIfLow(where, target = 12) {
   return now;
 }
 
+/**
+ * 0.76.260: a dialog left open after a warp eats every key press, which is what gave the foundry yard zero landings. The walk
+ * clears the panel and waits for the world before it steps.
+ */
+async function freeToWalk(where) {
+  for (let i = 0; i < 20; i += 1) {
+    const st = await g(() => ({
+      screen: window.__game.screen,
+      menu: window.__game.menu,
+      dialog: !!window.__game.dialog,
+      battle: !!window.__game.battle,
+    }));
+    if (st.dialog) {
+      await press('Space');
+      await sleep(140);
+      continue;
+    }
+    if (st.screen === 'world' && st.menu === 'none' && !st.battle) return true;
+    await sleep(140);
+  }
+  note(`   ${where}: not free to walk after twenty tries`);
+  return false;
+}
+
 async function catchSpecies(zone, species, flag, stopWhen = null) {
   await restockIfLow(`before the ${species} catch`);
+  await freeToWalk(`before the ${species} catch`);
   const patches = await g((z) => {
     const m = window.__game;
     if (m.zoneId !== z) m.doWarp(z, 6, 6);
@@ -1229,6 +1254,8 @@ async function catchSpecies(zone, species, flag, stopWhen = null) {
       window.__game.doWarp(a.zone, a.x, a.y);
     }, { zone, x: patch[0].x, y: patch[0].y });
     await sleep(400);
+    // 0.76.260: the warp can leave a panel open, and a panel eats the arrow keys.
+    await freeToWalk(`patch ${pi + 1}`);
 
     // A short path over the patch: row by row, snaking, so no tile is walked twice.
     const rows = {};
@@ -1256,7 +1283,7 @@ async function catchSpecies(zone, species, flag, stopWhen = null) {
     const grassKeys = new Set(patch.map((t) => `${t.x},${t.y}`));
     const KEYS = ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'];
     const BACK = { ArrowRight: 'ArrowLeft', ArrowLeft: 'ArrowRight', ArrowDown: 'ArrowUp', ArrowUp: 'ArrowDown' };
-    const want = 24;
+    const want = 80;
     let landings = 0;
     let presses = 0;
     let turn = 0;
@@ -1319,6 +1346,7 @@ async function catchSpecies(zone, species, flag, stopWhen = null) {
           window.__game.doWarp(a.zone, a.x, a.y);
         }, { zone, x: t.x, y: t.y });
         await sleep(200);
+        await freeToWalk(`fallback tile ${t.x},${t.y}`);
         for (const k of ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft']) {
           await press(k);
           const off = await pos();

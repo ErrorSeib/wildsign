@@ -17,6 +17,9 @@
 - A rematch now starts from the party's own real level, the way a normal trainer fight does, with the tier's three levels on top.
   It used to add the tier to the trainer's own team alone, so a L100 party met a **L22** foe at tier 5. A tier still adds no rule
   of its own. Checks: a tier-5 rematch with a L100 party meets a foe above L100, and tier 1 starts three levels over the party.
+- The walk now clears a panel left open after a warp before it steps. A dialog eats every arrow key, which is what gave the
+  foundry yard zero landings; the walk proves the player is free (`screen`, `menu`, `dialog`, `battle`) and steps only then. The
+  Charhide chain goes to the foundry yard, which lists Charhide at weight 14, and a patch is swept for eighty landings.
 - The sweep now counts real landings: every press is read back with `pos()`, a blocked press is never counted, a step that
   leaves the patch comes straight back so its return is a landing, and each patch is swept for twenty-four landings instead of a
   fixed eight passes. A patch that cannot be entered at all is stepped from its own tiles, and restocking runs before each patch.
