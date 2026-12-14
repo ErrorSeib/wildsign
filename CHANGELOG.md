@@ -21,6 +21,8 @@
 - A move-learn offer is the one panel the game will not close on its own: it waits for a choice. The walk now takes the first
   offer, which is the one the hand-play party takes on its own level set. This is what left the foundry yard at two landings and
   the mold chain at sixteen minutes.
+- The hand-over clears an open wild fight and any panel before it reads the talk, and tries eight times instead of four.
+- A rare Cinderpup walks one patch of eighty landings, not two, so the mold chain stays under six minutes.
 - The catch reads what the zone asks for its party (`setHandPlayLevel`), so the yard's Charhide meets a party of its own band
   instead of one that reads 101 against every throw. `ten` proves it: wild Charhide at 72 landings, caught, step set true, 152 s.
 - The walk closes the panel after a warp with the game's own `advanceDialog`, both before a sweep and again whenever a panel

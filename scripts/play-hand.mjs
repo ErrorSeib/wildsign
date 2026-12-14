@@ -669,8 +669,10 @@ async function chainTen() {
   await healUp('before the hand-over');
   // 6. The reward.
   let words = 'none';
-  for (let t = 0; t < 4 && words === 'none'; t += 1) {
-    if ((await phase()) !== 'none') {
+  for (let t = 0; t < 8 && words === 'none'; t += 1) {
+    // 0.76.260: an open wild fight, or a panel with a choice, leaves the talk unread. Clear both before it.
+    await freeToWalk(`hand-over ${t}`);
+    if ((await phase()) !== 'none' || (await g(() => !!window.__game.battle))) {
       note(`   hand-over ${t}: a wild fight is open on the walk; winning it`);
       await fightToEnd(120);
       await sleep(400);
@@ -759,8 +761,10 @@ async function chainEleven() {
   await healUp('after the keeper');
   note(`   fight step set: ${await g(() => window.__game.s.flags.questRidgeRoadFight === true)}`);
   let words = 'none';
-  for (let t = 0; t < 4 && words === 'none'; t += 1) {
-    if ((await phase()) !== 'none') {
+  for (let t = 0; t < 8 && words === 'none'; t += 1) {
+    // 0.76.260: an open wild fight, or a panel with a choice, leaves the talk unread. Clear both before it.
+    await freeToWalk(`hand-over ${t}`);
+    if ((await phase()) !== 'none' || (await g(() => !!window.__game.battle))) {
       note(`   hand-over ${t}: a wild fight is open on the walk; winning it`);
       await fightToEnd(120);
       await sleep(400);
@@ -1421,7 +1425,8 @@ async function playOldChain(spec) {
       if (step.k === 'walk') {
         await walkSpot(step.zone ?? spec.zone, step.spot, flag);
       } else if (step.k === 'catch') {
-        await catchSpecies(step.zone ?? spec.zone, step.species, flag);
+        // 0.76.260: the yard's two patches cost six and a half minutes, so a rare Cinderpup walks one patch of eighty.
+        await catchSpecies(step.zone ?? spec.zone, step.species, flag, null, step.species === 'Cinderpup' ? 1 : 99);
       } else if (step.k === 'fight') {
         const words = await talkObject(step.zone ?? spec.zone, step.who);
         if ((await phase()) !== 'none') {
