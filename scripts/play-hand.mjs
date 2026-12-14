@@ -666,11 +666,22 @@ async function chainTen() {
     if (!(await g(() => !!window.__game.dialog))) break;
     await press('Space');
   }
+  // 0.76.260: the salter waits on the ridge, and the catch walks the yard, so the walk goes back to him before the talk.
+  await g((a) => window.__game.doWarp('far_moor_ridge', a.x, a.y), { x: salter.x, y: salter.y + 1 });
+  await sleep(450);
+  await freeToWalk('back on the ridge');
   await healUp('before the hand-over');
   // 6. The reward.
   let words = 'none';
   for (let t = 0; t < 8 && words === 'none'; t += 1) {
-    // 0.76.260: an open wild fight, or a panel with a choice, leaves the talk unread. Clear both before it.
+    // 0.76.260: an open wild fight, or a panel with a choice, leaves the talk unread. Clear both before it. The fight's own
+    // over screen stays in `battle` until a press closes it, and the talk reads nothing until it does.
+    if ((await g(() => window.__game.screen)) === 'battle') {
+      for (let k = 0; k < 8 && (await g(() => window.__game.screen)) === 'battle'; k += 1) {
+        await press('Space');
+        await sleep(150);
+      }
+    }
     await freeToWalk(`hand-over ${t}`);
     if ((await phase()) !== 'none' || (await g(() => !!window.__game.battle))) {
       note(`   hand-over ${t}: a wild fight is open on the walk; winning it`);
@@ -680,6 +691,12 @@ async function chainTen() {
       await healUp('before the talk again');
     }
     words = await talkAt(salter);
+    // 0.76.260: a move-learn offer opens on the walk and reads as words. Take it, then ask again.
+    if (/wants to learn/i.test(words)) {
+      await freeToWalk('hand-over learn offer');
+      words = 'none';
+      continue;
+    }
     if (words === 'none') {
       await clearDialog();
       await sleep(400);
@@ -762,7 +779,14 @@ async function chainEleven() {
   note(`   fight step set: ${await g(() => window.__game.s.flags.questRidgeRoadFight === true)}`);
   let words = 'none';
   for (let t = 0; t < 8 && words === 'none'; t += 1) {
-    // 0.76.260: an open wild fight, or a panel with a choice, leaves the talk unread. Clear both before it.
+    // 0.76.260: an open wild fight, or a panel with a choice, leaves the talk unread. Clear both before it. The fight's own
+    // over screen stays in `battle` until a press closes it, and the talk reads nothing until it does.
+    if ((await g(() => window.__game.screen)) === 'battle') {
+      for (let k = 0; k < 8 && (await g(() => window.__game.screen)) === 'battle'; k += 1) {
+        await press('Space');
+        await sleep(150);
+      }
+    }
     await freeToWalk(`hand-over ${t}`);
     if ((await phase()) !== 'none' || (await g(() => !!window.__game.battle))) {
       note(`   hand-over ${t}: a wild fight is open on the walk; winning it`);
@@ -1353,6 +1377,9 @@ async function catchSpecies(zone, species, flag, stopWhen = null) {
         catching = null;
         return true;
       }
+      // 0.76.260: an open fight leaves the page in `battle`, where the arrow keys do nothing. The bench read nine landings
+      // of eighty on a patch the fight had taken over, so the sweep now leaves an open fight before it steps.
+      if ((await g(() => window.__game.screen)) === 'battle') await fleeQuick(`patch ${pi + 1} open fight`);
       // 0.76.260: a panel can open mid-sweep, and then every press is eaten. Clear it before the step, not after.
       const busy = await g(() => ({ d: !!window.__game.dialog, b: !!window.__game.battle }));
       if (busy.d && !busy.b) await freeToWalk(`patch ${pi + 1} mid-sweep`);
