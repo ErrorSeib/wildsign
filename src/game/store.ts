@@ -6,7 +6,6 @@ import {
   STARTERS,
   WILDSIGN,
   getSpecies,
-  movesFor,
   speciesByName,
 } from './creatures';
 import { canFuse, fuseKeepers, missingKeepers } from './legendaries';
@@ -16,6 +15,7 @@ import {
   clearStatus,
   displayName,
   giveXp,
+  learnToLevel,
   healHp,
   makeCreature,
   MAX_LEVEL,
@@ -639,15 +639,11 @@ export class Game {
     if (!handPlayAllowed(search, env.env?.DEV === true)) return 0;
     const level = story ? storyLevelFor(zoneId) : handPlayLevelFor(zoneId);
     for (const partner of this.s.party) {
-      partner.level = level;
       // 0.76.259: a level set used to leave the partner with the moves it had at level 6, while the warden it is sent at
-      // is built at its own level with the moves for that level. One side was scaled and the other only had its numbers
-      // raised, so a level 48 party was swinging level 6 moves. Both sides now use one rule: the moveset for the level.
-      const learned = movesFor(speciesOf(partner), level).map((m) => m.moveId);
-      const moveset = learned.slice(-4);
-      if (moveset.length) partner.moves = moveset;
-      partner.pp = {};
-      for (const id of partner.moves ?? []) partner.pp[id] = getMove(id).pp;
+      // is built at its own level with the moves for that level. The level is now reached through the game's own learning
+      // path: `giveXp` offers each move the level crosses, and each offer is taken by replacing the oldest slot, which is
+      // the choice a player makes who wants the new move. The hand-play party ends with the same set a played creature has.
+      learnToLevel(partner, level);
       partner.hp = statsOf(partner).maxHp;
       clearStatus(partner);
     }

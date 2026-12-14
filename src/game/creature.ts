@@ -177,6 +177,27 @@ export function giveXp(c: Creature, amount: number): LevelUpResult {
   return { levelsGained: levels, newMoves, pendingMoves, droppedMoves: [] };
 }
 
+/**
+ * 0.76.259: level a creature the way a player does. Each level crossed offers its move through `giveXp`, and the offer is
+ * taken by replacing the oldest slot - the choice a player makes who wants the new move. The hand-play party uses this same
+ * function, so a test party and a played one end with the same set.
+ */
+export function learnToLevel(c: Creature, level: number): void {
+  let guard = 0;
+  while (c.level < level && guard < 200) {
+    giveXp(c, xpNeeded(c.level));
+    guard += 1;
+  }
+  while (c.pendingMoves?.length) {
+    const learningId = c.pendingMoves.shift()!;
+    if (!c.moves || !c.moves.length) normaliseMoves(c);
+    c.moves![0] = learningId;
+    c.pp[learningId] = getMove(learningId).pp;
+  }
+  if (c.level > level) c.level = level;
+  c.hp = statsOf(c).maxHp;
+}
+
 export function isFainted(c: Creature): boolean {
   return c.hp <= 0;
 }

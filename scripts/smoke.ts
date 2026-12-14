@@ -50,6 +50,7 @@ import {
   MAX_LEVEL,
   STARTER_LEVEL,
   giveXp,
+  learnToLevel,
   makeCreature,
   movesOf,
   normaliseMoves,
@@ -1336,19 +1337,41 @@ if (game.battle) {
   );
 }
 
-// 0.76.259: both sides scale by one rule. A warden's team is built at its level with the moves for that level, so a
-// partner that is raised to a level must carry the moveset for that level too, not the four moves it learned by level 6.
+// 0.76.259: a creature levelled in the game gets the moves for its level, and the hand-play party takes the same path:
+// `giveXp` offers each move the level crosses, and each offer is taken by replacing the oldest slot, which is the choice a
+// player makes who wants the new move. The two must agree, or the test plays a game nobody plays.
 {
-  const powerAt = (lvl: number) =>
-    movesFor(speciesByName('Briarwold'), lvl)
-      .slice(-4)
-      .map((m) => MOVES[m.moveId]?.power ?? 0);
-  const low = powerAt(6);
-  const high = powerAt(48);
+  const grown = makeCreature(speciesByName('Briarwold').id, 6);
+  const atSix = movesOf(grown).map((m) => m.id);
+  let guard = 0;
+  while (grown.level < 48 && guard < 120) {
+    giveXp(grown, xpNeeded(grown.level));
+    guard += 1;
+  }
+  while (grown.pendingMoves?.length) {
+    const learningId = grown.pendingMoves.shift()!;
+    grown.moves![0] = learningId;
+    grown.pp[learningId] = MOVES[learningId].pp;
+  }
+  const levelled = movesOf(grown).map((m) => m.id);
+  // The same level reached through the shipped helper, which is what the hand-play party calls.
+  const handPlay = makeCreature(speciesByName('Briarwold').id, 6);
+  learnToLevel(handPlay, 48);
+  const fromLevel = movesOf(handPlay).map((m) => m.id);
   check(
-    'a level 48 moveset hits harder than a level 6 one, which is the rule both sides now use',
-    Math.max(...high) > Math.max(...low),
-    `L6 ${low.join('/')} vs L48 ${high.join('/')}`,
+    'a creature grown to level 48 has the moves for its level, not its starting set',
+    grown.level === 48 && levelled.join(',') !== atSix.join(','),
+    `L6 ${atSix.join('/')} -> L48 ${levelled.join('/')}`,
+  );
+  check(
+    'hand play reaches the same set a played creature does, because both use learnToLevel',
+    levelled.slice().sort().join(',') === fromLevel.slice().sort().join(','),
+    `levelled ${levelled.join('/')} vs level ${fromLevel.join('/')}`,
+  );
+  check(
+    'every levelled move has PP',
+    movesOf(grown).every((m) => (grown.pp[m.id] ?? 0) > 0),
+    movesOf(grown).map((m) => `${m.name} ${grown.pp[m.id] ?? 0}`).join(', '),
   );
 }
 

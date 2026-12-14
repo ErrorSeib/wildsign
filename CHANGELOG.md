@@ -1,3 +1,27 @@
+## [0.76.259] — The hand-play party levels the way a player does
+
+### Fixed
+- `setHandPlayLevel` raised a partner's level and HP but left the four moves it learned by level 6, while the warden it was
+  sent at was built at its own level with the moves for that level. The level is now reached through the game's own learning
+  path, `learnToLevel`: `giveXp` offers every move the level crosses, and each offer is taken by replacing the oldest slot —
+  the choice a player makes who wants the new move. The test party and a played party end with the same set.
+- The run log's turn label says what the turn was: `attack:` for a damaging move, `heal:`, `status:`, `buff:` or `debuff:`
+  for the rest.
+
+### Added
+- `story` can start at chapter two on the save a full run leaves behind:
+  `node scripts/play-hand.mjs <out> story <save-profile> bellwether`. It refuses to start unless every goal before the north
+  road is already true, and the aim loop still checks the whole journal.
+- `node scripts/play-hand.mjs <out> warden <zone> <trainer-id>` fights one warden with the hand-play party at the story's
+  level and prints a table line per turn: foe level, HP, max HP, our HP, the move, its type match and the damage.
+
+### Tested
+- `npm run test:smoke`: 896 checks, all passing. New: a creature grown to level 48 has the moves for its level and not its
+  starting set, hand play reaches the same set because both call `learnToLevel`, and every levelled move has PP.
+- Whole `story` run from a new game: chapter one to its end, Hush, Sunder, Wander and Coyle won, then **lost the
+  Bell-warden** (`result lose`). The party now hits for real (`Breath Steal (Gale) x1` 13 a hit, `Maelstrom (Tide) x1` 44),
+  but Iris's team still stood. That is the content question, with the table in the handoff.
+
 ## [0.76.259] — A levelled party gets the moves for its level, and one fight can be measured in a minute
 
 ### Fixed

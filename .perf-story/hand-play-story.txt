@@ -1,0 +1,895 @@
+0. starter: Rook offered choices, key 1 taken; hand-play party taken: L17, L17, L6
+   party level 10 for alder_hollow
+   hatch before the pick: "A hatch, rusted half-shut, set into the millrace wall. / It is humming. Not the wheel — the hatch itself, like a wasp in a jar. / Something under the town is awake, and it has been for a long time. / You should tell Rook."
+   Rook offered 4 partners; key 1 taken
+   party level 10 for millrace_path
+   juno says: "Finally, Hand! Rook gave you one too, did he? Let me see it. / I picked Emberling on purpose. Nothing personal."
+   turn 0: L10 31/undefined L10 32/undefined L10 32/undefined | foe Juno's Emberling 29/undefined
+   status: Spore Cloud (Verdant) x0.5 on Juno's Emberling at 29
+   damage: Juno's Emberling 29 -> 26 (-3)
+   status: Spore Cloud (Verdant) x0.5 on Juno's Emberling at 26
+   status: Lulling Gale (Gale) x0.5 on Juno's Emberling at 26
+   damage: Juno's Emberling 26 -> 23 (-3)
+   status: Lulling Gale (Gale) x0.5 on Juno's Emberling at 23
+   status: Spore Cloud (Verdant) x0.5 on Juno's Emberling at 23
+   damage: Juno's Emberling 23 -> 20 (-3)
+   status: Spore Cloud (Verdant) x0.5 on Juno's Emberling at 20
+   damage: Juno's Emberling 20 -> 17 (-3)
+   status: Spore Cloud (Verdant) x0.5 on Juno's Emberling at 17
+   damage: Juno's Emberling 17 -> 14 (-3)
+   the drink did not land: 1 -> 1 | "You used one Salve!"
+   drank Salve: hp 1 -> 9 of 32 | "You used one Salve!"
+   turn 25: L10 0/undefined L10 0/undefined L10 9/undefined | foe Juno's Emberling 8/undefined
+   drank Salve: hp 9 -> 19 of 32 | "You used one Salve!"
+   status: Spore Cloud (Verdant) x0.5 on Juno's Emberling at 5
+   damage: Juno's Emberling 5 -> 2 (-3)
+   the drink did not land: 2 -> ? | "You used one Salve!"
+   juno fight: log > move > log > move > log > next partner > move > log > move > log > next partner > move > log > move > log > move > log > drank Salve > move > log > move | result none
+   rest (after Juno): party 0/0/12 -> 34/32/31
+   party level 10 for alder_hollow
+   Rook after Juno: "You beat her. Good. She needed it more than you did. / Here. The Hollow Sigil. It was mine when I was your age, and it has been sitting in a drawer feeling sorry for itself. / There are eight of those in Vespera. Eight Warden houses, eight sigils, and a road north that the Ashguild has shut. / Take five more orbs, and this. A Warden Seal — a last resort, and it does not miss, so do not spend it on something that does not matter. / And listen — devices are not the only thing that catches an Undermon. Being worth following is the other thing. / That is the whole of stage one, Hand. The road to Slagmoor opens in stage two."
+   6 grass patch(es) in millrace_path: 22, 20, 20, 7, 6, 6 tiles
+   patch 1 of 6: 22 tiles
+   rest (before sweep 1 of patch 1): party 32/32/31 -> 32/32/31
+   grass sweep 1 for Spriglet (22 tiles)
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31 -> 32/32/31
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31 -> 32/32/31
+   Wild Spriglet on the walk; going for the catch, not the win
+   levels: ours 10, foe 7, gap 3, foe max 25, hold back false
+   attack: Sprout Tap (Verdant) x1 on Wild Spriglet at 25
+   turn: move; foe 25 -> 15
+   weakened Wild Spriglet to 15/25
+   device thrown at Wild Spriglet: You used one Field Orb!
+   rest (after the fight on the walk): party 28/32/31/15 -> 32/32/31/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25 -> 32/32/31/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25 -> 32/32/31/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25 -> 32/32/31/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25 -> 32/32/31/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25 -> 32/32/31/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25 -> 32/32/31/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25 -> 32/32/31/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25 -> 32/32/31/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25 -> 32/32/31/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25 -> 32/32/31/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25 -> 32/32/31/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25 -> 32/32/31/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25 -> 32/32/31/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25 -> 32/32/31/25
+   sweep 1: Got away safely!
+   rest (after the fight on sweep 1): party 32/32/31/25 -> 32/32/31/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25 -> 32/32/31/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25 -> 32/32/31/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25 -> 32/32/31/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25 -> 32/32/31/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25 -> 32/32/31/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25 -> 32/32/31/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25 -> 32/32/31/25
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 30/32/31/25 -> 32/32/31/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25 -> 32/32/31/25
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 27/32/31/25 -> 32/32/31/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25 -> 32/32/31/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25 -> 32/32/31/25
+   sweep 1: Got away safely!
+   rest (after the fight on sweep 1): party 32/32/31/25 -> 32/32/31/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25 -> 32/32/31/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25 -> 32/32/31/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25 -> 32/32/31/25
+   rest (before sweep 2 of patch 1): party 32/32/31/25 -> 32/32/31/25
+   grass sweep 2 for Spriglet (22 tiles)
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25 -> 32/32/31/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25 -> 32/32/31/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25 -> 32/32/31/25
+   Wild Spriglet on the walk; going for the catch, not the win
+   levels: ours 10, foe 7, gap 3, foe max 25, hold back false
+   attack: Sprout Tap (Verdant) x1 on Wild Spriglet at 25
+   turn: move; foe 25 -> 11
+   weakened Wild Spriglet to 11/25
+   device thrown at Wild Spriglet: You used one Field Orb!
+   device thrown at Wild Spriglet: You used one Field Orb!
+   rest (after the fight on the walk): party 18/32/31/25/11 -> 32/32/31/25/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25/25 -> 32/32/31/25/25
+   walk: Couldn't get away!
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 26/32/31/25/25 -> 32/32/31/25/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25/25 -> 32/32/31/25/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25/25 -> 32/32/31/25/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25/25 -> 32/32/31/25/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25/25 -> 32/32/31/25/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25/25 -> 32/32/31/25/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25/25 -> 32/32/31/25/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25/25 -> 32/32/31/25/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25/25 -> 32/32/31/25/25
+   sweep 2: Got away safely!
+   rest (after the fight on sweep 2): party 32/32/31/25/25 -> 32/32/31/25/25
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25/25 -> 32/32/31/25/25
+   Wild Spriglet on the walk; going for the catch, not the win
+   levels: ours 10, foe 6, gap 4, foe max 23, hold back false
+   attack: Sprout Tap (Verdant) x1 on Wild Spriglet at 23
+   turn: move; foe 23 -> 13
+   weakened Wild Spriglet to 13/23
+   device thrown at Wild Spriglet: You used one Field Orb!
+   device thrown at Wild Spriglet: You used one Field Orb!
+   device thrown at Wild Spriglet: You used one Field Orb!
+   rest (after the fight on the walk): party 12/32/31/25/25/13 -> 32/32/31/25/25/23
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25/25/23 -> 32/32/31/25/25/23
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25/25/23 -> 32/32/31/25/25/23
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25/25/23 -> 32/32/31/25/25/23
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25/25/23 -> 32/32/31/25/25/23
+   walk: Got away safely!
+   rest (after the fight on the walk): party 32/32/31/25/25/23 -> 32/32/31/25/25/23
+   the party is six; the sweep stops
+   catch 1 in alder_hollow: swept; party 6
+   party level 17 for far_moor_ridge
+   ridge_warden (talk 1): "The road is shut, and I am the lock."
+   turn 0: L17 47/undefined L17 47/undefined L17 45/undefined L17 47/undefined L17 47/undefined L17 47/undefined | foe Cass's Charhide 34/undefined
+   damage: Cass's Charhide 23 -> 34 (-0)
+   status: Spore Cloud (Verdant) x0.5 on Cass's Charhide at 34
+   damage: Cass's Charhide 34 -> 30 (-4)
+   status: Spore Cloud (Verdant) x0.5 on Cass's Charhide at 30
+   damage: Cass's Charhide 30 -> 26 (-4)
+   status: Spore Cloud (Verdant) x0.5 on Cass's Charhide at 26
+   damage: Cass's Charhide 26 -> 22 (-4)
+   damage: Cass's Charhide 22 -> 18 (-4)
+   attack: Feather Cut (Gale) x1 on Cass's Charhide at 18
+   damage: Cass's Charhide 18 -> 0 (-18)
+   damage: Cass's Breezlet 0 -> 32 (-0)
+   attack: Feather Cut (Gale) x1 on Cass's Breezlet at 32
+   damage: Cass's Breezlet 32 -> 7 (-25)
+   attack: Feather Cut (Gale) x1 on Cass's Breezlet at 7
+   damage: Cass's Breezlet 7 -> 0 (-7)
+   warden fight: log > move > log > move > log > move > log > swap to partner 2 > log > charge gold > log > charge gold > log > charge gold > log | result win
+   rest (after the Warden): party 7/31/47/49/49/49 -> 56/56/56/56/52/47
+   party level 16 for slagmoor_road
+   party level 16 for slagmoor_road
+   devices (keeper_hush visit 1): 7 in the bag, money 1300
+   devices bought at shop_seppa: 10; bag 7 -> 17, money 1300 -> 0
+   keeper_hush visit 1: 17 orbs in the bag, purse 0
+   rest (before keeper_hush visit 1): party 51/51/51/51/45/43 -> 51/51/51/51/45/43
+   keeper_hush visit 1: "The summit is quieter than it should be. No wind, no birds, not even the grass. / Hush is standing in the middle of it, and the quiet is coming off it in rings. / It looks at you the way a librarian looks at a cough."
+   keeper_hush: Wild Hush at 64, partner 1 lands x2, 17 devices in the bag
+   keeper_hush: partner in front lands x2, foe at 64
+   keeper_hush: Verdant Snare is tuned for Wild Hush (x1.6 catch)
+   levels: ours 16, foe 16, gap 0, foe max 64, hold back false
+   attack: Sprout Tap (Verdant) x2 on Wild Hush at 64
+   turn: move; foe 64 -> 51
+   attack: Sprout Tap (Verdant) x2 on Wild Hush at 51
+   turn: move; foe 51 -> 38
+   attack: Sprout Tap (Verdant) x2 on Wild Hush at 38
+   turn: move; foe 38 -> 25
+   hold back: the last hit took 7, so 25 minus one more would be too low; throwing instead
+   device 1 at Wild Hush: You used one Verdant Snare!
+   caught Wild Hush
+   keeper_hush catch: caught
+   rest (after keeper_hush visit 1): party 37/51/51/51/45/43 -> 51/51/51/51/45/43
+   party level 16 for slagmoor
+   party level 24 for cairn_hollow
+   the cairn: "A cairn of stacked slate, shoulder-high, worn smooth on every face but the top one. / The top stone has three hollows cut into it, each the size of a curled-up Undermon. / The Wardens cut their eight sigils out of whatever stood here first. This is the stump of it."
+   party level 32 for ashgate
+   rest (before serle): party 92/92/92/92/81/77 -> 92/92/92/92/81/77
+   serle (talk 1): "The bridge is shut. Orders are orders and the orders are Cassiel's. / But nobody said I could not test who is asking. Come on then."
+   turn 0: L32 92/undefined L32 92/undefined L32 92/undefined L32 92/undefined L32 81/undefined L32 77/undefined | foe Serle's Warblewing 72/undefined
+   damage: Serle's Warblewing 38 -> 72 (-0)
+   heal: Mend (Verdant) x0.5 on Serle's Warblewing at 72
+   heal: Mend (Verdant) x0.5 on Serle's Warblewing at 72
+   heal: Mend (Verdant) x0.5 on Serle's Warblewing at 72
+   heal: Mend (Verdant) x0.5 on Serle's Warblewing at 72
+   heal: Mend (Verdant) x0.5 on Serle's Warblewing at 72
+   heal: Mend (Verdant) x0.5 on Serle's Warblewing at 72
+   heal: Mend (Verdant) x0.5 on Serle's Warblewing at 72
+   heal: Mend (Verdant) x0.5 on Serle's Warblewing at 72
+   turn 25: L32 92/undefined L32 92/undefined L32 92/undefined L32 92/undefined L32 81/undefined L32 77/undefined | foe Serle's Warblewing 72/undefined
+   heal: Mend (Verdant) x0.5 on Serle's Warblewing at 72
+   heal: Mend (Verdant) x0.5 on Serle's Warblewing at 72
+   status: Spore Cloud (Verdant) x0.5 on Serle's Warblewing at 72
+   damage: Serle's Warblewing 72 -> 63 (-9)
+   status: Spore Cloud (Verdant) x0.5 on Serle's Warblewing at 63
+   damage: Serle's Warblewing 63 -> 54 (-9)
+   status: Spore Cloud (Verdant) x0.5 on Serle's Warblewing at 54
+   damage: Serle's Warblewing 54 -> 45 (-9)
+   damage: Serle's Warblewing 45 -> 36 (-9)
+   heal: Mend (Verdant) x0.5 on Serle's Warblewing at 36
+   damage: Serle's Warblewing 36 -> 27 (-9)
+   heal: Mend (Verdant) x0.5 on Serle's Warblewing at 27
+   damage: Serle's Warblewing 27 -> 18 (-9)
+   turn 50: L32 16/undefined L32 92/undefined L32 92/undefined L32 92/undefined L32 81/undefined L32 77/undefined | foe Serle's Warblewing 18/undefined
+   heal: Mend (Verdant) x0.5 on Serle's Warblewing at 18
+   damage: Serle's Warblewing 18 -> 9 (-9)
+   heal: Mend (Verdant) x0.5 on Serle's Warblewing at 9
+   damage: Serle's Warblewing 9 -> 0 (-9)
+   damage: Serle's Swoopclaw 0 -> 74 (-0)
+   heal: Mend (Verdant) x0.5 on Serle's Swoopclaw at 74
+   heal: Mend (Verdant) x0.5 on Serle's Swoopclaw at 74
+   heal: Mend (Verdant) x0.5 on Serle's Swoopclaw at 74
+   heal: Mend (Verdant) x0.5 on Serle's Swoopclaw at 74
+   heal: Mend (Verdant) x0.5 on Serle's Swoopclaw at 74
+   heal: Mend (Verdant) x0.5 on Serle's Swoopclaw at 74
+   turn 75: L32 16/undefined L32 74/undefined L32 92/undefined L32 92/undefined L32 81/undefined L32 77/undefined | foe Serle's Swoopclaw 74/undefined
+   status: Spore Cloud (Verdant) x0.5 on Serle's Swoopclaw at 74
+   damage: Serle's Swoopclaw 74 -> 65 (-9)
+   status: Spore Cloud (Verdant) x0.5 on Serle's Swoopclaw at 65
+   damage: Serle's Swoopclaw 65 -> 56 (-9)
+   the drink did not land: 16 -> 7 | "You used one Salve!"
+   damage: Serle's Swoopclaw 56 -> 38 (-18)
+   heal: Mend (Verdant) x0.5 on Serle's Swoopclaw at 38
+   damage: Serle's Swoopclaw 38 -> 29 (-9)
+   heal: Mend (Verdant) x0.5 on Serle's Swoopclaw at 29
+   damage: Serle's Swoopclaw 29 -> 20 (-9)
+   heal: Mend (Verdant) x0.5 on Serle's Swoopclaw at 20
+   damage: Serle's Swoopclaw 20 -> 11 (-9)
+   heal: Mend (Verdant) x0.5 on Serle's Swoopclaw at 11
+   damage: Serle's Swoopclaw 11 -> 2 (-9)
+   heal: Mend (Verdant) x0.5 on Serle's Swoopclaw at 2
+   damage: Serle's Swoopclaw 2 -> 0 (-2)
+   serle fight: log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > swap to partner 2 > log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > swap to partner 3 > log > move > log > move > log > move > log > move > log > move > log | result win
+   rest (after serle): party 24/15/81/100/85/83 -> 112/112/112/112/85/83
+   serle: beat_serle true
+   rest (before mira): party 112/112/112/112/85/83 -> 112/112/112/112/85/83
+   mira (talk 1): "You are Rook's, aren't you? He said you would come past. / Let me see what he gave you. Two of mine against whatever you have."
+   turn 0: L35 112/undefined L35 112/undefined L35 112/undefined L35 112/undefined L34 85/undefined L35 83/undefined | foe Mira's Chirpet 22/undefined
+   damage: Mira's Chirpet 0 -> 22 (-0)
+   heal: Mend (Verdant) x0.5 on Mira's Chirpet at 22
+   heal: Mend (Verdant) x0.5 on Mira's Chirpet at 22
+   heal: Mend (Verdant) x0.5 on Mira's Chirpet at 22
+   heal: Mend (Verdant) x0.5 on Mira's Chirpet at 22
+   heal: Mend (Verdant) x0.5 on Mira's Chirpet at 22
+   heal: Mend (Verdant) x0.5 on Mira's Chirpet at 22
+   heal: Mend (Verdant) x0.5 on Mira's Chirpet at 22
+   heal: Mend (Verdant) x0.5 on Mira's Chirpet at 22
+   turn 25: L35 102/undefined L35 112/undefined L35 112/undefined L35 112/undefined L34 85/undefined L35 83/undefined | foe Mira's Chirpet 22/undefined
+   heal: Mend (Verdant) x0.5 on Mira's Chirpet at 22
+   heal: Mend (Verdant) x0.5 on Mira's Chirpet at 22
+   status: Spore Cloud (Verdant) x0.5 on Mira's Chirpet at 22
+   damage: Mira's Chirpet 22 -> 20 (-2)
+   status: Spore Cloud (Verdant) x0.5 on Mira's Chirpet at 20
+   damage: Mira's Chirpet 20 -> 18 (-2)
+   status: Spore Cloud (Verdant) x0.5 on Mira's Chirpet at 18
+   damage: Mira's Chirpet 18 -> 16 (-2)
+   status: Spore Cloud (Verdant) x0.5 on Mira's Chirpet at 16
+   damage: Mira's Chirpet 16 -> 14 (-2)
+   status: Spore Cloud (Verdant) x0.5 on Mira's Chirpet at 14
+   damage: Mira's Chirpet 14 -> 12 (-2)
+   status: Spore Cloud (Verdant) x0.5 on Mira's Chirpet at 12
+   damage: Mira's Chirpet 12 -> 10 (-2)
+   turn 50: L35 38/undefined L35 112/undefined L35 112/undefined L35 112/undefined L34 85/undefined L35 83/undefined | foe Mira's Chirpet 10/undefined
+   status: Spore Cloud (Verdant) x0.5 on Mira's Chirpet at 10
+   damage: Mira's Chirpet 10 -> 8 (-2)
+   drank Salve: hp 23 -> 38 of 112 | "You used one Salve!"
+   drank Salve
+   status: Spore Cloud (Verdant) x0.5 on Mira's Chirpet at 6
+   damage: Mira's Chirpet 6 -> 4 (-2)
+   drank Salve: hp 28 -> 43 of 112 | "You used one Salve!"
+   drank Salve
+   status: Spore Cloud (Verdant) x0.5 on Mira's Chirpet at 2
+   damage: Mira's Chirpet 2 -> 0 (-2)
+   damage: Mira's Mossip 0 -> 26 (-0)
+   attack: Wing Slash (Gale) x2 on Mira's Mossip at 26
+   damage: Mira's Mossip 26 -> 0 (-26)
+   mira fight: log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > move > log > swap to partner 2 > log > swap to partner 5 (x1 -> x2) > log > risk roll > log | result win
+   rest (after mira): party 26/98/115/112/77/83 -> 115/112/112/112/87/83
+   mira: beat_mira true
+   rest (before wat): party 115/112/112/112/87/83 -> 115/112/112/112/87/83
+   wat (talk 1): "Rook's apprentice. He said you would be along before the water dropped. / Two on the line and nothing else to do. Sit with me a minute."
+   turn 0: L36 115/undefined L35 112/undefined L35 112/undefined L35 112/undefined L35 87/undefined L35 83/undefined | foe Wat's Gulpip 26/undefined
+   damage: Wat's Gulpip 0 -> 26 (-0)
+   attack: Vine Snap (Verdant) x2 on Wat's Gulpip at 26
+   attack: Vine Snap (Verdant) x2 on Wat's Gulpip at 26
+   damage: Wat's Gulpip 26 -> 0 (-26)
+   attack: Vine Snap (Verdant) x2 on Wat's Puddlet at 29
+   damage: Wat's Puddlet 29 -> 0 (-29)
+   wat fight: log > risk roll > log > risk roll > log > risk roll > log | result win
+   rest (after wat): party 108/112/112/112/87/83 -> 115/112/112/112/87/83
+   wat: beat_wat true
+   party level 32 for ashgate
+   4 grass patch(es) in ashgate: 40, 40, 36, 36 tiles
+   patch 1 of 4: 40 tiles
+   rest (before sweep 1 of patch 1): party 103/103/103/103/81/77 -> 103/103/103/103/81/77
+   grass sweep 1 for Crabble (40 tiles)
+   walk: Got away safely!
+   rest (after the fight on the walk): party 103/103/103/103/81/77 -> 103/103/103/103/81/77
+   Wild Crabble on the walk; going for the catch, not the win
+   levels: ours 32, foe 28, gap 4, foe max 67, hold back false
+   attack: Bramble Hook (Verdant) x2 on Wild Crabble at 67
+   turn: charge gold; foe 67 -> 0
+   weakened Wild Crabble to 0/67
+   rest (after the fight on the walk): party 106/106/106/106/83/79 -> 106/106/106/106/83/79
+   walk: Got away safely!
+   rest (after the fight on the walk): party 106/106/106/106/83/79 -> 106/106/106/106/83/79
+   walk: Couldn't get away!
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 13/106/106/106/83/79 -> 106/106/106/106/83/79
+   walk: Got away safely!
+   rest (after the fight on the walk): party 106/106/106/106/83/79 -> 106/106/106/106/83/79
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 93/106/106/106/83/79 -> 106/106/106/106/83/79
+   Wild Crabble on the walk; going for the catch, not the win
+   levels: ours 33, foe 28, gap 5, foe max 67, hold back false
+   attack: Bramble Hook (Verdant) x2 on Wild Crabble at 67
+   turn: charge gold; foe 67 -> 0
+   weakened Wild Crabble to 0/67
+   rest (after the fight on the walk): party 109/109/109/109/85/81 -> 109/109/109/109/85/81
+   Wild Crabble on the walk; going for the catch, not the win
+   levels: ours 34, foe 28, gap 6, foe max 67, hold back false
+   attack: Bramble Hook (Verdant) x2 on Wild Crabble at 67
+   turn: charge gold; foe 67 -> 0
+   weakened Wild Crabble to 0/67
+   rest (after the fight on the walk): party 112/109/109/109/85/83 -> 112/109/109/109/85/83
+   rest (before sweep 2 of patch 1): party 112/109/109/109/85/83 -> 112/109/109/109/85/83
+   grass sweep 2 for Crabble (40 tiles)
+   walk: Got away safely!
+   rest (after the fight on the walk): party 112/109/109/109/85/83 -> 112/109/109/109/85/83
+   walk: Got away safely!
+   rest (after the fight on the walk): party 112/109/109/109/85/83 -> 112/109/109/109/85/83
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 102/109/109/109/85/83 -> 112/109/109/109/85/83
+   walk: Got away safely!
+   rest (after the fight on the walk): party 112/109/109/109/85/83 -> 112/109/109/109/85/83
+   rest (before sweep 3 of patch 1): party 112/109/109/109/85/83 -> 112/109/109/109/85/83
+   grass sweep 3 for Crabble (40 tiles)
+   walk: Got away safely!
+   rest (after the fight on the walk): party 112/109/109/109/85/83 -> 112/109/109/109/85/83
+   walk: Got away safely!
+   rest (after the fight on the walk): party 112/109/109/109/85/83 -> 112/109/109/109/85/83
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 68/109/109/109/85/83 -> 112/109/109/109/85/83
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 79/109/109/109/85/83 -> 112/109/109/109/85/83
+   walk: Got away safely!
+   rest (after the fight on the walk): party 112/109/109/109/85/83 -> 112/109/109/109/85/83
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 105/109/109/109/85/83 -> 112/109/109/109/85/83
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 69/109/109/109/85/83 -> 112/109/109/109/85/83
+   walk: Got away safely!
+   rest (after the fight on the walk): party 112/109/109/109/85/83 -> 112/109/109/109/85/83
+   walk: Got away safely!
+   rest (after the fight on the walk): party 112/109/109/109/85/83 -> 112/109/109/109/85/83
+   walk: Got away safely!
+   rest (after the fight on the walk): party 112/109/109/109/85/83 -> 112/109/109/109/85/83
+   walk: Got away safely!
+   rest (after the fight on the walk): party 112/109/109/109/85/83 -> 112/109/109/109/85/83
+   walk: Got away safely!
+   rest (after the fight on the walk): party 112/109/109/109/85/83 -> 112/109/109/109/85/83
+   rest (before sweep 4 of patch 1): party 112/109/109/109/85/83 -> 112/109/109/109/85/83
+   grass sweep 4 for Crabble (40 tiles)
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 112/109/109/109/85/83 -> 112/109/109/109/85/83
+   walk: Got away safely!
+   rest (after the fight on the walk): party 112/109/109/109/85/83 -> 112/109/109/109/85/83
+   walk: Got away safely!
+   rest (after the fight on the walk): party 112/109/109/109/85/83 -> 112/109/109/109/85/83
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 101/109/109/109/85/83 -> 112/109/109/109/85/83
+   Wild Crabble on the walk; going for the catch, not the win
+   levels: ours 35, foe 30, gap 5, foe max 71, hold back false
+   attack: Bramble Hook (Verdant) x2 on Wild Crabble at 71
+   turn: charge gold; foe 71 -> 0
+   weakened Wild Crabble to 0/71
+   rest (after the fight on the walk): party 115/112/112/112/87/83 -> 115/112/112/112/87/83
+   walk: Got away safely!
+   rest (after the fight on the walk): party 115/112/112/112/87/83 -> 115/112/112/112/87/83
+   walk: Got away safely!
+   rest (after the fight on the walk): party 115/112/112/112/87/83 -> 115/112/112/112/87/83
+   walk: Got away safely!
+   rest (after the fight on the walk): party 115/112/112/112/87/83 -> 115/112/112/112/87/83
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 71/112/112/112/87/83 -> 115/112/112/112/87/83
+   rest (before sweep 5 of patch 1): party 115/112/112/112/87/83 -> 115/112/112/112/87/83
+   grass sweep 5 for Crabble (40 tiles)
+   walk: Got away safely!
+   rest (after the fight on the walk): party 115/112/112/112/87/83 -> 115/112/112/112/87/83
+   walk: Got away safely!
+   rest (after the fight on the walk): party 115/112/112/112/87/83 -> 115/112/112/112/87/83
+   walk: Got away safely!
+   rest (after the fight on the walk): party 115/112/112/112/87/83 -> 115/112/112/112/87/83
+   walk: Got away safely!
+   rest (after the fight on the walk): party 115/112/112/112/87/83 -> 115/112/112/112/87/83
+   Wild Crabble on the walk; going for the catch, not the win
+   levels: ours 36, foe 29, gap 7, foe max 69, hold back false
+   attack: Bramble Hook (Verdant) x2 on Wild Crabble at 69
+   turn: charge gold; foe 69 -> 0
+   weakened Wild Crabble to 0/69
+   rest (after the fight on the walk): party 118/115/115/115/89/85 -> 118/115/115/115/89/85
+   walk: Got away safely!
+   rest (after the fight on the walk): party 118/115/115/115/89/85 -> 118/115/115/115/89/85
+   walk: Got away safely!
+   rest (after the fight on the walk): party 118/115/115/115/89/85 -> 118/115/115/115/89/85
+   rest (before sweep 6 of patch 1): party 118/115/115/115/89/85 -> 118/115/115/115/89/85
+   grass sweep 6 for Crabble (40 tiles)
+   Wild Crabble on the walk; going for the catch, not the win
+   levels: ours 37, foe 29, gap 8, foe max 69, hold back false
+   attack: Bramble Hook (Verdant) x2 on Wild Crabble at 69
+   turn: charge gold; foe 69 -> 0
+   weakened Wild Crabble to 0/69
+   rest (after the fight on the walk): party 120/115/115/115/89/85 -> 120/115/115/115/89/85
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/115/115/115/89/85 -> 120/115/115/115/89/85
+   walk: Couldn't get away!
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 97/115/115/115/89/85 -> 120/115/115/115/89/85
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/115/115/115/89/85 -> 120/115/115/115/89/85
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/115/115/115/89/85 -> 120/115/115/115/89/85
+   rest (before sweep 7 of patch 1): party 120/115/115/115/89/85 -> 120/115/115/115/89/85
+   grass sweep 7 for Crabble (40 tiles)
+   Wild Crabble on the walk; going for the catch, not the win
+   levels: ours 38, foe 29, gap 9, foe max 69, hold back false
+   attack: Bramble Hook (Verdant) x2 on Wild Crabble at 69
+   turn: charge gold; foe 69 -> 0
+   weakened Wild Crabble to 0/69
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Couldn't get away!
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 37/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Couldn't get away!
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 106/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 116/118/118/118/92/87 -> 120/118/118/118/92/87
+   rest (before sweep 8 of patch 1): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   grass sweep 8 for Crabble (40 tiles)
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 113/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   patch 1 is empty after 8 sweeps; the next patch is tried
+   patch 2 of 4: 40 tiles
+   rest (before sweep 1 of patch 2): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   grass sweep 1 for Crabble (40 tiles)
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 105/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   rest (before sweep 2 of patch 2): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   grass sweep 2 for Crabble (40 tiles)
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 78/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 77/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   rest (before sweep 3 of patch 2): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   grass sweep 3 for Crabble (40 tiles)
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   rest (before sweep 4 of patch 2): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   grass sweep 4 for Crabble (40 tiles)
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/118/118/118/92/87 -> 120/118/118/118/92/87
+   Wild Crabble on the walk; going for the catch, not the win
+   levels: ours 38, foe 29, gap 9, foe max 69, hold back false
+   attack: Bramble Hook (Verdant) x2 on Wild Crabble at 69
+   turn: charge gold; foe 69 -> 0
+   weakened Wild Crabble to 0/69
+   rest (after the fight on the walk): party 123/120/120/120/94/89 -> 123/120/120/120/94/89
+   walk: Got away safely!
+   rest (after the fight on the walk): party 123/120/120/120/94/89 -> 123/120/120/120/94/89
+   walk: Got away safely!
+   rest (after the fight on the walk): party 123/120/120/120/94/89 -> 123/120/120/120/94/89
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 108/120/120/120/94/89 -> 123/120/120/120/94/89
+   Wild Crabble on the walk; going for the catch, not the win
+   levels: ours 39, foe 29, gap 10, foe max 69, hold back false
+   attack: Bramble Hook (Verdant) x2 on Wild Crabble at 69
+   turn: charge gold; foe 69 -> 0
+   weakened Wild Crabble to 0/69
+   rest (after the fight on the walk): party 126/120/120/120/94/89 -> 126/120/120/120/94/89
+   rest (before sweep 5 of patch 2): party 126/120/120/120/94/89 -> 126/120/120/120/94/89
+   grass sweep 5 for Crabble (40 tiles)
+   walk: Got away safely!
+   rest (after the fight on the walk): party 126/120/120/120/94/89 -> 126/120/120/120/94/89
+   walk: Got away safely!
+   rest (after the fight on the walk): party 126/120/120/120/94/89 -> 126/120/120/120/94/89
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 62/120/120/120/94/89 -> 126/120/120/120/94/89
+   walk: Got away safely!
+   rest (after the fight on the walk): party 126/120/120/120/94/89 -> 126/120/120/120/94/89
+   walk: Got away safely!
+   rest (after the fight on the walk): party 126/120/120/120/94/89 -> 126/120/120/120/94/89
+   walk: Couldn't get away!
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 55/120/120/120/94/89 -> 126/120/120/120/94/89
+   walk: Got away safely!
+   rest (after the fight on the walk): party 126/120/120/120/94/89 -> 126/120/120/120/94/89
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 118/120/120/120/94/89 -> 126/120/120/120/94/89
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 119/120/120/120/94/89 -> 126/120/120/120/94/89
+   walk: Got away safely!
+   rest (after the fight on the walk): party 126/120/120/120/94/89 -> 126/120/120/120/94/89
+   walk: Got away safely!
+   rest (after the fight on the walk): party 126/120/120/120/94/89 -> 126/120/120/120/94/89
+   rest (before sweep 6 of patch 2): party 126/120/120/120/94/89 -> 126/120/120/120/94/89
+   grass sweep 6 for Crabble (40 tiles)
+   walk: Got away safely!
+   rest (after the fight on the walk): party 126/120/120/120/94/89 -> 126/120/120/120/94/89
+   walk: Got away safely!
+   rest (after the fight on the walk): party 126/120/120/120/94/89 -> 126/120/120/120/94/89
+   walk: Got away safely!
+   rest (after the fight on the walk): party 126/120/120/120/94/89 -> 126/120/120/120/94/89
+   walk: Got away safely!
+   rest (after the fight on the walk): party 126/120/120/120/94/89 -> 126/120/120/120/94/89
+   walk: Got away safely!
+   rest (after the fight on the walk): party 126/120/120/120/94/89 -> 126/120/120/120/94/89
+   Wild Crabble on the walk; going for the catch, not the win
+   levels: ours 40, foe 30, gap 10, foe max 71, hold back false
+   attack: Bramble Hook (Verdant) x2 on Wild Crabble at 71
+   turn: charge gold; foe 71 -> 0
+   weakened Wild Crabble to 0/71
+   rest (after the fight on the walk): party 129/123/123/123/96/91 -> 129/123/123/123/96/91
+   walk: Got away safely!
+   rest (after the fight on the walk): party 129/123/123/123/96/91 -> 129/123/123/123/96/91
+   rest (before sweep 7 of patch 2): party 129/123/123/123/96/91 -> 129/123/123/123/96/91
+   grass sweep 7 for Crabble (40 tiles)
+   walk: Got away safely!
+   rest (after the fight on the walk): party 129/123/123/123/96/91 -> 129/123/123/123/96/91
+   walk: Got away safely!
+   rest (after the fight on the walk): party 129/123/123/123/96/91 -> 129/123/123/123/96/91
+   Wild Crabble on the walk; going for the catch, not the win
+   levels: ours 41, foe 29, gap 12, foe max 69, hold back false
+   attack: Bramble Hook (Verdant) x2 on Wild Crabble at 69
+   turn: charge gold; foe 69 -> 0
+   weakened Wild Crabble to 0/69
+   rest (after the fight on the walk): party 129/123/123/123/96/94 -> 129/123/123/123/96/94
+   walk: Got away safely!
+   rest (after the fight on the walk): party 129/123/123/123/96/94 -> 129/123/123/123/96/94
+   Wild Crabble on the walk; going for the catch, not the win
+   levels: ours 41, foe 29, gap 12, foe max 69, hold back false
+   attack: Bramble Hook (Verdant) x2 on Wild Crabble at 69
+   turn: charge gold; foe 69 -> 0
+   weakened Wild Crabble to 0/69
+   rest (after the fight on the walk): party 132/126/126/126/98/94 -> 132/126/126/126/98/94
+   walk: Got away safely!
+   rest (after the fight on the walk): party 132/126/126/126/98/94 -> 132/126/126/126/98/94
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 122/126/126/126/98/94 -> 132/126/126/126/98/94
+   walk: Got away safely!
+   rest (after the fight on the walk): party 132/126/126/126/98/94 -> 132/126/126/126/98/94
+   rest (before sweep 8 of patch 2): party 132/126/126/126/98/94 -> 132/126/126/126/98/94
+   grass sweep 8 for Crabble (40 tiles)
+   walk: Got away safely!
+   rest (after the fight on the walk): party 132/126/126/126/98/94 -> 132/126/126/126/98/94
+   walk: Got away safely!
+   rest (after the fight on the walk): party 132/126/126/126/98/94 -> 132/126/126/126/98/94
+   walk: Got away safely!
+   rest (after the fight on the walk): party 132/126/126/126/98/94 -> 132/126/126/126/98/94
+   walk: Got away safely!
+   rest (after the fight on the walk): party 132/126/126/126/98/94 -> 132/126/126/126/98/94
+   patch 2 is empty after 8 sweeps; the next patch is tried
+   patch 3 of 4: 36 tiles
+   rest (before sweep 1 of patch 3): party 132/126/126/126/98/94 -> 132/126/126/126/98/94
+   grass sweep 1 for Crabble (36 tiles)
+   walk: Got away safely!
+   rest (after the fight on the walk): party 132/126/126/126/98/94 -> 132/126/126/126/98/94
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 132/126/126/126/98/94 -> 132/126/126/126/98/94
+   walk: Got away safely!
+   rest (after the fight on the walk): party 132/126/126/126/98/94 -> 132/126/126/126/98/94
+   walk: Couldn't get away!
+   walk: Couldn't get away!
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 35/126/126/126/98/94 -> 132/126/126/126/98/94
+   walk: Got away safely!
+   rest (after the fight on the walk): party 132/126/126/126/98/94 -> 132/126/126/126/98/94
+   walk: Got away safely!
+   rest (after the fight on the walk): party 132/126/126/126/98/94 -> 132/126/126/126/98/94
+   walk: Got away safely!
+   rest (after the fight on the walk): party 132/126/126/126/98/94 -> 132/126/126/126/98/94
+   walk: Got away safely!
+   rest (after the fight on the walk): party 132/126/126/126/98/94 -> 132/126/126/126/98/94
+   walk: Got away safely!
+   rest (after the fight on the walk): party 132/126/126/126/98/94 -> 132/126/126/126/98/94
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 127/126/126/126/98/94 -> 132/126/126/126/98/94
+   rest (before sweep 2 of patch 3): party 132/126/126/126/98/94 -> 132/126/126/126/98/94
+   grass sweep 2 for Crabble (36 tiles)
+   walk: Couldn't get away!
+   walk: Couldn't get away!
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 126/126/126/126/98/94 -> 132/126/126/126/98/94
+   walk: Got away safely!
+   rest (after the fight on the walk): party 132/126/126/126/98/94 -> 132/126/126/126/98/94
+   walk: Got away safely!
+   rest (after the fight on the walk): party 132/126/126/126/98/94 -> 132/126/126/126/98/94
+   walk: Couldn't get away!
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 95/126/126/126/98/94 -> 132/126/126/126/98/94
+   walk: Got away safely!
+   rest (after the fight on the walk): party 132/126/126/126/98/94 -> 132/126/126/126/98/94
+   walk: Got away safely!
+   rest (after the fight on the walk): party 132/126/126/126/98/94 -> 132/126/126/126/98/94
+   walk: Got away safely!
+   rest (after the fight on the walk): party 132/126/126/126/98/94 -> 132/126/126/126/98/94
+   walk: Got away safely!
+   rest (after the fight on the walk): party 132/126/126/126/98/94 -> 132/126/126/126/98/94
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 124/126/126/126/98/94 -> 132/126/126/126/98/94
+   walk: Got away safely!
+   rest (after the fight on the walk): party 132/126/126/126/98/94 -> 132/126/126/126/98/94
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 121/126/126/126/98/94 -> 132/126/126/126/98/94
+   walk: Got away safely!
+   rest (after the fight on the walk): party 132/126/126/126/98/94 -> 132/126/126/126/98/94
+   walk: Got away safely!
+   rest (after the fight on the walk): party 132/126/126/126/98/94 -> 132/126/126/126/98/94
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 99/126/126/126/98/94 -> 132/126/126/126/98/94
+   walk: Couldn't get away!
+   walk: Couldn't get away!
+   walk: Got away safely!
+   rest (after the fight on the walk): party 120/126/126/126/98/94 -> 132/126/126/126/98/94
+   rest (before sweep 3 of patch 3): party 132/126/126/126/98/94 -> 132/126/126/126/98/94
+   grass sweep 3 for Crabble (36 tiles)
+   walk: Got away safely!
+   rest (after the fight on the walk): party 132/126/126/126/98/94 -> 132/126/126/126/98/94
+   Wild Crabble on the walk; going for the catch, not the win
+   levels: ours 42, foe 29, gap 13, foe max 69, hold back true
+   weakened Wild Crabble to 69/69
+   device thrown at Wild Crabble: You used one Field Orb!
+   caught; step set: true
+   tide partner try 1: swept; Tide caught 1
+   tide partner in the party: {"already":false,"boxed":true,"party":["Briarwold","Briarwold","Briarwold","Briarwold","Breezlet","Crabble"]}
+   party level 24 for cairn_hollow
+   devices (keeper_sunder visit 1): 16 in the bag, money 2396
+   devices bought at shop_seppa: 4; bag 16 -> 20, money 2396 -> 2156
+   keeper_sunder visit 1: 20 orbs in the bag, purse 2156
+   rest (before keeper_sunder visit 1): party 80/80/80/80/63/59 -> 80/80/80/80/65/63
+   keeper_sunder visit 1: "Something is folded into the west hollow of the stone, and it is not an Undermon shape at all. / It unfolds. Slate plates, a jaw like a door, and the whole plateau goes quiet. / Sunder does not roar. It sets itself down, and waits to see what you do."
+   keeper_sunder: Wild Sunder at 89, partner 1 lands x1, 20 devices in the bag
+   keeper_sunder: swapped to partner 5 for the best type
+   keeper_sunder: partner in front lands x1, foe at 89
+   keeper_sunder: Gale Net is tuned for Wild Sunder (x1.6 catch)
+   levels: ours 24, foe 22, gap 2, foe max 89, hold back false
+   attack: Bramble Hook (Verdant) x1 on Wild Sunder at 89
+   turn: charge gold; foe 89 -> 72
+   attack: Bramble Hook (Verdant) x1 on Wild Sunder at 72
+   turn: charge gold; foe 72 -> 57
+   attack: Bramble Hook (Verdant) x1 on Wild Sunder at 57
+   turn: charge gold; foe 57 -> 40
+   turn: swap to partner 2; foe 40 -> 40
+   attack: Bramble Hook (Verdant) x1 on Wild Sunder at 40
+   turn: charge gold; foe 40 -> 23
+   attack: Bramble Hook (Verdant) x1 on Wild Sunder at 23
+   turn: charge gold; foe 23 -> 6
+   device 1 at Wild Sunder: You used one Gale Net!
+   caught Wild Sunder
+   keeper_sunder catch: caught
+   rest (after keeper_sunder visit 1): party 6/30/80/80/65/63 -> 80/80/80/80/65/63
+   party level 32 for ashgate
+   devices (keeper_wander visit 1): 20 in the bag, money 2328
+   devices bought at shop_seppa: 0; bag 20 -> 20, money 2328 -> 1978
+   the shop would not sell a device, so the run cannot stock the bag
+   keeper_wander visit 1: 20 orbs in the bag, purse 1978
+   rest (before keeper_wander visit 1): party 103/103/103/103/84/81 -> 103/103/103/103/84/81
+   keeper_wander visit 1: "Every road out of the Ashgate has something walking it, and this one is walking the grass. / Wander has been going back and forth along the fence since before the gate was barred. / It stops when it sees you, which is apparently the first time it has stopped in years."
+   keeper_wander: Wild Wander at 115, partner 1 lands x0.5, 20 devices in the bag
+   keeper_wander: swapped to partner 5 for the best type
+   keeper_wander: partner in front lands x0.5, foe at 115
+   keeper_wander: Gale Net is tuned for Wild Wander (x3.0 catch)
+   levels: ours 32, foe 32, gap 0, foe max 115, hold back false
+   status: Spore Cloud (Verdant) x0.5 on Wild Wander at 115
+   turn: move; foe 115 -> 115
+   status: Spore Cloud (Verdant) x0.5 on Wild Wander at 115
+   turn: move; foe 115 -> 115
+   status: Spore Cloud (Verdant) x0.5 on Wild Wander at 115
+   turn: move; foe 115 -> 115
+   status: Spore Cloud (Verdant) x0.5 on Wild Wander at 115
+   turn: move; foe 115 -> 115
+   attack: Maelstrom (Tide) x1 on Wild Wander at 115
+   turn: timing 46.2%; foe 115 -> 52
+   attack: Undertow (Tide) x1 on Wild Wander at 52
+   turn: risk roll; foe 52 -> 52
+   device 1 at Wild Wander: You used one Gale Net!
+   device 2 at Wild Wander: You used one Gale Net!
+   caught Wild Wander
+   keeper_wander catch: caught
+   rest (after keeper_wander visit 1): party 0/0/0/0/0/16 -> 103/103/103/103/84/81
+   party level 24 for cairn_hollow
+   the cairn again: "Sunder sets itself down first. Hush follows, and the room goes quiet enough to hurt. / Wander arrives last, because of course it does. / The three of them fit together like they were never apart. The Wildsign opens its eyes."
+   party level 40 for foundry_yard
+   rest (before coyle): party 126/126/126/126/102/98 -> 126/126/126/126/102/98
+   coyle (talk 1): "You came through the gate with the Wildsign on you. Nobody has done that in nine years. / Cassiel will want to know. Before he does, I want to know what it can take."
+   turn 0: L40 126/undefined L40 126/undefined L40 126/undefined L40 126/undefined L40 102/undefined L40 98/undefined | foe Coyle's Slagmaw 93/undefined
+   damage: Coyle's Slagmaw 52 -> 93 (-0)
+   attack: Maelstrom (Tide) x2 on Coyle's Slagmaw at 93
+   damage: Coyle's Slagmaw 93 -> 0 (-93)
+   attack: Maelstrom (Tide) x4 on Coyle's Charhide at 104
+   damage: Coyle's Charhide 104 -> 0 (-104)
+   attack: Maelstrom (Tide) x2 on Coyle's Ashwarden at 99
+   damage: Coyle's Ashwarden 99 -> 0 (-99)
+   coyle fight: log > swap to partner 5 (x0.5 -> x2) > log > timing 46.3% > log > timing 46.3% > log > timing 46.2% > log | result win
+   rest (after coyle): party 141/141/141/141/65/109 -> 141/141/141/141/125/109
+   coyle: beat_coyle true
+   party level 17 for drowned_shift
+   shift_valve_a: "The first wheel is furred with lime and turns under both hands. / A channel under the floor answers with a throaty gulp. / The wheel turns. 1 of 3 sluices are open."
+   shift_valve_b: "The second wheel has a handle worn smooth by somebody else. / The water in the sump turns a slow circle and drops an inch. / The wheel turns. 2 of 3 sluices are open."
+   shift_valve_c: "The third wheel sticks, then lets go all at once. / Somewhere below, a chain runs out through a wall and the channel opens. / The wheel turns. 3 of 3 sluices are open. / The last of the water lets go of the sump with a long, wet sigh. The floor is mud, and something brass is sitting in it."
+   shift drained: true
+   Cassiel offered: Sell him the Wildsign — ₹5,000 | Keep it. It is not his to count.
+   counting room: cassielMet true, ending kept
+   north road: visited_bellwether true
+   party level 48 for bellwether
+   rest (before bell_warden): party 150/150/150/150/130/116 -> 150/150/150/150/130/116
+   bell_warden (talk 1): "The north road is mine to open, and I open it for people who can hold it. / You have the Hollow sigil. That buys you a fight, not a road."
+   turn 0: L48 150/undefined L48 150/undefined L48 150/undefined L48 150/undefined L48 130/undefined L48 116/undefined | foe Iris's Warblewing 109/undefined
+   damage: Iris's Warblewing 0 -> 109 (-0)
+   status: Spore Cloud (Verdant) x0.5 on Iris's Warblewing at 109
+   damage: Iris's Warblewing 109 -> 96 (-13)
+   status: Spore Cloud (Verdant) x0.5 on Iris's Warblewing at 96
+   status: Spore Cloud (Verdant) x0.5 on Iris's Warblewing at 96
+   damage: Iris's Warblewing 96 -> 83 (-13)
+   status: Spore Cloud (Verdant) x0.5 on Iris's Warblewing at 83
+   status: Spore Cloud (Verdant) x0.5 on Iris's Warblewing at 83
+   damage: Iris's Warblewing 83 -> 70 (-13)
+   damage: Iris's Warblewing 70 -> 57 (-13)
+   damage: Iris's Warblewing 57 -> 44 (-13)
+   attack: Maelstrom (Tide) x1 on Iris's Warblewing at 44
+   turn 25: L48 0/undefined L48 0/undefined L48 47/undefined L48 12/undefined L48 0/undefined L48 116/undefined | foe Iris's Warblewing 44/undefined
+   damage: Iris's Warblewing 44 -> 31 (-13)
+   attack: Breath Steal (Gale) x1 on Iris's Warblewing at 31
+   damage: Iris's Warblewing 31 -> 18 (-13)
+   attack: Breath Steal (Gale) x1 on Iris's Warblewing at 18
+   damage: Iris's Warblewing 18 -> 5 (-13)
+   attack: Breath Steal (Gale) x1 on Iris's Warblewing at 5
+   damage: Iris's Warblewing 5 -> 0 (-5)
+   the bag holds nothing to drink at 7/116
+   damage: Iris's Swoopclaw 0 -> 112 (-0)
+   status: Spore Cloud (Verdant) x0.5 on Iris's Swoopclaw at 112
+   the bag holds nothing to drink at 12/150
+   the bag holds nothing to drink at 12/150
+   status: Spore Cloud (Verdant) x0.5 on Iris's Swoopclaw at 112
+   the bag holds nothing to drink at 7/116
+   the bag holds nothing to drink at 7/116
+   attack: Breath Steal (Gale) x1 on Iris's Swoopclaw at 112
+   bell_warden fight: log > move > log > move > log > next partner > move > log > move > log > next partner > move > log > swap to partner 4 > log > swap to partner 5 > log > timing 46.2% > log > next partner > swap to partner 6 > log > risk roll > log > risk roll > log > risk roll > log > swap to partner 3 > log > move > log > next partner > move > log > next partner > risk roll > log | result lose
+   rest (after bell_warden): party 150/150/150/150/130/116 -> 150/150/150/150/130/116
+   bell_warden: beat_iris false
+   bellwether: sigilBell false
+story stops at sigil-bell (bellwether, bell_warden): fought the warden; the game showed {"state":{"zone":"alder_hollow","party":"L48 150,L48 150,L48 150,L48 150,L48 130,L48 116","sigils":"sigilHollow sigilFoundry"}}
+   goals true by then: hatchling first-catch partner juno sigil-hollow full-team warden reach-slagmoor keeper reach-cairn serle moor-battles tide-partner keepers wildsign foundry sigil-foundry shift-drained counting-room end-chapter north-road
+finished: story=false
