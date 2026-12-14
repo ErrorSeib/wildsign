@@ -2071,6 +2071,52 @@ async function playStory() {
   note(`   north road: visited_bellwether ${north}`);
   await say('take the north road');
 
+  // 0.76.259: chapter two. Each town keeps its sigil behind the warden who stands in it, so the walk is town by town and
+  // the fight is the same standing talk the story already takes. The eighth is the Provost, and the Keep is shut until the
+  // other seven are in the bag, which the game itself checks.
+  const wardens = [
+    { zone: 'bellwether', who: 'bell_warden', flag: 'sigilBell', aim: 'sigil-bell' },
+    { zone: 'saltmarch', who: 'salt_warden', flag: 'sigilSalt', aim: 'sigil-salt' },
+    { zone: 'coppervale', who: 'copper_warden', flag: 'sigilCopper', aim: 'sigil-copper' },
+    { zone: 'highfen', who: 'fen_warden', flag: 'sigilFen', aim: 'sigil-fen' },
+    { zone: 'thornhollow', who: 'thorn_warden', flag: 'sigilThorn', aim: 'sigil-thorn' },
+  ];
+  for (const w of wardens) {
+    await storyAt(w.zone);
+    await storyFight(w.zone, w.who);
+    const got = await g((f) => !!window.__game.s.flags[f], w.flag);
+    note(`   ${w.zone}: ${w.flag} ${got}`);
+    if (!got) {
+      const state = await g(() => ({
+        zone: window.__game.zoneId,
+        party: window.__game.s.party.map((c) => `L${c.level} ${c.hp}`).join(','),
+        sigils: ['sigilHollow', 'sigilFoundry', 'sigilBell', 'sigilSalt', 'sigilCopper', 'sigilFen', 'sigilThorn', 'sigilKeep']
+          .filter((k) => window.__game.s.flags[k])
+          .join(' '),
+      }));
+      return stopAt(w.aim, `${w.zone}, ${w.who}`, 'fought the warden', { state }, marks);
+    }
+    await say(w.zone);
+  }
+  await say('five sigils');
+
+  // The eighth: the Provost of the Keep, who only stands down once the seven are in the bag.
+  await storyAt('vesper_keep');
+  await storyFight('vesper_keep', 'provost');
+  const kept = await g(() => !!window.__game.s.flags.sigilKeep);
+  note(`   vesper_keep: sigilKeep ${kept}`);
+  if (!kept) {
+    const state = await g(() => ({
+      zone: window.__game.zoneId,
+      party: window.__game.s.party.map((c) => `L${c.level} ${c.hp}`).join(','),
+      sigils: ['sigilHollow', 'sigilFoundry', 'sigilBell', 'sigilSalt', 'sigilCopper', 'sigilFen', 'sigilThorn'].filter(
+        (k) => window.__game.s.flags[k],
+      ).join(' '),
+    }));
+    return stopAt('sigil-keep', 'vesper_keep, the Provost', 'walked up to the Keep', { state }, marks);
+  }
+  await say('take the Keep sigil');
+
   // The journal's own order, read back: the first goal that is not true is where the story stops.
   for (const goal of STORY_GOALS) {
     const done = await goalDone(goal);

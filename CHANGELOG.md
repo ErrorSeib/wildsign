@@ -1,18 +1,21 @@
-## [0.76.259] — The story target reads the whole journal, and plays chapter one to its end
+## [0.76.259] — The story target reads the whole journal, and walks into chapter two
 
 ### Changed
 - The `story` target's aim list is now the journal's own list, chapter by chapter: thirty-four goal entries across five
   stages, each with a flag or a counter, and every counter with its `atLeast`. The load-time rule still refuses a start if
   an aim has neither.
-- The story now drains the Drowned Shift (three sluice wheels), climbs to the counting room, and takes Cassiel's offer with
-  the "keep it" choice, so chapter one ends where the game ends it. It then walks the north road into Bellwether.
-- A stop names the first goal in journal order that is not true and prints the save beside it, so the next gap is read from
-  the game, not from a guess.
+- Chapter one plays to its end: the Drowned Shift is drained at its three wheels, the counting room is climbed to, and
+  Cassiel's offer is taken with the "keep it" choice. The walk then takes the north road into Bellwether.
+- Chapter two opens: the story walks to Bellwether's Bell-warden and fights her for the Bell sigil, then the Salt, Copper, Fen
+  and Thorn wardens, then the Provost for the Keep. A stop before any sigil names the town, the warden and the save.
 
 ### Tested
 - `story` played every chapter-one goal and the north road in one run: `shift drained: true`,
   `Cassiel offered: Sell him the Wildsign — ₹5,000 | Keep it. It is not his to count.`, `ending kept`,
-  `north road: visited_bellwether true`. It then stopped at `sigil-keep` (Earn the Keep sigil), which is chapter two.
+  `north road: visited_bellwether true`.
+- At Bellwether the Bell-warden fight ran and was **lost** at round 50: party L48 at 150/150/150/150/130/116, Iris's
+  Warblewing at 109 and Swoopclaw at 112, the party's hits logged at x0.5 and x1 with the foe's HP unchanged, and an empty
+  bag. The run stopped there, at `sigil-bell`, with those numbers in the log.
 
 ## [0.76.258] — A Tide partner on the Ashgate road, and a fight that holds its hand
 
