@@ -2315,6 +2315,56 @@ check(
   );
 }
 
+// --- 0.76.260: an empty bag is not a trap ------------------------------------
+{
+  game.newGame({ name: 'Bare' });
+  prefs.set({ battleSpeed: 4 });
+  game.s.party = [makeCreature(speciesByName('Spriglet').id, 12)];
+  game.s.bag = {};
+  game.doWarp('millrace_path', 15, 1);
+  game.startWildBattle();
+  while (game.dialog) game.advanceDialog();
+  if (game.battle) game.battle.phase = 'choose';
+  check('a wild battle can start with nothing left to throw', !!game.battle && game.devicesLeft() === 0);
+  game.attemptCatch('field_orb');
+  while (game.dialog) game.advanceDialog();
+  check(
+    'a spent throw leaves the fight standing and the player free to act',
+    !!game.battle && game.battle.phase === 'choose' && (game.s.bag.field_orb ?? 0) === 0,
+    `phase ${game.battle?.phase} bag ${JSON.stringify(game.s.bag)}`,
+  );
+  game.flee();
+  // A player presses on to read the rest of the exchange at their own pace; the queue drains with each press.
+  for (let i = 0; i < 8; i += 1) {
+    while (game.dialog) game.advanceDialog();
+    if (!game.battle) break;
+    game.skipBattleLine();
+  }
+  while (game.dialog) game.advanceDialog();
+  check('a player with no devices gets away and the fight ends', !!game.battle && game.battle.phase === 'over', `phase ${game.battle?.phase} queue ${game.battle?.queue?.length} result ${(game as unknown as { lastResult?: string }).lastResult}`);
+}
+
+// --- 0.76.260: a rematch starts from the party's own level -------------------
+{
+  game.newGame({ name: 'Ladder' });
+  game.s.party = [makeCreature(speciesByName('Spriglet').id, MAX_LEVEL)];
+  const mira = { id: 'mira', name: 'Mira', cls: 'walker', reward: 120, team: [{ species: 'Chirpet', level: 7 }] };
+  game.startTrainerBattle(mira as never, 5);
+  check(
+    'a tier-5 rematch with a L100 party meets a foe above L100',
+    !!game.battle && game.battle.foe.level > MAX_LEVEL,
+    String(game.battle?.foe.level),
+  );
+  game.endBattle();
+  game.startTrainerBattle(mira as never, 1);
+  check(
+    'a tier-1 rematch starts three levels over the party',
+    !!game.battle && game.battle.foe.level === MAX_LEVEL + 3,
+    String(game.battle?.foe.level),
+  );
+  game.endBattle();
+}
+
 // --- report ------------------------------------------------------------------
 if (failures.length) {
   console.log(`\n${failures.length} FAILED, ${pass} passed\n`);

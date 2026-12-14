@@ -24,6 +24,9 @@ export default defineConfig({
     host: '0.0.0.0',
     port: 3000,
     strictPort: true,
+    // 0.76.260: a hand-play run can keep its browser profile inside the project. Chromium locks the profile's storage files, and
+    // the watcher then dies with EBUSY and takes the dev server with it, so the page never loads. Nothing under `.perf-*` is code.
+    watch: { ignored: ['**/.perf-*/**'] },
   },
   build: {
     chunkSizeWarningLimit: 500,

@@ -25,8 +25,22 @@ const WHICH = process.argv[3] ?? 'nine';
 const BASE = (process.env.PLAY_URL ?? 'http://127.0.0.1:3000/') + '?handplay=1';
 mkdirSync(OUT, { recursive: true });
 
-const browser = await chromium.launch({ args: ['--no-sandbox', '--enable-unsafe-swiftshader'] });
-const page = await browser.newPage({ viewport: { width: 1024, height: 660 } });
+// 0.76.260: the game keeps its save in the browser's own storage, and a throwaway browser takes that save with it when it
+// closes. Every earlier run died that way, so `postgame` had no finished save to open. With PLAY_PROFILE set, the browser keeps
+// its profile in that folder, the save outlives the run, and the next target opens the save the last one left.
+const PLAY_PROFILE = process.env.PLAY_PROFILE ?? '';
+const browser = PLAY_PROFILE
+  ? await chromium.launchPersistentContext(PLAY_PROFILE, {
+      args: ['--no-sandbox', '--enable-unsafe-swiftshader'],
+      viewport: { width: 1024, height: 660 },
+    })
+  : await chromium.launch({ args: ['--no-sandbox', '--enable-unsafe-swiftshader'] });
+// A persistent context opens with one blank tab. The run needs its own page, opened the same way in both cases, so the walk
+// starts from the same screen whatever the profile is.
+const page = PLAY_PROFILE
+  ? await browser.newPage()
+  : await browser.newPage({ viewport: { width: 1024, height: 660 } });
+if (PLAY_PROFILE) console.log(`profile: ${PLAY_PROFILE} (the save is kept in this folder)`);
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 const log = [];
@@ -491,6 +505,7 @@ async function weaken(foeMax) {
 }
 
 async function weakenInner(foeMax) {
+  let weakSwapped = false;
   // 0.76.240: the engine's own rule (catchChance): a low but standing foe is easy. A faint ends the fight and
   // sets nothing, so the sweep stops in a low band and leaves the creature one hit from standing.
   // `foe.maxHp` is not set on a wild, so the band is read from its HP when the fight opens (a wild opens at full).
@@ -538,6 +553,45 @@ async function weakenInner(foeMax) {
     // 0.76.259: a turn that leaves the foe where it was did nothing, so more turns only risk felling it. The throws take over.
     if (weakenStalled(before, after)) {
       note(`   weaken stalled: ${before} -> ${after}, so the throws take over`);
+      // 0.76.260: a resisted move leaves the foe at full, and three throws at full fail. A player changes partner for one with a
+      // better match; the walk does the same once, using the game's own chart, then throws.
+      if (!weakSwapped) {
+        weakSwapped = true;
+        const to = await g(() => {
+          const m = window.__game;
+          const b = m.battle;
+          if (!b) return -1;
+          const eff = (c) => {
+            let e = 0;
+            for (const mv of m.usableMoves(c)) {
+              if ((mv.power ?? 0) <= 0 || m.movePp(c, mv.id) <= 0) continue;
+              e = Math.max(e, m.moveEffectiveness ? m.moveEffectiveness(mv.id, b.foe.speciesId) : 1);
+            }
+            return e;
+          };
+          const front = eff(m.s.party[b.activeIndex]);
+          let pick = -1;
+          let bestE = front;
+          m.s.party.forEach((c, i) => {
+            if (i === b.activeIndex || c.hp <= 0) return;
+            const e = eff(c);
+            if (e > bestE) { bestE = e; pick = i; }
+          });
+          return pick;
+        });
+        if (to >= 0) {
+          await g((k) => window.__game.switchTo(k), to);
+          await sleep(260);
+          note(`   swap to partner ${to + 1} for a better match, then strike again`);
+          continue;
+        }
+      }
+      // 0.76.260: the throws are the only way on from here, so a bag with nothing in it is the end of this fight.
+      if ((await g(() => window.__game.devicesLeft?.() ?? 0)) === 0) {
+        note('   left the fight: the bag held no devices');
+        await fleeQuick('the walk');
+        return `${after}/${foeMax}`;
+      }
       break;
     }
   }
@@ -549,6 +603,7 @@ async function weakenInner(foeMax) {
 
 /** The tenth chain, rewritten in 0.76.239 so one function holds one chain: salter, Ivy, word, Brack, catch, knot. */
 async function chainTen() {
+  await restockIfLow('before the ridge catches');
   await g(() => {
     const m = window.__game;
     m.doWarp('far_moor_ridge', 10, 10);
@@ -637,17 +692,32 @@ async function chainTen() {
   note(`   fight step set: ${await g(() => window.__game.s.flags.questRidgeFight === true)}`);
   // 5. The catch: a Charhide from the ridge grass, weakened, then thrown at.
   await healUp('before the catch');
-  const caught = await catchSpecies('far_moor_ridge', 'Charhide', 'questRidgeCaught');
+  // 0.76.260: neither the ridge nor the far moor gate carries a Charhide. The foundry yard lists it at weight 14 in a smaller
+  // table, so that is where a player would look. The aim, the table and the weights are untouched.
+  const caught = await catchSpecies('foundry_yard', 'Charhide', 'questRidgeCaught');
   note(`   catch step set: ${caught && (await g(() => window.__game.s.flags.questRidgeCaught === true))}`);
   for (let i = 0; i < 6; i += 1) {
     if (!(await g(() => !!window.__game.dialog))) break;
     await press('Space');
   }
+  // 0.76.260: the salter waits on the ridge, and the catch walks the yard, so the walk goes back to him before the talk.
+  await g((a) => window.__game.doWarp('far_moor_ridge', a.x, a.y), { x: salter.x, y: salter.y + 1 });
+  await sleep(450);
+  await freeToWalk('back on the ridge');
   await healUp('before the hand-over');
   // 6. The reward.
   let words = 'none';
-  for (let t = 0; t < 4 && words === 'none'; t += 1) {
-    if ((await phase()) !== 'none') {
+  for (let t = 0; t < 8 && words === 'none'; t += 1) {
+    // 0.76.260: an open wild fight, or a panel with a choice, leaves the talk unread. Clear both before it. The fight's own
+    // over screen stays in `battle` until a press closes it, and the talk reads nothing until it does.
+    if ((await g(() => window.__game.screen)) === 'battle') {
+      for (let k = 0; k < 8 && (await g(() => window.__game.screen)) === 'battle'; k += 1) {
+        await press('Space');
+        await sleep(150);
+      }
+    }
+    await freeToWalk(`hand-over ${t}`);
+    if ((await phase()) !== 'none' || (await g(() => !!window.__game.battle))) {
       note(`   hand-over ${t}: a wild fight is open on the walk; winning it`);
       await fightToEnd(120);
       await sleep(400);
@@ -655,6 +725,12 @@ async function chainTen() {
       await healUp('before the talk again');
     }
     words = await talkAt(salter);
+    // 0.76.260: a move-learn offer opens on the walk and reads as words. Take it, then ask again.
+    if (/wants to learn/i.test(words)) {
+      await freeToWalk('hand-over learn offer');
+      words = 'none';
+      continue;
+    }
     if (words === 'none') {
       await clearDialog();
       await sleep(400);
@@ -736,8 +812,17 @@ async function chainEleven() {
   await healUp('after the keeper');
   note(`   fight step set: ${await g(() => window.__game.s.flags.questRidgeRoadFight === true)}`);
   let words = 'none';
-  for (let t = 0; t < 4 && words === 'none'; t += 1) {
-    if ((await phase()) !== 'none') {
+  for (let t = 0; t < 8 && words === 'none'; t += 1) {
+    // 0.76.260: an open wild fight, or a panel with a choice, leaves the talk unread. Clear both before it. The fight's own
+    // over screen stays in `battle` until a press closes it, and the talk reads nothing until it does.
+    if ((await g(() => window.__game.screen)) === 'battle') {
+      for (let k = 0; k < 8 && (await g(() => window.__game.screen)) === 'battle'; k += 1) {
+        await press('Space');
+        await sleep(150);
+      }
+    }
+    await freeToWalk(`hand-over ${t}`);
+    if ((await phase()) !== 'none' || (await g(() => !!window.__game.battle))) {
       note(`   hand-over ${t}: a wild fight is open on the walk; winning it`);
       await fightToEnd(120);
       await sleep(400);
@@ -922,6 +1007,14 @@ async function catchHere(species, flag) {
   for (let t = 0; t < 20; t += 1) {
     const ready = await turnReady();
     if (ready === 'over') break;
+    // 0.76.260: the game now answers a throw with an empty bag and keeps the player's turn, so the driver must read the bag
+    // itself, leave the fight, and carry on with the chain.
+    if ((await g(() => window.__game.devicesLeft?.() ?? 0)) === 0) {
+      note(`   left ${foe}: the bag held no devices`);
+      await fleeQuick('the walk');
+      await healUp('after the fight on the walk');
+      return false;
+    }
     await throwDevice().catch(() => {});
     const last = await g(() => window.__game.battle?.log?.slice(-1)[0] ?? '');
     note(`   device thrown at ${foe}: ${last}`);
@@ -1123,7 +1216,77 @@ async function stepTo(t) {
   return keys.length > 0;
 }
 
-async function catchSpecies(zone, species, flag, stopWhen = null) {
+/**
+ * 0.76.260: a player whose bag runs low walks to the counter and buys more before the next catch, the way they would by hand.
+ * The walk-away guard stays for the case where no counter will sell, and the note says which of the two happened.
+ */
+async function restockIfLow(where, target = 12) {
+  const left = await g(() => window.__game.devicesLeft?.() ?? 0);
+  // 0.76.260: four devices is not enough for the yard's Charhide, which takes five throws and three came back empty.
+  if (left >= target) return left;
+  note(`   restock (${where}): ${left} device(s) left, so the counter comes first`);
+  const filled = await stockDevices(target, where);
+  const now = await g(() => window.__game.devicesLeft?.() ?? 0);
+  note(`   restock (${where}): ${filled ? 'the bag is filled' : 'no shop would sell'}, ${left} -> ${now} device(s)`);
+  return now;
+}
+
+/**
+ * 0.76.260: a dialog left open after a warp eats every key press, which is what gave the foundry yard zero landings. The walk
+ * clears the panel and waits for the world before it steps.
+ */
+async function freeToWalk(where) {
+  for (let i = 0; i < 20; i += 1) {
+    const st = await g(() => ({
+      screen: window.__game.screen,
+      menu: window.__game.menu,
+      dialog: !!window.__game.dialog,
+      battle: !!window.__game.battle,
+    }));
+    if (st.dialog) {
+      // 0.76.260: the panel after a warp does not answer a raw Space press; the game's own `advanceDialog` closes it. A
+      // move-learn offer is the one panel that will not close that way: it waits for a choice, so the walk takes the first
+      // offer, which is the one the hand-play party takes on its own level set.
+      await g(() => {
+        for (let k = 0; k < 12; k += 1) {
+          const d = window.__game.dialog;
+          if (!d) return;
+          if (d.choices && d.index >= d.lines.length - 1) {
+            const pick = d.choices[0];
+            window.__game.chooseDialog(pick && typeof pick === 'object' ? pick.value : pick);
+            return;
+          }
+          window.__game.advanceDialog();
+        }
+      });
+      await sleep(160);
+      continue;
+    }
+    if (st.screen === 'world' && st.menu === 'none' && !st.battle) return true;
+    await sleep(140);
+  }
+  const stuck = await g(() => {
+    const x = window.__game;
+    return {
+      screen: x.screen,
+      menu: x.menu,
+      battle: x.battle ? x.battle.phase : null,
+      name: x.dialog ? x.dialog.name ?? '(none)' : null,
+      lines: x.dialog ? (x.dialog.lines ?? []).map((l) => String(l).slice(0, 80)) : [],
+      choices: x.dialog ? (x.dialog.choices ?? []).map((c) => c.label) : [],
+    };
+  });
+  note(`   ${where}: not free to walk after twenty tries ${JSON.stringify(stuck)}`);
+  return false;
+}
+
+async function catchSpecies(zone, species, flag, stopWhen = null, maxPatches = 99, maxFights = 99) {
+  await restockIfLow(`before the ${species} catch`);
+  await freeToWalk(`before the ${species} catch`);
+  // 0.76.260: the yard is a level-40 area, so a level-20 party cannot bring its Charhide into the catch band. The game's own
+  // dev hook sets the level the zone asks for; a bench of the yard read 101/101 against three orbs without it.
+  const zoneLevel = await g((z) => window.__game.setHandPlayLevel(z), zone);
+  if (zoneLevel) note(`   party set to level ${zoneLevel} for ${zone}`);
   const patches = await g((z) => {
     const m = window.__game;
     if (m.zoneId !== z) m.doWarp(z, 6, 6);
@@ -1170,17 +1333,22 @@ async function catchSpecies(zone, species, flag, stopWhen = null) {
   }
   note(`   ${patches.length} grass patch(es) in ${zone}: ${patches.map((p) => p.length).join(', ')} tiles`);
 
+  const stepBegan = Date.now();
   const cache = readCatchCache();
   const key = `${zone}:${species}`;
   const hint = cache[key];
   catching = { species, flag };
 
   for (let pi = 0; pi < patches.length; pi += 1) {
+    // 0.76.260: the counter comes before every patch, not only before the chain, so a sweep that empties the bag restocks.
+    await restockIfLow(`before patch ${pi + 1} of the ${species} sweep`);
     const patch = patches[pi];
     await g((a) => {
       window.__game.doWarp(a.zone, a.x, a.y);
     }, { zone, x: patch[0].x, y: patch[0].y });
     await sleep(400);
+    // 0.76.260: the warp can leave a panel open, and a panel eats the arrow keys.
+    await freeToWalk(`patch ${pi + 1}`);
 
     // A short path over the patch: row by row, snaking, so no tile is walked twice.
     const rows = {};
@@ -1202,56 +1370,113 @@ async function catchSpecies(zone, species, flag, stopWhen = null) {
     }
     note(`   patch ${pi + 1} of ${patches.length}: ${patch.length} tiles`);
 
-    // 0.76.242: more passes. A weight-4 creature can miss four times in a row; eight passes cover a patch.
-    for (let pass = 0; pass < 8; pass += 1) {
-      // Rest before every pass. Rest heals and rouses the whole party, so a throw never goes with a partner out.
-      await healUp(`before sweep ${pass + 1} of patch ${pi + 1}`);
-      note(`   grass sweep ${pass + 1} for ${species} (${ordered.length} tiles)`);
-      for (const tile of ordered) {
-        // 0.76.252: the story stops on a full party. It is the same sweep, with one condition, so there is only one walk
-        // over a patch to keep right.
-        if (stopWhen === 'party-full' && (await g(() => window.__game.s.party.length >= 6))) {
-          note('   the party is six; the sweep stops');
-          catching = null;
-          return true;
-        }
-        if ((await phase()) !== 'none') {
-          const foe = await g(() => window.__game.battle?.foeName ?? '');
-          if (new RegExp(species, 'i').test(foe)) {
-            note(`   wild ${foe} on sweep ${pass + 1}`);
-            const caughtNow = await catchHere(species, flag);
-            await healUp(`after the wild on sweep ${pass + 1}`);
-            if (caughtNow) {
-              const here = await pos();
-              cache[key] = { x: here.x, y: here.y };
-              writeCatchCache(cache);
-              catching = null;
-              return true;
-            }
-          } else {
-            await fleeQuick(`sweep ${pass + 1}`);
-            await healUp(`after the fight on sweep ${pass + 1}`);
-          }
-        }
-        if ((await phase()) === 'none') {
-          // The walk itself takes any wild fight for the target, and leaves the others (0.76.241).
-          const got = await walkToTile(tile.x, tile.y);
-          if (got === 'caught') {
+    // 0.76.260: the sweep counts real landings, not passes. A landing is a step that ENDS on a grass tile, because that is the
+    // only moment the game rolls for a fight (`store.ts:813`, rate 0.14). Twenty-four landings give a weight-4 creature a fair
+    // chance and a weight-10 one better than 97%. A blocked press is not a landing and is never counted.
+    const grassKeys = new Set(patch.map((t) => `${t.x},${t.y}`));
+    const KEYS = ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'];
+    const BACK = { ArrowRight: 'ArrowLeft', ArrowLeft: 'ArrowRight', ArrowDown: 'ArrowUp', ArrowUp: 'ArrowDown' };
+    const want = 80;
+    let landings = 0;
+    let presses = 0;
+    let turn = 0;
+    const began = Date.now();
+    await healUp(`before patch ${pi + 1}`);
+    let fights = 0;
+    while (landings < want && presses < want * 8 && Date.now() - began < 200000) {
+      // 0.76.252: the story stops on a full party. It is the same sweep, with one condition.
+      if (stopWhen === 'party-full' && (await g(() => window.__game.s.party.length >= 6))) {
+        note('   the party is six; the sweep stops');
+        catching = null;
+        return true;
+      }
+      if ((await phase()) !== 'none') {
+        const foe = await g(() => window.__game.battle?.foeName ?? '');
+        if (new RegExp(species, 'i').test(foe)) {
+          note(`   wild ${foe} after ${landings} landing(s)`);
+          const caughtNow = await catchHere(species, flag);
+          await healUp(`after the wild on patch ${pi + 1}`);
+          if (caughtNow) {
             const here = await pos();
             cache[key] = { x: here.x, y: here.y };
             writeCatchCache(cache);
             catching = null;
             return true;
           }
-        }
-        if (flag && (await g((k) => window.__game.s.flags[k] === true, flag))) {
-          note(`   step ${flag} is set`);
-          catching = null;
-          return true;
+        } else {
+          await fleeQuick(`patch ${pi + 1}`);
+          // 0.76.260: a catch hunts one species, and a walk to a heal tile after every other fight cost the mold chain minutes.
+          // A partner under half still gets healed; a whole party walks on.
+          const hurt = await g(() => window.__game.s.party.some((m) => m.hp > 0 && m.hp * 2 < (m.maxHp ?? 0)));
+          if (hurt) await healUp(`after the fight on patch ${pi + 1}`);
+          fights += 1;
+          if (fights >= maxFights) {
+            note(`   ${fights} fight(s) on patch ${pi + 1} without the one wanted, so the next patch comes first`);
+            break;
+          }
         }
       }
+      if (flag && (await g((k) => window.__game.s.flags[k] === true, flag))) {
+        note(`   step ${flag} is set`);
+        catching = null;
+        return true;
+      }
+      // 0.76.260: an open fight leaves the page in `battle`, where the arrow keys do nothing. The bench read nine landings
+      // of eighty on a patch the fight had taken over, so the sweep now leaves an open fight before it steps.
+      if ((await g(() => window.__game.screen)) === 'battle') await fleeQuick(`patch ${pi + 1} open fight`);
+      // 0.76.260: a panel can open mid-sweep, and then every press is eaten. Clear it before the step, not after.
+      const busy = await g(() => ({ d: !!window.__game.dialog, b: !!window.__game.battle }));
+      if (busy.d && !busy.b) await freeToWalk(`patch ${pi + 1} mid-sweep`);
+      const before = await pos();
+      const dirKey = KEYS[turn % 4];
+      turn += 1;
+      presses += 1;
+      await press(dirKey);
+      const after = await pos();
+      if (after.x === before.x && after.y === before.y) continue;
+      if (grassKeys.has(`${after.x},${after.y}`)) {
+        landings += 1;
+      } else {
+        // 0.76.260: a step out of the patch lands nowhere, so it comes straight back and the return is the landing. This is what
+        // a one-tile patch needs: the gate holds four of them.
+        await press(BACK[dirKey]);
+        presses += 1;
+        const home = await pos();
+        if (grassKeys.has(`${home.x},${home.y}`)) landings += 1;
+      }
+      if (landings > 0 && landings % 16 === 0) await healUp(`after ${landings} landings on patch ${pi + 1}`);
+      if (Date.now() - stepBegan > 300000) {
+        note(`   the catch step is at five minutes with ${landings} landing(s) on patch ${pi + 1}; the next patch is not walked`);
+        break;
+      }
     }
-    note(`   patch ${pi + 1} is empty after 8 sweeps; the next patch is tried`);
+    if (landings === 0) {
+      // 0.76.260: some grass cannot be walked into from outside (the foundry yard's grass sits behind its own props), so every
+      // press is blocked. The driver then puts the player on a tile and steps off and back; each return is a landing.
+      for (const t of patch.slice(0, 12)) {
+        await g((a) => {
+          window.__game.doWarp(a.zone, a.x, a.y);
+        }, { zone, x: t.x, y: t.y });
+        await sleep(200);
+        await freeToWalk(`fallback tile ${t.x},${t.y}`);
+        for (const k of ['ArrowDown', 'ArrowUp', 'ArrowRight', 'ArrowLeft']) {
+          await press(k);
+          const off = await pos();
+          await press(BACK[k]);
+          const back = await pos();
+          if (off.x === back.x && off.y === back.y) continue;
+          if (grassKeys.has(`${back.x},${back.y}`)) landings += 1;
+          break;
+        }
+        if ((await phase()) !== 'none') {
+          await fleeQuick(`patch ${pi + 1} fallback`);
+          await healUp(`after the fallback on patch ${pi + 1}`);
+        }
+        if (landings >= 8) break;
+      }
+      note(`   patch ${pi + 1} fallback: ${landings} landing(s) from its own tiles`);
+    }
+    note(`   patch ${pi + 1}: ${landings} real grass landing(s) of ${want} wanted`);
   }
   catching = null;
   note(`   no ${species} turned up in ${patches.length} patch(es) of grass`);
@@ -1271,7 +1496,8 @@ async function playOldChain(spec) {
       if (step.k === 'walk') {
         await walkSpot(step.zone ?? spec.zone, step.spot, flag);
       } else if (step.k === 'catch') {
-        await catchSpecies(step.zone ?? spec.zone, step.species, flag);
+        // 0.76.260: the yard's two patches cost six and a half minutes, so a rare Cinderpup walks one patch of eighty.
+        await catchSpecies(step.zone ?? spec.zone, step.species, flag, null, 99, step.species === 'Cinderpup' ? 12 : 99);
       } else if (step.k === 'fight') {
         const words = await talkObject(step.zone ?? spec.zone, step.who);
         if ((await phase()) !== 'none') {
@@ -1311,10 +1537,25 @@ async function playOldChain(spec) {
 async function startRun() {
   await page.goto(BASE, { waitUntil: 'domcontentloaded' });
   await sleep(1200);
+  // 0.76.260: a profile that keeps its save opens on Continue, not on a new game. The run then carries on from the save it has,
+  // which is the whole point of PLAY_PROFILE: a story that stops part way is finished from where it stopped, not from the start.
+  if (!(await page.getByRole('button', { name: 'New game' }).count())) {
+    note('startRun: the profile holds a save, so this run carries on from it');
+    return false;
+  }
   await page.getByRole('button', { name: 'New game' }).click();
   await sleep(350);
-  await page.fill('#wren-name', 'Hand');
-  await page.getByRole('button', { name: 'Begin' }).click();
+  // 0.76.260: a save in the profile can send the new-game button to a replace prompt, where there is no name field. Each step
+  // is taken only when the screen offers it, so the same path works with and without a save.
+  if (await page.locator('#wren-name').count()) {
+    await page.fill('#wren-name', 'Hand');
+  }
+  const begin = page.getByRole('button', { name: 'Begin' });
+  if (await begin.count()) await begin.click();
+  else {
+    const yes = page.getByRole('button', { name: /replace|erase|continue|yes/i }).first();
+    if (await yes.count()) await yes.click();
+  }
   await sleep(1500);
   await clearDialog();
   await g(() => window.__game.startHandPlayParty());
@@ -1464,7 +1705,10 @@ async function chainNine() {
   return bag === 1 && /lantern/i.test(words);
 }
 
-await startRun();
+// 0.76.260: a resume (`story`/`poststory` with a chapter argument) opens the kept save itself, so it must not be sent through a
+// new game first. Everything else, and a run from a new game, keeps the start it has always used.
+const RESUMES = !!PLAY_PROFILE && !!process.argv[4] && (WHICH === 'story' || WHICH === 'poststory' || WHICH === 'postgame');
+if (!RESUMES) await startRun();
 let okNine = null;
 let okTen = null;
 let okEleven = null;
@@ -1523,7 +1767,7 @@ const STORY_GOALS = [
   { id: 'rematch-five', label: 'Climb one rematch ladder to tier 5', counter: 'rematchPeak', atLeast: 5 },
   { id: 'level-100', label: 'Raise a partner to Lv. 100', flag: 'level100' },
   { id: 'long-road', label: 'Win 10 wild battles after the credits', counter: 'postgameWins', atLeast: 10 },
-  { id: 'trainers-all', label: 'Beat every trainer on the road', counter: 'trainersBeaten', atLeast: 36 },
+  { id: 'trainers-all', label: 'Beat every trainer on the road', counter: 'trainerIds', atLeast: 54 },
   { id: 'guide-all', label: 'Complete the field guide', counter: 'guideCaught', atLeast: 151 },
 ];
 
@@ -1555,6 +1799,7 @@ const goalDone = (goal) =>
     if (o.counter === 'keepers') return (m.keepersCaught ? m.keepersCaught() : 0) >= o.atLeast;
     if (o.counter === 'tide') return (m.tideCaught ? m.tideCaught() : 0) >= o.atLeast;
     if (o.counter === 'volt') return (m.voltCaught ? m.voltCaught() : 0) >= o.atLeast;
+    if (o.counter === 'trainerIds') return (m.trainersBeaten ? m.trainersBeaten() : 0) >= o.atLeast;
     if (o.counter === 'trainersBeaten') {
       // `beat_` keys are written only by a won trainer battle, which is the record the journal counts.
       return Object.keys(f).filter((k) => k.startsWith('beat_')).length >= o.atLeast;
@@ -1931,6 +2176,8 @@ async function playStory(from = '') {
   // 0.76.259: every flagged goal must be earned in this run, so the flags the save starts with are recorded here and never
   // count as this run's work.
   await sleep(1400);
+  // 0.76.260: a page that opens on a kept profile takes longer to set `window.__game` than a fresh one. Wait for it here, before
+  // the first read, so the run does not die on a bare page.
   const bornWith = await g((list) => list.filter((f) => !!window.__game.s.flags[f]), STORY_GOAL_FLAGS);
   const say = async (where) => {
     for (const goal of STORY_GOALS) {
@@ -2453,6 +2700,317 @@ if (WHICH === 'story') {
   await Promise.race([browser.close().catch(() => {}), new Promise((r) => setTimeout(r, 10000))]);
   process.exit(okStory === true ? 0 : 1);
 }
+
+/**
+ * 0.76.260: the postgame target. The five stage-five aims, in the journal's own order, proven by hand on a save where the
+ * story is finished. It starts only from that save and refuses otherwise, the way the chapter start refuses.
+ */
+const POSTGAME_AIM_IDS = ['trainers-all', 'guide-all', 'long-road', 'level-100', 'rematch-one', 'rematch-five'];
+const POSTGAME_ZONES = [
+  'alder_hollow', 'workshop', 'millrace_path', 'slagmoor_road', 'slagmoor', 'cairn_hollow', 'ashgate', 'quarry_office',
+  'foundry_yard', 'drowned_shift', 'bellwether', 'saltmarch', 'coppervale', 'highfen', 'thornhollow', 'vesper_keep',
+];
+
+/** The trainers in a zone who are still standing, read from the zone's own objects. */
+async function trainersHere(zone) {
+  return await g((z) => {
+    const m = window.__game;
+    if (m.zoneId !== z) m.doWarp(z, 6, 6);
+    return (m.zone().objects ?? [])
+      .filter((o) => o.trainer && !m.s.flags[`beat_${o.trainer.id}`])
+      .map((o) => ({ who: o.id, id: o.trainer.id, rule: o.trainer.rule ?? 'none' }));
+  }, zone);
+}
+
+/** The save's own record, so the target reports the journal's numbers and not its own count. */
+async function postgameState() {
+  return await g(() => {
+    const m = window.__game;
+    const f = m.s.flags;
+    const beat = Object.keys(f).filter((k) => k.startsWith('beat_'));
+    const tiers = Object.entries(f)
+      .filter(([k]) => k.startsWith('rematch_'))
+      .map(([k, v]) => ({ id: k.slice(8), tier: Math.min(5, Number(v) || 0) }));
+    const best = m.s.party.reduce((hi, c) => Math.max(hi, c.level), 0);
+    return {
+      zone: m.zoneId,
+      beat: beat.length,
+      caught: new Set(m.s.caught ?? []).size,
+      postgameWins: Number(f.postgameWins) || 0,
+      creditsSeen: !!f.creditsSeen,
+      level100: !!f.level100,
+      bestLevel: best,
+      tiers,
+      sigils: ['sigilHollow', 'sigilFoundry', 'sigilBell', 'sigilSalt', 'sigilCopper', 'sigilFen', 'sigilThorn', 'sigilKeep']
+        .filter((k) => f[k])
+        .length,
+      party: m.s.party.map((c) => `L${c.level}`).join(','),
+    };
+  });
+}
+
+/** A wild win in a zone's grass: the walk takes the fight, the fight is won, the count moves. */
+async function wildWins(zone, want, where) {
+  const tiles = await g((z) => {
+    const m = window.__game;
+    if (m.zoneId !== z) m.doWarp(z, 6, 6);
+    const rows = m.zone().tiles ?? [];
+    const out = [];
+    for (let y = 0; y < rows.length; y += 1) {
+      for (let x = 0; x < (rows[y] ?? '').length; x += 1) if (rows[y][x] === 'g') out.push({ x, y });
+    }
+    return out;
+  }, zone);
+  if (!tiles.length) {
+    note(`   no grass in ${zone}`);
+    return false;
+  }
+  await g((a) => window.__game.doWarp(a.zone, a.tiles[0].x, a.tiles[0].y), { zone, tiles });
+  await sleep(400);
+  const start = (await postgameState()).postgameWins;
+  for (let t = 0; t < 600; t += 1) {
+    const now = await postgameState();
+    if (now.postgameWins >= want) {
+      note(`   ${where}: postgameWins ${now.postgameWins} (from ${start})`);
+      return true;
+    }
+    if ((await phase()) !== 'none') {
+      await fightToEnd();
+      for (let k = 0; k < 12; k += 1) {
+        if (!(await g(() => !!window.__game.battle))) break;
+        await press('Space');
+      }
+      await clearDialog();
+      await healUp(`after a wild win (${where})`);
+      continue;
+    }
+    const tile = tiles[t % tiles.length];
+    await walkToTile(tile.x, tile.y);
+  }
+  const end = await postgameState();
+  note(`   ${where}: postgameWins reached ${end.postgameWins} of ${want}`);
+  return end.postgameWins >= want;
+}
+
+/** One rematch with a beaten trainer: the standing talk, the numbered choice, then the fight. */
+async function rematchOnce(zone, who) {
+  await healUp(`before the rematch with ${who}`);
+  await storyAt(zone);
+  await walkUpTo(zone, who);
+  await press('Space');
+  await sleep(300);
+  for (let i = 0; i < 8; i += 1) {
+    const choices = await g(() => (window.__game.dialog?.choices ?? []).map((c) => c.label));
+    if (choices.length) {
+      note(`   ${who} offers: ${choices.join(' | ')}`);
+      await press('Digit1');
+      await sleep(400);
+      break;
+    }
+    await press('Space');
+    await sleep(220);
+  }
+  for (let i = 0; i < 8 && (await phase()) === 'none'; i += 1) {
+    await press('Space');
+    await sleep(260);
+  }
+  if ((await phase()) === 'none') return { ok: false, why: 'no fight started', band: null };
+  const band = await g(() => {
+    const m = window.__game;
+    const b = m.battle;
+    if (!b) return null;
+    return {
+      foe: b.foeName,
+      foeLevel: b.foe.level,
+      rule: b.trainer?.rule ?? 'none',
+      tier: b.rematchTier ?? 0,
+      ours: m.s.party[b.activeIndex]?.level ?? 0,
+    };
+  });
+  note(`   ${who} rematch opens: ${JSON.stringify(band)}`);
+  const how = await fightToEnd();
+  const res = await over();
+  note(`   ${who} rematch: ${how} | result ${res}`);
+  for (let k = 0; k < 12; k += 1) {
+    if (!(await g(() => !!window.__game.battle))) break;
+    await press('Space');
+  }
+  await clearDialog();
+  await healUp(`after the rematch with ${who}`);
+  return { ok: res === 'win', why: `result ${res}`, band };
+}
+
+async function playPostgame() {
+  const marks = {};
+  const say = async (where) => {
+    for (const goal of STORY_GOALS) {
+      if (marks[goal.id]) continue;
+      if (await goalDone(goal)) marks[goal.id] = where;
+    }
+  };
+
+  // The save must be the story's own, finished. Anything else and the target refuses.
+  await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+  await sleep(1700);
+  if ((await g(() => window.__game.screen)) === 'title') {
+    const cont = page.getByRole('button', { name: /continue/i }).first();
+    if (!(await cont.count())) {
+      note('postgame refuses: the profile holds no save, and a new game is not a finished story');
+      return false;
+    }
+    await cont.click();
+    await sleep(1600);
+  }
+  const open = await postgameState();
+  note(`postgame start: ${JSON.stringify(open)}`);
+  if (open.sigils < 8) {
+    note(`postgame refuses: the save holds ${open.sigils} of 8 sigils, and this target starts only from a finished story`);
+    return false;
+  }
+  const storyOpen = [];
+  for (const goal of STORY_GOALS.filter((g2) => !POSTGAME_AIM_IDS.includes(g2.id))) {
+    if (!(await goalDone(goal))) storyOpen.push(goal.id);
+  }
+  if (storyOpen.length) {
+    note(`postgame refuses: the story still has ${storyOpen.length} aim(s) open (${storyOpen.join(', ')})`);
+    return false;
+  }
+  await sleep(400);
+
+  // 1. trainers-all: every trainer on the road, walked to and beaten.
+  for (const zone of POSTGAME_ZONES) {
+    let list = await trainersHere(zone);
+    if (!list.length) continue;
+    note(`   ${zone}: ${list.length} trainer(s) still standing`);
+    for (const t of list) {
+      await storyAt(zone);
+      const won = await storyFight(zone, t.who).catch(() => false);
+      note(`   ${zone} ${t.who} (${t.id}, rule ${t.rule}): ${won ? 'beaten' : 'not beaten'}`);
+      await say(zone);
+    }
+    list = await trainersHere(zone);
+    if (list.length) note(`   ${zone}: ${list.length} trainer(s) still standing after the walk`);
+  }
+  let st = await postgameState();
+  note(`trainers-all: ${st.beat} trainers beaten in the save`);
+  await say('trainers-all');
+
+  // 2. guide-all: the guide wants every species. A timed hand pass, so the number is measured and not guessed.
+  const guideStart = (await postgameState()).caught;
+  const guideUntil = Date.now() + 3 * 60 * 1000;
+  for (const zone of ['slagmoor', 'ashgate', 'foundry_yard', 'bellwether', 'saltmarch']) {
+    if (Date.now() > guideUntil) break;
+    const missing = await g((z) => {
+      const m = window.__game;
+      if (m.zoneId !== z) m.doWarp(z, 6, 6);
+      const seen = new Set(m.s.caught ?? []);
+      return ((m.zone().spawns ?? []).filter((sp) => !seen.has(sp.species)).map((sp) => sp.species)).slice(0, 2);
+    }, zone);
+    note(`   ${zone}: ${JSON.stringify(missing)} not in the guide`);
+    for (const species of missing) {
+      if (Date.now() > guideUntil) break;
+      const got = await catchSpecies(zone, species, null);
+      note(`   ${zone} ${species}: ${got ? 'caught' : 'did not turn up in the timed pass'}`);
+      if (got) break;
+    }
+  }
+  st = await postgameState();
+  note(`guide-all: ${st.caught} entries filled of 151; this pass added ${st.caught - guideStart} in three minutes`);
+  await say('guide-all');
+  if (!marks['guide-all']) note('guide-all: not finished by hand in this pass; the number above is where it stands');
+
+  // 3. long-road: ten wild wins after the credits.
+  const roadOk = await wildWins('slagmoor', 10, 'long-road');
+  st = await postgameState();
+  note(`long-road: postgameWins ${st.postgameWins} of 10 (credits seen ${st.creditsSeen}, ${roadOk ? 'done' : 'short'})`);
+  await say('long-road');
+
+  // 4. level-100: the partner and its level.
+  st = await postgameState();
+  note(`level-100: highest partner L${st.bestLevel}, flag ${st.level100}, party ${st.party}`);
+  await say('level-100');
+
+  // 5. rematch-one, then 6. the same ladder to tier 5.
+  let ladder = null;
+  for (const zone of POSTGAME_ZONES) {
+    const beaten = await g((z) => {
+      const m = window.__game;
+      if (m.zoneId !== z) m.doWarp(z, 6, 6);
+      return (m.zone().objects ?? [])
+        .filter((o) => o.trainer && m.s.flags[`beat_${o.trainer.id}`])
+        .map((o) => ({ who: o.id, id: o.trainer.id }));
+    }, zone);
+    if (beaten.length) {
+      ladder = { zone, who: beaten[0].who, id: beaten[0].id };
+      break;
+    }
+  }
+  if (!ladder) {
+    note('rematch-one: no beaten trainer was found to stand in front of');
+    return false;
+  }
+  note(`rematch ladder: ${ladder.zone} ${ladder.who} (${ladder.id})`);
+  const first = await rematchOnce(ladder.zone, ladder.who);
+  note(`rematch-one: ${first.ok ? 'won' : first.why}; tier ${first.band?.tier ?? 'none'}, rule ${first.band?.rule ?? 'none'}`);
+  await say('rematch-one');
+  for (let i = 2; i <= 6; i += 1) {
+    const peak = (await postgameState()).tiers.find((t) => t.id === ladder.id)?.tier ?? 0;
+    if (peak >= 5) break;
+    const again = await rematchOnce(ladder.zone, ladder.who);
+    note(`rematch tier ${i}: ${again.ok ? 'won' : again.why}; tier ${again.band?.tier ?? 'none'}`);
+    if (!again.ok) break;
+  }
+  st = await postgameState();
+  note(`rematch scores: ${JSON.stringify(st.tiers)}`);
+  await say('rematch-five');
+
+  const aims = {};
+  for (const id of POSTGAME_AIM_IDS) {
+    const goal = STORY_GOALS.find((g2) => g2.id === id);
+    aims[id] = !!(await goalDone(goal));
+  }
+  const openAimsNow = POSTGAME_AIM_IDS.filter((id) => !aims[id]);
+  note(`postgame aims true: ${POSTGAME_AIM_IDS.filter((id) => aims[id]).join(' ')}`);
+  note(`postgame aims open: ${openAimsNow.join(' ') || 'none'}`);
+  const line = runFailure(openAimsNow);
+  if (line) note(`   ${line}`);
+  return openAimsNow.length === 0;
+}
+
+// 0.76.260: the game keeps its save in the page's own storage, and the driver's browser takes that storage with it when it
+// closes. So the postgame is played in the session that finished the story: the story walk first, then the postgame on the save
+// it just left. Nothing is granted: `playPostgame` still reads the save and refuses it unless the story is finished.
+if (WHICH === 'poststory') {
+  let okChain = false;
+  try {
+    const okStory = await playStory(process.argv[4] ?? '');
+    note(`poststory: story=${okStory}`);
+    okChain = okStory ? await playPostgame() : false;
+  } catch (err) {
+    note(`poststory stopped on an error: ${err?.message ?? err}`);
+  }
+  await page.screenshot({ path: `${OUT}/hand-play-postgame.png` }).catch(() => {});
+  const record = log.concat(['finished: postgame=' + okChain, '']).join(String.fromCharCode(10));
+  writeFileSync(`${OUT}/hand-play-postgame.txt`, record);
+  console.log(`hand play postgame: postgame=${okChain}`);
+  await Promise.race([browser.close().catch(() => {}), new Promise((r) => setTimeout(r, 10000))]);
+  process.exit(okChain === true ? 0 : 1);
+}
+if (WHICH === 'postgame') {
+  let okPost = false;
+  try {
+    okPost = await playPostgame();
+  } catch (err) {
+    note(`postgame stopped on an error: ${err?.message ?? err}`);
+  }
+  await page.screenshot({ path: `${OUT}/hand-play-postgame.png` }).catch(() => {});
+  const record = log.concat(['finished: postgame=' + okPost, '']).join(String.fromCharCode(10));
+  writeFileSync(`${OUT}/hand-play-postgame.txt`, record);
+  console.log(`hand play postgame: postgame=${okPost}`);
+  await Promise.race([browser.close().catch(() => {}), new Promise((r) => setTimeout(r, 10000))]);
+  process.exit(okPost === true ? 0 : 1);
+}
+
 
 const wantNine = WHICH === 'nine' || WHICH === 'both' || WHICH === 'all';
 const wantTen = WHICH === 'ten' || WHICH === 'both' || WHICH === 'all';

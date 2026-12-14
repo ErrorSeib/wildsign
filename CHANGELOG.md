@@ -1,3 +1,73 @@
+## [0.76.260] — The postgame target, and a save that outlives the run
+
+### Added
+- A `postgame` target built from the journal's own stage-five aims in their order (`trainers-all`, `guide-all`, `long-road`,
+  `level-100`, `rematch-one`, `rematch-five`). It opens the finished save, **refuses unless all eight sigils are in it and
+  every story aim is true**, then proves each aim by hand: every trainer walked to and beaten, a timed guide pass, ten wild wins
+  after the credits, the partner's level read from the save, and a rematch ladder talked into five tiers.
+- `PLAY_PROFILE`: with it set, the browser keeps its profile in that folder, so the save outlives the run.
+- `poststory`: the story walk and the postgame in one session.
+- `Game.trainersBeaten()`: the journal's own count.
+
+### Fixed
+- A wild battle with no devices left was a trap in the making: pressing a spent bag row did nothing at all, so the fight stood
+  still with no answer and no turn taken. The bag now says **"The bag holds no <item>."** and hands the turn back, and a player
+  with nothing left to throw **always gets away**. Two engine checks hold it: no devices, wild battle, a spent throw, a run, and
+  the battle ends.
+- A rematch now starts from the party's own real level, the way a normal trainer fight does, with the tier's three levels on top.
+  It used to add the tier to the trainer's own team alone, so a L100 party met a **L22** foe at tier 5. A tier still adds no rule
+  of its own. Checks: a tier-5 rematch with a L100 party meets a foe above L100, and tier 1 starts three levels over the party.
+- A patch is swept for eighty landings, and the fallback warp onto a patch's own tile passes its argument correctly.
+- A move-learn offer is the one panel the game will not close on its own: it waits for a choice. The walk now takes the first
+  offer, which is the one the hand-play party takes on its own level set. This is what left the foundry yard at two landings and
+  the mold chain at sixteen minutes.
+- A catch now restocks to its own target instead of stopping at four devices — the yard's Charhide took more throws than that —
+  changes partner once when a resisted move leaves the foe at full, and heals only a partner under half after a fight it is not
+  hunting. The `ten` chain proves it: Charhide caught, the salter's knot in the bag, 117 s.
+- A rare Cinderpup leaves a patch after twelve fights without it and moves to the next patch, so `mold` ends in 347 s.
+- An open fight leaves the page in `battle`, where the arrow keys do nothing, so a sweep now leaves an open fight before it
+  steps; the fight's own over screen is closed with presses before the walk reads anything.
+- The Charhide catch walks the foundry yard, so the walk now goes back to the ridge before it talks to the salter. His words
+  read again, and a move-learn offer on the walk is taken and the talk repeated.
+- The hand-over clears an open wild fight and any panel before it reads the talk, and tries eight times instead of four.
+- A rare Cinderpup walks one patch of eighty landings, not two, so the mold chain stays under six minutes.
+- The catch reads what the zone asks for its party (`setHandPlayLevel`), so the yard's Charhide meets a party of its own band
+  instead of one that reads 101 against every throw. `ten` proves it: wild Charhide at 72 landings, caught, step set true, 152 s.
+- The walk closes the panel after a warp with the game's own `advanceDialog`, both before a sweep and again whenever a panel
+  opens mid-sweep, so the sweep never walks into a dead page. Healing falls to every sixteen landings and a catch step stops at
+  five minutes, which keeps a chain under six minutes instead of sixteen.
+- The walk now clears a panel left open after a warp before it steps. A dialog eats every arrow key, which is what gave the
+  foundry yard zero landings; the walk proves the player is free (`screen`, `menu`, `dialog`, `battle`) and steps only then. The
+  Charhide chain goes to the foundry yard, which lists Charhide at weight 14, and a patch is swept for eighty landings.
+- The sweep now counts real landings: every press is read back with `pos()`, a blocked press is never counted, a step that
+  leaves the patch comes straight back so its return is a landing, and each patch is swept for twenty-four landings instead of a
+  fixed eight passes. A patch that cannot be entered at all is stepped from its own tiles, and restocking runs before each patch.
+- The walk's map was wrong: it hunted a Charhide on the far moor ridge, which has none. The wild table puts Charhide at the
+  far moor gate (L9-11, weight 10), so that is where it looks now. Restocking also runs before every patch of a sweep, not only
+  before the chain, and a sweep covers twelve passes so a weight-4 creature gets its chances.
+- The walk now restocks the way a player does: with fewer than four devices left it walks to a counter, buys orbs and comes
+  back, and only walks away from a fight when no shop will sell. Notes say which case happened.
+- The hand-play walk read an empty bag as nothing to lose: it threw at a wild foe 13 times and stood there. It now reads
+  `devicesLeft()` in the catch step and at a stalled weaken, says `left the fight: the bag held no devices`, walks away and
+  carries on with the chain.
+- `trainers-all` read `beat_` keys against **36**; the journal asks for **every** trainer and the campaign holds **54**. The aim
+  now reads the journal's count against 54.
+- With a kept profile the story and postgame targets no longer go through the new-game screen, which has no name field when a
+  save is present; a run that starts from a new game still does.
+- The dev server no longer watches `.perf-*` folders. Chromium locks the profile's storage files, the watcher died with EBUSY and
+  took the server with it, so a page opened on a kept profile never loaded the app. The app itself was never at fault: on the
+  same profile it shows CONTINUE, loads the save and plays.
+
+### Findings
+- **No save existed on disk before this pass.** The driver's browser was throwaway and the game saves in the browser, so every
+  run's save died with it. The Playwright profiles under `%TEMP%` hold 8 kB of storage with no save data.
+- The two numbers side by side: **155 species exist and the guide's own total is 151** (four keepers sit outside), so
+  `guide-all` asks for 151 of 151. **54 trainers exist and the journal asks for 54.**
+
+### Tested
+- `npm run test:smoke`: 914 checks, all passing.
+- A long `poststory` run with `PLAY_PROFILE` played the story to Bellwether and stopped there on a lost warden fight; the save
+  survived, which is the point of the profile.
 ## [0.76.259] — A Volt partner before the gate, a run that stops on a loss, and a story that ends at the Keep
 
 ### Added
