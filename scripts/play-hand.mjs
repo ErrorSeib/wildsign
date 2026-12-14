@@ -1532,6 +1532,12 @@ async function standing() {
 async function beatTrainer(entry) {
   const zones = entry.try ?? [entry.zone];
   await stockDrinks(`before ${entry.name}`, 3);
+  // 0.76.261: Merrit's Charhide reads x0.5 against every move the level-17 party owns. A wild-battle level-up in his zone was
+  // tried here and hung in the fight's drink path, so it is not part of the walk. His team and the type chart stay as they are.
+  if (entry.who === 'merrit') {
+    const party = await g(() => window.__game.s.party.map((m) => 'L' + m.level).join(','));
+    note(`   ${entry.name}: the party is ${party}, and none of its moves reads above x0.5 on Fire; the bout is met as it stands`);
+  }
   let found = null;
   for (const z of zones) {
     const at = await g((a) => {
@@ -2984,8 +2990,39 @@ async function wildWins(zone, want, where) {
 }
 
 /** One rematch with a beaten trainer: the standing talk, the numbered choice, then the fight. */
+
+/**
+ * 0.76.261: drinks before a warden fight, the way a player heals. `healParty` left the party at 39 each in the rematch, so the
+ * ladder was met half down and lost. This uses the game's own item path on every partner that is hurt.
+ */
+async function drinkUp(where) {
+  const before = await g(() => window.__game.s.party.map((m) => m.hp).join('/'));
+  const used = await g(() => {
+    const m = window.__game;
+    let n = 0;
+    for (const c of m.s.party.slice()) {
+      if (c.hp <= 0) continue;
+      const before = c.hp;
+      m.useHealOn(c.uid);
+      if (c.hp > before) n += 1;
+    }
+    return n;
+  });
+  const after = await g(() => window.__game.s.party.map((m) => m.hp).join('/'));
+  note(`   drinks (${where}): party ${before} -> ${after}, ${used} drink(s) taken`);
+  return used;
+}
+
 async function rematchOnce(zone, who) {
   await healUp(`before the rematch with ${who}`);
+  // 0.76.261: a warden fight is met with a full party. The rest above leaves the HP where it was on this save, so drinks come
+  // next, and the fight is not started if two partners are still down.
+  await drinkUp(`before the rematch with ${who}`);
+  const down = await g(() => window.__game.s.party.filter((m) => m.hp <= 0).length);
+  if (down >= 2) {
+    note(`   the rematch with ${who} is not started: ${down} partners are at 0 HP`);
+    return { ok: false, why: 'two partners down', band: null };
+  }
   await storyAt(zone);
   await walkUpTo(zone, who);
   await press('Space');
@@ -3044,13 +3081,22 @@ async function playPostgame() {
   await page.goto(BASE, { waitUntil: 'domcontentloaded' });
   await sleep(1700);
   if ((await g(() => window.__game.screen)) === 'title') {
-    const cont = page.getByRole('button', { name: /continue/i }).first();
-    if (!(await cont.count())) {
+    // 0.76.261: the title shows CONTINUE in capitals and its own overlay eats a page click, so the button is clicked where it
+    // lives. Any save file left in the profile opens this way, which is what the aim target needs.
+    const clicked = await page
+      .evaluate(() => {
+        const b = [...document.querySelectorAll('button')].find((x) => /^continue$/i.test((x.innerText ?? '').trim()));
+        if (!b) return false;
+        b.click();
+        return true;
+      })
+      .catch(() => false);
+    await sleep(1800);
+    note(`aim target: the kept save is ${clicked ? 'opened from the title' : 'not offered by the title'}`);
+    if (!clicked) {
       note('postgame refuses: the profile holds no save, and a new game is not a finished story');
       return false;
     }
-    await cont.click();
-    await sleep(1600);
   }
   const open = await postgameState();
   note(`postgame start: ${JSON.stringify(open)}`);
@@ -3187,7 +3233,7 @@ if (WHICH === 'poststory') {
   await Promise.race([browser.close().catch(() => {}), new Promise((r) => setTimeout(r, 10000))]);
   process.exit(okChain === true ? 0 : 1);
 }
-if (WHICH === 'postgame') {
+if (WHICH === 'postgame' || WHICH === 'aims') {
   let okPost = false;
   try {
     okPost = await playPostgame();

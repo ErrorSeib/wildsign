@@ -1,9 +1,12 @@
 ## [0.76.261] — The road to the last six trainers, and a fight they could not give
 
 ### Added
+- An `aims` target (the same run as `postgame`, under a plainer name): it opens whatever save `PLAY_PROFILE` points at from the
+  title's own Continue button and runs only the six aim checks. No story phase, no chapter walk, no new game.
 - A `route` target: six trainers the earlier chains could not reach are walked to and beaten — Tam, Orla and Hollis on the
   millrace path, Merrit on the Ashgate, the far moor walker at the gate, and Ivy on the ridge. The far-moor gate and the ridge
   had no step at all before this.
+- A rematch is met with drinks in hand, from the game's own item path, and is not started with two partners at 0 HP.
 - A lost trainer bout in the every-trainer aim is rested and asked again once, instead of ending the whole aim at that name.
 - The kept save opens again: the title's Continue button is clicked where it lives, because a click through the page and every
   key press are caught by the title's own overlay, and the old guard matched NEW GAME in capitals and started a new game over it.
