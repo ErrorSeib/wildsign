@@ -1398,7 +1398,10 @@ async function catchSpecies(zone, species, flag, stopWhen = null, maxPatches = 9
   // Two passes are four sweeps of the yard; a rare Cinderpup needs six, so its hunt gets a third pass inside its eight minutes.
   const passes = species === 'Cinderpup' ? 3 : 2;
   for (let attempt = 0; attempt < passes; attempt += 1) {
-    const order = patches.map((_, i) => i);
+    // 0.76.261: the pup lives in the yard's biggest patch. The smaller patch gave forty landings in minutes and no pup, so its
+    // hunt walks the big patch and spends each pass on the order of its tiles instead.
+    const walkable = species === 'Cinderpup' ? patches.slice(0, 1) : patches;
+    const order = walkable.map((_, i) => i);
     if (attempt > 0) {
       order.reverse();
       note(`   ${species} did not come up at the cap, so the hunt is retried from a fresh patch order (pass ${attempt + 1} of ${passes})`);
