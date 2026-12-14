@@ -17,6 +17,9 @@
 - A rematch now starts from the party's own real level, the way a normal trainer fight does, with the tier's three levels on top.
   It used to add the tier to the trainer's own team alone, so a L100 party met a **L22** foe at tier 5. A tier still adds no rule
   of its own. Checks: a tier-5 rematch with a L100 party meets a foe above L100, and tier 1 starts three levels over the party.
+- The hand-play walk read an empty bag as nothing to lose: it threw at a wild foe 13 times and stood there. It now reads
+  `devicesLeft()` in the catch step and at a stalled weaken, says `left the fight: the bag held no devices`, walks away and
+  carries on with the chain.
 - `trainers-all` read `beat_` keys against **36**; the journal asks for **every** trainer and the campaign holds **54**. The aim
   now reads the journal's count against 54.
 - With a kept profile the story and postgame targets no longer go through the new-game screen, which has no name field when a

@@ -552,6 +552,12 @@ async function weakenInner(foeMax) {
     // 0.76.259: a turn that leaves the foe where it was did nothing, so more turns only risk felling it. The throws take over.
     if (weakenStalled(before, after)) {
       note(`   weaken stalled: ${before} -> ${after}, so the throws take over`);
+      // 0.76.260: the throws are the only way on from here, so a bag with nothing in it is the end of this fight.
+      if ((await g(() => window.__game.devicesLeft?.() ?? 0)) === 0) {
+        note('   left the fight: the bag held no devices');
+        await fleeQuick('the walk');
+        return `${after}/${foeMax}`;
+      }
       break;
     }
   }
@@ -936,6 +942,14 @@ async function catchHere(species, flag) {
   for (let t = 0; t < 20; t += 1) {
     const ready = await turnReady();
     if (ready === 'over') break;
+    // 0.76.260: the game now answers a throw with an empty bag and keeps the player's turn, so the driver must read the bag
+    // itself, leave the fight, and carry on with the chain.
+    if ((await g(() => window.__game.devicesLeft?.() ?? 0)) === 0) {
+      note(`   left ${foe}: the bag held no devices`);
+      await fleeQuick('the walk');
+      await healUp('after the fight on the walk');
+      return false;
+    }
     await throwDevice().catch(() => {});
     const last = await g(() => window.__game.battle?.log?.slice(-1)[0] ?? '');
     note(`   device thrown at ${foe}: ${last}`);
