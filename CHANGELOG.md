@@ -1,3 +1,22 @@
+## [0.76.259] — A spent move card spends a Struggle turn, and the log says what a turn is
+
+### Fixed
+- A click on a spent move card answered with nothing at all: no turn, no line, no sound. When the partner has no move with PP
+  left, `useBattleMove` now spends the same Struggle turn the foe's side already falls back to, so the fight can always end
+  and the turn still passes to the other side.
+- The run log's turn label now names what the turn does: `attack:` only for a damaging move, `heal:` for a heal, `status:`
+  for a status move, `buff:` and `debuff:` for the rest. Calling a heal an attack is what hid a lost fight for a week of runs,
+  because `Mend` read like a hit that moved no HP. No number changed.
+
+### Tested
+- `npm run test:smoke` is 889 checks, all passing. New checks on the Bell-warden fight: a level 48 Tide hit on Iris's
+  Warblewing and Swoopclaw is never zero, the foe's HP falls by exactly the damage computed, the HP the battle shows is the
+  HP the hit wrote on the same foe object, `Mend` heals and `Spore Cloud` poisons, and a partner with every move spent
+  leaves a Struggle line and a fight that can carry on.
+- The Struggle check fails without the fix: `clicked move 0 of 4 (all pp 0) | no Struggle line | foe 22 -> 22`.
+- `story` on this tree stops at `sigil-bell` again, this time with the fight ending `result none` rather than a loss, and
+  Iris's Swoopclaw at 112 HP after a `Feather Cut (Gale) x1`. That is the open content question in the handoff.
+
 ## [0.76.259] — The story target reads the whole journal, and the Bell-warden fight is measured
 
 ### Changed

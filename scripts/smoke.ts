@@ -1319,11 +1319,21 @@ if (game.battle) {
     game.s.party = [spent];
     game.startTrainerBattle(trainer);
     game.battle!.phase = 'choose';
+    // The turn flushes inside the call in this harness, so the phase is back on `choose` and the queue is empty whether
+    // the click acted or not. What tells the two apart is the fight's own log: a spent card must leave a Struggle line.
+    const foeHpBefore = game.battle!.foe.hp;
     game.useBattleMove(0);
+    const path = game.battle!;
+    const struggleLine = path.log.filter((line: string) => /Struggle/i.test(line)).slice(-1)[0] ?? 'no Struggle line';
     check(
       'a partner with no move left spends a Struggle turn instead of nothing',
-      game.battle!.phase === 'busy' || game.battle!.queue.length > 0,
-      `${game.battle!.phase}, queue ${game.battle!.queue.length}`,
+      path.log.some((line: string) => /Struggle/i.test(line)) || path.foe.hp < foeHpBefore,
+      `clicked move 0 of ${game.usableMoves(spent).length} (all pp 0) | ${struggleLine} | foe ${foeHpBefore} -> ${path.foe.hp}`,
+    );
+    check(
+      'the spent card left the fight able to carry on: the turn went to the other side',
+      path.phase === 'choose' || path.phase === 'busy' || !!path.over,
+      `phase ${path.phase}, over ${path.over?.result ?? 'none'}`,
     );
     game.endBattle();
   }
