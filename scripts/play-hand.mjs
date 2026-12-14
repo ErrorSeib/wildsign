@@ -84,10 +84,23 @@ async function rowStep(ty) {
 /** One battle turn, the way the battle screen wants it: digits to pick, a click to strike. */
 // 0.76.258: true while a catch is wearing a foe down. The fight then makes no swap.
 let weakening = false;
+// 0.76.258: the last foe HP the fight saw, so the turn after an attack can print what the hit took.
+let lastFoeHp = null;
+// 0.76.258: the last hit the fight landed, so the next choice can hold back when one more would take the foe too low.
+let lastHit = 0;
 
 async function battleTurn(style = 'best') {
   const ph = await phase();
   if (ph === 'busy') {
+    const now = await g(() => {
+      const b = window.__game.battle;
+      return b ? { foe: b.foeName, hp: b.foe.hp } : null;
+    });
+    if (now && lastFoeHp && now.hp !== lastFoeHp.hp) {
+      lastHit = Math.max(0, lastFoeHp.hp - now.hp);
+      note(`   damage: ${now.foe} ${lastFoeHp.hp} -> ${now.hp} (-${lastHit})`);
+    }
+    if (now) lastFoeHp = now;
     await press('Space');
     // A line takes a moment to settle: wait for the turn to come back rather than guessing.
     for (let i = 0; i < 12; i++) {
@@ -176,6 +189,29 @@ async function battleTurn(style = 'best') {
   // 0.76.256: pick by type first, power second, using the game's own chart through `moveEffectiveness`. A move the game
   // reports as ineffective is never taken while a neutral or better move is on the list.
   const best = await g((style) => {
+    // 0.76.258: `hold` is the hold-back turn. A wild far below the party dies to any hit, so the weakest damaging move that
+    // still lands is used, and the move and why are written down.
+    if (style === 'hold') {
+      const m0 = window.__game;
+      const b0 = m0.battle;
+      if (!b0) return 0;
+      const a0 = m0.s.party[b0.activeIndex];
+      let pick0 = -1;
+      let lowPower = Infinity;
+      let lowEff = 0;
+      m0.usableMoves(a0).forEach((mv, i) => {
+        const p = mv.power ?? 0;
+        if (p <= 0 || m0.movePp(a0, mv.id) <= 0) return;
+        const e = m0.moveEffectiveness ? m0.moveEffectiveness(mv.id, b0.foe.speciesId) : 1;
+        if (e < 1) return;
+        if (p < lowPower) {
+          lowPower = p;
+          lowEff = e;
+          pick0 = i;
+        }
+      });
+      return pick0 >= 0 ? pick0 : 0;
+    }
     const light = style === 'light';
     const m = window.__game;
     const b = m.battle;
@@ -207,7 +243,10 @@ async function battleTurn(style = 'best') {
     const eff = mv && m.moveEffectiveness ? m.moveEffectiveness(mv.id, b.foe.speciesId) : 1;
     return { foe: b.foeName, hp: b.foe.hp, move: mv?.name ?? '?', type: mv?.type ?? '?', eff };
   }, best);
-  if (atk) note(`   attack: ${atk.move} (${atk.type}) x${atk.eff} on ${atk.foe} at ${atk.hp}`);
+  if (atk) {
+    note(`   attack: ${atk.move} (${atk.type}) x${atk.eff} on ${atk.foe} at ${atk.hp}`);
+    lastFoeHp = { foe: atk.foe, hp: atk.hp };
+  }
   // 0.76.245: press the move card itself. A digit key can be swallowed, and a spent card is disabled, so the card is
   // read first: its name, its PP and whether it takes a click.
   let moveName = '';
@@ -441,7 +480,11 @@ async function weakenInner(foeMax) {
     return { ours: m.s.party[b.activeIndex]?.level ?? 0, foe: b.foe.level ?? 0 };
   });
   const weakFoe = levels.ours - levels.foe > 12;
-  const band = weakFoe && foeMax > 0 ? Math.max(30, Math.floor(foeMax * 0.5)) : foeMax > 0 ? Math.max(4, Math.floor(foeMax * 0.25)) : 4;
+  note(`   levels: ours ${levels.ours}, foe ${levels.foe}, gap ${levels.ours - levels.foe}, foe max ${foeMax}, hold back ${weakFoe}`);
+  const band = foeMax > 0 ? Math.max(4, Math.floor(foeMax * 0.25)) : 4;
+  // A wild this far below the party is not struck at all: any hit fells it, and a fainted foe sets nothing. The hold-back
+  // turn is what a person does here, and the devices follow it.
+  if (weakFoe && foeMax > 0) return `${foeMax}/${foeMax}`;
   for (let i = 0; i < 6; i++) {
     const potion = await drinkPotion();
     if (potion) note(`   ${potion}`);
@@ -451,6 +494,12 @@ async function weakenInner(foeMax) {
     });
     if (!st) return 'gone';
     if (st.hp <= band) return `${st.hp}/${foeMax}`;
+    // 0.76.258: hold back. A hit that would leave the foe under a third is not thrown; the devices take over instead, so a
+    // wild meant for the party is never felled by a move meant for a fight.
+    if (lastHit > 0 && st.hp - lastHit < Math.max(4, Math.floor(foeMax * 0.34))) {
+      note(`   hold back: the last hit took ${lastHit}, so ${st.hp} minus one more would be too low; throwing instead`);
+      return `${st.hp}/${foeMax}`;
+    }
     const ready = await turnReady();
     if (ready === 'over') return `${st.hp}/${foeMax}`;
     // A high-level party kills with any hit, so a foe this low is thrown at, never struck again.
@@ -458,7 +507,7 @@ async function weakenInner(foeMax) {
     const before = st.hp;
     // Far above the band, the lightest hit would take twenty rounds. The strongest hit is used until the foe is close,
     // then the lightest damaging move brings it down to the band without felling it.
-    const style = st.hp > band + 30 ? 'best' : 'light';
+    const style = st.hp > band + 30 ? (foeMax <= 90 ? 'hold' : 'best') : 'light';
     const said = await battleTurn(style);
     await sleep(80);
     const after = await g(() => window.__game.battle?.foe.hp ?? 0);
@@ -837,6 +886,7 @@ async function catchHere(species, flag) {
   };
   const foeMax = await g(() => window.__game.battle?.foe.hp ?? 0);
   note('   ' + foe + ' on the walk; going for the catch, not the win');
+  lastHit = 0;
   const low = await weaken(foeMax);
   note(`   weakened ${foe} to ${low}`);
   // 0.76.245: a throw at full HP is cheap (a device and a second), and the chance grows with every round the foe is hurt,
@@ -1458,6 +1508,14 @@ const goalDone = (goal) =>
 async function storyAt(zone) {
   const lvl = await g((z) => (window.__game.setHandPlayLevel ? window.__game.setHandPlayLevel(z, true) : 0), zone);
   if (lvl) note(`   party level ${lvl} for ${zone}`);
+  // 0.76.258: a level set can push a new partner over its evolution line, and the cutscene then sits in front of the next
+  // talk. A player reads it with Space, so the same key is pressed here until the screen is clear.
+  for (let i = 0; i < 6; i += 1) {
+    if ((await phase()) === 'none') break;
+    await press('Space');
+    await sleep(180);
+  }
+  await clearDialog();
 }
 
 /** Walks grass until something jumps out, then catches it, the way a player fills a team. */
@@ -1588,7 +1646,7 @@ async function catchGuarded(label) {
   const caughtBefore = await g(() => (window.__game.s.caught ?? []).length);
   let lastHp = -1;
   let flat = 0;
-  for (let t = 0; t < 14; t += 1) {
+  for (let t = 0; t < 18; t += 1) {
     const ready = await turnReady();
     if (ready === 'over') break;
     const now = await read();
@@ -1596,7 +1654,8 @@ async function catchGuarded(label) {
     // 0.76.256: a throw does not move the foe's HP, so a flat count is taken from the attack phase (`weaken`), not from
     // the throws. Here the guards are the bag and the throws themselves.
     if (now.orbs < 2) return { ok: false, why: `only ${now.orbs} devices left and ${now.foe} is not caught` };
-    if (now.hp >= start.hp * 0.6 && now.eff < 1) {
+    // 0.76.258: a tuned device is headway even when the move in front only scratches, the same rule the opening check uses.
+    if (now.hp >= start.hp * 0.6 && now.eff < 1 && !tuned) {
       return { ok: false, why: `${now.foe} is still at ${now.hp} of ${start.hp} and the partner in front lands x${now.eff}` };
     }
     await throwDevice(tuned ? tuned.name : undefined).catch(() => {});
@@ -1613,7 +1672,7 @@ async function catchGuarded(label) {
       await sleep(120);
     }
   }
-  return { ok: false, why: `no catch on ${first.foe} after fourteen devices` };
+  return { ok: false, why: `no catch on ${first.foe} after eighteen devices` };
 }
 
 /**
@@ -1862,6 +1921,30 @@ async function playStory() {
     const out = (await catchSpecies('ashgate', 'Crabble', null)) ? 'swept' : 'the sweep found nothing';
     const tide = await g(() => (window.__game.tideCaught ? window.__game.tideCaught() : 0));
     note(`   tide partner try ${t + 1}: ${out}; Tide caught ${tide}`);
+    // 0.76.258: a full party sends the catch to the box, so the player's own menu move is made here: the weakest partner goes
+    // down to the box and the Tide partner comes up. Without this the Crabble never fights and the type gap stays open.
+    if (tide > 0) {
+      const swapped = await g(() => {
+        const m = window.__game;
+        const isTide = (c) => {
+          const sp = m.speciesById(c.speciesId);
+          return sp && sp.types.includes('Tide');
+        };
+        if ((m.s.party ?? []).some(isTide)) return { already: true };
+        const boxed = (m.s.box ?? []).find(isTide);
+        if (!boxed) return { already: false, boxed: false };
+        if (m.s.party.length >= 6) {
+          let weakest = m.s.party[0];
+          for (const c of m.s.party) {
+            if (c.level < weakest.level || (c.level === weakest.level && c.hp < weakest.hp)) weakest = c;
+          }
+          m.depositCreature(weakest.uid);
+        }
+        m.withdrawCreature(boxed.uid);
+        return { already: false, boxed: true, party: m.s.party.map((c) => m.speciesById(c.speciesId).name) };
+      });
+      note(`   tide partner in the party: ${JSON.stringify(swapped)}`);
+    }
     await say('catch a Tide partner');
   }
   for (const keeper of [
