@@ -1,7 +1,0 @@
-poststory stopped on an error: page.evaluate: TypeError: Cannot read properties of undefined (reading 's')
-    at eval (eval at evaluate (:370:30), <anonymous>:1:46)
-    at Array.filter (<anonymous>)
-    at eval (eval at evaluate (:370:30), <anonymous>:1:16)
-    at UtilityScript.evaluate (<anonymous>:372:16)
-    at UtilityScript.<anonymous> (<anonymous>:1:44)
-finished: postgame=false
