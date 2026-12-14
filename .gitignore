@@ -19,3 +19,6 @@ qa-text/
 perf-out/
 
 .perf-hand/
+
+# 0.76.260: hand-play runs keep their browser profiles and logs here
+.perf-*

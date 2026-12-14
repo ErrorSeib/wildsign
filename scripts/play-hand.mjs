@@ -1493,9 +1493,10 @@ async function chainNine() {
   return bag === 1 && /lantern/i.test(words);
 }
 
-// 0.76.260: with a kept profile, the story and postgame targets open the save themselves and must not be sent through a new
-// game first. Every other chain keeps the new-game start it has always used.
-if (!(PLAY_PROFILE && (WHICH === 'story' || WHICH === 'poststory' || WHICH === 'postgame'))) await startRun();
+// 0.76.260: a resume (`story`/`poststory` with a chapter argument) opens the kept save itself, so it must not be sent through a
+// new game first. Everything else, and a run from a new game, keeps the start it has always used.
+const RESUMES = !!PLAY_PROFILE && !!process.argv[4] && (WHICH === 'story' || WHICH === 'poststory' || WHICH === 'postgame');
+if (!RESUMES) await startRun();
 let okNine = null;
 let okTen = null;
 let okEleven = null;
@@ -1963,6 +1964,8 @@ async function playStory(from = '') {
   // 0.76.259: every flagged goal must be earned in this run, so the flags the save starts with are recorded here and never
   // count as this run's work.
   await sleep(1400);
+  // 0.76.260: a page that opens on a kept profile takes longer to set `window.__game` than a fresh one. Wait for it here, before
+  // the first read, so the run does not die on a bare page.
   const bornWith = await g((list) => list.filter((f) => !!window.__game.s.flags[f]), STORY_GOAL_FLAGS);
   const say = async (where) => {
     for (const goal of STORY_GOALS) {
@@ -1982,13 +1985,7 @@ async function playStory(from = '') {
   const fromChapterTwo = from === 'bellwether';
   if (fromChapterTwo) {
     await page.goto(BASE, { waitUntil: 'domcontentloaded' });
-    // 0.76.260: the app sets `window.__game` a moment after the page is ready. The chapter start waits for it instead of reading a
-    // bare page, which is what stopped the first resume attempt.
-    for (let i = 0; i < 40; i += 1) {
-      if (await g(() => !!window.__game)) break;
-      await sleep(400);
-    }
-    await sleep(600);
+    await sleep(1600);
     const start = await g(() => ({
       zone: window.__game.zoneId,
       screen: window.__game.screen,

@@ -13,7 +13,10 @@
 - `trainers-all` read `beat_` keys against **36**; the journal asks for **every** trainer and the campaign holds **54**. The aim
   now reads the journal's count against 54.
 - With a kept profile the story and postgame targets no longer go through the new-game screen, which has no name field when a
-  save is present.
+  save is present; a run that starts from a new game still does.
+- The dev server no longer watches `.perf-*` folders. Chromium locks the profile's storage files, the watcher died with EBUSY and
+  took the server with it, so a page opened on a kept profile never loaded the app. The app itself was never at fault: on the
+  same profile it shows CONTINUE, loads the save and plays.
 
 ### Findings
 - **No save existed on disk before this pass.** The driver's browser was throwaway and the game saves in the browser, so every
