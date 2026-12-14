@@ -10,6 +10,13 @@
 - `Game.trainersBeaten()`: the journal's own count.
 
 ### Fixed
+- A wild battle with no devices left was a trap in the making: pressing a spent bag row did nothing at all, so the fight stood
+  still with no answer and no turn taken. The bag now says **"The bag holds no <item>."** and hands the turn back, and a player
+  with nothing left to throw **always gets away**. Two engine checks hold it: no devices, wild battle, a spent throw, a run, and
+  the battle ends.
+- A rematch now starts from the party's own real level, the way a normal trainer fight does, with the tier's three levels on top.
+  It used to add the tier to the trainer's own team alone, so a L100 party met a **L22** foe at tier 5. A tier still adds no rule
+  of its own. Checks: a tier-5 rematch with a L100 party meets a foe above L100, and tier 1 starts three levels over the party.
 - `trainers-all` read `beat_` keys against **36**; the journal asks for **every** trainer and the campaign holds **54**. The aim
   now reads the journal's count against 54.
 - With a kept profile the story and postgame targets no longer go through the new-game screen, which has no name field when a

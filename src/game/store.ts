@@ -19,7 +19,6 @@ import {
   learnToLevel,
   healHp,
   makeCreature,
-  MAX_LEVEL,
   movesOf,
   normaliseMoves,
   refreshMoves,
@@ -90,6 +89,9 @@ export interface SaveSlotSummary {
   caught?: number;
   savedAt?: number;
 }
+/** 0.76.260: a rematch may stand above the level cap, because the tier adds to a party that can already be at 100. */
+const REMATCH_MAX_LEVEL = 115;
+
 const SAVE_HEADER = 'WILDSIGN1:';
 
 export interface Settings {
@@ -1733,8 +1735,11 @@ export class Game {
 
   startTrainerBattle(def: TrainerDef, rematchTier = 0): void {
     // Every win on the ladder is three levels and a third more purse.
+    // 0.76.260: a rematch starts from the party's own real level, the way a normal trainer fight does. It used to add the tier
+    // to the trainer's own team alone, so a L100 party met a L22 foe at tier 5.
+    const base = rematchTier ? this.highestLevel() : 0;
     const team = def.team.map((t) =>
-      makeCreature(speciesByName(t.species).id, Math.min(MAX_LEVEL, t.level + rematchTier * 3)),
+      makeCreature(speciesByName(t.species).id, Math.min(REMATCH_MAX_LEVEL, Math.max(t.level, base) + rematchTier * 3)),
     );
     const trainer = rematchTier
       ? { ...def, reward: Math.round(def.reward * (1 + 0.35 * rematchTier)) }
@@ -2694,7 +2699,18 @@ export class Game {
     const b = this.battle;
     if (!b || b.phase !== 'choose') return;
     const item = getItem(deviceId);
-    if ((this.s.bag[deviceId] ?? 0) <= 0) return;
+    if ((this.s.bag[deviceId] ?? 0) <= 0) {
+      // 0.76.260: same as the bag row above. A throw with nothing in the pocket used to vanish without a word.
+      b.phase = 'busy';
+      b.queue = [];
+      this.pushLines([`The bag holds no ${item.name}.`], () => {
+        if (this.battle) {
+          this.battle.phase = 'choose';
+          this.touch();
+        }
+      });
+      return;
+    }
     if (b.kind === 'trainer') {
       b.phase = 'busy';
       this.pushLines(["You can't catch another trainer's Undermon!"], () => {
@@ -2824,7 +2840,19 @@ export class Game {
       return;
     }
     const item = getItem(itemId);
-    if ((this.s.bag[itemId] ?? 0) <= 0) return;
+    if ((this.s.bag[itemId] ?? 0) <= 0) {
+      // 0.76.260: an empty pocket used to do nothing at all, so a player who pressed a spent row saw no answer and the fight
+      // stood still. Say so, keep the fight in the player's turn, and let them pick the way out.
+      b.phase = 'busy';
+      b.queue = [];
+      this.pushLines([`The bag holds no ${item.name}.`], () => {
+        if (this.battle) {
+          this.battle.phase = 'choose';
+          this.touch();
+        }
+      });
+      return;
+    }
     if (item.kind === 'device') {
       this.attemptCatch(itemId);
       return;
@@ -2996,7 +3024,9 @@ export class Game {
       });
       return;
     }
-    if (Math.random() < 0.8) {
+    // 0.76.260: a player with nothing left to throw has a way out, and it always works. An empty bag over a foe that will not be
+    // caught is otherwise a softlock dressed as bad luck.
+    if (this.devicesLeft() === 0 || Math.random() < 0.8) {
       this.pushLines(['Got away safely!'], () => this.finishBattle('run'));
       return;
     }
@@ -3207,6 +3237,16 @@ export class Game {
     const b = this.battle;
     if (!b) return null;
     return catchChance(b.foe, deviceId);
+  }
+
+  /** 0.76.260: what is left to throw. Zero means the road out must stay open. */
+  devicesLeft(): number {
+    let n = 0;
+    for (const [id, count] of Object.entries(this.s.bag)) {
+      if ((count ?? 0) <= 0) continue;
+      if (getItem(id).kind === 'device') n += Number(count);
+    }
+    return n;
   }
 
   bestDeviceForFoe(): { id: string; name: string; mult: number } | null {
