@@ -2327,8 +2327,27 @@ async function storyFight(zone, who, aim = null) {
   }
   await clearDialog();
   await healUp(`after ${who}`);
-  const won = id ? await g((k) => window.__game.s.flags['beat_' + k] === true, id) : false;
+  let won = id ? await g((k) => window.__game.s.flags['beat_' + k] === true, id) : false;
   note(`   ${who}: beat_${id ?? who} ${won}`);
+  // 0.76.261: the aim that walks every trainer on the road is a route, not one bout: a lost fight is rested and asked again,
+  // which is what a player does, instead of ending the whole aim at that trainer.
+  if (!won && aim === 'trainers-all') {
+    note(`   ${who} was lost; the walk rests and asks again`);
+    await healUp(`before ${who} again`);
+    const again = await talkObject(zone, who);
+    note(`   ${who} (again): "${again}"`);
+    if ((await phase()) !== 'none') {
+      note(`   ${who} again: ${await fightToEnd()}`);
+      for (let k = 0; k < 12; k += 1) {
+        if (!(await g(() => !!window.__game.battle))) break;
+        await press('Space');
+      }
+      await clearDialog();
+      await healUp(`after ${who} again`);
+      won = id ? await g((k) => window.__game.s.flags['beat_' + k] === true, id) : false;
+      note(`   ${who}: beat_${id ?? who} ${won} on the second ask`);
+    }
+  }
   if (aim) {
     const said = await g(() => ({
       result: window.__lastResult ?? null,
