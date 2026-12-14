@@ -569,6 +569,7 @@ async function weakenInner(foeMax) {
 
 /** The tenth chain, rewritten in 0.76.239 so one function holds one chain: salter, Ivy, word, Brack, catch, knot. */
 async function chainTen() {
+  await restockIfLow('before the ridge catches');
   await g(() => {
     const m = window.__game;
     m.doWarp('far_moor_ridge', 10, 10);
@@ -1151,7 +1152,22 @@ async function stepTo(t) {
   return keys.length > 0;
 }
 
+/**
+ * 0.76.260: a player whose bag runs low walks to the counter and buys more before the next catch, the way they would by hand.
+ * The walk-away guard stays for the case where no counter will sell, and the note says which of the two happened.
+ */
+async function restockIfLow(where, target = 12) {
+  const left = await g(() => window.__game.devicesLeft?.() ?? 0);
+  if (left >= 4) return left;
+  note(`   restock (${where}): ${left} device(s) left, so the counter comes first`);
+  const filled = await stockDevices(target, where);
+  const now = await g(() => window.__game.devicesLeft?.() ?? 0);
+  note(`   restock (${where}): ${filled ? 'the bag is filled' : 'no shop would sell'}, ${left} -> ${now} device(s)`);
+  return now;
+}
+
 async function catchSpecies(zone, species, flag, stopWhen = null) {
+  await restockIfLow(`before the ${species} catch`);
   const patches = await g((z) => {
     const m = window.__game;
     if (m.zoneId !== z) m.doWarp(z, 6, 6);
