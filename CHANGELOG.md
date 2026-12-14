@@ -1,3 +1,26 @@
+## [0.76.259] — A Volt partner; a lost fight stops the run; every open aim is named
+
+### Added
+- `Zaplet` (Volt) in the Ashgate road's grass, `{ species: 'Zaplet', min: 12, max: 14, weight: 8 }`, the same shape as the
+  Crabble, with the aim `gale-partner` reading a new `voltCaught()` counter. Volt lands x2 on Gale; the story party's Verdant
+  and Gale moves land x0.5.
+- `catchChanceFor(deviceId)`, a read-only call to the engine's own `catchChance`, so every throw is logged with the chance the
+  game computes, the roll and the outcome. No rate changed.
+
+### Fixed
+- A lost story fight ends the run at that aim, with the party, the sigils and the result. Serle carries an aim too, so a loss at
+  the gate stops the walk there instead of leaving an aim open for the end to find.
+- A goal that reads a save flag counts only if this run earned it, so a save from an earlier run cannot pass a goal.
+- The final check names **every** open aim in one failure line, with a count, so a partial pass cannot look like a pass.
+- The keeper catch: a no-power move no longer scores as an attack, a weaken turn that lowers no HP hands over to the throws,
+  and the throw loop says the foe was felled instead of throwing into a battle that is over.
+
+### Tested
+- `npm run test:smoke`: 912 checks, all passing, including the nested stop, the failure line naming two open aims, the
+  no-power move rule, the stall rule and the carried-in sigil rule.
+- Whole `story` runs from a new game: every warden beaten, every sigil earned, both keepers caught. The reporting fix is in
+  this commit; the clean run that prints `story=true` is the next step.
+
 ## [0.76.259] — A Volt partner; a lost fight stops the run; the keeper catch shows its chance
 
 ### Added

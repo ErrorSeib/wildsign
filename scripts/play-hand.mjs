@@ -17,7 +17,7 @@
  */
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { countsGoal, fightOutcome, weakenStalled } from './story-rules.mjs';
+import { countsGoal, fightOutcome, openAims, runFailure, weakenStalled } from './story-rules.mjs';
 
 const OUT = process.argv[2] ?? 'C:/work/wildsign-review/art-0.76.232';
 const WHICH = process.argv[3] ?? 'nine';
@@ -2082,7 +2082,14 @@ async function playStory(from = '') {
 
   // 0.76.254: stage two.
   await storyAt('ashgate');
-  await storyFight('ashgate', 'serle');
+  // 0.76.259: Serle is a story fight, so it carries an aim too. A loss here stops the walk, instead of leaving an aim open for
+  // the final check to find after the whole story has been played.
+  try {
+    await storyFight('ashgate', 'serle', 'serle');
+  } catch (err) {
+    if (err instanceof LostFight) return stopAt(err.aim, `${err.zone}, ${err.who}`, 'lost the fight', err.said, marks);
+    throw err;
+  }
   await say('get past Serle');
   const fiveBattles = STORY_GOALS.find((a) => a.id === 'moor-battles');
   for (const other of [
@@ -2292,26 +2299,33 @@ async function playStory(from = '') {
   }
   await say('take the Keep sigil');
 
-  // The journal's own order, read back: the first goal that is not true is where the story stops.
+  // 0.76.259: the whole journal, read back at the end. Every open aim is named, not just the first, so a partial pass cannot
+  // look like a pass.
+  const truth = {};
   for (const goal of STORY_GOALS) {
-    const done = await goalDone(goal);
-    if (!done) {
-      const state = await g(() => {
-        const m = window.__game;
-        return {
-          zone: m.zoneId,
-          party: m.s.party.map((c) => `L${c.level}`).join(','),
-          // 0.76.253: the save's own record, so a caught keeper can be compared with a wild catch.
-          caught: (m.s.caught ?? []).join(','),
-          keepersCaught: m.keepersCaught ? m.keepersCaught() : 'no method',
-          keeperIds: m.legendaryList ? m.legendaryList().map((k) => k.id).join(',') : 'no method',
-          flags: Object.keys(m.s.flags).filter((k) => /starter|sigil|jun|hatch|beat_|keeper/i.test(k)).join(' '),
-        };
-      });
-      note(`   goal ${goal.id} is not done; save says ${JSON.stringify(state)}`);
-      return stopAt(goal.id, goal.label, 'the whole chapter one walk', state, marks);
-    }
-    note(`   goal ${goal.id}: done (${marks[goal.id] ?? 'already true'})`);
+    let done = await goalDone(goal);
+    if (done && goal.flag && !countsGoal(goal, { [goal.flag]: true }, bornWith).ok) done = false;
+    truth[goal.id] = done;
+  }
+  const open = openAims(STORY_GOALS, (goal) => truth[goal.id]);
+  for (const goal of STORY_GOALS) {
+    if (truth[goal.id]) note(`   goal ${goal.id}: done (${marks[goal.id] ?? 'already true'})`);
+  }
+  if (open.length) {
+    const state = await g(() => {
+      const m = window.__game;
+      return {
+        zone: m.zoneId,
+        party: m.s.party.map((c) => `L${c.level}`).join(','),
+        caught: (m.s.caught ?? []).join(','),
+        keepersCaught: m.keepersCaught ? m.keepersCaught() : 'no method',
+        flags: Object.keys(m.s.flags).filter((k) => /starter|sigil|jun|hatch|beat_|keeper/i.test(k)).join(' '),
+      };
+    });
+    const line = runFailure(open);
+    note(`   ${line}`);
+    note(`   save says ${JSON.stringify(state)}`);
+    return false;
   }
   const okAll = STORY_GOALS.every((aim) => marks[aim.id]);
   if (drinkFailures.length) {

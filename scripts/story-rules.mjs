@@ -34,3 +34,14 @@ export function attackScore(move, eff, { light = false } = {}) {
 export function weakenStalled(before, after) {
   return !(after < before);
 }
+
+/** Every aim still open at the end, by name. The final check reads this, so a partial pass cannot look like a pass. */
+export function openAims(goals, done) {
+  return goals.filter((goal) => !done(goal)).map((goal) => goal.id);
+}
+
+/** The one failure line. It names every open aim and how many there are, or nothing when the run is clean. */
+export function runFailure(open) {
+  if (!open.length) return null;
+  return `story=false: ${open.length} aim${open.length === 1 ? '' : 's'} open: ${open.join(', ')}`;
+}

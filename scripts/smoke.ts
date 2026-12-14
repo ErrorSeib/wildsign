@@ -30,7 +30,7 @@ import {
 import { ITEMS } from '../src/game/items';
 import { checkInputStride } from './input-tests';
 // @ts-expect-error -- the driver's rules module is plain JS so both the driver and this check read one rule.
-import { attackScore, countsGoal, fightOutcome, weakenStalled } from './story-rules.mjs';
+import { attackScore, countsGoal, fightOutcome, openAims, runFailure, weakenStalled } from './story-rules.mjs';
 import { actOptionsFor, battleBanter, checkText, wildFieldNote } from '../src/game/acts';
 import {
   CHAPTERS,
@@ -1375,6 +1375,23 @@ if (game.battle) {
     movesOf(grown).every((m) => (grown.pp[m.id] ?? 0) > 0),
     movesOf(grown).map((m) => `${m.name} ${grown.pp[m.id] ?? 0}`).join(', '),
   );
+}
+
+// 0.76.259: a nested stop ends the run at the aim it names, and the final line names every open aim.
+{
+  const nested = fightOutcome(false, 'serle', 'ashgate', 'serle', { result: 'lose' });
+  check('a nested stop ends the run and names its aim', nested.stop === true && nested.goal === 'serle', nested.goal);
+  const aims = [
+    { id: 'serle' },
+    { id: 'sigil-thorn' },
+    { id: 'sigil-keep' },
+    { id: 'tide-partner' },
+  ];
+  const truth: Record<string, boolean> = { serle: true, 'sigil-thorn': false, 'sigil-keep': false, 'tide-partner': true };
+  const open = openAims(aims, (goal) => truth[goal.id]);
+  const line = runFailure(open) ?? '';
+  check('the failure line names every open aim', open.join(',') === 'sigil-thorn,sigil-keep' && line.includes('sigil-thorn') && line.includes('sigil-keep'), line);
+  check('a clean run has no failure line', runFailure(openAims(aims, () => true)) === null);
 }
 
 // 0.76.259: the keeper-catch regression. A no-power status move must never win the attack pick, and a stalling weaken must
