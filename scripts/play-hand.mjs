@@ -505,6 +505,7 @@ async function weaken(foeMax) {
 }
 
 async function weakenInner(foeMax) {
+  let weakSwapped = false;
   // 0.76.240: the engine's own rule (catchChance): a low but standing foe is easy. A faint ends the fight and
   // sets nothing, so the sweep stops in a low band and leaves the creature one hit from standing.
   // `foe.maxHp` is not set on a wild, so the band is read from its HP when the fight opens (a wild opens at full).
@@ -552,6 +553,39 @@ async function weakenInner(foeMax) {
     // 0.76.259: a turn that leaves the foe where it was did nothing, so more turns only risk felling it. The throws take over.
     if (weakenStalled(before, after)) {
       note(`   weaken stalled: ${before} -> ${after}, so the throws take over`);
+      // 0.76.260: a resisted move leaves the foe at full, and three throws at full fail. A player changes partner for one with a
+      // better match; the walk does the same once, using the game's own chart, then throws.
+      if (!weakSwapped) {
+        weakSwapped = true;
+        const to = await g(() => {
+          const m = window.__game;
+          const b = m.battle;
+          if (!b) return -1;
+          const eff = (c) => {
+            let e = 0;
+            for (const mv of m.usableMoves(c)) {
+              if ((mv.power ?? 0) <= 0 || m.movePp(c, mv.id) <= 0) continue;
+              e = Math.max(e, m.moveEffectiveness ? m.moveEffectiveness(mv.id, b.foe.speciesId) : 1);
+            }
+            return e;
+          };
+          const front = eff(m.s.party[b.activeIndex]);
+          let pick = -1;
+          let bestE = front;
+          m.s.party.forEach((c, i) => {
+            if (i === b.activeIndex || c.hp <= 0) return;
+            const e = eff(c);
+            if (e > bestE) { bestE = e; pick = i; }
+          });
+          return pick;
+        });
+        if (to >= 0) {
+          await g((k) => window.__game.switchTo(k), to);
+          await sleep(260);
+          note(`   swap to partner ${to + 1} for a better match, then strike again`);
+          continue;
+        }
+      }
       // 0.76.260: the throws are the only way on from here, so a bag with nothing in it is the end of this fight.
       if ((await g(() => window.__game.devicesLeft?.() ?? 0)) === 0) {
         note('   left the fight: the bag held no devices');
@@ -1188,7 +1222,8 @@ async function stepTo(t) {
  */
 async function restockIfLow(where, target = 12) {
   const left = await g(() => window.__game.devicesLeft?.() ?? 0);
-  if (left >= 4) return left;
+  // 0.76.260: four devices is not enough for the yard's Charhide, which takes five throws and three came back empty.
+  if (left >= target) return left;
   note(`   restock (${where}): ${left} device(s) left, so the counter comes first`);
   const filled = await stockDevices(target, where);
   const now = await g(() => window.__game.devicesLeft?.() ?? 0);
@@ -1245,7 +1280,7 @@ async function freeToWalk(where) {
   return false;
 }
 
-async function catchSpecies(zone, species, flag, stopWhen = null) {
+async function catchSpecies(zone, species, flag, stopWhen = null, maxPatches = 99, maxFights = 99) {
   await restockIfLow(`before the ${species} catch`);
   await freeToWalk(`before the ${species} catch`);
   // 0.76.260: the yard is a level-40 area, so a level-20 party cannot bring its Charhide into the catch band. The game's own
@@ -1347,6 +1382,7 @@ async function catchSpecies(zone, species, flag, stopWhen = null) {
     let turn = 0;
     const began = Date.now();
     await healUp(`before patch ${pi + 1}`);
+    let fights = 0;
     while (landings < want && presses < want * 8 && Date.now() - began < 200000) {
       // 0.76.252: the story stops on a full party. It is the same sweep, with one condition.
       if (stopWhen === 'party-full' && (await g(() => window.__game.s.party.length >= 6))) {
@@ -1369,7 +1405,15 @@ async function catchSpecies(zone, species, flag, stopWhen = null) {
           }
         } else {
           await fleeQuick(`patch ${pi + 1}`);
-          await healUp(`after the fight on patch ${pi + 1}`);
+          // 0.76.260: a catch hunts one species, and a walk to a heal tile after every other fight cost the mold chain minutes.
+          // A partner under half still gets healed; a whole party walks on.
+          const hurt = await g(() => window.__game.s.party.some((m) => m.hp > 0 && m.hp * 2 < (m.maxHp ?? 0)));
+          if (hurt) await healUp(`after the fight on patch ${pi + 1}`);
+          fights += 1;
+          if (fights >= maxFights) {
+            note(`   ${fights} fight(s) on patch ${pi + 1} without the one wanted, so the next patch comes first`);
+            break;
+          }
         }
       }
       if (flag && (await g((k) => window.__game.s.flags[k] === true, flag))) {
@@ -1453,7 +1497,7 @@ async function playOldChain(spec) {
         await walkSpot(step.zone ?? spec.zone, step.spot, flag);
       } else if (step.k === 'catch') {
         // 0.76.260: the yard's two patches cost six and a half minutes, so a rare Cinderpup walks one patch of eighty.
-        await catchSpecies(step.zone ?? spec.zone, step.species, flag, null, step.species === 'Cinderpup' ? 1 : 99);
+        await catchSpecies(step.zone ?? spec.zone, step.species, flag, null, 99, step.species === 'Cinderpup' ? 12 : 99);
       } else if (step.k === 'fight') {
         const words = await talkObject(step.zone ?? spec.zone, step.who);
         if ((await phase()) !== 'none') {

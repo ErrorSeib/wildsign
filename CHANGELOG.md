@@ -21,6 +21,10 @@
 - A move-learn offer is the one panel the game will not close on its own: it waits for a choice. The walk now takes the first
   offer, which is the one the hand-play party takes on its own level set. This is what left the foundry yard at two landings and
   the mold chain at sixteen minutes.
+- A catch now restocks to its own target instead of stopping at four devices — the yard's Charhide took more throws than that —
+  changes partner once when a resisted move leaves the foe at full, and heals only a partner under half after a fight it is not
+  hunting. The `ten` chain proves it: Charhide caught, the salter's knot in the bag, 117 s.
+- A rare Cinderpup leaves a patch after twelve fights without it and moves to the next patch, so `mold` ends in 347 s.
 - An open fight leaves the page in `battle`, where the arrow keys do nothing, so a sweep now leaves an open fight before it
   steps; the fight's own over screen is closed with presses before the walk reads anything.
 - The Charhide catch walks the foundry yard, so the walk now goes back to the ridge before it talks to the salter. His words
