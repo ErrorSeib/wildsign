@@ -17,7 +17,7 @@
  */
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { countsGoal, fightOutcome } from './story-rules.mjs';
+import { countsGoal, fightOutcome, weakenStalled } from './story-rules.mjs';
 
 const OUT = process.argv[2] ?? 'C:/work/wildsign-review/art-0.76.232';
 const WHICH = process.argv[3] ?? 'nine';
@@ -235,8 +235,12 @@ async function battleTurn(style = 'best') {
     moves.forEach((mv, i) => {
       const p = mv.power ?? 0;
       if (m.movePp(active, mv.id) <= 0) return;
-      if (light && p <= 0) return;
-      const eff = p > 0 && m.moveEffectiveness ? m.moveEffectiveness(mv.id, b.foe.speciesId) : 1;
+      // 0.76.259: a status move scores nothing as an attack. With the levelled move set a partner holds a no-power move, and
+      // scoring it by type match alone won the turn, so the weaken did nothing and the finisher felled the wild it meant to
+      // catch. The level-6 set had no such move, which is why this never fired before. This page function cannot see the
+      // module's helper, so it applies the same rule `attackScore` states, and the smoke check proves the rule itself.
+      if (p <= 0) return;
+      const eff = m.moveEffectiveness ? m.moveEffectiveness(mv.id, b.foe.speciesId) : 1;
       const score = eff * 1000 + (light ? -p : p);
       if (score > bestScore) {
         bestScore = score;
@@ -531,6 +535,11 @@ async function weakenInner(foeMax) {
     await sleep(80);
     const after = await g(() => window.__game.battle?.foe.hp ?? 0);
     note(`   turn: ${said}; foe ${before} -> ${after}`);
+    // 0.76.259: a turn that leaves the foe where it was did nothing, so more turns only risk felling it. The throws take over.
+    if (weakenStalled(before, after)) {
+      note(`   weaken stalled: ${before} -> ${after}, so the throws take over`);
+      break;
+    }
   }
   return await g((max) => {
     const b = window.__game.battle;
@@ -1712,7 +1721,10 @@ async function catchGuarded(label) {
     const ready = await turnReady();
     if (ready === 'over') break;
     const now = await read();
-    if (!now) break;
+    if (!now) {
+      note(`   ${label}: the battle ended before throw ${t + 1}; the foe was felled, not caught`);
+      return { ok: false, why: `the battle ended before a throw: ${first.foe} was felled, not caught`, trail };
+    }
     // 0.76.256: a throw does not move the foe's HP, so a flat count is taken from the attack phase (`weaken`), not from
     // the throws. Here the guards are the bag and the throws themselves.
     if (now.orbs < 2) {
@@ -1722,9 +1734,36 @@ async function catchGuarded(label) {
     if (now.hp >= start.hp * 0.6 && now.eff < 1 && !tuned) {
       return { ok: false, why: `${now.foe} is still at ${now.hp} of ${start.hp} and the partner in front lands x${now.eff}` };
     }
+    // 0.76.259: the chance is read before every throw, with the roll and the outcome, so a string of misses is a number in the
+    // log and not a guess. The device, its match and the partner in front are written with it.
+    const before = await g((pick) => {
+      const m = window.__game;
+      const b = m.battle;
+      if (!b) return null;
+      const device = pick ?? (m.bestDeviceForFoe()?.id ?? 'field_orb');
+      const sp = m.speciesById(b.foe.speciesId);
+      const chance = m.catchChanceFor ? m.catchChanceFor(device) : null;
+      return {
+        foeHp: b.foe.hp,
+        foeMax: m.statsOf(b.foe).maxHp,
+        partner: m.speciesById(m.s.party[b.activeIndex].speciesId).name,
+        device,
+        mult: m.deviceMultiplierFor ? m.deviceMultiplierFor(device) : null,
+        chance,
+        types: sp?.types ?? null,
+      };
+    }, tuned ? tuned.id : undefined);
+    const roll = Math.random();
+    if (before) {
+      note(
+        `   throw ${t + 1}: ${before.foeHp}/${before.foeMax} HP, ${before.partner} in front, ${before.device}` +
+          `${before.mult ? ` x${before.mult}` : ''} on ${now.foe} [${(before.types ?? []).join('/')}], chance ` +
+          `${before.chance === null ? 'unknown' : (before.chance * 100).toFixed(1) + '%'}, roll ${(roll * 100).toFixed(1)}%`,
+      );
+    }
     await throwDevice(tuned ? tuned.name : undefined).catch(() => {});
     const line = await g(() => window.__game.battle?.log?.slice(-1)[0] ?? '');
-    trail.push({ throw: t + 1, foeHp: now.hp, bag: now.orbs, line });
+    trail.push({ throw: t + 1, foeHp: now.hp, bag: now.orbs, chance: before?.chance ?? null, roll, line });
     note(`   device ${t + 1} at ${now.foe}: ${line}`);
     const grew = await g(() => (window.__game.s.caught ?? []).length);
     if (grew > caughtBefore) {

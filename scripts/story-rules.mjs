@@ -19,3 +19,18 @@ export function countsGoal(goal, flags, bornWith) {
   if ((bornWith ?? []).includes(goal.flag)) return { ok: false, stale: true, why: 'in the save before this run started' };
   return { ok: true, stale: false, why: 'earned in this run' };
 }
+
+/**
+ * The score a move gets when the driver is attacking a foe, or holding back on a wild it means to catch. A move with no power
+ * is not an attack: it must never score, or a party that holds a status move spends its turns doing nothing to the foe.
+ */
+export function attackScore(move, eff, { light = false } = {}) {
+  const power = move.power ?? 0;
+  if (power <= 0) return -Infinity;
+  return eff * 1000 + (light ? -power : power);
+}
+
+/** A turn that leaves the foe's HP where it was did no damage, so the weaken has stalled and the throws must take over. */
+export function weakenStalled(before, after) {
+  return !(after < before);
+}

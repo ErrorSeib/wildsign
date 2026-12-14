@@ -30,7 +30,7 @@ import {
 import { ITEMS } from '../src/game/items';
 import { checkInputStride } from './input-tests';
 // @ts-expect-error -- the driver's rules module is plain JS so both the driver and this check read one rule.
-import { countsGoal, fightOutcome } from './story-rules.mjs';
+import { attackScore, countsGoal, fightOutcome, weakenStalled } from './story-rules.mjs';
 import { actOptionsFor, battleBanter, checkText, wildFieldNote } from '../src/game/acts';
 import {
   CHAPTERS,
@@ -1375,6 +1375,24 @@ if (game.battle) {
     movesOf(grown).every((m) => (grown.pp[m.id] ?? 0) > 0),
     movesOf(grown).map((m) => `${m.name} ${grown.pp[m.id] ?? 0}`).join(', '),
   );
+}
+
+// 0.76.259: the keeper-catch regression. A no-power status move must never win the attack pick, and a stalling weaken must
+// hand over to the throws. On the old score the status move won at x0.5 (500) over a neutral 70-power hit (1070)... and on the
+// tree as it stood it won because every other move had spent its PP, so the fight stalled and the finisher felled the wild.
+{
+  const status = { power: 0, kind: 'status' };
+  const hit = { power: 70, kind: 'damage' };
+  check('a no-power move never scores as an attack', attackScore(status, 0.5) === -Infinity, 'status scored -Infinity');
+  check('a real hit still scores by type match then power', attackScore(hit, 1) === 1070, `hit scored ${attackScore(hit, 1)}`);
+  const oldPick = (mv: { power: number }, eff: number) => eff * 1000 + mv.power;
+  check(
+    'the old rule took the status move when its match beat the hit',
+    oldPick(status, 2) > oldPick(hit, 1),
+    `old: status ${oldPick(status, 2)} vs hit ${oldPick(hit, 1)}`,
+  );
+  check('the new rule takes the hit instead', attackScore(hit, 1) > attackScore(status, 2), 'hit wins');
+  check('a turn that lowers no HP counts as a stall', weakenStalled(101, 101) === true && weakenStalled(101, 97) === false);
 }
 
 // 0.76.259: a lost story fight ends the aim loop at that aim, and a save that carried a flag in does not count it.

@@ -1,3 +1,29 @@
+## [0.76.259] — A Volt partner; a lost fight stops the run; the keeper catch shows its chance
+
+### Added
+- `Zaplet` (Volt) in the Ashgate road's grass: `{ species: 'Zaplet', min: 12, max: 14, weight: 8 }`, the same shape as the
+  Crabble. Volt is strong against Gale and Frost on the chart, so it lands **x2** on Bellwether's Gale team. Aim `gale-partner`
+  reads a new `voltCaught()` counter. The plan catches it with the hold-back turn and boxes the weakest partner for it.
+- `catchChanceFor(deviceId)`: a read-only call to the engine's own `catchChance`, so a run writes the chance down before a
+  throw. No rate changed.
+
+### Fixed
+- A lost story fight ends the run at that aim, with the party, the sigils and the result. A flagged goal counts only if this
+  run earned it, so a save from an earlier run cannot pass a goal.
+- **The keeper-catch regression.** With the levelled move set a partner holds a no-power move, and the attack pick scored it by
+  type match alone (`eff * 1000 + 0`), so the weaken itself took a status move, the wild stayed at full HP, the next real hit
+  felled it, and the loop then threw eighteen devices into a battle that was over and reported "no catch". Now a no-power move
+  never scores as an attack, a weaken turn that lowers no HP hands over to the throws, and the throw loop says the foe was
+  felled instead of throwing at nothing.
+
+### Tested
+- `npm run test:smoke`: 909 checks, all passing. New: a no-power move never scores, the old rule is shown taking it, the new
+  rule takes the hit, a flat turn counts as a stall, a lost fight stops at its aim, and a carried-in sigil does not count.
+- Whole `story` run from a new game: keepers caught (`keeper_sunder catch: caught`, `keeper_wander catch: caught`), Coyle,
+  chapter one end, Iris, Salt, Copper, Fen, Bram, and the Provost: the log holds `sigilBell`, `sigilSalt`, `sigilCopper`,
+  `sigilFen`, `sigilThorn`, `sigilKeep`, `level-100`. Every throw now logs its chance and roll, e.g. `23.5%` on a Gale Net at
+  full HP. The run still printed `story=false`, and one nested stop line names Serle; that is the next thing to read.
+
 ## [0.76.259] — A Volt partner on the Ashgate road; a lost fight now stops the run
 
 ### Added

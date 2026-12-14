@@ -3189,6 +3189,16 @@ export class Game {
    * 0.76.257: the device in the bag that is tuned for the foe in front, read through the engine's own multiplier. A player
    * picks the net for a Gale Undermon; the hand play needs the same answer to pick the same row.
    */
+  /**
+   * 0.76.259: the chance the game itself computes for a throw, so a run can write the number down before the throw instead
+   * of guessing after a miss. Read only: it calls the engine's own `catchChance` and changes nothing.
+   */
+  catchChanceFor(deviceId: string): number | null {
+    const b = this.battle;
+    if (!b) return null;
+    return catchChance(b.foe, deviceId);
+  }
+
   bestDeviceForFoe(): { id: string; name: string; mult: number } | null {
     const b = this.battle;
     if (!b) return null;
