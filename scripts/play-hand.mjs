@@ -1982,7 +1982,13 @@ async function playStory(from = '') {
   const fromChapterTwo = from === 'bellwether';
   if (fromChapterTwo) {
     await page.goto(BASE, { waitUntil: 'domcontentloaded' });
-    await sleep(1600);
+    // 0.76.260: the app sets `window.__game` a moment after the page is ready. The chapter start waits for it instead of reading a
+    // bare page, which is what stopped the first resume attempt.
+    for (let i = 0; i < 40; i += 1) {
+      if (await g(() => !!window.__game)) break;
+      await sleep(400);
+    }
+    await sleep(600);
     const start = await g(() => ({
       zone: window.__game.zoneId,
       screen: window.__game.screen,
