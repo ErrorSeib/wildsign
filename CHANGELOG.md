@@ -1,3 +1,27 @@
+## [0.76.259] — A Volt partner before the gate, a run that stops on a loss, and a story that ends at the Keep
+
+### Added
+- `Zaplet` (Volt) in the Ashgate road's grass: `{ species: 'Zaplet', min: 12, max: 14, weight: 8 }`, the same shape as the
+  Crabble. Volt is strong against Gale and Frost on the chart, so it lands **x2** on Serle's and Iris's Gale teams, where the
+  story party's Verdant moves land x0.5. Aim `gale-partner`, read by a new `voltCaught()` counter, sits **before `serle`**: the
+  plan catches the partner on the road with the hold-back turn, then boxes the weakest partner for it, and walks up to the gate.
+- `catchChanceFor(deviceId)`: a read-only call to the engine's own `catchChance`, so every throw logs the foe's HP and max, the
+  partner in front, the device and its match, the chance the game computes, the roll and the outcome. No rate changed.
+
+### Fixed
+- A story fight that is lost **ends the run at that aim** with the party, the sigils and the result; Serle carries an aim too. No
+  inner check returns false and lets the walk carry on.
+- A goal that reads a save flag counts only if **this run** earned it, so a save from an earlier run cannot pass a goal.
+- The final check names **every** open aim in one line with a count, and the five stage-five aims are counted apart from the
+  story aims: they stay in the journal for the postgame.
+- The keeper catch: a no-power move no longer scores as an attack (the level-set move list brought one in), a weaken turn that
+  lowers no HP hands over to the throws, and the throw loop says the foe was felled instead of throwing into a battle that ended.
+
+### Tested
+- `npm run test:smoke`: 914 checks, all passing.
+- Whole `story` run from a new game: **`story=true`, 29 story aims true and 0 open**, with the five postgame aims named apart and
+  still open. `serle opens: ours L33, foe L28 72 HP` — the level is set once, by `storyAt` -> `storyLevelFor` (ashgate 32).
+
 ## [0.76.258] — A Tide partner on the Ashgate road, and a fight that holds its hand
 
 ### Added

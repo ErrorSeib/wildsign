@@ -2457,6 +2457,9 @@ const BASE_ZONES: Record<string, Zone> = {
           // 0.76.258: the Tide partner the Ashgate road was missing. Crabble is Tide/Stone, so it lands x4 on the Ember/Stone
           // Foundry pair. A small weight: the road keeps its own character and the creature is a choice, not a handout.
           { species: 'Crabble', min: 12, max: 14, weight: 8 },
+          // 0.76.259: the Gale answer. Bellwether's warden is Gale at the party's level, and Volt lands x2 on Gale, while
+          // the story party's Verdant and Gale moves land x0.5. Zaplet is Volt at the same road level as the Crabble.
+          { species: 'Zaplet', min: 12, max: 14, weight: 8 },
       // The frontier side of the bar: wind off the high country, and things
       // that only come out past the last lit window.
       { species: 'Staticub', min: 11, max: 13, weight: 4 },

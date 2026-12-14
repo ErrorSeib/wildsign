@@ -29,6 +29,8 @@ import {
 } from '../src/game/creatures';
 import { ITEMS } from '../src/game/items';
 import { checkInputStride } from './input-tests';
+// @ts-expect-error -- the driver's rules module is plain JS so both the driver and this check read one rule.
+import { attackScore, countsGoal, fightOutcome, openAims, runFailure, weakenStalled } from './story-rules.mjs';
 import { actOptionsFor, battleBanter, checkText, wildFieldNote } from '../src/game/acts';
 import {
   CHAPTERS,
@@ -50,6 +52,7 @@ import {
   MAX_LEVEL,
   STARTER_LEVEL,
   giveXp,
+  learnToLevel,
   makeCreature,
   movesOf,
   normaliseMoves,
@@ -421,6 +424,52 @@ for (const [sky, types] of Object.entries(WEATHER_BOOST) as [
       plain && favoured ? `${plain.damage} -> ${favoured.damage}` : 'no move',
     );
   }
+}
+
+// 0.76.259: the Bell-warden fight logged `attack: Mend (Verdant) x0.5 ...`, `attack: Spore Cloud (Verdant) x0.5 ...`
+// and `attack: Maelstrom (Tide) x1 ...` while Iris's Swoopclaw stayed at 112 HP. These checks say whether the damage
+// path is at fault or the label was: a x1 hit that lands must move the HP the engine writes to.
+{
+  const foeList = [
+    makeCreature(speciesByName('Warblewing').id, 15),
+    makeCreature(speciesByName('Swoopclaw').id, 16),
+  ];
+  const hero = makeCreature(speciesByName('Briarwold').id, 48);
+  const tide = MOVES['maelstrom'];
+  check('the Bell-warden fight has a Tide damage move to test with', tide?.kind === 'damage');
+  const rng = Math.random;
+  Math.random = () => 0.5;
+  const hits = foeList.map((foe) => {
+    const before = foe.hp;
+    const hit = calcDamage(hero, foe, tide!, newStages(), newStages());
+    foe.hp = Math.max(0, foe.hp - hit.damage);
+    return { name: speciesOf(foe).name, eff: hit.eff, damage: hit.damage, before, after: foe.hp, foe };
+  });
+  Math.random = rng;
+  check(
+    'a level 48 Tide hit is never zero damage on either Bell-warden creature',
+    hits.every((h) => h.damage > 0),
+    hits.map((h) => `${h.name} ${h.damage}`).join(', '),
+  );
+  check(
+    "the foe's HP drops by exactly the damage the move computes",
+    hits.every((h) => h.after === Math.max(0, h.before - h.damage)),
+    hits.map((h) => `${h.name} ${h.before}->${h.after} (-${h.damage})`).join(', '),
+  );
+  // The third check is the one the run log needed: the battle's foe object is the object the hit writes to, so the HP a
+  // screen reads is the HP the engine changed. A stale copy would show the old number while the real foe took the hit.
+  const stale = hits.filter((h) => h.foe.hp !== h.after || h.foe.maxHp <= 0);
+  check(
+    "the HP the battle shows is the HP the hit wrote, on the same foe object",
+    stale.length === 0,
+    stale.map((h) => h.name).join(', ') || 'same object',
+  );
+  // And the label: Mend heals and Spore Cloud poisons, so a `x0.5` printed beside them is the type match, not damage.
+  check(
+    'Mend heals and Spore Cloud poisons, so neither can move a foe HP by attacking',
+    MOVES['mend']?.kind === 'heal' && MOVES['spore_cloud']?.kind === 'status',
+    `${MOVES['mend']?.kind ?? '?'} / ${MOVES['spore_cloud']?.kind ?? '?'}`,
+  );
 }
 
 const stageCounts: Record<number, number> = {};
@@ -1257,6 +1306,212 @@ if (game.battle) {
     check('a calm wild foe is still spareable on a repeat visit', game.canSpare());
     game.spare();
     check('a repeat spare does not pay the survey note twice', game.s.money === purseAfterFirstSpare);
+    game.endBattle();
+  }
+}
+// 0.76.259: the damage curve, measured and not changed. A level 48 partner's strongest neutral hit on a level 15 defender,
+// then the same move at each level, so growth can be read as a table instead of argued about.
+{
+  const strong = Object.values(MOVES)
+    .filter((m) => m.kind === 'damage' && (m.power ?? 0) > 0)
+    .sort((a, b) => (b.power ?? 0) - (a.power ?? 0))[0];
+  const def = makeCreature(speciesByName('Warblewing').id, 15);
+  const rng = Math.random;
+  Math.random = () => 0.5;
+  const table = [15, 28, 40, 48].map((lvl) => {
+    const atk = makeCreature(speciesByName('Briarwold').id, lvl);
+    const hit = calcDamage(atk, def, strong, newStages(), newStages());
+    return { lvl, damage: hit.damage, eff: hit.eff };
+  });
+  Math.random = rng;
+  const line = table.map((r) => `L${r.lvl} ${r.damage} (x${r.eff})`).join(', ');
+  check('the strongest neutral move is measured at four levels', table.length === 4, line);
+  check(
+    'damage grows with the partner level on the same defender',
+    table.every((r, i) => i === 0 || r.damage > table[i - 1].damage),
+    line,
+  );
+  const ratio = table[3].damage / table[0].damage;
+  check(
+    'a level 48 partner hits a level 15 defender at least twice as hard as a level 15 partner',
+    ratio >= 2,
+    `${line} (L48/L15 = ${ratio.toFixed(2)}x)`,
+  );
+}
+
+// 0.76.259: a creature levelled in the game gets the moves for its level, and the hand-play party takes the same path:
+// `giveXp` offers each move the level crosses, and each offer is taken by replacing the oldest slot, which is the choice a
+// player makes who wants the new move. The two must agree, or the test plays a game nobody plays.
+{
+  const grown = makeCreature(speciesByName('Briarwold').id, 6);
+  const atSix = movesOf(grown).map((m) => m.id);
+  let guard = 0;
+  while (grown.level < 48 && guard < 120) {
+    giveXp(grown, xpNeeded(grown.level));
+    guard += 1;
+  }
+  while (grown.pendingMoves?.length) {
+    const learningId = grown.pendingMoves.shift()!;
+    grown.moves![0] = learningId;
+    grown.pp[learningId] = MOVES[learningId].pp;
+  }
+  const levelled = movesOf(grown).map((m) => m.id);
+  // The same level reached through the shipped helper, which is what the hand-play party calls.
+  const handPlay = makeCreature(speciesByName('Briarwold').id, 6);
+  learnToLevel(handPlay, 48);
+  const fromLevel = movesOf(handPlay).map((m) => m.id);
+  check(
+    'a creature grown to level 48 has the moves for its level, not its starting set',
+    grown.level === 48 && levelled.join(',') !== atSix.join(','),
+    `L6 ${atSix.join('/')} -> L48 ${levelled.join('/')}`,
+  );
+  check(
+    'hand play reaches the same set a played creature does, because both use learnToLevel',
+    levelled.slice().sort().join(',') === fromLevel.slice().sort().join(','),
+    `levelled ${levelled.join('/')} vs level ${fromLevel.join('/')}`,
+  );
+  check(
+    'every levelled move has PP',
+    movesOf(grown).every((m) => (grown.pp[m.id] ?? 0) > 0),
+    movesOf(grown).map((m) => `${m.name} ${grown.pp[m.id] ?? 0}`).join(', '),
+  );
+}
+
+// 0.76.259: the stage-five aims are counted apart from the story aims, so a finished story is not called a partial pass.
+{
+  const aims = [{ id: 'sigil-keep' }, { id: 'rematch-one' }, { id: 'trainers-all' }];
+  const post = ['rematch-one', 'trainers-all'];
+  const story = aims.filter((goal) => !post.includes(goal.id));
+  const truth: Record<string, boolean> = { 'sigil-keep': true, 'rematch-one': false, 'trainers-all': false };
+  check('the postgame aims are not story aims', story.length === 1 && story[0].id === 'sigil-keep', String(story.length));
+  check('a finished story has no open story aim', openAims(story, (goal) => truth[goal.id]).length === 0);
+}
+
+// 0.76.259: a nested stop ends the run at the aim it names, and the final line names every open aim.
+{
+  const nested = fightOutcome(false, 'serle', 'ashgate', 'serle', { result: 'lose' });
+  check('a nested stop ends the run and names its aim', nested.stop === true && nested.goal === 'serle', nested.goal);
+  const aims = [
+    { id: 'serle' },
+    { id: 'sigil-thorn' },
+    { id: 'sigil-keep' },
+    { id: 'tide-partner' },
+  ];
+  const truth: Record<string, boolean> = { serle: true, 'sigil-thorn': false, 'sigil-keep': false, 'tide-partner': true };
+  const open = openAims(aims, (goal) => truth[goal.id]);
+  const line = runFailure(open) ?? '';
+  check('the failure line names every open aim', open.join(',') === 'sigil-thorn,sigil-keep' && line.includes('sigil-thorn') && line.includes('sigil-keep'), line);
+  check('a clean run has no failure line', runFailure(openAims(aims, () => true)) === null);
+}
+
+// 0.76.259: the keeper-catch regression. A no-power status move must never win the attack pick, and a stalling weaken must
+// hand over to the throws. On the old score the status move won at x0.5 (500) over a neutral 70-power hit (1070)... and on the
+// tree as it stood it won because every other move had spent its PP, so the fight stalled and the finisher felled the wild.
+{
+  const status = { power: 0, kind: 'status' };
+  const hit = { power: 70, kind: 'damage' };
+  check('a no-power move never scores as an attack', attackScore(status, 0.5) === -Infinity, 'status scored -Infinity');
+  check('a real hit still scores by type match then power', attackScore(hit, 1) === 1070, `hit scored ${attackScore(hit, 1)}`);
+  const oldPick = (mv: { power: number }, eff: number) => eff * 1000 + mv.power;
+  check(
+    'the old rule took the status move when its match beat the hit',
+    oldPick(status, 2) > oldPick(hit, 1),
+    `old: status ${oldPick(status, 2)} vs hit ${oldPick(hit, 1)}`,
+  );
+  check('the new rule takes the hit instead', attackScore(hit, 1) > attackScore(status, 2), 'hit wins');
+  check('a turn that lowers no HP counts as a stall', weakenStalled(101, 101) === true && weakenStalled(101, 97) === false);
+}
+
+// 0.76.259: a lost story fight ends the aim loop at that aim, and a save that carried a flag in does not count it.
+{
+  const loss = fightOutcome(false, 'sigil-thorn', 'thornhollow', 'thorn_warden', { result: 'lose' });
+  check('a lost story fight stops the run at that aim', loss.stop === true && loss.goal === 'sigil-thorn', loss.why);
+  check('a won story fight carries on', fightOutcome(true, 'sigil-thorn', 'thornhollow', 'thorn_warden', {}).stop === false);
+  const fresh = countsGoal({ id: 'sigil-bell', flag: 'sigilBell' }, { sigilBell: true }, []);
+  check('a sigil earned in this run counts', fresh.ok === true && fresh.stale === false, fresh.why);
+  const stale = countsGoal({ id: 'sigil-bell', flag: 'sigilBell' }, { sigilBell: true }, ['sigilBell']);
+  check('a sigil the save carried in does not count', stale.ok === false && stale.stale === true, stale.why);
+}
+
+// 0.76.259: the Gale answer. The plan picks a move by type match and then power (the driver's own score), so the Volt partner
+// it catches must beat the party's Verdant and Gale moves into Bellwether's Gale team.
+{
+  const galeFoe = makeCreature(speciesByName('Warblewing').id, 45);
+  const volt = makeCreature(speciesByName('Zaplet').id, 14);
+  const voltMove = movesOf(volt).find((m) => m.kind === 'damage' && m.type === 'Volt');
+  const verdantMove = MOVES['bramble_hook'];
+  check('the Volt partner has a damaging Volt move', !!voltMove, voltMove?.name ?? 'none');
+  if (voltMove) {
+    const voltEff = game.moveEffectiveness(voltMove.id, galeFoe.speciesId);
+    const verdantEff = game.moveEffectiveness(verdantMove.id, galeFoe.speciesId);
+    check(
+      'Volt lands above x1 on a Gale foe and the party staple does not',
+      voltEff > 1 && verdantEff <= 1,
+      `${voltMove.name} x${voltEff}, ${verdantMove.name} x${verdantEff} on ${speciesOf(galeFoe).name}`,
+    );
+    const points = (mv: { id: string; power?: number }) =>
+      game.moveEffectiveness(mv.id, galeFoe.speciesId) * 1000 + (mv.power ?? 0);
+    check(
+      "the plan's own score picks the Volt move in a Gale fight",
+      points(voltMove) > points(verdantMove as { id: string; power?: number }),
+      `volt ${points(voltMove)} vs verdant ${points(verdantMove as { id: string; power?: number })}`,
+    );
+  }
+}
+
+// 0.76.259: a wipe is a loss. A fight where the last partner goes down must record `lose`, not nothing.
+{
+  const trainer = Object.values(ZONES)
+    .flatMap((z) => z.objects)
+    .map((o) => o.trainer)
+    .find((t) => t && t.team.length > 0);
+  if (trainer) {
+    const last = makeCreature(speciesByName('Mossip').id, 3);
+    last.hp = 1;
+    game.s.party = [last];
+    game.startTrainerBattle(trainer);
+    game.battle!.phase = 'choose';
+    game.useBattleMove(0);
+    // Let the foe's turn land: the fight may need a press or two to reach the faint.
+    for (let i = 0; i < 6 && game.battle && !game.battle.over; i += 1) game.useBattleMove(0);
+    check(
+      'a fight where the last partner goes down records a loss',
+      game.battle?.over?.result === 'lose',
+      `party hp ${last.hp}, over ${game.battle?.over?.result ?? 'none'}, phase ${game.battle?.phase ?? 'gone'}`,
+    );
+    game.endBattle();
+  }
+}
+
+// 0.76.259: a partner with every move spent must still be able to act. A click on a spent card used to return in silence,
+// so the turn never ran and the fight could not be finished from the move cards.
+{
+  const trainer = Object.values(ZONES)
+    .flatMap((z) => z.objects)
+    .map((o) => o.trainer)
+    .find((t) => t && t.team.length > 0);
+  if (trainer) {
+    const spent = makeCreature(speciesByName('Briarwold').id, 30);
+    for (const id of Object.keys(spent.pp)) spent.pp[id] = 0;
+    game.s.party = [spent];
+    game.startTrainerBattle(trainer);
+    game.battle!.phase = 'choose';
+    // The turn flushes inside the call in this harness, so the phase is back on `choose` and the queue is empty whether
+    // the click acted or not. What tells the two apart is the fight's own log: a spent card must leave a Struggle line.
+    const foeHpBefore = game.battle!.foe.hp;
+    game.useBattleMove(0);
+    const path = game.battle!;
+    const struggleLine = path.log.filter((line: string) => /Struggle/i.test(line)).slice(-1)[0] ?? 'no Struggle line';
+    check(
+      'a partner with no move left spends a Struggle turn instead of nothing',
+      path.log.some((line: string) => /Struggle/i.test(line)) || path.foe.hp < foeHpBefore,
+      `clicked move 0 of ${game.usableMoves(spent).length} (all pp 0) | ${struggleLine} | foe ${foeHpBefore} -> ${path.foe.hp}`,
+    );
+    check(
+      'the spent card left the fight able to carry on: the turn went to the other side',
+      path.phase === 'choose' || path.phase === 'busy' || !!path.over,
+      `phase ${path.phase}, over ${path.over?.result ?? 'none'}`,
+    );
     game.endBattle();
   }
 }

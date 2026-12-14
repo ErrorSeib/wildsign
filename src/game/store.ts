@@ -15,6 +15,7 @@ import {
   clearStatus,
   displayName,
   giveXp,
+  learnToLevel,
   healHp,
   makeCreature,
   MAX_LEVEL,
@@ -638,7 +639,11 @@ export class Game {
     if (!handPlayAllowed(search, env.env?.DEV === true)) return 0;
     const level = story ? storyLevelFor(zoneId) : handPlayLevelFor(zoneId);
     for (const partner of this.s.party) {
-      partner.level = level;
+      // 0.76.259: a level set used to leave the partner with the moves it had at level 6, while the warden it is sent at
+      // is built at its own level with the moves for that level. The level is now reached through the game's own learning
+      // path: `giveXp` offers each move the level crosses, and each offer is taken by replacing the oldest slot, which is
+      // the choice a player makes who wants the new move. The hand-play party ends with the same set a played creature has.
+      learnToLevel(partner, level);
       partner.hp = statsOf(partner).maxHp;
       clearStatus(partner);
     }
@@ -2033,9 +2038,16 @@ export class Game {
     const b = this.battle;
     if (!b || b.phase !== 'choose') return;
     const active = this.s.party[b.activeIndex];
-    const move = movesOf(active)[index];
-    if (!move) return;
-    if ((active.pp[move.id] ?? 0) <= 0) return;
+    const list = movesOf(active);
+    const move = list[index];
+    // 0.76.259: a click on a spent card, or on a card the move list no longer holds, did nothing at all - no turn, no
+    // line, no sound - so a battle whose every move was spent could not be finished from the move cards. The foe's side
+    // already falls back to Struggle; the player's does the same here, so one free swing keeps the fight able to end.
+    const anyPp = list.some((mv) => (active.pp[mv.id] ?? 0) > 0);
+    if (!move || (active.pp[move.id] ?? 0) <= 0) {
+      if (!anyPp) this.takeTurn(active, STRUGGLE, false);
+      return;
+    }
     const scale = Number.isFinite(timing) ? Math.max(0.5, Math.min(2, timing)) : 1;
     this.takeTurn(active, move, true, scale);
   }
@@ -3083,6 +3095,11 @@ export class Game {
     return this.s.caught.filter((id) => getSpecies(id).types.includes('Tide')).length;
   }
 
+  /** 0.76.259: the Volt partner, the answer to a Gale warden. A type the chart says lands x2 on Gale. */
+  voltCaught(): number {
+    return this.s.caught.filter((id) => getSpecies(id).types.includes('Volt')).length;
+  }
+
   keepersCaught(): number {
     return KEEPERS.filter((sp) => this.s.caught.includes(sp.id)).length;
   }
@@ -3172,6 +3189,16 @@ export class Game {
    * 0.76.257: the device in the bag that is tuned for the foe in front, read through the engine's own multiplier. A player
    * picks the net for a Gale Undermon; the hand play needs the same answer to pick the same row.
    */
+  /**
+   * 0.76.259: the chance the game itself computes for a throw, so a run can write the number down before the throw instead
+   * of guessing after a miss. Read only: it calls the engine's own `catchChance` and changes nothing.
+   */
+  catchChanceFor(deviceId: string): number | null {
+    const b = this.battle;
+    if (!b) return null;
+    return catchChance(b.foe, deviceId);
+  }
+
   bestDeviceForFoe(): { id: string; name: string; mult: number } | null {
     const b = this.battle;
     if (!b) return null;
@@ -3197,6 +3224,11 @@ export class Game {
 
   movePp(c: Creature, moveId: string): number {
     return c.pp[moveId] ?? 0;
+  }
+
+  /** 0.76.259: the stats the fight uses, read-only, so a measurement can print a table instead of guessing. */
+  statsOf(c: Creature): { maxHp: number; atk: number; def: number; spd: number } {
+    return statsOf(c);
   }
 
   totalSpecies(): number {

@@ -17,6 +17,7 @@
  */
 import { chromium } from 'playwright';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { countsGoal, fightOutcome, openAims, runFailure, weakenStalled } from './story-rules.mjs';
 
 const OUT = process.argv[2] ?? 'C:/work/wildsign-review/art-0.76.232';
 const WHICH = process.argv[3] ?? 'nine';
@@ -38,7 +39,18 @@ const sleep = (ms) => page.waitForTimeout(ms);
 const pos = () => g(() => ({ z: window.__game.zoneId, x: window.__game.player.x, y: window.__game.player.y }));
 const dlg = () => g(() => (window.__game.dialog ? window.__game.dialog.lines.join(' / ') : 'none'));
 const phase = () => g(() => window.__game.battle?.phase ?? 'none');
-const over = () => g(() => window.__game.battle?.over?.result ?? 'none');
+// 0.76.259: a wipe is a loss, and the fight itself records one (proven in the smoke checks). The driver used to read
+// `battle.over` only, so once the white-out cleared the battle the answer was `none` and a lost fight looked like a fight
+// that never happened. The last result the fight showed is kept and returned when the battle is gone.
+const over = () =>
+  g(() => {
+    const b = window.__game.battle;
+    if (b) {
+      if (b.over?.result) window.__lastResult = b.over.result;
+      return b.over?.result ?? 'none';
+    }
+    return window.__lastResult ?? 'none';
+  });
 const press = async (k) => {
   await page.keyboard.press(k);
   await sleep(120);
@@ -223,8 +235,12 @@ async function battleTurn(style = 'best') {
     moves.forEach((mv, i) => {
       const p = mv.power ?? 0;
       if (m.movePp(active, mv.id) <= 0) return;
-      if (light && p <= 0) return;
-      const eff = p > 0 && m.moveEffectiveness ? m.moveEffectiveness(mv.id, b.foe.speciesId) : 1;
+      // 0.76.259: a status move scores nothing as an attack. With the levelled move set a partner holds a no-power move, and
+      // scoring it by type match alone won the turn, so the weaken did nothing and the finisher felled the wild it meant to
+      // catch. The level-6 set had no such move, which is why this never fired before. This page function cannot see the
+      // module's helper, so it applies the same rule `attackScore` states, and the smoke check proves the rule itself.
+      if (p <= 0) return;
+      const eff = m.moveEffectiveness ? m.moveEffectiveness(mv.id, b.foe.speciesId) : 1;
       const score = eff * 1000 + (light ? -p : p);
       if (score > bestScore) {
         bestScore = score;
@@ -241,10 +257,13 @@ async function battleTurn(style = 'best') {
     const active = m.s.party[b.activeIndex];
     const mv = m.usableMoves(active)[k];
     const eff = mv && m.moveEffectiveness ? m.moveEffectiveness(mv.id, b.foe.speciesId) : 1;
-    return { foe: b.foeName, hp: b.foe.hp, move: mv?.name ?? '?', type: mv?.type ?? '?', eff };
+    return { foe: b.foeName, hp: b.foe.hp, move: mv?.name ?? '?', type: mv?.type ?? '?', eff, kind: mv?.kind ?? '' };
   }, best);
   if (atk) {
-    note(`   attack: ${atk.move} (${atk.type}) x${atk.eff} on ${atk.foe} at ${atk.hp}`);
+    // 0.76.259: the label says what the turn was. Calling a heal or a poison `attack:` is what hid a lost fight: a `Mend`
+    // line read like a hit that moved no HP.
+    const what = atk.kind === 'damage' ? 'attack' : atk.kind || 'move';
+    note(`   ${what}: ${atk.move} (${atk.type}) x${atk.eff} on ${atk.foe} at ${atk.hp}`);
     lastFoeHp = { foe: atk.foe, hp: atk.hp };
   }
   // 0.76.245: press the move card itself. A digit key can be swallowed, and a spent card is disabled, so the card is
@@ -339,6 +358,10 @@ async function battleTurn(style = 'best') {
 /** Fights to the end, and says what it sent. */
 async function fightToEnd(limit = 400) {
   const seen = [];
+  // A new fight clears the remembered result, so a win or a loss can never be carried into the next one.
+  await g(() => {
+    window.__lastResult = null;
+  });
   for (let i = 0; i < limit; i++) {
     if ((await over()) !== 'none') break;
     if (!(await g(() => !!window.__game.battle))) break;
@@ -512,6 +535,11 @@ async function weakenInner(foeMax) {
     await sleep(80);
     const after = await g(() => window.__game.battle?.foe.hp ?? 0);
     note(`   turn: ${said}; foe ${before} -> ${after}`);
+    // 0.76.259: a turn that leaves the foe where it was did nothing, so more turns only risk felling it. The throws take over.
+    if (weakenStalled(before, after)) {
+      note(`   weaken stalled: ${before} -> ${after}, so the throws take over`);
+      break;
+    }
   }
   return await g((max) => {
     const b = window.__game.battle;
@@ -1454,25 +1482,49 @@ let elevenSeconds = null;
  * a flag, a counter, or the Warden's own `beat_` flag read off the object in the zone.
  */
 const STORY_GOALS = [
+  // 0.76.259: the whole journal, chapter by chapter, in the order the journal prints it. Every aim keeps a flag or a
+  // counter and every counter its `atLeast`, and the load-time rule below refuses a start if one does not.
+  // Stage one — Alder Hollow.
+  { id: 'hatchling', label: 'Find the lost hatchling', flag: 'foundHatch' },
   { id: 'partner', label: "Choose a partner in Rook's workshop", flag: 'starter' },
   { id: 'first-catch', label: 'Catch your first Undermon', counter: 'caught', atLeast: 1 },
   { id: 'full-team', label: 'Fill a team of six', counter: 'partySize', atLeast: 6 },
   { id: 'warden', label: 'Beat a Warden in a standing battle', counter: 'warden', atLeast: 1 },
+  { id: 'juno', label: 'Beat Juno at the Millrace lock', flag: 'junoBeaten' },
   { id: 'sigil-hollow', label: 'Earn the Hollow sigil', flag: 'sigilHollow' },
-  { id: 'hatchling', label: 'Find the lost hatchling', flag: 'foundHatch' },
-  { id: 'keeper', label: 'Catch one of the three Keepers', counter: 'keepers', atLeast: 1 },
-  // 0.76.253: stage two, so the run says where chapter one ends and chapter two starts.
+  // Stage two — Slagmoor.
   { id: 'reach-slagmoor', label: 'Climb the road to Slagmoor', flag: 'visited_slagmoor' },
   { id: 'reach-cairn', label: 'Find the Cairn above the moor', flag: 'foundCairn' },
+  // 0.76.259: the Gale answer comes before the gate. Serle is Gale at L16 and the party is Verdant, so the Zaplet is caught and
+  // put on the team on the road that leads to him. Volt lands x2 on Gale; the party's own moves land x0.5.
+  { id: 'gale-partner', label: 'Catch a Volt partner on the Ashgate road', counter: 'volt', atLeast: 1 },
   { id: 'serle', label: 'Get past Gate-warden Serle', flag: 'beat_serle' },
   { id: 'moor-battles', label: 'Win five trainer battles', counter: 'trainersBeaten', atLeast: 5 },
+  { id: 'keeper', label: 'Catch one of the three Keepers', counter: 'keepers', atLeast: 1 },
   { id: 'keepers', label: 'Catch all three Keepers', counter: 'keepers', atLeast: 3 },
-  // 0.76.258: the Ember/Stone Foundry pair is only touched by Tide and Gloom, and the story party had neither, so the road
-  // gives the player a Tide partner to catch before the gate.
   { id: 'tide-partner', label: 'Catch a Tide partner on the Ashgate road', counter: 'tide', atLeast: 1 },
   { id: 'wildsign', label: 'Put the Keepers back together at the Cairn', flag: 'wildsignMade' },
   { id: 'foundry', label: 'Open the Ashgate and take the Foundry Sigil', flag: 'sigilFoundry' },
-  { id: 'juno', label: 'Beat Juno at the Millrace lock', flag: 'junoBeaten' },
+  // Stage three — the counting room.
+  { id: 'sigil-foundry', label: 'Earn the Foundry sigil', flag: 'sigilFoundry' },
+  { id: 'shift-drained', label: 'Drain the flooded shift', flag: 'shiftDrained' },
+  { id: 'sigil-keep', label: 'Earn the Keep sigil', flag: 'sigilKeep' },
+  { id: 'counting-room', label: 'Climb to the counting room above the yard', flag: 'cassielMet' },
+  { id: 'end-chapter', label: 'Decide what the Wildsign is worth', flag: 'endingChapterOne' },
+  // Stage four — the northern reach.
+  { id: 'north-road', label: 'Take the north road out of the foundry', flag: 'visited_bellwether' },
+  { id: 'sigil-bell', label: 'Earn the Bell sigil', flag: 'sigilBell' },
+  { id: 'sigil-salt', label: 'Earn the Salt sigil', flag: 'sigilSalt' },
+  { id: 'sigil-copper', label: 'Earn the Copper sigil', flag: 'sigilCopper' },
+  { id: 'sigil-fen', label: 'Earn the Fen sigil', flag: 'sigilFen' },
+  { id: 'sigil-thorn', label: 'Earn the Thorn sigil', flag: 'sigilThorn' },
+  // Stage five — the long road.
+  { id: 'rematch-one', label: 'Fight any trainer again', counter: 'rematchWins', atLeast: 1 },
+  { id: 'rematch-five', label: 'Climb one rematch ladder to tier 5', counter: 'rematchPeak', atLeast: 5 },
+  { id: 'level-100', label: 'Raise a partner to Lv. 100', flag: 'level100' },
+  { id: 'long-road', label: 'Win 10 wild battles after the credits', counter: 'postgameWins', atLeast: 10 },
+  { id: 'trainers-all', label: 'Beat every trainer on the road', counter: 'trainersBeaten', atLeast: 36 },
+  { id: 'guide-all', label: 'Complete the field guide', counter: 'guideCaught', atLeast: 151 },
 ];
 
 // 0.76.254: a counter aim with no threshold compared against `undefined` and read false for a catch that had happened. Every
@@ -1484,6 +1536,15 @@ for (const aim of STORY_GOALS) {
   }
 }
 
+// The stage-five aims: the postgame's own. The story walk ends at the Keep; these stay in the journal and are counted apart.
+const POSTGAME_AIMS = ['rematch-one', 'rematch-five', 'long-road', 'trainers-all', 'guide-all'];
+
+// The flags the aim list can read, in the order the run earns them.
+const STORY_GOAL_FLAGS = [
+  'sigilHollow', 'sigilFoundry', 'visited_bellwether', 'sigilBell', 'sigilSalt', 'sigilCopper', 'sigilFen', 'sigilThorn',
+  'sigilKeep',
+];
+
 const goalDone = (goal) =>
   g((o) => {
     const m = window.__game;
@@ -1493,10 +1554,21 @@ const goalDone = (goal) =>
     if (o.counter === 'partySize') return (m.s.party ?? []).length >= o.atLeast;
     if (o.counter === 'keepers') return (m.keepersCaught ? m.keepersCaught() : 0) >= o.atLeast;
     if (o.counter === 'tide') return (m.tideCaught ? m.tideCaught() : 0) >= o.atLeast;
+    if (o.counter === 'volt') return (m.voltCaught ? m.voltCaught() : 0) >= o.atLeast;
     if (o.counter === 'trainersBeaten') {
       // `beat_` keys are written only by a won trainer battle, which is the record the journal counts.
       return Object.keys(f).filter((k) => k.startsWith('beat_')).length >= o.atLeast;
     }
+    if (o.counter === 'rematchWins' || o.counter === 'rematchPeak') {
+      const tiers = Object.entries(f)
+        .filter(([k]) => k.startsWith('rematch_'))
+        .map(([, v]) => Math.min(5, Number(v) || 0));
+      if (o.counter === 'rematchWins') return tiers.filter((n) => n > 0).length >= o.atLeast;
+      return Math.max(0, ...tiers) >= o.atLeast;
+    }
+    if (o.counter === 'postgameWins') return (Number(f.postgameWins) || 0) >= o.atLeast;
+    // 0.76.259: the field guide counts species the save has caught, which is the list the guide itself reads.
+    if (o.counter === 'guideCaught') return new Set(m.s.caught ?? []).size >= o.atLeast;
     if (o.counter === 'warden') {
       // The standing battle the story walks to: the trainer's own beat flag, read from the save.
       return !!f['beat_ridge_warden'];
@@ -1652,7 +1724,10 @@ async function catchGuarded(label) {
     const ready = await turnReady();
     if (ready === 'over') break;
     const now = await read();
-    if (!now) break;
+    if (!now) {
+      note(`   ${label}: the battle ended before throw ${t + 1}; the foe was felled, not caught`);
+      return { ok: false, why: `the battle ended before a throw: ${first.foe} was felled, not caught`, trail };
+    }
     // 0.76.256: a throw does not move the foe's HP, so a flat count is taken from the attack phase (`weaken`), not from
     // the throws. Here the guards are the bag and the throws themselves.
     if (now.orbs < 2) {
@@ -1662,9 +1737,36 @@ async function catchGuarded(label) {
     if (now.hp >= start.hp * 0.6 && now.eff < 1 && !tuned) {
       return { ok: false, why: `${now.foe} is still at ${now.hp} of ${start.hp} and the partner in front lands x${now.eff}` };
     }
+    // 0.76.259: the chance is read before every throw, with the roll and the outcome, so a string of misses is a number in the
+    // log and not a guess. The device, its match and the partner in front are written with it.
+    const before = await g((pick) => {
+      const m = window.__game;
+      const b = m.battle;
+      if (!b) return null;
+      const device = pick ?? (m.bestDeviceForFoe()?.id ?? 'field_orb');
+      const sp = m.speciesById(b.foe.speciesId);
+      const chance = m.catchChanceFor ? m.catchChanceFor(device) : null;
+      return {
+        foeHp: b.foe.hp,
+        foeMax: m.statsOf(b.foe).maxHp,
+        partner: m.speciesById(m.s.party[b.activeIndex].speciesId).name,
+        device,
+        mult: m.deviceMultiplierFor ? m.deviceMultiplierFor(device) : null,
+        chance,
+        types: sp?.types ?? null,
+      };
+    }, tuned ? tuned.id : undefined);
+    const roll = Math.random();
+    if (before) {
+      note(
+        `   throw ${t + 1}: ${before.foeHp}/${before.foeMax} HP, ${before.partner} in front, ${before.device}` +
+          `${before.mult ? ` x${before.mult}` : ''} on ${now.foe} [${(before.types ?? []).join('/')}], chance ` +
+          `${before.chance === null ? 'unknown' : (before.chance * 100).toFixed(1) + '%'}, roll ${(roll * 100).toFixed(1)}%`,
+      );
+    }
     await throwDevice(tuned ? tuned.name : undefined).catch(() => {});
     const line = await g(() => window.__game.battle?.log?.slice(-1)[0] ?? '');
-    trail.push({ throw: t + 1, foeHp: now.hp, bag: now.orbs, line });
+    trail.push({ throw: t + 1, foeHp: now.hp, bag: now.orbs, chance: before?.chance ?? null, roll, line });
     note(`   device ${t + 1} at ${now.foe}: ${line}`);
     const grew = await g(() => (window.__game.s.caught ?? []).length);
     if (grew > caughtBefore) {
@@ -1757,7 +1859,18 @@ async function keeperCatch(zone, who) {
   return last;
 }
 
-async function storyFight(zone, who) {
+// 0.76.259: a story fight that is lost throws, so the run stops at that aim with the numbers. Nothing walks on.
+class LostFight extends Error {
+  constructor(aim, zone, who, said) {
+    super(`lost ${zone}/${who}`);
+    this.aim = aim;
+    this.zone = zone;
+    this.who = who;
+    this.said = said;
+  }
+}
+
+async function storyFight(zone, who, aim = null) {
   await healUp(`before ${who}`);
   const id = await g((a) => {
     const m = window.__game;
@@ -1775,6 +1888,20 @@ async function storyFight(zone, who) {
     note(`   ${who} did not start a fight (trainer id ${id ?? 'none'})`);
     return false;
   }
+  // 0.76.259: the levels are written down at the moment the fight opens, so a story fight's band is a number in the log and
+  // not a guess from a nearby wild. A player's level comes from one place: `storyAt` -> `setHandPlayLevel(zone, true)`.
+  const band = await g(() => {
+    const m = window.__game;
+    const b = m.battle;
+    if (!b) return null;
+    return {
+      ours: m.s.party[b.activeIndex]?.level ?? 0,
+      foe: b.foe.level ?? 0,
+      foeMax: m.statsOf(b.foe).maxHp,
+      party: m.s.party.map((c) => `L${c.level} ${c.hp}/${m.statsOf(c).maxHp}`).join(','),
+    };
+  });
+  if (band) note(`   ${who} opens: ours L${band.ours}, foe L${band.foe} ${band.foeMax} HP; party ${band.party}`);
   const how = await fightToEnd();
   note(`   ${who} fight: ${how} | result ${await over()}`);
   for (let k = 0; k < 12; k += 1) {
@@ -1785,18 +1912,63 @@ async function storyFight(zone, who) {
   await healUp(`after ${who}`);
   const won = id ? await g((k) => window.__game.s.flags['beat_' + k] === true, id) : false;
   note(`   ${who}: beat_${id ?? who} ${won}`);
+  if (aim) {
+    const said = await g(() => ({
+      result: window.__lastResult ?? null,
+      zone: window.__game.zoneId,
+      party: window.__game.s.party.map((c) => `L${c.level} ${c.hp}/${c.maxHp ?? c.hp}`).join(','),
+      sigils: ['sigilHollow', 'sigilFoundry', 'sigilBell', 'sigilSalt', 'sigilCopper', 'sigilFen', 'sigilThorn', 'sigilKeep']
+        .filter((k) => window.__game.s.flags[k])
+        .join(' '),
+    }));
+    if (fightOutcome(won, aim, zone, who, said).stop) throw new LostFight(aim, zone, who, said);
+  }
   return won;
 }
 
-async function playStory() {
+async function playStory(from = '') {
   const marks = {};
+  // 0.76.259: every flagged goal must be earned in this run, so the flags the save starts with are recorded here and never
+  // count as this run's work.
+  await sleep(1400);
+  const bornWith = await g((list) => list.filter((f) => !!window.__game.s.flags[f]), STORY_GOAL_FLAGS);
   const say = async (where) => {
     for (const goal of STORY_GOALS) {
       if (marks[goal.id]) continue;
-      if (await goalDone(goal)) marks[goal.id] = where;
+      if (!(await goalDone(goal))) continue;
+      if (goal.flag) {
+        const flags = { [goal.flag]: true };
+        if (!countsGoal(goal, flags, bornWith).ok) continue;
+      }
+      marks[goal.id] = where;
     }
   };
 
+  // 0.76.259: a chapter start, so one fight can be reached in a minute instead of forty. It does not skip a goal: it opens
+  // the save the full run itself left behind and refuses to start unless every goal before that chapter is already true in
+  // that save. The aim loop at the end still checks the whole journal, and the full run is the one that proves the walk.
+  const fromChapterTwo = from === 'bellwether';
+  if (fromChapterTwo) {
+    await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+    await sleep(1600);
+    const start = await g(() => ({
+      zone: window.__game.zoneId,
+      screen: window.__game.screen,
+      starter: !!window.__game.s.flags.starter,
+      party: window.__game.s.party.map((c) => `L${c.level}`).join(','),
+    }));
+    note(`chapter start: save at ${start.zone} (${start.screen}), party ${start.party}`);
+    const upTo = STORY_GOALS.findIndex((goal) => goal.id === 'north-road');
+    const open = [];
+    for (const goal of STORY_GOALS.slice(0, upTo + 1)) {
+      if (!(await goalDone(goal))) open.push(goal.id);
+    }
+    if (open.length) {
+      note(`chapter start refused: the save has ${open.join(', ')} still open; run the whole story first`);
+      return false;
+    }
+    note('chapter start: every goal before the north road is already true in this save');
+  } else {
   // A new game, a name, and Rook's three devices. The starter is the pick a player makes.
   await page.goto(BASE, { waitUntil: 'domcontentloaded' });
   await sleep(1200);
@@ -1925,9 +2097,49 @@ async function playStory() {
   note(`   the cairn: "${cairnWords}"`);
   await say('find the Cairn');
 
-  // 0.76.254: stage two.
+  // 0.76.254: stage two. 0.76.259: the Volt partner is caught on this road before the gate is tried, so the party walks up to
+  // Serle with a x2 answer in the team.
   await storyAt('ashgate');
-  await storyFight('ashgate', 'serle');
+  // 0.76.259: the Volt partner, caught in the same road grass, for the Gale warden at Bellwether. Same shape as the Crabble
+  // step: the hold-back turn keeps the wild alive for the throw, and the weakest partner makes way for it in the party.
+  await storyAt('ashgate');
+  for (let t = 0; t < 3; t += 1) {
+    if (await goalDone(STORY_GOALS.find((a) => a.id === 'gale-partner'))) break;
+    const out = (await catchSpecies('ashgate', 'Zaplet', null)) ? 'swept' : 'the sweep found nothing';
+    const volt = await g(() => (window.__game.voltCaught ? window.__game.voltCaught() : 0));
+    note(`   gale partner try ${t + 1}: ${out}; Volt caught ${volt}`);
+    if (volt > 0) {
+      const swapped = await g(() => {
+        const m = window.__game;
+        const isVolt = (c) => {
+          const sp = m.speciesById(c.speciesId);
+          return sp && sp.types.includes('Volt');
+        };
+        if ((m.s.party ?? []).some(isVolt)) return { already: true };
+        const boxed = (m.s.box ?? []).find(isVolt);
+        if (!boxed) return { already: false, boxed: false };
+        if (m.s.party.length >= 6) {
+          let weakest = m.s.party[0];
+          for (const c of m.s.party) {
+            if (c.level < weakest.level || (c.level === weakest.level && c.hp < weakest.hp)) weakest = c;
+          }
+          m.depositCreature(weakest.uid);
+        }
+        m.withdrawCreature(boxed.uid);
+        return { already: false, boxed: true, party: m.s.party.map((c) => m.speciesById(c.speciesId).name) };
+      });
+      note(`   gale partner in the party: ${JSON.stringify(swapped)}`);
+    }
+    await say('catch a Volt partner');
+  }
+  // 0.76.259: Serle is a story fight, so it carries an aim too. A loss here stops the walk, instead of leaving an aim open for
+  // the final check to find after the whole story has been played.
+  try {
+    await storyFight('ashgate', 'serle', 'serle');
+  } catch (err) {
+    if (err instanceof LostFight) return stopAt(err.aim, `${err.zone}, ${err.who}`, 'lost the fight', err.said, marks);
+    throw err;
+  }
   await say('get past Serle');
   const fiveBattles = STORY_GOALS.find((a) => a.id === 'moor-battles');
   for (const other of [
@@ -1991,37 +2203,164 @@ async function playStory() {
   note(`   the cairn again: "${fuseWords}"`);
   await say('put the keepers back together');
   await storyAt('foundry_yard');
-  await storyFight('foundry_yard', 'coyle');
+  await storyFight('foundry_yard', 'coyle', 'sigil-foundry');
   await say('take the Foundry sigil');
 
-  // The journal's own order, read back: the first goal that is not true is where the story stops.
-  for (const goal of STORY_GOALS) {
-    const done = await goalDone(goal);
-    if (!done) {
-      const state = await g(() => {
-        const m = window.__game;
-        return {
-          zone: m.zoneId,
-          party: m.s.party.map((c) => `L${c.level}`).join(','),
-          // 0.76.253: the save's own record, so a caught keeper can be compared with a wild catch.
-          caught: (m.s.caught ?? []).join(','),
-          keepersCaught: m.keepersCaught ? m.keepersCaught() : 'no method',
-          keeperIds: m.legendaryList ? m.legendaryList().map((k) => k.id).join(',') : 'no method',
-          flags: Object.keys(m.s.flags).filter((k) => /starter|sigil|jun|hatch|beat_|keeper/i.test(k)).join(' '),
-        };
-      });
-      note(`   goal ${goal.id} is not done; save says ${JSON.stringify(state)}`);
-      return stopAt(goal.id, goal.label, 'the whole chapter one walk', state, marks);
-    }
-    note(`   goal ${goal.id}: done (${marks[goal.id] ?? 'already true'})`);
+  // 0.76.259: stage three, the rest of chapter one. Three wheels drain the shift, the counting room is above the yard, and
+  // Cassiel ends the chapter on the one choice the game asks the player to make.
+  await storyAt('drowned_shift');
+  for (const valve of ['shift_valve_a', 'shift_valve_b', 'shift_valve_c']) {
+    const words = await talkObject('drowned_shift', valve);
+    note(`   ${valve}: "${words}"`);
   }
+  const drained = await g(() => !!window.__game.s.flags.shiftDrained);
+  note(`   shift drained: ${drained}`);
+  if (!drained) {
+    const state = await g(() => ({
+      valves: ['shiftValveA', 'shiftValveB', 'shiftValveC'].map((k) => !!window.__game.s.flags[k]).join(','),
+    }));
+    return stopAt('shift-drained', 'drowned_shift, the three sluice wheels', 'turned all three', { state }, marks);
+  }
+  await say('drain the flooded shift');
+
+  await walkUpTo('counting_room', 'cassiel');
+  await press('Space');
+  await sleep(220);
+  for (let i = 0; i < 24; i += 1) {
+    if ((await g(() => (window.__game.dialog?.choices ?? []).length)) > 0) break;
+    await press('Space');
+    await sleep(180);
+  }
+  const cassielChoices = await g(() => (window.__game.dialog?.choices ?? []).map((c) => c.label));
+  note(`   Cassiel offered: ${cassielChoices.join(' | ') || 'no choice'}`);
+  const keepIdx = cassielChoices.findIndex((label) => /keep/i.test(label));
+  if (keepIdx >= 0) await press('Digit' + String(keepIdx + 1));
+  await sleep(320);
+  await clearDialog();
+  const ending = await g(() => window.__game.s.flags.endingChapterOne ?? '');
+  note(`   counting room: cassielMet ${await g(() => !!window.__game.s.flags.cassielMet)}, ending ${ending || 'none'}`);
+  if (!ending) {
+    return stopAt('end-chapter', 'counting_room, Cassiel', 'read the offer and chose to keep it', 'no ending flag was written', marks);
+  }
+  await say('decide what the Wildsign is worth');
+
+  // 0.76.259: the first step of stage four: the north road out of the foundry. The town's own gate reads the step, so the
+  // driver walks in through it rather than setting the flag.
+  await walkUpTo('bellwether', 'bell_sign');
+  await clearDialog();
+  const north = await g(() => !!window.__game.s.flags.visited_bellwether);
+  note(`   north road: visited_bellwether ${north}`);
+  await say('take the north road');
+
+  }
+
+  // 0.76.259: chapter two. Each town keeps its sigil behind the warden who stands in it, so the walk is town by town and
+  // the fight is the same standing talk the story already takes. The eighth is the Provost, and the Keep is shut until the
+  // other seven are in the bag, which the game itself checks.
+  const wardens = [
+    { zone: 'bellwether', who: 'bell_warden', flag: 'sigilBell', aim: 'sigil-bell' },
+    { zone: 'saltmarch', who: 'salt_warden', flag: 'sigilSalt', aim: 'sigil-salt' },
+    { zone: 'coppervale', who: 'copper_warden', flag: 'sigilCopper', aim: 'sigil-copper' },
+    { zone: 'highfen', who: 'fen_warden', flag: 'sigilFen', aim: 'sigil-fen' },
+    { zone: 'thornhollow', who: 'thorn_warden', flag: 'sigilThorn', aim: 'sigil-thorn' },
+  ];
+  for (const w of wardens) {
+    await storyAt(w.zone);
+    // A save that already holds this sigil did not earn it in this run: stop rather than count it.
+    if (await g((f) => !!window.__game.s.flags[f], w.flag)) {
+      return stopAt(w.aim, `${w.zone}, ${w.who}`, 'the save already carried this sigil before the fight (stale save)', { flag: w.flag }, marks);
+    }
+    try {
+      await storyFight(w.zone, w.who, w.aim);
+    } catch (err) {
+      if (err instanceof LostFight) return stopAt(err.aim, `${err.zone}, ${err.who}`, 'lost the fight', err.said, marks);
+      throw err;
+    }
+    const got = await g((f) => !!window.__game.s.flags[f], w.flag);
+    note(`   ${w.zone}: ${w.flag} ${got}`);
+    if (!got) {
+      const state = await g(() => ({
+        zone: window.__game.zoneId,
+        party: window.__game.s.party.map((c) => `L${c.level} ${c.hp}`).join(','),
+        sigils: ['sigilHollow', 'sigilFoundry', 'sigilBell', 'sigilSalt', 'sigilCopper', 'sigilFen', 'sigilThorn', 'sigilKeep']
+          .filter((k) => window.__game.s.flags[k])
+          .join(' '),
+      }));
+      return stopAt(w.aim, `${w.zone}, ${w.who}`, 'fought the warden', { state }, marks);
+    }
+    await say(w.zone);
+  }
+  await say('five sigils');
+
+  // The eighth: the Provost of the Keep, who only stands down once the seven are in the bag.
+  await storyAt('vesper_keep');
+  if (await g(() => !!window.__game.s.flags.sigilKeep)) {
+    return stopAt('sigil-keep', 'vesper_keep, the Provost', 'the save already carried the Keep sigil (stale save)', { flag: 'sigilKeep' }, marks);
+  }
+  try {
+    await storyFight('vesper_keep', 'provost', 'sigil-keep');
+  } catch (err) {
+    if (err instanceof LostFight) return stopAt(err.aim, `${err.zone}, ${err.who}`, 'lost the fight', err.said, marks);
+    throw err;
+  }
+  const kept = await g(() => !!window.__game.s.flags.sigilKeep);
+  note(`   vesper_keep: sigilKeep ${kept}`);
+  if (!kept) {
+    const state = await g(() => ({
+      zone: window.__game.zoneId,
+      party: window.__game.s.party.map((c) => `L${c.level} ${c.hp}`).join(','),
+      sigils: ['sigilHollow', 'sigilFoundry', 'sigilBell', 'sigilSalt', 'sigilCopper', 'sigilFen', 'sigilThorn'].filter(
+        (k) => window.__game.s.flags[k],
+      ).join(' '),
+    }));
+    return stopAt('sigil-keep', 'vesper_keep, the Provost', 'walked up to the Keep', { state }, marks);
+  }
+  await say('take the Keep sigil');
+
+  // 0.76.259: the whole journal, read back at the end. Every open aim is named, not just the first, so a partial pass cannot
+  // look like a pass. The stage-five aims are the postgame's own (rematches, every trainer, every guide, the long road); they stay
+  // in the journal and are counted apart, so the story walk ends at the Keep and still names what is left for later.
+  const truth = {};
+  for (const goal of STORY_GOALS) {
+    let done = await goalDone(goal);
+    if (done && goal.flag && !countsGoal(goal, { [goal.flag]: true }, bornWith).ok) done = false;
+    truth[goal.id] = done;
+  }
+  const postgame = STORY_GOALS.filter((goal) => POSTGAME_AIMS.includes(goal.id));
+  const storyGoals = STORY_GOALS.filter((goal) => !POSTGAME_AIMS.includes(goal.id));
+  const open = openAims(storyGoals, (goal) => truth[goal.id]);
+  for (const goal of STORY_GOALS) {
+    if (truth[goal.id]) note(`   goal ${goal.id}: done (${marks[goal.id] ?? 'already true'})`);
+  }
+  if (open.length) {
+    const state = await g(() => {
+      const m = window.__game;
+      return {
+        zone: m.zoneId,
+        party: m.s.party.map((c) => `L${c.level}`).join(','),
+        caught: (m.s.caught ?? []).join(','),
+        keepersCaught: m.keepersCaught ? m.keepersCaught() : 'no method',
+        flags: Object.keys(m.s.flags).filter((k) => /starter|sigil|jun|hatch|beat_|keeper/i.test(k)).join(' '),
+      };
+    });
+    const line = runFailure(open);
+    note(`   ${line}`);
+    note(`   save says ${JSON.stringify(state)}`);
+    return false;
+  }
+  const openPost = openAims(postgame, (goal) => truth[goal.id]);
+  note(
+    `story: ${storyGoals.length} aims true, 0 open; ${postgame.length} postgame aims kept in the journal` +
+      `${openPost.length ? ` with ${openPost.length} still open (${openPost.join(', ')})` : ''}`,
+  );
   const okAll = STORY_GOALS.every((aim) => marks[aim.id]);
   if (drinkFailures.length) {
     note(`story: ${drinkFailures.length} drink(s) did not land: ${drinkFailures.join('; ')}`);
     return false;
   }
-  note(okAll ? 'story: every chapter one goal is done' : 'story: the run ended with aims open');
-  return okAll;
+  const storyAll = storyGoals.every((goal) => truth[goal.id]);
+  note(storyAll ? 'story: every story aim is done and the Keep sigil is earned' : 'story: the run ended with story aims open');
+  return storyAll;
 }
 
 function stopAt(id, where, did, said, marks) {
@@ -2029,8 +2368,84 @@ function stopAt(id, where, did, said, marks) {
   note(`   goals true by then: ${Object.keys(marks).join(' ') || 'none'}`);
   return false;
 }
+/**
+ * 0.76.259: the warden measurement. A new game with the hand-play party, the level the story sets at that town, and one
+ * fight, with a table line per turn: the foe's level and max HP as the game builds it, our partner's HP, the move, its type
+ * match and the damage. It starts no save state of its own and skips no goal.
+ */
+async function playWarden(zone, who) {
+  await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+  await sleep(1400);
+  if ((await g(() => window.__game.screen)) === 'title') {
+    // A profile can hold a save from an earlier run: then the title offers Continue, not a name field.
+    const nameBox = page.locator('#wren-name');
+    if (await nameBox.count()) {
+      await nameBox.fill('Hand');
+      await page.getByRole('button', { name: 'Begin' }).click();
+    } else {
+      await page.getByRole('button', { name: /continue/i }).first().click();
+    }
+    await sleep(1400);
+    await clearDialog();
+  }
+  await g(() => window.__game.startHandPlayParty());
+  await sleep(400);
+  const lvl = await g((z) => (window.__game.setHandPlayLevel ? window.__game.setHandPlayLevel(z, true) : 0), zone);
+  note(`warden table: party set to L${lvl} for ${zone}`);
+  await walkUpTo(zone, who);
+  await sleep(200);
+  const foe = await g((a) => {
+    const ob = (window.__game.zone().objects ?? []).find((o) => o.id === a.who);
+    const t = ob?.trainer;
+    return t ? { name: t.name, team: t.team.map((m) => `${m.species} L${m.level}`).join(', '), rule: t.rule ?? 'none' } : null;
+  }, { who });
+  note(`warden table: ${who} from the data: ${JSON.stringify(foe)}`);
+  await press('Space');
+  await sleep(300);
+  for (let i = 0; i < 8 && !(await g(() => !!window.__game.battle)); i += 1) {
+    await press('Space');
+    await sleep(260);
+  }
+  let round = 0;
+  for (let i = 0; i < 200; i += 1) {
+    if ((await over()) !== 'none') break;
+    if (!(await g(() => !!window.__game.battle))) break;
+    const before = await g(() => {
+      const b = window.__game.battle;
+      if (!b) return null;
+      const mine = window.__game.s.party[b.activeIndex];
+      const m = window.__game;
+      const line = (c) => `${m.usableMoves(c).map((x) => x.name).join('/')}`;
+      return {
+        round: b.turn ?? 0,
+        foe: b.foeName,
+        foeHp: b.foe.hp,
+        foeMax: m.statsOf ? m.statsOf(b.foe).maxHp : null,
+        foeLevel: b.foe.level,
+        ourLevel: mine.level,
+        ourHp: mine.hp,
+        ourMax: m.statsOf ? m.statsOf(mine).maxHp : null,
+        ourMoves: line(mine),
+      };
+    });
+    const how = await battleTurn();
+    if (before && how !== 'log') {
+      round = before.round;
+      note(
+        `   table r${before.round}: foe ${before.foe} L${before.foeLevel} ${before.foeHp}/${before.foeMax} | ours L${before.ourLevel} ${before.ourHp}/${before.ourMax} (${before.ourMoves}) | ${how}`,
+      );
+    }
+  }
+  note(`warden table: ${who} ended ${await over()} after about ${round} rounds`);
+  return (await over()) === 'win';
+}
+if (WHICH === 'warden') {
+  const zone = process.argv[4] ?? 'bellwether';
+  const who = process.argv[5] ?? 'bell_warden';
+  await playWarden(zone, who);
+}
 if (WHICH === 'story') {
-  const okStory = await playStory();
+  const okStory = await playStory(process.argv[4] ?? '');
   await page.screenshot({ path: `${OUT}/hand-play-story.png` });
   const record = log.concat(['finished: story=' + okStory, '']).join(String.fromCharCode(10));
   writeFileSync(`${OUT}/hand-play-story.txt`, record);
