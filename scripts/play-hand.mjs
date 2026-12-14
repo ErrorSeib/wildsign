@@ -1325,10 +1325,25 @@ async function playOldChain(spec) {
 async function startRun() {
   await page.goto(BASE, { waitUntil: 'domcontentloaded' });
   await sleep(1200);
+  // 0.76.260: a profile that keeps its save opens on Continue, not on a new game. The run then carries on from the save it has,
+  // which is the whole point of PLAY_PROFILE: a story that stops part way is finished from where it stopped, not from the start.
+  if (!(await page.getByRole('button', { name: 'New game' }).count())) {
+    note('startRun: the profile holds a save, so this run carries on from it');
+    return false;
+  }
   await page.getByRole('button', { name: 'New game' }).click();
   await sleep(350);
-  await page.fill('#wren-name', 'Hand');
-  await page.getByRole('button', { name: 'Begin' }).click();
+  // 0.76.260: a save in the profile can send the new-game button to a replace prompt, where there is no name field. Each step
+  // is taken only when the screen offers it, so the same path works with and without a save.
+  if (await page.locator('#wren-name').count()) {
+    await page.fill('#wren-name', 'Hand');
+  }
+  const begin = page.getByRole('button', { name: 'Begin' });
+  if (await begin.count()) await begin.click();
+  else {
+    const yes = page.getByRole('button', { name: /replace|erase|continue|yes/i }).first();
+    if (await yes.count()) await yes.click();
+  }
   await sleep(1500);
   await clearDialog();
   await g(() => window.__game.startHandPlayParty());
@@ -1478,7 +1493,9 @@ async function chainNine() {
   return bag === 1 && /lantern/i.test(words);
 }
 
-await startRun();
+// 0.76.260: with a kept profile, the story and postgame targets open the save themselves and must not be sent through a new
+// game first. Every other chain keeps the new-game start it has always used.
+if (!(PLAY_PROFILE && (WHICH === 'story' || WHICH === 'poststory' || WHICH === 'postgame'))) await startRun();
 let okNine = null;
 let okTen = null;
 let okEleven = null;

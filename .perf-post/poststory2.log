@@ -1,0 +1,16 @@
+profile: .perf-profile (the save is kept in this folder)
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+page.fill: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('#wren-name')[22m
+
+    at startRun (C:\work\wildsign\scripts\play-hand.mjs:1336:14)
+    at async file:///C:/work/wildsign/scripts/play-hand.mjs:1487:1 {
+  log: [ "  - waiting for locator('#wren-name')" ],
+  name: 'TimeoutError'
+}
+
+Node.js v26.14.0

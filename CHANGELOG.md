@@ -1,24 +1,30 @@
-## [0.76.260] — The postgame gets its own target, and the save is found
+## [0.76.260] — The postgame target, and a save that outlives the run
 
 ### Added
-- A `postgame` target in the hand-play driver, built from the journal's own stage-five aims in their order: `trainers-all`,
-  `guide-all`, `long-road`, `level-100`, `rematch-one`, `rematch-five`. It opens the finished save, **refuses unless all eight
-  sigils are in it and every story aim is true**, and proves each aim by hand: every trainer walked to and beaten, a timed guide
-  pass, ten wild wins after the credits, the partner's level read from the save, and a rematch ladder talked into five tiers.
-- `PLAY_PROFILE`: with it set, the driver keeps the browser profile in that folder, so the save outlives the run.
-- A `poststory` mode: the story walk and the postgame in one session, for the case where no finished save is on disk.
-- `Game.trainersBeaten()`: the journal's own trainer count, read from the campaign's list.
+- A `postgame` target built from the journal's own stage-five aims in their order (`trainers-all`, `guide-all`, `long-road`,
+  `level-100`, `rematch-one`, `rematch-five`). It opens the finished save, **refuses unless all eight sigils are in it and
+  every story aim is true**, then proves each aim by hand: every trainer walked to and beaten, a timed guide pass, ten wild wins
+  after the credits, the partner's level read from the save, and a rematch ladder talked into five tiers.
+- `PLAY_PROFILE`: with it set, the browser keeps its profile in that folder, so the save outlives the run.
+- `poststory`: the story walk and the postgame in one session.
+- `Game.trainersBeaten()`: the journal's own count.
 
 ### Fixed
-- `trainers-all` read the count of `beat_` keys with a threshold of **36**; the journal asks for **every** trainer, and the
-  campaign holds **54**. The aim now reads the journal's count against 54.
+- `trainers-all` read `beat_` keys against **36**; the journal asks for **every** trainer and the campaign holds **54**. The aim
+  now reads the journal's count against 54.
+- With a kept profile the story and postgame targets no longer go through the new-game screen, which has no name field when a
+  save is present.
 
-### Findings this pass
-- **No save existed on disk.** The driver launched a throwaway browser, and the game keeps its save in that browser's storage, so
-  every run's save died with its browser. The empty Playwright profiles under `%TEMP%` prove it: 8 kB each, no save data.
-- The two numbers side by side: **155 species exist, the field guide's own total is 151**, so `guide-all` asks for 151 of 151 —
-  it can be filled, and only by catching every non-legendary species. **54 trainers exist, and the journal asks for 54.**
+### Findings
+- **No save existed on disk before this pass.** The driver's browser was throwaway and the game saves in the browser, so every
+  run's save died with it. The Playwright profiles under `%TEMP%` hold 8 kB of storage with no save data.
+- The two numbers side by side: **155 species exist and the guide's own total is 151** (four keepers sit outside), so
+  `guide-all` asks for 151 of 151. **54 trainers exist and the journal asks for 54.**
 
+### Tested
+- `npm run test:smoke`: 914 checks, all passing.
+- A long `poststory` run with `PLAY_PROFILE` played the story to Bellwether and stopped there on a lost warden fight; the save
+  survived, which is the point of the profile.
 ## [0.76.259] — A Volt partner before the gate, a run that stops on a loss, and a story that ends at the Keep
 
 ### Added

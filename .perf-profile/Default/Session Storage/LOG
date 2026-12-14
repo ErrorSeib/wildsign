@@ -1,2 +1,3 @@
-2026/12/14-00:50:46.091 168c Creating DB C:\work\wildsign\.perf-profile\Default\Session Storage since it was missing.
-2026/12/14-00:50:46.106 168c Reusing MANIFEST C:\work\wildsign\.perf-profile\Default\Session Storage/MANIFEST-000001
+2026/12/14-01:38:47.868 18cc Reusing MANIFEST C:\work\wildsign\.perf-profile\Default\Session Storage/MANIFEST-000001
+2026/12/14-01:38:47.868 18cc Recovering log #3
+2026/12/14-01:38:47.869 18cc Reusing old log C:\work\wildsign\.perf-profile\Default\Session Storage/000003.log 
