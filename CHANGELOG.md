@@ -1,3 +1,19 @@
+## [0.76.260] — The postgame gets its own target
+
+### Added
+- A `postgame` target in the hand-play driver, built from the journal's own stage-five entries in their own order:
+  `trainers-all`, `guide-all`, `long-road`, `level-100`, `rematch-one`, `rematch-five`. It opens the save the story left,
+  **refuses to run unless all eight sigils are in it and every story aim is true**, and then proves each aim by hand: every
+  trainer walked to and beaten, a timed guide pass, ten wild wins after the credits, the partner's level read from the save,
+  and a rematch ladder talked into five tiers.
+- Rematch talk is the player's own: the standing talk, the numbered choice a player picks, and the fight the game builds for
+  that tier, with its rule logged.
+
+### Tested
+- `npm run test:smoke`: 914 checks, all passing.
+- The target's refusal and its numbers are the next pass: this pass wrote the target and started the story run that makes the
+  finished save it needs.
+
 ## [0.76.259] — A Volt partner before the gate, a run that stops on a loss, and a story that ends at the Keep
 
 ### Added

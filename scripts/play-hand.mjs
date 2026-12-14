@@ -2454,6 +2454,298 @@ if (WHICH === 'story') {
   process.exit(okStory === true ? 0 : 1);
 }
 
+/**
+ * 0.76.260: the postgame target. The five stage-five aims, in the journal's own order, proven by hand on a save where the
+ * story is finished. It starts only from that save and refuses otherwise, the way the chapter start refuses.
+ */
+const POSTGAME_AIM_IDS = ['trainers-all', 'guide-all', 'long-road', 'level-100', 'rematch-one', 'rematch-five'];
+const POSTGAME_ZONES = [
+  'alder_hollow', 'workshop', 'millrace_path', 'slagmoor_road', 'slagmoor', 'cairn_hollow', 'ashgate', 'quarry_office',
+  'foundry_yard', 'drowned_shift', 'bellwether', 'saltmarch', 'coppervale', 'highfen', 'thornhollow', 'vesper_keep',
+];
+
+/** The trainers in a zone who are still standing, read from the zone's own objects. */
+async function trainersHere(zone) {
+  return await g((z) => {
+    const m = window.__game;
+    if (m.zoneId !== z) m.doWarp(z, 6, 6);
+    return (m.zone().objects ?? [])
+      .filter((o) => o.trainer && !m.s.flags[`beat_${o.trainer.id}`])
+      .map((o) => ({ who: o.id, id: o.trainer.id, rule: o.trainer.rule ?? 'none' }));
+  }, zone);
+}
+
+/** The save's own record, so the target reports the journal's numbers and not its own count. */
+async function postgameState() {
+  return await g(() => {
+    const m = window.__game;
+    const f = m.s.flags;
+    const beat = Object.keys(f).filter((k) => k.startsWith('beat_'));
+    const tiers = Object.entries(f)
+      .filter(([k]) => k.startsWith('rematch_'))
+      .map(([k, v]) => ({ id: k.slice(8), tier: Math.min(5, Number(v) || 0) }));
+    const best = m.s.party.reduce((hi, c) => Math.max(hi, c.level), 0);
+    return {
+      zone: m.zoneId,
+      beat: beat.length,
+      caught: new Set(m.s.caught ?? []).size,
+      postgameWins: Number(f.postgameWins) || 0,
+      creditsSeen: !!f.creditsSeen,
+      level100: !!f.level100,
+      bestLevel: best,
+      tiers,
+      sigils: ['sigilHollow', 'sigilFoundry', 'sigilBell', 'sigilSalt', 'sigilCopper', 'sigilFen', 'sigilThorn', 'sigilKeep']
+        .filter((k) => f[k])
+        .length,
+      party: m.s.party.map((c) => `L${c.level}`).join(','),
+    };
+  });
+}
+
+/** A wild win in a zone's grass: the walk takes the fight, the fight is won, the count moves. */
+async function wildWins(zone, want, where) {
+  const tiles = await g((z) => {
+    const m = window.__game;
+    if (m.zoneId !== z) m.doWarp(z, 6, 6);
+    const rows = m.zone().tiles ?? [];
+    const out = [];
+    for (let y = 0; y < rows.length; y += 1) {
+      for (let x = 0; x < (rows[y] ?? '').length; x += 1) if (rows[y][x] === 'g') out.push({ x, y });
+    }
+    return out;
+  }, zone);
+  if (!tiles.length) {
+    note(`   no grass in ${zone}`);
+    return false;
+  }
+  await g((a) => window.__game.doWarp(a.zone, a.tiles[0].x, a.tiles[0].y), { zone, tiles });
+  await sleep(400);
+  const start = (await postgameState()).postgameWins;
+  for (let t = 0; t < 600; t += 1) {
+    const now = await postgameState();
+    if (now.postgameWins >= want) {
+      note(`   ${where}: postgameWins ${now.postgameWins} (from ${start})`);
+      return true;
+    }
+    if ((await phase()) !== 'none') {
+      await fightToEnd();
+      for (let k = 0; k < 12; k += 1) {
+        if (!(await g(() => !!window.__game.battle))) break;
+        await press('Space');
+      }
+      await clearDialog();
+      await healUp(`after a wild win (${where})`);
+      continue;
+    }
+    const tile = tiles[t % tiles.length];
+    await walkToTile(tile.x, tile.y);
+  }
+  const end = await postgameState();
+  note(`   ${where}: postgameWins reached ${end.postgameWins} of ${want}`);
+  return end.postgameWins >= want;
+}
+
+/** One rematch with a beaten trainer: the standing talk, the numbered choice, then the fight. */
+async function rematchOnce(zone, who) {
+  await healUp(`before the rematch with ${who}`);
+  await storyAt(zone);
+  await walkUpTo(zone, who);
+  await press('Space');
+  await sleep(300);
+  for (let i = 0; i < 8; i += 1) {
+    const choices = await g(() => (window.__game.dialog?.choices ?? []).map((c) => c.label));
+    if (choices.length) {
+      note(`   ${who} offers: ${choices.join(' | ')}`);
+      await press('Digit1');
+      await sleep(400);
+      break;
+    }
+    await press('Space');
+    await sleep(220);
+  }
+  for (let i = 0; i < 8 && (await phase()) === 'none'; i += 1) {
+    await press('Space');
+    await sleep(260);
+  }
+  if ((await phase()) === 'none') return { ok: false, why: 'no fight started', band: null };
+  const band = await g(() => {
+    const m = window.__game;
+    const b = m.battle;
+    if (!b) return null;
+    return {
+      foe: b.foeName,
+      foeLevel: b.foe.level,
+      rule: b.trainer?.rule ?? 'none',
+      tier: b.rematchTier ?? 0,
+      ours: m.s.party[b.activeIndex]?.level ?? 0,
+    };
+  });
+  note(`   ${who} rematch opens: ${JSON.stringify(band)}`);
+  const how = await fightToEnd();
+  const res = await over();
+  note(`   ${who} rematch: ${how} | result ${res}`);
+  for (let k = 0; k < 12; k += 1) {
+    if (!(await g(() => !!window.__game.battle))) break;
+    await press('Space');
+  }
+  await clearDialog();
+  await healUp(`after the rematch with ${who}`);
+  return { ok: res === 'win', why: `result ${res}`, band };
+}
+
+async function playPostgame() {
+  const marks = {};
+  const say = async (where) => {
+    for (const goal of STORY_GOALS) {
+      if (marks[goal.id]) continue;
+      if (await goalDone(goal)) marks[goal.id] = where;
+    }
+  };
+
+  // The save must be the story's own, finished. Anything else and the target refuses.
+  await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+  await sleep(1700);
+  if ((await g(() => window.__game.screen)) === 'title') {
+    const cont = page.getByRole('button', { name: /continue/i }).first();
+    if (!(await cont.count())) {
+      note('postgame refuses: the profile holds no save, and a new game is not a finished story');
+      return false;
+    }
+    await cont.click();
+    await sleep(1600);
+  }
+  const open = await postgameState();
+  note(`postgame start: ${JSON.stringify(open)}`);
+  if (open.sigils < 8) {
+    note(`postgame refuses: the save holds ${open.sigils} of 8 sigils, and this target starts only from a finished story`);
+    return false;
+  }
+  const storyOpen = [];
+  for (const goal of STORY_GOALS.filter((g2) => !POSTGAME_AIM_IDS.includes(g2.id))) {
+    if (!(await goalDone(goal))) storyOpen.push(goal.id);
+  }
+  if (storyOpen.length) {
+    note(`postgame refuses: the story still has ${storyOpen.length} aim(s) open (${storyOpen.join(', ')})`);
+    return false;
+  }
+  await sleep(400);
+
+  // 1. trainers-all: every trainer on the road, walked to and beaten.
+  for (const zone of POSTGAME_ZONES) {
+    let list = await trainersHere(zone);
+    if (!list.length) continue;
+    note(`   ${zone}: ${list.length} trainer(s) still standing`);
+    for (const t of list) {
+      await storyAt(zone);
+      const won = await storyFight(zone, t.who).catch(() => false);
+      note(`   ${zone} ${t.who} (${t.id}, rule ${t.rule}): ${won ? 'beaten' : 'not beaten'}`);
+      await say(zone);
+    }
+    list = await trainersHere(zone);
+    if (list.length) note(`   ${zone}: ${list.length} trainer(s) still standing after the walk`);
+  }
+  let st = await postgameState();
+  note(`trainers-all: ${st.beat} trainers beaten in the save`);
+  await say('trainers-all');
+
+  // 2. guide-all: the guide wants every species. A timed hand pass, so the number is measured and not guessed.
+  const guideStart = (await postgameState()).caught;
+  const guideUntil = Date.now() + 3 * 60 * 1000;
+  for (const zone of ['slagmoor', 'ashgate', 'foundry_yard', 'bellwether', 'saltmarch']) {
+    if (Date.now() > guideUntil) break;
+    const missing = await g((z) => {
+      const m = window.__game;
+      if (m.zoneId !== z) m.doWarp(z, 6, 6);
+      const seen = new Set(m.s.caught ?? []);
+      return ((m.zone().spawns ?? []).filter((sp) => !seen.has(sp.species)).map((sp) => sp.species)).slice(0, 2);
+    }, zone);
+    note(`   ${zone}: ${JSON.stringify(missing)} not in the guide`);
+    for (const species of missing) {
+      if (Date.now() > guideUntil) break;
+      const got = await catchSpecies(zone, species, null);
+      note(`   ${zone} ${species}: ${got ? 'caught' : 'did not turn up in the timed pass'}`);
+      if (got) break;
+    }
+  }
+  st = await postgameState();
+  note(`guide-all: ${st.caught} entries filled of 151; this pass added ${st.caught - guideStart} in three minutes`);
+  await say('guide-all');
+  if (!marks['guide-all']) note('guide-all: not finished by hand in this pass; the number above is where it stands');
+
+  // 3. long-road: ten wild wins after the credits.
+  const roadOk = await wildWins('slagmoor', 10, 'long-road');
+  st = await postgameState();
+  note(`long-road: postgameWins ${st.postgameWins} of 10 (credits seen ${st.creditsSeen}, ${roadOk ? 'done' : 'short'})`);
+  await say('long-road');
+
+  // 4. level-100: the partner and its level.
+  st = await postgameState();
+  note(`level-100: highest partner L${st.bestLevel}, flag ${st.level100}, party ${st.party}`);
+  await say('level-100');
+
+  // 5. rematch-one, then 6. the same ladder to tier 5.
+  let ladder = null;
+  for (const zone of POSTGAME_ZONES) {
+    const beaten = await g((z) => {
+      const m = window.__game;
+      if (m.zoneId !== z) m.doWarp(z, 6, 6);
+      return (m.zone().objects ?? [])
+        .filter((o) => o.trainer && m.s.flags[`beat_${o.trainer.id}`])
+        .map((o) => ({ who: o.id, id: o.trainer.id }));
+    }, zone);
+    if (beaten.length) {
+      ladder = { zone, who: beaten[0].who, id: beaten[0].id };
+      break;
+    }
+  }
+  if (!ladder) {
+    note('rematch-one: no beaten trainer was found to stand in front of');
+    return false;
+  }
+  note(`rematch ladder: ${ladder.zone} ${ladder.who} (${ladder.id})`);
+  const first = await rematchOnce(ladder.zone, ladder.who);
+  note(`rematch-one: ${first.ok ? 'won' : first.why}; tier ${first.band?.tier ?? 'none'}, rule ${first.band?.rule ?? 'none'}`);
+  await say('rematch-one');
+  for (let i = 2; i <= 6; i += 1) {
+    const peak = (await postgameState()).tiers.find((t) => t.id === ladder.id)?.tier ?? 0;
+    if (peak >= 5) break;
+    const again = await rematchOnce(ladder.zone, ladder.who);
+    note(`rematch tier ${i}: ${again.ok ? 'won' : again.why}; tier ${again.band?.tier ?? 'none'}`);
+    if (!again.ok) break;
+  }
+  st = await postgameState();
+  note(`rematch scores: ${JSON.stringify(st.tiers)}`);
+  await say('rematch-five');
+
+  const aims = {};
+  for (const id of POSTGAME_AIM_IDS) {
+    const goal = STORY_GOALS.find((g2) => g2.id === id);
+    aims[id] = !!(await goalDone(goal));
+  }
+  const openAimsNow = POSTGAME_AIM_IDS.filter((id) => !aims[id]);
+  note(`postgame aims true: ${POSTGAME_AIM_IDS.filter((id) => aims[id]).join(' ')}`);
+  note(`postgame aims open: ${openAimsNow.join(' ') || 'none'}`);
+  const line = runFailure(openAimsNow);
+  if (line) note(`   ${line}`);
+  return openAimsNow.length === 0;
+}
+
+if (WHICH === 'postgame') {
+  let okPost = false;
+  try {
+    okPost = await playPostgame();
+  } catch (err) {
+    note(`postgame stopped on an error: ${err?.message ?? err}`);
+  }
+  await page.screenshot({ path: `${OUT}/hand-play-postgame.png` }).catch(() => {});
+  const record = log.concat(['finished: postgame=' + okPost, '']).join(String.fromCharCode(10));
+  writeFileSync(`${OUT}/hand-play-postgame.txt`, record);
+  console.log(`hand play postgame: postgame=${okPost}`);
+  await Promise.race([browser.close().catch(() => {}), new Promise((r) => setTimeout(r, 10000))]);
+  process.exit(okPost === true ? 0 : 1);
+}
+
+
 const wantNine = WHICH === 'nine' || WHICH === 'both' || WHICH === 'all';
 const wantTen = WHICH === 'ten' || WHICH === 'both' || WHICH === 'all';
 const wantEleven = WHICH === 'eleven' || WHICH === 'all';
