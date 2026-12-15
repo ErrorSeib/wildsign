@@ -1190,13 +1190,17 @@ function writeCatchCache(cache) {
 async function fleeQuick(where) {
   // 0.76.244: Run on the first turn. A wild fight the sweep does not need is never fought: a downed partner is sent
   // back to the bench and Run is tried again. Only the target's fight is fought.
-  for (let i = 0; i < 16; i += 1) {
+  // 0.76.261: the run is still the game's own `flee()`. What changed is the wait: one raw Space clears the escape line and a
+  // tight poll watches for the battle to close, instead of a slow press and a dialog sweep. An unwanted fight cost 4.8 seconds.
+  for (let i = 0; i < 8; i += 1) {
     const st = await g(() => ({
       open: !!window.__game.battle,
       phase: window.__game.battle?.phase ?? 'none',
       kind: window.__game.battle?.kind ?? 'wild',
       mustSwitch: window.__game.battle?.mustSwitch === true,
-      alive: window.__game.s.party.map((m, idx) => (m.hp > 0 && idx !== (window.__game.battle?.activeIndex ?? -1) ? idx : -1)).filter((k) => k >= 0),
+      alive: window.__game.s.party
+        .map((m, idx) => (m.hp > 0 && idx !== (window.__game.battle?.activeIndex ?? -1) ? idx : -1))
+        .filter((k) => k >= 0),
     }));
     if (!st.open) return true;
     if (st.kind === 'trainer') break;
@@ -1205,27 +1209,28 @@ async function fleeQuick(where) {
       await g((k) => {
         window.__game.switchTo(k);
       }, st.alive[0]).catch(() => {});
-      await sleep(200);
+      await page.keyboard.press('Space');
       continue;
     }
-    if (st.phase !== 'choose') {
-      await press('Space');
-      await sleep(120);
-      continue;
+    if (st.phase === 'choose') {
+      let said = '';
+      try {
+        said = await g(() => {
+          const before = window.__game.battle?.log?.length ?? 0;
+          window.__game.flee();
+          return window.__game.battle?.log?.slice(before)[0] ?? '';
+        });
+      } catch {
+        break;
+      }
+      if (said && /couldn't|no running/i.test(said)) note(`   ${where}: ${said}`);
     }
-    let said = '';
-    try {
-      said = await g(() => {
-        const before = window.__game.battle?.log?.length ?? 0;
-        window.__game.flee();
-        return window.__game.battle?.log?.slice(before)[0] ?? '';
-      });
-    } catch {
-      break;
+    // The escape line and the result card both clear with Space, so press it until the battle is gone.
+    for (let w = 0; w < 40; w += 1) {
+      if (!(await g(() => !!window.__game.battle))) break;
+      await page.keyboard.press('Space');
     }
-    for (let w = 0; w < 25 && (await g(() => !!window.__game.battle)); w += 1) await sleep(100);
-    await clearDialog();
-    if (said) note(`   ${where}: ${said}`);
+    for (let k = 0; k < 4 && (await g(() => !!window.__game.dialog)); k += 1) await page.keyboard.press('Space');
     if (!(await g(() => !!window.__game.battle))) return true;
   }
   if (await g(() => !!window.__game.battle)) {
@@ -1451,6 +1456,8 @@ async function catchSpecies(zone, species, flag, stopWhen = null, maxPatches = 9
     const began = Date.now();
     await healUp(`before patch ${pi + 1}`);
     let fights = 0;
+    let fleeMs = 0;
+    let lastLanding = Date.now();
     while (landings < want && presses < want * 8 && Date.now() - began < 200000) {
       const st = await sweepState();
       // 0.76.252: the story stops on a full party. It is the same sweep, with one condition.
@@ -1473,7 +1480,9 @@ async function catchSpecies(zone, species, flag, stopWhen = null, maxPatches = 9
             return true;
           }
         } else {
+          const tFlee = Date.now();
           await fleeQuick(`patch ${pi + 1}`);
+          fleeMs += Date.now() - tFlee;
           // 0.76.260: a catch hunts one species, and a walk to a heal tile after every other fight cost the mold chain minutes.
           // A partner under half still gets healed; a whole party walks on.
           const hurt = await g(() => window.__game.s.party.some((m) => m.hp > 0 && m.hp * 2 < (m.maxHp ?? 0)));
@@ -1505,20 +1514,34 @@ async function catchSpecies(zone, species, flag, stopWhen = null, maxPatches = 9
       if (after.x === before.x && after.y === before.y) continue;
       if (grassKeys.has(`${after.x},${after.y}`)) {
         landings += 1;
+        lastLanding = Date.now();
       } else {
         // 0.76.260: a step out of the patch lands nowhere, so it comes straight back and the return is the landing. This is what
         // a one-tile patch needs: the gate holds four of them.
         await press(BACK[dirKey]);
         presses += 1;
         const home = await pos();
-        if (grassKeys.has(`${home.x},${home.y}`)) landings += 1;
+        if (grassKeys.has(`${home.x},${home.y}`)) {
+          landings += 1;
+          lastLanding = Date.now();
+        }
       }
       if (landings > 0 && landings % 48 === 0) await healUp(`after ${landings} landings on patch ${pi + 1}`);
+      // 0.76.261: `ten` lost its minutes on a patch where the walk stopped delivering landings (33 in four and a half minutes). A
+      // player would step away from a corner they cannot leave, so the walk starts again on the patch's own grass.
+      if (landings > 0 && Date.now() - lastLanding > 12000) {
+        const t = patch[Math.floor(Math.random() * patch.length)];
+        note(`   the walk is stuck at ${st.x},${st.y}; it starts again at ${t.x},${t.y} on patch ${pi + 1}`);
+        await g((a) => window.__game.doWarp(a.z, a.x, a.y), { z: zone, x: t.x, y: t.y });
+        await sleep(150);
+        lastLanding = Date.now();
+      }
       if (Date.now() > huntDeadline) {
         note(`   the hunt is at its ${hunt.minutes}-minute cap with ${landings} landing(s) on patch ${pi + 1}, ${fightsUsed} fight(s) done`);
         break;
       }
     }
+    note(`   patch ${pi + 1}: ${fights} unwanted fight(s) cost ${fleeMs}ms, ${Math.round(fleeMs / Math.max(1, fights))}ms each`);
     if (landings === 0) {
       // 0.76.260: some grass cannot be walked into from outside (the foundry yard's grass sits behind its own props), so every
       // press is blocked. The driver then puts the player on a tile and steps off and back; each return is a landing.
