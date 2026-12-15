@@ -1,3 +1,40 @@
+## [0.76.270] — Twenty small silhouettes rescaled: all 48 pairs under 0.25 closed, Glacierine well clear of Rimecolossus
+
+### Changed (silhouette: `art:silhouette` alone score, before -> after)
+- No pair is under 0.25 any more: 48 such pairs at 0.76.269, 0 now. The worst pair is Pipwing/Breezlet at 0.252 (was
+  Emberling/Cobblet at 0.185). Median alone 0.321 -> 0.325. Pairs under 0.28: 108 -> 32; under 0.32: 262 -> 113.
+- Glacierine/Rimecolossus 0.279 -> 0.423: the cone is drawn 80 % x 96 % (62 x 86), so it is a narrow spire beside the
+  90 x 90 slab, and its arm notch rows and arm-clear rows were rescaled to the smaller body.
+- Emberling/Cobblet 0.185 -> 0.417: Emberling is a low wide hearth-coal (98 % x 62 %, 87 x 56); Cobblet is a tall
+  three-stone stack (82 % x 92 %, 72 x 83).
+- Breezlet/Staticub 0.189 -> 0.512: Breezlet is a slim tall swirl (70 % x 94 %, 63 x 85); Staticub is a small spiky
+  puff (60 % x 62 %, 52 x 56).
+- Rimecliff/Cobblet 0.196 -> 0.326, Breezlet/Rimecliff 0.196 -> 0.410: Rimecliff is a wide crouched iceman
+  (100 % x 82 %, 90 x 74).
+- Foamwright/Emberling 0.200 -> 0.618, Coalit/Rimecliff 0.202 -> 0.578, Spriglet/Staticub 0.204 -> 0.556,
+  Driftling/Breezlet 0.205 -> 0.501, Spriglet/Foamwright 0.207 -> 0.381, Emberling/Rimecliff 0.209 -> 0.355,
+  Spriglet/Breezlet 0.211 -> 0.277, Staticub/Rimecolossus 0.212 -> 0.648: Foamwright is a tall narrow column
+  (64 % x 100 %, 58 x 90), Coalit a slim dark egg (56 % x 70 %, 50 x 63), Spriglet a round fawn (86 % x 86 %, 77 x 77),
+  Driftling a small jelly (52 % x 68 %, 47 x 61).
+- The other eight scaled bodies: Chillbug 88 % x 46 % (71 x 38, flat beetle), Ashling 52 % x 90 % (47 x 81),
+  Charco 64 % x 58 % (50 x 52), Fernick 64 % x 92 % (58 x 83), Mossip 50 % x 46 % (45 x 41), Bubblit 70 % x 78 %
+  (61 x 68), Frostcub 100 % x 72 % (90 x 65), Coralit 80 % x 78 % (72 x 70), Acorny 72 % x 74 % (64 x 67),
+  Joulet 60 % x 54 % (54 x 49).
+- `nudgeOutline` gains `resize(kx, ky)` (nearest-neighbour about the bottom centre, same ground line; replaces
+  `shrink(k)`) and a `SCALE` table of 20 species applied before the existing Glacierine, Fluffin, Pipwing and
+  Cloudpup blocks. Colours, faces, ink, names, types, stats and moves are unchanged; every pixel is the old pixel,
+  placed at a new scale.
+- Still close after this pass: Pipwing/Breezlet 0.252, Pipwing/Glacierine 0.256, Spriglet/Cloudpup 0.261,
+  Coalit/Staticub 0.262, Bubblit/Pipwing 0.263, Rootling/Breezlet 0.264, Foamwright/Hollowmaw 0.265,
+  Breezlet/Glacierine 0.266, Coralit/Pipwing 0.267, Mossheart/Coalit 0.268. Untouched drawn-plan pairs at the same
+  level: Slagmaw/Capacitoad 0.256, Hearthbug/Marlcarapace 0.257, Veilpup/Sablet 0.258. Five of the 48 target pairs
+  sit under 0.30: Coalit/Staticub 0.262, Spriglet/Cobblet 0.274, Spriglet/Breezlet 0.277, Foamwright/Breezlet 0.278,
+  Rimecliff/Rimecolossus 0.296.
+
+### Fixed (docs)
+- `HANDOFF.md` was stale since v0.76.80; rewritten for 0.76.270, with the weak-at-1x list corrected (Dynamo and
+  Glacierine are done) and the current close-pair list.
+
 ## [0.76.269] — Six silhouette collisions closed, two keepers on their own plans, Dynamo's drum and Glacierine's notch read at 1x
 
 ### Changed (silhouette: `art:silhouette` alone score, before -> after)
