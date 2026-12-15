@@ -1,3 +1,32 @@
+## [0.76.268] — The last seven species and the rare hunt: field guide complete at 151 of 151
+
+### Added
+- `hunt`: a dedicated rare hunt next to `guide`, `keepers` and `evolve`. `HUNT_TARGETS=zone=Sp1,Sp2;zone2=Sp3` walks one
+  zone for as long as its wanted species are open (fight cap `HUNT_FIGHTS`, time cap `HUNT_MINUTES`, throw cap `HUNT_THROWS`),
+  throws only at the wanted species, leaves every other fight with Run, refills the bag from the counter mid-hunt, rests the
+  party when someone is down or low, and restarts the walk on a patch tile when it stalls. It prints per wanted species: zone,
+  fights seen, meetings, throw attempts, caught yes/no. A zone ends early only when every wanted species is caught.
+- `totalThrows`: the run's throw counter, so the hunt reports throw attempts per species.
+
+### Fixed (hand-play driver)
+- `throwDevice` waits for the bag list, makes sure the `Devices` tab carries the `on` class before it clicks a row (the missed
+  throws in pass 25 clicked the first row of the Healing list, a potion, so the bag never lost a device), and every click has its
+  own short timeout. `catchHere` retries the row click up to three times per turn and proves the throw by the bag counter.
+  In this pass 0 throws missed (59 throws, 0 retries), so the old miss did not reproduce; the wait, the tab check, the retry and
+  the proof are in place and the counter note prints when a retry is needed.
+- A leftover battle result card from a catch is closed before the next zone is entered.
+
+### Results on the kept save (`.perf-new`): 144 of 151 before, 151 of 151 after
+- `hunt` smoke run (`foundry_yard`, 12 fights): Obsidrake at fight 3 after 1 meeting and 9 throws — 144 -> 145.
+- `hunt` fight 1 (`foundry_yard`): Dynamo, Voltmane, Nightwarden — 145 -> 148. Meetings: Nightwarden at fight 17 (9 throws),
+  Voltmane at fight 34 (2 throws), Dynamo at fight 59 (13 throws); 59 fights, 324 landings, 1 walk restart.
+- `hunt` fight 2 (`ashgate`): Nocturne, Permafrost — 148 -> 150. Nocturne at fight 63 (11 throws), Permafrost at fight 115
+  (11 throws); 115 fights, 909 landings.
+- `hunt` fight 3 (`millrace_path`): Krakenet at fight 18 (4 throws); 18 fights, 88 landings. `highfen` was not needed (already
+  held). Guide 151 paid the last survey milestone.
+- No table weight, level band or authored value was changed. No game bug was found: no species was blocked, every meeting was
+  caught, and the save recorded each one.
+
 ## [0.76.267] — The evolve walk and the last wild slots: field guide from 78 to 144 of 151
 
 ### Added

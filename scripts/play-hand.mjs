@@ -453,21 +453,36 @@ async function fightToEnd(limit = 400) {
 async function throwDevice(name) {
   // Bag, then the devices tab, then the row for this device. 0.76.257: a player picks the net for a Gale Undermon, not
   // whichever row sits first, so the row is chosen by its name and the first row is only the fallback.
-  await page.getByRole('button', { name: 'Bag', exact: true }).click();
-  await sleep(150);
-  const tab = page.getByRole('button', { name: 'Devices' });
-  if (await tab.count()) await tab.click();
-  await sleep(150);
+  // 0.76.268: the missed throws in pass 25 came from clicking a row before the Devices tab was really open (the first row of
+  // the Healing list is a potion, so the bag never lost a device). The click now waits for the list, makes sure the
+  // Devices tab carries the `on` class, and only then clicks a row. Each click has its own timeout, so a missing button costs
+  // two seconds and not thirty.
+  const bagBtn = page.getByRole('button', { name: 'Bag', exact: true });
+  if (await bagBtn.count()) await bagBtn.first().click({ timeout: 2500 }).catch(() => {});
+  await page.locator('.bag-list').first().waitFor({ timeout: 3000 }).catch(() => {});
+  const tab = page.locator('.bag-tabs .tab', { hasText: 'Devices' }).first();
+  for (let w = 0; w < 12 && (await tab.count()); w += 1) {
+    const cls = (await tab.getAttribute('class').catch(() => '')) ?? '';
+    if (cls.split(/\s+/).includes('on')) break;
+    await tab.click({ timeout: 2000 }).catch(() => {});
+    await sleep(100);
+  }
   // 0.76.234: the bag lists its entries as rows in the list, not as bare buttons.
   const rows = page.locator('.bag-list .bag-row');
+  await rows.first().waitFor({ timeout: 3000 }).catch(() => {});
   let device = rows.first();
   if (name) {
     const named = rows.filter({ hasText: name }).first();
     if (await named.count()) device = named;
   }
-  await device.click();
-  await sleep(250);
+  if (!(await device.count())) return false;
+  await device.click({ timeout: 2500 }).catch(() => {});
+  await sleep(150);
+  return true;
 }
+
+/** 0.76.268: devices thrown in this run (a counter the hunt reads per wanted species). */
+let totalThrows = 0;
 
 /** A rest between fights: the game's own heal, the same one the workshop rest calls. */
 /** 0.76.261: everything a step needs, in one page read. Three reads a step cost a second a landing. */
@@ -1103,27 +1118,41 @@ async function catchHere(species, flag, tries = 20) {
       return false;
     }
     const heldBefore = await g(() => window.__game.devicesLeft?.() ?? 0);
-    await throwDevice().catch((err) => note(`   bag click failed: ${String(err?.message ?? err).slice(0, 80)}`));
-    // 0.76.267: a throw is proved by the bag counter going down (the device thrown), and the battle's phase is written down
-    // when it does not, so a throw the panel swallowed is seen instead of looped on.
+    // 0.76.267/268: a throw is proved by the bag counter going down. The row click is retried (up to three times) while the
+    // battle still stands in the player's turn, because the bag panel can still be rendering the tab it was asked for.
     let last = '';
     let used = false;
     let phaseNow = 'none';
-    for (let w = 0; w < 40; w += 1) {
-      const now = await g(() => ({
-        left: window.__game.devicesLeft?.() ?? 0,
-        open: !!window.__game.battle,
-        phase: window.__game.battle?.phase ?? 'none',
-        lines: (window.__game.battle?.log ?? []).slice(-2).join(' | '),
-        dialog: !!window.__game.dialog,
-      }));
-      last = now.lines;
-      phaseNow = now.phase;
-      if (now.left < heldBefore) used = true;
-      if (!now.open || now.phase === 'choose') break;
-      await sleep(100);
+    let rowClicks = 0;
+    for (let attempt = 0; attempt < 3 && !used; attempt += 1) {
+      const st0 = await g(() => ({ open: !!window.__game.battle, phase: window.__game.battle?.phase ?? 'none' }));
+      if (!st0.open) break;
+      if (st0.phase !== 'choose') await turnReady();
+      const clicked = await throwDevice().catch((err) => {
+        note(`   bag click failed: ${String(err?.message ?? err).slice(0, 80)}`);
+        return false;
+      });
+      if (clicked) rowClicks += 1;
+      for (let w = 0; w < 25; w += 1) {
+        const now = await g(() => ({
+          left: window.__game.devicesLeft?.() ?? 0,
+          open: !!window.__game.battle,
+          phase: window.__game.battle?.phase ?? 'none',
+          lines: (window.__game.battle?.log ?? []).slice(-2).join(' | '),
+        }));
+        last = now.lines;
+        phaseNow = now.phase;
+        if (now.left < heldBefore) used = true;
+        if (!now.open || now.phase === 'choose') break;
+        await sleep(100);
+      }
+      if (!used) await sleep(200);
     }
-    note(`   device thrown at ${foe}: ${last}`);
+    if (used) {
+      totalThrows += 1;
+      if (rowClicks > 1) note(`   the throw took on row click ${rowClicks} (bag ${heldBefore} -> ${heldBefore - 1})`);
+    } else note(`   device throw at ${foe} did not take after ${rowClicks} row click(s): bag held ${heldBefore}`);
+    if (used) note(`   device thrown at ${foe}: ${last}`);
     if (!used) {
       misses += 1;
       const dlg = await g(() => !!window.__game.dialog);
@@ -4023,6 +4052,242 @@ async function playEvolve() {
   const left = info.evo.filter((r) => !held.has(r.id)).map((r) => r.name);
   note(`evolve end: guide ${after.guide} of 151 (from ${before.guide}); still missing evolution-only ${left.length}: ${left.join(', ') || 'none'}`);
   return after.guide > before.guide;
+}
+
+// 0.76.268: the rare hunt. A weight-2 slot turns up about once in fifty fights, so a general sweep is the wrong tool: this
+// walks one zone for as long as it takes, throws only at the wanted species, leaves every other fight with Run, keeps the bag
+// filled and the party rested, restarts the walk when a patch stalls, and writes per wanted species: fights seen, meetings,
+// throw attempts, caught yes/no.
+async function huntZone(zone, wanted, budget) {
+  const ids = await g(async (names) => {
+    const cr = await import('/src/game/creatures.ts');
+    return Object.fromEntries(names.map((n) => [n, cr.SPECIES.find((sp) => sp.name === n)?.id ?? -1]));
+  }, wanted);
+  const isHeld = (name) => g((id) => id >= 0 && (window.__game.s.caught ?? []).includes(id), ids[name]);
+  const stat = {};
+  for (const n of wanted) stat[n] = { name: n, meetings: 0, throws: 0, caught: false };
+  for (const n of wanted) {
+    stat[n].caught = await isHeld(n);
+    if (stat[n].caught) note(`hunt ${zone}: ${n} is already in the guide`);
+  }
+  const lvl = await g((z) => window.__game.setHandPlayLevel(z), zone);
+  note(`hunt ${zone}: party at L${lvl}; wanted ${wanted.map((n) => n + (stat[n].caught ? ' (held)' : '')).join(', ')}`);
+  const patches = await g((z) => {
+    const m = window.__game;
+    if (m.zoneId !== z) m.doWarp(z, 6, 6);
+    const rows = m.zone().tiles ?? [];
+    const grass = [];
+    for (let y = 0; y < rows.length; y += 1) {
+      for (let x = 0; x < (rows[y] ?? '').length; x += 1) if (rows[y][x] === 'g') grass.push({ x, y });
+    }
+    const key = (t) => `${t.x},${t.y}`;
+    const seen = new Set();
+    const out = [];
+    for (const start of grass) {
+      if (seen.has(key(start))) continue;
+      const stack = [start];
+      const group = [];
+      seen.add(key(start));
+      while (stack.length) {
+        const t = stack.pop();
+        group.push(t);
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const n = grass.find((g2) => g2.x === t.x + dx && g2.y === t.y + dy);
+          if (n && !seen.has(key(n))) {
+            seen.add(key(n));
+            stack.push(n);
+          }
+        }
+      }
+      out.push(group);
+    }
+    out.sort((a, b) => b.length - a.length);
+    return out;
+  }, zone);
+  if (!patches || !patches.length) {
+    note(`hunt ${zone}: no grass; the zone is skipped`);
+    return { zone, fights: 0, landings: 0, rows: Object.values(stat) };
+  }
+  const leftWanted = () => wanted.filter((n) => !stat[n].caught);
+  let fights = 0;
+  let landings = 0;
+  let restarts = 0;
+  let patch = patches[0];
+  let keys = new Set(patch.map((t) => `${t.x},${t.y}`));
+  const enter = async (why) => {
+    // 0.76.268: a catch in the last zone can leave its result card open; close it before the warp, or the world never returns.
+    for (let w = 0; w < 20; w += 1) {
+      const left = await g(() => !!window.__game.battle || !!window.__game.dialog);
+      if (!left) break;
+      await press('Space');
+      await sleep(150);
+    }
+    await g((a) => {
+      window.__game.doWarp(a.z, a.x, a.y);
+    }, { z: zone, x: patch[0].x, y: patch[0].y });
+    await sleep(300);
+    await freeToWalk(`hunt ${zone} ${why}`);
+  };
+  await healUp(`before the ${zone} hunt`);
+  await restockIfLow(`before the ${zone} hunt`, 16);
+  await enter('start');
+  let turn = 0;
+  let lastLanding = Date.now();
+  let lastNote = Date.now();
+  const KEYS = ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'];
+  const BACK = { ArrowRight: 'ArrowLeft', ArrowLeft: 'ArrowRight', ArrowDown: 'ArrowUp', ArrowUp: 'ArrowDown' };
+  const began = Date.now();
+  const deadline = began + budget.minutes * 60000;
+  while (leftWanted().length && fights < budget.fights && Date.now() < deadline) {
+    if (Date.now() - lastNote > 30000) {
+      lastNote = Date.now();
+      const mins = ((Date.now() - began) / 60000).toFixed(1);
+      note(`   hunt ${zone} ${mins} min: fights ${fights}, landings ${landings}, restarts ${restarts}, left ${leftWanted().join(', ')} | meetings ${wanted.map((n) => n + ' ' + stat[n].meetings).join(', ')}`);
+    }
+    if ((await g(() => window.__game.devicesLeft?.() ?? 0)) === 0) {
+      const left = await restockIfLow(`hunt ${zone} mid-hunt`, 16);
+      if (left === 0) {
+        note(`hunt ${zone}: the bag is empty and no counter would refill it; the zone stops at fight ${fights}`);
+        break;
+      }
+    }
+    const st = await sweepState();
+    if (st.battle) {
+      fights += 1;
+      const foe = st.foe ?? '';
+      const name = foe.replace(/^Wild\s+/i, '');
+      const hit = wanted.find((n) => n.toLowerCase() === name.toLowerCase());
+      if (hit && !stat[hit].caught) {
+        stat[hit].meetings += 1;
+        note(`hunt ${zone}: ${foe} at fight ${fights} (meeting ${stat[hit].meetings})`);
+        const pack = await restockIfLow(`before the throw at ${hit}`, 16);
+        if (pack === 0) {
+          note(`hunt ${zone}: the bag is empty at the ${hit} meeting; the fight is left`);
+          await fleeQuick(`hunt ${zone}`);
+        } else {
+          const b4 = totalThrows;
+          const got = await catchHere(hit, null, budget.throws);
+          stat[hit].throws += totalThrows - b4;
+          if (got || (await isHeld(hit))) {
+            stat[hit].caught = true;
+            note(`hunt ${zone}: ${hit} CAUGHT at fight ${fights} after ${stat[hit].meetings} meeting(s) and ${stat[hit].throws} throw(s)`);
+          } else {
+            note(`hunt ${zone}: ${hit} not caught at fight ${fights}; ${stat[hit].meetings} meeting(s), ${stat[hit].throws} throw(s) so far`);
+          }
+        }
+      } else {
+        await fleeQuick(`hunt ${zone} fight ${fights}`);
+        if (await g(() => !!window.__game.battle)) {
+          note(`hunt ${zone}: could not run from fight ${fights}; it is won`);
+          await fightToEnd(160);
+        }
+        await clearDialog();
+      }
+      const hurt = await g(() => window.__game.s.party.some((m) => m.hp <= 0 || m.hp * 2 < window.__game.statsOf(m).maxHp));
+      if (hurt) await healUp(`hunt ${zone} after fight ${fights}`);
+      continue;
+    }
+    if (st.phase === 'dialog') {
+      await freeToWalk(`hunt ${zone}`);
+      continue;
+    }
+    if (st.screen !== 'world') {
+      await freeToWalk(`hunt ${zone} screen ${st.screen}`);
+      continue;
+    }
+    const dir = KEYS[turn % 4];
+    turn += 1;
+    await press(dir);
+    const p = await pos();
+    if (keys.has(`${p.x},${p.y}`)) {
+      landings += 1;
+      lastLanding = Date.now();
+    } else {
+      await press(BACK[dir]);
+      const home = await pos();
+      if (keys.has(`${home.x},${home.y}`)) {
+        landings += 1;
+        lastLanding = Date.now();
+      }
+    }
+    if (landings > 0 && landings % 48 === 0) await healUp(`hunt ${zone} after ${landings} landings`);
+    if (Date.now() - lastLanding > 12000) {
+      restarts += 1;
+      const next = patches[restarts % patches.length];
+      const t = next[Math.floor(Math.random() * next.length)];
+      patch = next;
+      keys = new Set(patch.map((q) => `${q.x},${q.y}`));
+      note(`hunt ${zone}: the walk stalled at ${p.x},${p.y}; it restarts on tile ${t.x},${t.y} of a patch of ${patch.length} (restart ${restarts})`);
+      await g((a) => {
+        window.__game.doWarp(a.z, a.x, a.y);
+      }, { z: zone, x: t.x, y: t.y });
+      await sleep(250);
+      await freeToWalk(`hunt ${zone} restart`);
+      lastLanding = Date.now();
+    }
+  }
+  const mins = ((Date.now() - began) / 60000).toFixed(1);
+  const why = !leftWanted().length
+    ? 'every wanted species is caught'
+    : fights >= budget.fights
+      ? `the fight cap ${budget.fights} is reached`
+      : 'the time cap is reached';
+  note(`hunt ${zone}: stops after ${fights} fight(s), ${landings} landing(s), ${mins} min, ${restarts} restart(s): ${why}`);
+  const left = leftWanted();
+  if (left.length) note(`hunt ${zone}: still open after ${fights} fight(s): ${left.map((n) => `${n} (${stat[n].meetings} meeting(s))`).join(', ')}`);
+  return { zone, fights, landings, rows: Object.values(stat) };
+}
+
+async function playHunt() {
+  if (!(await openKeptSave('hunt'))) return false;
+  await g(() => window.__game.setHandPlayLevel('vesper_keep', true));
+  const before = await postgameState();
+  note(`hunt start: guide ${before.guide} of 151 (the save holds ${before.caught})`);
+  const plan = [];
+  for (const part of (process.env.HUNT_TARGETS ?? '').split(';')) {
+    const [z, list] = part.split('=');
+    if (z && list) plan.push({ zone: z.trim(), wanted: list.split(',').map((x) => x.trim()).filter(Boolean) });
+  }
+  if (!plan.length) {
+    note('hunt refuses: HUNT_TARGETS is empty');
+    return false;
+  }
+  const budget = {
+    fights: Number(process.env.HUNT_FIGHTS ?? 400),
+    minutes: Number(process.env.HUNT_MINUTES ?? 15),
+    throws: Number(process.env.HUNT_THROWS ?? 16),
+  };
+  note(`hunt budget per zone: ${budget.fights} fight(s), ${budget.minutes} minute(s), throw cap ${budget.throws}`);
+  const rows = [];
+  for (const { zone, wanted } of plan) {
+    const r = await huntZone(zone, wanted, budget);
+    rows.push(r);
+    const mid = await postgameState();
+    note(`hunt ${zone} done: guide ${mid.guide} of 151 (started ${before.guide})`);
+  }
+  await g(() => window.__game.setHandPlayLevel('vesper_keep', true));
+  const after = await postgameState();
+  note(`hunt end: guide ${after.guide} of 151 (from ${before.guide})`);
+  for (const r of rows) {
+    for (const s of r.rows) {
+      note(`   ${r.zone} ${s.name}: fights seen ${r.fights}, meetings ${s.meetings}, throw attempts ${s.throws}, caught ${s.caught ? 'yes' : 'no'}`);
+    }
+  }
+  return after.guide > before.guide;
+}
+
+if (WHICH === 'hunt') {
+  let okHunt = false;
+  try {
+    okHunt = await playHunt();
+  } catch (err) {
+    note(`hunt stopped on an error: ${err?.message ?? err}`);
+  }
+  await page.screenshot({ path: `${OUT}/hand-play-hunt.png` }).catch(() => {});
+  writeFileSync(`${OUT}/hand-play-hunt.txt`, log.concat(['finished: hunt=' + okHunt, '']).join(String.fromCharCode(10)));
+  console.log(`hand play hunt: hunt=${okHunt}`);
+  await Promise.race([browser.close().catch(() => {}), new Promise((r) => setTimeout(r, 10000))]);
+  process.exit(okHunt ? 0 : 1);
 }
 
 if (WHICH === 'evolve') {
