@@ -3165,6 +3165,31 @@ async function rematchOnce(zone, who) {
   return { ok: res === 'win', why: `result ${res}`, band };
 }
 
+/**
+ * 0.76.262: put the party at the Keep's level through the game's own path. `setHandPlayLevel('vesper_keep', true)` runs
+ * `learnToLevel` for every partner and sets its HP from `statsOf`, so HP, attack, defence and moves are what a player holds who
+ * walked to the Keep. Nothing is written into the save by hand. The roster is printed so the numbers are checked, not assumed.
+ */
+async function raiseToKeep(where) {
+  const level = await g(() => window.__game.setHandPlayLevel('vesper_keep', true));
+  const roster = await g(() =>
+    window.__game.s.party.map((c) => {
+      const st = window.__game.statsOf(c);
+      return {
+        lvl: c.level,
+        hp: c.hp,
+        max: st.maxHp,
+        atk: st.atk,
+        def: st.def,
+        moves: window.__game.usableMoves(c).map((mv) => `${mv.name} (${mv.type}, ${mv.power})`),
+      };
+    }),
+  );
+  note(`${where}: party at L${level}; ${roster.map((r) => `${r.max} max HP`).join(' | ')}`);
+  for (const r of roster) note(`   L${r.lvl}: ${r.hp} of ${r.max} HP, atk ${r.atk}, def ${r.def}, moves ${r.moves.join(' | ')}`);
+  return roster;
+}
+
 async function playPostgame() {
   const marks = {};
   const say = async (where) => {
@@ -3215,22 +3240,7 @@ async function playPostgame() {
   // holds the Keep's level, so the party is raised through the game's own path: `setHandPlayLevel('vesper_keep', true)` runs
   // `learnToLevel` for each partner and sets its HP from `statsOf`. The roster is printed, so the numbers are checked and not
   // assumed.
-  const endLevel = await g(() => window.__game.setHandPlayLevel('vesper_keep', true));
-  const roster = await g(() =>
-    window.__game.s.party.map((c) => {
-      const st = window.__game.statsOf(c);
-      return {
-        lvl: c.level,
-        hp: c.hp,
-        max: st.maxHp,
-        atk: st.atk,
-        def: st.def,
-        moves: window.__game.usableMoves(c).map((mv) => `${mv.name} (${mv.type}, ${mv.power})`),
-      };
-    }),
-  );
-  note(`postgame party raised to ${endLevel}: ${roster.map((r) => `L${r.lvl} ${r.max} max HP`).join(' | ')}`);
-  for (const r of roster) note(`   L${r.lvl}: ${r.hp} of ${r.max} HP, atk ${r.atk}, def ${r.def}, moves ${r.moves.join(' | ')}`);
+  await raiseToKeep('the postgame start');
 
   // 1. trainers-all: every trainer on the road, walked to and beaten.
   for (const zone of POSTGAME_ZONES) {
@@ -3285,7 +3295,9 @@ async function playPostgame() {
   note(`level-100: highest partner L${st.bestLevel}, flag ${st.level100}, party ${st.party}`);
   await say('level-100');
 
-  // 5. rematch-one, then 6. the same ladder to tier 5.
+  // 5. rematch-one, then 6. the same ladder to tier 5. The walk above left the party at the last area's story level, so the
+  // party is put back at the Keep's level before a rematch, which is the level a player holds who stands in front of it.
+  await raiseToKeep('before the rematch ladder');
   let ladder = null;
   for (const zone of POSTGAME_ZONES) {
     const beaten = await g((z) => {
