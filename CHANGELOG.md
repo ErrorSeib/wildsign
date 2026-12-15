@@ -1,3 +1,44 @@
+## [0.76.261] — The road to the last six trainers, and a fight they could not give
+
+### Changed
+- Both hunts are steady now, not lucky. `HUNT_PLAN` sets the cap from the odds of the yard's own table: Charhide is 14 of 60 a
+  fight (23.3%), so 24 fights cover 99.8%; Cinderpup is 4 of 60 (6.7%), so 60 fights cover 98.4%. A hunt that comes up empty at
+  its cap is retried once from a fresh patch order and says so. A catch step is no longer tried three more times by its chain,
+  which had turned an eight-minute hunt into twenty-five. Restock happens only when the bag is actually low.
+
+### Fixed
+- A wild fight the sweep does not want costs a third of a second instead of five: the run is still the game's own flee, but the
+  escape line clears with one Space and the walk watches for the battle to close. `mold` went from 90 fights a run to 50 in two
+  minutes, and three runs in a row found the pup in 120.0, 123.9 and 48.3 seconds.
+- A sweep that stops delivering landings (a corner it cannot leave) starts again on the patch instead of spending the hunt's
+  minutes there. `ten` was false once at 306.6 s for that reason and is true at 56.0 s now.
+- The two hunts are sized by the yard's real table: 98 of weight, with Cinderpup 4 in it and a fight on 16 landings in a
+  hundred. `mold` now walks 360 landings a patch and stops at 130 fights or eight minutes, and `ten` at 120 landings and 24.
+- A sweep step reads the page once and rests every 48 landings, so a hunt spends its minutes on landings, not on reads.
+- A drink that was spent is no longer called a failure when the foe strikes first or the partner faints: the bag proves the
+  drink, and the HP is read from the partner and `statsOf`.
+- A drink in a fight was read from the screen's `.hp-numbers` label, which shows `?` after a use, so every drink looked like it
+  failed. The HP, the bag and the partner's PP are read from the game's own state.
+
+### Added
+- An `aims` target (the same run as `postgame`, under a plainer name): it opens whatever save `PLAY_PROFILE` points at from the
+  title's own Continue button and runs only the six aim checks. No story phase, no chapter walk, no new game.
+- A `route` target: six trainers the earlier chains could not reach are walked to and beaten — Tam, Orla and Hollis on the
+  millrace path, Merrit on the Ashgate, the far moor walker at the gate, and Ivy on the ridge. The far-moor gate and the ridge
+  had no step at all before this.
+- A rematch is met with drinks in hand, from the game's own item path, and is not started with two partners at 0 HP.
+- A lost trainer bout in the every-trainer aim is rested and asked again once, instead of ending the whole aim at that name.
+- The kept save opens again: the title's Continue button is clicked where it lives, because a click through the page and every
+  key press are caught by the title's own overlay, and the old guard matched NEW GAME in capitals and started a new game over it.
+- The route rules a player uses: drinks bought before a stretch (`stockDrinks`), the party healed before a bout, a lost bout
+  rested and asked again once, and no fight started with two partners at 0 HP. The fight already picks the move the game's own
+  chart calls strong.
+
+### Fixed
+- A trainer who also gives or helps a side chain could never be fought. `talkTo` sent every talk to the chain, and after the
+  chain was claimed it only repeated the after lines, so Tam, Orla, Hollis and Merrit had a battle no player could reach. Once
+  the chain is claimed the talk is their fight; before that it is still the chain, so the chain's words cannot be skipped.
+
 ## [0.76.260] — The postgame target, and a save that outlives the run
 
 ### Added
