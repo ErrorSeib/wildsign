@@ -1,3 +1,60 @@
+## [0.76.273] — Pass 31 shape pass: every pair under 0.30 opened; Chirpet, Fernick, Duskwisp and Cobblet get their own outlines
+
+### Changed (silhouette: `art:silhouette` alone score, before -> after)
+- The worst pair in the dex opened: Chirpet/Kindlet 0.268 -> 0.390.
+- Pipwing group: Pipwing/Glacierine 0.503 -> 0.456, Coralit/Pipwing 0.462 -> 0.383, Fluffin/Pipwing 0.381 -> 0.331
+  (the raised wing now sits beside the head; all three stay far above 0.30).
+- Fernick / Duskwisp cluster: Fernick/Duskwisp 0.279 -> 0.321, Fernick/Cloudpup 0.282 -> 0.308,
+  Fernick/Glacierine 0.290 -> 0.334, Duskwisp/Glacierine 0.276 -> 0.318, Gulpip/Duskwisp 0.289 -> 0.320.
+- Rootling / Cobblet / Fluffin cluster: Rootling/Cobblet 0.287 -> 0.375, Cobblet/Quarrycub 0.275 -> 0.346,
+  Rootling/Fluffin 0.291 -> 0.330, Fluffin/Cloudpup 0.299 -> 0.312.
+- Briarwold / Boughbeast cluster: Briarwold/Emberling 0.279 -> 0.341, Briarwold/Rimecliff 0.286 -> 0.313,
+  Briarwold/Fluffin 0.298 -> 0.348, Thistlevine/Boughbeast 0.286 -> 0.352, Boughbeast/Cragjaw 0.270 -> 0.316.
+- The rest: Oakenby/Monolith 0.269 -> 0.377, Pebblit/Marlbug 0.285 -> 0.367, Deepcarapace/Emberling 0.285 ->
+  0.344, Titanslate/Glacierine 0.290 -> 0.323, Pyrewolf/Glacierine 0.293 -> 0.318, Acorny/Thundershrike
+  0.293 -> 0.351, Mawtide/Permafrost 0.296 -> 0.323, Gneissel/Coilit 0.298 -> 0.324.
+- **Pipwing** (`nudgeOutline`): the long thin feather behind the head is replaced by a broad wing beside the
+  head: a short blade off the left shoulder with three notched feather tips. Beak, eyes and tail fan unchanged.
+- **Chirpet** (`nudgeOutline`): the upper-left shoulder is cut away; a thin neck lifts the head; the beak is
+  open wide and points at the ceiling; two stub tail feathers. Sings at the ceiling, no longer a round mass.
+- **Kindlet** (`nudgeOutline`): the upper-left shoulder is cut away, two more legs are added, and a bell of
+  flame with a pale lip and a clapper hangs under the jaw. Low four-legged kit with a bell.
+- **Fernick** (`nudgeOutline`): the left shoulder is cut and the first frond is unrolled: a tall stalk with
+  six leaflets and a tight curl at the tip, standing twice the height of the body.
+- **Duskwisp** (`veDuskwisp`): the hem trails off to the right along the floor in a long wisp with a pale
+  lit edge, so the hood carries a shadow tail.
+- **Fluffin** (`nudgeOutline`): a tuft of three tail feathers stands up off the back and two stubby wings
+  stick out at the sides.
+- **Cobblet** (`nudgeOutline`): the top stone leans out to the right of the stack and a loose stone has
+  tumbled off at the left, so the stack leans instead of standing as a column.
+- **Rootling** (`nudgeOutline`): a root tripwire trails off to the right along the ground with a loop at the end.
+- **Quarrycub** (`nudgeOutline`): one shovel paw is raised over the shoulder with the blade up.
+- **Acorny** (`nudgeOutline`): a tall leader grows up off the crown with two side twigs and the stolen acorn hangs from it.
+- **Emberling** (`nudgeOutline`): a plume of flame stands up off its back, orange with a dark core.
+- **Glacierine** (`nudgeOutline`): a flat ice shelf juts out to the right at mid height with three icicles under it.
+- **Coilit** (`nudgeOutline`): the cable coils in a full loop at the back with a gold lit band.
+- **Boughbeast** (`veBoughbeast`): a tall bough rises off the trunk with a fork and two maroon fruit.
+- **Monolith** (`veMonolith`): a stepped spire rises off the flat top.
+- **Oakenby** (`veOakenby`): a tall leader grows up off the crown with two twigs and the stolen acorn.
+- **Briarwold** (`veBriarwold`): a briar arch on the left and a taller one on the right, with thorns, and a
+  briar runner with three thorns trailing right along the ground.
+- **Thistlevine** (`veThistlevine`): two tall thistle stems rise off the back with blunt cream buds on top.
+- **Marlbug** (`marlbugGrub`): a second silt plate stands taller than the first, like a fin.
+- **Permafrost** (`vePermafrost`): one tall spire of old ice stands off the back.
+- New helper in `nudgeOutline`: `rimEdge`, which puts the sprite's ink back on a cut edge. Every sprite is 18
+  colours or fewer (Chirpet 12, Duskwisp 9, Boughbeast 13, Monolith 11, Oakenby 14, Briarwold 16, Thistlevine
+  17, Marlbug 8, Permafrost 11; the rest 18). No name, type, stat or move changed.
+- Silhouette: median alone 0.333 -> 0.343. Worst pair now Foamwright/Hollowmaw 0.300 (untouched). Pairs under
+  0.30: 23 -> 0; under 0.28: 7 -> 0; under 0.27: 2 -> 0; under 0.32: 56 -> 25.
+- Trade-offs, all still above 0.30: Ashling/Monolith 0.324 -> 0.301 (now the tightest changed pair),
+  Breezlet/Monolith 0.373 -> 0.319, Eelip/Quarrycub 0.364 -> 0.328, Emberling/Magmafang 0.304 -> 0.321,
+  Mossheart/Glacierine 0.312 -> 0.330, Sablet/Glacierine 0.311 -> 0.324.
+- 1x review: 16 of 20 read cleanly. Still weak at 1x: Kindlet (the bell hangs over the body and reads as a
+  pale bar), Marlbug (small and dark, the new plate is hard to see), Boughbeast (the bough is thin),
+  Oakenby (the leader reads as a stick with a pale blob).
+- Review sheet: `C:\Users\ErrorServer\Desktop\Wildsign art check.png`, 20 creatures at 1x in a 96 px box,
+  name and note each, 4 per row, 980 x 590 px.
+
 ## [0.76.272] — Pass 30 shape pass: Pipwing redrawn as a bird, Bubblit spiky with bubbles, Coralit branching, Staticub quilled
 
 ### Changed (silhouette: `art:silhouette` alone score, before -> after)
