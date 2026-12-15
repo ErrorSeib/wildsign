@@ -30,6 +30,8 @@ export function CharacterCreator({ onCancel }: { onCancel: () => void }) {
               hair={chosen.hair}
               hat={chosen.hat}
               skin={chosen.skin}
+              personKey={`look:${chosen.label}`}
+              label={chosen.label}
               size={72}
             />
             <div className="creator-fields">
@@ -59,7 +61,7 @@ export function CharacterCreator({ onCancel }: { onCancel: () => void }) {
                 onClick={() => setLook(i)}
                 title={l.label}
               >
-                <PersonSprite shirt={l.shirt} hair={l.hair} hat={l.hat} skin={l.skin} size={44} />
+                <PersonSprite shirt={l.shirt} hair={l.hair} hat={l.hat} skin={l.skin} personKey={`look:${l.label}`} label={l.label} size={44} />
               </button>
             ))}
           </div>

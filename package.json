@@ -1,7 +1,7 @@
 {
   "name": "wildsign",
   "private": true,
-  "version": "0.76.274",
+  "version": "0.76.275",
   "description": "Wildsign — a creature-collecting RPG in Vespera.",
   "author": "kidseib",
   "productName": "Wildsign",
@@ -40,6 +40,7 @@
     "changelog:check": "esbuild scripts/changelog-check.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/changelog-check.mjs --log-level=error && node node_modules/.cache/changelog-check.mjs",
     "perf:budget": "node scripts/perf-budget.mjs && node scripts/fog-check.mjs && node scripts/play-hand.mjs .perf-hand all",
     "art:audit": "esbuild scripts/art-audit.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/art-audit.mjs --log-level=error && node node_modules/.cache/art-audit.mjs && npm run -s art:silhouette",
+    "art:people": "esbuild scripts/art-people.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/art-people.mjs --log-level=error && node node_modules/.cache/art-people.mjs",
     "art:paths": "esbuild scripts/art-paths.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/art-paths.mjs --log-level=error && node node_modules/.cache/art-paths.mjs",
     "art:silhouette": "esbuild scripts/art-silhouette.ts --bundle --platform=node --format=esm --outfile=node_modules/.cache/silhouette.mjs --log-level=error && node node_modules/.cache/silhouette.mjs",
     "android:sync": "npm run build && npx cap sync android",

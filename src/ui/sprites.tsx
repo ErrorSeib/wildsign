@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import type { Species } from '../game/creatures';
-import { CREATURE_FRAMES, creatureGrid, personSheet, type CreatureMood } from '../game/creatureArt';
+import { CREATURE_FRAMES, creatureGrid, type CreatureMood } from '../game/creatureArt';
+import { personSheet } from '../game/peopleArt';
 import type { Look } from '../game/looks';
 import { toDataUrl } from '../game/pixel';
 import type { DecorKind } from '../game/zones';
@@ -167,6 +168,8 @@ export function PersonSprite({
   frame = 0,
   size = 64,
   className,
+  personKey,
+  label,
 }: {
   shirt?: string;
   hair?: string;
@@ -176,9 +179,15 @@ export function PersonSprite({
   frame?: number;
   size?: number;
   className?: string;
+  /** Pass 33 role key: `<zoneId>:<objectId>` or `look:<label>`. Art only. */
+  personKey?: string;
+  label?: string;
 }) {
-  const look: Look = { label: 'p', shirt, hair, hat, skin };
-  const src = imageUrl(`p${shirt}${hair}${hat ?? ''}${skin ?? ''}`, () => toDataUrl(personSheet(look)));
+  const look: Look = { label: label ?? 'p', shirt, hair, hat, skin, key: personKey };
+  const src = imageUrl(
+    `p${personKey ?? ''}${shirt}${hair}${hat ?? ''}${skin ?? ''}`,
+    () => toDataUrl(personSheet(look)),
+  );
   const h = size * 2;
   const row = DIR_ROW[dir] ?? 0;
   return (
