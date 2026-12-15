@@ -16239,6 +16239,144 @@ function nudgeOutline(name: string, g: Grid): void {
     }
     return pts;
   };
+  // 0.76.272: shared drawing helpers for the shape pass: a filled disc, a filled polygon and a recolour that
+  // only touches pixels that already exist (used for shading inside a shape).
+  const discPts = (cx: number, cy: number, rx: number, ry: number): [number, number][] => {
+    const pts: [number, number][] = [];
+    for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
+      if (x < 0 || x >= W || y < 0 || y >= H) continue;
+      if (((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 <= 1.05) pts.push([x, y]);
+    }
+    return pts;
+  };
+  const polyPts = (poly: [number, number][]): [number, number][] => {
+    const pts: [number, number][] = [];
+    let y0 = 99;
+    let y1 = -1;
+    for (const [, y] of poly) { y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    for (let y = y0; y <= y1; y++) {
+      const xs: number[] = [];
+      for (let i = 0; i < poly.length; i++) {
+        const [ax, ay] = poly[i];
+        const [bx, by] = poly[(i + 1) % poly.length];
+        if ((ay <= y && by > y) || (by <= y && ay > y)) xs.push(ax + ((y - ay) * (bx - ax)) / (by - ay));
+      }
+      xs.sort((a, b) => a - b);
+      for (let i = 0; i + 1 < xs.length; i += 2) for (let x = Math.round(xs[i]); x <= Math.round(xs[i + 1]); x++) pts.push([x, y]);
+    }
+    return pts;
+  };
+  const paint = (pts: [number, number][], c: string): void => { for (const [x, y] of pts) if (x >= 0 && x < W && y >= 0 && y < H && g[y][x]) g[y][x] = c; };
+  if (name === 'Pipwing') {
+    // 0.76.272: "A downy chick that carries a pebble bigger than its head. It has not decided whether the
+    // pebble is a tool or a friend." The old sprite was a round egg (70 x 70) that shared its outline with
+    // Glacierine. It is redrawn as a bird: round head with a gold beak, two big eyes, one raised white wing
+    // feather behind the head pointing up-right, a fan of three tail feathers sweeping out to the left, two
+    // grey legs with toes, and the grey pebble held at its chest. All colours are from the old sprite.
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) g[y][x] = null;
+    // The tail fan: white on top, cream in the middle, tan below, one ink outline around the union.
+    const f0 = brush([[36, 62, 6], [32, 57, 6], [28, 52, 6], [24, 47, 5.8], [20, 43, 5.4], [16, 39, 4.8], [12, 36, 4], [8, 33, 3], [5, 31, 1.8]]);
+    const f1 = brush([[36, 70, 6.4], [31, 68, 6.4], [26, 66, 6.2], [21, 64, 6], [16, 62, 5.6], [11, 60, 5], [7, 57, 4.2], [4, 54, 3], [2, 52, 1.8]]);
+    const f2 = brush([[36, 78, 6], [31, 80, 6], [26, 82, 6], [21, 83, 5.8], [16, 83, 5.4], [11, 83, 4.8], [8, 82, 4], [5, 79, 3], [3, 76, 2]]);
+    const k0 = new Set<number>(f0.map(([x, y]) => y * W + x));
+    const fan = new Map<number, [number, number, number]>();
+    for (const [layer, pts] of [[0, f0], [1, f1], [2, f2]] as [number, [number, number][]][]) for (const [x, y] of pts) { const k = y * W + x; if (!fan.has(k)) fan.set(k, [x, y, layer]); }
+    addPart([...fan.values()].map(([x, y]) => [x, y] as [number, number]), '#f3eed7', '#414040');
+    for (const [x, y, layer] of fan.values()) { if (layer === 0) g[y][x] = '#ffffff'; else if (layer === 1) g[y][x] = '#f3eed7'; else g[y][x] = '#b8b293'; }
+    for (const [x, y, layer] of fan.values()) {
+      if (layer === 1 && !k0.has(y * W + x) && (k0.has((y - 1) * W + x) || k0.has(y * W + x - 1) || k0.has((y + 1) * W + x))) g[y][x] = '#a89c78';
+    }
+    // Feet: two dark legs with three toes each, under the body.
+    for (const lx of [39, 56]) {
+      addPart(polyPts([[lx, 78], [lx + 4, 78], [lx + 4, 88], [lx, 88]]), '#414040', '#1c192e');
+      addPart(polyPts([[lx - 4, 87], [lx + 7, 87], [lx + 7, 90], [lx - 4, 90]]), '#414040', '#1c192e');
+    }
+    // The raised wing: a long white feather from behind the shoulder pointing up-right, drawn before the head.
+    addPart(brush([[58, 58, 6], [62, 52, 6], [66, 45, 6], [70, 39, 5.8], [74, 33, 5.4], [78, 27, 4.8], [81, 22, 4.2], [84, 17, 3.4], [86, 14, 2.6], [88, 11, 1.8], [89, 9, 1.2]]), '#ffffff', '#414040');
+    paint(discPts(78, 26, 3, 2), '#c3e7ea');
+    paint(discPts(71, 40, 3, 2), '#f3eed7');
+    // Body: a plump egg under the head.
+    addPart(discPts(49, 64, 23, 17), '#f3eed7', '#414040');
+    paint(discPts(44, 58, 15, 10), '#ffffff');
+    paint(discPts(53, 78, 17, 4), '#b8b293');
+    paint(discPts(39, 74, 6, 4), '#e1db9d');
+    // Head: a round head overlapping the body's top right.
+    addPart(discPts(60, 36, 19, 16.5), '#f3eed7', '#414040');
+    paint(discPts(55, 29, 13, 9), '#ffffff');
+    paint(discPts(70, 48, 9, 4), '#b8b293');
+    // Eyes: two big dark eyes with a white glint.
+    addPart(discPts(52, 37, 5, 5.5), '#1e1e1f', '#1e1e1f');
+    addPart(discPts(67, 36, 5, 5.5), '#1e1e1f', '#1e1e1f');
+    paint(discPts(50, 34, 1.5, 1.5), '#ffffff');
+    paint(discPts(65, 33, 1.5, 1.5), '#ffffff');
+    // Beak: a small gold beak pointing right.
+    addPart(polyPts([[77, 33], [89, 38], [77, 41]]), '#e4c17e', '#414040');
+    addPart(polyPts([[77, 42], [85, 44], [77, 47]]), '#e7cc9b', '#414040');
+    // The pebble: a grey stone bigger than the head, held against the chest.
+    addPart(discPts(33, 66, 14, 12), '#6e7f96', '#414040');
+    paint(discPts(33, 68, 11, 10), '#6e7f96');
+    paint(discPts(29, 60, 7, 4), '#d4d39a');
+    paint(discPts(36, 74, 8, 4), '#5f5f5e');
+    paint(discPts(27, 63, 1.8, 1.8), '#ffffff');
+  }
+  if (name === 'Bubblit') {
+    // 0.76.272: "A round pup the size of a melon, its fur wet and standing in spikes, a mouth built for rings.
+    // Blows bubbles to fence its food into a corner, then gets distracted by them." It was a smooth blue ball.
+    // Now the wet fur stands up in six spikes across its back and three ring bubbles drift off to the right, so
+    // the outline is a spiky pup with bubbles, not an oval. Fur and bubbles use the sprite's own blues.
+    const cxB = 48;
+    const cyB = 62;
+    const at = (deg: number, r: number): [number, number] => {
+      const t = (deg * Math.PI) / 180;
+      return [Math.round(cxB + Math.sin(t) * r), Math.round(cyB - Math.cos(t) * r)];
+    };
+    for (const deg of [-70, -46, -24, 24, 46, 70]) {
+      const tip = at(deg * 1.06, 42);
+      addPart(polyPts([at(deg - 10, 24), tip, at(deg + 10, 24)]), '#abd9e5', '#1c192e');
+      addPart(polyPts([at(deg - 3, 27), tip, at(deg + 2, 27)]), '#d0f4ed', '#d0f4ed');
+    }
+    for (const [bx, by, r] of [[81, 20, 6.5], [89, 35, 4.6], [75, 9, 4.2], [91, 15, 3.4]] as [number, number, number][]) {
+      const pts: [number, number][] = [];
+      for (let y = Math.floor(by - r - 1); y <= Math.ceil(by + r + 1); y++) for (let x = Math.floor(bx - r - 1); x <= Math.ceil(bx + r + 1); x++) {
+        if (x < 0 || x >= W || y < 0 || y >= H) continue;
+        const d = Math.hypot(x - bx, y - by);
+        if (d <= r + 0.5 && d >= r - 1.3) pts.push([x, y]);
+      }
+      addPart(pts, '#9be3f0', '#1c192e');
+      if (r > 5) paint([[Math.round(bx) - 2, Math.round(by) - 3], [Math.round(bx) - 2, Math.round(by) - 2]], '#ffffff');
+    }
+  }
+  if (name === 'Coralit') {
+    // 0.76.272: "A knuckle of pink coral that walks on its own smallest spurs. It grows one new branch for every
+    // tide it survives and remembers none of them." It was a wide hand of five fingers on a round palm. Now two
+    // tall coral branches grow up off the knuckle, each forked at the top, and three small pointed spurs carry
+    // the body along the ground, so the outline is a branching stalk on spurs, not a round oval.
+    addPart(brush([[38, 56, 4.8], [37, 51, 4.6], [36, 45, 4.4], [35, 39, 4.2], [34, 33, 4], [33, 27, 3.6], [32, 21, 3.2], [31, 16, 2.8], [30, 11, 2.4], [29, 7, 1.8]]), '#d77eaa', '#414040');
+    addPart(brush([[37, 54, 1.5], [36, 51, 1.5], [35, 48, 1.5], [34, 45, 1.5], [33, 42, 1.5], [33, 39, 1.5], [32, 36, 1.5], [31, 33, 1.5], [31, 30, 1.5], [30, 27, 1.5], [29, 24, 1.4], [29, 21, 1.4], [28, 18, 1.3], [28, 15, 1.2], [27, 12, 1.1]]), '#ecd4e0', '#ecd4e0');
+    addPart(brush([[33, 26, 3], [29, 22, 2.8], [26, 18, 2.4], [24, 14, 2.2], [23, 10, 1.8], [22, 7, 1.2]]), '#d77eaa', '#414040');
+    addPart(brush([[58, 54, 4.6], [60, 48, 4.4], [62, 42, 4.2], [64, 36, 4], [66, 30, 3.6], [68, 24, 3.2], [70, 18, 2.8], [71, 13, 2.4], [72, 9, 1.8]]), '#d77eaa', '#414040');
+    addPart(brush([[59, 51, 1.5], [60, 48, 1.5], [61, 45, 1.5], [62, 42, 1.5], [63, 39, 1.5], [64, 36, 1.5], [65, 33, 1.5], [66, 30, 1.5], [67, 27, 1.4], [68, 24, 1.4], [69, 21, 1.3], [69, 18, 1.2], [70, 15, 1.1]]), '#ecd4e0', '#ecd4e0');
+    addPart(brush([[67, 22, 3], [71, 20, 2.8], [75, 17, 2.4], [78, 14, 2.2], [80, 11, 1.8], [81, 8, 1.2]]), '#d77eaa', '#414040');
+    for (const [bx, tipx, tipy] of [[27, 23, 92], [44, 44, 94], [61, 62, 93]] as [number, number, number][]) {
+      addPart(polyPts([[bx - 4, 80], [tipx, tipy], [bx + 4, 80]]), '#c94799', '#414040');
+      addPart(polyPts([[bx - 1, 80], [tipx, tipy], [bx + 1, 80]]), '#dc95ae', '#dc95ae');
+    }
+  }
+  if (name === 'Staticub') {
+    // 0.76.272: "A puff of fur and needles that sparks when petted. It rubs against rocks to charge and yelps at
+    // the result." It was a round spiky ball (52 x 56). Now a tall crown of standing quills rises off its back
+    // with gold sparks at the tips, so it is a bristling porcupine puff whose outline reaches high and narrow
+    // above the drum, the stone block and the moss pot. Quills and sparks are its own purples and golds.
+    for (const [bx, by, tx, ty, hw] of [[27, 50, 13, 28, 4], [34, 46, 25, 14, 4], [42, 44, 40, 6, 4.5], [50, 44, 53, 8, 4], [58, 46, 67, 12, 4], [65, 49, 79, 20, 4], [70, 55, 87, 36, 3.5]] as [number, number, number, number, number][]) {
+      addPart(polyPts([[bx - hw, by], [tx, ty], [bx + hw, by]]), '#3d2e5a', '#110d19');
+      addPart(polyPts([[bx - hw + 2, by - 3], [tx, ty], [bx - 1, by - 3]]), '#554473', '#554473');
+      const sx = Math.round(tx);
+      const sy = Math.round(ty);
+      for (const [dx, dy] of [[0, -2], [-1, -1], [0, -1], [1, -1], [-2, -3], [2, -3]] as [number, number][]) {
+        if (sx + dx >= 0 && sx + dx < W && sy + dy >= 0 && sy + dy < H) g[sy + dy][sx + dx] = '#e1d34d';
+      }
+    }
+  }
   if (name === 'Breezlet') {
     // 0.76.271: "Only ever seen out of the corner of your eye." A slim upright wisp with a clear tail and no ear
     // or wing shape: the cloud-pup's floppy ears and side fluff are cut to a narrow column around the face
@@ -16375,13 +16513,8 @@ function nudgeOutline(name: string, g: Grid): void {
     blob((x, y) => ((x - tx) / 12) ** 2 + ((y - ty) / 6) ** 2 <= 1, body);
     return;
   }
-  // 0.76.269: a smaller body on the same ground line separates these two from the pair they collided with:
-  // Pipwing is a tinybird under Bubblit's big seal, Cloudpup a pup under Fernick's wide leaf. 0.76.270: Pipwing sits at
-  // 80 % (70 px).
-  if (name === 'Pipwing') {
-    resize(0.8, 0.8);
-    return;
-  }
+  // 0.76.269: a smaller body on the same ground line separates Cloudpup from the wide leaf of Fernick.
+  // 0.76.272: Pipwing is no longer resized here; it is redrawn as a bird in its own block above.
   if (name === 'Cloudpup') {
     resize(0.82, 0.82);
     return;
@@ -18368,7 +18501,15 @@ function veLoamling(ctx: Ctx): void {
   // The face on the front wall: two eyes with soft brows, a wide smiling mouth.
   veEyes(g, cx, rimY + 9, 5, 4, 5, 1, eyeIris(p));
   veMouth(g, cx, rimY + 17, 4, 'smile');
-  veGround(g, cx - 15, cx + 15, ground);
+  // 0.76.272: "A basin of loam, its back grown into a shallow bowl." A runner vine trails out of the left
+  // side along the ground with two leaves on it, so the outline is a basin with a runner and not a second
+  // stone block beside Cobbleknight.
+  thickLine(g, cx - 16, ground - 6, cx - 22, ground - 4, 2, VE_GREEN.dark);
+  thickLine(g, cx - 22, ground - 4, cx - 29, ground - 3, 2, VE_GREEN.dark);
+  thickLine(g, cx - 17, ground - 6, cx - 22, ground - 4, 1, VE_GREEN.base);
+  veLeaf(g, cx - 24, ground - 4, 8, -2, -3, VE_GREEN.base, VE_GREEN.dark);
+  veLeaf(g, cx - 29, ground - 3, 7, -3, 1, VE_GREEN.lit, VE_GREEN.dark);
+  veGround(g, cx - 30, cx + 15, ground);
   ctx.geo = { cx, cy: rimY + 8, rx: 17, ry: 13, hx: cx, hy: rimY + 11, hr: 9, legTop: ground - 5, ground };
 }
 
@@ -20228,6 +20369,15 @@ function veDynamo(ctx: Ctx): void {
   thickLine(g, cx + 17, top + h + 5, cx + 22, top + h + 7, 2, t.dark);
   thickLine(g, cx + 22, top + h + 7, cx + 20, ground - 2, 2, t.dark);
   put(g, cx + 20, ground - 1, t.paleDark);
+  // 0.76.272: "Spins for no reason and lights the entire street." A winding crank sticks out of the right
+  // side of the drum, arm up and a pale knob on the end, so the outline is a drum with a handle and not a
+  // second stone block beside Cobbleknight.
+  thickLine(g, cx + 16, top + 7, cx + 26, top - 2, 4, INK);
+  thickLine(g, cx + 16, top + 7, cx + 26, top - 2, 2, t.base);
+  thickLine(g, cx + 18, top + 4, cx + 25, top - 2, 1, t.lit);
+  ellipse(g, cx + 27, top - 4, 4, 4, INK);
+  ellipse(g, cx + 27, top - 4, 3, 3, t.lit);
+  ellipse(g, cx + 26, top - 5, 1, 1, t.pale);
   // The spin: two pale arcs either side, thrown off the drum.
   for (const d of [-1, 1]) {
     for (const [ax, ay] of [[21, 0], [23, 4], [23, 9], [21, 13]] as [number, number][]) put(g, cx + d * ax, top + ay, t.pale);

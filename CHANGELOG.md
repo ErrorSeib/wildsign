@@ -1,3 +1,37 @@
+## [0.76.272] — Pass 30 shape pass: Pipwing redrawn as a bird, Bubblit spiky with bubbles, Coralit branching, Staticub quilled
+
+### Changed (silhouette: `art:silhouette` alone score, before -> after)
+- Pipwing group, all three worst pairs opened: Pipwing/Glacierine 0.256 -> 0.503, Bubblit/Pipwing 0.263 -> 0.459,
+  Coralit/Pipwing 0.267 -> 0.462. Also Fluffin/Pipwing 0.274 -> 0.381, Pipwing/Duskwisp 0.276 -> 0.493,
+  Acorny/Pipwing 0.286 -> 0.510, Mossheart/Bubblit 0.272 -> 0.346, Coralit/Fluffin 0.286 -> 0.345,
+  Coralit/Cloudpup 0.294 -> 0.335.
+- Staticub group, every pair opened: Cobbleknight/Staticub 0.278 -> 0.443, Staticub/Dynamo 0.280 -> 0.519,
+  Loamling/Staticub 0.284 -> 0.473, Cobbleknight/Dynamo 0.293 -> 0.346, Loamling/Cobbleknight 0.297 -> 0.335.
+- **Pipwing** (`nudgeOutline`): the round egg is redrawn as a bird: round head, gold beak, two big dark eyes with a
+  glint, one raised white wing feather pointing up-right off the back, a fan of three tail feathers sweeping out
+  to the left, two grey legs with toes, and the grey pebble held at its chest. The old `resize(0.8, 0.8)` is gone.
+- **Bubblit**: six wet fur spikes stand up across its back and four ring bubbles drift off to the right, so the
+  round blue ball is a spiky wet pup with bubbles.
+- **Coralit**: two tall coral branches grow up off the knuckle, each forked at the top, and three pointed spurs
+  carry it along the ground.
+- **Staticub**: seven tall quills with gold sparks at the tips rise off its back in a wide crown.
+- **Dynamo** (`veDynamo`): a winding crank sticks out of the right side with a pale knob on the end.
+- **Loamling** (`veLoamling`): a runner vine trails out of the left side along the ground with two leaves.
+- New shared helpers in `nudgeOutline`: `discPts`, `polyPts`, `paint`. Every sprite stays at 18 colours or fewer,
+  all drawn from its own palette. No name, type, stat or move changed.
+- Silhouette: median alone 0.329 -> 0.333. Worst pair now Chirpet/Kindlet 0.268 (was Pipwing/Glacierine 0.256).
+  Pairs under 0.30: 37 -> 23; under 0.28: 15 -> 7; under 0.27: 5 -> 2; under 0.32: 83 -> 56.
+- Still close (all untouched this pass): Chirpet/Kindlet 0.268, Oakenby/Monolith 0.269, Boughbeast/Cragjaw 0.270,
+  Cobblet/Quarrycub 0.275, Duskwisp/Glacierine 0.276, Briarwold/Emberling 0.279, Fernick/Duskwisp 0.279,
+  Fernick/Cloudpup 0.282, Pebblit/Marlbug 0.285, Deepcarapace/Emberling 0.285, Thistlevine/Boughbeast 0.286,
+  Briarwold/Rimecliff 0.286, Rootling/Cobblet 0.287, Gulpip/Duskwisp 0.289, Titanslate/Glacierine 0.290,
+  Fernick/Glacierine 0.290, Rootling/Fluffin 0.291, Pyrewolf/Glacierine 0.293, Acorny/Thundershrike 0.293,
+  Mawtide/Permafrost 0.296, Gneissel/Coilit 0.298, Briarwold/Fluffin 0.298, Fluffin/Cloudpup 0.299.
+- Trade-offs, all still above 0.30: Staticub/Duskwisp 0.440 -> 0.332, Staticub/Fernick 0.469 -> 0.342,
+  Coralit/Cobblet 0.334 -> 0.309.
+- 1x review: all six read in box at 1x. Review sheet: `C:\Users\ErrorServer\Desktop\Wildsign art check.png`,
+  6 creatures at 1x in a 96 px box, name and note beside each, 4 per row, 980 x 430 px.
+
 ## [0.76.271] — Pass 29 real shape changes: Breezlet a wisp with a tail, Spriglet on root legs, three drawn plans rebuilt
 
 ### Changed (silhouette: `art:silhouette` alone score, before -> after)
