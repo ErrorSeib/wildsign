@@ -1,3 +1,70 @@
+## [0.76.278] — Pass 36 creature art: four leftovers closed, three sweep fixes, full 155-species 1x sweep
+
+### Changed (art only; no map, zone, collision, sprite size, data, move, price or balance change)
+- Touch only `src/game/creatureArt.ts` (plus this changelog, HANDOFF and version). `peopleArt.ts` and
+  `propArt.ts` are untouched; no species stats, moves, prices or encounter data changed. All new colours are
+  in the shared palette; changed species colour counts: Marlbug 10, Oakenby 16, Staticlaw 9, Sootling 18,
+  Grimlet 10, Stormcrow 9, Charhide 12 (cap 18).
+- **Four open leftovers, fixed by shape first (intended read → verdict at 1x):**
+  - **Marlbug** — *a soft clay grub pressing river silt into pale plates along its back.* The old picture was
+    a 37 x 15 px dark grub under one tall grey sail. Now it is a warm clay plump grub 57 x 24 px at 1x with
+    six short legs, a curled tail, two big eyes and a jaw, and three broad chalk silt plates (rear, taller
+    middle, front) seated on its back with ink edges. **Verdict: reads as a plated clay grub at 1x; body,
+    legs, face and all three plates carry the read.** Silhouette alone 0.310 (worst pair with Sablet, still
+    above the 0.30 floor).
+  - **Oakenby** — *a sapling on two legs with a stolen acorn in its hollow belly.* The hanging acorn was a
+    7 x 13 unit pale sliver against the leaves. It is now a 14 x 19 unit acorn (21 x 28 px at 1x) on a clean
+    side branch clear of the crown: wide dark cap, golden nut with a cream highlight and ink outline. **Verdict:
+    the stolen acorn reads as the second read at 1x.** Alone 0.452 (was 0.433).
+  - **Staticlaw** — *a ridge walker with a mane of five wire loops and three gold sparks.* The 5-unit crosses
+    vanished at 1x. Three bold ink-backed gold crosses now stand clear above the mane, each 8 x 8 units
+    (12 x 12 px at 1x) with bright yellow arms and a white-hot centre; two low either side of one raised
+    middle cross. **Verdict: all three crosses count at 1x.** Alone 0.424 (was 0.335).
+  - **Sootling** — *a soot pup with a smoke plume off its back.* The old plume discs sat on the right ear and
+    read as a pale head tuft. The pup is scaled to 76% around its ground line to open the top and right; the
+    plume now rises from the rump outside the ear line, clear of the head, then curls left above the crown as
+    grey mid puffs with pale cores and an ink edge. **Verdict: reads as smoke rising off the back, not a
+    head tuft.** Alone 0.361 (was 0.331).
+- **Full sweep: all 155 species viewed at 1x, one by one. Three clarified; the other 148 untouched:**
+  - **Grimlet** — *a small hooded thing that reads the last page of every book first.* It was a second
+    purple hooded imp beside Hollowling (closest pair 0.321). A 21 x 18 px open book, cream pages with ink
+    spine and dark cover, is held out at its right side; Hollowling keeps its bone ribs and two hanging arms.
+    **Verdict: the two now read as different animals at 1x** (both alone 0.420, pair opened from 0.321 to
+    0.420).
+  - **Stormcrow** — *a heavy storm crow whose wings carry a small weather system.* The level wings and low
+    head read as a blue box at 1x. Wings now sweep up at the tips with four pale barbs each, the head and
+    neck rise clear above the shoulders with a big hooked beak and eye, and the tail fan opens low behind.
+    **Verdict: reads as a spread-winged heavy crow at 1x.** Alone 0.462 (was 0.427).
+  - **Charhide** — *a charcoal cub whose crust fused into a charred shell split by glowing seams.* The
+    4 px head was tucked under the front plate and the legs were near-black, so it read as a green box with
+    a red dot. A broad head now pushes out past the shell with a 4-unit eye, brow and jaw, and four lighter
+    legs anchor it. **Verdict: reads as a low shell beast at 1x.** Alone 0.389.
+- **Sweep list — judged close at 1x, read clearly, left untouched:** Marshwake and Puddlet (pond-basin
+  creatures with reeds and a frog face), Kindlet (orange kit with a large green bell), Kindlemaw (orange jaw
+  blob with eyes and mouth), Battic (upside-down hanging bat), Hollowling (ribbed hooded imp), Flintlet (flint
+  chip imp), Nightwarden (green guard with tower shield), Sunder (stone ring golem), Shoalfin (small flat
+  fish), Cinderpup (gem-green coat is off-type for Ember but the puppy read is clear). **Judged genuinely
+  unclear and not fixed: none.**
+- **Ashling/Monolith:** the brief's 0.301 is not the current measurement. The measured pair IoU is 0.613
+  (alone 0.387); Ashling alone 0.363 (closest Fernick, 0.637) and Monolith alone 0.319 (closest Breezlet,
+  0.681). The pair is not the tightest in the dex, so both are left untouched rather than risk two
+  silhouettes that already clear the floor.
+- **Silhouette result:** 155 species, median alone **0.352** (up from 0.351), **0 pairs under 0.30**. Worst
+  pair **Marlbug/Sablet 0.310**, then **Spriglet/Rimecolossus 0.313**, **Briarwold/Rimecliff 0.313**,
+  Frostcub/Rimecliff 0.316, Breezlet/Monolith 0.319, Emberling/Rimecliff 0.319, Titanslate/Duskwisp 0.319,
+  Duskwisp/Glacierine 0.319, Fluffin/Rimecliff 0.320. Pairs under 0.32: 8. No fix was reverted for a broken
+  pair; Marlbug's first 0.294 pass against Sablet was opened to 0.310 by adding its curled tail.
+- **Proof:** `shots/art/all-x1.png` regenerated at 1536 x 960 with all 155 species at 1x. Desktop sheet
+  `C:\Users\ErrorServer\Desktop\Wildsign creature check.png` (1366 x 768): the four leftovers at 3x large
+  enough to judge and all 7 changed species named at 1x; viewed. Zone walk: Slagmoor Road at 1366 x 768,
+  new game, walked the road to (17, 17), wild battle showing **WILD SOOTLING** and **MARLBUG**;
+  screenshots `shots/art/zone-walk-0.76.278-overworld.png` and `shots/art/zone-walk-0.76.278.png`; no
+  browser errors. `art:audit` prints creatures, 137 of 137 people, 27 of 27 props, max 18, off-palette 0.
+
+### Checked
+- `npm run -s changelog:check`: passed with 0.76.278 as the newest entry.
+- Eight gates: first clean run had tsc 0, npm test 0, art:audit 0, art:pose 0, art:sheet 0 and art:motion 0, but `perf:budget` returned `ten=false` (and `pebble=false`); per the rule the whole sequence was rerun once with no hunt edit. Rerun on a fresh `127.0.0.1:3000`: HTTP 200; `tsc --noEmit` 0; `npm test` 0; `art:audit` 0; `art:pose` 0; `art:sheet` 0; `art:motion` 0 (same informational Pipwing note); HTTP 200 before `perf:budget`; `perf:budget` 0 with final line `hand play all: nine=true ten=true eleven=true | old kettle=true ledger=true pebble=true cairn=true mold=true gate=true count=true peat=true | nine 26.5s ten 59.7s eleven 17.3s`; server stopped (port 0, no wildsign) before `build`; `npm run build` 0. All eight gates clean on the rerun.
+
 ## [0.76.277] — Pass 35 world prop redraw: all 27 props read by shape at 1x, and art:props locked into art:audit
 
 ### Changed (art only; no map, zone, collision, placeable, item, price or balance change)

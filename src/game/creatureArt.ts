@@ -4885,51 +4885,72 @@ function flintlanceBlades(ctx: Ctx): void {
 /** Marlbug: a soft clay grub pressing river silt into plates along its back. Chalk pale, low
  *  contrast, and the plates are thin so it never reads as the Frost plate or the Verdant shell. */
 function marlbugGrub(ctx: Ctx): void {
-  const { g, p, bob, frame } = ctx;
+  const { g, bob, frame } = ctx;
   const ground = 60;
-  const cy = ground - 9 + bob;
-  const mid = mix(p.belly, p.body, 0.35);
-  const lit = lighten(mid, 0.15);
-  const edge = mix(p.dark, INK, 0.35);
-  // Four thin silt plates along the back, each 2 px thick.
-  for (let i = 0; i < 4; i++) {
-    const x = 20 + i * 6;
-    // Stepped one pixel per plate in 0.76.186, so the back reads as layers.
-    const top = cy - 7 + i;
-    poly(g, [[x, cy - 2], [x + 1, top], [x + 5, top], [x + 6, cy - 2]], i % 2 === 0 ? lit : mid);
-    thickLine(g, x + 1, top, x + 5, top, 1, edge);
-    put(g, x + 2, top + 1, '#c9c6b6');
-    put(g, x + 3, top + 1, '#c9c6b6');
+  const cy = ground - 12 + bob;
+  // 0.76.278: warm river clay, not grey stone: a plump grub the width of the sprite with a pale
+  // three-plate silt saddle across its back. The body is 24 px tall and 57 px wide at 1x, so the
+  // grub is the largest thing in the picture and the plates sit on it as plates, not as a sail.
+  const clay = '#cd7e3f';
+  const clayLit = '#e7cc9b';
+  const clayDark = '#b4552a';
+  const clayDeep = '#92341f';
+  const plate = '#f3eed7';
+  const plateShade = '#cac8b0';
+  const edge = '#3f3b28';
+  // Six short legs planted under the body, each with a dark foot.
+  for (const x of [14, 20, 26, 33, 39, 45]) {
+    rect(g, x, cy + 5, 3, ground - cy - 5, clayDeep);
+    rect(g, x, ground - 2, 3, 2, edge);
   }
-  // The soft body: a low grub, straight edges but thin, with six short legs.
-  poly(g, [[18, cy + 4], [19, cy - 2], [26, cy - 4], [38, cy - 3], [43, cy + 1], [41, cy + 5], [22, cy + 6]], mid);
-  rect(g, 21, cy, 18, 2, lit);
-  rect(g, 20, cy + 4, 20, 1, '#8f8d82');
-  for (const x of [22, 27, 32, 37]) rect(g, x, cy + 5, 1, ground - cy - 5, edge);
-  // One plate stands taller than the rest, so the profile is not a flat grub line beside Duskwisp's
-  // cowl (0.76.184).
-  poly(g, [[28, cy - 2], [29, cy - 9], [34, cy - 9], [35, cy - 2]], lit);
-  thickLine(g, 29, cy - 9, 34, cy - 9, 1, edge);
-  put(g, 30, cy - 8, lighten(lit, 0.25));
-  // 0.76.274: the plate was a dark sliver the size of a pixel row. It is now a tall pale silt sail, 12 px
-  // wide and 30 px high, with a lit face and an ink edge, so the grub reads as a plated grub at 1x.
-  const sail = '#b9b6a6';
-  const sailLit = '#efece0';
-  poly(g, [[32, cy - 2], [33, cy - 20], [36, cy - 31], [41, cy - 29], [44, cy - 16], [45, cy - 2]], sail);
-  thickLine(g, 32, cy - 20, 35, cy - 31, 1, edge);
-  thickLine(g, 35, cy - 31, 41, cy - 29, 1, edge);
-  thickLine(g, 41, cy - 29, 45, cy - 16, 1, edge);
-  thickLine(g, 34, cy - 6, 36, cy - 26, 2, sailLit);
-  for (const [qx, qy] of [[39, cy - 14], [41, cy - 8], [37, cy - 20]] as [number, number][]) put(g, qx, qy, edge);
-  poly(g, [[49, cy - 2], [51, cy - 11], [54, cy - 15], [57, cy - 9], [58, cy - 2]], sail);
-  thickLine(g, 52, cy - 12, 54, cy - 15, 1, edge);
-  put(g, 53, cy - 8, sailLit);
-  // A socket cut into the body, not hung at its edge, with the family face in it (0.76.185).
-  rect(g, 33, cy - 1, 9, 6, mix(mid, INK, 0.5));
-  gloomFace(g, 37, cy + 2, p);
-  rect(g, 18, ground - 1, 26, 1, edge);
+  // A stubby curled tail at the rear: clay dark outside, clay lit along the top, ink edged.
+  poly(g, [[14, cy - 1], [9, cy], [5, cy + 3], [6, cy + 6], [10, cy + 5], [14, cy + 4]], clayDark);
+  poly(g, [[13, cy], [9, cy + 1], [6, cy + 4], [9, cy + 3]], clayLit);
+  thickLine(g, 14, cy - 1, 9, cy, 1, edge);
+  thickLine(g, 9, cy, 5, cy + 3, 1, edge);
+  thickLine(g, 5, cy + 3, 6, cy + 6, 1, edge);
+  thickLine(g, 6, cy + 6, 10, cy + 5, 1, edge);
+  // The soft body: a broad, plump grub with a lit back and a shadowed belly.
+  ellipse(g, 31, cy, 19, 8, clay);
+  ellipse(g, 31, cy + 4, 15, 4, clayDark);
+  ellipse(g, 28, cy - 4, 11, 4, clayLit);
+  // Four segment seams across the back.
+  for (const x of [20, 29, 38, 46]) thickLine(g, x, cy - 6, x - 1, cy + 5, 1, clayDeep);
+  // Three broad silt plates pressed onto the back: rear, tall middle, front. Their ink edges meet
+  // the body so they read as plates on the grub and not as a sail beside it.
+  poly(g, [[9, cy - 2], [10, cy - 9], [15, cy - 14], [24, cy - 13], [27, cy - 7], [27, cy - 2]], plateShade);
+  poly(g, [[12, cy - 3], [13, cy - 10], [16, cy - 12], [21, cy - 11], [22, cy - 3]], plate);
+  thickLine(g, 9, cy - 2, 10, cy - 9, 1, edge);
+  thickLine(g, 10, cy - 9, 15, cy - 14, 1, edge);
+  thickLine(g, 15, cy - 14, 24, cy - 13, 1, edge);
+  thickLine(g, 24, cy - 13, 27, cy - 7, 1, edge);
+  poly(g, [[35, cy - 2], [37, cy - 10], [43, cy - 14], [50, cy - 12], [53, cy - 7], [51, cy - 2]], plateShade);
+  poly(g, [[39, cy - 3], [41, cy - 9], [44, cy - 12], [47, cy - 8], [46, cy - 3]], plate);
+  thickLine(g, 35, cy - 2, 37, cy - 10, 1, edge);
+  thickLine(g, 37, cy - 10, 43, cy - 14, 1, edge);
+  thickLine(g, 43, cy - 14, 50, cy - 12, 1, edge);
+  thickLine(g, 50, cy - 12, 53, cy - 7, 1, edge);
+  poly(g, [[19, cy - 2], [22, cy - 14], [27, cy - 23], [34, cy - 26], [40, cy - 21], [43, cy - 11], [42, cy - 2]], plate);
+  poly(g, [[34, cy - 3], [35, cy - 11], [39, cy - 19], [42, cy - 11], [41, cy - 3]], plateShade);
+  poly(g, [[25, cy - 4], [27, cy - 14], [31, cy - 22], [33, cy - 20], [30, cy - 12], [29, cy - 5]], '#ffffff');
+  thickLine(g, 19, cy - 2, 22, cy - 14, 1, edge);
+  thickLine(g, 22, cy - 14, 27, cy - 23, 1, edge);
+  thickLine(g, 27, cy - 23, 34, cy - 26, 1, edge);
+  thickLine(g, 34, cy - 26, 40, cy - 21, 1, edge);
+  thickLine(g, 40, cy - 21, 43, cy - 11, 1, edge);
+  thickLine(g, 43, cy - 11, 42, cy - 2, 1, edge);
+  thickLine(g, 20, cy - 2, 41, cy - 2, 1, edge);
+  // The head: a lighter clay swell at the front with two big family eyes and a simple jaw.
+  ellipse(g, 44, cy + 1, 8, 6, clay);
+  ellipse(g, 43, cy - 2, 6, 3, clayLit);
+  thickLine(g, 39, cy - 4, 44, cy - 4, 1, edge);
+  thickLine(g, 46, cy - 4, 50, cy - 4, 1, edge);
+  eye(g, 39, cy - 1, 4, 5);
+  eye(g, 46, cy - 1, 4, 5);
+  thickLine(g, 42, cy + 5, 47, cy + 5, 1, edge);
+  rect(g, 11, ground - 1, 40, 1, edge);
   void frame;
-  ctx.geo = { cx: 30, cy, rx: 13, ry: 5, hx: 41, hy: cy - 1, hr: 5, legTop: cy + 5, ground };
+  ctx.geo = { cx: 31, cy, rx: 19, ry: 10, hx: 44, hy: cy, hr: 8, legTop: cy + 5, ground };
 }
 
 /** Marlcarapace: a walking segment of riverbank, six plates packed with reeds and bricks. */
@@ -5295,13 +5316,18 @@ function staticlawMane(ctx: Ctx): void {
     thickLine(g, x + 1, cy - 7, x + 3, cy - 2, 1, wire);
     put(g, x + 1, cy - 7, lighten(mix(p.body, p.dark, 0.32), 0.35));
   }
-  // 0.76.274: gold sparks crackle over the wire loops, so the charge reads at 1x.
-  for (const [sx, sy] of [[21, cy - 12], [31, cy - 14], [41, cy - 11]] as [number, number][]) {
-    rect(g, sx - 2, sy, 5, 1, '#cfa33f');
-    rect(g, sx, sy - 2, 1, 5, '#cfa33f');
-    put(g, sx - 1, sy - 1, '#f7f6f0');
-    put(g, sx + 1, sy + 1, '#f7f6f0');
-    put(g, sx, sy, '#f7f6f0');
+  // 0.76.278: the three sparks were 5-unit crosses that vanished at 1x. Three bold ink-backed
+  // crosses, 8 units wide and 8 tall (12 x 12 px at 1x) with bright gold arms and a white-hot
+  // centre, stand clear above the mane: two low either side of one raised middle cross.
+  for (const [sx, sy] of [[16, cy - 13], [30, cy - 16], [44, cy - 12]] as [number, number][]) {
+    rect(g, sx - 5, sy - 2, 10, 4, INK);
+    rect(g, sx - 2, sy - 5, 4, 10, INK);
+    rect(g, sx - 4, sy - 1, 8, 2, '#e1d34d');
+    rect(g, sx - 1, sy - 4, 2, 8, '#e1d34d');
+    rect(g, sx - 1, sy - 1, 2, 2, '#f7f6f0');
+    put(g, sx - 3, sy - 1, '#ffffff');
+    put(g, sx + 3, sy, '#ffffff');
+    put(g, sx, sy - 3, '#ffffff');
   }
   put(g, 53, cy - 4, edge);
   eye(g, 44, cy - 6, 3, 4);
@@ -6051,9 +6077,11 @@ function charhideShell(ctx: Ctx): void {
   const mid = mix(p.body, p.dark, 0.3);
   const heat = lighten(p.accent, 0.15);
   const edge = mix(p.dark, INK, 0.55);
-  // Four thick legs, hunched, so the stance is not Cragjaw's.
-  for (const [x, k] of [[16, -2], [23, 2], [35, -2], [42, 2]] as [number, number][]) {
-    poly(g, [[x, cy + 8], [x + 5, cy + 8], [x + 5 + k, ground - 1], [x + k, ground - 1]], mix(p.dark, INK, 0.3));
+  // Four thick legs, hunched, so the stance is not Cragjaw's; warm mid-dark not near-black, so they
+  // show against the ground at 1x.
+  for (const [x, k] of [[14, -2], [22, 2], [36, -2], [44, 2]] as [number, number][]) {
+    poly(g, [[x, cy + 8], [x + 6, cy + 8], [x + 6 + k, ground - 1], [x + k, ground - 1]], mix(mid, p.dark, 0.35));
+    rect(g, x + k, ground - 2, 6, 2, edge);
   }
   // Six shell plates in two rows, each overlapping the one below, seams bright.
   const plates: [number, number, number, number][] = [
@@ -6064,10 +6092,15 @@ function charhideShell(ctx: Ctx): void {
     const [x, y, w, h] = plates[i];
     emberPlate(g, x, y, w, h, i % 2 === 0 ? mid : lighten(mid, 0.07), edge, heat);
   }
-  // The head: low, under the front plate, with a short jaw. No open flame.
-  poly(g, [[44, cy + 2], [50, cy + 4], [49, cy + 9], [44, cy + 10]], mid);
-  rect(g, 46, cy + 5, 2, 2, heat);
-  rect(g, 45, cy + 3, 4, 1, INK);
+  // 0.76.278: the head was a 4 px nub tucked under the front plate and the legs were near-black, so at
+  // 1x the shell read as a green box with a red dot. A broad head now pushes out past the shell with a
+  // big eye, brow and jaw; four lighter legs anchor it; still a shell beast, not a box.
+  poly(g, [[43, cy + 1], [51, cy + 1], [55, cy + 5], [53, cy + 10], [44, cy + 10]], mid);
+  poly(g, [[44, cy + 2], [50, cy + 2], [52, cy + 5], [43, cy + 5]], lighten(mid, 0.08));
+  eye(g, 47, cy + 3, 4, 4, heat);
+  thickLine(g, 46, cy + 2, 51, cy + 1, 1, edge);
+  poly(g, [[54, cy + 6], [56, cy + 8], [53, cy + 9]], heat);
+  rect(g, 45, cy + 8, 8, 1, edge);
   rect(g, 13, ground - 1, 38, 1, edge);
   void frame;
   ctx.geo = { cx: 31, cy, rx: 17, ry: 11, hx: 47, hy: cy + 5, hr: 5, legTop: cy + 8, ground };
@@ -6475,42 +6508,50 @@ function stormcrowHeavy(ctx: Ctx): void {
   const pale = p.belly;
   const slate = mix(p.accent2, INK, 0.35);
   const edge = mix(p.dark, INK, 0.55);
-  // Long flat wings, level and broad, each with a barbed trailing edge.
+  // 0.76.278: the heavy wings were level slabs and the head sat below them, so at 1x the bird read as
+  // a blue box. The wings now sweep up at the tips, the head and hooked beak stand clear above the
+  // shoulders, and the tail fan opens low behind: a spread-winged storm crow, still low and heavy.
   for (const dir of [-1, 1] as number[]) {
-    poly(g, [[31, cy - 6], [31 + dir * 24, cy - 4], [31 + dir * 23, cy + 4], [31, cy + 4]], dir < 0 ? mid : lighten(mid, 0.08));
-    thickLine(g, 31, cy - 6, 31 + dir * 24, cy - 4, 1, edge);
+    poly(g, [[31, cy - 2], [31 + dir * 24, cy - 12], [31 + dir * 23, cy - 4], [31 + dir * 12, cy + 2], [31, cy + 3]], dir < 0 ? mid : lighten(mid, 0.08));
+    thickLine(g, 31, cy - 2, 31 + dir * 24, cy - 12, 1, edge);
     for (let i = 1; i <= 4; i++) {
-      const px = Math.round(31 + dir * 24 * (i / 5));
-      poly(g, [[px, cy + 3], [px + dir * 3, cy + 4], [px + dir * 2, cy + 7]], pale);
-      thickLine(g, px, cy + 3, px + dir * 3, cy + 4, 1, edge);
+      const t = i / 5;
+      const px = Math.round(31 + dir * 23 * t);
+      const py = Math.round(cy + 3 - 7 * t);
+      poly(g, [[px, py], [px + dir * 3, py + 2], [px + dir * 2, py + 5]], pale);
+      thickLine(g, px, py, px + dir * 3, py + 2, 1, edge);
     }
   }
-  // Wide low back with slate shoulders: two slabs, no crown.
+  // Wide back with slate shoulders: two slabs, no crest on the crown.
   poly(g, [[22, cy + 6], [24, cy - 4], [30, cy - 8], [38, cy - 7], [43, cy + 1], [41, cy + 8], [25, cy + 10]], mid);
   rect(g, 26, cy - 6, 5, 3, slate);
   rect(g, 34, cy - 6, 6, 3, slate);
   thickLine(g, 26, cy - 6, 31, cy - 6, 1, edge);
   thickLine(g, 34, cy - 6, 40, cy - 6, 1, edge);
-  // Low head in front of the shoulders, no crest above the skull.
-  poly(g, [[42, cy - 4], [49, cy - 2], [48, cy + 3], [42, cy + 5]], mid);
-  poly(g, [[48, cy - 1], [53, cy + 1], [49, cy + 3]], mix(p.accent, INK, 0.25));
-  rect(g, 44, cy - 2, 2, 2, pale);
-  put(g, 45, cy - 1, '#ffffff');
-  rect(g, 43, cy - 4, 4, 1, INK);
-  // Swept tail: a flat fan of five barbs behind.
-  for (let i = 0; i < 5; i++) {
-    const bx = 22 - i;
-    poly(g, [[bx, cy + 4 + i], [bx - 7, cy + 7 + i], [bx - 5, cy + 10 + i]], i % 2 === 0 ? pale : lighten(mid, 0.1));
-    thickLine(g, bx, cy + 5 + i, bx - 6, cy + 8 + i, 1, edge);
+  // Swept tail: a fan of four broad barbs low behind the left wing.
+  for (let i = 0; i < 4; i++) {
+    const ty = cy + 2 + i * 2;
+    poly(g, [[24, ty], [10 - i, ty + 4 + i], [13, ty + 8 + i]], i % 2 === 0 ? pale : lighten(mid, 0.1));
+    thickLine(g, 24, ty + 1, 11 - i, ty + 5 + i, 1, edge);
   }
+  // The head: raised clear above the shoulders on a short neck, with a big hooked beak and eye.
+  poly(g, [[38, cy - 3], [42, cy - 10], [48, cy - 13], [53, cy - 11], [53, cy - 6], [46, cy - 4], [41, cy + 1]], mid);
+  ellipse(g, 48, cy - 10, 6, 5, mid);
+  rect(g, 46, cy - 13, 8, 2, slate);
+  poly(g, [[52, cy - 11], [60, cy - 9], [57, cy - 5], [51, cy - 6]], mix(p.accent, INK, 0.25));
+  thickLine(g, 52, cy - 11, 60, cy - 9, 1, edge);
+  rect(g, 48, cy - 11, 4, 4, pale);
+  rect(g, 50, cy - 10, 2, 2, INK);
+  put(g, 49, cy - 11, '#ffffff');
+  rect(g, 45, cy - 13, 7, 1, INK);
   // Two thick legs and hooked talons.
   for (const x of [28, 37]) {
     rect(g, x, cy + 8, 3, ground - cy - 8, mix(p.dark, mid, 0.3));
     poly(g, [[x - 2, ground - 3], [x + 4, ground - 3], [x + 2, ground - 1], [x - 1, ground - 1]], pale);
   }
-  rect(g, 16, ground - 1, 34, 1, edge);
+  rect(g, 14, ground - 1, 38, 1, edge);
   void frame;
-  ctx.geo = { cx: 31, cy, rx: 20, ry: 11, hx: 48, hy: cy - 1, hr: 5, legTop: cy + 8, ground };
+  ctx.geo = { cx: 33, cy, rx: 22, ry: 12, hx: 48, hy: cy - 10, hr: 7, legTop: cy + 8, ground };
 }
 
 /** Breezlet: the smallest thing in the dex. One barb, one curl of the leading edge, and a
@@ -16507,11 +16548,16 @@ function nudgeOutline(name: string, g: Grid): void {
     paint(polyPts([[69, 27], [82, 24], [83, 31], [70, 34]]), '#43485f');
   }
   if (name === 'Sootling') {
-    // 0.76.274: "A soot pup that leaves a smudge where it sleeps." A plume of grey smoke now rises off its
-    // back and curls up to the right, so the dark pup reads as a soot sprite beside Vinesque's flat coil top.
-    for (const [sx, sy, sr] of [[72, 22, 7], [79, 13, 7], [87, 7, 6], [90, 17, 4]] as [number, number, number][]) addPart(discPts(sx, sy, sr, sr), '#6e7f96', '#050408');
-    for (const [sx, sy, sr] of [[72, 22, 7], [79, 13, 7], [87, 7, 6]] as [number, number, number][]) paint(discPts(sx - 1, sy - 2, sr - 3, Math.max(1, sr - 4)), '#b8c5c9');
-    for (const [sx, sy] of [[70, 28], [77, 19], [85, 12]] as [number, number][]) put(g, sx, sy, '#43485f');
+    // 0.76.278: "A soot pup that leaves a smudge where it sleeps." The old plume discs sat on the right
+    // ear and read as a pale head tuft. The pup is scaled to 76% around its ground line to open the top
+    // and right, and the plume now rises from the rump outside the ear line, clear of the head, then
+    // curls left above the crown. Grey mid puffs, pale cores, ink edge, like smoke and not fur.
+    resize(0.76, 0.76);
+    for (const [sx, sy, sr] of [[74, 54, 4.5], [80, 47, 4.5], [86, 39, 5], [89, 30, 5.5], [88, 20, 5.5], [84, 11, 5.5], [75, 7, 5], [67, 10, 4]] as [number, number, number][]) addPart(discPts(sx, sy, sr, sr), '#6e7f96', '#050408');
+    for (const [sx, sy, sr] of [[74, 54, 4.5], [80, 47, 4.5], [86, 39, 5], [89, 30, 5.5], [88, 20, 5.5], [84, 11, 5.5], [75, 7, 5], [67, 10, 4]] as [number, number, number][]) paint(discPts(sx - 1, sy - 2, Math.max(1, sr - 2.5), Math.max(1, sr - 3.5)), '#b8c5c9');
+    paint(discPts(88, 19, 2, 2), '#ffffff');
+    paint(discPts(74, 5, 1.5, 1.5), '#ffffff');
+    for (const [sx, sy] of [[72, 56], [78, 49], [84, 41], [87, 32]] as [number, number][]) put(g, sx, sy, '#43485f');
   }
   if (name === 'Ashling') {
     // 0.76.274: "A small ash imp that sits in the banked coals." It was a plain dark oval imp with the same
@@ -17929,9 +17975,18 @@ function grimletTeeth(ctx: Ctx): void {
   poly(g, [[26, cy + 6], [30, cy - 4], [36, cy - 4], [40, cy + 6], [39, cy + 14], [27, cy + 14]], fill);
   shadowRim(g, [[26, cy + 6], [30, cy - 4], [36, cy - 4], [40, cy + 6]], rim);
   rect(g, 22, cy + 7, 4, 6, fill);
-  thickLine(g, 40, cy + 8, 46, cy + 4, 2, fill);
-  thickLine(g, 46, cy + 4, 45, cy + 9, 1, fill);
-  put(g, 45, cy + 3, rim);
+  // 0.76.278: "Reads the last page of every book first." The hooked arm is replaced by a big open
+  // book held out at the right, 21 x 18 px at 1x, cream pages and a dark spine. Hollowling has ribs
+  // and two hanging arms; Grimlet now has a book, so the two hooded Gloom imps are different animals.
+  thickLine(g, 39, cy + 7, 44, cy + 8, 2, fill);
+  poly(g, [[39, cy + 5], [47, cy + 2], [55, cy + 5], [55, cy + 16], [47, cy + 14], [39, cy + 16]], fill);
+  poly(g, [[40, cy + 6], [47, cy + 4], [47, cy + 13], [40, cy + 15]], bone);
+  poly(g, [[47, cy + 4], [54, cy + 6], [54, cy + 15], [47, cy + 13]], rim);
+  rect(g, 47, cy + 4, 1, 9, fill);
+  rect(g, 42, cy + 9, 4, 1, fill);
+  rect(g, 49, cy + 9, 4, 1, fill);
+  rect(g, 40, cy + 15, 3, 2, rim);
+  put(g, 42, cy + 16, fill);
   // Three bone teeth, counted, in a dark mouth. One row of INK between the teeth and the face keeps
   // them apart at 1x (0.76.183).
   rect(g, 29, cy + 9, 8, 3, mix(p.dark, INK, 0.7));
@@ -18457,20 +18512,35 @@ function veOakenby(ctx: Ctx): void {
   // 0.76.273: "A knee-high sapling on two legs with a hollow belly and a stolen acorn rattling in it."
   // A tall leader now grows up off the crown with two side twigs, and the stolen acorn hangs from it, so
   // the silhouette is a sapling with a leader, not a round crown beside Monolith's block.
-  // 0.76.274: the leader was a 2 px stick with a pale square. It is now a 5 px leader with leaves and a
-  // stolen acorn that reads as an acorn: a dark cap over a pale nut.
+  // 0.76.278: the hanging acorn was a 7 x 13 unit sliver against the leaves. It is now a broad
+  // 14 x 19 unit acorn on a clean side branch, held clear of the crown at the right edge: dark cap,
+  // golden nut with a warm highlight, so the stolen acorn is the second read at 1x.
   thickLine(g, cx + 4, cy - 8, cx + 7, cy - 19, 5, bark.base);
-  thickLine(g, cx + 7, cy - 19, cx + 10, cy - 29, 4, bark.base);
-  thickLine(g, cx + 7, cy - 19, cx + 15, cy - 24, 4, bark.base);
+  thickLine(g, cx + 7, cy - 19, cx + 10, cy - 31, 4, bark.base);
+  thickLine(g, cx + 7, cy - 19, cx + 19, cy - 23, 4, bark.base);
   thickLine(g, cx + 5, cy - 9, cx + 8, cy - 18, 1, bark.dark);
-  for (const [lx, ly, dx, dy] of [[cx + 6, cy - 15, -5, -2], [cx + 8, cy - 23, 5, -2], [cx + 11, cy - 28, -4, -3], [cx + 14, cy - 24, 4, -3]] as [number, number, number, number][]) {
+  rect(g, cx + 19, cy - 25, 2, 5, bark.dark);
+  for (const [lx, ly, dx, dy] of [[cx + 6, cy - 15, -5, -2], [cx + 8, cy - 23, 5, -2], [cx + 11, cy - 28, -4, -3], [cx + 15, cy - 26, 2, -4]] as [number, number, number, number][]) {
     poly(g, [[lx, ly], [lx + dx, ly + dy], [lx + 2, ly + 1]], VE_GREEN.base);
     put(g, lx + dx, ly + dy, VE_GREEN.lit);
   }
-  poly(g, [[cx + 15, cy - 23], [cx + 22, cy - 23], [cx + 21, cy - 17], [cx + 16, cy - 17]], VE_STONE.dark);
-  poly(g, [[cx + 16, cy - 17], [cx + 21, cy - 17], [cx + 20, cy - 10], [cx + 17, cy - 10]], VE_CREAM.base);
-  put(g, cx + 17, cy - 16, VE_CREAM.lit);
-  rect(g, cx + 17, cy - 9, 4, 1, INK);
+  // The acorn: a wide dark cap with a jagged rim over a golden nut that tapers to a dark point.
+  poly(g, [[cx + 13, cy - 17], [cx + 14, cy - 21], [cx + 18, cy - 23], [cx + 23, cy - 23], [cx + 26, cy - 21], [cx + 27, cy - 17], [cx + 25, cy - 16], [cx + 15, cy - 16]], '#3f3b28');
+  poly(g, [[cx + 15, cy - 21], [cx + 18, cy - 22], [cx + 22, cy - 22], [cx + 20, cy - 19], [cx + 15, cy - 19]], '#776a4e');
+  poly(g, [[cx + 15, cy - 16], [cx + 25, cy - 16], [cx + 24, cy - 10], [cx + 21, cy - 5], [cx + 17, cy - 9], [cx + 14, cy - 12]], '#cd7e3f');
+  poly(g, [[cx + 16, cy - 15], [cx + 19, cy - 15], [cx + 19, cy - 9], [cx + 17, cy - 11]], '#e7cc9b');
+  poly(g, [[cx + 22, cy - 15], [cx + 24, cy - 15], [cx + 23, cy - 10], [cx + 21, cy - 7]], '#b4552a');
+  thickLine(g, cx + 15, cy - 16, cx + 14, cy - 12, 1, INK);
+  thickLine(g, cx + 14, cy - 12, cx + 17, cy - 9, 1, INK);
+  thickLine(g, cx + 17, cy - 9, cx + 21, cy - 5, 1, INK);
+  thickLine(g, cx + 21, cy - 5, cx + 24, cy - 10, 1, INK);
+  thickLine(g, cx + 24, cy - 10, cx + 25, cy - 16, 1, INK);
+  thickLine(g, cx + 14, cy - 17, cx + 27, cy - 17, 1, INK);
+  thickLine(g, cx + 13, cy - 17, cx + 14, cy - 21, 1, INK);
+  thickLine(g, cx + 14, cy - 21, cx + 18, cy - 23, 1, INK);
+  thickLine(g, cx + 18, cy - 23, cx + 23, cy - 23, 1, INK);
+  thickLine(g, cx + 23, cy - 23, cx + 26, cy - 21, 1, INK);
+  thickLine(g, cx + 26, cy - 21, cx + 27, cy - 17, 1, INK);
   // Two short arms at the shoulders.
   for (const dir of [-1, 1] as const) {
     thickLine(g, cx + dir * 7, cy - 1, cx + dir * 12, cy + 3, 2, bark.dark);
