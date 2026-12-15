@@ -50,439 +50,835 @@ export function propGrid(kind: DecorKind): Grid {
   switch (kind) {
     case 'barrel': {
       shadow(8, 14, 6, 1);
-      rect(g, 3, 4, 10, 10, '#8a5a32');
-      rect(g, 3, 4, 7, 10, '#9c6a3d');
-      rect(g, 2, 6, 12, 2, '#4a3b33');
-      rect(g, 2, 10, 12, 2, '#4a3b33');
-      rect(g, 2, 6, 12, 1, '#77675b');
-      rect(g, 2, 10, 12, 1, '#77675b');
+      // Bulging staved barrel with two iron hoop bands and a pale lid.
+      rect(g, 4, 3, 8, 2, '#8a5a32');
+      rect(g, 3, 4, 10, 2, '#9c6a3d');
+      rect(g, 2, 6, 12, 5, '#9c6a3d');
+      rect(g, 3, 11, 10, 2, '#8a5a32');
+      rect(g, 4, 13, 8, 1, '#6b4326');
       ellipse(g, 8, 4, 5, 2, '#b9854e');
       ellipse(g, 8, 4, 3, 1, '#d3a162');
-      for (const x of [4, 7, 10, 13]) rect(g, x, 5, 1, 9, '#6b4326');
-      put(g, 12, 7, '#d3a162');
-      put(g, 4, 12, '#d3a162');
+      put(g, 6, 3, '#e0bc82');
+      // Lit left staves and shaded right staves.
+      rect(g, 4, 8, 2, 3, '#b9854e');
+      rect(g, 11, 8, 2, 3, '#7c5a38');
+      for (const x of [6, 9, 12]) rect(g, x, 8, 1, 3, '#6b4326');
+      // Iron hoops.
+      rect(g, 2, 6, 12, 2, '#565e57');
+      rect(g, 2, 11, 10, 1, '#4d594f');
+      rect(g, 3, 6, 4, 1, '#969f86');
+      rect(g, 3, 11, 3, 1, '#969f86');
+      rect(g, 2, 7, 12, 1, '#3a3a35');
       break;
     }
     case 'crate': {
       shadow(8, 15, 7, 1);
-      rect(g, 2, 4, 12, 10, '#9a7448');
-      rect(g, 2, 4, 12, 1, '#b28a5a');
-      rect(g, 2, 13, 12, 1, '#6b4a2a');
-      for (const x of [4, 7, 10, 13]) rect(g, x, 5, 1, 8, '#7c5a38');
-      rect(g, 2, 8, 12, 1, '#4a3120');
-      rect(g, 3, 5, 2, 3, '#b28a5a');
-      rect(g, 3, 12, 2, 1, '#6b4a2a');
-      put(g, 12, 5, '#d3a162');
-      put(g, 4, 12, '#d3a162');
-      break;
-    }
-    // 0.76.228: a low stone row: three moor stones on one shared shadow, in the road's own rock greys. Sits on the
-    // bay's edge so the wide spot reads as a place with an end.
-    // 0.76.231: the far moor's gate is two tiles across the road. A post over the road at (28,9), and a bar across the
-    // lane below it at (28,10) with a latch, so it reads as a gate that is shut and could be opened.
-    // 0.76.232: a square post with a shoulder. The capped column read as a hinge plate; a plain square with one
-    // shoulder step reads as a post holding a gate.
-    case 'gate_post': {
-      shadow(8, 25, 5, 1);
-      const post = '#6b6152';
-      const lit = '#8a7f6c';
-      const dark = '#463f35';
-      // The post, square and straight, four pixels wide.
-      rect(g, 6, 8, 4, 18, post);
-      rect(g, 6, 8, 1, 18, lit);
-      rect(g, 9, 8, 1, 18, dark);
-      // 0.76.233: the shoulder sits to one side, not across the post, so the two do not read as a plus.
-      rect(g, 7, 12, 6, 3, post);
-      rect(g, 7, 12, 6, 1, lit);
-      rect(g, 7, 14, 6, 1, dark);
-      // A stone footing so it stands on the moor.
-      rect(g, 5, 24, 6, 2, '#57503f');
-      break;
-    }
-    case 'gate_bar': {
-      shadow(8, 14, 7, 1);
-      const bar = '#6b6152';
-      const barLit = '#8a7f6c';
-      const barDark = '#463f35';
-      // The bar across the road, meeting the post above.
-      rect(g, 0, 6, 16, 4, bar);
-      rect(g, 0, 6, 16, 1, barLit);
-      rect(g, 0, 9, 16, 1, barDark);
-      // Two braces down to the ground.
-      rect(g, 2, 10, 2, 4, bar);
-      rect(g, 12, 10, 2, 4, bar);
-      // A latch on the near side, in a warm metal.
-      rect(g, 7, 10, 2, 3, '#8a6a3a');
-      rect(g, 8, 11, 2, 1, '#e8c46a');
-      break;
-    }
-    case 'stone_row': {
-      shadow(8, 15, 6, 1);
-      const rock = '#8b887f';
-      const rockLit = '#a9a69c';
-      const rockDark = '#5f5c54';
-      // Three low moor stones, each with its own lit top and dark foot, so they read as stones and not a bench.
-      rect(g, 2, 11, 4, 4, rock);
-      rect(g, 2, 11, 4, 1, rockLit);
-      rect(g, 2, 14, 4, 1, rockDark);
-      rect(g, 7, 9, 5, 6, rock);
-      rect(g, 7, 9, 5, 1, rockLit);
-      rect(g, 7, 14, 5, 1, rockDark);
-      rect(g, 12, 12, 3, 3, rock);
-      rect(g, 12, 12, 3, 1, rockLit);
-      rect(g, 12, 14, 3, 1, rockDark);
+      // Slatted wooden crate: pale top rail, three front slats, dark gaps, corner battens and nails.
+      rect(g, 2, 3, 12, 11, '#9a7448');
+      rect(g, 2, 3, 12, 2, '#c49a62');
+      rect(g, 2, 3, 12, 1, '#e0bc82');
+      rect(g, 2, 5, 1, 8, '#b28a5a');
+      rect(g, 13, 5, 1, 8, '#7c5a38');
+      rect(g, 3, 5, 10, 2, '#b28a5a');
+      rect(g, 3, 5, 10, 1, '#d3a162');
+      rect(g, 3, 7, 10, 1, '#5a3a22');
+      rect(g, 3, 8, 10, 2, '#a17d57');
+      rect(g, 3, 8, 10, 1, '#c49a62');
+      rect(g, 3, 10, 10, 1, '#5a3a22');
+      rect(g, 3, 11, 10, 2, '#9a7448');
+      rect(g, 3, 11, 10, 1, '#b9854e');
+      rect(g, 3, 13, 10, 1, '#5a3a22');
+      rect(g, 3, 5, 2, 8, '#8a5a32');
+      rect(g, 3, 5, 1, 8, '#b9854e');
+      rect(g, 11, 5, 2, 8, '#8a5a32');
+      rect(g, 11, 5, 1, 8, '#b9854e');
+      for (const y of [6, 9, 12]) {
+        put(g, 3, y, '#e0bc82');
+        put(g, 12, y, '#e0bc82');
+      }
+      put(g, 4, 4, '#e0bc82');
+      put(g, 9, 4, '#e0bc82');
       break;
     }
     case 'bench': {
       shadow(8, 15, 7, 1);
-      // Painted slat back, a warm seat, and dark iron legs read apart from fences.
-      const green = '#5d6b5a';
-      const greenLit = '#7d8b72';
-      rect(g, 2, 4, 12, 1, greenLit);
-      rect(g, 2, 6, 12, 1, green);
-      rect(g, 2, 8, 12, 1, greenLit);
-      for (const x of [3, 6, 9, 12]) rect(g, x, 5, 1, 3, green);
+      // Painted green slat back, warm wood seat and dark iron armrests.
+      rect(g, 2, 4, 12, 2, '#7d8b72');
+      rect(g, 2, 4, 12, 1, '#969f86');
+      rect(g, 2, 5, 12, 1, '#5d6b5a');
+      rect(g, 2, 7, 12, 2, '#5d6b5a');
+      rect(g, 2, 7, 12, 1, '#7d8b72');
+      for (const x of [4, 8, 12]) rect(g, x, 4, 1, 5, '#4d594f');
       rect(g, 1, 9, 14, 2, '#9a7448');
-      rect(g, 1, 9, 14, 1, '#c49a62');
+      rect(g, 1, 9, 14, 1, '#e0bc82');
+      rect(g, 2, 11, 12, 1, '#5a3a22');
+      // Armrests curl out on both sides.
+      rect(g, 1, 7, 2, 2, '#5d6b5a');
+      rect(g, 13, 7, 2, 2, '#5d6b5a');
+      put(g, 1, 7, '#969f86');
+      put(g, 13, 7, '#7d8b72');
       rect(g, 2, 11, 2, 3, '#3a3a35');
       rect(g, 12, 11, 2, 3, '#3a3a35');
-      rect(g, 2, 13, 2, 1, '#262622');
-      rect(g, 12, 13, 2, 1, '#262622');
-      rect(g, 0, 8, 2, 2, green);
-      rect(g, 14, 8, 2, 2, green);
+      rect(g, 1, 13, 2, 1, '#3a3a35');
+      rect(g, 13, 13, 2, 1, '#3a3a35');
+      put(g, 2, 11, '#7b7a75');
+      put(g, 12, 11, '#7b7a75');
       break;
     }
     case 'planter': {
       shadow(8, 14, 6, 1);
-      rect(g, 3, 9, 10, 5, '#8a5a32');
-      rect(g, 3, 9, 10, 1, '#b28a5a');
-      rect(g, 2, 12, 12, 2, '#6b4a2a');
-      for (let i = 0; i < 5; i++) {
-        const x = 4 + i * 2;
-        rect(g, x, 6, 1, 3, '#4c7a3d');
-        put(g, x - 1, 6, '#7dbb5b');
-        put(g, x + 1, 5, i % 2 ? '#ffd9e6' : '#ffe9a8');
-        put(g, x, 4, i % 2 ? '#f4b8cf' : '#f2d37a');
+      // Wooden trough brimming with leaves and bright flowers.
+      rect(g, 2, 9, 12, 5, '#9c6a3d');
+      rect(g, 2, 9, 12, 1, '#c49a62');
+      rect(g, 2, 10, 12, 1, '#5a3a22');
+      rect(g, 3, 11, 10, 3, '#9c6a3d');
+      for (const x of [5, 8, 11]) rect(g, x, 11, 1, 3, '#5a3a22');
+      put(g, 3, 11, '#c49a62');
+      rect(g, 4, 12, 2, 1, '#5a3a22');
+      rect(g, 10, 12, 2, 1, '#5a3a22');
+      // Foliage mound.
+      rect(g, 3, 7, 10, 2, '#4c7a3d');
+      rect(g, 2, 8, 12, 1, '#4c7a3d');
+      rect(g, 4, 6, 3, 2, '#5f8a4a');
+      rect(g, 8, 6, 3, 2, '#5f8a4a');
+      put(g, 2, 8, '#7dbb5b');
+      put(g, 5, 6, '#7dbb5b');
+      put(g, 10, 7, '#7dbb5b');
+      // Flowers: pink and yellow with bright highlights.
+      rect(g, 4, 3, 2, 2, '#f4b8cf');
+      put(g, 4, 3, '#ffd9e6');
+      put(g, 5, 4, '#c98b3f');
+      rect(g, 8, 2, 2, 2, '#f2d37a');
+      put(g, 8, 2, '#ffe9a8');
+      put(g, 9, 3, '#c98b3f');
+      rect(g, 11, 4, 2, 2, '#f4b8cf');
+      put(g, 11, 4, '#ffd9e6');
+      put(g, 12, 5, '#c98b3f');
+      put(g, 6, 5, '#ffe9a8');
+      put(g, 10, 3, '#ffe9a8');
+      put(g, 3, 5, '#7dbb5b');
+      break;
+    }
+    case 'gate_post': {
+      shadow(8, 25, 5, 1);
+      // Weathered square gate post with a cap, iron bands, a side hinge shoulder and a stone footing.
+      const post = '#6c5e53';
+      const lit = '#a09580';
+      const dark = '#443a36';
+      rect(g, 7, 1, 2, 1, dark);
+      rect(g, 6, 2, 4, 1, post);
+      rect(g, 5, 3, 6, 1, post);
+      put(g, 5, 3, lit);
+      rect(g, 5, 4, 6, 20, post);
+      rect(g, 5, 4, 2, 20, lit);
+      rect(g, 8, 4, 1, 20, '#8f8b82');
+      rect(g, 9, 4, 2, 20, dark);
+      for (const y of [8, 17]) {
+        rect(g, 5, y, 6, 2, '#3a3a35');
+        put(g, 5, y, '#7b7a75');
+        put(g, 6, y + 1, '#7b7a75');
+        put(g, 9, y + 1, '#171412');
       }
-      rect(g, 3, 10, 10, 1, '#d3a162');
+      // Side shoulder bracket with hinge pin and ring.
+      rect(g, 10, 11, 4, 2, dark);
+      rect(g, 10, 11, 4, 1, lit);
+      rect(g, 12, 13, 3, 2, '#3a3a35');
+      put(g, 13, 13, '#7b7a75');
+      put(g, 12, 14, '#171412');
+      // Stone footing.
+      rect(g, 4, 24, 8, 2, '#5d5a52');
+      rect(g, 4, 24, 8, 1, '#8f8b82');
+      rect(g, 6, 23, 4, 1, '#77736a');
+      put(g, 6, 23, '#ada89c');
+      break;
+    }
+    case 'gate_bar': {
+      shadow(8, 15, 7, 1);
+      // Heavy barred gate: thick beam, iron bands, two braces and a brass lock.
+      const bar = '#6c5e53';
+      const lit = '#a09580';
+      const dark = '#443a36';
+      rect(g, 1, 5, 14, 4, bar);
+      rect(g, 1, 5, 14, 1, lit);
+      rect(g, 1, 8, 14, 1, dark);
+      for (const x of [5, 9]) rect(g, x, 6, 1, 2, dark);
+      rect(g, 2, 5, 2, 4, '#3a3a35');
+      rect(g, 11, 5, 2, 4, '#3a3a35');
+      put(g, 2, 5, '#7b7a75');
+      put(g, 11, 5, '#7b7a75');
+      put(g, 3, 8, '#171412');
+      put(g, 12, 8, '#171412');
+      // Braces to the ground.
+      rect(g, 3, 9, 2, 5, bar);
+      rect(g, 3, 9, 1, 5, lit);
+      rect(g, 11, 9, 2, 5, bar);
+      rect(g, 11, 9, 1, 5, lit);
+      rect(g, 2, 13, 4, 1, dark);
+      rect(g, 10, 13, 4, 1, dark);
+      // Brass latch and padlock.
+      rect(g, 12, 9, 2, 3, '#d9b23a');
+      rect(g, 11, 9, 1, 1, '#f0c46a');
+      put(g, 12, 9, '#fff0b0');
+      put(g, 13, 11, '#fff0b0');
+      put(g, 12, 10, '#7a2e28');
+      break;
+    }
+    case 'stone_row': {
+      shadow(8, 15, 6, 1);
+      const rock = '#8f8b82';
+      const lit = '#b9b3a2';
+      const hi = '#c2bdb5';
+      const dark = '#5d5a52';
+      // Left low stone.
+      ellipse(g, 4, 13, 3, 2, rock);
+      rect(g, 2, 11, 4, 1, lit);
+      put(g, 2, 11, hi);
+      rect(g, 2, 14, 5, 1, dark);
+      // Tall centre standing stone.
+      rect(g, 8, 7, 2, 1, rock);
+      rect(g, 7, 8, 4, 1, rock);
+      rect(g, 6, 9, 5, 5, rock);
+      rect(g, 7, 8, 1, 1, hi);
+      rect(g, 6, 9, 1, 5, lit);
+      rect(g, 10, 9, 1, 5, dark);
+      rect(g, 7, 14, 4, 1, dark);
+      put(g, 8, 11, '#5f8a4a');
+      put(g, 9, 12, '#4c7a3d');
+      put(g, 9, 10, hi);
+      // Right small stone.
+      rect(g, 11, 11, 4, 3, rock);
+      rect(g, 12, 10, 2, 1, rock);
+      rect(g, 11, 11, 2, 1, lit);
+      put(g, 13, 11, hi);
+      rect(g, 11, 14, 4, 1, dark);
+      put(g, 14, 13, dark);
       break;
     }
     case 'lamp': {
-      // 0.76.191: 26 rows, so the head sits at head height against a 32-row person. Same tones as before.
-      shadow(8, base, 4, 1);
-      // The post is two segments with a hand collar between them: the same tonal step the 16-row lamp had,
-      // so the light pass derives no new tone from the longer shape.
-      rect(g, 7, 17, 2, 8, '#3a2d24');
-      rect(g, 8, 17, 1, 8, '#7a5a3a');
-      rect(g, 5, 16, 6, 1, '#4a3b33');
-      rect(g, 7, 11, 2, 5, '#3a2d24');
-      rect(g, 8, 11, 1, 5, '#7a5a3a');
-      rect(g, 5, base - 1, 6, 1, '#3a2d24');
-      rect(g, 4, 10, 8, 1, '#4a3b33');
-      rect(g, 5, 4, 6, 6, '#4a3b33');
-      rect(g, 6, 5, 4, 4, '#f0c46a');
-      rect(g, 7, 6, 2, 2, '#fff0b0');
-      rect(g, 4, 3, 8, 1, '#2a1f18');
-      rect(g, 6, 1, 4, 2, '#2a1f18');
-      put(g, 8, 0, '#f0c46a');
-      put(g, 5, 13, '#d7b25d');
-      put(g, 10, 13, '#d7b25d');
+      // Lit town lamp: broad glowing lantern cage, iron hood, slim post and stepped foot.
+      shadow(8, base, 5, 1);
+      rect(g, 7, 1, 2, 1, '#d9b23a');
+      rect(g, 6, 2, 4, 1, '#3a2d24');
+      rect(g, 4, 3, 8, 1, '#3a2d24');
+      rect(g, 3, 4, 10, 1, '#2a1f18');
+      rect(g, 4, 5, 8, 6, '#4a3b33');
+      rect(g, 5, 6, 6, 4, '#f0c46a');
+      rect(g, 6, 6, 4, 3, '#fff0b0');
+      rect(g, 5, 6, 1, 4, '#f2d37a');
+      rect(g, 10, 6, 1, 4, '#f2d37a');
+      rect(g, 7, 6, 1, 4, '#4a3b33');
+      rect(g, 6, 9, 4, 1, '#f0c46a');
+      rect(g, 4, 11, 8, 1, '#3a2d24');
+      rect(g, 5, 11, 6, 1, '#8a6a3f');
+      rect(g, 7, 12, 2, 11, '#3a2d24');
+      rect(g, 7, 12, 1, 11, '#7a5a3a');
+      rect(g, 6, 15, 4, 1, '#4a3b33');
+      rect(g, 6, 20, 4, 1, '#4a3b33');
+      rect(g, 5, 23, 6, 2, '#3a2d24');
+      rect(g, 4, 25, 8, 1, '#2a1f18');
+      put(g, 5, 23, '#7a5a3a');
+      put(g, 6, 12, '#7a5a3a');
       break;
     }
     case 'laundry': {
-      shadow(8, 15, 7, 1);
-      rect(g, 2, 3, 1, 11, '#6b4a2a');
-      rect(g, 13, 3, 1, 11, '#6b4a2a');
-      rect(g, 2, 3, 12, 1, '#c9b99a');
-      rect(g, 2, 5, 4, 5, '#f4edde');
-      rect(g, 2, 5, 4, 1, '#ffffff');
-      rect(g, 8, 5, 4, 4, '#9fb8d6');
-      rect(g, 8, 5, 4, 1, '#c6d8ee');
-      rect(g, 3, 10, 2, 1, '#d8d2c4');
-      rect(g, 9, 9, 2, 1, '#bfd0e4');
-      put(g, 2, 10, '#f4edde');
-      put(g, 8, 9, '#9fb8d6');
+      shadow(8, 14, 7, 1);
+      // Two posts, a sagging rope, a white sheet and a blue shirt with pins.
+      rect(g, 1, 3, 2, 11, '#6b4a2a');
+      rect(g, 1, 3, 1, 11, '#9c6a3d');
+      rect(g, 13, 3, 2, 11, '#6b4a2a');
+      rect(g, 13, 3, 1, 11, '#9c6a3d');
+      rect(g, 3, 4, 3, 1, '#c9b99a');
+      rect(g, 6, 5, 4, 1, '#c9b99a');
+      rect(g, 10, 4, 3, 1, '#c9b99a');
+      // White sheet, left.
+      rect(g, 3, 5, 4, 5, '#f4edde');
+      rect(g, 3, 5, 4, 1, '#ffffff');
+      rect(g, 3, 5, 1, 5, '#ffffff');
+      rect(g, 6, 6, 1, 4, '#d8d2c4');
+      rect(g, 4, 7, 1, 3, '#d8d2c4');
+      put(g, 3, 10, '#f4edde');
+      put(g, 6, 10, '#f4edde');
+      put(g, 7, 9, '#f4edde');
+      rect(g, 5, 4, 1, 1, '#c98b3f');
+      put(g, 8, 4, '#c98b3f');
+      // Blue shirt, right.
+      rect(g, 9, 5, 4, 5, '#9fb8d6');
+      rect(g, 8, 6, 1, 2, '#9fb8d6');
+      rect(g, 13, 6, 1, 2, '#9fb8d6');
+      rect(g, 9, 5, 4, 1, '#c6d8ee');
+      rect(g, 10, 6, 1, 3, '#c6d8ee');
+      rect(g, 12, 7, 1, 3, '#8094af');
+      put(g, 11, 5, '#8094af');
+      put(g, 9, 9, '#9fb8d6');
+      put(g, 12, 9, '#9fb8d6');
+      put(g, 7, 5, '#c98b3f');
+      put(g, 10, 4, '#c98b3f');
+      break;
+    }
+    case 'well': {
+      shadow(8, 14, 7, 1);
+      // Teal-roofed stone well with posts, rope and a hanging bucket.
+      rect(g, 3, 4, 2, 7, '#6b4a2a');
+      rect(g, 3, 4, 1, 7, '#9c6a3d');
+      rect(g, 11, 4, 2, 7, '#6b4a2a');
+      rect(g, 11, 4, 1, 7, '#9c6a3d');
+      rect(g, 6, 1, 4, 1, '#5d9690');
+      rect(g, 4, 2, 8, 1, '#3d7577');
+      rect(g, 2, 3, 12, 1, '#2f5a5c');
+      rect(g, 1, 4, 14, 1, '#26343a');
+      put(g, 5, 2, '#5d9690');
+      put(g, 10, 2, '#3d7577');
+      put(g, 3, 3, '#5d9690');
+      put(g, 8, 3, '#3d7577');
+      put(g, 11, 3, '#2f5a5c');
+      put(g, 8, 4, '#c9b99a');
+      put(g, 8, 5, '#c9b99a');
+      put(g, 8, 6, '#c9b99a');
+      rect(g, 6, 7, 4, 2, '#8a5a32');
+      rect(g, 6, 7, 4, 1, '#d3a162');
+      rect(g, 7, 9, 2, 1, '#5a3a22');
+      // Stone ring.
+      ellipse(g, 8, 10, 6, 3, '#77736a');
+      rect(g, 2, 10, 12, 3, '#8f8b82');
+      ellipse(g, 8, 12, 6, 2, '#77736a');
+      rect(g, 2, 10, 12, 1, '#ada89c');
+      rect(g, 3, 11, 2, 1, '#5d5a52');
+      rect(g, 7, 11, 2, 1, '#5d5a52');
+      rect(g, 11, 11, 2, 1, '#5d5a52');
+      rect(g, 5, 13, 2, 1, '#5d5a52');
+      rect(g, 9, 13, 2, 1, '#5d5a52');
+      put(g, 2, 11, '#ada89c');
+      put(g, 13, 12, '#5d5a52');
+      // Dark mouth and water glint.
+      ellipse(g, 8, 10, 4, 2, '#26343a');
+      ellipse(g, 8, 10, 3, 1, '#3d7577');
+      put(g, 6, 10, '#5d9690');
+      put(g, 10, 11, '#2f5a5c');
       break;
     }
     case 'stall': {
       shadow(8, 15, 7, 1);
-      // Market counter with a striped awning and a few goods on top.
-      rect(g, 2, 4, 1, 11, '#5a3a22');
-      rect(g, 13, 4, 1, 11, '#5a3a22');
-      rect(g, 1, 2, 14, 3, '#b34a3a');
-      for (let x = 3; x < 14; x += 4) rect(g, x, 2, 2, 3, '#f4edde');
-      rect(g, 1, 5, 14, 1, '#7a2e28');
-      for (let x = 1; x < 15; x += 3) put(g, x, 6, '#d9b23a');
-      rect(g, 2, 9, 12, 4, '#9a7448');
-      rect(g, 1, 8, 14, 2, '#c49a62');
-      rect(g, 1, 8, 14, 1, '#e0bc82');
-      for (const x of [4, 7, 10, 13]) rect(g, x, 10, 1, 3, '#6b4a2a');
-      rect(g, 3, 7, 3, 2, '#b34a3a');
-      rect(g, 4, 6, 1, 1, '#ffd9e6');
-      rect(g, 7, 7, 3, 2, '#c98b3f');
-      rect(g, 8, 6, 1, 1, '#ffe9a8');
-      rect(g, 11, 7, 2, 2, '#4c7a3d');
-      put(g, 12, 6, '#9fd0e6');
+      // Market stall: red-and-cream striped awning with a scalloped edge, timber counter and three goods.
+      rect(g, 1, 5, 2, 9, '#5a3a22');
+      rect(g, 1, 5, 1, 9, '#8a5a32');
+      rect(g, 13, 5, 2, 9, '#5a3a22');
+      rect(g, 13, 5, 1, 9, '#8a5a32');
+      rect(g, 1, 1, 14, 1, '#7a2e28');
+      for (let x = 1; x < 15; x += 2) {
+        const red = ((x - 1) / 2) % 2 === 0;
+        const c = red ? '#b34a3a' : '#f4edde';
+        rect(g, x, 2, 2, 3, c);
+        if (red) put(g, x, 5, '#b34a3a');
+        else put(g, x + 1, 5, '#f4edde');
+      }
+      // Counter and front slats.
+      rect(g, 1, 9, 14, 4, '#8a5a32');
+      rect(g, 1, 9, 14, 2, '#c49a62');
+      rect(g, 1, 9, 14, 1, '#f2d37a');
+      rect(g, 2, 11, 12, 1, '#5a3a22');
+      for (const x of [4, 7, 10, 13]) rect(g, x, 11, 1, 3, '#5a3a22');
+      // Goods: round loaf, green apples and a yellow cheese wheel.
+      rect(g, 3, 7, 3, 2, '#c98b3f');
+      put(g, 3, 7, '#f2d37a');
+      put(g, 4, 7, '#f2d37a');
+      put(g, 4, 8, '#5a3a22');
+      ellipse(g, 8, 8, 2, 1, '#4c7a3d');
+      put(g, 7, 7, '#7dbb5b');
+      put(g, 8, 7, '#7dbb5b');
+      put(g, 9, 8, '#4c7a3d');
+      rect(g, 11, 7, 2, 2, '#f2d37a');
+      put(g, 11, 7, '#c49a62');
+      put(g, 12, 8, '#c98b3f');
       break;
     }
     case 'wick_rack': {
-      shadow(8, 15, 6, 1);
-      rect(g, 2, 2, 12, 1, '#4a3426');
-      rect(g, 2, 2, 1, 11, '#4a3426');
-      rect(g, 13, 2, 1, 11, '#4a3426');
-      for (let x = 4; x < 13; x += 3) {
-        rect(g, x, 3, 1, 5, '#c9b99a');
-        rect(g, x, 8, 1, 3, '#8a6a3f');
-        put(g, x, 8, '#e0c070');
+      shadow(8, 14, 5, 1);
+      // T-stand with four wax-dipped wicks drying from the crossbar.
+      rect(g, 5, 13, 6, 1, '#6b4a2a');
+      rect(g, 6, 12, 4, 1, '#8a5a32');
+      rect(g, 7, 5, 2, 8, '#8a5a32');
+      rect(g, 7, 5, 1, 8, '#b9854e');
+      rect(g, 2, 3, 12, 2, '#6b4a2a');
+      rect(g, 3, 3, 10, 1, '#c49a62');
+      const wicks = [
+        [2, 6],
+        [5, 5],
+        [9, 4],
+        [12, 6],
+      ] as const;
+      for (const [x, len] of wicks) {
+        put(g, x, 5, '#6b4326');
+        rect(g, x, 6, 2, len - 1, '#f2d37a');
+        put(g, x, 6, '#fff0b0');
+        put(g, x + 1, 6 + len - 2, '#c98b3f');
+        put(g, x, 5 + len, '#c98b3f');
       }
-      rect(g, 2, 12, 12, 1, '#6b4a2a');
-      put(g, 3, 13, '#d3a162');
+      put(g, 3, 13, '#b9854e');
+      put(g, 10, 5, '#f2d37a');
       break;
     }
     case 'loom': {
       shadow(8, 15, 7, 1);
+      // Upright wooden loom: stretched cream warp threads and a woven plum cloth with a check and fringe.
       rect(g, 1, 2, 2, 12, '#5a3a22');
+      rect(g, 1, 2, 1, 12, '#8a5a32');
       rect(g, 13, 2, 2, 12, '#5a3a22');
+      rect(g, 13, 2, 1, 12, '#8a5a32');
       rect(g, 1, 2, 14, 2, '#8a5a32');
-      rect(g, 1, 4, 14, 1, '#c49a62');
-      // The warp runs over a woven backing, so the gap between threads is cloth, not ink.
-      rect(g, 2, 5, 12, 6, '#6b5a49');
-      for (let x = 3; x < 14; x += 2) rect(g, x, 4, 1, 8, '#d8cfb6');
-      rect(g, 2, 11, 12, 3, '#7a4a5a');
-      rect(g, 2, 11, 12, 1, '#a87086');
-      for (let x = 3; x < 14; x += 3) put(g, x, 8, '#f4edde');
+      rect(g, 1, 2, 14, 1, '#c49a62');
+      rect(g, 2, 5, 12, 4, '#4d594f');
+      for (let x = 3; x < 14; x += 2) rect(g, x, 5, 1, 4, '#d8cfb6');
+      rect(g, 2, 9, 12, 4, '#7a3f55');
+      rect(g, 2, 9, 12, 1, '#b35a75');
+      for (let x = 4; x < 13; x += 2) put(g, x, 10, '#f4b8cf');
+      rect(g, 2, 11, 12, 1, '#5e3646');
+      for (let x = 3; x < 14; x += 2) put(g, x, 12, '#f4b8cf');
+      put(g, 4, 6, '#d8cfb6');
+      put(g, 10, 6, '#d8cfb6');
       break;
     }
     case 'net_rack': {
       shadow(8, 15, 7, 1);
+      // Draped fishing net on a rack: diamond mesh, cork floats and a blue glass buoy.
       rect(g, 1, 2, 1, 12, '#5a3a22');
       rect(g, 14, 2, 1, 12, '#5a3a22');
-      rect(g, 1, 2, 14, 1, '#c9b99a');
-      // The net hangs on a dark canvas, so the outline wraps the rack and not every knot.
-      rect(g, 2, 3, 12, 10, '#2e3b38');
-      for (let y = 4; y < 13; y += 2) {
-        for (let x = 3; x < 14; x += 3) {
-          put(g, x + (y % 4 === 0 ? 1 : 0), y, '#8fa8a0');
-          put(g, x, y + 1, '#5f7f78');
+      rect(g, 1, 2, 14, 2, '#b9854e');
+      rect(g, 1, 2, 14, 1, '#e0bc82');
+      rect(g, 2, 4, 12, 3, '#2e3b38');
+      rect(g, 3, 7, 10, 2, '#2e3b38');
+      rect(g, 4, 9, 8, 2, '#2e3b38');
+      rect(g, 5, 11, 6, 2, '#2e3b38');
+      for (let y = 5; y < 12; y++) {
+        for (let x = 2; x < 14; x++) {
+          if ((x + y) % 3 === 0 && g[y][x]) put(g, x, y, '#5f7f78');
+          if ((x + y) % 3 === 1 && g[y][x]) put(g, x, y, '#8fa8a0');
         }
       }
-      rect(g, 3, 13, 2, 1, '#4a3120');
-      put(g, 12, 12, '#d3a162');
+      // Cork floats on the top cord.
+      for (const x of [2, 6, 10, 12]) {
+        rect(g, x, 3, 2, 1, '#c98b3f');
+        put(g, x, 3, '#f2d37a');
+      }
+      // Glass buoy hanging at the right corner.
+      rect(g, 11, 11, 3, 3, '#5d9690');
+      rect(g, 12, 11, 2, 1, '#9fd0e6');
+      put(g, 12, 12, '#c6d8ee');
+      put(g, 11, 13, '#2f5a5c');
+      rect(g, 4, 13, 3, 1, '#4a3120');
+      put(g, 11, 10, '#c9b99a');
       break;
     }
     case 'brine_kettle': {
       shadow(8, 15, 6, 1);
-      ellipse(g, 8, 10, 6, 4, '#4a3b33');
-      ellipse(g, 8, 9, 5, 3, '#8a5a3a');
-      ellipse(g, 8, 8, 4, 2, '#b9854e');
-      rect(g, 3, 9, 1, 4, '#5a3a22');
-      rect(g, 12, 9, 1, 4, '#5a3a22');
-      rect(g, 2, 8, 12, 1, '#3a2d24');
-      rect(g, 6, 4, 4, 4, '#c9b99a');
-      rect(g, 7, 5, 2, 2, '#f4edde');
-      put(g, 5, 4, '#d8d2c4');
-      put(g, 11, 3, '#d8d2c4');
-      put(g, 4, 2, '#b9b3a2');
+      // Copper cauldron on iron feet with pale brine, ring handles and three small steam curls.
+      rect(g, 4, 13, 2, 1, '#3a2a1c');
+      rect(g, 10, 13, 2, 1, '#3a2a1c');
+      ellipse(g, 8, 10, 6, 4, '#8a5a3a');
+      rect(g, 2, 9, 12, 3, '#b9854e');
+      rect(g, 2, 9, 2, 4, '#d3a162');
+      rect(g, 11, 9, 2, 4, '#8a5a3a');
+      rect(g, 1, 8, 14, 1, '#4a3b33');
+      ellipse(g, 8, 8, 5, 1, '#d3a162');
+      ellipse(g, 8, 8, 4, 1, '#c6d8ee');
+      put(g, 6, 8, '#ffffff');
+      put(g, 9, 8, '#ffffff');
+      // Ring handles.
+      rect(g, 1, 8, 1, 2, '#d3a162');
+      put(g, 1, 10, '#8a5a3a');
+      rect(g, 14, 8, 1, 2, '#b9854e');
+      put(g, 14, 10, '#6b4a2a');
+      // Steam curls.
+      for (const [x, y] of [[4, 6], [5, 6], [5, 5], [6, 4], [5, 3], [4, 3]] as const) put(g, x, y, '#f4edde');
+      for (const [x, y] of [[8, 5], [9, 5], [9, 4], [8, 3]] as const) put(g, x, y, '#f4edde');
+      for (const [x, y] of [[11, 6], [12, 6], [12, 5], [11, 4], [11, 3]] as const) put(g, x, y, '#d8d2c4');
       break;
     }
     case 'assay_scale': {
       shadow(8, 15, 6, 1);
-      rect(g, 7, 8, 2, 6, '#6b5a49');
-      rect(g, 4, 13, 8, 1, '#4a3b33');
-      rect(g, 2, 5, 12, 2, '#b8964c');
-      rect(g, 7, 3, 2, 3, '#d3a162');
-      rect(g, 2, 6, 1, 3, '#c9b99a');
-      rect(g, 13, 6, 1, 3, '#c9b99a');
-      ellipse(g, 2, 9, 2, 1, '#9a968c');
-      ellipse(g, 13, 9, 2, 1, '#9a968c');
-      put(g, 2, 8, '#e0c070');
-      put(g, 13, 8, '#7dbb5b');
+      // Brass balance scale: finial, beam, chains, two hanging pans, tall post and foot.
+      rect(g, 4, 12, 8, 2, '#6b5a49');
+      rect(g, 4, 12, 8, 1, '#c2bdb5');
+      rect(g, 6, 14, 4, 1, '#4a3b33');
+      rect(g, 7, 4, 2, 8, '#7b7a75');
+      rect(g, 7, 4, 1, 8, '#c2bdb5');
+      rect(g, 7, 3, 2, 1, '#d9b23a');
+      put(g, 7, 3, '#fff0b0');
+      rect(g, 2, 5, 12, 1, '#d9b23a');
+      rect(g, 3, 5, 10, 1, '#f0c46a');
+      put(g, 2, 5, '#fff0b0');
+      put(g, 13, 5, '#fff0b0');
+      rect(g, 6, 4, 4, 1, '#b8964c');
+      // Chains.
+      for (const x of [2, 13]) {
+        put(g, x, 6, '#4d594f');
+        put(g, x, 7, '#565e57');
+      }
+      // Two bowls.
+      rect(g, 1, 8, 4, 1, '#d9b23a');
+      rect(g, 1, 8, 4, 1, '#f0c46a');
+      rect(g, 2, 9, 2, 1, '#b8964c');
+      put(g, 1, 8, '#fff0b0');
+      rect(g, 11, 8, 4, 1, '#d9b23a');
+      rect(g, 12, 9, 2, 1, '#b8964c');
+      put(g, 14, 8, '#f0c46a');
+      put(g, 2, 8, '#fff0b0');
       break;
     }
     case 'dye_vat': {
       shadow(8, 15, 7, 1);
-      ellipse(g, 8, 8, 6, 3, '#4a3b33');
-      ellipse(g, 8, 7, 6, 3, '#7a3f55');
-      ellipse(g, 8, 7, 4, 1, '#b35a75');
-      rect(g, 2, 8, 1, 5, '#5a3a22');
-      rect(g, 13, 8, 1, 5, '#5a3a22');
-      rect(g, 2, 12, 12, 2, '#6b4a2a');
-      rect(g, 10, 3, 1, 7, '#c9b99a');
-      rect(g, 9, 2, 3, 2, '#8a6238');
-      put(g, 5, 4, '#d8cfb6');
-      put(g, 6, 3, '#e0c070');
+      // Wooden dye tub full of magenta dye, cloth over the rim and a stirring paddle.
+      rect(g, 2, 8, 12, 5, '#8a5a32');
+      ellipse(g, 8, 13, 6, 2, '#5a3a22');
+      rect(g, 2, 9, 2, 3, '#c49a62');
+      rect(g, 11, 9, 2, 4, '#5a3a22');
+      rect(g, 1, 10, 14, 1, '#565e57');
+      rect(g, 1, 12, 14, 1, '#565e57');
+      put(g, 2, 10, '#969f86');
+      // Dye surface.
+      ellipse(g, 8, 8, 6, 2, '#7a3f55');
+      ellipse(g, 8, 8, 5, 1, '#b35a75');
+      ellipse(g, 8, 8, 2, 1, '#f4b8cf');
+      put(g, 5, 8, '#f4b8cf');
+      // Draped cloth.
+      rect(g, 1, 7, 3, 4, '#7a3f55');
+      rect(g, 1, 7, 3, 1, '#b35a75');
+      put(g, 2, 11, '#7a3f55');
+      put(g, 3, 11, '#7a3f55');
+      // Paddle leaning out top right.
+      for (let i = 0; i < 6; i++) {
+        rect(g, 11 - i, 2 + i, 2, 1, '#c49a62');
+        put(g, 12 - i, 2 + i, '#8a5a32');
+      }
+      put(g, 10, 7, '#b35a75');
+      put(g, 9, 8, '#b35a75');
       break;
     }
     case 'mold_shelf': {
       shadow(8, 15, 7, 1);
-      rect(g, 1, 3, 14, 1, '#5a3a22');
-      rect(g, 1, 8, 14, 1, '#5a3a22');
-      rect(g, 1, 12, 14, 2, '#6b4a2a');
-      rect(g, 2, 3, 1, 9, '#8a5a32');
-      rect(g, 13, 3, 1, 9, '#8a5a32');
-      for (const [x, y] of [[3, 5], [6, 5], [9, 5], [12, 5], [3, 10], [6, 10], [9, 10], [12, 10]] as const) {
-        ellipse(g, x, y, 2, 1, '#9a968c');
-        put(g, x, y - 1, '#c9c1b0');
+      // Three-tier foundry shelf with two rows of grey ingot molds holding bright copper bars.
+      rect(g, 1, 3, 2, 11, '#5a3a22');
+      rect(g, 13, 3,2, 11, '#5a3a22');
+      rect(g, 2, 3, 12, 2, '#8a5a32');
+      rect(g, 2, 3, 12, 1, '#c49a62');
+      rect(g, 1, 8, 14, 2, '#8a5a32');
+      rect(g, 1, 8, 14, 1, '#c49a62');
+      rect(g, 1, 13, 14, 2, '#6b4a2a');
+      rect(g, 1, 13, 14, 1, '#b9854e');
+      for (const y of [5, 10]) {
+        for (const x of [2, 6, 10]) {
+          rect(g, x, y, 4, 1, '#ada89c');
+          rect(g, x, y + 1, 1, 2, '#77736a');
+          rect(g, x + 1, y + 1, 2, 1, '#d3a162');
+          put(g, x + 1, y + 1, '#ffe9a8');
+          rect(g, x + 3, y + 1, 1, 2, '#5d5a52');
+          rect(g, x + 1, y + 2, 2, 1, '#8a5a3a');
+        }
       }
       break;
     }
     case 'herb_drier': {
       shadow(8, 15, 6, 1);
-      rect(g, 2, 2, 12, 1, '#6b4a2a');
-      rect(g, 2, 2, 1, 10, '#6b4a2a');
-      rect(g, 13, 2, 1, 10, '#6b4a2a');
-      // A cloth back behind the bunches, so the gaps between them are cloth and not outline.
-      rect(g, 3, 3, 10, 9, '#c9b99a');
-      for (let x = 4; x < 13; x += 3) {
-        rect(g, x, 3, 1, 4, '#4c7a3d');
-        put(g, x - 1, 5, '#7dbb5b');
-        put(g, x + 1, 6, '#5f8a4a');
-        rect(g, x, 7, 1, 3, '#8a6238');
-        put(g, x, 7, '#d3a162');
-      }
-      rect(g, 3, 12, 10, 1, '#5a3a22');
+      // Open wooden herb drying rack with three upside-down bunches of leaves and flowers.
+      rect(g, 2, 2, 12, 2, '#6b4a2a');
+      rect(g, 3, 2, 10, 1, '#a17d57');
+      rect(g, 2, 4, 2, 9, '#6b4a2a');
+      rect(g, 2, 4, 1, 9, '#8a5a32');
+      rect(g, 12, 4, 2, 9, '#6b4a2a');
+      rect(g, 12, 4, 1, 9, '#8a5a32');
+      rect(g, 2, 13, 2, 1, '#5a3a22');
+      rect(g, 12, 13, 2, 1, '#5a3a22');
+      // Bunch 1: green leaves.
+      rect(g, 4, 4, 1, 2, '#c9b99a');
+      rect(g, 4, 6, 1, 1, '#5f8a4a');
+      rect(g, 3, 7, 3, 2, '#4c7a3d');
+      rect(g, 4, 9, 2, 1, '#5f8a4a');
+      put(g, 3, 7, '#7dbb5b');
+      put(g, 5, 8, '#4c7a3d');
+      put(g, 4, 10, '#8a6238');
+      // Bunch 2: yellow flowers.
+      rect(g, 8, 4, 1, 2, '#c9b99a');
+      rect(g, 7, 6, 3, 2, '#5f8a4a');
+      rect(g, 8, 7, 2, 2, '#f2d37a');
+      put(g, 9, 8, '#c98b3f');
+      put(g, 7, 9, '#4c7a3d');
+      put(g, 8, 10, '#8a6238');
+      // Bunch 3: pink blossoms.
+      rect(g, 11, 4, 1, 2, '#c9b99a');
+      rect(g, 10, 6, 3, 2, '#5f8a4a');
+      rect(g, 10, 8, 2, 2, '#4c7a3d');
+      put(g, 11, 6, '#f4b8cf');
+      put(g, 12, 7, '#ffd9e6');
+      put(g, 10, 9, '#7dbb5b');
+      put(g, 11, 10, '#8a6238');
       break;
     }
     case 'reed_bundle': {
-      shadow(8, 15, 7, 1);
-      for (let i = 0; i < 5; i++) {
-        const x = 2 + i * 3;
-        rect(g, x, 4 + (i % 2), 2, 9, i % 2 ? '#9a8a4a' : '#b0a05a');
-        rect(g, x, 4 + (i % 2), 1, 9, '#c9b870');
-        put(g, x, 3 + (i % 2), '#8a7a3a');
+      shadow(8, 14, 6, 1);
+      // Tied sheaf of reeds: narrow at the cord, fanning top and bottom, with cattail heads and green blades.
+      const spans: Array<[number, number, number]> = [
+        [2, 5, 10], [3, 4, 11], [4, 3, 12], [5, 2, 13], [6, 2, 13], [7, 3, 12],
+        [8, 5, 10], [9, 5, 10],
+        [10, 4, 11], [11, 3, 12], [12, 2, 13], [13, 3, 12],
+      ];
+      for (const [y, x0, x1] of spans) {
+        for (let x = x0; x <= x1; x++) {
+          const c = x % 4 === 0 ? '#c9b870' : x % 5 === 0 ? '#8a7a3a' : '#b0a05a';
+          put(g, x, y, c);
+        }
       }
-      rect(g, 1, 10, 14, 1, '#3a2a1c');
-      rect(g, 1, 11, 14, 1, '#6b4a2a');
-      rect(g, 5, 9, 1, 3, '#4a3120');
-      rect(g, 10, 9, 1, 3, '#4a3120');
+      // Green blades at the edges.
+      rect(g, 1, 5, 1, 3, '#5f8a4a');
+      put(g, 2, 4, '#7dbb5b');
+      put(g, 1, 8, '#5f8a4a');
+      rect(g, 14, 4, 1, 3, '#5f8a4a');
+      put(g, 13, 3, '#7dbb5b');
+      put(g, 14, 7, '#5f8a4a');
+      // Cattail heads above the sheaf.
+      rect(g, 4, 1, 2, 2, '#6b4326');
+      put(g, 4, 1, '#8a5a32');
+      rect(g, 10, 1, 2, 2, '#6b4326');
+      put(g, 10, 1, '#8a5a32');
+      // Cord tie.
+      rect(g, 5, 8, 6, 2, '#6b4a2a');
+      rect(g, 5, 8, 6, 1, '#b9854e');
+      // Cut ends at the bottom.
+      rect(g, 3, 13, 2, 1, '#e0bc82');
+      rect(g, 6, 13, 2, 1, '#c9b870');
+      rect(g, 10, 13, 2, 1, '#e0bc82');
       break;
     }
     case 'cider_casks': {
       shadow(8, 15, 7, 1);
-      for (const [x, y] of [[2, 6], [9, 6], [5, 10], [11, 10]] as const) {
-        rect(g, x, y, 5, 4, '#8a5a32');
-        rect(g, x, y, 5, 1, '#b9854e');
-        rect(g, x, y + 3, 5, 1, '#5a3a22');
-        rect(g, x + 1, y + 1, 3, 2, '#6b4326');
-        put(g, x + 2, y + 1, '#d3a162');
-      }
+      // Three small banded casks: two below and one stacked above, with a brass tap.
+      // Bottom left cask.
+      rect(g, 3, 8, 2, 1, '#c49a62');
+      rect(g, 2, 8, 4, 1, '#c49a62');
+      rect(g, 1, 9, 6, 1, '#9c6a3d');
+      rect(g, 1, 9, 2, 1, '#b9854e');
+      rect(g, 1, 10, 6, 1, '#4d594f');
+      put(g, 1, 10, '#969f86');
+      put(g, 2, 10, '#969f86');
+      rect(g, 1, 11, 6, 1, '#9c6a3d');
+      put(g, 3, 11, '#6b4326');
+      rect(g, 1, 12, 6, 1, '#7c5a38');
+      rect(g, 2, 13, 4, 1, '#5a3a22');
+      // Bottom right cask.
+      rect(g, 11, 8, 2, 1, '#c49a62');
+      rect(g, 10, 8, 4, 1, '#c49a62');
+      rect(g, 9, 9, 6, 1, '#9c6a3d');
+      rect(g, 9, 9, 2, 1, '#b9854e');
+      rect(g, 9, 10, 6, 1, '#4d594f');
+      put(g, 9, 10, '#969f86');
+      put(g, 10, 10, '#969f86');
+      rect(g, 9, 11, 6, 1, '#9c6a3d');
+      put(g, 12, 11, '#6b4326');
+      rect(g, 9, 12, 6, 1, '#7c5a38');
+      rect(g, 10, 13, 4, 1, '#5a3a22');
+      // Top cask.
+      rect(g, 6, 2, 4, 1, '#c49a62');
+      rect(g, 5, 3, 6, 1, '#9c6a3d');
+      rect(g, 5, 3, 2, 1, '#b9854e');
+      rect(g, 5, 4, 6, 1, '#4d594f');
+      put(g, 5, 4, '#969f86');
+      put(g, 6, 4, '#969f86');
+      rect(g, 5, 5, 6, 1, '#9c6a3d');
+      put(g, 8, 5, '#6b4326');
+      rect(g, 5, 6, 6, 1, '#7c5a38');
+      rect(g, 6, 7, 4, 1, '#5a3a22');
+      // Brass tap on the right cask.
+      put(g, 13, 11, '#d9b23a');
+      put(g, 12, 11, '#d9b23a');
+      put(g, 12, 10, '#d9b23a');
       break;
     }
     case 'graft_table': {
       shadow(8, 15, 7, 1);
-      rect(g, 1, 8, 14, 2, '#9a7448');
-      rect(g, 1, 8, 14, 1, '#c49a62');
-      rect(g, 2, 10, 2, 4, '#5a3a22');
-      rect(g, 12, 10, 2, 4, '#5a3a22');
-      rect(g, 3, 5, 3, 3, '#8a5a32');
-      rect(g, 3, 4, 3, 1, '#5f8a4a');
-      put(g, 4, 3, '#7dbb5b');
-      rect(g, 9, 5, 3, 3, '#8a5a32');
-      rect(g, 9, 4, 3, 1, '#5f8a4a');
-      put(g, 10, 3, '#ffd9e6');
-      rect(g, 7, 6, 1, 2, '#c9b99a');
-      put(g, 8, 6, '#d8cfb6');
+      // Potting and grafting table: wooden top, two terracotta pots, seedlings, a pink bloom and a knife.
+      rect(g, 1, 8, 14, 2, '#b28a5a');
+      rect(g, 1, 8, 14, 1, '#e0bc82');
+      rect(g, 2, 10, 12, 1, '#6b4a2a');
+      rect(g, 2, 10, 2, 4, '#6b4a2a');
+      rect(g, 2, 10, 1, 4, '#b28a5a');
+      rect(g, 12, 10, 2, 4, '#6b4a2a');
+      rect(g, 12, 10, 1, 4, '#b28a5a');
+      // Left pot and sprout.
+      rect(g, 3, 5, 3, 1, '#e0bc82');
+      rect(g, 3, 6, 3, 2, '#c98b3f');
+      put(g, 3, 6, '#e0bc82');
+      put(g, 5, 7, '#8a5a3a');
+      rect(g, 4, 3, 1, 2, '#4c7a3d');
+      rect(g, 3, 3, 2, 1, '#7dbb5b');
+      put(g, 5, 2, '#7dbb5b');
+      put(g, 4, 2, '#4c7a3d');
+      // Right pot with grafted seedling and tape.
+      rect(g, 10, 6, 3, 1, '#e0bc82');
+      rect(g, 10, 7, 3, 2, '#c98b3f');
+      put(g, 12, 8, '#8a5a3a');
+      rect(g, 11, 3, 1, 3, '#4c7a3d');
+      rect(g, 10, 3, 2, 1, '#7dbb5b');
+      put(g, 12, 2, '#7dbb5b');
+      put(g, 11, 5, '#d8d2c4');
+      put(g, 12, 4, '#d8d2c4');
+      rect(g, 10, 2, 2, 1, '#f4b8cf');
+      put(g, 10, 1, '#f4b8cf');
+      // Knife on the table.
+      rect(g, 6, 7, 2, 1, '#d8d2c4');
+      rect(g, 8, 7, 2, 1, '#6b4a2a');
+      put(g, 7, 8, '#6b4a2a');
       break;
     }
     case 'press_screw': {
-      shadow(8, 15, 7, 1);
-      rect(g, 2, 3, 12, 2, '#5a3a22');
-      rect(g, 7, 5, 2, 5, '#6b5a49');
-      for (let y = 5; y < 10; y += 2) rect(g, 6, y, 4, 1, '#3a2d24');
-      rect(g, 2, 10, 12, 3, '#8a5a32');
-      rect(g, 2, 10, 12, 1, '#b9854e');
-      rect(g, 2, 13, 12, 1, '#4a3120');
-      rect(g, 5, 2, 6, 1, '#c9b99a');
+      shadow(8, 14, 7, 1);
+      // Screw press: wide turning bar with dark knobs, thick threaded screw, press plate and banded tub.
+      rect(g, 3, 1, 10, 1, '#8a5a32');
+      rect(g, 2, 1, 12, 1, '#c49a62');
+      rect(g, 1, 2, 14, 2, '#8a5a32');
+      rect(g, 3, 2, 10, 1, '#c49a62');
+      rect(g, 1, 2, 2, 2, '#6b4a2a');
+      rect(g, 13, 2, 2, 2, '#6b4a2a');
+      put(g, 1, 2, '#c49a62');
+      put(g, 14, 3, '#4d594f');
+      // Threaded screw shaft.
+      rect(g, 6, 4, 4, 6, '#c2bdb5');
+      for (let y = 4; y < 10; y++) {
+        for (let dx = 0; dx < 2; dx++) put(g, 6 + ((y - 4 + dx) % 4), y, '#4d594f');
+      }
+      // Press plate and banded tub.
+      rect(g, 2, 10, 12, 1, '#c49a62');
+      rect(g, 2, 10, 1, 1, '#6b4a2a');
+      rect(g, 13, 10, 1, 1, '#6b4a2a');
+      rect(g, 2, 11, 12, 3, '#6b4a2a');
+      rect(g, 2, 11, 12, 1, '#8a5a32');
+      rect(g, 2, 12, 12, 1, '#4d594f');
+      rect(g, 3, 11, 1, 1, '#c49a62');
+      rect(g, 5, 11, 1, 1, '#c49a62');
+      rect(g, 10, 11, 1, 1, '#8a5a32');
+      rect(g, 8, 13, 2, 1, '#d9b23a');
       break;
     }
     case 'ossuary_niche': {
-      shadow(8, 15, 7, 1);
-      rect(g, 1, 2, 14, 11, '#51443a');
-      rect(g, 1, 2, 14, 1, '#6b5a49');
+      shadow(8, 15, 6, 1);
+      // Stone wall niche with an arched dark recess, a pale skull and bone ends.
+      rect(g, 1, 2, 14, 12, '#6c5e53');
+      rect(g, 1, 2, 14, 1, '#ada89c');
+      rect(g, 1, 13, 14, 1, '#443a36');
+      rect(g, 2, 3, 1, 10, '#8a7a5a');
+      rect(g, 13, 3, 1, 10, '#51443a');
       ellipse(g, 8, 6, 4, 4, '#171412');
-      rect(g, 4, 6, 8, 5, '#171412');
-      rect(g, 4, 10, 8, 1, '#8a7a5a');
-      rect(g, 6, 8, 4, 1, '#6b5a49');
-      put(g, 7, 7, '#d3a162');
-      put(g, 8, 7, '#e0c070');
-      put(g, 9, 8, '#b8964c');
+      rect(g, 4, 6, 8, 6, '#171412');
+      // Recess ledge.
+      rect(g, 3, 12, 10, 1, '#ada89c');
+      put(g, 3, 12, '#d8d2c4');
+      rect(g, 4, 11, 8, 1, '#443a36');
+      // Skull.
+      rect(g, 6, 5, 3, 1, '#f4edde');
+      rect(g, 5, 6, 5, 2, '#f4edde');
+      rect(g, 5, 6, 1, 2, '#ffffff');
+      rect(g, 6, 7, 1, 1, '#171412');
+      rect(g, 8, 7, 1, 1, '#171412');
+      put(g, 7, 8, '#171412');
+      rect(g, 5, 8, 5, 1, '#d8d2c4');
+      rect(g, 6, 9, 3, 1, '#f4edde');
+      put(g, 7, 9, '#51443a');
+      rect(g, 6, 10, 3, 1, '#c2bdb5');
+      put(g, 9, 6, '#c2bdb5');
+      // Bone ends on the ledge.
+      rect(g, 3, 10, 2, 1, '#d8d2c4');
+      put(g, 3, 9, '#f4edde');
+      put(g, 4, 10, '#ada89c');
+      rect(g, 11, 10, 2, 1, '#d8d2c4');
+      put(g, 12, 9, '#f4edde');
+      put(g, 11, 10, '#ada89c');
+      // Tiny candle on the ledge.
+      rect(g, 4, 11, 1, 1, '#f2d37a');
+      put(g, 4, 10, '#fff0b0');
       break;
     }
-    // Dreamcore dressing: three props drawn too big for their tile, or with no reason to be there. They are
-    // kinds only. Nothing in any map places them yet, and they change no footprint, no collision and no rule.
     case 'odd_armchair': {
       shadow(8, 15, 7, 1);
-      // One wingback chair, filling the whole tile so it reads as too large for the room it is in.
-      rect(g, 1, 0, 14, 10, '#7a4a5a');
-      rect(g, 1, 0, 14, 1, '#a87086');
-      rect(g, 1, 0, 3, 12, '#8a5a6a');
-      rect(g, 12, 0, 3, 12, '#5e3646');
-      rect(g, 4, 8, 8, 2, '#b35a75');
-      rect(g, 4, 10, 8, 3, '#9c5a70');
-      rect(g, 4, 12, 8, 1, '#5e3646');
-      rect(g, 0, 9, 3, 4, '#a87086');
-      rect(g, 13, 9, 3, 4, '#5e3646');
+      // Oversized plum wingback armchair: tall back, curled wings, rolled arms, tufting and a cream doily.
+      rect(g, 2, 1, 12, 10, '#8a5a6a');
+      rect(g, 3, 1, 10, 1, '#b35a75');
+      rect(g, 2, 1, 2, 10, '#b35a75');
+      rect(g, 12, 1, 2, 10, '#4e2f3f');
+      put(g, 2, 1, '#f4b8cf');
+      rect(g, 1, 3, 2, 7, '#b35a75');
+      rect(g, 13, 3, 2, 7, '#4e2f3f');
+      for (const [x, y] of [[5, 5], [8, 6], [11, 5], [6, 8], [11, 8]] as const) put(g, x, y, '#f4b8cf');
+      rect(g, 6, 2, 4, 2, '#f4edde');
+      put(g, 5, 3, '#f4edde');
+      put(g, 10, 3, '#f4edde');
+      put(g, 8, 2, '#f4b8cf');
+      rect(g, 3, 9, 10, 3, '#b35a75');
+      rect(g, 3, 9, 10, 1, '#f4b8cf');
+      rect(g, 4, 11, 8, 1, '#7a3f55');
+      rect(g, 1, 8, 3, 4, '#8a5a6a');
+      rect(g, 12, 8, 3, 4, '#7a3f55');
+      put(g, 1, 8, '#f4b8cf');
+      put(g, 2, 10, '#4e2f3f');
       rect(g, 2, 13, 2, 2, '#4a3120');
       rect(g, 12, 13, 2, 2, '#4a3120');
-      put(g, 7, 3, '#d8cfb6');
       break;
     }
     case 'odd_door': {
       shadow(8, base, 6, 1);
-      // 0.76.191: 28 rows, a door at head height with its frame and nothing behind it. Same tones as before.
-      rect(g, 2, 0, 12, 26, '#6b4a2a');
-      rect(g, 2, 0, 12, 1, '#8a6238');
-      rect(g, 2, 0, 1, 26, '#8a6238');
-      rect(g, 13, 0, 1, 26, '#4a3120');
-      // Three panels of the old height, stacked: the door is taller, but each patch keeps the size the
-      // 16-row door had, so the light pass derives the same steps and no new tone.
-      rect(g, 4, 2, 8, 8, '#9c6a3d');
-      rect(g, 5, 3, 6, 6, '#7c5a38');
-      rect(g, 4, 10, 8, 8, '#9c6a3d');
-      rect(g, 5, 11, 6, 6, '#7c5a38');
-      rect(g, 4, 18, 8, 8, '#9c6a3d');
-      rect(g, 5, 19, 6, 6, '#7c5a38');
-      rect(g, 4, 2, 8, 1, '#b28a5a');
-      rect(g, 4, 10, 8, 1, '#b28a5a');
-      rect(g, 4, 18, 8, 1, '#b28a5a');
-      put(g, 10, 13, '#d9b23a');
-      rect(g, 1, base - 1, 14, 1, '#5d5a52');
+      // Tall freestanding three-panel door: dark frame, lit edges, iron hinges, brass knob and stone step.
+      rect(g, 1, base - 1, 14, 1, '#3a3a35');
+      rect(g, 2, 1, 12, 25, '#4a3120');
+      rect(g, 2, 1, 12, 1, '#c49a62');
+      rect(g, 2, 1, 1, 25, '#c49a62');
+      rect(g, 3, 2, 10, 24, '#9c6a3d');
+      rect(g, 3, 2, 10, 1, '#c49a62');
+      rect(g, 3, 2, 1, 24, '#c49a62');
+      for (const y of [4, 12, 19]) {
+        rect(g, 5, y, 6, 7, '#6b4326');
+        rect(g, 6, y + 1, 4, 5, '#7c5a38');
+        rect(g, 6, y + 1, 4, 1, '#9c6a3d');
+      }
+      rect(g, 5, 11, 6, 1, '#6b4326');
+      rect(g, 5, 18, 6, 1, '#6b4326');
+      // Iron hinges on the left.
+      for (const y of [6, 21]) rect(g, 2, y, 3, 2, '#3a3a35');
+      // Brass knob and keyhole.
+      rect(g, 10, 13, 2, 2, '#d9b23a');
+      put(g, 11, 14, '#6b4326');
+      rect(g, 10, 16, 1, 2, '#3a3a35');
+      // Kick plate.
+      rect(g, 4, 24, 8, 1, '#7c5a38');
+      put(g, 5, 24, '#d9b23a');
+      put(g, 10, 24, '#d9b23a');
       break;
     }
     case 'odd_chair': {
       shadow(8, 15, 5, 1);
-      // A single chair with no table, set apart and facing nothing.
-      rect(g, 4, 3, 8, 7, '#8a5a32');
-      rect(g, 4, 3, 8, 1, '#b28a5a');
-      rect(g, 4, 3, 2, 7, '#9c6a3d');
-      rect(g, 10, 3, 2, 7, '#6b4326');
-      rect(g, 3, 10, 10, 2, '#9c6a3d');
-      rect(g, 3, 10, 10, 1, '#c49a62');
-      rect(g, 4, 12, 1, 3, '#5a3a22');
-      rect(g, 11, 12, 1, 3, '#5a3a22');
-      put(g, 8, 5, '#d8cfb6');
+      // Wooden ladder-back chair: open slats, wider top rail, broad seat, front and rear legs.
+      rect(g, 4, 1, 2, 8, '#8a5a32');
+      rect(g, 4, 1, 2, 1, '#c49a62');
+      rect(g, 4, 1, 1, 8, '#b9854e');
+      rect(g, 10, 1, 2, 8, '#6b4326');
+      rect(g, 10, 1, 2, 1, '#b9854e');
+      rect(g, 3, 2, 10, 2, '#9c6a3d');
+      rect(g, 3, 2, 10, 1, '#e0bc82');
+      rect(g, 4, 3, 8, 1, '#7c5a38');
+      rect(g, 5, 6, 6, 2, '#9c6a3d');
+      rect(g, 5, 6, 6, 1, '#c49a62');
+      rect(g, 2, 9, 12, 2, '#b9854e');
+      rect(g, 2, 9, 12, 1, '#e0bc82');
+      rect(g, 3, 10, 10, 1, '#7c5a38');
+      rect(g, 3, 11, 2, 3, '#6b4a2a');
+      rect(g, 3, 11, 1, 3, '#9c6a3d');
+      rect(g, 11, 11, 2, 3, '#6b4a2a');
+      rect(g, 11, 11, 1, 3, '#9c6a3d');
+      rect(g, 6, 11, 1, 2, '#5a3a22');
+      rect(g, 9, 11, 1, 2, '#5a3a22');
+      rect(g, 4, 12, 8, 1, '#6b4a2a');
       break;
     }
-    case 'well': {
-      shadow(8, 14, 7, 1);
-      ellipse(g, 8, 11, 6, 3, '#77736a');
-      ellipse(g, 8, 10, 6, 2, '#9a968c');
-      ellipse(g, 8, 10, 4, 1, '#26343a');
-      rect(g, 3, 6, 1, 5, '#6b4a2a');
-      rect(g, 12, 6, 1, 5, '#6b4a2a');
-      rect(g, 2, 5, 12, 1, '#2f5a5c');
-      rect(g, 3, 3, 10, 2, '#3d7577');
-      rect(g, 3, 4, 10, 1, '#5d9690');
-      rect(g, 5, 7, 1, 2, '#c9b99a');
-      put(g, 6, 8, '#5a3a22');
-      rect(g, 3, 12, 10, 1, '#5d5a52');
-      put(g, 2, 10, '#8f8b82');
-      put(g, 13, 10, '#8f8b82');
+    default:
       break;
-    }
   }
 
-  lightProp(g);
+    lightProp(g);
   outlineProp(g);
   return g;
 }
