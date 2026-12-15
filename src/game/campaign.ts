@@ -34,8 +34,11 @@ export const TARGET_PEAK: Record<string, number> = {
   vesper_keep: 100,
 };
 
-/** Juno is built in the store rather than in a zone table. */
-export const RIVAL_LEVEL = 10;
+/**
+ * Juno is built in the store rather than in a zone table. Her first fight is a
+ * tutorial rival: the starter is L6, so her counter is L6 too.
+ */
+export const RIVAL_LEVEL = 6;
 
 const LEVEL_CAP = 100;
 

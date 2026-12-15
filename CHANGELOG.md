@@ -1,3 +1,38 @@
+## [0.76.281] — Pass 39 first fight: Juno's counter Lv 10 -> Lv 6, loss text names Mender Ilse
+
+### Changed (no art, creature-stat, price, catch-rate, XP, wild-level, new-zone or new-creature change)
+- **Juno's first fight is now winnable by a normal new player.** `RIVAL_LEVEL` 10 -> 6 in
+  `src/game/campaign.ts`; her counter (Emberling / Finlet / Spriglet) is now the same level as the starter.
+  At Lv 10 a Lv 6 starter with one or two Alder catches could not win; at Lv 6 the same party can. Team
+  size stays one; her moves, reward and every later trainer are unchanged.
+- **Loss state teaches catch, train and heal.** The blackout now says "Catch a partner or two, and train
+  them before you face her again." and "Mender Ilse, by the square, will heal your team for free." Rook's
+  first-loss and repeat advice name Mender Ilse; his hardcoded "her Emberling" is now "her partner"; Juno's
+  rematch line uses the actual counter instead of always saying Emberling.
+- **No XP, wild-level, catch-rate, price, creature-stat, art, zone or post-chapter-one change.** Four wild
+  fights in Alder were enough; no early XP tuning was needed. Mender Ilse already free-healed; no new heal
+  spot was added.
+
+### Proof
+- **Hand run, fresh profile, 1366 x 768, real keyboard and mouse, title screen to Juno win:** 14m58s,
+  4 wild fights, 2 catches (Mossip Lv 2, Pebblit Lv 3), **1 Juno attempt**. Party before Juno: Spriglet
+  Lv 6, Mossip Lv 3, Pebblit Lv 4; after: Lv 7 / 4 / 5. Log `shots/ux/pass39-winrun.md`; frames
+  `shots/ux/pass39-*.png`.
+- **Loss text check on a separate fresh profile** at 18:07:51 UTC: blackout and Rook advice both name
+  catch/train/heal (`shots/ux/pass39-loss-02-blackout.png`, `pass39-loss-03-rook-advice.png`).
+- **Desktop sheet:** `C:\Users\ErrorServer\Desktop\Wildsign first fight.png` — before/after Juno
+  Lv 10 / Lv 6, before/after loss text, and the first-attempt win, labelled.
+
+### Checked
+- Eight gates, one clean run on a fresh `127.0.0.1:3000` (HTTP 200 before the gates and before
+  `perf:budget`; no rerun needed): `tsc --noEmit` 0; `npm test` 0 (smoke 925 checks; content audit 155
+  species; act pass 1691/1691; collision 10123 real steps over 39 zones and 217 objects; gate parity 10
+  commands; changelog check 374 versions, newest 0.76.281); `art:audit` 0 (people 137/137, props 27/27,
+  paths 50 pre-drawn / 105 plan / 50 hidden plans); `art:pose` 0; `art:sheet` 0; `art:motion` 0; `perf:budget` 0
+  (fog PASS; hand play all: nine=true ten=true eleven=true | old kettle=true ledger=true pebble=true cairn=true
+  mold=true gate=true count=true peat=true | nine 26.1s ten 60.8s eleven 14.2s); server stopped (port 0, no
+  wildsign process) before `npm run build` 0.
+
 ## [0.76.280] — Pass 38 player experience: first half-hour UX playtest and ten fixes (UX-01..UX-10)
 
 ### Changed (no art, creature-stat, price, balance, new-zone or new-creature change)
