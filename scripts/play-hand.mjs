@@ -3149,6 +3149,7 @@ async function rematchOnce(zone, who) {
       rule: b.trainer?.rule ?? 'none',
       tier: b.rematchTier ?? 0,
       ours: m.s.party[b.activeIndex]?.level ?? 0,
+      foeTeam: (b.foeTeam ?? [b.foe]).map((c) => c.level),
     };
   });
   note(`   ${who} rematch opens: ${JSON.stringify(band)}`);
@@ -3209,6 +3210,27 @@ async function playPostgame() {
     return false;
   }
   await sleep(400);
+
+  // 0.76.262: a level-10 party cannot take a rematch, and the kept save's party is whatever the story left. A player at the Keep
+  // holds the Keep's level, so the party is raised through the game's own path: `setHandPlayLevel('vesper_keep', true)` runs
+  // `learnToLevel` for each partner and sets its HP from `statsOf`. The roster is printed, so the numbers are checked and not
+  // assumed.
+  const endLevel = await g(() => window.__game.setHandPlayLevel('vesper_keep', true));
+  const roster = await g(() =>
+    window.__game.s.party.map((c) => {
+      const st = window.__game.statsOf(c);
+      return {
+        lvl: c.level,
+        hp: c.hp,
+        max: st.maxHp,
+        atk: st.atk,
+        def: st.def,
+        moves: window.__game.usableMoves(c).map((mv) => `${mv.name} (${mv.type}, ${mv.power})`),
+      };
+    }),
+  );
+  note(`postgame party raised to ${endLevel}: ${roster.map((r) => `L${r.lvl} ${r.max} max HP`).join(' | ')}`);
+  for (const r of roster) note(`   L${r.lvl}: ${r.hp} of ${r.max} HP, atk ${r.atk}, def ${r.def}, moves ${r.moves.join(' | ')}`);
 
   // 1. trainers-all: every trainer on the road, walked to and beaten.
   for (const zone of POSTGAME_ZONES) {
