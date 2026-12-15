@@ -334,6 +334,9 @@ const BASE_ZONES: Record<string, Zone> = {
     name: 'Alder Hollow',
     kind: 'town',
     palette: townPalette,
+    // 0.76.279: a real patch of tall grass in the south-east meadow beside the trees, off the road and the
+    // square, so the stage-one first-catch aim can be done in Alder Hollow. Wild levels use the town's own band.
+    encounterRate: 0.14,
     tiles: [
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
       'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
@@ -349,15 +352,24 @@ const BASE_ZONES: Record<string, Zone> = {
       'T,RR,,,,,,,,,,,,RR,,,,RR,,,,,T',
       'T,,,,,,,,,,,,,,,,,,,,,,,,,,,,T',
       'T,========,c,,,,,,,,c,,,,TTT,T',
-      'T,=ffffff,,,vvvvvvvsc,,,,TTT,T',
-      'T,=ffffff=,,,,,,,,,,,,,,,,,,,T',
-      'T,========,,,,,,,,,,,,,,,TTT,T',
+      'T,=ffffff,,,vvvvvvvscggggTTT,T',
+      'T,=ffffff=,,,,,,,,,,,gggg,,,,T',
+      'T,========,,,,,,,,,,,ggggTTT,T',
       'TTTTTTTTTTTTTTTTTTTTTTTTTTTTTT',
     ],
     warps: [
       { x: 6, y: 5, to: 'workshop', tx: 6, ty: 6, label: "Rook's Workshop" },
       { x: 15, y: 5, to: 'alder_bridge_office', tx: 5, ty: 5, label: 'Bridge office' },
       { x: 25, y: 5, to: 'alder_cooperage', tx: 5, ty: 5, label: 'Cooperage' },
+    ],
+    // The first wild table a player meets: the gentle creatures of the town's own meadow, below the Millrace list.
+    encounters: [
+      { species: 'Spriglet', min: 2, max: 4, weight: 20 },
+      { species: 'Mossip', min: 2, max: 3, weight: 14 },
+      { species: 'Fluffin', min: 2, max: 4, weight: 14 },
+      { species: 'Creepcap', min: 2, max: 3, weight: 10 },
+      { species: 'Chirpet', min: 2, max: 3, weight: 10 },
+      { species: 'Pebblit', min: 3, max: 4, weight: 8 },
     ],
     objects: [
       {

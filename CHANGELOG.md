@@ -1,3 +1,49 @@
+## [0.76.279] — Pass 37 correctness: Alder Hollow tall grass for first-catch (BL-117), art:paths checked in art:audit
+
+### Changed (no creature, people or prop art change; no balance, price or new-zone change)
+- **BL-117 — Alder Hollow has its own wild grass.** `alder_hollow` had no `g` tile, yet the journal shows
+  `first-catch` under "Stage one — Alder Hollow". The map data now has a **4 x 3 tall-grass patch** in the
+  south-east meadow beside the trees (x21-24, y14-16), **off the road and the square**, with `encounterRate: 0.14`
+  and its own early table: Spriglet 2-4 w20, Mossip 2-3 w14, Fluffin 2-4 w14, Creepcap 2-3 w10, Chirpet 2-3 w10,
+  Pebblit 3-4 w8. Alder Hollow's wild band stays the town's 2-3. No other zone, object, warp, price or balance
+  changed.
+  - **Why the map data and not the label:** the first wild grass is in Millrace Path, the next zone, which has no
+    chapter of its own (stage two is Slagmoor); `first-catch` is a stage-one aim and stage one already names Alder
+    Hollow. A small patch in the town's own meadow is the smaller and truer fix: it makes the shown aim playable
+    in the zone it names instead of moving the goal to a different chapter.
+- **`art:paths` is a checked target, wired into `art:audit` (after `art:props`).** `npm run art:paths` takes about
+  **1.7 s** (1716 / 1737 / 1759 ms over three runs). The old script compared `creatureGrid`'s alpha mask with the
+  generated picture, so every pre-drawn sprite whose outline nudge or light pass changed its mask was mislabelled
+  as a code plan (it reported 21 pre-drawn, 134 plan, 20 hidden). It now classifies by the renderer's own dispatch
+  (`SKIP_GENERATED` + the generated index), which is **50 pre-drawn, 105 plan, 50 hidden plans, 155 species
+  checked**. It fails on any contradiction: nonzero/duplicate species rows, species count not 155, generated index
+  and 83 PNG files differing, a missing generated PNG or a picture that does not render, an unknown `SKIP_GENERATED`
+  name, a plan row with no source or with an unskipped picture that would draw first. It writes the refreshed
+  `shots/art/path-table.md`. It is no longer a hand step; the checked target replaces it inside `art:audit`, which
+  still prints creatures, `people: 137 of 137 drawn`, `props: 27 of 27 drawn`.
+
+### Proof
+- **Aim run, 1366 x 768, before and after (`shots/art/aim-first-catch-0.76.279-before.txt` / `-after.txt`):**
+  - Before fix: `aim before: Stage one — Alder Hollow | first-catch "Catch your first Undermon" done=false note=0 |
+    chapter 0/7`; `alder_hollow tall grass: 0 tile(s); encounters: none`; stopped at `FAIL: alder_hollow has no tall
+    grass / encounter table, so the first-catch aim cannot be followed to a wild catch in the zone.` (exit 1).
+  - After fix: same new-game aim (`done=false note=0`), `alder_hollow tall grass: 12 tile(s) (21,14..24,16);
+    encounters: Spriglet, Mossip, Fluffin, Creepcap, Chirpet, Pebblit`; Rook starter offered 3 and chosen 1
+    (`aim after starter: ... done=true note=1`, because the existing caught counter counts the starter too); walked
+    **24 real steps** from the workshop door over Alder Hollow's grid to grass tile (21,14); wild battle started on
+    tile `g` at (21,14) — **WILD MOSSIP Lv 2**; one Verdant Snare caught it, party 1 -> 2, caught [1,4];
+    `aim after wild catch: Stage one — Alder Hollow | first-catch "Catch your first Undermon" done=true note=2`;
+    `AIM RUN PASS` (exit 0).
+  - Screenshots: `shots/art/zone-walk-0.76.279.png` (battle at 1366 x 768, WILD MOSSIP Lv 2 vs SPRIGLET Lv 6,
+    viewed) and `shots/art/zone-walk-0.76.279-overworld.png` (player in the Alder Hollow grass patch after the catch,
+    viewed); no browser errors.
+- **`art:audit`:** prints creatures, `people: 137 of 137 drawn`, `props: 27 of 27 drawn`, and now
+  `paths: 50 pre-drawn, 105 plan, 50 hidden plans (155 species checked)`.
+
+### Checked
+- `npm run -s changelog:check`: passed with 0.76.279 as the newest entry.
+- Eight gates, one clean run on a fresh `127.0.0.1:3000` (HTTP 200 before the gates and before `perf:budget`; no rerun needed): `tsc --noEmit` 0; `npm test` 0 (smoke, content, act pass, collision 10119 real steps over 39 zones, gate parity, changelog check); `art:audit` 0; `art:pose` 0; `art:sheet` 0; `art:motion` 0; `perf:budget` 0 (`hand play all: nine=true ten=true eleven=true | old kettle=true ledger=true pebble=true cairn=true mold=true gate=true count=true peat=true | nine 26.2s ten 62.1s eleven 14.3s`); server stopped (port 0, no wildsign) before `npm run build` 0.
+
 ## [0.76.278] — Pass 36 creature art: four leftovers closed, three sweep fixes, full 155-species 1x sweep
 
 ### Changed (art only; no map, zone, collision, sprite size, data, move, price or balance change)
