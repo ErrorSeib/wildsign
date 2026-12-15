@@ -3157,7 +3157,14 @@ async function rematchOnce(zone, who) {
   });
   note(`   ${who} rematch opens: ${JSON.stringify(band)}`);
   const how = await fightToEnd();
-  const res = await over();
+  // 0.76.262: the win is set a moment after the last hit lands, so a single read said `result none` on a fight the party had
+  // already won. The result is read until the game gives it, and any dialog on the way is cleared.
+  let res = await over();
+  for (let i = 0; i < 12 && res === 'none'; i += 1) {
+    await sleep(150);
+    if (await g(() => !!window.__game.dialog)) await press('Space');
+    res = await over();
+  }
   note(`   ${who} rematch: ${how} | result ${res}`);
   for (let k = 0; k < 12; k += 1) {
     if (!(await g(() => !!window.__game.battle))) break;
