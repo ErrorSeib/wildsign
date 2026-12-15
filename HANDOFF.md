@@ -1,9 +1,39 @@
 # Handoff
 
-Updated 2026-12-15 (v0.76.278). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-15 (v0.76.279). Read `AGENTS.md` first, then `ROADMAP.md`.
 
-## Current build: v0.76.278
+## Current build: v0.76.279
 
+- **Changed in 0.76.279 (pass 37, two correctness loose ends; no creature, people or prop art, no balance or price
+  change, no new zone):**
+  - **BL-117 closed in map data.** `alder_hollow` had no tall grass although the journal shows `first-catch` under
+    "Stage one — Alder Hollow". It now has a real 4 x 3 `g` patch in the south-east meadow beside the trees
+    (x21-24, y14-16), off the road and the square, with `encounterRate: 0.14` and an early table: Spriglet 2-4 w20,
+    Mossip 2-3 w14, Fluffin 2-4 w14, Creepcap 2-3 w10, Chirpet 2-3 w10, Pebblit 3-4 w8. No other zone changed.
+    The map-data fix is the truer, smaller change: the first wild grass is Millrace Path, which has no chapter of its
+    own (stage two is Slagmoor), while stage one already names Alder Hollow. Aim run at 1366 x 768: new game
+    `aim before: Stage one — Alder Hollow | first-catch "Catch your first Undermon" done=false note=0 | chapter 0/7`;
+    Rook starter (aim after starter done=true note=1, because the existing counter counts the starter too); walked 24
+    steps from the workshop door to the grass, wild battle at (21,14) tile `g` — WILD MOSSIP Lv 2 — caught with
+    Verdant Snare, party 1 -> 2, caught [1,4]; `aim after wild catch: ... done=true note=2`. Before fix the same run
+    stopped at `alder_hollow tall grass: 0 tile(s); encounters: none` and failed. Logs:
+    `shots/art/aim-first-catch-0.76.279-before.txt` and `-after.txt`; screenshots
+    `shots/art/zone-walk-0.76.279.png` (battle, viewed: WILD MOSSIP Lv 2, SPRIGLET Lv 6) and
+    `zone-walk-0.76.279-overworld.png` (player in the Alder grass, viewed).
+  - **Gates:** all eight clean on the first clean run (no rerun): fresh `127.0.0.1:3000` HTTP 200; `tsc --noEmit` 0;
+    `npm test` 0; `art:audit` 0; `art:pose` 0; `art:sheet` 0; `art:motion` 0; HTTP 200 before `perf:budget` 0
+    (`hand play all: nine=true ten=true eleven=true | old kettle=true ledger=true pebble=true cairn=true mold=true
+    gate=true count=true peat=true | nine 26.2s ten 62.1s eleven 14.3s`); server stopped (port 0, no wildsign) before
+    `npm run build` 0.
+  - **`art:paths` is now a checked target, wired into `art:audit` (after `art:props`).** It runs in about **1.7 s**
+    (1716 / 1737 / 1759 ms), classifies by the renderer's own dispatch rather than the old alpha-mask compare (which
+    mislabelled every nudged or light-passed pre-drawn picture as a plan), and fails on any contradiction. Truth now
+    reported: **50 pre-drawn, 105 plan, 50 hidden plans, 155 species checked** (old script said 21/134/20 and called
+    Breezlet/Fluffin/Glacierine plans when their generated pictures win). It checks the generated index against the
+    83 PNG files, every pre-drawn picture exists and renders, every plan row has a source and no unskipped picture
+    would draw first, `SKIP_GENERATED` names are real species, and writes `shots/art/path-table.md`. It is no longer
+    a hand step; the checked target replaces it. `art:audit` still prints creatures, 137 of 137 people and 27 of 27
+    props, plus the paths line.
 - **Art mode:** generated sprites and drawn plans, 155 species in `art:silhouette`. The dex stays at 151
   (`npm test` asserts `DEX_COUNT === 151`), so `the_slagworks` is not in the build.
 - **Silhouette (`npm run -s art:audit`):** 155 species, median alone **0.352**, worst pair **Marlbug/Sablet 0.310**
@@ -147,12 +177,14 @@ Updated 2026-12-15 (v0.76.278). Read `AGENTS.md` first, then `ROADMAP.md`.
 
 Machine rule: one dev server on 3000 for the gates; no parallel build or render; bump `package.json` to the
 changelog version BEFORE the gates; all eight gates in one clean run with a 200 from 127.0.0.1:3000 before
-`perf:budget`; stop the server before `build`. `art:audit` now also runs `art:people` and `art:props`, so every
-future pass proves 137 of 137 people and 27 of 27 props drawn with 0 off-palette colours unless that art
-breaks.
+`perf:budget`; stop the server before `build`. `art:audit` now also runs `art:people`, `art:props` and
+`art:paths`, so every future pass proves 137 of 137 people, 27 of 27 props and the path table (50 pre-drawn,
+105 plan, 50 hidden plans over 155 species, ~1.7 s) unless that art breaks.
 
 ## Next
 
+- `art:paths` is not a hand step any more: `npm run art:paths` is a checked target inside `art:audit` (~1.7 s,
+  50 pre-drawn / 105 plan / 50 hidden plans, 155 species checked).
 - Next creature art pass: the remaining 0.31-0.32 pairs. Rimecliff is still the hub (Spriglet/Rimecolossus,
   Briarwold, Frostcub, Emberling, Fluffin) and Duskwisp the other (Titanslate, Glacierine, Wickling, Fernick);
   Marlbug/Sablet 0.310 and Breezlet/Monolith 0.319 are the other top pairs. No known unreadable creature at

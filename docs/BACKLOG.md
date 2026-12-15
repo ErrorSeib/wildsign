@@ -263,10 +263,13 @@ the current milestone, P2 next, P3 later.
   goes quiet once a starter is chosen), `sigil-hollow` after `juno` (Rook grants it only after her), and `keeper` in
   stage two, because the keeper stands on `slagmoor_road`, which the Hollow sigil opens. Act pass pins the order. The
   smoke counts follow the new stages: stage one 7 aims, stage two 8.
-- **BL-117** Open. `alder_hollow` has no tall grass tile, yet the journal shows `first-catch` under "Stage one — Alder
-  Hollow". The only catching hint is the generic "Something is moving in the grass. Keep walking to meet it.", so no
-  line names the town grass, but the aim reads as a town task and cannot be done there. Content fault, not fixed: no
-  grass was added to the town.
+- **BL-117** Fixed in 0.76.279. `alder_hollow` now has a real 4 x 3 tall-grass patch in the south-east meadow beside the
+  trees (x21-24, y14-16), off the road and the square, with `encounterRate: 0.14` and its own level-2-4 table: Spriglet,
+  Mossip, Fluffin, Creepcap, Chirpet, Pebblit. The map-data fix was chosen over moving the label because the first wild
+  grass is Millrace Path, which has no chapter of its own (stage two is Slagmoor); stage one already covers Alder Hollow.
+  Aim run at 1366x768: new game first-catch false/0, walked 24 steps from the workshop door in Alder to the grass at
+  (21,14), wild Mossip L2, caught, first-catch true (note 2) and party 1 -> 2. The existing counter still counts the
+  starter too, so it also turns true at partner; the wild catch in town is now real.
 - **BL-115** Fixed in 0.76.248. The field was kept exactly as authored: the yard stays a level-40 area and its
   Cinderpup keeps its entry. The fault was the tool's flat level-17 party. The hand-play hook now carries a level per
   chain (`handPlayLevelFor`), and the mold chain walks the yard at 35; the other ten chains stay at 17. Act pass pins
