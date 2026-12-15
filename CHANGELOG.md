@@ -7,6 +7,11 @@
   which had turned an eight-minute hunt into twenty-five. Restock happens only when the bag is actually low.
 
 ### Fixed
+- A wild fight the sweep does not want costs a third of a second instead of five: the run is still the game's own flee, but the
+  escape line clears with one Space and the walk watches for the battle to close. `mold` went from 90 fights a run to 50 in two
+  minutes, and three runs in a row found the pup in 120.0, 123.9 and 48.3 seconds.
+- A sweep that stops delivering landings (a corner it cannot leave) starts again on the patch instead of spending the hunt's
+  minutes there. `ten` was false once at 306.6 s for that reason and is true at 56.0 s now.
 - The two hunts are sized by the yard's real table: 98 of weight, with Cinderpup 4 in it and a fight on 16 landings in a
   hundred. `mold` now walks 360 landings a patch and stops at 130 fights or eight minutes, and `ten` at 120 landings and 24.
 - A sweep step reads the page once and rests every 48 landings, so a hunt spends its minutes on landings, not on reads.
