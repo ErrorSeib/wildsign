@@ -1,3 +1,34 @@
+## [0.76.269] — Six silhouette collisions closed, two keepers on their own plans, Dynamo's drum and Glacierine's notch read at 1x
+
+### Changed (silhouette: `art:silhouette` alone score, before -> after)
+- Bubblit/Pipwing 0.165 -> 0.297: Pipwing is drawn 80 % around its ground line, a tinybird under the big seal.
+- Frothfin/Monolith 0.171 -> 0.668: Frothfin's plan is redrawn as the field note's "span across": a long low pup on
+  four short legs, head carried forward, a flat tail flipper behind, ice tufts under the belly and along the back.
+  It was an upright otter that collided with the standing slab.
+- Glacierine/Rimecolossus 0.178 -> 0.279: the cone loses its side arms to a straight lower body, and the upper right
+  slope takes a 17 px deep notch over 24 rows, so it reads at 1x.
+- Spriglet/Fluffin 0.180 -> 0.439 and Fluffin/Breezlet 0.164 -> 0.366: Fluffin's body is drawn 78 % and gets a raised
+  wing, a low tail fan and a three-spike crest, filled in the body colour with an ink rim rather than ink scratches.
+  These are body-level changes on the pre-drawn picture: no new picture file.
+- Fernick/Cloudpup 0.175 -> 0.341: Cloudpup is drawn 82 % on the same ground line.
+- `art:audit` worst pair is now Emberling/Cobblet at 0.185 (was Fluffin/Breezlet at 0.164); median alone stays 0.321.
+- The shrunk sprites (Pipwing, Cloudpup, Fluffin) keep their palette and their face; only scale and outline change.
+
+### Added (KI-012)
+- Sunder: its own plan (`veSunder`), a squat faceted stone slab-beast on four columns, an iron hoist ring with a real
+  hole on its back, an anchor-fluke tail, moss pads and half-lidded eyes.
+- Wander: its own plan (`veWander`), a tall wind heron with swept-up V wings, a crest plume, two ribbon streamers and
+  two wind-ring arcs at the hips.
+- With those two, no species reaches the generic `DRAW[arch]` fallback in the current art mode (it stays for `old`).
+
+### Fixed (weak at 1x)
+- Dynamo: the drum now has a pale flat head wider than the shell, straight sides with seams and hoops, a dark bottom
+  rim on the ground, one bold coil bolt and a face on the drum skin.
+- Glacierine: the notch (above) is the shoulder cut that only read at 4x in 0.76.213.
+
+### Note
+- No species name, type, stat or move changed. No picture file added or edited.
+
 ## [0.76.268] — The last seven species and the rare hunt: field guide complete at 151 of 151
 
 ### Added
