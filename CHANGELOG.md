@@ -1,3 +1,18 @@
+## [0.76.264] — The catch sweep, a second try for the hunt, and a patient rematch read
+
+### Added
+- `guide`: a new hand-play target that walks a zone's grass and throws at every species the save does not hold. It restocks at
+  the counter before each sweep, prints per zone the landings, the fights, every species met, which were new, which were caught and
+  the pack used, and counts a species only when the save says caught. One pass over millrace_path, slagmoor_road, cairn_hollow,
+  ashgate and foundry_yard took the guide from 14 to 32 of 151. `GUIDE_ZONES` and `GUIDE_WANT` pick the zones and the landing
+  count for a shorter pass.
+
+### Fixed
+- `perf:budget`: an old chain that finds nothing now gets one more try from a fresh patch order inside the gate walk itself.
+  No cap was raised and no walk was shortened.
+- `rematch-one`: the result read is patient for longer and, if the fight's card is gone before the read lands, the save's own
+  ladder is the last word. It no longer reports `result none` on a save already at tier 5.
+
 ## [0.76.263] — The long road, the last trainers, and a Tide partner for Merrit
 
 ### Changed
