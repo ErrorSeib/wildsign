@@ -1,3 +1,16 @@
+## [0.76.265] — The field guide's catchability list, and every wild zone swept
+
+### Added
+- `scripts/catch-list.ts`: for every species in the 151, where a player can get it — the wild zones and weights, a starter, a
+  stationary keeper fight, or evolution only. It prints the list and the ceiling: 94 species sit in a wild table, 2 more are
+  stationary keeper fights (Batticlaw in the Bell Vault, Frostjaw), and 55 are evolution only. Read-only.
+
+### Changed
+- The `guide` sweep walked all 13 zones with wild encounters (the 5 from the last pass plus moor_side_road, far_moor_gate,
+  far_moor_ridge, bellwether, saltmarch, coppervale, highfen, thornhollow) and then the richest zones again. One kept save
+  went from 32 to 55 of 151 with a per-zone table for every pass. No wild-table weight, species level, aim, trainer team or
+  type chart was touched.
+
 ## [0.76.264] — The catch sweep, a second try for the hunt, and a patient rematch read
 
 ### Added
