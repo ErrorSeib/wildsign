@@ -1,3 +1,29 @@
+## [0.76.267] — The evolve walk and the last wild slots: field guide from 78 to 144 of 151
+
+### Added
+- `evolve`: a hand-play target next to `guide` and `keepers`. For every evolution-only species the save does not hold it takes
+  the lowest held (or catchable) stage of the line, raises it to the foundry yard's story level 40 through the game's own path
+  (`setHandPlayLevel` → `learnToLevel`), wins one wild fight so the game's own `endBattle` → `checkMoveLearning` →
+  `checkEvolution` chain runs, advances the "X is evolving!" dialog with the game's own `advanceDialog`, and prints
+  base → evolved, level and whether `s.caught` holds the species id. It stops cleanly on a lost fight and writes where.
+- `GUIDE_THROWS` (default 8) sets the guide sweep's throw cap; this pass ran it at 16.
+
+### Fixed (hand-play driver)
+- A low wild is not struck at all: a 77 HP Emberling died to the weakest hold-back hit, so a wild under 100 max HP is now
+  thrown at while it stands.
+- A throw is proved by the bag counter going down, and the battle phase is written down when a throw does not take.
+- A fight no longer hangs on a disabled move card: when the best attack is spent, the strongest card with PP is pressed, and
+  when every move is spent the game's own Struggle button is pressed.
+
+### Results on the kept save
+- `evolve` took all 55 evolution-only species from 3 to 55 held: every run printed each species it evolved with its level and
+  `save holds id: true`; the last run ended `still missing evolution-only 0` and `guide 144 of 151`.
+- The wild wanted-lists at `GUIDE_THROWS=16` (up to two passes per zone) went from 78 to 144 of 151: new catches included
+  Petalpuff, Finlet, Bubblit, Puddlet, Emberling, Hearthbug, Grimlet, Veilpup, Shadeling, Sootclaw, Cloudpup, Dimmoth and
+  Umbrawraith, and the evolution chains recorded Cinderpup and Pyrewolf on the way.
+- Still missing, 7 wild-table species, every one a weight-2 slot: Krakenet (millrace_path), Dynamo, Obsidrake, Voltmane and
+  Nightwarden (foundry_yard), Nocturne and Permafrost (ashgate).
+
 ## [0.76.266] — The field guide at 78 of 151: wanted-species sweeps, the two keeper fights, and a true guide count
 
 ### Added
