@@ -4899,21 +4899,32 @@ function marlbugGrub(ctx: Ctx): void {
     const top = cy - 7 + i;
     poly(g, [[x, cy - 2], [x + 1, top], [x + 5, top], [x + 6, cy - 2]], i % 2 === 0 ? lit : mid);
     thickLine(g, x + 1, top, x + 5, top, 1, edge);
+    put(g, x + 2, top + 1, '#c9c6b6');
+    put(g, x + 3, top + 1, '#c9c6b6');
   }
   // The soft body: a low grub, straight edges but thin, with six short legs.
   poly(g, [[18, cy + 4], [19, cy - 2], [26, cy - 4], [38, cy - 3], [43, cy + 1], [41, cy + 5], [22, cy + 6]], mid);
   rect(g, 21, cy, 18, 2, lit);
+  rect(g, 20, cy + 4, 20, 1, '#8f8d82');
   for (const x of [22, 27, 32, 37]) rect(g, x, cy + 5, 1, ground - cy - 5, edge);
   // One plate stands taller than the rest, so the profile is not a flat grub line beside Duskwisp's
   // cowl (0.76.184).
   poly(g, [[28, cy - 2], [29, cy - 9], [34, cy - 9], [35, cy - 2]], lit);
   thickLine(g, 29, cy - 9, 34, cy - 9, 1, edge);
   put(g, 30, cy - 8, lighten(lit, 0.25));
-  // 0.76.273: a second silt plate stands taller than the first, so the profile is a grub with a fin,
-  // not a flat grub line beside Pebblit's cobble.
-  poly(g, [[36, cy - 2], [37, cy - 16], [41, cy - 15], [42, cy - 2]], lit);
-  thickLine(g, 37, cy - 16, 41, cy - 15, 1, edge);
-  put(g, 38, cy - 14, lighten(lit, 0.25));
+  // 0.76.274: the plate was a dark sliver the size of a pixel row. It is now a tall pale silt sail, 12 px
+  // wide and 30 px high, with a lit face and an ink edge, so the grub reads as a plated grub at 1x.
+  const sail = '#b9b6a6';
+  const sailLit = '#efece0';
+  poly(g, [[32, cy - 2], [33, cy - 20], [36, cy - 31], [41, cy - 29], [44, cy - 16], [45, cy - 2]], sail);
+  thickLine(g, 32, cy - 20, 35, cy - 31, 1, edge);
+  thickLine(g, 35, cy - 31, 41, cy - 29, 1, edge);
+  thickLine(g, 41, cy - 29, 45, cy - 16, 1, edge);
+  thickLine(g, 34, cy - 6, 36, cy - 26, 2, sailLit);
+  for (const [qx, qy] of [[39, cy - 14], [41, cy - 8], [37, cy - 20]] as [number, number][]) put(g, qx, qy, edge);
+  poly(g, [[49, cy - 2], [51, cy - 11], [54, cy - 15], [57, cy - 9], [58, cy - 2]], sail);
+  thickLine(g, 52, cy - 12, 54, cy - 15, 1, edge);
+  put(g, 53, cy - 8, sailLit);
   // A socket cut into the body, not hung at its edge, with the family face in it (0.76.185).
   rect(g, 33, cy - 1, 9, 6, mix(mid, INK, 0.5));
   gloomFace(g, 37, cy + 2, p);
@@ -5284,6 +5295,14 @@ function staticlawMane(ctx: Ctx): void {
     thickLine(g, x, cy + 1, x + 1, cy - 7, 1, wire);
     thickLine(g, x + 1, cy - 7, x + 3, cy - 2, 1, wire);
     put(g, x + 1, cy - 7, lighten(mix(p.body, p.dark, 0.32), 0.35));
+  }
+  // 0.76.274: gold sparks crackle over the wire loops, so the charge reads at 1x.
+  for (const [sx, sy] of [[21, cy - 12], [31, cy - 14], [41, cy - 11]] as [number, number][]) {
+    rect(g, sx - 2, sy, 5, 1, '#cfa33f');
+    rect(g, sx, sy - 2, 1, 5, '#cfa33f');
+    put(g, sx - 1, sy - 1, '#f7f6f0');
+    put(g, sx + 1, sy + 1, '#f7f6f0');
+    put(g, sx, sy, '#f7f6f0');
   }
   put(g, 53, cy - 4, edge);
   eye(g, 44, cy - 6, 3, 4);
@@ -8108,8 +8127,9 @@ function gulpMouth(ctx: Ctx): void {
   const mcx = 31 + Math.round(bob / 3);
   const mcy = 28 + bob;
   // Wider than tall, so the lip is an oval and not a porthole (0.76.184).
-  const rx = 19 + yawn;
-  const ry = 14 + yawn;
+  // 0.76.274: the maw is a size wider and taller, so the open mouth reads as a gaping ring at 1x.
+  const rx = 21 + yawn;
+  const ry = 16 + yawn;
   // A floating mouth that opens at the viewer: an outer lip ring, a pale inner lip, a dark cavity, and
   // teeth that point in from the rim. The mouth is the whole animal; the body is a small sack under it,
   // an afterthought, as the field note says (0.76.183).
@@ -8429,10 +8449,13 @@ function crabMosaic(ctx: Ctx): void {
   for (const [x1, y1, x2, y2] of seams) thickLine(g, x1, y1, x2, y2, 1, mix(p.dark, INK, 0.35));
   poly(g, [[20, ground - 21], [29, ground - 24], [32, ground - 15], [21, ground - 14]], mix(p.body, p.light, 0.3));
   poly(g, [[33, ground - 26], [41, ground - 21], [38, ground - 14], [32, ground - 15]], mix(p.body, p.light, 0.15));
-  // One claw bigger than the other: the right one is 13 across, the left 8.
-  poly(g, [[44, ground - 20], [57, ground - 22], [59, ground - 14], [54, ground - 15], [52, ground - 10], [43, ground - 14]], p.body);
-  poly(g, [[46, ground - 18], [55, ground - 19], [54, ground - 15]], p.dark);
-  poly(g, [[51, ground - 20], [58, ground - 21], [55, ground - 13]], mix(p.dark, INK, 0.55));
+  // 0.76.274: the big claw was level with the dome and read as a second lump. It is now held up on a raised
+  // arm above the shell, open, so the outline is a crab with one pincer in the air.
+  poly(g, [[40, ground - 21], [49, ground - 28], [53, ground - 23], [45, ground - 15]], p.body);
+  poly(g, [[47, ground - 30], [54, ground - 37], [63, ground - 37], [61, ground - 30], [52, ground - 26], [48, ground - 26]], p.body);
+  poly(g, [[50, ground - 26], [57, ground - 25], [63, ground - 25], [59, ground - 21], [52, ground - 21]], p.body);
+  poly(g, [[52, ground - 35], [60, ground - 35], [60, ground - 31], [53, ground - 31]], mix(p.body, p.light, 0.3));
+  poly(g, [[52, ground - 24], [60, ground - 24], [57, ground - 22], [52, ground - 23]], p.dark);
   poly(g, [[35, ground - 12], [43, ground - 14], [42, ground - 8], [35, ground - 9]], p.dark);
   // Six legs, 3 px wide, rooted inside.
   for (const [x, dx] of [
@@ -8493,6 +8516,20 @@ function crabDoor(ctx: Ctx): void {
   rect(g, 40, ground - 28, 3, 3, p.belly);
   rect(g, 33, ground - 31, 5, 1, INK);
   rect(g, 39, ground - 31, 5, 1, INK);
+  // 0.76.274: "A hermit crab dragging its door." The slab lay flush along the back and the outline was a
+  // low lozenge like Permafrost's. The door now stands half raised off the back on the right, leaning, a pale plank panel with
+  // seams and iron studs, so the outline is a crab carrying a door.
+  poly(g, [[33, ground - 29], [43, ground - 52], [60, ground - 49], [51, ground - 28]], mix(p.body, p.light, 0.25));
+  poly(g, [[35, ground - 30], [44, ground - 50], [58, ground - 48], [50, ground - 29]], mix(p.body, p.light, 0.45));
+  poly(g, [[35, ground - 30], [44, ground - 50], [47, ground - 49], [39, ground - 30]], mix(p.body, p.light, 0.62));
+  thickLine(g, 40, ground - 32, 49, ground - 49, 1, mix(p.dark, INK, 0.35));
+  thickLine(g, 45, ground - 31, 53, ground - 48, 1, mix(p.dark, INK, 0.35));
+  for (const [sx, sy] of [[38, ground - 37], [49, ground - 42]]) {
+    rect(g, sx, sy, 2, 2, mix(p.dark, INK, 0.5));
+    put(g, sx, sy, p.belly);
+  }
+  thickLine(g, 33, ground - 29, 51, ground - 28, 1, mix(p.dark, INK, 0.4));
+  thickLine(g, 43, ground - 52, 60, ground - 49, 1, mix(p.body, p.light, 0.55));
   // A waterline of weed along the bottom edge, 2 px, so it sits in the channel.
   rect(g, 16, ground - 6, 30, 1, mix(p.dark, p.body, 0.4));
   void frame;
@@ -16358,11 +16395,16 @@ function nudgeOutline(name: string, g: Grid): void {
     // cut away so the body is low and long, two more legs are added under it, and a bell of flame hangs
     // from the throat under the jaw, so the silhouette is a low kit with a bell, not a tall round mass.
     for (let y = 0; y < 46; y++) for (let x = 0; x < 66; x++) g[y][x] = null;
-    for (const lx of [20, 62]) addPart(polyPts([[lx, 78], [lx + 5, 78], [lx + 5, 90], [lx, 90]]), '#92341f', '#050408');
-    addPart(polyPts([[65, 46], [73, 46], [77, 62], [61, 62]]), '#d55e28', '#050408');
-    addPart(polyPts([[67, 48], [71, 48], [73, 57], [65, 57]]), '#cd7e3f', '#cd7e3f');
-    addPart(polyPts([[61, 62], [77, 62], [77, 65], [61, 65]]), '#ffffff', '#050408');
-    addPart(polyPts([[67, 66], [71, 66], [71, 70], [67, 70]]), '#b8b293', '#050408');
+    for (const lx of [20, 48]) addPart(polyPts([[lx, 78], [lx + 5, 78], [lx + 5, 90], [lx, 90]]), '#92341f', '#050408');
+    // 0.76.274: the bell hung over the body and read as a pale bar. The body is cut away under the jaw so
+    // the bell hangs in a clear notch, and the bell is now green flame (the sprite's own pale green) with a
+    // white lip and a dark clapper, so it reads as a bell on an orange kit.
+    for (let y = 56; y < 90; y++) for (let x = 56; x < 88; x++) g[y][x] = null;
+    addPart(polyPts([[66, 46], [74, 46], [80, 64], [60, 64]]), '#a1cc77', '#050408');
+    addPart(polyPts([[60, 64], [80, 64], [84, 72], [56, 72]]), '#a1cc77', '#050408');
+    addPart(polyPts([[69, 49], [72, 49], [74, 60], [68, 60]]), '#ffffff', '#ffffff');
+    addPart(polyPts([[59, 67], [81, 67], [82, 69], [58, 69]]), '#ffffff', '#050408');
+    addPart(discPts(70, 77, 4, 4), '#3f3b28', '#050408');
     rimEdge('#050408');
   }
   if (name === 'Fernick') {
@@ -16432,6 +16474,13 @@ function nudgeOutline(name: string, g: Grid): void {
     addPart(polyPts([[62, 52], [90, 56], [90, 62], [62, 60]]), '#61c8e8', '#050408');
     paint(polyPts([[64, 54], [88, 57], [88, 59], [64, 57]]), '#bef2ed');
     for (const [ix, iy] of [[70, 62], [78, 63], [86, 62]] as [number, number][]) addPart(polyPts([[ix - 2, iy], [ix + 2, iy], [ix, iy + 8]]), '#9be3f0', '#050408');
+    // 0.76.274: the shelf hung in the air. A column of old ice now stands under its outer end, reaching the
+    // floor, so the outline is a spire with an ice pier, not a column of stacked ice.
+    addPart(polyPts([[78, 60], [90, 60], [92, 90], [76, 90]]), '#1a2b79', '#050408');
+    addPart(polyPts([[80, 61], [89, 61], [90, 89], [79, 89]]), '#61c8e8', '#050408');
+    paint(polyPts([[81, 62], [84, 62], [84, 88], [81, 88]]), '#9be3f0');
+    for (const cy2 of [68, 76, 84]) paint(polyPts([[85, cy2], [90, cy2 + 1], [90, cy2 + 2], [85, cy2 + 1]]), '#4ca5cf');
+    for (const fx2 of [72, 75] as number[]) addPart(polyPts([[fx2, 64], [fx2 + 2, 64], [fx2 + 1, 70]]), '#9be3f0', '#050408');
   }
   if (name === 'Coilit') {
     // 0.76.273: "A copper-green cable of a snake, thin as a live wire. It coils around warm pipes." The
@@ -16457,6 +16506,25 @@ function nudgeOutline(name: string, g: Grid): void {
     addPart(polyPts([[70, 62], [74, 62], [78, 26], [74, 26]]), '#576179', '#050408');
     addPart(polyPts([[66, 26], [84, 22], [86, 34], [68, 38]]), '#cac8b0', '#050408');
     paint(polyPts([[69, 27], [82, 24], [83, 31], [70, 34]]), '#43485f');
+  }
+  if (name === 'Sootling') {
+    // 0.76.274: "A soot pup that leaves a smudge where it sleeps." A plume of grey smoke now rises off its
+    // back and curls up to the right, so the dark pup reads as a soot sprite beside Vinesque's flat coil top.
+    for (const [sx, sy, sr] of [[72, 22, 7], [79, 13, 7], [87, 7, 6], [90, 17, 4]] as [number, number, number][]) addPart(discPts(sx, sy, sr, sr), '#6e7f96', '#050408');
+    for (const [sx, sy, sr] of [[72, 22, 7], [79, 13, 7], [87, 7, 6]] as [number, number, number][]) paint(discPts(sx - 1, sy - 2, sr - 3, Math.max(1, sr - 4)), '#b8c5c9');
+    for (const [sx, sy] of [[70, 28], [77, 19], [85, 12]] as [number, number][]) put(g, sx, sy, '#43485f');
+  }
+  if (name === 'Ashling') {
+    // 0.76.274: "A small ash imp that sits in the banked coals." It was a plain dark oval imp with the same
+    // upright outline as Monolith's stone and Breezlet's wisp. It now stands in a wide drift of pale ash that
+    // spreads along the ground, so the outline is wide at the foot and narrow at the head.
+    const bk = '#1c192e';
+    addPart(polyPts([[8, 89], [12, 82], [20, 78], [30, 80], [38, 76], [48, 78], [58, 74], [68, 78], [78, 80], [88, 86], [90, 90], [8, 90]]), '#5f5f5e', bk);
+    paint(polyPts([[14, 83], [22, 79], [32, 81], [40, 77], [50, 79], [59, 75], [68, 79], [76, 81], [70, 84], [58, 82], [48, 84], [38, 82], [28, 84], [18, 84]]), '#b2b2b2');
+    paint(polyPts([[10, 87], [88, 87], [88, 90], [10, 90]]), '#2d2d2d');
+    // 0.76.274: three pale dust puffs lift off the drift, so the base reads as soft ash and not a grey slab.
+    for (const [ax, ay, ar] of [[12, 76, 3], [74, 72, 4], [84, 67, 3]] as [number, number, number][]) addPart(discPts(ax, ay, ar, ar), '#dbdbdb', bk);
+    for (const [ax, ay] of [[11, 75], [73, 71], [85, 66]] as [number, number][]) put(g, ax, ay, '#ffffff');
   }
   if (name === 'Bubblit') {
     // 0.76.272: "A round pup the size of a melon, its fur wet and standing in spikes, a mouth built for rings.
@@ -16605,6 +16673,12 @@ function nudgeOutline(name: string, g: Grid): void {
     // so it is a foam shape and not the dark coat with arms that stands beside it (Hollowmaw).
     addPart(brush([[64, 58, 5.5], [70, 55, 6], [76, 52, 5.5], [82, 47, 5], [86, 41, 4.5], [88, 35, 4], [87, 29, 3], [83, 25, 2], [78, 24, 1]]), '#ffffff');
     addPart(brush([[67, 57, 2.2], [73, 54, 2.4], [78, 51, 2.2], [83, 46, 2], [86, 40, 1.8], [86, 34, 1.4], [83, 29, 1], [79, 27, 0.8]]), '#a5d3bc', '#ffffff');
+    // 0.76.274: the curl was a short hook at the hip. A second, bigger breaker now rises off the right shoulder
+    // and curls back over the head, so the outline is a ghost under a breaking wave, not a second cloak.
+    addPart(brush([[66, 50, 7], [72, 44, 7.5], [78, 37, 7.5], [83, 29, 7], [85, 21, 6], [83, 14, 5], [78, 9, 4], [72, 7, 2.5], [66, 9, 1.5]]), '#ffffff', '#2b646b');
+    addPart(brush([[70, 46, 3], [75, 40, 3.4], [80, 33, 3.4], [83, 26, 3], [83, 19, 2.6], [80, 14, 2], [76, 12, 1.2]]), '#bef2ed', '#bef2ed');
+    addPart(brush([[72, 44, 1.4], [77, 38, 1.6], [81, 31, 1.6], [83, 24, 1.4], [82, 18, 1.2], [79, 14, 1]]), '#ffffff', '#bef2ed');
+    for (const [fx, fy, fr] of [[90, 44, 3], [93, 52, 2], [88, 57, 2]] as [number, number, number][]) addPart(discPts(fx, fy, fr, fr), '#ffffff', '#2b646b');
   }
   if (name === 'Glacierine') {
     // 0.76.269/270: the cone loses its side arms and takes a deep step in the upper right slope, so its outline is a
@@ -16656,6 +16730,16 @@ function nudgeOutline(name: string, g: Grid): void {
   // 0.76.272: Pipwing is no longer resized here; it is redrawn as a bird in its own block above.
   if (name === 'Cloudpup') {
     resize(0.82, 0.82);
+    // 0.76.274: "A puff of cloud that follows you home." It was a wide fluffy pup. A cumulus plume now rises
+    // off its rear and curls up over the back, so the outline is a pup under a cloud, not a round ball.
+    const b = box();
+    if (b.x1 > 0) {
+      const puffs: [number, number, number, number][] = [[-6, 6, 9, 7], [5, 0, 8, 7], [13, 8, 6, 6], [-15, 10, 6, 5]];
+      for (const [dx, dy, rx, ry] of puffs) addPart(discPts(b.x1 + dx, b.y0 + dy, rx, ry), '#ffffff', '#050408');
+      for (const [dx, dy, rx, ry] of puffs) paint(discPts(b.x1 + dx, b.y0 + dy + Math.round(ry / 2), rx - 2, Math.max(1, ry - 3)), '#c3e7ea');
+      for (const [dx, dy, rx, ry] of puffs) paint(discPts(b.x1 + dx - 2, b.y0 + dy - Math.round(ry / 3), Math.max(1, rx - 4), 1), '#ffffff');
+      for (const [dx, dy] of [[-6, 12], [5, 6], [13, 13], [-15, 14]] as [number, number][]) paint(discPts(b.x1 + dx, b.y0 + dy, 1, 1), '#88969d');
+    }
     return;
   }
 }
@@ -18707,6 +18791,16 @@ function veMossheart(ctx: Ctx): void {
   // Two leaf sprigs at the shoulder, one each side.
   veBlade(g, cx - 13, rimY + 6, 8, -1, -5, 5, VE_GREEN.base, VE_GREEN.dark);
   veBlade(g, cx + 13, rimY + 5, 8, 1, -6, 5, VE_GREEN.lit, VE_GREEN.dark);
+  // 0.76.274: "A mound of moss that grew over something warm." A tall stalk now rises out of the crown with a
+  // pale bloom, so the outline is a hill with a flower, not a plain dome beside Cobbleknight's tower.
+  const fx = cx + 8;
+  const fy = rimY - 12;
+  thickLine(g, cx + 2, rimY + 2, fx - 1, fy + 3, 2, VE_GREEN.dark);
+  thickLine(g, cx + 3, rimY, fx - 1, fy + 3, 1, VE_GREEN.lit);
+  veBlade(g, cx + 3, rimY - 1, 6, -1, -3, 3, VE_GREEN.base, VE_GREEN.dark);
+  for (const [dx, dy] of [[0, -4], [-4, -2], [-3, 3], [3, 3], [4, -2]] as [number, number][]) ellipse(g, fx + dx, fy + dy, 3, 2, VE_CREAM.base);
+  ellipse(g, fx, fy, 2, 2, VE_CREAM.lit);
+  put(g, fx, fy, '#e0b526');
   // Loamling's eyes and smile above the opening, so the line reads as one creature growing.
   veEyes(g, cx, rimY + 7, 4, 3, 4, 1, eyeIris(p));
   veMouth(g, cx, rimY + 14, 3, 'smile');
@@ -18732,11 +18826,20 @@ function veOakenby(ctx: Ctx): void {
   // 0.76.273: "A knee-high sapling on two legs with a hollow belly and a stolen acorn rattling in it."
   // A tall leader now grows up off the crown with two side twigs, and the stolen acorn hangs from it, so
   // the silhouette is a sapling with a leader, not a round crown beside Monolith's block.
-  thickLine(g, cx + 4, cy - 8, cx + 7, cy - 20, 3, bark.base);
-  thickLine(g, cx + 7, cy - 20, cx + 9, cy - 30, 2, bark.base);
-  thickLine(g, cx + 7, cy - 20, cx + 15, cy - 25, 2, bark.base);
-  poly(g, [[cx + 14, cy - 24], [cx + 18, cy - 24], [cx + 18, cy - 19], [cx + 14, cy - 19]], VE_CREAM.base);
-  put(g, cx + 16, cy - 19, INK);
+  // 0.76.274: the leader was a 2 px stick with a pale square. It is now a 5 px leader with leaves and a
+  // stolen acorn that reads as an acorn: a dark cap over a pale nut.
+  thickLine(g, cx + 4, cy - 8, cx + 7, cy - 19, 5, bark.base);
+  thickLine(g, cx + 7, cy - 19, cx + 10, cy - 29, 4, bark.base);
+  thickLine(g, cx + 7, cy - 19, cx + 15, cy - 24, 4, bark.base);
+  thickLine(g, cx + 5, cy - 9, cx + 8, cy - 18, 1, bark.dark);
+  for (const [lx, ly, dx, dy] of [[cx + 6, cy - 15, -5, -2], [cx + 8, cy - 23, 5, -2], [cx + 11, cy - 28, -4, -3], [cx + 14, cy - 24, 4, -3]] as [number, number, number, number][]) {
+    poly(g, [[lx, ly], [lx + dx, ly + dy], [lx + 2, ly + 1]], VE_GREEN.base);
+    put(g, lx + dx, ly + dy, VE_GREEN.lit);
+  }
+  poly(g, [[cx + 15, cy - 23], [cx + 22, cy - 23], [cx + 21, cy - 17], [cx + 16, cy - 17]], VE_STONE.dark);
+  poly(g, [[cx + 16, cy - 17], [cx + 21, cy - 17], [cx + 20, cy - 10], [cx + 17, cy - 10]], VE_CREAM.base);
+  put(g, cx + 17, cy - 16, VE_CREAM.lit);
+  rect(g, cx + 17, cy - 9, 4, 1, INK);
   // Two short arms at the shoulders.
   for (const dir of [-1, 1] as const) {
     thickLine(g, cx + dir * 7, cy - 1, cx + dir * 12, cy + 3, 2, bark.dark);
@@ -20326,6 +20429,13 @@ function vsCragjaw(ctx: Ctx): void {
   for (const tx of [hx - 8, hx - 5, hx - 2]) put(g, tx, hy + 6, EYE_W);
   // The face: two eyes under a stone brow.
   veEyes(g, hx, hy - 2, 3, 2, 3, 2, VS_SLATE.lit);
+  // 0.76.274: two pale stone tusks curve up off the lower jaw, so the rock boar reads at 1x beside
+  // Rootgrave's round lump.
+  for (const [tx, ty] of [[hx - 9, hy + 8], [hx - 4, hy + 9]] as [number, number][]) {
+    poly(g, [[tx - 2, ty], [tx - 1, ty - 6], [tx - 5, ty - 16], [tx + 1, ty - 8], [tx + 2, ty]], '#f7f6f0');
+    thickLine(g, tx - 4, ty - 14, tx - 2, ty - 7, 1, mix(t.dark, INK, 0.4));
+    put(g, tx - 4, ty - 15, '#ffffff');
+  }
   // A short tail at the back.
   poly(g, [[cx + 16, by - 2], [cx + 21, by - 7], [cx + 21, by - 2]], t.dark);
   veGround(g, hx - 13, cx + 18, ground, '#241a10');
@@ -21969,14 +22079,22 @@ function veBoughbeast(ctx: Ctx): void {
   const by = 42 + bob;
   // 0.76.273: "an orchard" — a tall bough now rises off the trunk with a fork and two fruit, so the
   // silhouette is a low beast under a standing bough, not a low block beside Cragjaw.
-  thickLine(g, cx - 6, by - 6, cx - 10, by - 18, 3, t.dark);
-  thickLine(g, cx - 10, by - 18, cx - 15, by - 28, 2, t.dark);
-  thickLine(g, cx - 10, by - 18, cx - 2, by - 24, 2, t.dark);
-  for (const [fx, fy] of [[cx - 16, by - 29], [cx - 1, by - 25]] as [number, number][]) {
-    poly(g, [[fx - 1, fy], [fx + 2, fy], [fx + 2, fy + 4], [fx - 1, fy + 4]], fruit.base);
-    put(g, fx, fy + 4, INK);
+  // 0.76.274: the bough was 2 px thick and dark, so it vanished at 1x. It is now a 5 px bough in the lit
+  // bark tone with a dark underside, three leaves and two bigger fruit.
+  thickLine(g, cx - 6, by - 5, cx - 11, by - 17, 5, t.lit);
+  thickLine(g, cx - 11, by - 17, cx - 16, by - 28, 4, t.lit);
+  thickLine(g, cx - 11, by - 17, cx - 2, by - 25, 4, t.lit);
+  thickLine(g, cx - 5, by - 4, cx - 10, by - 16, 1, t.dark);
+  thickLine(g, cx - 10, by - 15, cx - 15, by - 26, 1, t.dark);
+  for (const [lx, ly, dx, dy] of [[cx - 12, by - 20, -5, -2], [cx - 17, by - 27, -5, -3], [cx - 4, by - 23, 4, -2]] as [number, number, number, number][]) {
+    poly(g, [[lx, ly], [lx + dx, ly + dy], [lx + 2, ly + 1]], leaf.base);
+    put(g, lx + dx, ly + dy, leaf.lit);
   }
-  put(g, cx - 15, by - 30, leaf.lit);
+  for (const [fx, fy] of [[cx - 18, by - 31], [cx - 2, by - 27]] as [number, number][]) {
+    poly(g, [[fx - 2, fy], [fx + 2, fy], [fx + 2, fy + 5], [fx - 2, fy + 5]], fruit.base);
+    put(g, fx - 1, fy + 1, fruit.lit);
+    rect(g, fx - 2, fy + 5, 5, 1, INK);
+  }
   // Four stumpy legs, and the trunk they carry.
   for (const [x, w] of [[cx - 15, 7], [cx - 7, 6], [cx + 5, 6], [cx + 12, 7]] as [number, number][]) {
     rect(g, x, by + 6, w, ground - by - 7, t.dark);
@@ -22060,6 +22178,18 @@ function veHearthbug(ctx: Ctx): void {
   thickLine(g, hx - 6, hy + 3, hx + 5, hy + 3, 1, t.deep);
   rect(g, hx - 5, hy + 4, 10, 2, t.deep);
   rect(g, hx - 5, hy + 5, 3, 1, t.pale);
+  // 0.76.274: "A beetle that sleeps in ovens and wakes for bread." A stovepipe now rises off the back with a
+  // puff of smoke, so the bug reads as a walking hearth beside Basaltine's plain column of stone.
+  rect(g, cx + 7, by - 20, 6, 11, t.dark);
+  rect(g, cx + 8, by - 19, 4, 10, t.base);
+  rect(g, cx + 8, by - 19, 1, 10, t.lit);
+  rect(g, cx + 6, by - 22, 8, 3, t.deep);
+  put(g, cx + 7, by - 22, t.pale);
+  ellipse(g, cx + 12, by - 26, 4, 3, t.pale);
+  ellipse(g, cx + 18, by - 30, 5, 4, t.pale);
+  ellipse(g, cx + 24, by - 34, 3, 3, t.lit);
+  ellipse(g, cx + 15, by - 29, 2, 2, t.lit);
+  put(g, cx + 19, by - 32, t.lit);
   veGround(g, cx - 20, cx + 20, ground, '#241a10');
   ctx.geo = { cx, cy: by, rx: 19, ry: 14, hx, hy: hy - 2, hr: 8, legTop: by + 8, ground };
 }
@@ -22401,6 +22531,14 @@ function veFlintlance(ctx: Ctx): void {
   put(g, cx + 8, by - 4, hot.base);
   put(g, cx - 8, by - 4, hot.base);
   put(g, cx + 2, by - 10, t.pale);
+  // 0.76.274: "Two forearms grown into blades." Crossed at the chest they read as a grey block. The right
+  // forearm blade now stands straight up over the head, taller than the helm, with a spark at its tip.
+  poly(g, [[cx + 8, by - 12], [cx + 12, by - 28], [cx + 15, by - 43], [cx + 19, by - 28], [cx + 20, by - 12]], t.base);
+  poly(g, [[cx + 10, by - 14], [cx + 13, by - 28], [cx + 15, by - 41], [cx + 16, by - 28], [cx + 16, by - 14]], t.lit);
+  thickLine(g, cx + 15, by - 43, cx + 19, by - 28, 1, t.dark);
+  thickLine(g, cx + 19, by - 28, cx + 20, by - 12, 1, t.dark);
+  put(g, cx + 15, by - 44, hot.lit);
+  put(g, cx + 15, by - 36, hot.base);
   // The head: small, between the shoulders and above the crossing, with the family face.
   const hx = cx;
   const hy = by - 24;
@@ -22530,6 +22668,17 @@ function veSlagmaw(ctx: Ctx): void {
   rect(g, cx - 11, by - 12, 9, 1, t.deep);
   // A second eye on the far side, smaller, so the face turns.
   veEye(g, cx + 1, by - 9, 3, 3, hot.lit);
+  // 0.76.274: "A slag heap with a jaw." A stacked vent now rises off its back, two shrinking blocks with a
+  // hot throat at the top, so the outline is a heap with a chimney beside Rootgrave's round lump.
+  rect(g, cx + 6, by - 21, 11, 10, t.base);
+  rect(g, cx + 6, by - 21, 11, 1, t.lit);
+  rect(g, cx + 16, by - 21, 1, 10, t.dark);
+  rect(g, cx + 8, by - 29, 8, 8, t.base);
+  rect(g, cx + 8, by - 29, 8, 1, t.lit);
+  rect(g, cx + 15, by - 29, 1, 8, t.dark);
+  rect(g, cx + 10, by - 35, 4, 6, t.deep);
+  rect(g, cx + 10, by - 36, 4, 2, hot.base);
+  put(g, cx + 11, by - 36, hot.lit);
   // The jaw: two parts, dropped open under the funnel.
   thickLine(g, cx - 16, by + 5, cx - 2, by + 6, 1, t.pale);
   poly(g, [[cx - 15, by + 8], [cx - 2, by + 7], [cx - 1, by + 12], [cx - 14, by + 12]], t.dark);
