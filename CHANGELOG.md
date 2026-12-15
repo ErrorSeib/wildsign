@@ -1,3 +1,49 @@
+## [0.76.276] — Pass 34 prop read pass: nine weak people props redrawn, and art:people locked into the art:audit gate
+
+### Changed (art only; faces, builds, garments and existing colours kept)
+- Redrew the nine weak people props in `src/game/peopleArt.ts`. Still a 16x32 cell on a 48x96 sheet, one
+  navy ink outline, hard cel shading, saturated allowed palette, max 18 colours, same boxes. No name, class,
+  line, team, position, shop stock or balance changed. 54 people changed:
+- **Spyglass** (5: Tide watcher look, Tam, Nessa, Ivy, Tide-watcher): replaced the vertical side tube with a
+  diagonal brass-and-leather telescope held across the chest: a 3x3 gold objective with a dark ink lens at
+  the upper right, a leather barrel with a gold band, and a small gold eyepiece at the lower left. Reads as a
+  spyglass, not a gold canister or gauntlet.
+- **Balance scales** (2: Assayer Marn, Lode): a full balance — 10 px gold beam, metal central post, metal
+  chains and two 4 px gold bowls hanging clear below the beam. Reads as scales, not a gilt emblem.
+- **Keys** (2: Hollis, Toll): a large gold key with a ring bow, 2x2 ink hole, 2 px shaft and two right-hand
+  teeth. Reads as a key, not a gold mark.
+- **Shears** (2: Bram, Briar): now a front prop — two thick open metal blades in a V, pivot, shanks and two
+  metal ring handles with ink holes (all metal so the loops show on leather aprons too). Reads as shears; no
+  longer small crossed blades.
+- **Sickle** (2: Orla, Mender Thorne): now a front prop — thick hooked metal blade and a straight 2 px
+  leather handle. Reads as a sickle, not a thin pale crescent.
+- **Rope coil** (4: Brannoc, Fen, Cobb, Thane): larger front coil with an outer loop, inner loop around a
+  dark centre, leather twist wraps and a loose tail. Reads as coiled rope, not a buckle.
+- **Book vs scroll** (10 books: Dark coat look, Mara, Foreman Odda, Pilgrim Ash, Clerk Vell, Cassiel,
+  Osric, Nell, Clerk of the gate, Keep-child; 9 scrolls: Pell, Tilda, Siskin, Bolt, Merrit, Mender Quill,
+  Salt-child, Ivy, Sul): the **book** is an open book with ink border, two pale linen pages, ink spine and
+  leather bottom cover; the **scroll** is a horizontal roll with two dark wooden rollers, a pale linen sheet
+  and a cloth ribbon. The two forms are tellable apart at 1x.
+- **Coin pouch** (4: Harlow, Hedge, Seppa, Nessa): larger tied sack with a gold coin at the mouth, gathered
+  leather neck, 4 px linen drawstring, 8 px bulging leather body and rounded base. Reads as a pouch.
+- **Pick, mallet and hammer** (1 pick: Cinder; 3 mallets: Tace, Carver, Cinder of the mold loft; 10
+  hammers): pick = 4 px metal double-point arch with 3 px prongs, dark gap and centred haft; mallet = big
+  3x6 leather barrel bound with a linen band and haft; hammer = plain 3x3 metal T. All three read as
+  different tools at 1x.
+- **Proof wired into the gate set:** `npm run -s art:people` takes about 1.8-1.9 s and passed 3 of 3 runs,
+  so `npm run -s art:audit` now ends with `npm run -s art:people`. Every future `art:audit` gate run prints
+  and enforces 137 of 137 drawn, cap 18 and 0 off-palette colours. No workflow command list changed.
+
+### Checked
+- `npm run -s art:people`: 137 of 137 drawn (10 player looks + 127 placed people; 11 non-person object
+  skipped); colour cap max 18 of 18; off-palette 0; 0 issues. Wall time 1796 / 1911 / 1865 ms across three
+  consecutive runs.
+- Re-viewed all 54 changed people at 1x on the desktop sheet and at 5x-9x by prop. All nine weak props now
+  read by shape; the closest to ambiguous at 1x are the balance scales' 1 px chains on dark coats and the
+  shears' 3x3 handle loops, both still read by silhouette.
+- Desktop review sheet: `C:\Users\ErrorServer\Desktop\Wildsign people check.png` — 54 changed people at 1x
+  in their boxes, name, class and prop beside each, 6 per row, 9 rows, 1366 x 768. Viewed.
+
 ## [0.76.275] — Pass 33 people redraw: all 137 people sprites drawn by role (10 player looks + 127 placed people)
 
 ### Changed (art only; creature art untouched)

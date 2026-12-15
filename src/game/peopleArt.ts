@@ -242,8 +242,8 @@ function buildMats(look: Look, sp: Spec): Mats {
 }
 
 const SIDE_PROPS = new Set<PropKind>([
-  'staff', 'stick', 'cane', 'spear', 'sword', 'hammer', 'mallet', 'pick', 'axe', 'shears', 'sickle',
-  'oar', 'rod', 'net', 'spade', 'ladle', 'broom', 'lantern', 'banner', 'spyglass',
+  'staff', 'stick', 'cane', 'spear', 'sword', 'hammer', 'mallet', 'pick', 'axe',
+  'oar', 'rod', 'net', 'spade', 'ladle', 'broom', 'lantern', 'banner',
 ]);
 
 /* ------------------------------------------------------------------ body ---- */
@@ -713,28 +713,28 @@ function drawSideProp(f: Fig, sh: Shape, sp: Spec, prop: PropKind): void {
       break;
     }
     case 'hammer':
+      // a plain metal T: short flat head, straight haft
+      f.rect(12, 1, 3, 3, 'metal');
       pole(4, 27);
-      if (tallHead) f.rect(13, 1, 2, 3, 'metal');
-      else f.rect(12, 1, 3, 3, 'metal');
       break;
     case 'mallet':
-      pole(4, 27);
-      if (tallHead) f.rect(13, 1, 2, 3, 'leather');
-      else f.rect(12, 1, 3, 3, 'leather');
+      // a big wooden barrel with a bound base: reads as wood, not metal
+      f.rect(13, 1, 2, 1, 'leather');
+      f.rect(12, 2, 3, 4, 'leather');
+      f.rect(12, 6, 3, 1, 'linen');
+      pole(7, 27);
       break;
     case 'pick':
-      pole(4, 27);
-      if (tallHead) {
-        f.rect(13, 1, 2, 1, 'metal');
-        f.rect(13, 2, 2, 1, 'metal');
-        f.px(14, 3, 'metal');
-      } else {
-        f.rect(12, 1, 3, 1, 'metal');
-        f.px(13, 2, 'metal');
-        f.px(14, 2, 'metal');
-        f.px(13, 3, 'metal');
-        f.px(14, 3, 'metal');
-      }
+      // curved double-point metal head on a centred haft, clear space under the arch
+      f.clearRect(11, 0, 1, 5);
+      f.rect(11, 1, 4, 1, 'metal');
+      f.px(11, 2, 'metal');
+      f.px(14, 2, 'metal');
+      f.px(11, 3, 'metal');
+      f.px(14, 3, 'metal');
+      f.px(11, 4, 'metal');
+      f.px(14, 4, 'metal');
+      f.rect(12, 5, 2, 23, 'leather');
       break;
     case 'axe':
       pole(6, 27);
@@ -814,36 +814,6 @@ function drawSideProp(f: Fig, sh: Shape, sp: Spec, prop: PropKind): void {
         f.rect(12, 2, 3, 1, 'cloth');
       }
       break;
-    case 'shears': {
-      const sy = Math.max(1, hT - 7);
-      f.px(12, sy, 'metal');
-      f.px(14, sy, 'metal');
-      f.px(13, sy + 1, 'metal');
-      f.px(12, sy + 2, 'metal');
-      f.px(14, sy + 2, 'metal');
-      f.px(13, sy + 3, 'metal');
-      f.px(12, sy + 4, 'leather');
-      f.px(14, sy + 4, 'leather');
-      break;
-    }
-    case 'spyglass': {
-      const sy = Math.max(1, hT - 7);
-      f.rect(13, sy, 2, 6, 'gold');
-      f.rect(13, sy + 2, 2, 1, 'leather');
-      f.rect(13, sy + 5, 2, 1, 'leather');
-      f.px(13, sy, 'ink');
-      f.px(14, sy, 'ink');
-      break;
-    }
-    case 'sickle': {
-      const sy = Math.max(1, hT - 7);
-      f.rect(13, sy, 2, 1, 'metal');
-      f.px(13, sy + 1, 'metal');
-      f.vline(12, sy + 2, sy + 4, 'metal');
-      f.px(13, sy + 5, 'metal');
-      f.rect(13, sy + 6, 2, 1, 'leather');
-      break;
-    }
     default:
       break;
   }
@@ -851,47 +821,76 @@ function drawSideProp(f: Fig, sh: Shape, sp: Spec, prop: PropKind): void {
 }
 
 function drawFrontProp(f: Fig, sh: Shape, prop: PropKind): void {
-  const { torsoL: L, torsoR: R, torsoTop: T, torsoBottom: B, torsoW: W } = sh;
+  const T = sh.torsoTop;
   switch (prop) {
-    case 'book':
-      f.rect(L + 1, T + 3, W - 2, 5, 'leather');
-      f.rect(R - 1, T + 3, 1, 5, 'linen');
-      f.px(L + 1, T + 4, 'linen');
-      f.px(L + 1, T + 6, 'linen');
+    case 'book': {
+      // an open book: ink binding, two pale pages, dark spine and bottom cover
+      const y = T + 1;
+      f.rect(4, y, 8, 1, 'ink');
+      f.rect(3, y + 1, 1, 4, 'ink');
+      f.rect(12, y + 1, 1, 4, 'ink');
+      f.rect(4, y + 5, 8, 1, 'ink');
+      f.rect(4, y + 1, 3, 3, 'linen');
+      f.rect(9, y + 1, 3, 3, 'linen');
+      f.rect(7, y + 1, 2, 4, 'ink');
+      f.rect(4, y + 4, 8, 1, 'leather');
       break;
-    case 'scroll':
-      f.rect(6, T + 3, 4, 5, 'linen');
-      f.rect(6, T + 3, 4, 1, 'leather');
-      f.rect(6, T + 7, 4, 1, 'leather');
-      f.rect(7, T + 4, 2, 1, 'ink');
-      f.rect(7, T + 5, 2, 1, 'ink');
-      f.rect(7, T + 6, 1, 1, 'ink');
+    }
+    case 'scroll': {
+      // a rolled scroll: dark wooden rollers, pale sheet, cloth ribbon
+      const y = T + 2;
+      f.rect(3, y, 2, 5, 'leather');
+      f.rect(11, y, 2, 5, 'leather');
+      f.px(3, y + 1, 'linen');
+      f.px(4, y + 2, 'linen');
+      f.px(11, y + 2, 'linen');
+      f.px(12, y + 3, 'linen');
+      f.rect(5, y + 1, 6, 3, 'linen');
+      f.rect(7, y + 1, 2, 4, 'cloth');
       break;
+    }
+    case 'spyglass': {
+      // a brass-and-leather spyglass held diagonally across the chest:
+      // wide gold objective with a dark lens at upper right, leather barrel, gold band and small eyepiece at lower left
+      const y = T + 1;
+      f.rect(8, y, 3, 1, 'gold');
+      f.px(8, y + 1, 'gold');
+      f.px(9, y + 1, 'ink');
+      f.px(10, y + 1, 'gold');
+      f.rect(8, y + 2, 3, 1, 'gold');
+      f.rect(7, y + 3, 2, 1, 'leather');
+      f.rect(6, y + 4, 2, 1, 'leather');
+      f.rect(5, y + 5, 2, 1, 'gold');
+      f.rect(4, y + 6, 2, 1, 'leather');
+      f.rect(3, y + 7, 2, 1, 'gold');
+      f.px(3, y + 8, 'gold');
+      break;
+    }
     case 'basket': {
       const y0 = T + 5;
-      f.rect(L, y0, W, 4, 'leather');
-      f.rect(L + 1, y0, W - 2, 1, 'linen');
-      f.rect(L + 1, y0 + 2, W - 2, 1, 'linen');
+      f.rect(sh.torsoL, y0, sh.torsoW, 4, 'leather');
+      f.rect(sh.torsoL + 1, y0, sh.torsoW - 2, 1, 'linen');
+      f.rect(sh.torsoL + 1, y0 + 2, sh.torsoW - 2, 1, 'linen');
       f.rect(7, Math.max(1, y0 - 3), 2, 1, 'leather');
-      f.px(L + 1, y0 - 2, 'leather');
-      f.px(R - 1, y0 - 2, 'leather');
-      f.px(L + 1, y0 - 1, 'leather');
-      f.px(R - 1, y0 - 1, 'leather');
+      f.px(sh.torsoL + 1, y0 - 2, 'leather');
+      f.px(sh.torsoR - 1, y0 - 2, 'leather');
+      f.px(sh.torsoL + 1, y0 - 1, 'leather');
+      f.px(sh.torsoR - 1, y0 - 1, 'leather');
       break;
     }
     case 'bucket': {
       const y0 = T + 4;
-      f.rect(L + 1, y0, W - 2, 5, 'metal');
-      f.px(L + 1, y0 - 1, 'leather');
-      f.px(R - 1, y0 - 1, 'leather');
+      f.rect(sh.torsoL + 1, y0, sh.torsoW - 2, 5, 'metal');
+      f.px(sh.torsoL + 1, y0 - 1, 'leather');
+      f.px(sh.torsoR - 1, y0 - 1, 'leather');
       f.rect(7, y0 - 2, 2, 1, 'leather');
       break;
     }
     case 'tray': {
       const y0 = T + 5;
-      f.rect(L, y0, W, 1, 'leather');
-      f.rect(L + 1, y0 - 2, 2, 2, 'linen');
-      f.rect(R - 2, y0 - 2, 2, 2, 'linen');
+      f.rect(sh.torsoL, y0, sh.torsoW, 1, 'leather');
+      f.rect(sh.torsoL + 1, y0 - 2, 2, 2, 'linen');
+      f.rect(sh.torsoR - 2, y0 - 2, 2, 2, 'linen');
       break;
     }
     case 'loaf': {
@@ -917,53 +916,138 @@ function drawFrontProp(f: Fig, sh: Shape, prop: PropKind): void {
       f.px(9, T + 8, 'leaf');
       break;
     case 'reeds':
-      f.vline(L + 1, T + 3, T + 8, 'leaf');
-      f.vline(L + 2, T + 1, T + 8, 'leaf');
-      f.vline(L + 3, T + 3, T + 8, 'leaf');
-      f.rect(L + 1, T + 5, 3, 1, 'leather');
+      f.vline(sh.torsoL + 1, T + 3, T + 8, 'leaf');
+      f.vline(sh.torsoL + 2, T + 1, T + 8, 'leaf');
+      f.vline(sh.torsoL + 3, T + 3, T + 8, 'leaf');
+      f.rect(sh.torsoL + 1, T + 5, 3, 1, 'leather');
       break;
     case 'bell': {
       const y0 = T + 2;
       f.rect(7, y0, 2, 1, 'leather');
       f.rect(7, y0 + 1, 2, 1, 'gold');
       f.rect(6, y0 + 2, 4, 2, 'gold');
-      f.rect(Math.max(L, 5), y0 + 4, Math.min(W, 6), 1, 'gold');
+      f.rect(Math.max(sh.torsoL, 5), y0 + 4, Math.min(sh.torsoW, 6), 1, 'gold');
       f.px(7, y0 + 5, 'leather');
       f.px(8, y0 + 5, 'leather');
       break;
     }
-    case 'keys':
-      f.rect(L + 1, B - 5, 2, 2, 'gold');
-      f.vline(L + 1, B - 3, B - 1, 'gold');
-      f.px(L + 2, B - 2, 'gold');
-      f.px(L + 2, B - 1, 'gold');
+    case 'keys': {
+      // a big ring with a dark hole, straight shaft and two teeth
+      const y = T + 1;
+      f.rect(7, y, 2, 1, 'gold');
+      f.px(6, y + 1, 'gold');
+      f.px(9, y + 1, 'gold');
+      f.px(7, y + 1, 'ink');
+      f.px(8, y + 1, 'ink');
+      f.px(6, y + 2, 'gold');
+      f.px(9, y + 2, 'gold');
+      f.px(7, y + 2, 'ink');
+      f.px(8, y + 2, 'ink');
+      f.rect(7, y + 3, 2, 1, 'gold');
+      f.rect(7, y + 4, 2, 5, 'gold');
+      f.rect(9, y + 6, 2, 1, 'gold');
+      f.rect(9, y + 8, 2, 1, 'gold');
       break;
-    case 'coins':
-      f.rect(6, T + 5, 4, 4, 'leather');
-      f.rect(7, T + 4, 2, 1, 'gold');
-      f.px(6, T + 5, 'gold');
-      f.px(9, T + 5, 'gold');
-      f.px(7, T + 7, 'linen');
-      f.px(8, T + 7, 'linen');
+    }
+    case 'coins': {
+      // a tied pouch: gold coin at the mouth, linen drawstring, bulging leather bag
+      const y = T + 1;
+      f.rect(7, y, 2, 1, 'gold');
+      f.rect(6, y + 1, 4, 1, 'leather');
+      f.rect(6, y + 2, 4, 1, 'linen');
+      f.rect(5, y + 3, 6, 1, 'leather');
+      f.rect(4, y + 4, 8, 2, 'leather');
+      f.rect(5, y + 6, 6, 1, 'leather');
+      f.rect(6, y + 7, 4, 1, 'leather');
       break;
-    case 'rope':
-      f.rect(6, T + 5, 4, 1, 'linen');
-      f.rect(6, T + 8, 4, 1, 'linen');
-      f.vline(6, T + 6, T + 7, 'linen');
-      f.vline(9, T + 6, T + 7, 'linen');
-      f.px(8, T + 8, 'leather');
+    }
+    case 'rope': {
+      // a coiled rope: outer and inner loops with a dark hole, twist wraps and a loose tail
+      const y = T + 1;
+      f.rect(5, y, 6, 1, 'linen');
+      f.rect(4, y + 1, 2, 6, 'linen');
+      f.rect(10, y + 1, 2, 6, 'linen');
+      f.rect(5, y + 7, 6, 1, 'linen');
+      f.rect(7, y + 2, 2, 1, 'linen');
+      f.px(6, y + 3, 'linen');
+      f.px(9, y + 3, 'linen');
+      f.px(6, y + 4, 'linen');
+      f.px(9, y + 4, 'linen');
+      f.rect(7, y + 5, 2, 1, 'linen');
+      // twist wraps
+      f.px(7, y, 'leather');
+      f.px(4, y + 3, 'leather');
+      f.px(5, y + 6, 'leather');
+      f.px(11, y + 2, 'leather');
+      f.px(10, y + 5, 'leather');
+      // loose tail
+      f.rect(10, y + 7, 2, 1, 'linen');
+      f.rect(11, y + 8, 1, 2, 'linen');
+      f.px(11, y + 10, 'leather');
       break;
+    }
     case 'scales': {
-      const beam = T + 2;
-      f.vline(7, beam - 2, B - 1, 'metal');
-      f.px(8, beam - 2, 'metal');
-      f.rect(L + 1, beam, W - 2, 1, 'gold');
-      f.px(L + 1, beam + 1, 'gold');
-      f.px(L + 1, beam + 2, 'gold');
-      f.px(R - 1, beam + 1, 'gold');
-      f.px(R - 1, beam + 2, 'gold');
-      f.rect(L, beam + 3, 2, 1, 'gold');
-      f.rect(R - 1, beam + 3, 2, 1, 'gold');
+      // a balance: beam, post, two chains and two hanging bowls
+      const y = T + 1;
+      f.rect(3, y, 10, 1, 'gold');
+      f.rect(7, y, 2, 7, 'metal');
+      f.px(3, y + 1, 'metal');
+      f.px(3, y + 2, 'metal');
+      f.px(3, y + 3, 'metal');
+      f.px(12, y + 1, 'metal');
+      f.px(12, y + 2, 'metal');
+      f.px(12, y + 3, 'metal');
+      f.rect(2, y + 4, 4, 2, 'gold');
+      f.rect(3, y + 6, 2, 1, 'gold');
+      f.rect(10, y + 4, 4, 2, 'gold');
+      f.rect(11, y + 6, 2, 1, 'gold');
+      break;
+    }
+    case 'shears': {
+      // big open shears: two thick blades in a V, pivot, two ring handles
+      const y = T + 1;
+      f.px(3, y, 'metal');
+      f.px(4, y, 'metal');
+      f.px(4, y + 1, 'metal');
+      f.px(5, y + 1, 'metal');
+      f.px(5, y + 2, 'metal');
+      f.px(6, y + 2, 'metal');
+      f.px(6, y + 3, 'metal');
+      f.px(7, y + 3, 'metal');
+      f.px(11, y, 'metal');
+      f.px(12, y, 'metal');
+      f.px(10, y + 1, 'metal');
+      f.px(11, y + 1, 'metal');
+      f.px(9, y + 2, 'metal');
+      f.px(10, y + 2, 'metal');
+      f.px(8, y + 3, 'metal');
+      f.px(9, y + 3, 'metal');
+      f.px(5, y + 4, 'metal');
+      f.px(6, y + 4, 'metal');
+      f.px(9, y + 4, 'metal');
+      f.px(10, y + 4, 'metal');
+      f.rect(3, y + 5, 3, 1, 'metal');
+      f.px(3, y + 6, 'metal');
+      f.px(5, y + 6, 'metal');
+      f.px(4, y + 6, 'ink');
+      f.rect(3, y + 7, 3, 1, 'metal');
+      f.rect(10, y + 5, 3, 1, 'metal');
+      f.px(10, y + 6, 'metal');
+      f.px(12, y + 6, 'metal');
+      f.px(11, y + 6, 'ink');
+      f.rect(10, y + 7, 3, 1, 'metal');
+      break;
+    }
+    case 'sickle': {
+      // a thick curved hook blade with a straight wooden handle
+      const y = T + 1;
+      f.rect(5, y, 4, 1, 'metal');
+      f.rect(4, y + 1, 5, 1, 'metal');
+      f.rect(9, y + 1, 2, 7, 'leather');
+      f.rect(3, y + 2, 3, 1, 'metal');
+      f.rect(3, y + 3, 2, 1, 'metal');
+      f.rect(3, y + 4, 2, 1, 'metal');
+      f.rect(4, y + 5, 2, 1, 'metal');
       break;
     }
     default:
