@@ -353,7 +353,7 @@ const sheets = [
  * checked on the shared ramp plus five world steps; props on `WORLD_PALETTE`, their own 150 tones.
  */
 const PEOPLE_CAP = 18;
-const PROP_CAP = 23;
+const PROP_CAP = 18;
 // The world set has four colours of its own that the creature ramp does not carry: the navy outline, its
 // two frame steps, and the NPC hat gold. They are declared in `creatureArt` (people) and `looks` (hats).
 const WORLD_EXTRA = ['#1a1a2e', '#262640', '#34344e', '#d9b23a', '#ffe3bd'];
@@ -411,7 +411,7 @@ const PROP_KINDS: DecorKind[] = [
   'barrel', 'crate', 'bench', 'planter', 'lamp', 'laundry', 'well', 'stall',
   'wick_rack', 'loom', 'net_rack', 'brine_kettle', 'assay_scale', 'dye_vat', 'mold_shelf',
   'herb_drier', 'reed_bundle', 'cider_casks', 'graft_table', 'press_screw', 'ossuary_niche',
-  'odd_armchair', 'odd_door', 'odd_chair',
+  'odd_armchair', 'odd_door', 'odd_chair', 'stone_row', 'gate_post', 'gate_bar',
 ];
 // Props are checked against `WORLD_PALETTE`, the 150 world tones declared in `propArt`. The creature ramp
 // does not apply to them, and they are not reported against it.

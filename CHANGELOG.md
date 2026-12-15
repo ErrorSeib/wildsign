@@ -1,3 +1,84 @@
+## [0.76.277] — Pass 35 world prop redraw: all 27 props read by shape at 1x, and art:props locked into art:audit
+
+### Changed (art only; no map, zone, collision, placeable, item, price or balance change)
+- Redrew every world prop in `src/ui/propArt.ts` from code in the creature/people style: bold single navy ink
+  outline, saturated `WORLD_PALETTE` tones, hard cel shading, no gradients, max 18 colours. Props keep their
+  grids, baselines, contact shadows and footprints: 16x16, with the lamp and gate post 16x26 and the odd door
+  16x28. Creatures and people are untouched.
+- The brief says 24 props; `DecorKind` and `propGrid` actually carry **27**. The extra three — `stone_row`,
+  `gate_post` and `gate_bar` — were placed in `moor_side_road` and `far_moor_gate` but were missing from the
+  art-audit prop list. All 27 are redrawn and now audited; `scripts/art-audit.ts` adds the three kinds and
+  drops `PROP_CAP` from 23 to 18.
+- Per prop (intended read):
+  - **barrel:** bulging stave body, pale oval lid, lit and shaded staves, two grey iron hoops.
+  - **crate:** slatted box with pale top rail, three front slats, dark gaps, corner battens and nail heads.
+  - **bench:** green painted slat back, warm wood seat, curled dark iron armrests and legs.
+  - **planter:** slatted wooden trough with a leaf mound and pink/yellow flowers with bright highlights.
+  - **lamp (16x26):** slim iron post on a stepped base, collars, broad lit lantern cage with cream-hot core,
+    peaked hood and gold finial. Reads as a lit street lamp.
+  - **laundry:** two posts, sagging rope, pinned white sheet with folds and wavy hem, blue shirt with sleeves
+    and neckline, clothespins. No longer two blank squares.
+  - **well:** teal pitched roof on two posts, stone ring with mortar joints, dark water mouth with glint,
+    rope and hanging bucket.
+  - **stall:** red-and-cream striped awning with dark ridge and scalloped edge, timber counter and front
+    slats, round loaf, green apples and a yellow cheese wheel.
+  - **wick_rack:** wooden T-stand with four wax-dipped tapers hanging from the crossbar (open silhouette, no
+    rectangular frame). Distinct from the loom and herb rack.
+  - **loom:** heavy frame, dense cream warp threads on a dark backing, plum woven cloth with pink checks and
+    fringe.
+  - **net_rack:** top cord with cork floats, draped dark-teal net with pale diamond mesh, hanging blue glass
+    buoy.
+  - **brine_kettle:** copper cauldron with lit and shaded belly, ring handles, iron feet, pale brine with
+    foam and three small steam curls.
+  - **assay_scale:** brass beam with finial, post and foot, chains and two gold pans hanging clear below.
+  - **dye_vat:** stave tub with iron hoops, bright magenta dye surface and swirl, draped cloth, leaning paddle.
+  - **mold_shelf:** three-tier shelf holding two rows of three grey trapezoid ingot molds with bright copper
+    bars.
+  - **herb_drier:** open wooden rack (no bottom shelf) with three upside-down bunches — sage leaves, yellow
+    flowers, pink blossoms — tied with twine.
+  - **reed_bundle:** hourglass tied sheaf of striped golden reeds, green blades, two brown cattail heads, dark
+    cord tie and pale cut ends.
+  - **cider_casks:** three small banded casks stacked two below and one above, pale rims, grey iron hoops,
+    stave seams and a brass tap.
+  - **graft_table:** wooden top and legs, two terracotta pots, left sprout, right grafted seedling with pale
+    tape, pink bloom and a grafting knife.
+  - **press_screw:** wide T-bar turning handle with dark knobs, thick metal screw with diagonal dark threads,
+    press plate, banded timber tub and gold spigot.
+  - **ossuary_niche:** stone surround with arched dark recess, ledge, pale skull with dark sockets, nose and
+    teeth, bone ends and a tiny candle.
+  - **odd_armchair:** oversized plum wingback with tall back, wings, rolled arms, seat cushion, cream doily,
+    tufting buttons and dark legs.
+  - **odd_door (16x28):** tall three-panel door in a dark frame with lit edges, recessed panelled leaf, iron
+    hinges, brass knob and keyhole, kick plate and stone step.
+  - **odd_chair:** ladder-back wooden chair with open slats, wider top rail, broad seat, front and rear legs
+    and a stretcher.
+  - **stone_row:** three hand-shaped moor stones — low left, tall centre standing stone with moss/lichen, small
+    right — in palette greys.
+  - **gate_post (16x26):** thick weathered square post with cap, lit/shade faces, two iron bands, side hinge
+    shoulder with pin/ring, and a stone footing.
+  - **gate_bar:** heavy horizontal beam with iron bands, two timber braces and a brass latch/padlock.
+- **Proof added:** new `scripts/art-props.ts` + `npm run art:props` renders all 27 at 1x to
+  `shots/art/props-x1.png` and `shots/art/props.json`, prints `props: 27 of 27 drawn`, max colours and
+  off-palette, and fails on empty/missing, over 18 colours, off-palette or missing ink. It takes about
+  1.5 s (1498 / 1587 / 1548 ms over three runs), so `npm run -s art:audit` now also ends with
+  `npm run -s art:props`.
+
+### Checked
+- `npm run -s art:props`: 27 of 27 drawn; colour cap max 18 of 18 (net_rack and odd_door at 18); off-palette
+  0; 0 issues. Wall time 1498 / 1587 / 1548 ms.
+- View 1x and 4x: all 27 props viewed at 1x and 4x on the same sheet; the fixed weak reads were the crate
+  (was a box with little depth), laundry (read like two windows), well (flat basin), wick rack, cider casks
+  (looked like four blocks), press screw (boxy frame), odd chair (read as a drawer chest), and the three
+  unaudited moor props. All now read by shape; the closest to small at 1x are the scale's chains and the wick
+  rack's hanging tapers, both still distinct silhouettes next to their neighbours.
+- Zone walk: Bellwether (30x20) in the running game at 1366x768, warped in on the high street and walked west
+  then south. The market stall, barrel, crate, lamp, planter and bench all read at real size and sit in the
+  street as a place — striped market corner left of the high street, lit lamp on the crossing, crate by the
+  east house, planter by the inn and green slat bench in the square — not a scatter of shapes. No browser
+  errors.
+- Desktop review sheet: `C:\Users\ErrorServer\Desktop\Wildsign props check.png` — all 27 changed props at 2x
+  with names, 6 per row (5 rows), 1366 x 768, viewed.
+
 ## [0.76.276] — Pass 34 prop read pass: nine weak people props redrawn, and art:people locked into the art:audit gate
 
 ### Changed (art only; faces, builds, garments and existing colours kept)
