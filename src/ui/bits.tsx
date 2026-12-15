@@ -46,9 +46,9 @@ export function HpBar({ hp, max }: { hp: number; max: number }) {
   );
 }
 
-export function XpBar({ frac }: { frac: number }) {
+export function XpBar({ frac, label }: { frac: number; label?: string }) {
   return (
-    <div className="bar xpbar">
+    <div className="bar xpbar" role="img" aria-label={label ?? 'Experience to next level'} title={label}>
       <i style={{ width: `${Math.max(0, Math.min(1, frac)) * 100}%` }} />
     </div>
   );

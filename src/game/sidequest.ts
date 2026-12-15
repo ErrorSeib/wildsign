@@ -158,7 +158,7 @@ export const LEDGER_QUEST: SideQuest = {
       // words promise only the walk the game really checks.
       kind: 'walk',
       walkTo: 'stack_tiles',
-      say: ['Half the stacks are down.', 'Walk the stack tiles, east of me.'],
+      say: ['Half the stacks are down.', 'Walk the stack tiles, south of me.'],
       // 0.76.221: the count speaks on the tiles, so the player is not left in silence where the step ends.
       arriveSay: ['Nine stacks, and the loose ones counted.', 'That is the count. Odda will want it.'],
     },
@@ -617,12 +617,9 @@ export function questStep(quest: SideQuest, flags: Record<string, unknown>): num
  * A spot no chain names is never drawn, and neither is a spot whose chain is finished.
  */
 export function questStarted(quest: SideQuest, flags: Record<string, unknown>): boolean {
-  return (
-    !!flags[quest.startedFlag] ||
-    quest.steps.some((st) => !!flags[st.flag]) ||
-    !!flags[quest.claimedFlag] ||
-    !!flags[quest.keepsakeFlag]
-  );
+  // 0.76.282: a chain is on show only after its giver has briefed it. A catch or walk made
+  // before the brief is kept for when the brief comes, but it cannot start the chain early.
+  return !!flags[quest.startedFlag] || !!flags[quest.claimedFlag] || !!flags[quest.keepsakeFlag];
 }
 
 export function spotIsLive(spotId: string, flags: Record<string, unknown>): boolean {

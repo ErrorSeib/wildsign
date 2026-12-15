@@ -1076,8 +1076,11 @@ export class Game {
     }
     if (step < q.steps.length) {
       // Say the step the player is on, then mark it done, if this step completes by talking.
+      // 0.76.282: the first talk to a giver is always the brief (step 0), even if a catch or walk
+      // was made before it. Actions made early are kept, but the brief and the reward cannot be skipped.
+      const at = this.s.flags[q.startedFlag] ? step : 0;
       this.s.flags[q.startedFlag] = true;
-      const st = q.steps[step];
+      const st = q.steps[at];
       const lines = [...st.say];
       // 0.76.222: a step a helper's word completes cannot be finished by the giver, so a helper cannot be
       // walked around. The kettle's helper step behaved the same way in 0.76.215 by luck, not by rule.
@@ -1089,7 +1092,7 @@ export class Game {
       }
       this.s.flags[st.flag] = true;
       // A chain with no fight hands over its reward on the last step, in the same talk.
-      const last = step === q.steps.length - 1;
+      const last = at === q.steps.length - 1;
       if (byTalk && last && !q.trainer) {
         // 0.76.225: a chain may name its hand-over words, so the reward talk is never the step over again.
         this.grantQuestReward(q, q.claimSay ?? lines, obj.name ?? 'Giver');

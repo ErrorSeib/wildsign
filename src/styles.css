@@ -422,6 +422,17 @@ img.pixel,
 .xpbar > i {
   background: #6fb7ff;
 }
+/* Readable XP numbers sit on the HP line, so the HUD keeps its height. */
+.xp-read {
+  color: #6fb7ff;
+  font-family: var(--pixel);
+  font-size: var(--l-xs);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.party-hp .xp-read {
+  margin-left: auto;
+}
 
 /* ------------------------------------------------------------------- world */
 .world-screen {
@@ -1317,6 +1328,10 @@ img.pixel,
   min-height: 24px;
 }
 .hp-numbers {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
   margin-top: 6px;
   font-family: var(--pixel);
   font-size: var(--l-md);
@@ -1393,8 +1408,9 @@ img.pixel,
 
 .trainer-tag {
   position: absolute;
-  right: 32px;
-  top: 392px;
+  left: 32px;
+  right: auto;
+  top: 180px;
   font-family: var(--pixel);
   font-size: var(--l-sm);
   letter-spacing: 0.1em;
