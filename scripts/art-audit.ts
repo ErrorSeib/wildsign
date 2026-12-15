@@ -15,7 +15,8 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { SPECIES } from '../src/game/creatures';
 import { TYPE_STYLE } from '../src/game/types';
 import type { TypeName } from '../src/game/types';
-import { creatureGrid, formFor, CREATURE_W, CREATURE_H, personSheet } from '../src/game/creatureArt';
+import { creatureGrid, formFor, CREATURE_W, CREATURE_H } from '../src/game/creatureArt';
+import { personSheet } from '../src/game/peopleArt';
 import { propGrid, WORLD_PALETTE } from '../src/ui/propArt';
 import { LOOKS, npcHat, npcSkin } from '../src/game/looks';
 import type { DecorKind } from '../src/game/zones';
@@ -351,7 +352,7 @@ const sheets = [
  * that set's palette, and fails the gate on any off-palette pixel or any sprite over the cap. People are
  * checked on the shared ramp plus five world steps; props on `WORLD_PALETTE`, their own 150 tones.
  */
-const PEOPLE_CAP = 23;
+const PEOPLE_CAP = 18;
 const PROP_CAP = 23;
 // The world set has four colours of its own that the creature ramp does not carry: the navy outline, its
 // two frame steps, and the NPC hat gold. They are declared in `creatureArt` (people) and `looks` (hats).
@@ -375,15 +376,19 @@ function checkGrid(name: string, g: (string | null)[][], cap: number, palette: r
   return { name, colours: used.size, offPalette: [...off], over: used.size > cap };
 }
 
-const npcObjects = [...Object.values(ZONES)]
-  .flatMap((z) => (z.objects ?? []).map((o) => ({ zone: z.name, o })))
-  .filter((e) => e.o.kind === 'npc');
+const personObjects = [...Object.values(ZONES)]
+  .flatMap((z) => (z.objects ?? []).map((o) => ({ zone: z.name, zoneId: z.id, o })))
+  .filter((e) => {
+    if (e.o.kind !== 'npc' && e.o.kind !== 'trainer' && e.o.kind !== 'mender' && e.o.kind !== 'shop' && e.o.kind !== 'script') return false;
+    const raw = e.o as { id: string; species?: string; sprite?: string };
+    return raw.id !== 'hatch' && !raw.species && !raw.sprite;
+  });
 
 const peopleSprites: SpriteCheck[] = [
   ...LOOKS.map((l) =>
     checkGrid(`look:${l.label}`, personSheet(l) as (string | null)[][], PEOPLE_CAP, PEOPLE_PALETTE),
   ),
-  ...npcObjects.map((e) => {
+  ...personObjects.map((e) => {
     const o = e.o as { id: string; name?: string; color?: string; hair?: string };
     const look = {
       label: o.name ?? o.id,
@@ -391,9 +396,10 @@ const peopleSprites: SpriteCheck[] = [
       hair: o.hair ?? '#2f2a26',
       hat: npcHat(o.id),
       skin: npcSkin(o.id),
+      key: `${e.zoneId}:${o.id}`,
     };
     return checkGrid(
-      `npc:${e.zone}:${look.label}`,
+      `person:${e.zone}:${look.label}`,
       personSheet(look) as (string | null)[][],
       PEOPLE_CAP,
       PEOPLE_PALETTE,

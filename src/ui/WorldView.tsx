@@ -282,6 +282,8 @@ export function WorldView({
               hair={o.hair}
               hat={npcHat(o.id)}
               skin={npcSkin(o.id)}
+              personKey={`${layer.id}:${o.id}`}
+              label={o.name}
               dir={((o as { dir?: string }).dir as Dir4) ?? 'down'}
               size={TILE * 0.68}
             />
@@ -429,6 +431,8 @@ export function WorldView({
                       hair={look.hair}
                       hat={look.hat}
                       skin={look.skin}
+                      personKey={`look:${look.label}`}
+                      label={look.label}
                       dir={facing}
                       frame={step}
                       size={TILE * 0.68}

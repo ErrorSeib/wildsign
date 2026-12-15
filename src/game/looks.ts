@@ -4,6 +4,8 @@ export interface Look {
   shirt: string;
   hat?: string;
   skin?: string;
+  /** Pass 33: `<zoneId>:<objectId>` for placed people, `look:<label>` for player looks. Art only. */
+  key?: string;
 }
 
 export const SKIN_TONES = ['#e9bb92', '#c68d66', '#9a6548', '#f0c9a2', '#6f4835', '#b87a54'];

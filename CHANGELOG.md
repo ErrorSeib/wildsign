@@ -1,3 +1,78 @@
+## [0.76.275] — Pass 33 people redraw: all 137 people sprites drawn by role (10 player looks + 127 placed people)
+
+### Changed (art only; creature art untouched)
+- The old people block in `src/game/creatureArt.ts` (one chibi body with hash-varied hair/hat/pants) is
+  removed. The new renderer is `src/game/peopleArt.ts` with the role table in `src/game/peopleSpecs.ts`;
+  `Look.key`, `PersonSprite` (`personKey`, `label`), `WorldView` and `CharacterCreator` pass each person's
+  key (`<zoneId>:<objectId>` or `look:<label>`). `scripts/art-audit.ts` now checks all 137 people at cap 18.
+  No creature code, name, class, line, team, position, shop stock or balance changed; the 16x32 cell, 48x96
+  sheet and every sprite box size are unchanged, so panels and dialogs keep their layout.
+- The brief's "57" is stale: the code draws **137 people** — 10 `LOOKS` player looks + 127 placed people
+  (52 townsfolk, 54 trainers: 8 wardens, 4 pilgrims, 42 aces; 9 menders; 8 shopkeepers; 4 story people).
+  The Humming hatch and 10 creature/stone script objects are not people and are skipped.
+- Every person is drawn from code at 16x32 with a bold single navy ink outline, connected-part hard cel
+  shading, saturated allowed palette colours, and no gradients: 5 builds (slim, normal, stout, tall, child),
+  7 garments (tunic, coat, apron, armour, robe, cloak, overalls), hair styles (short, long, bun, bald, braid,
+  wild), headgear (cap, brim, hood, helm, kerchief, toque), bags (satchel, pack, shield), marks (mender
+  cross, warden gold sigil) and 35 role props (staff, spear, sword, hammer, mallet, pick, axe, shears,
+  sickle, oar, rod+line, net, spade, ladle, broom, lantern, banner, spyglass, book, scroll, basket, bucket,
+  tray, loaf, flask, herb, reeds, bell, keys, coins pouch, rope coil, scales, stick, cane).
+- **Wardens (8):** armour + gold sigil on every one, different builds, heads and weapons: Coyle stout/helm/
+  hammer; Serle tall/helm/spear+shield; Iris slim/bun/sword+shield; Odo normal/brim+beard/spear+shield;
+  Tace normal/bun/hammer; Maud normal/long hair/axe; Bram normal/brim+beard/shears; Provost tall/robe/
+  long hair+beard/staff.
+- **Pilgrims (4):** Ost normal hood cloak staff+pack; Vey slim hood robe lantern+satchel; Ash stout brim
+  robe book+satchel; Morn tall long hair cloak banner+satchel.
+- **Ace trainers (42):** each gets the gear of their written work: mill-hand apron/cap/basket; line-fisher
+  brim/rod+line; bank-watcher tall coat spyglass; runners with scroll/flask/rope; reed-cutter kerchief/
+  sickle; lock-keeper keys; boat-hand oar; stone-cutter mallet; bank-keeper brim/coin pouch; walker stick+
+  pack; haulier rope+pack; cartwright apron/hammer; scout hood/spyglass; dredger overalls/spade; sluice-
+  watch lantern; sentry cap/spear+shield; furnace-hand overalls/spade; forge-prentice apron/hammer;
+  slag-clearer apron/pick; wire-runner wild hair/scroll; gate-watch sword+shield or hood/lantern; rope-walker
+  rope; bell-hanger robe/bell; salt-runner flask; brine-hand leather apron/bucket; smelt-hand leather apron/
+  ladle; assay-runner tall leather apron/long grey hair/hammer (same Rook design as `workshop:rook`);
+  peat-cutter spade+pack; fen-walker cloak/staff; thorn-binder leather apron/rope; briar-runner bun/scroll;
+  keep-sentry tall cloak/helm/spear; hall-runner cap/lantern (same Orin design as `bell_lamp_room`).
+- **Menders (9):** apron + cross mark (ink on linen, cream on leather/coat) with different builds, headgear
+  and tools (flask, herb, scroll, sickle, satchel).
+- **Shopkeepers (8):** apron or coat + satchel + coin pouch/ledger/goods; Harlow, Seppa, Nessa, Hask,
+  Cider-man carry the coin pouch, Osric/Sul a ledger or scroll, Bram a basket and Hask/Cider-man a flask.
+- **Townsfolk (52):** children (Pip, Greta, the boy with a stick, the girl with a hammer, Salt-child, child
+  on the boardwalk, child in the rows, Keep-child) use the short child build and big head with a stick,
+  basket, hammer, scroll, book or rod; ferrymen get brim/kerchief + oar; Road Warden, gate warden and gate-
+  guard get armour + sigil + shield/spear; baker gets toque + apron + loaf; ringer gets bell; clerks/foreman/
+  scribe get book or scroll; orchardist/herbalist/ridge gatherers get brim, apron, basket, herbs or bucket;
+  smiths/foundry hands get leather apron + hammer/ladle/spade; the old (Merrit, Holt, Ossa, Holloway,
+  Pilgrim Mab) get grey hair/beard + staff or cane.
+- **Story (4):** Juno (rival, long hair coat + sword + satchel); Rook (tall, long grey hair/beard, leather
+  apron, hammer, satchel); Mara (slim coat bun book); Cassiel (tall dark cloak book).
+- **Player looks (10):** Mill cap cap+basket; Bare-headed wild hair+stick; Dark coat tall coat/pale brim/
+  book; Sun-bleached staff+pack; Quarry hand stout overalls/cap/hammer; Moor runner slim hood cloak/staff;
+  Foundry coat coat/cap/hammer; Tide watcher tall coat/blue brim/spyglass; Orchard keeper apron/orange
+  brim/basket; Bellringer slim robe/white hair/bell.
+- New repeatable proof `npm run art:people` (`scripts/art-people.ts`): renders every person at 1x into
+  `shots/art/people-x1.png` + `shots/art/people.json` and fails on a missing design, over 18 colours, an
+  off-palette pixel or a missing ink outline. Not wired into the eight gates; run by hand and reported.
+
+### Checked
+- `npm run -s art:people`: **people: 137 of 137 drawn** (10 player looks + 127 placed people; 11 non-person
+  objects skipped); colour cap max **18 of 18**, off-palette **0**, 0 issues.
+- Viewed all 137 at 1x on the desktop sheet (1366 x 768, 6 per row, 23 rows) and at 4x by class. What reads
+  cleanly: armour + gold sigil + weapon wardens; hood/robe/staff pilgrims; apron + cross menders; apron/coat +
+  satchel + coin pouch or ledger shopkeepers; toque + apron + loaf baker; bell-bearer in robe; oar ferrymen;
+  armour/spear/shield guards; rod+line fisher and net carrier; brim + basket/herb orchard and fen gatherers;
+  leather apron + hammer/ladle/spade foundry hands; pack + staff walker; lantern carrier; banner pilgrim;
+  children (short build, big head); all five builds and the old/young hair and beard differences.
+- Still weak at 1x (changed as far as 16 px allows): **spyglass** (Tam, Tide-watcher, Nessa, Ivy — the brass
+  tube at the side can read as a gold canister/gauntlet); **balance scales** (Assayer Marn, Lode — gold beam
+  and 2 px pans on the chest can read as a gilt emblem); **keys** (Hollis, Toll — gold key at the chest reads
+  as a gold mark); **shears** (Bram, Briar — crossed blades are small); **sickle** (Orla, Mender Thorne — thin
+  pale crescent); **rope coil** (Brannoc, Fen, Cobb, Thane — pale ring can read as a loop/buckle); **book vs
+  scroll** (clerks/runners — "clerk with document" reads, the page form does not); **coin pouch** (shopkeepers
+  — reads with apron/coat/satchel, the pouch alone can read as a pocket). Picks/mallets are close to hammers
+  at 1x.
+- Desktop review sheet: `C:\Users\ErrorServer\Desktop\Wildsign people check.png`.
+
 ## [0.76.274] — Pass 32 read pass: the four weak at 1x fixed, and the 0.30-0.32 band opened from 25 pairs to 7
 
 ### Changed (silhouette: `art:silhouette` alone score, before -> after; median 0.343 -> 0.351)
