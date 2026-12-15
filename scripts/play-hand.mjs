@@ -282,6 +282,24 @@ async function battleTurn(style = 'best') {
   }
   // 0.76.245: press the move card itself. A digit key can be swallowed, and a spent card is disabled, so the card is
   // read first: its name, its PP and whether it takes a click.
+  // 0.76.267: when every move of the partner in front is spent, its move cards are disabled and the game shows its own
+  // Struggle button. A real player presses that button; a click on a disabled card did nothing and the fight hung.
+  const noPp = await g(() => {
+    const m = window.__game;
+    const b = m.battle;
+    if (!b) return false;
+    const a = m.s.party[b.activeIndex];
+    return !m.usableMoves(a).some((mv) => m.movePp(a, mv.id) > 0);
+  });
+  if (noPp) {
+    const struggle = page.getByRole('button', { name: 'Struggle', exact: true });
+    if (await struggle.count()) {
+      note("   every move is spent; pressing the game's own Struggle button");
+      await struggle.first().click({ timeout: 3000 }).catch(() => {});
+      await sleep(250);
+      return 'struggle';
+    }
+  }
   let moveName = '';
   const cards = page.locator('.move-btn');
   const card = cards.nth(best);
@@ -291,12 +309,40 @@ async function battleTurn(style = 'best') {
     const spent = (await card.getAttribute('class').catch(() => ''))?.includes('spent') ?? false;
     const off = await card.isDisabled().catch(() => false);
     if (spent || off) {
-      note(`   the move card ${best + 1} (${moveName || 'no name'}, pp ${pp || '?'}) takes no click; the fight waits`);
-      await press('Space');
-      await sleep(200);
-      return 'spent card';
+      // 0.76.267: the chosen card can be spent when only a no-power move still has PP. Press the strongest card that still
+      // has PP, else the game's own Struggle button; never wait on a disabled card (a fight looped on one forever).
+      const alt = await g((k) => {
+        const m = window.__game;
+        const b = m.battle;
+        if (!b) return -1;
+        const a = m.s.party[b.activeIndex];
+        const list = m.usableMoves(a);
+        let at = -1;
+        for (let i = 0; i < list.length; i += 1) {
+          if (i === k || m.movePp(a, list[i].id) <= 0) continue;
+          if (at < 0 || (list[i].power ?? 0) > (list[at].power ?? 0)) at = i;
+        }
+        return at;
+      }, best);
+      if (alt >= 0) {
+        note(`   the move card ${best + 1} (${moveName || 'no name'}, pp ${pp || '?'}) takes no click; card ${alt + 1} is pressed instead`);
+        await cards.nth(alt).click();
+      } else {
+        const struggle = page.getByRole('button', { name: 'Struggle', exact: true });
+        if (await struggle.count()) {
+          note("   every move is spent; pressing the game's own Struggle button");
+          await struggle.first().click({ timeout: 3000 }).catch(() => {});
+          await sleep(250);
+          return 'struggle';
+        }
+        note(`   the move card ${best + 1} (${moveName || 'no name'}, pp ${pp || '?'}) takes no click and no card is left; the fight waits`);
+        await press('Space');
+        await sleep(200);
+        return 'spent card';
+      }
+    } else {
+      await card.click();
     }
-    await card.click();
   } else {
     await page.keyboard.press('Digit' + String(best + 1));
   }
@@ -559,6 +605,10 @@ async function weakenInner(foeMax) {
   // A wild this far below the party is not struck at all: any hit fells it, and a fainted foe sets nothing. The hold-back
   // turn is what a person does here, and the devices follow it.
   if (weakFoe && foeMax > 0) return `${foeMax}/${foeMax}`;
+  // 0.76.267: a wild under 100 max HP can die to the weakest hold-back hit (a 77 HP Emberling was felled from full), so the walk
+  // does not strike at all and throws while it stands. The engine's catchChance still gives a full-HP throw of catchRate 180
+  // nearly one chance in four, and the 20-throw cap turns that into a catch.
+  if (foeMax > 0 && foeMax < 100) return `${foeMax}/${foeMax}`;
   for (let i = 0; i < 6; i++) {
     const potion = await drinkPotion();
     if (potion) note(`   ${potion}`);
@@ -1040,6 +1090,7 @@ async function catchHere(species, flag, tries = 20) {
   note(`   weakened ${foe} to ${low}`);
   // 0.76.245: a throw at full HP is cheap (a device and a second), and the chance grows with every round the foe is hurt,
   // so a foe the weaken could not touch still gets twenty tries.
+  let misses = 0;
   for (let t = 0; t < tries; t += 1) {
     const ready = await turnReady();
     if (ready === 'over') break;
@@ -1051,9 +1102,37 @@ async function catchHere(species, flag, tries = 20) {
       await healUp('after the fight on the walk');
       return false;
     }
-    await throwDevice().catch(() => {});
-    const last = await g(() => window.__game.battle?.log?.slice(-1)[0] ?? '');
+    const heldBefore = await g(() => window.__game.devicesLeft?.() ?? 0);
+    await throwDevice().catch((err) => note(`   bag click failed: ${String(err?.message ?? err).slice(0, 80)}`));
+    // 0.76.267: a throw is proved by the bag counter going down (the device thrown), and the battle's phase is written down
+    // when it does not, so a throw the panel swallowed is seen instead of looped on.
+    let last = '';
+    let used = false;
+    let phaseNow = 'none';
+    for (let w = 0; w < 40; w += 1) {
+      const now = await g(() => ({
+        left: window.__game.devicesLeft?.() ?? 0,
+        open: !!window.__game.battle,
+        phase: window.__game.battle?.phase ?? 'none',
+        lines: (window.__game.battle?.log ?? []).slice(-2).join(' | '),
+        dialog: !!window.__game.dialog,
+      }));
+      last = now.lines;
+      phaseNow = now.phase;
+      if (now.left < heldBefore) used = true;
+      if (!now.open || now.phase === 'choose') break;
+      await sleep(100);
+    }
     note(`   device thrown at ${foe}: ${last}`);
+    if (!used) {
+      misses += 1;
+      const dlg = await g(() => !!window.__game.dialog);
+      note(`   the throw did not take: bag held ${heldBefore}, phase ${phaseNow}, dialog ${dlg} (${misses} of 3)`);
+      await turnReady();
+      if (misses >= 3) break;
+      continue;
+    }
+    misses = 0;
     const done = /joined your party|Gotcha|was caught|sent to the box/i.test(last) || (await caughtSince());
     if (done) {
       for (let w = 0; w < 25 && (await g(() => !!window.__game.battle)); w += 1) await sleep(100);
@@ -3505,7 +3584,7 @@ async function guideSweep(zone, want = Number(process.env.GUIDE_WANT ?? 60)) {
         // after eight tries: a species that will not come is met, not new, and the next landing is worth more.
         const hurtNow = await g(() => window.__game.s.party.some((m) => m.hp > 0 && m.hp * 2 < (m.maxHp ?? 0)));
         if (hurtNow) await healUp(`before the catch in ${zone}`);
-        const ok = await catchHere(name, null, 8);
+        const ok = await catchHere(name, null, Number(process.env.GUIDE_THROWS ?? 8));
         if (ok) {
           fresh.push(name);
           got.push(name);
@@ -3721,6 +3800,243 @@ if (WHICH === 'keepers') {
   console.log(`hand play keepers: keepers=${okKeepers}`);
   await Promise.race([browser.close().catch(() => {}), new Promise((r) => setTimeout(r, 10000))]);
   process.exit(okKeepers ? 0 : 1);
+}
+
+// 0.76.267: the evolve walk. Evolution-only species cannot be caught; the walk takes the lowest held (or catchable) stage of a
+// line, raises it with the game's own level path (setHandPlayLevel -> learnToLevel, the foundry's story level 40), wins one wild
+// fight so the game's own endBattle -> checkMoveLearning -> checkEvolution chain runs, advances the "X is evolving!" dialog with
+// the game's own advanceDialog, and reads s.caught for every species it claims.
+async function settleEvolveDialogs(where) {
+  for (let i = 0; i < 120; i += 1) {
+    const st = await g(() => ({
+      dialog: !!window.__game.dialog,
+      battle: !!window.__game.battle,
+      res: window.__game.battle?.over?.result ?? null,
+    }));
+    if (!st.dialog && !st.battle) return true;
+    if (st.battle) {
+      // 0.76.267: a finished fight stays open on its result card until Space closes it; only then does the game award XP
+      // and run its evolution chain.
+      if (st.res) {
+        await press('Space');
+        await sleep(150);
+      } else await fightToEnd(300);
+      continue;
+    }
+    await g(() => {
+      const m = window.__game;
+      if (!m.dialog) return;
+      for (let k = 0; k < 8 && m.dialog; k += 1) {
+        const d = m.dialog;
+        if (d.choices && d.index >= d.lines.length - 1) {
+          const pick = d.choices[0];
+          m.chooseDialog(pick && typeof pick === 'object' ? pick.value : pick);
+        } else m.advanceDialog();
+      }
+    });
+    await sleep(250);
+  }
+  note(`   evolve: dialogs did not settle in ${where}`);
+  return false;
+}
+
+async function winWildInYard(where) {
+  const spot = await g(() => {
+    const m = window.__game;
+    if (m.zoneId !== 'foundry_yard') m.doWarp('foundry_yard', 6, 6);
+    const rows = m.zone().tiles ?? [];
+    for (let y = 0; y < rows.length; y += 1) {
+      for (let x = 0; x < (rows[y] ?? '').length; x += 1) if (rows[y][x] === 'g') return { x, y };
+    }
+    return null;
+  });
+  if (!spot) {
+    note(`   evolve: no grass in foundry_yard (${where})`);
+    return 'nograss';
+  }
+  await g((a) => window.__game.doWarp('foundry_yard', a.x, a.y), spot);
+  await sleep(400);
+  // 0.76.267: a catch before the walk can leave its result card open with result 'caught'; close it before the raising fight so
+  // the fight's own result is the one that gets read.
+  for (let w = 0; w < 40; w += 1) {
+    const st = await g(() => ({
+      battle: !!window.__game.battle,
+      res: window.__game.battle?.over?.result ?? null,
+      dialog: !!window.__game.dialog,
+    }));
+    if (!st.battle && !st.dialog) break;
+    if (st.battle && st.res) {
+      await press('Space');
+      await sleep(200);
+    } else if (st.dialog && !st.battle) await settleEvolveDialogs(where);
+    else await sleep(200);
+  }
+  const KEYS = ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'];
+  const BACK = { ArrowRight: 'ArrowLeft', ArrowLeft: 'ArrowRight', ArrowDown: 'ArrowUp', ArrowUp: 'ArrowDown' };
+  for (let t = 0; t < 400; t += 1) {
+    const st = await sweepState();
+    if (st.battle) break;
+    if (st.dialog) {
+      await settleEvolveDialogs(where);
+      continue;
+    }
+    const key = KEYS[t % 4];
+    await press(key);
+    const p = await pos();
+    if (p.x === spot.x && p.y === spot.y) continue;
+    await press(BACK[key]);
+  }
+  if (!(await g(() => !!window.__game.battle))) {
+    note(`   evolve: no wild fight came in ${where}`);
+    return 'nofight';
+  }
+  // 0.76.267: the win is read from the game's own result card, and when a fast press closes that card before it is read, from
+  // the XP the fight paid out: a win pays XP, a loss does not.
+  const xpNow = () => g(() => window.__game.s.party.reduce((a, c) => a + (c.xp ?? 0) + (c.level ?? 0) * 100000, 0));
+  const xpBefore = await xpNow();
+  await fightToEnd(300);
+  await settleEvolveDialogs(where);
+  const res = await over();
+  const xpAfter = await xpNow();
+  if (res !== 'win' && xpAfter <= xpBefore) {
+    const lost = await g(() => window.__game.s.party.every((c) => (c.hp ?? 0) <= 0));
+    note(`   evolve: the wild fight in ${where} ended '${lost ? 'lost' : res}'`);
+    return lost ? 'lost' : res;
+  }
+  await clearDialog();
+  const hurt = await g(() => window.__game.s.party.some((m) => m.hp > 0 && m.hp * 2 < (m.maxHp ?? 0)));
+  if (hurt) await healUp(`after the raising fight (${where})`);
+  return 'win';
+}
+
+async function playEvolve() {
+  if (!(await openKeptSave('evolve'))) return false;
+  // 0.76.267: a stopped run can leave the party short; the party is topped up from the box through the game's own path.
+  await g(() => {
+    const m = window.__game;
+    let guard = 0;
+    while (m.s.party.length < 6 && m.s.box.length && guard < 12) {
+      m.withdrawCreature(m.s.box[0].uid);
+      guard += 1;
+    }
+  });
+  await g(() => window.__game.setHandPlayLevel('vesper_keep', true));
+  const info = await g(async () => {
+    const cr = await import('/src/game/creatures.ts');
+    const zo = await import('/src/game/zones.ts');
+    const wild = {};
+    const keeperNames = new Set();
+    for (const z of Object.values(zo.ZONES)) {
+      for (const e of z.encounters ?? []) (wild[e.species] ??= []).push(z.id);
+      for (const o of z.objects ?? []) if (o.script === 'keeper' && o.species) keeperNames.add(o.species);
+    }
+    const byLine = new Map();
+    for (const sp of cr.SPECIES) {
+      if (sp.legendary) continue;
+      const row = { id: sp.id, name: sp.name, stage: sp.stage, evolvesAt: sp.evolvesAt ?? null, wild: wild[sp.name] ?? [] };
+      if (!byLine.has(sp.line)) byLine.set(sp.line, []);
+      byLine.get(sp.line).push(row);
+    }
+    const evo = [];
+    const lines = [];
+    for (const members of byLine.values()) {
+      members.sort((a, b) => a.stage - b.stage || a.id - b.id);
+      lines.push(members);
+      for (const r of members) if (r.stage > 1 && !r.wild.length && !keeperNames.has(r.name)) evo.push(r);
+    }
+    return { lines, evo, held: [...new Set(window.__game.s.caught)] };
+  });
+  const held = new Set(info.held);
+  const evoIds = new Set(info.evo.map((r) => r.id));
+  const missingEvo = info.evo.filter((r) => !held.has(r.id));
+  const startState = await postgameState();
+  note(`evolve start: ${info.evo.length} evolution-only species, ${missingEvo.length} missing; guide ${startState.guide} of 151`);
+  const before = startState;
+  const parked = [];
+  for (const members of info.lines) {
+    const missingHere = members.filter((r) => evoIds.has(r.id) && !held.has(r.id));
+    if (!missingHere.length) continue;
+    let startIdx = members.findIndex((r) => held.has(r.id));
+    if (startIdx < 0) startIdx = members.findIndex((r) => r.wild.length);
+    if (startIdx < 0) {
+      for (const r of missingHere) note(`evolve ${r.name}: skipped; no stage of the ${members[0].name} line is held and no zone holds its base`);
+      continue;
+    }
+    const base = members[startIdx];
+    if (!held.has(base.id)) {
+      const zone = base.wild[0];
+      note(`evolve line ${members[members.length - 1].name}: base ${base.name} is not held; catching it in ${zone}`);
+      const got = await catchSpecies(zone, base.name, null);
+      if (got) {
+        held.add(base.id);
+      } else {
+        note(`evolve ${base.name}: the base was not caught in ${zone} (empty bag or not met); the line is skipped`);
+        continue;
+      }
+    }
+    const partyLen = await g(() => window.__game.s.party.length);
+    if (partyLen >= 6) {
+      const parkedUid = await g(() => {
+        const m = window.__game;
+        const last = m.s.party[m.s.party.length - 1];
+        m.depositCreature(last.uid);
+        return m.s.box.some((c) => c.uid === last.uid) ? last.uid : null;
+      });
+      if (parkedUid) parked.push(parkedUid);
+    }
+    const uid = await g((b) => {
+      const m = window.__game;
+      m.debugGrant(b, 1);
+      return m.s.party[m.s.party.length - 1].uid;
+    }, base.name);
+    const lvl = await g(() => window.__game.setHandPlayLevel('foundry_yard', true));
+    note(`   evolve line ${members[members.length - 1].name}: ${base.name} raised to L${lvl}`);
+    const fight = await winWildInYard(`${base.name} line`);
+    if (fight !== 'win') {
+      note(`evolve stopped at ${base.name}: the raising fight ended '${fight}'; the lines after it are not done`);
+      await g((u) => {
+        window.__game.depositCreature(u);
+      }, uid);
+      break;
+    }
+    const nowHeld = new Set(await g(() => window.__game.s.caught));
+    for (const r of members) {
+      if (r.stage < base.stage) continue;
+      const ok = nowHeld.has(r.id);
+      const lv = await g((u) => {
+        const m = window.__game;
+        const c = [...m.s.party, ...m.s.box].find((x) => x.uid === u);
+        return c ? c.level : 0;
+      }, uid);
+      note(`   evolve ${base.name} -> ${r.name}: level L${lv} | save holds ${r.id}: ${ok}`);
+      if (ok) held.add(r.id);
+    }
+    await g((u) => {
+      window.__game.depositCreature(u);
+    }, uid);
+  }
+  for (const u of parked) {
+    await g((x) => window.__game.withdrawCreature(x), u);
+  }
+  await g(() => window.__game.setHandPlayLevel('vesper_keep', true));
+  const after = await postgameState();
+  const left = info.evo.filter((r) => !held.has(r.id)).map((r) => r.name);
+  note(`evolve end: guide ${after.guide} of 151 (from ${before.guide}); still missing evolution-only ${left.length}: ${left.join(', ') || 'none'}`);
+  return after.guide > before.guide;
+}
+
+if (WHICH === 'evolve') {
+  let okEvolve = false;
+  try {
+    okEvolve = await playEvolve();
+  } catch (err) {
+    note(`evolve stopped on an error: ${err?.message ?? err}`);
+  }
+  await page.screenshot({ path: `${OUT}/hand-play-evolve.png` }).catch(() => {});
+  writeFileSync(`${OUT}/hand-play-evolve.txt`, log.concat(['finished: evolve=' + okEvolve, '']).join(String.fromCharCode(10)));
+  console.log(`hand play evolve: evolve=${okEvolve}`);
+  await Promise.race([browser.close().catch(() => {}), new Promise((r) => setTimeout(r, 10000))]);
+  process.exit(okEvolve ? 0 : 1);
 }
 
 if (WHICH === 'guide') {
