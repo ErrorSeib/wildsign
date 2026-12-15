@@ -1023,7 +1023,7 @@ async function turnReady() {
 }
 
 /** A catch in an open fight: weaken to a low band, then throw while the creature stands. */
-async function catchHere(species, flag) {
+async function catchHere(species, flag, tries = 20) {
   const foe = await g(() => window.__game.battle?.foeName ?? '');
   // 0.76.251: the game's own record is the truth. A throw that worked adds the creature to `s.caught`, whatever the last
   // log line says, so the test reads that list and the battle's own result, not a phrase.
@@ -1040,7 +1040,7 @@ async function catchHere(species, flag) {
   note(`   weakened ${foe} to ${low}`);
   // 0.76.245: a throw at full HP is cheap (a device and a second), and the chance grows with every round the foe is hurt,
   // so a foe the weaken could not touch still gets twenty tries.
-  for (let t = 0; t < 20; t += 1) {
+  for (let t = 0; t < tries; t += 1) {
     const ready = await turnReady();
     if (ready === 'over') break;
     // 0.76.260: the game now answers a throw with an empty bag and keeps the player's turn, so the driver must read the bag
@@ -3139,7 +3139,7 @@ async function drinkUp(where) {
   return used;
 }
 
-async function rematchOnce(zone, who) {
+async function rematchOnce(zone, who, trainerId) {
   await healUp(`before the rematch with ${who}`);
   // 0.76.261: a warden fight is met with a full party. The rest above leaves the HP where it was on this save, so drinks come
   // next, and the fight is not started if two partners are still down.
@@ -3190,10 +3190,16 @@ async function rematchOnce(zone, who) {
   // 0.76.262: the win is set a moment after the last hit lands, so a single read said `result none` on a fight the party had
   // already won. The result is read until the game gives it, and any dialog on the way is cleared.
   let res = await over();
-  for (let i = 0; i < 12 && res === 'none'; i += 1) {
+  for (let i = 0; i < 30 && res === 'none'; i += 1) {
     await sleep(150);
     if (await g(() => !!window.__game.dialog)) await press('Space');
     res = await over();
+  }
+  // 0.76.264: the fight's own card can be gone before the read lands. The save is the game's record of the ladder, so a tier
+  // that moved is a win even when the card was missed.
+  if (res === 'none') {
+    const moved = await g((a) => (Number(window.__game.s.flags[`rematch_${a.id}`]) || 0) > a.tier, { id: trainerId ?? who, tier: band?.tier ?? 0 });
+    if (moved) res = 'win (the ladder moved)';
   }
   note(`   ${who} rematch: ${how} | result ${res}`);
   for (let k = 0; k < 12; k += 1) {
@@ -3371,13 +3377,13 @@ async function playPostgame() {
     return false;
   }
   note(`rematch ladder: ${ladder.zone} ${ladder.who} (${ladder.id})`);
-  const first = await rematchOnce(ladder.zone, ladder.who);
+  const first = await rematchOnce(ladder.zone, ladder.who, ladder.id);
   note(`rematch-one: ${first.ok ? 'won' : first.why}; tier ${first.band?.tier ?? 'none'}, rule ${first.band?.rule ?? 'none'}`);
   await say('rematch-one');
   for (let i = 2; i <= 6; i += 1) {
     const peak = (await postgameState()).tiers.find((t) => t.id === ladder.id)?.tier ?? 0;
     if (peak >= 5) break;
-    const again = await rematchOnce(ladder.zone, ladder.who);
+    const again = await rematchOnce(ladder.zone, ladder.who, ladder.id);
     note(`rematch tier ${i}: ${again.ok ? 'won' : again.why}; tier ${again.band?.tier ?? 'none'}`);
     if (!again.ok) break;
   }
@@ -3417,6 +3423,167 @@ if (WHICH === 'poststory') {
   await Promise.race([browser.close().catch(() => {}), new Promise((r) => setTimeout(r, 10000))]);
   process.exit(okChain === true ? 0 : 1);
 }
+// 0.76.264: the field guide's own target. It opens the kept save, walks a zone's grass and throws at every species the save does
+// not hold yet. A species counts only when the save says caught; one already held is met, not new.
+const GUIDE_ZONES = (process.env.GUIDE_ZONES ?? 'millrace_path,slagmoor_road,cairn_hollow,ashgate,foundry_yard').split(',');
+
+async function guideSweep(zone, want = Number(process.env.GUIDE_WANT ?? 60)) {
+  const lvl = await g((z) => window.__game.setHandPlayLevel(z), zone);
+  note(`guide ${zone}: party at L${lvl}`);
+  await healUp(`before the ${zone} sweep`);
+  const packBefore = await restockIfLow(`before the ${zone} sweep`, 12);
+  const patches = await g((z) => {
+    const m = window.__game;
+    if (m.zoneId !== z) m.doWarp(z, 6, 6);
+    const rows = m.zone().tiles ?? [];
+    const grass = [];
+    for (let y = 0; y < rows.length; y += 1) {
+      for (let x = 0; x < (rows[y] ?? '').length; x += 1) if (rows[y][x] === 'g') grass.push({ x, y });
+    }
+    const key = (t) => `${t.x},${t.y}`;
+    const seen = new Set();
+    const out = [];
+    for (const start of grass) {
+      if (seen.has(key(start))) continue;
+      const stack = [start];
+      const group = [];
+      seen.add(key(start));
+      while (stack.length) {
+        const t = stack.pop();
+        group.push(t);
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const n = grass.find((g2) => g2.x === t.x + dx && g2.y === t.y + dy);
+          if (n && !seen.has(key(n))) {
+            seen.add(key(n));
+            stack.push(n);
+          }
+        }
+      }
+      out.push(group);
+    }
+    out.sort((a, b) => b.length - a.length);
+    return out;
+  }, zone);
+  if (!patches || !patches.length) {
+    note(`guide ${zone}: no grass`);
+    return null;
+  }
+  const patch = patches[0];
+  const keys = new Set(patch.map((t) => `${t.x},${t.y}`));
+  await g((a) => window.__game.doWarp(a.z, a.x, a.y), { z: zone, x: patch[0].x, y: patch[0].y });
+  await sleep(300);
+  const met = [];
+  const fresh = [];
+  const got = [];
+  let landings = 0;
+  let fights = 0;
+  let presses = 0;
+  let turn = 0;
+  const KEYS = ['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp'];
+  const BACK = { ArrowRight: 'ArrowLeft', ArrowLeft: 'ArrowRight', ArrowDown: 'ArrowUp', ArrowUp: 'ArrowDown' };
+  while (landings < want && presses < want * 8 && fights < 60) {
+    const st = await sweepState();
+    if (st.phase !== 'none') {
+      const foe = await g(() => ({
+        name: window.__game.battle?.foeName ?? '',
+        id: window.__game.battle?.foe?.speciesId ?? -1,
+      }));
+      const name = foe.name.replace(/^Wild\s+/i, '');
+      fights += 1;
+      if (!met.includes(name)) met.push(name);
+      const held = await g((i) => (window.__game.s.caught ?? []).includes(i), foe.id);
+      if (held) {
+        note(`   guide ${zone}: ${name} is already in the guide`);
+        await fleeQuick(`guide ${zone}`);
+      } else {
+        // 0.76.264: a hurt party cannot hold a throw, so the sweep heals before it goes for the catch, and it stops throwing
+        // after eight tries: a species that will not come is met, not new, and the next landing is worth more.
+        const hurtNow = await g(() => window.__game.s.party.some((m) => m.hp > 0 && m.hp * 2 < (m.maxHp ?? 0)));
+        if (hurtNow) await healUp(`before the catch in ${zone}`);
+        const ok = await catchHere(name, null, 8);
+        if (ok) {
+          fresh.push(name);
+          got.push(name);
+        } else {
+          await fleeQuick(`guide ${zone}`);
+        }
+      }
+      const hurt = await g(() => window.__game.s.party.some((m) => m.hp > 0 && m.hp * 2 < (m.maxHp ?? 0)));
+      if (hurt) await healUp(`after a fight in ${zone}`);
+      if ((await g(() => window.__game.devicesLeft?.() ?? 0)) === 0) {
+        note(`guide ${zone}: the bag is empty, so the zone stops here`);
+        break;
+      }
+      continue;
+    }
+    if (st.dialog && !st.battle) await freeToWalk(`guide ${zone}`);
+    const before = { x: st.x, y: st.y };
+    const dirKey = KEYS[turn % 4];
+    turn += 1;
+    presses += 1;
+    await press(dirKey);
+    const after = await pos();
+    if (after.x === before.x && after.y === before.y) continue;
+    if (keys.has(`${after.x},${after.y}`)) landings += 1;
+    else {
+      await press(BACK[dirKey]);
+      presses += 1;
+      const home = await pos();
+      if (keys.has(`${home.x},${home.y}`)) landings += 1;
+    }
+  }
+  const packAfter = await g(() => window.__game.devicesLeft?.() ?? 0);
+  note(
+    `guide ${zone}: ${landings} landing(s), ${fights} fight(s), met ${met.join(', ') || 'none'} | new ${fresh.join(', ') || 'none'} | caught ${got.join(', ') || 'none'} | pack ${packBefore} -> ${packAfter}`,
+  );
+  return { zone, landings, fights, met, fresh, got, packBefore, packAfter };
+}
+
+async function playGuide() {
+  await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+  await sleep(1700);
+  if ((await g(() => window.__game.screen)) === 'title') {
+    const clicked = await page
+      .evaluate(() => {
+        const b = [...document.querySelectorAll('button')].find((x) => /^continue$/i.test((x.innerText ?? '').trim()));
+        if (!b) return false;
+        b.click();
+        return true;
+      })
+      .catch(() => false);
+    await sleep(1800);
+    note(`guide target: the kept save is ${clicked ? 'opened from the title' : 'not offered by the title'}`);
+    if (!clicked) return false;
+  }
+  const before = await postgameState();
+  note(`guide start: ${before.caught} of 151 caught`);
+  const rows = [];
+  for (const zone of GUIDE_ZONES) {
+    const row = await guideSweep(zone);
+    if (row) rows.push(row);
+  }
+  const after = await postgameState();
+  note(`guide end: ${after.caught} of 151 caught (from ${before.caught})`);
+  for (const r of rows) {
+    note(`   ${r.zone}: ${r.landings} landings, ${r.fights} fights, ${r.fresh.length} new (${r.fresh.join(', ') || 'none'})`);
+  }
+  return after.caught > before.caught;
+}
+
+if (WHICH === 'guide') {
+  let okGuide = false;
+  try {
+    okGuide = await playGuide();
+  } catch (err) {
+    note(`guide stopped on an error: ${err?.message ?? err}`);
+  }
+  await page.screenshot({ path: `${OUT}/hand-play-guide.png` }).catch(() => {});
+  writeFileSync(`${OUT}/hand-play-guide.txt`, log.concat(['finished: guide=' + okGuide, '']).join(String.fromCharCode(10)));
+  console.log(`hand play guide: guide=${okGuide}`);
+  await Promise.race([browser.close().catch(() => {}), new Promise((r) => setTimeout(r, 10000))]);
+  process.exit(okGuide ? 0 : 1);
+}
+
 if (WHICH === 'postgame' || WHICH === 'aims') {
   let okPost = false;
   try {
@@ -3483,6 +3650,12 @@ if (wantOld) {
     }
     const t0 = Date.now();
     oldResults[spec.id] = await playOldChain(spec);
+    // 0.76.264: a hunt that finds nothing gets one more try from a fresh patch order inside the gate walk itself. The hunt
+    // already retries its own passes; this is the chain's second attempt, and it says so.
+    if (oldResults[spec.id] !== true) {
+      note(`${spec.id}: the chain found nothing, so it is retried once from a fresh patch order`);
+      oldResults[spec.id] = await playOldChain(spec);
+    }
     const secs = clock(t0);
     note(`${spec.id} took ${secs}`);
   }
