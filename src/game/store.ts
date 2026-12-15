@@ -1321,8 +1321,9 @@ export class Game {
           this.say(
             [
               'She beat you, then. Better here than on the road.',
-              'Juno has had her Emberling longer than you have had yours. You will not beat her with a straight fight today.',
-              'The tall grass in the south-east meadow is full of wild Undermon. Catch a partner or two, and train them. Then go and show her.',
+              'Juno has had her partner longer than you have had yours. You will not beat her with a straight fight today.',
+              'The tall grass in the south-east meadow is full of wild Undermon. Catch a partner or two, and train them.',
+              'Mender Ilse, by the square, will mend them for free. Then go and show her.',
             ],
             { name: 'Rook' },
           );
@@ -1331,7 +1332,7 @@ export class Game {
         this.say(
           [
             'Juno is still pacing outside. Have you been to the tall grass in the south-east meadow yet?',
-            'Catch a partner or two, and train them first.',
+            'Catch a partner or two, and train them first. Mender Ilse will mend them for free.',
           ],
           { name: 'Rook' },
         );
@@ -1430,7 +1431,7 @@ export class Game {
           ]
         : [
             'Back for another go?',
-            'I told you — I picked Emberling on purpose. Bring something stronger than a sprout this time.',
+            `I told you — I picked ${counterName} on purpose. Bring a better answer this time.`,
           ],
       {
         name: 'Juno',
@@ -2582,7 +2583,8 @@ export class Game {
       if (b.trainer?.id === 'juno_1') {
         this.s.flags.junoLost = true;
         lines.push('The tall grass in the south-east meadow has wild Undermon.');
-        lines.push('Catch a partner and train before you face her again.');
+        lines.push('Catch a partner or two, and train them before you face her again.');
+        lines.push('Mender Ilse, by the square, will heal your team for free.');
       }
     }
 

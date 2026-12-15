@@ -1,9 +1,30 @@
 # Handoff
 
-Updated 2026-12-15 (v0.76.280). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-15 (v0.76.281). Read `AGENTS.md` first, then `ROADMAP.md`.
 
-## Current build: v0.76.280
+## Current build: v0.76.281
 
+- **Changed in 0.76.281 (pass 39, first fight; no art, creature-stat, price, catch-rate, XP, wild-level, new-zone or
+  new-creature change):**
+  - **Juno's first fight is winnable by a normal new player.** `RIVAL_LEVEL` 10 -> 6 in `src/game/campaign.ts`;
+    her counter (Emberling / Finlet / Spriglet) is now the same level as the starter. At Lv 10 a Lv 6 starter
+    with one or two Alder catches could not win; at Lv 6 the same party can. Team size stays one; her moves,
+    reward and every later trainer are unchanged.
+  - **Loss state teaches catch, train and heal.** Blackout adds "Catch a partner or two..." and "Mender Ilse,
+    by the square, will heal your team for free." Rook's first-loss/repeat advice name Mender Ilse; his
+    hardcoded "her Emberling" is now "her partner"; Juno's rematch line uses the actual counter.
+  - **Proof:** hand run fresh profile, 1366 x 768, real input, title -> Juno win in **14m58s**, 4 wild fights,
+    2 catches (Mossip Lv 2, Pebblit Lv 3), **1 attempt**; party before Juno Spriglet 6 / Mossip 3 / Pebblit 4,
+    after 7 / 4 / 5. Log `shots/ux/pass39-winrun.md`; frames `shots/ux/pass39-*.png`; desktop sheet
+    `C:\Users\ErrorServer\Desktop\Wildsign first fight.png`. Separate fresh-profile loss verified the new
+    blackout and Rook text (`pass39-loss-02-blackout.png`, `pass39-loss-03-rook-advice.png`).
+  - **Gates:** all eight clean, one clean run on a fresh `127.0.0.1:3000` (HTTP 200 before gates and before
+    `perf:budget`; no rerun needed): `tsc --noEmit` 0; `npm test` 0 (smoke 925; content 155; act 1691/1691;
+    collision 10123 steps / 39 zones / 217 objects; gate parity 10; changelog 374 versions, newest 0.76.281);
+    `art:audit` 0 (people 137/137, props 27/27, paths 50/105/50); `art:pose` 0; `art:sheet` 0; `art:motion` 0;
+    `perf:budget` 0 (fog PASS; hand play all: nine=true ten=true eleven=true | old kettle=true ledger=true
+    pebble=true cairn=true mold=true gate=true count=true peat=true | nine 26.1s ten 60.8s eleven 14.2s); server
+    stopped (port 0, no wildsign) before `npm run build` 0.
 - **Changed in 0.76.280 (pass 38, first player-experience pass; no art, creature-stat, price, balance, new-zone or
   new-creature change):**
   - Played the first half hour on a brand-new profile at 1366 x 768, real keyboard/mouse only from the title
