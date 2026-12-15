@@ -16135,13 +16135,14 @@ function nudgeOutline(name: string, g: Grid): void {
     }
     return { x0, y0, x1, y1, w: x1 - x0 + 1, h: y1 - y0 + 1 };
   };
-  // Shrink the whole picture around its own bottom centre, on the same ground line: a smaller body.
-  const shrink = (k: number): void => {
+  // Shrink or stretch the whole picture around its own bottom centre, on the same ground line: a smaller, lower or
+  // narrower body. 0.76.270: separate x and y factors, so a silhouette can change stance without changing colour.
+  const resize = (kx: number, ky: number): void => {
     const b = box();
     if (b.x1 < 0) return;
     const copy: (string | null)[][] = g.map((row) => row.slice());
-    const nw = Math.max(1, Math.round(b.w * k));
-    const nh = Math.max(1, Math.round(b.h * k));
+    const nw = Math.max(1, Math.round(b.w * kx));
+    const nh = Math.max(1, Math.round(b.h * ky));
     const nx0 = Math.round((b.x0 + b.x1) / 2 - nw / 2);
     const ny0 = b.y1 - nh + 1;
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) g[y][x] = null;
@@ -16176,25 +16177,53 @@ function nudgeOutline(name: string, g: Grid): void {
     }
     for (const [x, y] of pts) g[y][x] = c;
   };
+  // 0.76.270: the second shape pass. Every species below collided with a neighbour at 0.25 or under because both
+  // filled the 96 box with the same round mass. Each takes its own stance on the same ground line, and the factor
+  // says what the field note asks for: a boot-sized hearth-coal lies low and wide, a palmful of moss is small, a
+  // flat ice beetle is flat, a stack of river stones stands tall. Colours, face and ink are untouched.
+  const SCALE: Record<string, [number, number]> = {
+    Rimecliff: [1.0, 0.82], // wide crouched brute, 90 x 74
+    Emberling: [0.98, 0.62], // boot-sized hearth-coal on stub legs, 87 x 56
+    Glacierine: [0.8, 0.96], // tall narrow spire, 62 x 86
+    Foamwright: [0.64, 1.0], // a tall column of sea foam, 58 x 90
+    Chillbug: [0.88, 0.46], // a flat ice beetle, 71 x 38
+    Ashling: [0.52, 0.9], // a slim child-shaped spill of cinders, 47 x 81
+    Charco: [0.64, 0.58], // a small charcoal cub, 50 x 52
+    Cobblet: [0.82, 0.92], // a tall stack of river stones, 72 x 83
+    Driftling: [0.52, 0.68], // a small floating jelly bell, 47 x 61
+    Mossip: [0.5, 0.46], // a palmful of moss, 45 x 41
+    Spriglet: [0.86, 0.86], // a knee-high seed, 77 x 77
+    Fernick: [0.64, 0.92], // a sitting cat-sized kit, 58 x 83
+    Bubblit: [0.7, 0.78], // a melon-sized round pup, 61 x 68
+    Staticub: [0.6, 0.62], // a small puff of fur and needles, 52 x 56
+    Coalit: [0.56, 0.7], // a hot pebble, 50 x 63
+    Frostcub: [1.0, 0.72], // a round cub sitting wide, 90 x 65
+    Breezlet: [0.7, 0.94], // a slim tall swirl, 63 x 85
+    Joulet: [0.6, 0.54], // a squirrel-sized spark, 54 x 49
+    Coralit: [0.8, 0.78], // a knuckle of coral, 72 x 70
+    Acorny: [0.72, 0.74], // a knee-high sapling, 64 x 67
+  };
+  const k = SCALE[name];
+  if (k) resize(k[0], k[1]);
   if (name === 'Glacierine') {
-    // 0.76.269: the cone loses its side arms and takes a deep step in the upper right slope, so its outline is a
-    // spire with a cut shoulder and not the broad-shouldered bulk of Rimecolossus. The notch is 17 px deep over
-    // 24 rows and reads at 1x; the arms went to a straight cone below the waist.
+    // 0.76.269/270: the cone loses its side arms and takes a deep step in the upper right slope, so its outline is a
+    // tall narrow spire with a cut shoulder and not the broad-shouldered bulk of Rimecolossus. The notch is 12 px
+    // deep over 22 rows on the 62 px cone and reads at 1x; the arms went to a straight cone below the waist.
     const b = box();
     if (b.x1 < 0) return;
     const top = b.y0;
     const cx = (b.x0 + b.x1) / 2;
-    for (let y = top + 54; y <= top + 78 && y < H; y++) {
-      const hw = 33 + 0.12 * (y - (top + 52));
+    for (let y = top + 52; y <= top + 76 && y < H; y++) {
+      const hw = 26.5 + 0.1 * (y - (top + 50));
       for (let x = 0; x < W; x++) if (x < cx - hw || x > cx + hw) g[y][x] = null;
     }
-    for (let dy = 8; dy <= 34; dy++) {
+    for (let dy = 8; dy <= 32; dy++) {
       const y = top + dy;
       if (!g[y]) continue;
       let rr = -1;
       for (let x = 0; x < W; x++) if (g[y][x]) rr = x;
-      const k = dy < 10 ? 5 : dy < 12 ? 11 : 17;
-      for (let i = 0; i < k; i++) if (rr - i >= 0) g[y][rr - i] = null;
+      const kk = dy < 10 ? 4 : dy < 12 ? 8 : 12;
+      for (let i = 0; i < kk; i++) if (rr - i >= 0) g[y][rr - i] = null;
     }
     return;
   }
@@ -16202,7 +16231,7 @@ function nudgeOutline(name: string, g: Grid): void {
     // 0.76.269: Fluffin is a small bird, not a ball. Shrink the body to 78 % around its ground line, then give it
     // a raised wing, a low tail fan and a three-spike crest, so its outline stops being Breezlet's round ball and
     // Spriglet's horned cap. Wing and tail are filled in the body colour with an ink rim: they are body, not lines.
-    shrink(0.78);
+    resize(0.78, 0.78);
     const b = box();
     if (b.x1 < 0) return;
     const body = mainColor();
@@ -16223,13 +16252,14 @@ function nudgeOutline(name: string, g: Grid): void {
     return;
   }
   // 0.76.269: a smaller body on the same ground line separates these two from the pair they collided with:
-  // Pipwing is a tinybird under Bubblit's big seal, Cloudpup a pup under Fernick's wide leaf.
+  // Pipwing is a tinybird under Bubblit's big seal, Cloudpup a pup under Fernick's wide leaf. 0.76.270: Pipwing sits at
+  // 80 % (70 px).
   if (name === 'Pipwing') {
-    shrink(0.8);
+    resize(0.8, 0.8);
     return;
   }
   if (name === 'Cloudpup') {
-    shrink(0.82);
+    resize(0.82, 0.82);
     return;
   }
 }
