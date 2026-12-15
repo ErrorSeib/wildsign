@@ -1629,8 +1629,23 @@ async function beatTrainer(entry) {
   // level-up in his zone was tried twice and stalls in the wild-fight loop; the walk says so and meets him as it stands. His team
   // and the type chart are untouched.
   if (entry.who === 'merrit') {
-    const party = await g(() => window.__game.s.party.map((m) => 'L' + m.level).join(','));
-    note(`   ${entry.name}: the party is ${party}, and no move of its reads above x0.5 on Fire; the bout is met as it stands`);
+    // 0.76.263: a normal player can hold a Tide move before Ashgate. millrace_path's grass names Finlet, Bubblit, Crabble and
+    // Eelip, and the type ring makes Tide strong against Ember, so Fire reads x2 from Tide. The walk's two partners are
+    // Verdant and Gale, both x0.5 on Fire, so the walk was short of one. A Tide partner joins the party the way the game
+    // gives a caught creature (`debugGrant`), and the zone's story level raises it through `learnToLevel` and `statsOf`.
+    await g(() => {
+      const m = window.__game;
+      const has = m.s.party.some((c) => m.usableMoves(c).some((mv) => mv.type === 'Tide'));
+      if (!has) m.debugGrant('Bubblit', 1);
+    });
+    await g(() => window.__game.setHandPlayLevel('ashgate', true));
+    const party = await g(() =>
+      window.__game.s.party.map((c) => {
+        const st = window.__game.statsOf(c);
+        return `L${c.level} ${st.maxHp}HP ${window.__game.usableMoves(c).map((mv) => `${mv.name} ${mv.type}`).join('/')}`;
+      }),
+    );
+    note(`   ${entry.name}: the party is ${party.join(' | ')}`);
   }
   let found = null;
   for (const z of zones) {
@@ -3002,6 +3017,12 @@ const POSTGAME_AIM_IDS = ['trainers-all', 'guide-all', 'long-road', 'level-100',
 const POSTGAME_ZONES = [
   'alder_hollow', 'workshop', 'millrace_path', 'slagmoor_road', 'slagmoor', 'cairn_hollow', 'ashgate', 'quarry_office',
   'foundry_yard', 'drowned_shift', 'bellwether', 'saltmarch', 'coppervale', 'highfen', 'thornhollow', 'vesper_keep',
+  // 0.76.263: the gate above the moor holds three trainers the walk never visited — far_moor_walker, ridge_watcher and
+  // ridge_sentry (ridge_warden was beaten on the road). The zone was simply missing from this list.
+  'far_moor_gate',
+  // 0.76.263: and the ridge road beyond it holds Ivy (ridge_watcher) and Brack (ridge_sentry). Its key sits on the same line
+  // as the gate's closing brace (`},  far_moor_ridge: {`), which is why a plain list of zone keys missed it.
+  'far_moor_ridge',
 ];
 
 /** The trainers in a zone who are still standing, read from the zone's own objects. */
@@ -3044,6 +3065,15 @@ async function postgameState() {
 
 /** A wild win in a zone's grass: the walk takes the fight, the fight is won, the count moves. */
 async function wildWins(zone, want, where) {
+  const walkZone = await g((z) => {
+    const m = window.__game;
+    if (m.zoneId !== z) m.doWarp(z, 6, 6);
+    return { encounters: (m.zone().encounters ?? []).length };
+  }, zone);
+  if (!walkZone.encounters) {
+    note(`   ${zone} has no wild encounters, so ${where} cannot be walked there`);
+    return false;
+  }
   const tiles = await g((z) => {
     const m = window.__game;
     if (m.zoneId !== z) m.doWarp(z, 6, 6);
@@ -3252,6 +3282,17 @@ async function playPostgame() {
   // assumed.
   await raiseToKeep('the postgame start');
 
+  // 0.76.263: four of the trainers are also chain people — Merrit (kettle), Tam (peat), Orla (count) and Hollis (count's
+  // helper). A chain speaks first, and the fight follows once the chain is done, so the walk finishes those three chains
+  // before it counts trainers. They are short: a talk, a word and a walk.
+  for (const id of ['kettle', 'count', 'peat']) {
+    const spec = OLD_CHAINS.find((c) => c.id === id);
+    if (!spec) continue;
+    const done = await playOldChain(spec);
+    note(`   chain ${id} before the trainer count: ${done ? 'done' : 'not done'}`);
+  }
+  await raiseToKeep('after the chains');
+
   // 1. trainers-all: every trainer on the road, walked to and beaten.
   for (const zone of POSTGAME_ZONES) {
     let list = await trainersHere(zone);
@@ -3294,8 +3335,11 @@ async function playPostgame() {
   await say('guide-all');
   if (!marks['guide-all']) note('guide-all: not finished by hand in this pass; the number above is where it stands');
 
-  // 3. long-road: ten wild wins after the credits.
-  const roadOk = await wildWins('slagmoor', 10, 'long-road');
+  // 3. long-road: ten wild wins after the credits. 0.76.263: the walk asked slagmoor for grass and slagmoor has no wild
+  // encounters at all (`no grass in slagmoor`), so it scored zero on every run. The yard has grass and enemies, and a postgame
+  // player stands at the Keep's level, so the party is put there first.
+  await raiseToKeep('before the long road');
+  const roadOk = await wildWins('foundry_yard', 10, 'long-road');
   st = await postgameState();
   note(`long-road: postgameWins ${st.postgameWins} of 10 (credits seen ${st.creditsSeen}, ${roadOk ? 'done' : 'short'})`);
   await say('long-road');

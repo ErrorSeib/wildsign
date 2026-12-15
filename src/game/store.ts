@@ -1056,6 +1056,10 @@ export class Game {
     const q = SIDE_QUESTS.find((c) => c.giver === obj.id || (!!c.helper && c.helper === obj.id));
     if (!q) return;
     const step = questStep(q, this.s.flags);
+    // 0.76.263: a giver or helper who is also a trainer is still a trainer once the chain is over. The chain speaks first; when
+    // the chain is finished and the fight has not been had, the fight follows the words, so a player can meet him.
+    const def = obj.kind === 'trainer' ? obj.trainer : undefined;
+    const fightAfter = def && !this.s.flags[`beat_${def.id}`] ? () => this.startTrainerBattle(def) : undefined;
     if (!!q.helper && q.helper === obj.id) {
       const entry = (q.helperSay ?? []).find((h) => h.atStep === step) ?? (q.helperSay ?? [])[0];
       if (!entry) return;
@@ -1066,7 +1070,7 @@ export class Game {
       }
       const lines = [...entry.say];
       if (entry.setFlag) this.s.flags[entry.setFlag] = true;
-      this.say(lines, { name: obj.name ?? 'Helper' });
+      this.say(lines, { name: obj.name ?? 'Helper', onDone: step >= q.steps.length ? fightAfter : undefined });
       return;
     }
     if (step < q.steps.length) {
@@ -1097,7 +1101,7 @@ export class Game {
       this.grantQuestReward(q, giverLines(q, this.s.flags, lastLines), obj.name ?? 'Giver');
       return;
     }
-    this.say(q.afterLines ?? ['You did that.'], { name: obj.name ?? 'Giver' });
+    this.say(q.afterLines ?? ['You did that.'], { name: obj.name ?? 'Giver', onDone: fightAfter });
   }
 
   /** Hand over the chain's one reward, once, and keep the keepsake flag. */

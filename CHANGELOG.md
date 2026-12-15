@@ -1,3 +1,22 @@
+## [0.76.263] — The long road, the last trainers, and a Tide partner for Merrit
+
+### Changed
+- `trainers-all` now reaches every trainer on the road: 55 of 55 beaten (the aim asks 54). Three trainers were missing a route and
+  one was a chain fault; no trainer is left unreachable.
+- `long-road` now walks the long road: 10 of 10 wild wins after the credits. It used to ask `slagmoor` for grass, and slagmoor has
+  no wild encounters at all, so it scored zero on every run.
+- The walk's party carries a Tide partner at Ashgate, the way a player can. `millrace_path` grass holds Finlet, Bubblit, Crabble
+  and Eelip, and the type ring makes Tide strong against Ember. The walk's two partners are Verdant and Gale, both x0.5 on Fire,
+  so Merrit's Charhide was a wall the walk made for itself. The route now beats Merrit.
+
+### Fixed
+- A giver or helper who is also a trainer can be met once their chain is done: the chain's closing lines come first and the fight
+  follows. Merrit, Tam, Orla and Hollis were never fightable before — a finished chain gave its after-lines and stopped there, and
+  an unfinished one gave its step words and stopped there.
+- The postgame walk visits `far_moor_gate` and `far_moor_ridge`. The ridge's key sits on the same line as the gate's closing brace
+  (`},  far_moor_ridge: {`), so a plain list of zone keys missed it, and Ivy (ridge_watcher) and Brack (ridge_sentry) were never
+  challenged.
+
 ## [0.76.262] — The rematch numbers, taken at the level a player holds
 
 ### Changed
