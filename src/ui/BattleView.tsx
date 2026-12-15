@@ -537,6 +537,13 @@ export function BattleView() {
           >
             Mercy
           </button>
+          <button
+            className="battle-btn"
+            disabled={b.phase !== 'choose'}
+            onClick={() => game.flee()}
+          >
+            Run
+          </button>
         </div>
       </div>
 
@@ -590,6 +597,10 @@ export function BattleView() {
                 );
               })}
             </div>
+            <p className="move-key-hint">
+              Plain lands on the press. Charge holds to build. Risk is a coin at the printed odds.
+              Timing stops the light.
+            </p>
           </div>
           {outOfPp ? (
             <div className="card-foot">

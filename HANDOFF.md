@@ -1,9 +1,38 @@
 # Handoff
 
-Updated 2026-12-15 (v0.76.279). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-15 (v0.76.280). Read `AGENTS.md` first, then `ROADMAP.md`.
 
-## Current build: v0.76.279
+## Current build: v0.76.280
 
+- **Changed in 0.76.280 (pass 38, first player-experience pass; no art, creature-stat, price, balance, new-zone or
+  new-creature change):**
+  - Played the first half hour on a brand-new profile at 1366 x 768, real keyboard/mouse only from the title
+    screen. Before: 30m09s, 2/151 caught, 0/8 sigils, two Juno losses, ₽477; blocked/made-to-guess issues
+    UX-01..UX-10 logged with time, place and rating in `shots/ux/pass38-ux-before.md` and `before-*.png`.
+    After fixes: 17m44s, 5/151 caught (Spriglet, Chirpet, Pebblit, Mossip, Creepcap), 0/8 sigils, ₽603, no
+    blockers; verified in `shots/ux/pass38-ux-after.md`, `after-*.png`; desktop sheet
+    `C:\Users\ErrorServer\Desktop\Wildsign first hour.png`.
+  - **UX-01:** workshop row-4 tile x6 opened to floor below Rook (bench sign stays at x5,y4), so Space works
+    directly below him. **UX-02:** after a Juno loss the blackout adds a next-step hint, Rook gives post-loss
+    advice (south-east meadow, catch/train), and Juno's rematch uses new lines (`junoLost`/`junoTip`). **UX-03:**
+    blackout subtitle now walks you back to the Alder Hollow bridge instead of "carries you home". **UX-04:**
+    `QuestStep.waitSay`; Merrit/journal say Pip is east of the bridge, wait lines before Pip, and the Pell step is
+    `kind:'fight'`, `fightTrainer:'pell'` with `claimSay`. **UX-05:** Gotcha uses `GUIDE_NO` (Mossip #012, not #004).
+    **UX-06:** `switchTo` calls `resolveFaints()` (faint line + forced switch, no 0-HP choose menu). **UX-07:** HUD
+    shows `N / 151 caught`. **UX-08:** sixth main-menu Run button calling `game.flee()`; Help mentions it.
+    **UX-09:** visible `.move-key-hint` under moves for Plain/Charge/Risk/Timing. **UX-10:** Help Capturing says
+    throws work on healthy wild Undermon and weakening/status only helps.
+  - Left as-is: numeric XP on HUD (rough, non-blocking); starter counts as first caught (existing aim rule); no
+    art/balance/content change. After-run verified direct Rook, blackout hint, Rook advice, Juno rematch lines,
+    Merrit wait lines/journal, #012/#019/#022/#018 guide numbers, faint/forced switch, 0/151 -> 5/151 HUD, six
+    buttons + wild Run, move hint and Help wording.
+  - **Gates:** all eight clean, one clean run on a fresh `127.0.0.1:3000` (HTTP 200 before gates and before
+    `perf:budget`; no rerun needed): `tsc --noEmit` 0; `npm test` 0 (smoke 925 checks; content audit 155 species;
+    act pass 1691/1691; collision 10123 real steps over 39 zones, 217 objects, 0 sealed; gate parity 10 commands;
+    changelog check 373 versions, newest 0.76.280); `art:audit` 0 (people 137/137, props 27/27, paths 50/105/50);
+    `art:pose` 0; `art:sheet` 0; `art:motion` 0; `perf:budget` 0 (fog PASS; hand play all: nine=true ten=true
+    eleven=true | old kettle=true ledger=true pebble=true cairn=true mold=true gate=true count=true peat=true |
+    nine 26.2s ten 107.5s eleven 28.5s); server stopped (port 0, no wildsign) before `npm run build` 0.
 - **Changed in 0.76.279 (pass 37, two correctness loose ends; no creature, people or prop art, no balance or price
   change, no new zone):**
   - **BL-117 closed in map data.** `alder_hollow` had no tall grass although the journal shows `first-catch` under

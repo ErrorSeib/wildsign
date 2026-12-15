@@ -1871,6 +1871,12 @@ img.pixel,
   color: #e08a7f;
   border-color: #6b3a33;
 }
+.move-key-hint {
+  margin: 10px 0 0;
+  font-family: var(--font);
+  font-size: var(--t-xs);
+  color: var(--muted);
+}
 
 .bag-tabs {
   display: flex;

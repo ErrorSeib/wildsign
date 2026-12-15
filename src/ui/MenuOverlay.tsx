@@ -884,16 +884,16 @@ export function MenuOverlay() {
                 </p>
                 <h3>Capturing</h3>
                 <p>
-                  Weaken an Undermon and put a status on it, then throw a device. A device tuned to
-                  the Undermon's type works three times better; a device for a type that beats it
-                  works half as well.
+                  Throw a device at a wild Undermon. A weakened Undermon, or one with a status, is
+                  easier to catch. A device tuned to its type works three times better; a device for
+                  a type that beats it works half as well.
                 </p>
                 <p>Sleep and frostbite make an Undermon twice as easy to catch.</p>
                 <h3>Running</h3>
                 <p>
-                  In a wild battle, Run is a flat 80% chance to get away. A failed attempt spends the
-                  turn and the foe answers before you can try again. Trainer battles cannot be run
-                  from at all.
+                  In a wild battle, Run on the battle menu is a flat 80% chance to get away. A failed
+                  attempt spends the turn and the foe answers before you can try again. Trainer
+                  battles cannot be run from at all.
                 </p>
               </div>
               <div className="guide-col">

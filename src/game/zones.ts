@@ -485,7 +485,7 @@ const BASE_ZONES: Record<string, Zone> = {
       'H,,,,,,,,,,H',
       'H.RR....RR.H',
       'H,,,,,,,,,,H',
-      'H,,,,RR,,,,H',
+      'H,,,,R,,,,,H',
       'H,,,,,,,,,,H',
       'H,,,,,,,,,,H',
       'H..D..D....H',
