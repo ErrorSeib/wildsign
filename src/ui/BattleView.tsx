@@ -1,6 +1,6 @@
 import { ruleById } from '../game/wardenRule';
 import { useEffect, useRef, useState } from 'react';
-import { displayName, speciesOf, statsOf } from '../game/creature';
+import { displayName, speciesOf, statsOf, xpNeeded } from '../game/creature';
 import { actionForCode } from '../game/keys';
 import { prefs } from '../game/prefs';
 import { sfx } from '../game/sfx';
@@ -481,9 +481,12 @@ export function BattleView() {
         </div>
         <HpBar hp={active.hp} max={activeStats.maxHp} />
         <div className="hp-numbers">
-          {active.hp} / {activeStats.maxHp}
+          <span className="xp-read">XP {active.xp}/{xpNeeded(active.level)}</span>
+          <span>
+            {active.hp} / {activeStats.maxHp}
+          </span>
         </div>
-        <XpBar frac={game.xpFraction(active)} />
+        <XpBar frac={game.xpFraction(active)} label={`XP ${active.xp} of ${xpNeeded(active.level)} to the next level`} />
       </div>
 
       <div className="battle-console" onClick={() => game.skipBattleLine()}>

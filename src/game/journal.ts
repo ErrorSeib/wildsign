@@ -91,6 +91,8 @@ export function trainerLedger(flags: Record<string, unknown>): LedgerEntry[] {
 export interface GoalDef {
   id: string;
   label: string;
+  /** Optional aims stay on show, but do not hold a finished stage open. */
+  optional?: boolean;
   /** Set once this save flag is truthy. */
   flag?: string;
   /** Or: satisfied when the counter reaches `atLeast`. */
@@ -131,11 +133,11 @@ export const CHAPTERS: Chapter[] = [
     goals: [
       // 0.76.252: the hatch can only be found before a partner is chosen: once the run has a starter, Rook's hatch
       // script only says the hatch has gone quiet. Finding it adds a fourth choice at the workshop.
-      { id: 'hatchling', label: 'Find the lost hatchling', flag: 'foundHatch' },
+      { id: 'hatchling', label: 'Find the lost hatchling', flag: 'foundHatch', optional: true },
       { id: 'partner', label: 'Choose a partner in Rook\u2019s workshop', flag: 'starter' },
       { id: 'first-catch', label: 'Catch your first Undermon', counter: 'caught', atLeast: 1, note: 'count' },
-      { id: 'full-team', label: 'Fill a team of six', counter: 'partySize', atLeast: 6, note: 'of', of: 6 },
-      { id: 'warden', label: 'Beat a Warden in a standing battle', counter: 'wardensBeaten', atLeast: 1, note: 'beaten' },
+      { id: 'full-team', label: 'Fill a team of six', counter: 'partySize', atLeast: 6, note: 'of', of: 6, optional: true },
+      { id: 'warden', label: 'Beat a Warden in a standing battle', counter: 'wardensBeaten', atLeast: 1, note: 'beaten', optional: true },
       { id: 'juno', label: 'Beat Juno at the Millrace lock', flag: 'junoBeaten' },
       // 0.76.252: Rook hands over the Hollow sigil only after Juno is beaten, so the aim shows after her, not before.
       { id: 'sigil-hollow', label: 'Earn the Hollow sigil', flag: 'sigilHollow' },
@@ -147,10 +149,10 @@ export const CHAPTERS: Chapter[] = [
     goals: [
       { id: 'reach-slagmoor', label: 'Climb the road to Slagmoor', flag: 'visited_slagmoor' },
       { id: 'reach-cairn', label: 'Find the Cairn above the moor', flag: 'foundCairn' },
-      { id: 'serle', label: 'Get past Gate-warden Serle', flag: 'beat_serle' },
-      { id: 'moor-battles', label: 'Win five trainer battles', counter: 'trainersBeaten', atLeast: 5, note: 'beaten' },
+      { id: 'serle', label: 'Get past Gate-warden Serle', flag: 'beat_serle', optional: true },
+      { id: 'moor-battles', label: 'Win five trainer battles', counter: 'trainersBeaten', atLeast: 5, note: 'beaten', optional: true },
       // 0.76.252: the keeper stands on `slagmoor_road`, which the Hollow sigil opens, so the aim lives in stage two.
-      { id: 'keeper', label: 'Catch one of the three Keepers', counter: 'keepersCaught', atLeast: 1, note: 'of', of: 3 },
+      { id: 'keeper', label: 'Catch one of the three Keepers', counter: 'keepersCaught', atLeast: 1, note: 'of', of: 3, optional: true },
       { id: 'keepers', label: 'Catch all three Keepers', counter: 'keepersCaught', atLeast: 3, note: 'of', of: 3 },
       { id: 'wildsign', label: 'Put the Keepers back together at the Cairn', flag: 'wildsignMade' },
       {
@@ -165,8 +167,8 @@ export const CHAPTERS: Chapter[] = [
     title: 'Stage three \u2014 the counting room',
     goals: [
       { id: 'sigil-foundry', label: 'Earn the Foundry sigil', flag: 'sigilFoundry' },
-      { id: 'shift-drained', label: 'Drain the flooded shift', flag: 'shiftDrained' },
-      { id: 'sigil-keep', label: 'Earn the Keep sigil', flag: 'sigilKeep' },
+      { id: 'shift-drained', label: 'Drain the flooded shift', flag: 'shiftDrained', optional: true },
+      { id: 'sigil-keep', label: 'Earn the Keep sigil', flag: 'sigilKeep', optional: true },
       { id: 'wildsign', label: 'Put the three Keepers back together', flag: 'wildsignMade' },
       { id: 'counting-room', label: 'Climb to the counting room above the yard', flag: 'cassielMet' },
       { id: 'end-chapter', label: 'Decide what the Wildsign is worth', flag: 'endingChapterOne' },
@@ -257,16 +259,23 @@ export interface JournalState {
 }
 
 /**
- * The chapter on show is the first one still unfinished, so finishing stage
- * one rolls the journal onto whatever chapter is added next.
+ * The chapter on show is the first one with an unfinished required aim. Optional
+ * aims stay visible under their own stage, but they do not hold the journal on
+ * an old chapter once the story has moved on. Earlier unfinished optional aims
+ * are still shown in a carried block, so every aim stays true and visible.
  */
 export function journalState(ctx: JournalContext): JournalState {
   const chapters = CHAPTERS.length ? CHAPTERS : [{ id: 'empty', title: 'Journal', goals: [] }];
   const stageChapters = chapters.filter((c) => c.id !== 'side-quests');
+  const stageEntries = stageChapters.map((chapter) => {
+    const goals = evaluate(chapter.goals, ctx);
+    const openCore = chapter.goals.some((goal, i) => !goal.optional && !goals[i].done);
+    return { chapter, goals, openCore };
+  });
+  const openIndex = stageEntries.findIndex((entry) => entry.openCore);
+  const stageIndex = openIndex === -1 ? stageEntries.length - 1 : openIndex;
   // The stage chapter is always on show: a chain must never hide it.
-  const stage =
-    stageChapters.find((c) => evaluate(c.goals, ctx).some((g) => !g.done)) ??
-    stageChapters[stageChapters.length - 1] ?? chapters[0];
+  const stage = stageEntries[stageIndex]?.chapter ?? chapters[0];
   // 0.76.216: one goal list per chain, in chain order, for every chain the player has started.
   const chains: JournalState[] = [];
   for (const q of SIDE_QUESTS) {
@@ -299,7 +308,7 @@ export function journalState(ctx: JournalContext): JournalState {
       folded: goals.every((g) => g.done),
     });
   }
-  const stageGoals = evaluate(stage.goals, ctx);
+  const stageGoals = stageEntries[stageIndex]?.goals ?? evaluate(stage.goals, ctx);
   const stageState: JournalState = {
     chapter: stage,
     goals: stageGoals,
@@ -309,7 +318,22 @@ export function journalState(ctx: JournalContext): JournalState {
     // The stage chapter is always open, whatever state it is in.
     folded: false,
   };
+  // Earlier unfinished optional aims stay on show in their own block.
+  const carried: JournalState[] = [];
+  for (const entry of stageEntries.slice(0, stageIndex)) {
+    const open = entry.goals.filter((g) => !g.done);
+    if (!open.length) continue;
+    const shortTitle = entry.chapter.title.split('—').pop()?.trim() ?? entry.chapter.title;
+    carried.push({
+      chapter: { ...entry.chapter, id: `still-open-${entry.chapter.id}`, title: `Still open — ${shortTitle}` },
+      goals: open,
+      done: 0,
+      total: open.length,
+      chapters: [],
+      folded: false,
+    });
+  }
   // A finished chain shows one line: its last goal, the done line, already ticked.
   const shown = chains.map((c) => (c.folded ? { ...c, goals: [c.goals[c.goals.length - 1]] } : c));
-  return { ...stageState, chapters: [stageState, ...shown] };
+  return { ...stageState, chapters: [stageState, ...carried, ...shown] };
 }

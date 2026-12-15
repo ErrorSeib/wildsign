@@ -1,3 +1,66 @@
+## [0.76.282] — Pass 40 second hour: readable XP, journal stage, Greta order, Odda direction, trainer tag
+
+### Changed (no art, creature-stat, price, catch-rate, XP, wild-level, balance, new-zone or new-creature change)
+- **Played by hand on a fresh profile at 1366 x 768, real keyboard and mouse, from the title through the second hour.**
+  Before run: 18:33:51 -> 19:20:20 UTC (46m29s), Juno won first try at 18:47:50, stopped in Slagmoor after the Keeper
+  Sunder wall. Caught Mossip and Pebblit, beat Juno, did Odda's count, Greta (wrong order), Brann heal, Seppa shop,
+  Quarry Office cache, Ashgate seam and Drowned Shift. After run: 19:24:05 -> 19:53:55 UTC (29m50s), Juno won first
+  try at 19:31:30, stopped blacked out at Keeper Sunder after replaying all fixes. Logs: `shots/ux/pass40-before.md`,
+  `shots/ux/pass40-after.md`; frames `shots/ux/pass40-*.png`; desktop sheet
+  `C:\Users\ErrorServer\Desktop\Wildsign second hour.png`.
+- **UX-40-01 (makes you guess):** the HUD/party XP bar is readable without growing the HUD. `XpBar` takes a label
+  with `role="img"`, `aria-label` and `title`; the battle HP line and Party HP line show `XP x/y` in the same row.
+  Verified in battle and party screens (`XP 35/377`, `XP 102/423`); panel height unchanged.
+- **UX-40-03 (makes you guess):** the journal no longer stays stuck on Stage One in Slagmoor. `GoalDef.optional`
+  marks optional aims on stages 1-3; `journalState` picks the first stage with an open core aim (fallback last) and
+  adds `Still open — <place>` blocks for earlier unfinished optional aims. Stage Two now shows its 8 aims and the
+  Stage One optional aims stay visible (`STILL OPEN — ALDER HOLLOW`). All existing aims and story aims stay true;
+  total/done now count the current stage only.
+- **UX-40-04 (blocks progress, sequence break):** a chain now stays hidden until its giver has briefed it:
+  `questStarted` requires the giver's `startedFlag` (or claimed/keepsake), so a step flag alone cannot start the
+  chain early. `talkQuest` always uses step 0 (the brief) for the giver's first talk, even if a catch or walk was
+  made before it. Early actions are kept once briefed, but the brief and the reward cannot be skipped. In replay, a
+  Pebblit caught on Slagmoor Road before Greta left the journal chain hidden; first Greta talk said
+  `Bring me one live Pebblit.` / `The scree is full of them.` with no reward; after the brief the chain opened and
+  the next talk hands over the reward. Hand-play gate chains still pass; two act-pass fixtures that expected a
+  chain visible before briefing now set the briefed flag.
+- **UX-40-05 (makes you guess):** Foreman Odda's line now says `Walk the stack tiles, south of me.` (the stack tile
+  is at 20,8 directly south; east had nothing).
+- **UX-40-02 (rough):** `.trainer-tag` moved from `right:32px; top:392px` to `left:32px; top:180px` on desktop,
+  clear of the player HP/XP panel at 1366 x 768; mobile/short overrides kept. Verified in a real trainer battle
+  (`LINE-FISHER WAT · 2 LEFT` at left below the foe panel).
+- **Left as-is:** optional Mira (Lv 7/7) is still a rough optional fight; caught creatures still keep damaged HP;
+  the second wall (Keeper Sunder Lv 22 Stone and Hush Lv 16 Gloom one-shotting a normal Lv 7-13 party) is NOT tuned
+  in this pass and needs a balance pass. Warden Seal wording (`Almost never fails` / `it does not miss`) is left
+  as an honesty note. No progression skip found; Ashgate is reachable early at the Slagmoor east seam (wild Lv 28
+  barrier) but the Foundry warp still needs `wildsignMade`.
+
+### Proof
+- **Before run:** `shots/ux/pass40-before.md` with timeline, issue table, ratings and before frames
+  (`pass40-17-party-xp.png`, `pass40-21-mira-battle.png`, `pass40-28-journal-slagmoor.png`, `pass40-29-greta.png`,
+  `pass40-30-greta2.png`, `pass40-38-sunder-start.png`... `pass40-54-hush-orb.png`, `pass40-55-ashgate-early.png` ...
+  `pass40-61-nell.png`).
+- **After run:** `shots/ux/pass40-after.md` with timeline, issue table, ratings, proof frames and the plain after-run
+  statement (29m50s, Juno first try, stopped blacked out at Sunder, still blocked by the balance wall).
+- **Worst three before/after (1366 x 768):** XP bar (`pass40-17-party-xp.png` -> `pass40-after-11-party-xp.png`),
+  journal (`pass40-28-journal-slagmoor.png` -> `pass40-after-10-journal-alder.png`), Greta sequence break
+  (`pass40-30-greta2.png` -> `pass40-after-15-greta-first.png`). Also trainer tag (`pass40-21-mira-battle.png` ->
+  `pass40-after-19-wat-battle.png`) and journal-before/after Greta (`pass40-after-14-journal-before-greta.png`,
+  `pass40-after-16-journal-after-greta.png`).
+- **Tests:** `npm run typecheck` 0; `npm run test:smoke` 0 (925 checks); `npm run act:pass` 0 (1691/1691 checks).
+  Two act-pass fixtures now set `questLedgerBriefed` because the rule requires the brief before a chain shows, and
+  the renamed-species catch test works without a brief flag (steps still count early).
+
+### Checked
+- **Eight gates, one clean run on a fresh `127.0.0.1:3000` (HTTP 200 before the gates and before `perf:budget`;
+  server stopped, port 0, no wildsign process before `build` 0):** `tsc --noEmit` 0; `npm test` 0 (smoke 925
+  checks; content audit 155 species; act pass 1691/1691; collision 10123 real steps over 39 zones and 217 objects;
+  gate parity 10 commands; changelog checked 375 versions, newest 0.76.282, in order); `art:audit` 0 (people
+  137/137, props 27/27, paths 50 pre-drawn / 105 plan / 50 hidden plans, 155 species checked); `art:pose` 0;
+  `art:sheet` 0; `art:motion` 0; `perf:budget` 0 (fog PASS: ring 16.6% at corners, 0.0% in middle; hand play all:
+  nine=true ten=true eleven=true | old kettle=true ledger=true pebble=true cairn=true mold=true gate=true
+  count=true peat=true | nine 26.1s ten 82.7s eleven 23.9s); `npm run build` 0 (built in 5.61s).
+
 ## [0.76.281] — Pass 39 first fight: Juno's counter Lv 10 -> Lv 6, loss text names Mender Ilse
 
 ### Changed (no art, creature-stat, price, catch-rate, XP, wild-level, new-zone or new-creature change)

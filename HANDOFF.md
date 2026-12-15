@@ -1,9 +1,41 @@
 # Handoff
 
-Updated 2026-12-15 (v0.76.281). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-15 (v0.76.282). Read `AGENTS.md` first, then `ROADMAP.md`.
 
-## Current build: v0.76.281
+## Current build: v0.76.282
 
+- **Changed in 0.76.282 (pass 40, second hour; no art, creature-stat, price, catch-rate, XP, wild-level, balance,
+  new-zone or new-creature change):**
+  - **Played by hand on fresh profiles at 1366 x 768, real keyboard and mouse, from the title through the second hour.**
+    Before: 18:33:51 -> 19:20:20 UTC (46m29s), Juno first try 18:47:50, stopped after the Keeper Sunder wall.
+    After: 19:24:05 -> 19:53:55 UTC (29m50s), Juno first try 19:31:30, stopped blacked out at Keeper Sunder.
+    Logs: `shots/ux/pass40-before.md`, `shots/ux/pass40-after.md`; frames `shots/ux/pass40-*.png`.
+  - **UX-40-01 (makes you guess):** readable XP on the same HP line in battle HUD and Party (`XP x/y`), with
+    `role="img"`, `aria-label` and `title` on `XpBar`; HUD height unchanged.
+  - **UX-40-02 (rough):** `.trainer-tag` moved to `left:32px; top:180px` on desktop, clear of the player HP/XP
+    panel; verified in the Wat trainer battle.
+  - **UX-40-03 (makes you guess):** journal picks the first stage with an open core aim and adds
+    `STILL OPEN — ALDER HOLLOW` for earlier optional aims; Stage Two now shows in Slagmoor. All existing aims and
+    story aims stay true.
+  - **UX-40-04 (blocks progress):** `questStarted` requires the giver's `startedFlag` (or claimed/keepsake), so a
+    pre-brief catch cannot show the chain; `talkQuest` always gives step 0 brief on the first giver talk even after
+    an early catch/walk. Early actions are kept once briefed, but the brief and reward cannot be skipped.
+  - **UX-40-05 (makes you guess):** Odda's line now says `Walk the stack tiles, south of me.` (tiles at 20,8).
+  - **Second wall, left for a balance pass:** Keeper Sunder Lv 22 Stone at Cairn Hollow and Hush Lv 16 Gloom on
+    Slagmoor Road one-shot a normal Lv 7-13 party. In the after run Sunder one-shot Spriglet Lv 10 (56), Pebblit
+    Lv 13 (52) and Mossip Lv 9 (71); blackout, stopped. An honest player still cannot finish chapter one through
+    the Keeper path; not tuned here. Warden Seal wording is left as an honesty note. Optional Mira is also left.
+  - **Desktop sheet:** `C:\Users\ErrorServer\Desktop\Wildsign second hour.png` labels BEFORE/AFTER for the five
+    fixed issues; worst three frames are XP bar (`pass40-17-party-xp.png` -> `pass40-after-11-party-xp.png`),
+    journal (`pass40-28-journal-slagmoor.png` -> `pass40-after-10-journal-alder.png`), Greta
+    (`pass40-30-greta2.png` -> `pass40-after-15-greta-first.png`).
+  - **Gates:** all eight clean, one clean run on a fresh `127.0.0.1:3000` (HTTP 200 before the gates and before
+    `perf:budget`; server stopped, port 0, no wildsign process before `build` 0): `tsc --noEmit` 0; `npm test` 0
+    (smoke 925; act 1691/1691; collision 10123 steps / 39 zones / 217 objects; gate parity 10; changelog 375
+    versions, newest 0.76.282); `art:audit` 0 (people 137/137, props 27/27, paths 50/105/50); `art:pose` 0;
+    `art:sheet` 0; `art:motion` 0; `perf:budget` 0 (fog PASS; hand play all: nine=true ten=true eleven=true | old
+    kettle=true ledger=true pebble=true cairn=true mold=true gate=true count=true peat=true | nine 26.1s ten 82.7s
+    eleven 23.9s); `npm run build` 0.
 - **Changed in 0.76.281 (pass 39, first fight; no art, creature-stat, price, catch-rate, XP, wild-level, new-zone or
   new-creature change):**
   - **Juno's first fight is winnable by a normal new player.** `RIVAL_LEVEL` 10 -> 6 in `src/game/campaign.ts`;

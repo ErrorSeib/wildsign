@@ -740,6 +740,7 @@ function questGame(): Handle {
     questKettleFought: true,
     questKettleClaimed: true,
     questKettleDone: true,
+    questLedgerBriefed: true,
     questLedgerCounted: true,
   };
   const state = journalState({ flags, caught: 0, guideCaught: 0, partySize: 0, keepersCaught: 0 });
@@ -1054,6 +1055,7 @@ function questGame(): Handle {
 {
   const { game } = questGame();
   game.s.flags.questKettleHeard = true;
+  game.s.flags.questLedgerBriefed = true;
   game.s.flags.questLedgerCounted = true;
   const state = journalState({ flags: game.s.flags, caught: 0, guideCaught: 0, partySize: 0, keepersCaught: 0 });
   const ids = state.chapters.map((c) => c.chapter.id);

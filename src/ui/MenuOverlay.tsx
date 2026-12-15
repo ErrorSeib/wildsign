@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { displayName, speciesOf, statsOf } from '../game/creature';
+import { displayName, speciesOf, statsOf, xpNeeded } from '../game/creature';
 import { KEEPERS, SPECIES, getSpecies, speciesByName } from '../game/creatures';
 import { GUIDE, GUIDE_LINES, GUIDE_NO } from '../game/guide';
 import { keyText } from '../game/keys';
@@ -594,8 +594,9 @@ export function MenuOverlay() {
                           <HpBar hp={c.hp} max={st.maxHp} />
                           <div className="party-hp">
                             {c.hp}/{st.maxHp} HP <StatusChip status={c.status} />
+                            <span className="xp-read">XP {c.xp}/{xpNeeded(c.level)}</span>
                           </div>
-                          <XpBar frac={game.xpFraction(c)} />
+                          <XpBar frac={game.xpFraction(c)} label={`XP ${c.xp} of ${xpNeeded(c.level)} to the next level`} />
                           <div className="stat-row">
                             <span>ATK {st.atk}</span>
                             <span>DEF {st.def}</span>
