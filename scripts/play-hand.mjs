@@ -3120,6 +3120,9 @@ async function rematchOnce(zone, who) {
     return { ok: false, why: 'two partners down', band: null };
   }
   await storyAt(zone);
+  // 0.76.262: `storyAt` puts the party at the area's story level, which for a rematch in a low area is level 10 against a
+  // level-37 team. A rematch is a postgame fight, so the party goes back to the Keep's level after the walk sets the position.
+  await raiseToKeep(`before the rematch with ${who}`);
   await walkUpTo(zone, who);
   await press('Space');
   await sleep(300);
