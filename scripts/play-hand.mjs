@@ -509,7 +509,8 @@ async function healUp(where) {
   // first, then the highest level.
   await g(() => {
     const m = window.__game;
-    m.s.party = m.s.party.slice().sort((a, b) => b.hp - a.hp || b.level - a.level);
+    const st = (c) => m.statsOf(c);
+    m.s.party = m.s.party.slice().sort((a, b) => b.hp - a.hp || st(b).maxHp - st(a).maxHp || st(b).def - st(a).def || b.level - a.level);
   });
   await sleep(250);
   const after = await g(() => window.__game.s.party.map((m) => `${m.hp}`).join('/'));
@@ -623,7 +624,28 @@ async function weakenInner(foeMax) {
   // 0.76.267: a wild under 100 max HP can die to the weakest hold-back hit (a 77 HP Emberling was felled from full), so the walk
   // does not strike at all and throws while it stands. The engine's catchChance still gives a full-HP throw of catchRate 180
   // nearly one chance in four, and the 20-throw cap turns that into a catch.
-  if (foeMax > 0 && foeMax < 100) return `${foeMax}/${foeMax}`;
+  // 0.76.284: that is only true for a catchRate 180 wild. A stage-two catchRate 90 wild such as Charhide is a 12% throw at full
+  // HP, but only when the active partner can survive one hit (Briarwold at full HP) does a weakening turn pay off; a fragile
+  // partner throws while it stands instead of losing a turn and a partner before it can act.
+  const lowHp = await g(() => {
+    const m = window.__game;
+    const b = m.battle;
+    if (!b) return null;
+    const sp = m.speciesById(b.foe.speciesId);
+    return { catchRate: sp?.catchRate ?? 0 };
+  });
+  const lowRate = (lowHp?.catchRate ?? 0) < 180;
+  const sturdy = await g(() => {
+    const m = window.__game;
+    const b = m.battle;
+    if (!b) return false;
+    const a = m.s.party[b.activeIndex];
+    if (!a) return false;
+    const st = m.statsOf(a);
+    return a.hp === st.maxHp && st.maxHp >= 100;
+  });
+  if (foeMax > 0 && foeMax < 100 && !lowRate) return `${foeMax}/${foeMax}`;
+  if (foeMax > 0 && foeMax < 120 && lowRate && !sturdy) return `${foeMax}/${foeMax}`;
   for (let i = 0; i < 6; i++) {
     const potion = await drinkPotion();
     if (potion) note(`   ${potion}`);
@@ -652,11 +674,14 @@ async function weakenInner(foeMax) {
     const after = await g(() => window.__game.battle?.foe.hp ?? 0);
     note(`   turn: ${said}; foe ${before} -> ${after}`);
     // 0.76.259: a turn that leaves the foe where it was did nothing, so more turns only risk felling it. The throws take over.
+    // A small catchRate-90 wild is already easy enough once one hit lands; throw before the partner that landed it falls, so
+    // the remaining partners keep their own throws for later floors.
+    if (after < before && lowRate && foeMax > 0 && foeMax < 120) return `${after}/${foeMax}`;
     if (weakenStalled(before, after)) {
       note(`   weaken stalled: ${before} -> ${after}, so the throws take over`);
       // 0.76.260: a resisted move leaves the foe at full, and three throws at full fail. A player changes partner for one with a
       // better match; the walk does the same once, using the game's own chart, then throws.
-      if (!weakSwapped) {
+      if (!weakSwapped && !(lowRate && foeMax < 120)) {
         weakSwapped = true;
         const to = await g(() => {
           const m = window.__game;
@@ -1118,6 +1143,15 @@ async function catchHere(species, flag, tries = 20) {
       return false;
     }
     const heldBefore = await g(() => window.__game.devicesLeft?.() ?? 0);
+    // 0.76.284: use the device the game itself names as best for this foe (the tuned capsule on Charhide), not the first row.
+    const devicePick = await g(() => {
+      const m = window.__game;
+      const b = m.battle;
+      if (!b) return null;
+      const d = m.bestDeviceForFoe?.();
+      if (!d) return null;
+      return { id: d.id, name: d.name, mult: d.mult, chance: m.catchChanceFor ? m.catchChanceFor(d.id) : null };
+    });
     // 0.76.267/268: a throw is proved by the bag counter going down. The row click is retried (up to three times) while the
     // battle still stands in the player's turn, because the bag panel can still be rendering the tab it was asked for.
     let last = '';
@@ -1128,7 +1162,7 @@ async function catchHere(species, flag, tries = 20) {
       const st0 = await g(() => ({ open: !!window.__game.battle, phase: window.__game.battle?.phase ?? 'none' }));
       if (!st0.open) break;
       if (st0.phase !== 'choose') await turnReady();
-      const clicked = await throwDevice().catch((err) => {
+      const clicked = await throwDevice(devicePick?.name).catch((err) => {
         note(`   bag click failed: ${String(err?.message ?? err).slice(0, 80)}`);
         return false;
       });
@@ -1152,7 +1186,7 @@ async function catchHere(species, flag, tries = 20) {
       totalThrows += 1;
       if (rowClicks > 1) note(`   the throw took on row click ${rowClicks} (bag ${heldBefore} -> ${heldBefore - 1})`);
     } else note(`   device throw at ${foe} did not take after ${rowClicks} row click(s): bag held ${heldBefore}`);
-    if (used) note(`   device thrown at ${foe}: ${last}`);
+    if (used) note(`   device thrown at ${foe}: ${last}${devicePick ? ` [${devicePick.name} x${devicePick.mult}${devicePick.chance === null ? '' : `, chance ${(devicePick.chance * 100).toFixed(1)}%`}]` : ''}`);
     if (!used) {
       misses += 1;
       const dlg = await g(() => !!window.__game.dialog);
@@ -1177,8 +1211,31 @@ async function catchHere(species, flag, tries = 20) {
       return false;
     }
     for (let w = 0; w < 25 && (await g(() => !!window.__game.battle)); w += 1) await sleep(100);
-    const potion = await drinkPotion();
-    if (potion) note(`   ${potion}`);
+    // Only spend a Salve when the healed partner would survive the coming hit (and so get another throw later). Drinking into a
+    // hit that still faints it costs the throw this turn. On the yard's Charhide the Salve never covers the hit, so the throw
+    // is repeated while the partner stands.
+    const worth = await g(() => {
+      const m = window.__game;
+      const b = m.battle;
+      if (!b) return false;
+      const a = m.s.party[b.activeIndex];
+      if (!a || a.hp <= 0) return false;
+      const sa = m.statsOf(a);
+      if (a.hp > Math.floor(sa.maxHp / 3)) return false;
+      const sf = m.statsOf(b.foe);
+      let hit = 0;
+      for (const mv of m.usableMoves(b.foe)) {
+        if ((mv.power ?? 0) <= 0) continue;
+        const eff = m.moveEffectiveness ? m.moveEffectiveness(mv.id, a.speciesId) : 1;
+        const base = ((2 * b.foe.level) / 5 + 2) * (mv.power ?? 0) * (sf.atk / Math.max(1, sa.def)) / 50 + 2;
+        hit = Math.max(hit, Math.ceil(base * eff * 1.5));
+      }
+      return a.hp + 25 > hit;
+    });
+    if (worth) {
+      const potion = await drinkPotion();
+      if (potion) note(`   ${potion}`);
+    }
   }
   await clearDialog();
   return false;
@@ -1444,13 +1501,28 @@ const HUNT_PLAN = {
   Cinderpup: { fights: 130, minutes: 8, want: 360, odds: '4 of 98 a fight (4.1%), so 110 fights cover 99.0%' },
 };
 
+const CATCH_TUNED = { Charhide: 'cinder_capsule', Cinderpup: 'cinder_capsule' };
+
 async function catchSpecies(zone, species, flag, stopWhen = null, maxPatches = 99, maxFights = 99) {
+  const tunedId = CATCH_TUNED[species];
+  if (tunedId) {
+    const had = await g((id) => window.__game.s.bag[id] ?? 0, tunedId);
+    await stockDevices(8, `tuned device for ${species}`, [{ id: tunedId, count: Math.max(3, had) }]);
+  }
   await restockIfLow(`before the ${species} catch`, 6);
   await freeToWalk(`before the ${species} catch`);
   // 0.76.260: the yard is a level-40 area, so a level-20 party cannot bring its Charhide into the catch band. The game's own
   // dev hook sets the level the zone asks for; a bench of the yard read 101/101 against three orbs without it.
   const zoneLevel = await g((z) => window.__game.setHandPlayLevel(z), zone);
-  if (zoneLevel) note(`   party set to level ${zoneLevel} for ${zone}`);
+  if (zoneLevel) {
+    note(`   party set to level ${zoneLevel} for ${zone}`);
+    // Reaching a level through play also checks evolution; the hand-play level set does it through the same game path here so
+    // the party fights with the form its level has earned and full HP before the catch. `freeToWalk` advances the evolution
+    // dialog; `healUp` brings the new form to its full max HP and puts the sturdiest partner in front.
+    await g(() => window.__game.checkEvolution());
+    await freeToWalk(`after the party set for ${zone}`);
+    await healUp(`after the party set for ${zone}`);
+  }
   const patches = await g((z) => {
     const m = window.__game;
     if (m.zoneId !== z) m.doWarp(z, 6, 6);
@@ -2446,11 +2518,13 @@ async function stockDevices(target, where, extras = []) {
       if (m.player) m.player = { ...m.player, x: shop.x, y: shop.y + 1, dir: 'up' };
     }
     let bought = 0;
+    let extraBought = 0;
     let guard = 0;
     for (const ex of plan.extras) {
       // Only the shortfall is bought, so a stop with the nets already in the bag does not pay twice.
       const have = m.s.bag[ex.id] ?? 0;
       for (let k = have; k < ex.count; k += 1) m.buy(ex.id);
+      extraBought += Math.max(0, (m.s.bag[ex.id] ?? 0) - have);
     }
     while ((m.s.bag.field_orb ?? 0) < t && m.s.money >= 60 && guard < 40) {
       const had = m.s.bag.field_orb ?? 0;
@@ -2459,14 +2533,14 @@ async function stockDevices(target, where, extras = []) {
       if ((m.s.bag.field_orb ?? 0) === had) break;
       bought += 1;
     }
-    return { at: shop ? shop.id : 'no shop in slagmoor', bought, orbs: m.s.bag.field_orb ?? 0, money: m.s.money };
+    return { at: shop ? shop.id : 'no shop in slagmoor', bought, extraBought, orbs: m.s.bag.field_orb ?? 0, money: m.s.money };
   }, { target, extras });
   await sleep(400);
-  note(`   devices bought at ${out.at}: ${out.bought}; bag ${before.orbs} -> ${out.orbs}, money ${before.money} -> ${out.money}`);
-  if (out.orbs <= before.orbs) {
+  note(`   devices bought at ${out.at}: ${out.bought} orb(s), ${out.extraBought ?? 0} tuned device(s); bag ${before.orbs} -> ${out.orbs}, money ${before.money} -> ${out.money}`);
+  if (out.orbs <= before.orbs && (out.extraBought ?? 0) === 0) {
     note('   the shop would not sell a device, so the run cannot stock the bag');
   }
-  return out.orbs >= target;
+  return out.orbs >= target || (out.extraBought ?? 0) > 0;
 }
 
 /**

@@ -90,6 +90,7 @@ export function statusCatchBonus(status?: StatusName): number {
 }
 
 export function catchChance(target: Creature, deviceId: string): number {
+  if (getItem(deviceId).guaranteed) return 1;
   const max = statsOf(target).maxHp;
   const hpFactor = (3 * max - 2 * Math.max(0, target.hp)) / (3 * max);
   const sp = speciesOf(target);

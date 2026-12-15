@@ -58,6 +58,7 @@ import {
   normaliseMoves,
   refreshMoves,
   speciesOf,
+  statsOf,
   xpNeeded,
 } from '../src/game/creature';
 import { MOVES, STATUS_INFO } from '../src/game/moves';
@@ -68,7 +69,7 @@ import {
   wildBand,
   wildLevel,
 } from '../src/game/levels';
-import { calcDamage, newStages } from '../src/game/engine';
+import { calcDamage, catchChance, newStages } from '../src/game/engine';
 import { WEATHER_BOOST, weatherMultiplier } from '../src/game/weather';
 import type { TypeName } from '../src/game/types';
 import {
@@ -2363,6 +2364,152 @@ check(
     String(game.battle?.foe.level),
   );
   game.endBattle();
+}
+
+// --- Pass 43: four chapter-two fixes ----------------------------------------
+{
+  prefs.set({ battleSpeed: 4 });
+
+  // 1. Warden Seal says it does not fail, so a full-HP throw must catch, not crack.
+  game.newGame({ name: 'Seal' });
+  while (game.dialog) game.advanceDialog();
+  game.s.party = [makeCreature(speciesByName('Spriglet').id, 12)];
+  game.s.bag = { warden_seal: 1 };
+  game.doWarp('millrace_path', 15, 1);
+  game.startWildBattle();
+  const fullHpFoe = makeCreature(speciesByName('Hush').id, 16);
+  fullHpFoe.hp = statsOf(fullHpFoe).maxHp;
+  if (game.battle) {
+    game.battle.foe = fullHpFoe;
+    game.battle.foeName = 'Wild Hush';
+    game.battle.phase = 'choose';
+    check(
+      'Warden Seal is a guaranteed catch at full HP',
+      fullHpFoe.hp === statsOf(fullHpFoe).maxHp && catchChance(fullHpFoe, 'warden_seal') === 1,
+      `${fullHpFoe.hp}/${statsOf(fullHpFoe).maxHp} chance ${catchChance(fullHpFoe, 'warden_seal')}`,
+    );
+    const rng = Math.random;
+    Math.random = () => 0.999999;
+    game.attemptCatch('warden_seal');
+    Math.random = rng;
+    const caughtHush = speciesByName('Hush').id;
+    check(
+      'a full-HP Warden Seal throw is spent only when the target is caught',
+      (game.s.bag.warden_seal ?? 0) === 0 &&
+        game.battle?.over?.result === 'caught' &&
+        game.s.caught.includes(caughtHush) &&
+        game.s.party.concat(game.s.box).some((c) => c.speciesId === caughtHush),
+      `bag ${JSON.stringify(game.s.bag)} result ${game.battle?.over?.result} caught ${game.s.caught.includes(caughtHush)}`,
+    );
+  }
+  game.endBattle();
+
+  // A throw that cannot catch (a trainer's partner) is refused and keeps the seal.
+  game.newGame({ name: 'SealRefused' });
+  while (game.dialog) game.advanceDialog();
+  game.s.party = [makeCreature(speciesByName('Spriglet').id, 20)];
+  game.s.bag = { warden_seal: 1 };
+  const mira = { id: 'mira', name: 'Mira', cls: 'walker', reward: 120, team: [{ species: 'Chirpet', level: 7 }] };
+  game.startTrainerBattle(mira as never, 1);
+  if (game.battle) game.battle.phase = 'choose';
+  game.attemptCatch('warden_seal');
+  check(
+    'a Warden Seal throw that cannot catch says why and is not consumed',
+    (game.s.bag.warden_seal ?? 0) === 1 &&
+      game.battle?.phase === 'choose' &&
+      (game.battle?.log ?? []).join(' ').includes("You can't catch another trainer's Undermon!"),
+    `bag ${JSON.stringify(game.s.bag)} phase ${game.battle?.phase}`,
+  );
+  game.endBattle();
+
+  // 2. HUD and journal share one caught total, so keepers do not inflate it.
+  game.newGame({ name: 'Count' });
+  while (game.dialog) game.advanceDialog();
+  game.debugGrant('Sunder', 13);
+  game.debugGrant('Hush', 16);
+  game.s.bag = { field_orb: 1 };
+  game.doWarp('millrace_path', 15, 1);
+  game.startWildBattle();
+  if (game.battle) {
+    game.battle.foe = makeCreature(speciesByName('Mossip').id, 5);
+    game.battle.foeName = 'Wild Mossip';
+    game.battle.phase = 'choose';
+    const hudBefore = game.caughtCount();
+    const journalBefore = game.guideCaughtCount();
+    check('HUD and journal start on the same caught total', hudBefore === journalBefore && hudBefore === 0, `${hudBefore}/${journalBefore}`);
+    const rng = Math.random;
+    Math.random = () => 0;
+    game.attemptCatch('field_orb');
+    Math.random = rng;
+    const hudAfter = game.caughtCount();
+    const journalAfter = game.guideCaughtCount();
+    check(
+      'catching a creature raises both HUD and journal totals by one',
+      hudAfter === hudBefore + 1 && journalAfter === journalBefore + 1 && hudAfter === journalAfter,
+      `${hudBefore}->${hudAfter} / ${journalBefore}->${journalAfter}`,
+    );
+    check(
+      'the caught total never counts the keepers',
+      game.s.caught.length === hudAfter + 2,
+      `stored ${game.s.caught.length} shown ${hudAfter}`,
+    );
+  }
+  game.endBattle();
+
+  // 3. A knocked-out keeper yields on the spot, is caught, and leaves its hollow empty.
+  game.newGame({ name: 'KeeperKO' });
+  while (game.dialog) game.advanceDialog();
+  game.s.party = [makeCreature(speciesByName('Briarwold').id, MAX_LEVEL)];
+  game.doWarp('slagmoor_road', 21, 4);
+  game.player.dir = 'up';
+  game.interact();
+  while (game.dialog) game.advanceDialog();
+  const hushId = speciesByName('Hush').id;
+  check('talking to Hush starts its keeper battle', !!game.battle && game.battle.phase === 'choose');
+  if (game.battle) {
+    game.battle.foe.hp = 0;
+    (game as unknown as { resolveFaints(): void }).resolveFaints();
+    const over = game.battle.over;
+    check(
+      'a knocked-out keeper is caught on the spot',
+      over?.result === 'caught' &&
+        over.title === 'Gotcha!' &&
+        over.subtitle === 'Hush was caught.' &&
+        game.s.caught.includes(hushId) &&
+        game.s.party.concat(game.s.box).some((c) => c.speciesId === hushId) &&
+        game.keepersCaught() === 1,
+      `result ${over?.result} title ${over?.title} subtitle ${over?.subtitle}`,
+    );
+    check(
+      'the battle screen explains that the keeper yielded and joined',
+      (over?.lines ?? []).some((line) => line.includes('lets itself be caught')) &&
+        (over?.lines ?? []).some((line) => line.includes('Hush joined your party')),
+      (over?.lines ?? []).join(' | '),
+    );
+  }
+  game.endBattle();
+  check('the keeper battle ends back in the world', game.battle === null && game.screen === 'world' && !game.dialog);
+  game.interact();
+  check(
+    'the next step works: Hush is in the party and its hollow is empty',
+    game.battle === null &&
+      !!game.dialog &&
+      game.dialog.lines.join(' ').includes('The hollow is empty.'),
+    game.dialog?.lines.join(' | '),
+  );
+  while (game.dialog && !game.dialog.choices) game.advanceDialog();
+  check('a caught keeper cannot be fought a second time', game.battle === null);
+
+  // 4. Cairn Hollow's live levels are intended: authored 9-14 table in the Lv24 boss band.
+  const cairnBand = wildBand('cairn_hollow');
+  check(
+    'Cairn Hollow wilds stay in the intended 19-22 band from its authored 9-14 table',
+    localBossLevel('cairn_hollow') === 24 &&
+      cairnBand.low === 19 &&
+      cairnBand.high === 22 &&
+      ZONES.cairn_hollow.encounters.every((e) => e.min >= 9 && e.max <= 14),
+    `boss ${localBossLevel('cairn_hollow')} band ${cairnBand.low}-${cairnBand.high}`,
+  );
 }
 
 // --- report ------------------------------------------------------------------

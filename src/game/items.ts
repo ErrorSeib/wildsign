@@ -17,6 +17,8 @@ export interface Item {
   type?: TypeName;
   /** Capture devices only: flat rate multiplier. */
   devicePower?: number;
+  /** Capture devices only: this device never fails, regardless of HP or type. */
+  guaranteed?: boolean;
 }
 
 export const ITEMS: Record<string, Item> = {
@@ -106,8 +108,8 @@ export const ITEMS: Record<string, Item> = {
     desc: 'A lantern that burns dark. Tuned for Gloom Undermon.',
   },
   warden_seal: {
-    id: 'warden_seal', name: 'Warden Seal', kind: 'device', price: 0, devicePower: 8,
-    desc: "A Warden's last resort. Almost never fails.",
+    id: 'warden_seal', name: 'Warden Seal', kind: 'device', price: 0, devicePower: 8, guaranteed: true,
+    desc: "A Warden's last resort. It does not fail.",
   },
 
   // Room keepsakes. Each hub interior hides one object that could only belong
