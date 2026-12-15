@@ -3049,7 +3049,10 @@ async function postgameState() {
     return {
       zone: m.zoneId,
       beat: beat.length,
+      // 0.76.266: the guide's own count leaves the four legendaries out (Hush, Sunder, Wander, Wildsign). The old read
+      // counted them, so the aim line said 82 where the game's guide shows 78.
       caught: new Set(m.s.caught ?? []).size,
+      guide: m.guideCaughtCount ? m.guideCaughtCount() : new Set(m.s.caught ?? []).size,
       postgameWins: Number(f.postgameWins) || 0,
       creditsSeen: !!f.creditsSeen,
       level100: !!f.level100,
@@ -3318,7 +3321,7 @@ async function playPostgame() {
   await say('trainers-all');
 
   // 2. guide-all: the guide wants every species. A timed hand pass, so the number is measured and not guessed.
-  const guideStart = (await postgameState()).caught;
+  const guideStart = (await postgameState()).guide;
   const guideUntil = Date.now() + 3 * 60 * 1000;
   for (const zone of ['slagmoor', 'ashgate', 'foundry_yard', 'bellwether', 'saltmarch']) {
     if (Date.now() > guideUntil) break;
@@ -3337,7 +3340,7 @@ async function playPostgame() {
     }
   }
   st = await postgameState();
-  note(`guide-all: ${st.caught} entries filled of 151; this pass added ${st.caught - guideStart} in three minutes`);
+  note(`guide-all: ${st.guide} entries filled of 151; this pass added ${st.guide - guideStart} in three minutes`);
   await say('guide-all');
   if (!marks['guide-all']) note('guide-all: not finished by hand in this pass; the number above is where it stands');
 
@@ -3475,6 +3478,7 @@ async function guideSweep(zone, want = Number(process.env.GUIDE_WANT ?? 60)) {
   const met = [];
   const fresh = [];
   const got = [];
+  const held = [];
   let landings = 0;
   let fights = 0;
   let presses = 0;
@@ -3483,7 +3487,7 @@ async function guideSweep(zone, want = Number(process.env.GUIDE_WANT ?? 60)) {
   const BACK = { ArrowRight: 'ArrowLeft', ArrowLeft: 'ArrowRight', ArrowDown: 'ArrowUp', ArrowUp: 'ArrowDown' };
   while (landings < want && presses < want * 8 && fights < 60) {
     const st = await sweepState();
-    if (st.phase !== 'none') {
+    if (st.battle) {
       const foe = await g(() => ({
         name: window.__game.battle?.foeName ?? '',
         id: window.__game.battle?.foe?.speciesId ?? -1,
@@ -3491,9 +3495,10 @@ async function guideSweep(zone, want = Number(process.env.GUIDE_WANT ?? 60)) {
       const name = foe.name.replace(/^Wild\s+/i, '');
       fights += 1;
       if (!met.includes(name)) met.push(name);
-      const held = await g((i) => (window.__game.s.caught ?? []).includes(i), foe.id);
-      if (held) {
+      const isHeld = await g((i) => (window.__game.s.caught ?? []).includes(i), foe.id);
+      if (isHeld) {
         note(`   guide ${zone}: ${name} is already in the guide`);
+        if (!held.includes(name)) held.push(name);
         await fleeQuick(`guide ${zone}`);
       } else {
         // 0.76.264: a hurt party cannot hold a throw, so the sweep heals before it goes for the catch, and it stops throwing
@@ -3534,9 +3539,9 @@ async function guideSweep(zone, want = Number(process.env.GUIDE_WANT ?? 60)) {
   }
   const packAfter = await g(() => window.__game.devicesLeft?.() ?? 0);
   note(
-    `guide ${zone}: ${landings} landing(s), ${fights} fight(s), met ${met.join(', ') || 'none'} | new ${fresh.join(', ') || 'none'} | caught ${got.join(', ') || 'none'} | pack ${packBefore} -> ${packAfter}`,
+    `guide ${zone}: ${landings} landing(s), ${fights} fight(s), met ${met.join(', ') || 'none'} | new ${fresh.join(', ') || 'none'} | caught ${got.join(', ') || 'none'} | held ${held.join(', ') || 'none'} | pack ${packBefore} -> ${packAfter}`,
   );
-  return { zone, landings, fights, met, fresh, got, packBefore, packAfter };
+  return { zone, landings, fights, met, fresh, got, held, packBefore, packAfter };
 }
 
 async function playGuide() {
@@ -3556,18 +3561,166 @@ async function playGuide() {
     if (!clicked) return false;
   }
   const before = await postgameState();
-  note(`guide start: ${before.caught} of 151 caught`);
+  note(`guide start: ${before.guide} of 151 caught (the guide count; the save holds ${before.caught} including legendaries)`);
   const rows = [];
-  for (const zone of GUIDE_ZONES) {
-    const row = await guideSweep(zone);
-    if (row) rows.push(row);
+  // 0.76.266: GUIDE_TARGETS=zone=Sp1,Sp2;zone2=Sp3 asks a zone to repeat its passes until its wanted species are settled
+  // (newly caught, or met and already in the save) or GUIDE_PASSES is hit. Every pass is a full sweep with its own restock.
+  const targets = new Map();
+  for (const part of (process.env.GUIDE_TARGETS ?? '').split(';')) {
+    const [z, list] = part.split('=');
+    if (z && list) targets.set(z.trim(), list.split(',').map((x) => x.trim()).filter(Boolean));
+  }
+  const cap = Number(process.env.GUIDE_PASSES ?? 1);
+  if (targets.size) {
+    for (const [zone, wanted] of targets) {
+      const settled = new Set();
+      const seenMet = new Set();
+      const newAll = [];
+      let passes = 0;
+      let landings = 0;
+      let fights = 0;
+      while (passes < cap) {
+        const left = wanted.filter((n) => !settled.has(n));
+        if (!left.length) break;
+        passes += 1;
+        note(`guide ${zone}: pass ${passes} of up to ${cap}, wanted left: ${left.join(', ')}`);
+        const r = await guideSweep(zone);
+        if (!r) break;
+        landings += r.landings;
+        fights += r.fights;
+        for (const n of r.met) seenMet.add(n);
+        for (const n of r.fresh) {
+          settled.add(n);
+          newAll.push(n);
+        }
+        for (const n of r.held) settled.add(n);
+        for (const n of r.got) settled.add(n);
+      }
+      const never = wanted.filter((n) => !settled.has(n));
+      note(`guide summary ${zone}: passes ${passes}, landings ${landings}, fights ${fights}, met ${[...seenMet].join(', ') || 'none'} | new ${newAll.join(', ') || 'none'} | wanted ${wanted.length} | never showed ${never.join(', ') || 'none'}`);
+      rows.push({ zone, passes, landings, fights, newAll, never });
+    }
+  } else {
+    for (const zone of GUIDE_ZONES) {
+      const row = await guideSweep(zone);
+      if (row) rows.push({ zone: row.zone, passes: 1, landings: row.landings, fights: row.fights, newAll: row.fresh, never: [] });
+    }
   }
   const after = await postgameState();
-  note(`guide end: ${after.caught} of 151 caught (from ${before.caught})`);
+  note(`guide end: ${after.guide} of 151 caught (from ${before.guide})`);
   for (const r of rows) {
-    note(`   ${r.zone}: ${r.landings} landings, ${r.fights} fights, ${r.fresh.length} new (${r.fresh.join(', ') || 'none'})`);
+    note(`   ${r.zone}: passes ${r.passes}, landings ${r.landings}, fights ${r.fights}, new ${r.newAll.length} (${r.newAll.join(', ') || 'none'}) | never showed ${r.never.join(', ') || 'none'}`);
   }
-  return after.caught > before.caught;
+  return after.guide > before.guide;
+}
+
+async function openKeptSave(where) {
+  await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+  await sleep(1700);
+  if ((await g(() => window.__game.screen)) === 'title') {
+    const clicked = await page
+      .evaluate(() => {
+        const b = [...document.querySelectorAll('button')].find((x) => /^continue$/i.test((x.innerText ?? '').trim()));
+        if (!b) return false;
+        b.click();
+        return true;
+      })
+      .catch(() => false);
+    await sleep(1800);
+    note(`${where}: the kept save is ${clicked ? 'opened from the title' : 'not offered by the title'}`);
+    if (!clicked) return false;
+  }
+  return true;
+}
+
+// 0.76.266: the two stationary keeper species. Each is a wild-style battle at a fixed spot, so the walk stands on the spot,
+// talks, and throws through the game's own catch; the proof is the save's own caught list, not a flag.
+const KEEPER_CATCHES = [
+  { zone: 'bell_vault', x: 10, y: 2, name: 'Batticlaw', id: 113 },
+  { zone: 'drowned_shift', x: 11, y: 4, name: 'Frostjaw', id: 130 },
+];
+
+async function catchKeeper(k) {
+  // The save is the record: a keeper already in `s.caught` needs no second fight (the hollow says it is empty).
+  if (await g((id) => (window.__game.s.caught ?? []).includes(id), k.id)) {
+    const state = await postgameState();
+    note(`keeper ${k.name}: the save already holds species ${k.id}; guide ${state.guide} of 151`);
+    return true;
+  }
+  await g(() => window.__game.setHandPlayLevel('vesper_keep', true));
+  await healUp(`before ${k.name}`);
+  const pack = await restockIfLow(`before ${k.name}`, 12);
+  // 0.76.266: a battle left over from the last catch is not this keeper's battle. Wait for the world to be clear first.
+  for (let w = 0; w < 40 && (await g(() => !!window.__game.battle)); w += 1) await sleep(150);
+  await clearDialog();
+  await g((a) => window.__game.doWarp(a.zone, a.x, a.y), k);
+  await sleep(400);
+  for (let t = 0; t < 6; t += 1) {
+    const st = await sweepState();
+    const here = await pos();
+    if (st.battle) break;
+    if (st.dialog) {
+      await g(() => {
+        for (let i = 0; i < 20 && window.__game.dialog; i += 1) window.__game.advanceDialog();
+      });
+      await sleep(300);
+      continue;
+    }
+    if (here.z !== k.zone || here.x !== k.x || here.y !== k.y) {
+      await g((a) => window.__game.doWarp(a.zone, a.x, a.y), k);
+      await sleep(300);
+    }
+    await g(() => window.__game.interact());
+    await sleep(500);
+  }
+  let foe = null;
+  for (let i = 0; i < 40; i += 1) {
+    foe = await g(() => (window.__game.battle ? { name: window.__game.battle.foeName ?? '', id: window.__game.battle.foe?.speciesId ?? -1 } : null));
+    if (foe) break;
+    if (await g(() => !!window.__game.dialog)) {
+      await g(() => {
+        for (let j = 0; j < 8 && window.__game.dialog; j += 1) window.__game.advanceDialog();
+      });
+    }
+    await sleep(250);
+  }
+  if (!foe) {
+    note(`keeper ${k.name}: no battle opened`);
+    return false;
+  }
+  if (foe.id !== k.id) {
+    note(`keeper ${k.name}: the battle was ${foe.name} (species id ${foe.id}), not the keeper; no throw made`);
+    return false;
+  }
+  note(`keeper ${k.name}: battle opened with ${foe.name} (species id ${foe.id}); pack ${pack}`);
+  const ok = await catchHere(foe.name, null, 10);
+  for (let w = 0; w < 80 && (await g(() => !!window.__game.battle)); w += 1) await sleep(100);
+  await clearDialog();
+  await sleep(300);
+  const state = await postgameState();
+  const inSave = await g((id) => (window.__game.s.caught ?? []).includes(id), k.id);
+  note(`keeper ${k.name}: throw ${ok ? 'caught it' : 'did not catch it'}; the save holds species ${k.id}: ${inSave}; guide ${state.guide} of 151`);
+  return inSave === true;
+}
+
+if (WHICH === 'keepers') {
+  let okKeepers = true;
+  try {
+    if (await openKeptSave('keepers')) {
+      for (const k of KEEPER_CATCHES) {
+        const got = await catchKeeper(k);
+        if (!got) okKeepers = false;
+      }
+    } else okKeepers = false;
+  } catch (err) {
+    note(`keepers stopped on an error: ${err?.message ?? err}`);
+    okKeepers = false;
+  }
+  await page.screenshot({ path: `${OUT}/hand-play-keepers.png` }).catch(() => {});
+  writeFileSync(`${OUT}/hand-play-keepers.txt`, log.concat(['finished: keepers=' + okKeepers, '']).join(String.fromCharCode(10)));
+  console.log(`hand play keepers: keepers=${okKeepers}`);
+  await Promise.race([browser.close().catch(() => {}), new Promise((r) => setTimeout(r, 10000))]);
+  process.exit(okKeepers ? 0 : 1);
 }
 
 if (WHICH === 'guide') {

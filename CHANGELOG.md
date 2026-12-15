@@ -1,3 +1,20 @@
+## [0.76.266] — The field guide at 78 of 151: wanted-species sweeps, the two keeper fights, and a true guide count
+
+### Added
+- `guide` takes a wanted-species list: `GUIDE_TARGETS=zone=Sp1,Sp2;zone2=Sp3` with `GUIDE_PASSES=N`. A zone repeats its passes
+  until its wanted species are settled (newly caught, or met and already in the save) or the attempt cap is hit, and prints per
+  zone: passes, landings, fights, species met, new caught, and the wanted species that never showed. `GUIDE_WANT` sets landings.
+- `keepers`: a new hand-play target that catches the two stationary keeper species through the game's own catch: Batticlaw in
+  the Bell Vault and Frostjaw in the Drowned Shift. It stands on the spot, talks, throws, and reads the save's caught list for
+  the species id as the proof. Both were caught in a real throw: the save holds species 113 and 130.
+- Five rich zones swept again for their missing species (18 passes, 1620 landings, 274 fights): 25 new catches (foundry_yard 2,
+  millrace_path 6, ashgate 6, cairn_hollow 6, slagmoor_road 5). One kept save went from 51 to 78 of 151.
+
+### Fixed
+- `guide-all` counted the save's whole caught list, legendaries included, so the aim line read 82 where the game's own
+  `guideCaughtCount()` shows 78. The read now uses the game's own count. The same fix corrects the earlier passes: the guide
+  stood at 51 after 0.76.265, not 55 (Hush, Sunder, Wander and Wildsign are outside the 151).
+
 ## [0.76.265] — The field guide's catchability list, and every wild zone swept
 
 ### Added
