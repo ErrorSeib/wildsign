@@ -1,8 +1,54 @@
 # Handoff
 
-Updated 2026-12-15 (v0.76.282). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-15 (v0.76.283; Pass 41 done and merged). Read `AGENTS.md` first, then `ROADMAP.md`.
 
-## Current build: v0.76.282
+## Current build: v0.76.283 (Pass 41 done and merged to `main`)
+
+- **Keeper Sunder is winnable by the party the story produces; Pass 41 landed.** The smallest honest change:
+  a targeted override in `src/game/campaign.ts` (`KEEPER_LEVEL_OVERRIDES = { keeper_sunder: 13 }`, applied in
+  `scaleCampaignTrainers` before the trainer/level branches). Live Sunder at Cairn Hollow dropped from **Lv 22**
+  (authored Lv 14 × cairn trainer factor 1.6) to **Lv 13**, matching the party lead. Live stats derived from the
+  level change: HP 89 -> 56, ATK 57 -> 36, DEF 68 -> 42, SPD 35 -> 23. Sunder's authored Lv 14, moves (Fault
+  Line, Bedrock, Tremor Grip, Quarry Crush), AI, catch rate 60 and P118 reward are unchanged. Hush remains Lv 16;
+  wild bands, XP, prices, art, zones and creatures are untouched; nothing before Juno or after Sunder changed.
+- **Measured honest party at Sunder — before (Pass 40, 0.76.282, failed):** Spriglet Lv10 HP32/32 XP304/470
+  (Sprout Tap, Bramble Hook, Spore Cloud); Mossip Lv9 HP31/31 XP73/423 (Sprout Tap, Bramble Hook, Spore Cloud);
+  Pebblit Lv13 HP39/39 XP79/610 (Pebble Toss, Shard Toss, Tremor Grip, Rock Slam). Bag Salve x1, Field Orb x11,
+  Verdant Snare x2, Warden Seal x1; P1452; 1/8 sigils, 3/151 caught. Lv 22 Sunder one-shot the whole party;
+  stopped blacked out at 29m50s.
+- **Measured party at Sunder — Pass 41 fresh-profile hand run:** Spriglet Lv11 HP34/34 XP91/516 ATK16 DEF19
+  SPD14; Mossip Lv6 HP24/24 XP143/286 ATK11 DEF13 SPD8 (Sprout Tap, Bramble Hook); Pebblit Lv12 HP37/37
+  XP109/563 ATK20 DEF22 SPD13 (Pebble Toss, Shard Toss, Tremor Grip, Rock Slam). Bag Field Orb x12, Rain Swatch
+  x1, Salve x6, Verdant Snare x4, Warden Seal x1; P1470; 1/8 sigils, 3/151 caught; all full HP/PP after Brann.
+- **Win run — fresh profile, 1366x768, real keyboard/mouse, title -> Juno -> second hour -> Sunder win:**
+  title 20:42:12 -> Sunder caught 21:15:12 UTC = **33m00s**, Sunder attempts **1**. Spore Cloud poisoned Sunder;
+  Spriglet fainted to a critical Fault Line; Pebblit survived at 3/37 HP with a Salve while poison brought Sunder
+  to about 50% HP; Warden Seal caught Sunder. Final: 4/151 caught, P1588, Sunder Lv13 joined; party Spriglet
+  Lv11 0/34, Mossip Lv6 24/24, Pebblit Lv12 3/37, Sunder Lv13 56/56; bag Salve x5, Field Orb x12, Verdant
+  Snare x4, Warden Seal x0.
+- **Proof and desktop sheet:** `shots/ux/pass41-winrun.md` (timeline, measured before/after party tables,
+  attempts, number table); frames `shots/ux/pass41-01-title.png` ... `pass41-28-bag-after.png`; transcript
+  `.perf-play/pass41-winrun-transcript.log`. Desktop sheet `C:\Users\ErrorServer\Desktop\Wildsign Sunder.png`
+  (viewed; labelled BEFORE/AFTER Lv22 wipe vs Lv13 caught, with measured tables and number-changed table).
+- **Gates — all eight green in one clean run (exit 0 each), fresh `127.0.0.1:3000`:** HTTP 200 before gates;
+  server stopped, port 0, no wildsign process before `build`; fresh server again for the art gates; HTTP 200
+  before `perf:budget`; server stopped after (`port-after-stop=0`, `wildsign-after-stop=0`).
+  - `tsc --noEmit` **0**; `npm test` **0** (smoke 925 checks; content audit 155 species; act pass 1691/1691;
+    collision 10123 real steps over 39 zones and 217 objects, 0 sealed/unreachable; gate parity 10 commands;
+    changelog checked 376 versions, newest 0.76.283, in order).
+  - `npm run build` **0** (built in 5.87s; server stopped before build).
+  - `art:audit` **0** (people 137/137; props 27/27; paths 50 pre-drawn / 105 plan / 50 hidden plans, 155 species
+    checked); `art:pose` **0**; `art:sheet` **0**; `art:motion` **0** (155 species x 5 moods x 8 frames = 6200
+    frames; only Pipwing noted as barely breathing, pre-existing).
+  - `perf:budget` **0**: `fog check: PASS - ring 16.6% at the corners, 0.0% in the middle`; hand play all:
+    `nine=true ten=true eleven=true | old kettle=true ledger=true pebble=true cairn=true mold=true gate=true
+    count=true peat=true | nine 26.6s ten 109.7s eleven 20.1s`. `ten=true`, so no rerun was needed; the hunt was
+    not edited.
+- **Version and changelog:** `package.json` and `package-lock.json` at `0.76.283`; `CHANGELOG.md` top entry
+  `[0.76.283]` lists the Sunder level change and the 33m00s win run. Branch committed and merged `--no-ff` to
+  `main`; both pushed.
+
+## Previous build: v0.76.282
 
 - **Changed in 0.76.282 (pass 40, second hour; no art, creature-stat, price, catch-rate, XP, wild-level, balance,
   new-zone or new-creature change):**

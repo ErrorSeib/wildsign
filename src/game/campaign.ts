@@ -43,6 +43,14 @@ export const RIVAL_LEVEL = 6;
 const LEVEL_CAP = 100;
 
 /**
+ * 0.76.283: Keeper Sunder is a story catch, met by the party the story produces
+ * after Wat (Spriglet L10, Mossip L9, Pebblit L13, one Warden Seal). Cairn's
+ * trainer factor lifted his authored L14 to L22, which one-shot that party.
+ * L13 matches the party's lead and leaves his moves, AI and hollow reward alone.
+ */
+const KEEPER_LEVEL_OVERRIDES: Record<string, number> = { keeper_sunder: 13 };
+
+/**
  * Placements that no longer work under a rule added after they were authored.
  *
  * Props became solid in v0.66. `rook_bench` was written onto the doorstep of
@@ -105,6 +113,10 @@ export function scaleCampaignTrainers(zones: Record<string, Zone>): Record<strin
     scaled[id] = {
       ...zone,
       objects: zone.objects.map((object) => {
+        const keeperLevel = KEEPER_LEVEL_OVERRIDES[object.id];
+        if (keeperLevel !== undefined) {
+          return { ...object, level: keeperLevel };
+        }
         if (object.trainer) {
           return {
             ...object,
