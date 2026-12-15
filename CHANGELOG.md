@@ -1,3 +1,37 @@
+## [0.76.271] — Pass 29 real shape changes: Breezlet a wisp with a tail, Spriglet on root legs, three drawn plans rebuilt
+
+### Changed (silhouette: `art:silhouette` alone score, before -> after)
+- Every target pair is now clear of 0.30. The five pairs still under 0.30 at 0.76.270: Coalit/Staticub
+  0.262 -> 0.349, Spriglet/Cobblet 0.274 -> 0.340, Spriglet/Breezlet 0.277 -> 0.605, Foamwright/Breezlet
+  0.278 -> 0.496, Rimecliff/Rimecolossus 0.296 -> 0.363. Spriglet/Rimecolossus 0.275 -> 0.313.
+- Resident-sharing pairs: Breezlet/Pipwing 0.252 -> 0.522, Breezlet/Glacierine 0.266 -> 0.454, Breezlet/Duskwisp
+  0.270 -> 0.389, Breezlet/Rootling 0.264 -> 0.516, Breezlet/Hollowmaw 0.271 -> 0.471, Breezlet/Foamwright
+  0.278 -> 0.496, Spriglet/Cloudpup 0.261 -> 0.366, Coalit/Mossheart 0.268 -> 0.337, Coalit/Staticub
+  0.262 -> 0.349.
+- Drawn-plan pairs (the copy's plan is rebuilt): Slagmaw/Capacitoad 0.256 -> 0.557, Hearthbug/Marlcarapace
+  0.257 -> 0.438, Veilpup/Sablet 0.258 -> 0.672.
+- `nudgeOutline` new limbs: **Breezlet** is cut to a narrow column and given a cream tail curling up to the right
+  (no wing shape); **Spriglet** loses its feet, stands on two forked brown root legs and carries a brown seed pod
+  with a pale slit on its back; **Coalit** gets a flame plume streaming up-right (`#dd5a2a`, `#e0b526`, `#e1d34d`);
+  **Rimecliff** is lower (SCALE `[1.0, 0.82]` -> `[1.0, 0.7]`) with six pointed ice shards along its back;
+  **Foamwright** gets a smooth white/pale-teal wave curl on its right flank (`#ffffff`, `#a5d3bc`).
+- Drawn plans rewritten in `src/game/creatureArt.ts`: **veCapacitoad** (a sitting top-heavy toad, head in the valley
+  between two tall yellow storm-balloon cheeks with forked bolts, warts, waist and four short legs),
+  **veMarlcarapace** (a rectangular riverbank block on four stub legs, reeds and a brick on top, one horizontal
+  seam with an eye), **sabletMask** (an upright oversized dark coat with a pale collar, bone mask, tall ears and a
+  brush tail).
+- 1x re-review: **Nocturne** now has five bold white bone plates on its back (arcs replaced); **Snowveil** is a
+  hanging veil with an icicle hem and a few drifting white diamond flakes. **Aetherplume** was re-checked at 1x
+  and reads fine (pale round bird, clear slate plume fan): no change.
+- Silhouette: median alone 0.325 -> 0.329. Pairs under 0.30: 67 -> 37; under 0.28: 32 -> 15; under 0.27: 16 -> 5.
+  Worst pair unchanged: Pipwing/Glacierine 0.256 (not touched this pass). No species name, type, stat or move changed.
+- Still close after this pass: Pipwing/Glacierine 0.256, Bubblit/Pipwing 0.263, Coralit/Pipwing 0.267,
+  Chirpet/Kindlet 0.268, Oakenby/Monolith 0.269, Boughbeast/Cragjaw 0.270, Mossheart/Bubblit 0.272 (none touched).
+  Touched species still under 0.31: Briarwold/Rimecliff 0.286 (0.285 before), Foamwright/Hollowmaw 0.300 (0.265
+  before, now cleared 0.30), Pipwing/Capacitoad 0.301 (new, was 0.478), Breezlet/Ashling 0.302 (was 0.396),
+  Emberling/Rimecliff 0.310, Sablet/Glacierine 0.311, Spriglet/Rimecolossus 0.313.
+- Review sheet: `C:\Users\ErrorServer\Desktop\Wildsign art check.png`, 10 changed creatures at 1x in box, 980 x 635.
+
 ## [0.76.270] — Twenty small silhouettes rescaled: all 48 pairs under 0.25 closed, Glacierine well clear of Rimecolossus
 
 ### Changed (silhouette: `art:silhouette` alone score, before -> after)

@@ -7803,42 +7803,43 @@ function snowCurtain(ctx: Ctx): void {
   const { g, p, bob, frame } = ctx;
   const ground = 62;
   const sway = frame === 3 || frame === 6 ? 1 : 0;
-  const cy = ground - 6 + bob;
   const pale = lighten(p.belly, 0.1);
   const mid = p.body;
   const edge = mix(p.dark, INK, 0.55);
-  // The sheet: a hanging rectangle with a straight top bar and a cut hem of triangles.
-  poly(g, [[18, ground - 40], [46, ground - 40], [47, ground - 22], [45, cy]], mid);
-  // Vertical folds: three straight creases, each a pale face and one dark line.
-  for (const x of [24, 31, 38]) {
-    rect(g, x, ground - 38, 3, ground - 8 - (ground - 38), pale);
-    thickLine(g, x + 3, ground - 38, x + 3, ground - 9, 1, edge);
+  const deep = mix(edge, INK, 0.5);
+  // 0.76.271: "Falls apart when looked at directly." The veil hangs from a narrow top and widens as it
+  // drops, with a cut hem of five long icicle points. Two bold folds only; the right edge is leaving as
+  // four big flakes, each with an ink rim so they read at 1x. Straight edges, as Frost rules ask.
+  poly(g, [[27, 20], [41, 20], [45, 27], [49, 36], [52, 47], [46, 52], [36, 50], [26, 52], [20, 48], [20, 38], [22, 28]], mid);
+  // Two folds: a pale face and one dark crease each.
+  for (const [x0, x1, w] of [[25, 24, 4], [36, 38, 4]] as [number, number, number][]) {
+    poly(g, [[x0, 22], [x0 + w, 22], [x1 + w, 50], [x1, 50]], pale);
+    thickLine(g, x0 + w, 23, x1 + w, 49, 1, edge);
   }
-  rect(g, 18, ground - 40, 29, 3, pale);
-  thickLine(g, 18, ground - 37, 46, ground - 37, 1, edge);
-  // The cut hem: four triangles hanging off the bottom edge, each rooted in the sheet.
-  for (const [x, d] of [[19, 5], [26, 7], [33, 6], [40, 4]] as [number, number][]) {
-    poly(g, [[x, ground - 12], [x + 6, ground - 12], [x + 3, ground - 12 + d + sway]], pale);
-    thickLine(g, x, ground - 12, x + 3, ground - 12 + d, 1, edge);
+  rect(g, 27, 20, 15, 3, pale);
+  thickLine(g, 27, 23, 41, 23, 1, edge);
+  // The cut hem: five long points, each rooted in the sheet.
+  for (const [x, w, d] of [[21, 6, 7], [27, 6, 10], [33, 6, 8], [39, 6, 11], [45, 6, 8]] as [number, number, number][]) {
+    poly(g, [[x, 49], [x + w, 49], [x + 3, 49 + d + sway]], pale);
+    thickLine(g, x, 49, x + 3, 49 + d, 1, edge);
   }
-  // The family face, high in the sheet: a socket, two eyes in EYE_W with a pupil and one lit pixel
-  // each, a brow over each, and a mouth of two parts. The old eyes were the edge colour, which read as
-  // two holes; the face has to be the brightest mark on the animal (0.76.182).
-  rect(g, 26, ground - 35, 12, 5, mix(edge, INK, 0.4));
-  for (const ex of [28, 34]) {
-    rect(g, ex, ground - 34, 3, 3, EYE_W);
-    rect(g, ex + 1, ground - 33, 1, 2, INK);
-    put(g, ex, ground - 34, '#ffffff');
-    rect(g, ex - 1, ground - 36, 5, 1, INK);
+  // The family face, high in the sheet.
+  rect(g, 27, 26, 14, 6, deep);
+  for (const ex of [29, 36]) {
+    rect(g, ex, 27, 3, 3, EYE_W);
+    rect(g, ex + 1, 28, 1, 2, INK);
+    put(g, ex, 27, '#ffffff');
+    rect(g, ex - 1, 25, 5, 1, INK);
   }
-  rect(g, 29, ground - 30, 2, 1, INK);
-  rect(g, 32, ground - 30, 2, 1, INK);
-  put(g, 31, ground - 29, edge);
-  // A hanging point on the left corner, so the sheet reads as hanging and not as a door.
-  poly(g, [[18, ground - 24], [18, ground - 12], [14, ground - 9], [15, ground - 22]], mix(mid, pale, 0.3));
-  thickLine(g, 18, ground - 24, 14, ground - 9, 1, edge);
-  rect(g, 18, ground - 1, 26, 1, edge);
-  ctx.geo = { cx: 32, cy, rx: 15, ry: 20, hx: 31, hy: ground - 34, hr: 7, legTop: ground - 14, ground };
+  rect(g, 30, 32, 2, 1, INK);
+  rect(g, 34, 32, 2, 1, INK);
+  // Four big flakes already leaving the right edge.
+  for (const [fx, fy, r] of [[56, 29, 4], [62, 38, 3], [57, 45, 3], [65, 51, 2]] as [number, number, number][]) {
+    poly(g, [[fx, fy - r], [fx + r, fy], [fx, fy + r], [fx - r, fy]], edge);
+    poly(g, [[fx, fy - r + 1], [fx + r - 1, fy], [fx, fy + r - 1], [fx - r + 1, fy]], pale);
+  }
+  rect(g, 22, ground - 1, 26, 1, edge);
+  ctx.geo = { cx: 33, cy: 36 + bob, rx: 15, ry: 20, hx: 33, hy: 29 + bob, hr: 7, legTop: 48, ground };
 }
 
 /**
@@ -16182,7 +16183,7 @@ function nudgeOutline(name: string, g: Grid): void {
   // says what the field note asks for: a boot-sized hearth-coal lies low and wide, a palmful of moss is small, a
   // flat ice beetle is flat, a stack of river stones stands tall. Colours, face and ink are untouched.
   const SCALE: Record<string, [number, number]> = {
-    Rimecliff: [1.0, 0.82], // wide crouched brute, 90 x 74
+    Rimecliff: [1.0, 0.7], // low seated ice crag, 90 x 63 before its shard ridge (0.76.271)
     Emberling: [0.98, 0.62], // boot-sized hearth-coal on stub legs, 87 x 56
     Glacierine: [0.8, 0.96], // tall narrow spire, 62 x 86
     Foamwright: [0.64, 1.0], // a tall column of sea foam, 58 x 90
@@ -16205,6 +16206,129 @@ function nudgeOutline(name: string, g: Grid): void {
   };
   const k = SCALE[name];
   if (k) resize(k[0], k[1]);
+
+  // 0.76.271: the shape pass. These helpers add real parts — a tail, root legs, a flame plume, an ice ridge, a
+  // foam curl — and cut away what collided. Every colour is taken from the sprite's own palette: no new colour.
+  // A part is a list of pixels filled in one colour, with a one-pixel ink rim only where it meets empty air.
+  const addPart = (pts: [number, number][], fill: string, edge = INK): void => {
+    const ins = new Set<number>(pts.map(([x, y]) => y * W + x));
+    const done = new Set<number>();
+    for (const [x, y] of pts) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as [number, number][]) {
+      const nx = x + dx;
+      const ny = y + dy;
+      if (nx < 0 || nx >= W || ny < 0 || ny >= H) continue;
+      const kk = ny * W + nx;
+      if (ins.has(kk) || done.has(kk)) continue;
+      if (!g[ny][nx]) { done.add(kk); g[ny][nx] = edge; }
+    }
+    for (const [x, y] of pts) if (x >= 0 && x < W && y >= 0 && y < H) g[y][x] = fill;
+  };
+  // A tapered stroke: circles of decreasing radius along a centre line.
+  const brush = (line: [number, number, number][]): [number, number][] => {
+    const pts: [number, number][] = [];
+    const seen = new Set<number>();
+    for (const [cx0, cy0, r] of line) {
+      for (let y = Math.floor(cy0 - r); y <= Math.ceil(cy0 + r); y++) for (let x = Math.floor(cx0 - r); x <= Math.ceil(cx0 + r); x++) {
+        if (x < 0 || x >= W || y < 0 || y >= H) continue;
+        if ((x - cx0) ** 2 + (y - cy0) ** 2 > r * r + 0.4) continue;
+        const kk = y * W + x;
+        if (seen.has(kk)) continue;
+        seen.add(kk);
+        pts.push([x, y]);
+      }
+    }
+    return pts;
+  };
+  if (name === 'Breezlet') {
+    // 0.76.271: "Only ever seen out of the corner of your eye." A slim upright wisp with a clear tail and no ear
+    // or wing shape: the cloud-pup's floppy ears and side fluff are cut to a narrow column around the face
+    // (spine x 45), the cut edges take an ink rim, and a comet tail swings out to the right from the lower
+    // back in the sprite's own white and cream.
+    const cxB = 45;
+    const hwAt = (y: number): number => {
+      const t = y - 8;
+      if (t < 5) return 5 + t * 2;
+      if (t < 20) return 15;
+      if (t < 48) return 16;
+      if (t < 62) return 16 - Math.round((t - 48) * 0.4);
+      if (t < 76) return 10 - Math.round((t - 62) * 0.35);
+      return Math.max(1, 5 - Math.round((t - 76) * 0.4));
+    };
+    for (let y = 8; y <= 92; y++) {
+      const hw = hwAt(y);
+      for (let x = 0; x < W; x++) if (g[y]?.[x] && Math.abs(x - cxB) > hw) g[y][x] = null;
+      if (y >= 16) {
+        const l = Math.round(cxB - hw);
+        const r = Math.round(cxB + hw);
+        if (g[y]?.[l] && l > 0 && !g[y][l - 1]) g[y][l] = INK;
+        if (g[y]?.[r] && r < W - 1 && !g[y][r + 1]) g[y][r] = INK;
+      }
+    }
+    addPart(brush([[cxB + 5, 76, 5.5], [cxB + 11, 81, 5.5], [cxB + 18, 83, 5], [cxB + 25, 81, 4], [cxB + 32, 77, 3], [cxB + 38, 71, 2], [cxB + 41, 64, 1]]), '#f3eed7');
+    addPart(brush([[cxB + 8, 79, 2.4], [cxB + 15, 83, 2.4], [cxB + 22, 81.5, 2], [cxB + 29, 78, 1.6], [cxB + 35, 74, 1.4], [cxB + 39, 69, 1]]), '#ffffff', '#f3eed7');
+  }
+  if (name === 'Spriglet') {
+    // 0.76.271: "A knee-high seed standing on its two split root-halves, the coat split down its back with the
+    // pale inner seed showing through." The calf's stub feet are cut off under the belly; two tapering root
+    // legs with a clear gap stand it on the ground; a split seed pod rises off its back, husk open on the pale
+    // seed. The face and the leaf cap are untouched.
+    for (let y = 76; y < 92; y++) for (let x = 0; x < W; x++) g[y][x] = null;
+    const root = '#5d543c';
+    const rootLit = '#97815f';
+    addPart(brush([[38, 74, 5.5], [38, 80, 4.5], [37, 85, 3.5], [35, 90, 2]]), root, '#050408');
+    addPart(brush([[40, 82, 2], [43, 90, 1]]), root, '#050408');
+    addPart(brush([[37, 77, 1.2], [37, 83, 1], [36, 88, 0.8]]), rootLit, root);
+    addPart(brush([[59, 74, 5.5], [59, 80, 4.5], [60, 85, 3.5], [62, 90, 2]]), root, '#050408');
+    addPart(brush([[57, 82, 2], [54, 90, 1]]), root, '#050408');
+    addPart(brush([[59, 77, 1.2], [59, 83, 1], [60, 88, 0.8]]), rootLit, root);
+    addPart(brush([[70, 55, 6.5], [76, 51, 6.5], [82, 46, 5.5], [87, 41, 4], [91, 36, 2], [92, 33, 1]]), '#776a4e', '#5d543c');
+    addPart(brush([[73, 53, 2], [78, 49, 2.4], [83, 44, 2], [87, 40, 1.4], [90, 36, 0.8]]), '#e8e4b9', '#776a4e');
+  }
+  if (name === 'Coalit') {
+    // 0.76.271: a hot pebble with a flame plume. The dark arch stays; a tapering flame crest grows from the
+    // crown and streams up to the right, so the outline is a comet and not a second round puff beside
+    // Staticub and Mossheart. Colours are the sprite's own flame: orange, gold, pale yellow, ink rim.
+    addPart(brush([[47, 32, 5.5], [52, 27, 5.5], [58, 22, 5], [64, 18, 4], [70, 14, 3], [76, 11, 2], [81, 9, 1]]), '#dd5a2a');
+    addPart(brush([[48, 31, 3], [53, 27, 3], [59, 22, 2.6], [65, 18, 2], [70, 14, 1.5], [74, 12, 1]]), '#e0b526', '#92341f');
+    addPart(brush([[49, 30, 1.2], [54, 26, 1.4], [60, 21, 1.2], [65, 17, 0.9], [69, 15, 0.7]]), '#e1d34d', '#e0b526');
+  }
+  if (name === 'Rimecliff') {
+    // 0.76.271: "Older than the valley it sits in." Rimecliff sits as a low ice crag, not a crouching brute:
+    // six ice shards grow along the back ridge (each rooted in the body, lit on the right face, in the
+    // sprite's own ice blues with an ink rim), so its outline is a jagged low crag beside Rimecolossus's
+    // tall square wall of a body.
+    const b = box();
+    if (b.x1 > 0) {
+      const shards: [number, number][] = [[0.12, 10], [0.28, 14], [0.44, 9], [0.6, 12], [0.76, 8], [0.89, 11]];
+      for (const [f, h] of shards) {
+        const xs = Math.round(b.x0 + (b.x1 - b.x0) * f);
+        let yt = b.y0;
+        for (let y = b.y0; y <= b.y1; y++) { if (g[y]?.[xs]) { yt = y; break; } }
+        const pts: [number, number][] = [];
+        const lean = (dy: number, hh: number): number => Math.round((dy / (hh + 2)) * 3);
+        const halfAt = (y: number, hh: number): number => (y < 0 ? 0 : y <= hh && y >= 0 ? Math.max(0, Math.round((4 * (hh + 2 - y)) / (hh + 2))) : 0);
+        for (let dy = 0; dy <= h + 2; dy++) {
+          const y = yt + 2 - dy;
+          const half = dy <= h ? halfAt(dy, h) : 0;
+          for (let dx = -half; dx <= half; dx++) pts.push([xs + dx + lean(dy, h), y]);
+        }
+        addPart(pts, '#7fb3dd', '#050408');
+        for (let dy = 3; dy <= h; dy++) {
+          const y = yt + 2 - dy;
+          const half = Math.max(0, Math.round((4 * (h + 2 - dy)) / (h + 2)));
+          const x = xs + half + lean(dy, h);
+          if (g[y]?.[x] && half >= 1) g[y][x] = dy > h - 3 ? '#bef2ed' : '#adeff1';
+        }
+      }
+    }
+  }
+  if (name === 'Foamwright') {
+    // 0.76.271: "Makes shapes out of sea foam and refuses to explain them." A breaking wave-curl of foam
+    // sweeps off its right side, out, up and curling back at the tip, in the sprite's own white and pale teal,
+    // so it is a foam shape and not the dark coat with arms that stands beside it (Hollowmaw).
+    addPart(brush([[64, 58, 5.5], [70, 55, 6], [76, 52, 5.5], [82, 47, 5], [86, 41, 4.5], [88, 35, 4], [87, 29, 3], [83, 25, 2], [78, 24, 1]]), '#ffffff');
+    addPart(brush([[67, 57, 2.2], [73, 54, 2.4], [78, 51, 2.2], [83, 46, 2], [86, 40, 1.8], [86, 34, 1.4], [83, 29, 1], [79, 27, 0.8]]), '#a5d3bc', '#ffffff');
+  }
   if (name === 'Glacierine') {
     // 0.76.269/270: the cone loses its side arms and takes a deep step in the upper right slope, so its outline is a
     // tall narrow spire with a cut shoulder and not the broad-shouldered bulk of Rimecolossus. The notch is 12 px
@@ -17753,30 +17877,46 @@ function gloomwingSpread(ctx: Ctx): void {
 function sabletMask(ctx: Ctx): void {
   const { g, p, bob } = ctx;
   const ground = 60;
-  const cy = ground - 12 + bob;
   const fill = mix(p.dark, INK, 0.42);
   const rim = lighten(p.belly, 0.25);
   const bone = lighten(p.belly, 0.15);
-
-  ellipse(g, 30, cy + 3, 14, 6, fill);
-  ellipse(g, 45, cy - 1, 7, 6, fill);
-  shadowRim(g, [[17, cy + 1], [24, cy - 3], [36, cy - 3], [41, cy - 1]], rim);
-  // The tail lies along the floor at the far back, four pixels clear of the mask (0.76.183).
-  rect(g, 11, cy + 11, 8, 2, fill);
-  // The tip kicks up two pixels, so it reads as a tail and not a stick (0.76.184).
-  rect(g, 9, cy + 9, 2, 3, fill);
-  put(g, 9, cy + 8, rim);
-  put(g, 10, cy + 12, rim);
-  // Bone mask over the face, with the eyes cut inside it, drawn last and edged in ink so the tail and
-  // the mask can never merge on any frame (0.76.183).
-  poly(g, [[41, cy - 7], [51, cy - 6], [52, cy + 3], [43, cy + 4]], mix(p.dark, INK, 0.6));
-  poly(g, [[42, cy - 6], [50, cy - 5], [51, cy + 2], [44, cy + 3]], bone);
-  gloomFace(g, 46, cy - 1, p);
-  for (const [x, d] of [[43, -1], [49, 1]]) thickLine(g, x, cy - 8, x + d * 2, cy - 12, 1, fill);
-  // Three bone claws, counted, on the front paw.
-  for (let i = 0; i < 3; i++) put(g, 43 + i * 2, cy + 4, bone);
-  for (const x of [21, 27, 36, 42]) rect(g, x, cy + 7, 2, ground - cy - 7, mix(p.dark, fill, 0.4));
-  rect(g, 18, ground - 1, 26, 1, mix(p.dark, INK, 0.5));
+  const deep = mix(fill, INK, 0.45);
+  const ty = 24 + bob;
+  // 0.76.271: "Wears the dark like a coat two sizes too big." Sablet is a small sable under a bell of a coat
+  // that flares from a tight collar to a ragged hem, with long empty sleeves, two tall ears and the bone
+  // mask above the collar, and a short sable brush leaving under the hem. It is no longer Veilpup's low oval
+  // pup with a new head.
+  poly(g, [[27, ty], [37, ty], [43, ty + 10], [48, ty + 22], [51, ground - 1], [45, ground - 1], [42, ground - 4], [38, ground - 1], [31, ground - 1], [27, ground - 4], [23, ground - 1], [14, ground - 1], [17, ty + 22], [21, ty + 10]], fill);
+  // A lit rim down the left edge and two fold creases.
+  shadowRim(g, [[27, ty], [21, ty + 10], [17, ty + 22], [14, ground - 1]], rim);
+  thickLine(g, 27, ty + 10, 24, ground - 4, 1, deep);
+  thickLine(g, 37, ty + 10, 41, ground - 4, 1, deep);
+  // The sleeves hang past the paws, empty at the cuff.
+  poly(g, [[22, ty + 3], [15, ty + 9], [10, ty + 24], [15, ty + 27], [22, ty + 14]], fill);
+  poly(g, [[42, ty + 3], [49, ty + 9], [54, ty + 24], [49, ty + 27], [42, ty + 14]], fill);
+  shadowRim(g, [[22, ty + 3], [15, ty + 9], [10, ty + 24]], rim);
+  put(g, 12, ty + 25, deep);
+  put(g, 52, ty + 25, deep);
+  // Collar: a pale turned rim under the chin.
+  poly(g, [[24, ty], [40, ty], [38, ty + 4], [32, ty + 6], [26, ty + 4]], rim);
+  // The head: small, with two tall sable ears above the collar.
+  ellipse(g, 32, ty - 5, 7, 6, fill);
+  poly(g, [[26, ty - 8], [24, ty - 17], [30, ty - 10]], fill);
+  poly(g, [[38, ty - 8], [40, ty - 17], [34, ty - 10]], fill);
+  // Bone mask over the face, with the family face cut in it.
+  poly(g, [[26, ty - 9], [38, ty - 9], [39, ty - 3], [32, ty], [25, ty - 3]], bone);
+  gloomFace(g, 32, ty - 5, p);
+  // Two bone claws at the cuffs.
+  put(g, 13, ty + 28, bone);
+  put(g, 51, ty + 28, bone);
+  put(g, 14, ty + 29, bone);
+  put(g, 50, ty + 29, bone);
+  // Tail: a short sable brush leaving under the right of the hem.
+  thickLine(g, 45, ground - 7, 55, ground - 13, 4, fill);
+  thickLine(g, 54, ground - 13, 60, ground - 21, 3, fill);
+  put(g, 61, ground - 22, rim);
+  put(g, 57, ground - 15, rim);
+  rect(g, 16, ground - 1, 32, 1, mix(p.dark, INK, 0.5));
 }
 
 /** Grimlet: a hooded imp with three bone teeth and a hooked hand. */
@@ -17824,13 +17964,16 @@ function nocturneSpine(ctx: Ctx): void {
   ellipse(g, 58, base - 11, 8, 6, fill);
   ellipse(g, 58, base - 11, 6, 5, mix(fill, p.dark, 0.45));
   gloomFace(g, 58, base - 11, p);
-  // Five bone spikes, counted, along the spine, each curved with a bright tip.
+  // 0.76.271: five bone plates, counted, along the spine: broad at the root and pointed at the top, each
+  // with a lit forward edge. They read at 1x as a row of fins, not five loose hooks floating over the back.
   for (let i = 0; i < 5; i++) {
-    const x = 18 + i * 8;
-    const y = base - 16 + ys[i + 1];
-    thickLine(g, x, y, x + 1, y - 5, 1, bone);
-    thickLine(g, x + 1, y - 5, x + 3, y - 7, 1, bone);
-    put(g, x + 3, y - 7, lighten(bone, 0.3));
+    const x = 17 + i * 8;
+    const y = base - 15 + ys[i + 1];
+    poly(g, [[x - 4, y + 3], [x + 1, y - 7], [x + 4, y - 1], [x + 4, y + 3]], bone);
+    thickLine(g, x - 4, y + 3, x + 1, y - 7, 2, rim);
+    put(g, x + 1, y - 7, lighten(bone, 0.3));
+    put(g, x + 2, y - 5, lighten(bone, 0.3));
+    put(g, x + 3, y - 3, lighten(bone, 0.3));
   }
   rect(g, 20, base - 12, 3, ground - base + 12, fill);
   rect(g, 44, base - 13, 3, ground - base + 13, fill);
@@ -18623,7 +18766,7 @@ function veStalkthorn(ctx: Ctx): void {
   const t = veTone(p);
   const ground = 60;
   const cx = 32;
-  const by = 34 + bob;
+  const by = 30 + bob;
   // Two thin legs, splayed, with a knee each.
   for (const dir of [-1, 1] as const) {
     thickLine(g, cx + dir * 3, by + 14, cx + dir * 6, ground - 6, 3, t.base);
@@ -19997,46 +20140,48 @@ function veCapacitoad(ctx: Ctx): void {
   const ground = 58;
   const cx = 32;
   const t = VT_WET;
-  const by = 42 + bob;
-  // Four short legs, splayed, each with a wet sheen on the toe.
-  for (const [x, w] of [[cx - 17, 6], [cx - 9, 6], [cx + 4, 6], [cx + 12, 6]] as [number, number][]) {
-    rect(g, x, by + 6, w, ground - by - 7, t.dark);
-    rect(g, x + 1, by + 7, w - 2, ground - by - 9, t.base);
+  const by = 34 + bob;
+  // 0.76.271: "Stores a whole summer storm in its cheeks." The two sacs are the whole animal now: a sitting
+  // toad, top-heavy, with its head in the valley between two tall storm-balloons, each holding a bold forked
+  // bolt, on a waist and four short legs. The old plan repeated Slagmaw's low slab body with a small cheek
+  // on each side.
+  // Four short legs under the waist, each with a wet sheen on the toe.
+  for (const [x, w] of [[cx - 13, 5], [cx - 6, 5], [cx + 2, 5], [cx + 9, 5]] as [number, number][]) {
+    rect(g, x, by + 16, w, ground - by - 17, t.dark);
+    rect(g, x + 1, by + 17, w - 2, ground - by - 19, t.base);
     put(g, x + 1, ground - 2, t.lit);
   }
-  // The body: wide and low, a toad's back, with the light plane along the spine.
-  ellipse(g, cx, by, 19, 11, t.dark);
-  ellipse(g, cx, by - 1, 17, 9, t.base);
-  ellipse(g, cx - 4, by - 5, 10, 4, t.lit);
-  ellipse(g, cx, by + 7, 14, 2, t.deep);
-  // The cheeks: two sacs, the biggest thing on the animal, each holding a summer storm.
+  // The belly narrows to a waist under the cheeks: the toad is top-heavy, two balloons on a small sack.
+  ellipse(g, cx, by + 12, 13, 11, t.dark);
+  ellipse(g, cx, by + 11, 11, 9, t.base);
+  ellipse(g, cx, by + 14, 6, 4, t.paleDark);
+  ellipse(g, cx, by + 19, 9, 2, t.deep);
+  // The cheeks: two tall storm-balloons set wide, the biggest thing on the animal, each holding a forked bolt.
   for (const d of [-1, 1]) {
-    ellipse(g, cx + d * 13, by + 1, 7, 7, t.dark);
-    ellipse(g, cx + d * 13, by + 1, 6, 6, t.paleDark);
-    ellipse(g, cx + d * 13, by - 1, 4, 4, t.pale);
-    // The storm inside: a fork of pale light in each cheek.
-    put(g, cx + d * 13 - 1, by, t.deep);
-    put(g, cx + d * 13, by + 1, t.deep);
-    put(g, cx + d * 13 + 1, by - 2, t.deep);
+    const x = cx + d * 14;
+    ellipse(g, x, by - 4, 13, 14, t.dark);
+    ellipse(g, x, by - 4, 12, 13, t.paleDark);
+    ellipse(g, x - d, by - 5, 9, 11, t.pale);
+    ellipse(g, x - d * 4, by - 12, 3, 3, t.lit);
+    // The storm: a bold forked bolt in each cheek, three pixels thick at the shoulder.
+    const bx = x + d;
+    poly(g, [[bx - 1, by - 12], [bx + 5, by - 6], [bx + 2, by - 6], [bx + 4, by + 4], [bx - 5, by - 2], [bx - 1, by - 2]], t.deep);
+    put(g, bx + 5, by - 9, t.deep);
   }
-  // The face: the head between the cheeks, two eyes over the mouth, and a wide jaw of two parts.
+  // The head sits in the valley between the cheeks: two eyes, and a wide jaw under it.
   const hx = cx;
   const hy = by - 8;
-  ellipse(g, hx, hy, 10, 7, t.dark);
-  ellipse(g, hx, hy - 1, 8, 5, t.base);
-  ellipse(g, hx - 3, hy - 3, 5, 2, t.lit);
-  veEyes(g, hx, hy - 1, 3, 3, 3, 2, t.pale);
-  rect(g, hx - 9, hy + 4, 19, 1, t.deep);
-  rect(g, hx - 8, hy + 5, 17, 1, t.dark);
-  rect(g, hx - 8, hy + 6, 17, 1, t.deep);
-  // Two warts on the back, and the wet line down each flank.
-  for (const [dx, dy] of [[-6, -6], [5, -7]] as [number, number][]) {
-    ellipse(g, cx + dx, by + dy, 2, 1, t.paleDark);
-  }
-  thickLine(g, cx - 16, by + 3, cx - 12, by + 6, 1, t.lit);
-  thickLine(g, cx + 16, by + 3, cx + 12, by + 6, 1, t.lit);
-  veGround(g, cx - 22, cx + 22, ground, '#1a2213');
-  ctx.geo = { cx, cy: by, rx: 20, ry: 13, hx, hy, hr: 10, legTop: by + 6, ground };
+  ellipse(g, hx, hy, 7, 6, t.dark);
+  ellipse(g, hx, hy - 1, 6, 4, t.base);
+  ellipse(g, hx - 2, hy - 3, 3, 2, t.lit);
+  veEyes(g, hx, hy - 2, 3, 3, 3, 1, t.pale);
+  rect(g, hx - 6, hy + 4, 13, 2, t.deep);
+  rect(g, hx - 5, hy + 6, 11, 2, t.dark);
+  rect(g, hx - 3, hy + 7, 7, 1, t.paleDark);
+  // Warts on the cheek tops.
+  for (const d of [-1, 1]) ellipse(g, cx + d * 18, by - 17, 2, 1, t.deep);
+  veGround(g, cx - 26, cx + 26, ground, '#1a2213');
+  ctx.geo = { cx, cy: by + 3, rx: 24, ry: 18, hx, hy: hy - 1, hr: 8, legTop: by + 16, ground };
 }
 
 /**
@@ -22129,39 +22274,47 @@ function veMarlcarapace(ctx: Ctx): void {
   const reed = VE_GREEN;
   const brick = VE_MAROON;
   const by = 40 + bob;
-  // Six short legs, three a side, splayed, so the shell is carried and not dragged.
-  for (const [dx, dy] of [[-12, 4], [-4, 6], [5, 5]] as [number, number][]) {
-    thickLine(g, cx + dx, by + dy, cx + dx - 3, ground - 2, 2, t.dark);
-    thickLine(g, cx + dx + 9, by + dy, cx + dx + 12, ground - 2, 2, t.dark);
+  // 0.76.271: "A walking segment of riverbank, its shell packed with reeds and old bricks. It opens one seam
+  // to breathe." It is a cut block of bank on four stubs with reeds and a brick standing off the top, not
+  // Hearthbug's oval shell on six thin legs.
+  // Four stubby legs under the block.
+  for (const x of [cx - 15, cx - 7, cx + 4, cx + 11]) {
+    rect(g, x, by + 8, 4, ground - by - 9, t.dark);
+    rect(g, x + 1, by + 9, 2, ground - by - 11, t.base);
   }
-  // The shell: a long dome, packed solid, its top plane lit.
-  ellipse(g, cx, by, 18, 13, t.dark);
-  ellipse(g, cx, by - 1, 16, 11, t.base);
-  ellipse(g, cx - 5, by - 5, 8, 5, t.lit);
-  // The load in the shell: bricks laid in courses, and reeds sticking out of the joints.
-  for (const [dx, dy, w] of [[-11, 3, 5], [-4, 4, 6], [4, 3, 5], [-8, -2, 4], [1, -2, 5], [7, -1, 4]] as [number, number, number][]) {
+  // The bank itself: a rectangular segment of riverbank wall, flat top, straight sides.
+  rect(g, cx - 19, by - 14, 38, 24, t.dark);
+  rect(g, cx - 17, by - 12, 34, 20, t.base);
+  rect(g, cx - 17, by - 12, 34, 3, t.lit);
+  rect(g, cx - 17, by - 12, 3, 20, mix(t.base, t.lit, 0.35));
+  // The seam across the middle: open a hand's width, dark throat, pale lip, two puffs of air.
+  rect(g, cx - 17, by - 1, 34, 4, deep);
+  rect(g, cx - 17, by - 1, 34, 1, t.lit);
+  put(g, cx - 12, by + 1, t.lit);
+  put(g, cx - 2, by + 2, t.lit);
+  // Bricks in courses packed into the face.
+  for (const [dx, dy, w] of [[-14, -8, 7], [-5, -7, 8], [5, -8, 7], [-15, 5, 8], [-5, 5, 7], [4, 6, 10]] as [number, number, number][]) {
     rect(g, cx + dx, by + dy, w, 3, brick.dark);
     rect(g, cx + dx, by + dy, w, 1, brick.base);
   }
-  for (const [dx, dy, len] of [[-13, -3, 6], [-6, -6, 7], [2, -7, 5], [9, -3, 6]] as [number, number, number][]) {
-    thickLine(g, cx + dx, by + dy, cx + dx - 2, by + dy - len, 1, reed.dark);
-    put(g, cx + dx - 2, by + dy - len, reed.lit);
+  // Reeds standing up off the top, and one old brick wedged among them.
+  for (const [dx, len, lean] of [[-14, 11, -3], [-8, 15, -1], [-1, 12, 2], [6, 16, 3], [12, 10, 2]] as [number, number, number][]) {
+    thickLine(g, cx + dx, by - 13, cx + dx + lean, by - 13 - len, 1, reed.dark);
+    rect(g, cx + dx + lean - 1, by - 16 - len, 3, 4, reed.dark);
+    rect(g, cx + dx + lean - 1, by - 16 - len, 3, 1, reed.lit);
+    put(g, cx + dx + lean, by - 17 - len, reed.lit);
   }
-  // One seam open to breathe: a dark gap with a pale lip, and two soft bubbles of air.
-  rect(g, cx - 3, by + 8, 9, 3, deep);
-  rect(g, cx - 2, by + 8, 7, 1, t.lit);
-  put(g, cx + 7, by + 6, t.lit);
-  put(g, cx + 9, by + 3, t.lit);
-  // The head: low at the front, with a blunt snout and the family face above the jaw.
-  const hx = cx - 14;
-  const hy = by + 6;
-  poly(g, [[hx - 3, hy - 4], [hx + 5, hy - 5], [hx + 6, hy + 2], [hx - 3, hy + 3]], t.dark);
-  poly(g, [[hx - 2, hy - 3], [hx + 4, hy - 4], [hx + 5, hy + 1], [hx - 2, hy + 2]], t.base);
-  veEye(g, hx + 1, hy - 3, 3, 3, t.lit);
-  thickLine(g, hx - 1, hy - 5, hx + 4, hy - 5, 1, deep);
-  veMouth(g, hx + 1, hy + 3, 2, 'flat');
-  veGround(g, cx - 20, cx + 20, ground, '#12200f');
-  ctx.geo = { cx, cy: by, rx: 18, ry: 15, hx: hx + 1, hy: hy - 3, hr: 8, legTop: by + 6, ground };
+  rect(g, cx + 11, by - 19, 7, 6, brick.dark);
+  rect(g, cx + 11, by - 19, 7, 2, brick.base);
+  put(g, cx + 11, by - 19, brick.lit);
+  // The face, on the front-left of the block above the seam.
+  const hx = cx - 9;
+  const hy = by - 6;
+  veEye(g, hx - 2, hy - 2, 4, 4, t.lit);
+  rect(g, hx - 5, hy - 4, 10, 1, deep);
+  thickLine(g, hx - 4, hy + 4, hx + 3, hy + 4, 1, deep);
+  veGround(g, cx - 22, cx + 22, ground, '#12200f');
+  ctx.geo = { cx, cy: by, rx: 19, ry: 15, hx, hy, hr: 8, legTop: by + 8, ground };
 }
 
 /** One entry point for the Volt and Stone Route 1 evolutions. */
