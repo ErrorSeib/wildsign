@@ -1,14 +1,57 @@
 # Handoff
 
-Updated 2026-12-15 (v0.76.277). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-15 (v0.76.278). Read `AGENTS.md` first, then `ROADMAP.md`.
 
-## Current build: v0.76.277
+## Current build: v0.76.278
 
 - **Art mode:** generated sprites and drawn plans, 155 species in `art:silhouette`. The dex stays at 151
   (`npm test` asserts `DEX_COUNT === 151`), so `the_slagworks` is not in the build.
-- **Silhouette (`npm run -s art:audit`):** unchanged this pass (creature art untouched): 155 species,
-  median alone **0.351**, worst pair **Spriglet/Rimecolossus 0.313** and **Briarwold/Rimecliff 0.313**.
-  Pairs under 0.30: **0**; under 0.32: **7**.
+- **Silhouette (`npm run -s art:audit`):** 155 species, median alone **0.352**, worst pair **Marlbug/Sablet 0.310**
+  (then **Spriglet/Rimecolossus 0.313** and **Briarwold/Rimecliff 0.313**). Pairs under 0.30: **0**; under 0.32:
+  **8**. Changed species alone: Marlbug 0.310, Oakenby 0.452, Staticlaw 0.424, Sootling 0.361, Grimlet 0.420
+  and Hollowling 0.420 (was 0.321), Stormcrow 0.462, Charhide 0.389.
+- **Changed in 0.76.278 (pass 36, creature art only):** 7 species in `src/game/creatureArt.ts`; no map,
+  zone, collision, sprite size, data, move, price or balance change; `peopleArt.ts` and `propArt.ts` untouched.
+  Max colours 18 (Marlbug 10, Oakenby 16, Staticlaw 9, Sootling 18, Grimlet 10, Stormcrow 9, Charhide 12); all
+  new colours are in the shared palette.
+  - **Four leftovers closed (intended read → verdict at 1x):**
+    - **Marlbug** — a soft clay grub pressing river silt into pale plates along its back. Rebuilt by shape:
+      warm clay plump body 57 x 24 px at 1x (was ~37 x 15 px), six short legs, curled tail, two big eyes;
+      three broad chalk plates (rear, taller middle, front) sit on the back instead of one tall grey sail.
+      **Verdict: reads as a plated clay grub at 1x.** Alone 0.310.
+    - **Oakenby** — a sapling with a stolen acorn. The hanging acorn is now 14 x 19 units (21 x 28 px at 1x)
+      on a clean side branch clear of the crown: dark cap, golden nut with cream highlight, ink edge (was a
+      7 x 13 unit sliver). **Verdict: the acorn reads as the second read at 1x.** Alone 0.452.
+    - **Staticlaw** — a ridge walker with three gold sparks over its wire mane. Three bold ink-backed gold
+      crosses, each 8 x 8 units / 12 x 12 px at 1x with white-hot centres, stand clear above the mane (was
+      5-unit crosses). **Verdict: all three crosses count at 1x.** Alone 0.424.
+    - **Sootling** — a soot pup with a smoke plume off its back. The pup is scaled to 76% around its ground
+      line to open the top/right; the plume rises from the rump outside the ear line and curls left above
+      the crown as grey mid puffs with pale cores and ink edges (old discs sat on the right ear and read as
+      a head tuft). **Verdict: reads as smoke off the back, not a tuft.** Alone 0.361.
+  - **Sweep fixes (all 155 species checked at 1x):**
+    - **Grimlet** — adds a 21 x 18 px open book held at its right side; separates it from Hollowling
+      (ribbed purple hooded imp), its closest match. Both now alone 0.420; pair opened from 0.321 to 0.420.
+    - **Stormcrow** — raised head and neck with a big hooked beak and eye, wings swept up at the tips, tail
+      fan low behind; reads as a spread-winged heavy crow at 1x. Alone 0.462.
+    - **Charhide** — broad head pushes out past the front shell plate with a big eye, brow and jaw; four
+      lighter legs show below the shell; reads as a low shell beast at 1x. Alone 0.389.
+  - **Sweep verdict:** all 155 viewed at 1x (group sheets `shots/art/all-x1.png`, zoom checks). The other 148
+    needed no redraw. Judged genuinely unclear and not fixed: **none**. Closest to unclear but read at 1x,
+    left untouched: Marshwake and Puddlet (pond-basin creatures), Kindlet (orange kit with green bell),
+    Kindlemaw (orange jaw blob), Battic (hanging bat), Hollowling (ribbed hooded imp), Flintlet (flint chip
+    imp), Nightwarden (green guard with shield), Sunder (stone ring golem), Shoalfin (small flat fish),
+    Cinderpup (off-type green coat, clear puppy read).
+  - **Ashling/Monolith:** measured pair IoU is **0.613** (alone 0.387), not 0.301; Ashling alone 0.363
+    (closest Fernick 0.637), Monolith alone 0.319 (closest Breezlet 0.681). Not the tightest pair; both left
+    untouched rather than risk two silhouettes that already clear the floor.
+  - **Proof:** `shots/art/all-x1.png` regenerated (1536 x 960, 155 species at 1x). Desktop sheet
+    `C:\Users\ErrorServer\Desktop\Wildsign creature check.png` (1366 x 768): four leftovers at 3x large
+    enough to judge and all 7 changed species named at 1x; viewed. Zone walk: Slagmoor Road at 1366 x 768,
+    new game, walked the road to (17, 17), wild battle showing **WILD SOOTLING** and **MARLBUG**;
+    screenshots `shots/art/zone-walk-0.76.278-overworld.png` and `shots/art/zone-walk-0.76.278.png`; no
+    browser errors. `art:audit` prints creatures, 137/137 people, 27/27 props, max 18, off-palette 0.
+  - **Gates:** all eight clean on the rerun (first clean run: gates 1-7 exited 0, `perf:budget` gave `ten=false` and `pebble=false`; reran the whole sequence once, no hunt edit). Rerun: fresh `127.0.0.1:3000` HTTP 200; `tsc --noEmit` 0; `npm test` 0; `art:audit` 0; `art:pose` 0; `art:sheet` 0; `art:motion` 0; HTTP 200 before `perf:budget`; `perf:budget` 0 (`hand play all: nine=true ten=true eleven=true | old kettle=true ledger=true pebble=true cairn=true mold=true gate=true count=true peat=true | nine 26.5s ten 59.7s eleven 17.3s`); server stopped (port 0, no wildsign) before `npm run build` 0.
 - **Changed in 0.76.277 (pass 35, world props redraw; art only):**
   - Redrew all **27** world props in `src/ui/propArt.ts` (the brief said 24, but `DecorKind` also carries
     `stone_row`, `gate_post` and `gate_bar`; those three were missing from the old art-audit prop list).
@@ -96,13 +139,11 @@ Updated 2026-12-15 (v0.76.277). Read `AGENTS.md` first, then `ROADMAP.md`.
     mender apron + cross, baker toque+apron+loaf, bell bearer, ferrymen with oar, guards with shield/spear,
     rod+line fisher, net carrier, brim + basket/herb orchard/fen workers, leather apron + hammer/ladle/spade
     smiths, lantern carriers, banner, pack+staff walker, all children, and all five build heights.
-- **Creature close pairs still open (unchanged from 0.76.274):** Spriglet/Rimecolossus 0.313,
-  Briarwold/Rimecliff 0.313, Frostcub/Rimecliff 0.316, Breezlet/Monolith 0.319, Emberling/Rimecliff 0.319,
-  Titanslate/Duskwisp 0.319, Duskwisp/Glacierine 0.319, Fluffin/Rimecliff 0.320, Wickling/Duskwisp 0.320,
-  Fernick/Duskwisp 0.321, Hollowling/Grimlet 0.321, Emberling/Magmafang 0.321, Driftling/Pyrelord 0.322,
-  Spriglet/Fluffin 0.322, Mawtide/Permafrost 0.323, Frothfin/Staticlaw 0.324, Gneissel/Coilit 0.324,
-  Scoria/Joulet 0.324, Titanslate/Sablet 0.324, Mossheart/Coalit 0.325, Mothlet/Zaplet 0.325,
-  Gulpip/Rayfin 0.326, Spriglet/Mothlet 0.326, Eelip/Quarrycub 0.328, Fluffin/Capacitoad 0.328.
+- **Creature close pairs after 0.76.278 (pass 36):** Marlbug/Sablet 0.310 (new worst, both above the 0.30
+  floor), Spriglet/Rimecolossus 0.313, Briarwold/Rimecliff 0.313, Frostcub/Rimecliff 0.316,
+  Breezlet/Monolith 0.319, Emberling/Rimecliff 0.319, Titanslate/Duskwisp 0.319, Duskwisp/Glacierine 0.319,
+  Fluffin/Rimecliff 0.320. Hollowling/Grimlet opened from 0.321 to 0.420; the rest of the 0.32-0.33 pairs
+  are unchanged.
 
 Machine rule: one dev server on 3000 for the gates; no parallel build or render; bump `package.json` to the
 changelog version BEFORE the gates; all eight gates in one clean run with a 200 from 127.0.0.1:3000 before
@@ -112,9 +153,10 @@ breaks.
 
 ## Next
 
-- Next creature art pass: the remaining 0.31-0.32 pairs. Rimecliff is the hub (Briarwold, Frostcub,
-  Emberling, Fluffin); Duskwisp is the other hub (Glacierine, Titanslate, Wickling, Fernick). Creature art
-  was left untouched in passes 33, 34 and 35.
+- Next creature art pass: the remaining 0.31-0.32 pairs. Rimecliff is still the hub (Spriglet/Rimecolossus,
+  Briarwold, Frostcub, Emberling, Fluffin) and Duskwisp the other (Titanslate, Glacierine, Wickling, Fernick);
+  Marlbug/Sablet 0.310 and Breezlet/Monolith 0.319 are the other top pairs. No known unreadable creature at
+  1x remains.
 - People, if another pass is asked: add stance variation (arms raised / carrying) for the ace trainers that
   currently share the front arms-down pose. The people and world prop weak lists are closed.
 - Keep `npm run art:people` and `npm run art:props` in the loop for any people or prop change (137 of 137,
