@@ -1,3 +1,60 @@
+## [0.76.274] — Pass 32 read pass: the four weak at 1x fixed, and the 0.30-0.32 band opened from 25 pairs to 7
+
+### Changed (silhouette: `art:silhouette` alone score, before -> after; median 0.343 -> 0.351)
+- The four weak at 1x:
+  - **Kindlet** (`nudgeOutline`): the body is cut away under the jaw so the bell hangs in a clear notch, and the
+    bell is green flame (the sprite's own pale green) with a white lip and a dark clapper. Chirpet/Kindlet
+    0.390 -> 0.413.
+  - **Marlbug** (`marlbugGrub`): the plate is a tall pale silt sail (12 px wide, 30 px high) with a shorter
+    second plate, lit plate tops and a pale belly line. Pebblit/Marlbug 0.367 -> 0.628.
+  - **Boughbeast** (`veBoughbeast`): a 5 px bough in the lit bark tone with a dark underside, three leaves and
+    two bigger fruit. Boughbeast/Cragjaw 0.316 -> 0.346.
+  - **Oakenby** (`veOakenby`): a 5 px leader with four leaves and a stolen acorn that reads as an acorn (dark
+    cap over a pale nut). Oakenby/Monolith 0.377 -> 0.433.
+- The 0.30-0.32 band, worst first:
+  - **Foamwright** (`nudgeOutline`): a second, bigger breaker rises off the right shoulder and curls back over
+    the head, with three spray drops. Foamwright/Hollowmaw 0.300 -> 0.344.
+  - **Ashling** (`nudgeOutline`): a wide drift of pale ash with three dust puffs around its feet.
+    Ashling/Monolith 0.301 -> 0.387, Ashling/Breezlet 0.302 -> 0.366.
+  - **Mossheart** (`veMossheart`): a tall stalk rises out of the crown with a pale five-petal bloom.
+    Mossheart/Cobbleknight 0.305 -> 0.373, Mossheart/Sablet 0.321 -> 0.342.
+  - **Sootling** (`nudgeOutline`): a plume of grey smoke rises off its back and curls up to the right.
+    Sootling/Vinesque 0.307 -> 0.331.
+  - **Cloudpup** (`nudgeOutline`): a cumulus puff now floats above and right of the head.
+    Cloudpup/Fernick 0.308 -> 0.370, Cloudpup/Fluffin 0.312 -> 0.354, Cloudpup/Glacierine 0.328 -> 0.408.
+  - **Staticlaw** (`staticlawMane`): three gold sparks crackle over the wire mane.
+    Frothfin/Staticlaw 0.311 -> 0.335.
+  - **Shellclaw** (`crabMosaic`): the big claw is held up on a raised arm above the dome, open.
+    Shellclaw/Mawtide 0.311 -> 0.456.
+  - **Cragjaw** (`vsCragjaw`): two curved pale stone tusks rise from the lower jaw.
+    Cragjaw/Rootgrave 0.311 -> 0.329.
+  - **Flintlance** (`veFlintlance`): the right forearm blade stands straight up over the head, with a spark at
+    the tip. Flintlance/Thistlewick 0.314 -> 0.475, Flintlance/Icikle 0.317 -> 0.489.
+  - **Hearthbug** (`veHearthbug`): a stovepipe rises off the back with a puff of smoke.
+    Hearthbug/Basaltine 0.313 -> 0.421, Hearthbug/Slagmaw 0.322 -> 0.371.
+  - **Deepcarapace** (`crabDoor`): the door stands half raised and leaning off the right of the back.
+    Deepcarapace/Permafrost 0.315 -> 0.424, Deepcarapace/Cragjaw 0.321 -> 0.467, Deepcarapace/Mawtide
+    0.321 -> 0.481.
+  - **Glacierine** (`nudgeOutline`): an ice pier now stands under the outer end of the ice shelf, down to the
+    floor, with two icicles under the shelf. Glacierine/Pyrewolf 0.318 -> 0.355, Glacierine/Titanslate
+    0.323 -> 0.349, Glacierine/Sablet 0.324 -> 0.349.
+  - **Gulpip** (`gulpMouth`): the maw is a size wider and taller (rx 19 -> 21, ry 14 -> 16).
+    Gulpip/Duskwisp 0.320 -> 0.342.
+  - **Slagmaw** (`veSlagmaw`): a stacked vent rises off its back with a hot throat at the top.
+    Rootgrave/Slagmaw 0.317 -> 0.438.
+- Tried and reverted (they lost a read or made a new pair under 0.32): a pointed hood peak on Duskwisp (read as
+  Wickling's candle and Hollowmaw's pointed cloak), a central spire, end horns or a tapered base on Rimecliff
+  (read as Rimecolossus, Frostcub or Rootling), a raised arm on Rimecolossus (read as Foamwright's wave or
+  Mothlet), and a capstone on Monolith, a second flame lick on Emberling and a feather fan on Fluffin.
+
+### Checked
+- `npm run -s art:audit`: 155 species, median alone **0.351** (0.343), worst pair **Spriglet/Rimecolossus 0.313**
+  and **Briarwold/Rimecliff 0.313**. Pairs under 0.30: 0; under 0.32: **7** (25 at 0.76.273).
+- Every changed sprite is 18 colours or fewer. No name, type, stat or move changed.
+- 1x review of all 18 changed sprites (desktop sheet): 14 read cleanly; weak at 1x: Marlbug (the grub body under
+  the tall sail is small), Oakenby (the acorn is a small pale shape at the right), Staticlaw (the sparks are
+  three small crosses), Sootling (the smoke reads as a pale tuft on the head).
+
 ## [0.76.273] — Pass 31 shape pass: every pair under 0.30 opened; Chirpet, Fernick, Duskwisp and Cobblet get their own outlines
 
 ### Changed (silhouette: `art:silhouette` alone score, before -> after)
