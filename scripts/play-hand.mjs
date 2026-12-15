@@ -3120,6 +3120,9 @@ async function rematchOnce(zone, who) {
     return { ok: false, why: 'two partners down', band: null };
   }
   await storyAt(zone);
+  // 0.76.262: `storyAt` puts the party at the area's story level, which for a rematch in a low area is level 10 against a
+  // level-37 team. A rematch is a postgame fight, so the party goes back to the Keep's level after the walk sets the position.
+  await raiseToKeep(`before the rematch with ${who}`);
   await walkUpTo(zone, who);
   await press('Space');
   await sleep(300);
@@ -3149,11 +3152,19 @@ async function rematchOnce(zone, who) {
       rule: b.trainer?.rule ?? 'none',
       tier: b.rematchTier ?? 0,
       ours: m.s.party[b.activeIndex]?.level ?? 0,
+      foeTeam: (b.foeTeam ?? [b.foe]).map((c) => c.level),
     };
   });
   note(`   ${who} rematch opens: ${JSON.stringify(band)}`);
   const how = await fightToEnd();
-  const res = await over();
+  // 0.76.262: the win is set a moment after the last hit lands, so a single read said `result none` on a fight the party had
+  // already won. The result is read until the game gives it, and any dialog on the way is cleared.
+  let res = await over();
+  for (let i = 0; i < 12 && res === 'none'; i += 1) {
+    await sleep(150);
+    if (await g(() => !!window.__game.dialog)) await press('Space');
+    res = await over();
+  }
   note(`   ${who} rematch: ${how} | result ${res}`);
   for (let k = 0; k < 12; k += 1) {
     if (!(await g(() => !!window.__game.battle))) break;
@@ -3162,6 +3173,31 @@ async function rematchOnce(zone, who) {
   await clearDialog();
   await healUp(`after the rematch with ${who}`);
   return { ok: res === 'win', why: `result ${res}`, band };
+}
+
+/**
+ * 0.76.262: put the party at the Keep's level through the game's own path. `setHandPlayLevel('vesper_keep', true)` runs
+ * `learnToLevel` for every partner and sets its HP from `statsOf`, so HP, attack, defence and moves are what a player holds who
+ * walked to the Keep. Nothing is written into the save by hand. The roster is printed so the numbers are checked, not assumed.
+ */
+async function raiseToKeep(where) {
+  const level = await g(() => window.__game.setHandPlayLevel('vesper_keep', true));
+  const roster = await g(() =>
+    window.__game.s.party.map((c) => {
+      const st = window.__game.statsOf(c);
+      return {
+        lvl: c.level,
+        hp: c.hp,
+        max: st.maxHp,
+        atk: st.atk,
+        def: st.def,
+        moves: window.__game.usableMoves(c).map((mv) => `${mv.name} (${mv.type}, ${mv.power})`),
+      };
+    }),
+  );
+  note(`${where}: party at L${level}; ${roster.map((r) => `${r.max} max HP`).join(' | ')}`);
+  for (const r of roster) note(`   L${r.lvl}: ${r.hp} of ${r.max} HP, atk ${r.atk}, def ${r.def}, moves ${r.moves.join(' | ')}`);
+  return roster;
 }
 
 async function playPostgame() {
@@ -3209,6 +3245,12 @@ async function playPostgame() {
     return false;
   }
   await sleep(400);
+
+  // 0.76.262: a level-10 party cannot take a rematch, and the kept save's party is whatever the story left. A player at the Keep
+  // holds the Keep's level, so the party is raised through the game's own path: `setHandPlayLevel('vesper_keep', true)` runs
+  // `learnToLevel` for each partner and sets its HP from `statsOf`. The roster is printed, so the numbers are checked and not
+  // assumed.
+  await raiseToKeep('the postgame start');
 
   // 1. trainers-all: every trainer on the road, walked to and beaten.
   for (const zone of POSTGAME_ZONES) {
@@ -3263,7 +3305,9 @@ async function playPostgame() {
   note(`level-100: highest partner L${st.bestLevel}, flag ${st.level100}, party ${st.party}`);
   await say('level-100');
 
-  // 5. rematch-one, then 6. the same ladder to tier 5.
+  // 5. rematch-one, then 6. the same ladder to tier 5. The walk above left the party at the last area's story level, so the
+  // party is put back at the Keep's level before a rematch, which is the level a player holds who stands in front of it.
+  await raiseToKeep('before the rematch ladder');
   let ladder = null;
   for (const zone of POSTGAME_ZONES) {
     const beaten = await g((z) => {

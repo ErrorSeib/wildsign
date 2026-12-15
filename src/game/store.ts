@@ -1146,7 +1146,14 @@ export class Game {
       obj.kind === 'trainer' &&
       !!obj.trainer &&
       !this.s.flags[`beat_${obj.trainer.id}`] &&
-      SIDE_QUESTS.some((c) => (c.giver === obj.id || (!!c.helper && c.helper === obj.id)) && this.s.flags[c.claimedFlag] === true);
+      // 0.76.262: a finished chain is not a claimed one. A giver whose reward is handed over and whose keepsake is set speaks
+      // his after-lines; before this, a giver the player had never fought challenged him instead, and his after-lines were lost.
+      SIDE_QUESTS.some(
+        (c) =>
+          (c.giver === obj.id || (!!c.helper && c.helper === obj.id)) &&
+          this.s.flags[c.claimedFlag] === true &&
+          this.s.flags[c.keepsakeFlag] !== true,
+      );
     // A giver always speaks his chain first, even if he is also a trainer (Orla is).
     if (obj && (isGiver || (isHelper && !(gatedHelper && unbeatenTrainer))) && !claimedTrainer) {
       this.talkQuest(obj);
