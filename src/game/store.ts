@@ -54,6 +54,7 @@ import type { Dir } from './zones';
 import type { Stages } from './engine';
 import { calcDamage, catchChance, chooseFoeMove, deviceMultiplier, newStages, speedOf } from './engine';
 import { keyText } from './keys';
+import { GUIDE_NO } from './guide';
 import { prefs } from './prefs';
 import { sfx } from './sfx';
 import { effWord, effectiveness } from './types';
@@ -1082,7 +1083,11 @@ export class Game {
       // walked around. The kettle's helper step behaved the same way in 0.76.215 by luck, not by rule.
       const helperOwnsFlag = (q.helperSay ?? []).some((h) => h.setFlag === st.flag);
       const byTalk = (!st.kind || st.kind === 'talk') && !helperOwnsFlag;
-      if (byTalk) this.s.flags[st.flag] = true;
+      if (!byTalk) {
+        this.say([...(st.waitSay ?? st.say)], { name: obj.name ?? 'Giver' });
+        return;
+      }
+      this.s.flags[st.flag] = true;
       // A chain with no fight hands over its reward on the last step, in the same talk.
       const last = step === q.steps.length - 1;
       if (byTalk && last && !q.trainer) {
@@ -1309,6 +1314,29 @@ export class Game {
       return;
     }
     if (!this.s.flags.junoBeaten) {
+      if (this.s.flags.junoLost) {
+        if (!this.s.flags.junoTip) {
+          this.s.flags.junoTip = true;
+          this.saveGame();
+          this.say(
+            [
+              'She beat you, then. Better here than on the road.',
+              'Juno has had her Emberling longer than you have had yours. You will not beat her with a straight fight today.',
+              'The tall grass in the south-east meadow is full of wild Undermon. Catch a partner or two, and train them. Then go and show her.',
+            ],
+            { name: 'Rook' },
+          );
+          return;
+        }
+        this.say(
+          [
+            'Juno is still pacing outside. Have you been to the tall grass in the south-east meadow yet?',
+            'Catch a partner or two, and train them first.',
+          ],
+          { name: 'Rook' },
+        );
+        return;
+      }
       this.say(
         [
           'Juno has been pacing outside for an hour. She will not wait forever.',
@@ -1393,11 +1421,17 @@ export class Game {
     }
     const mine = speciesOf(this.s.party[0]);
     const counterName = mine ? COUNTER[mine.types[0]] ?? 'Fluffin' : 'Fluffin';
+    const firstMeeting = !this.s.flags.junoLost;
     this.say(
-      [
-        `Finally, ${this.s.name}! Rook gave you one too, did he? Let me see it.`,
-        `I picked ${counterName} on purpose. Nothing personal.`,
-      ],
+      firstMeeting
+        ? [
+            `Finally, ${this.s.name}! Rook gave you one too, did he? Let me see it.`,
+            `I picked ${counterName} on purpose. Nothing personal.`,
+          ]
+        : [
+            'Back for another go?',
+            'I told you — I picked Emberling on purpose. Bring something stronger than a sprout this time.',
+          ],
       {
         name: 'Juno',
         onDone: () =>
@@ -2541,10 +2575,15 @@ export class Game {
       lines.push('No one was hurt.');
     } else {
       title = 'You blacked out';
-      subtitle = 'Rook finds you on the path and carries you home.';
+      subtitle = 'Rook finds you on the path and walks you back to the Alder Hollow bridge.';
       const lost = Math.floor(this.s.money * 0.1);
       this.s.money -= lost;
       lines.push(lost > 0 ? `You dropped ₽${lost} on the way.` : 'Nothing lost but pride.');
+      if (b.trainer?.id === 'juno_1') {
+        this.s.flags.junoLost = true;
+        lines.push('The tall grass in the south-east meadow has wild Undermon.');
+        lines.push('Catch a partner and train before you face her again.');
+      }
     }
 
     b.over = { result, title, subtitle, lines, caughtName };
@@ -2761,7 +2800,7 @@ export class Game {
         const bounty = 40 + b.foe.level * 6;
         this.s.money += bounty;
         lines.push(
-          `New guide entry: #${String(speciesId).padStart(3, '0')} ${displayName(b.foe)}. The survey pays ₽${bounty}.`,
+          `New guide entry: #${String(GUIDE_NO.get(speciesId) ?? speciesId).padStart(3, '0')} ${displayName(b.foe)}. The survey pays ₽${bounty}.`,
         );
       }
       for (const [at, purse] of [
@@ -2840,7 +2879,7 @@ export class Game {
     }
     this.pushLines(lines, () => {
       if (this.battle) {
-        this.battle.phase = 'choose';
+        this.resolveFaints();
         this.touch();
       }
     });

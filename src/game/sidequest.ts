@@ -28,6 +28,8 @@ export interface QuestStep {
   requiresFlag?: string;
   /** For kind 'catch': the species id the player must catch. An id survives a rename. */
   catchId?: number;
+  /** What the giver says while a helper or a fight still owns this step. */
+  waitSay?: string[];
   /** The journal line for this step. */
   label: string;
   /** For kind 'walk': what the player hears the moment the step is done, on the tile itself. */
@@ -103,23 +105,28 @@ export const KETTLE_QUEST: SideQuest = {
     { atStep: 2, say: ['The mill. East of the square.'] },
   ],
   afterLines: ['That kettle is back on the hook.', 'The town is quiet again.'],
+  claimSay: ['Pell gave it back? Good.', 'Here. A Quiet Leaf, and my thanks.'],
   steps: [
     {
       id: 'kettle-hear',
       flag: 'questKettleHeard',
       label: 'Ask Old Merrit what he lost',
-      say: ['My kettle is gone.', 'Ask Pip. Pip is by the west millrace.'],
+      say: ['My kettle is gone.', 'Ask Pip. Pip is east of the bridge.'],
     },
     {
       id: 'kettle-ask',
       flag: 'questKettleAsked',
-      label: 'Ask Pip by the west millrace',
+      label: 'Ask Pip east of the bridge',
+      waitSay: ['Pip is east of the bridge.', 'Ask him about the kettle.'],
       say: ['Pip says Pell has it.', 'The mill is east of the square.'],
     },
     {
       id: 'kettle-won',
       flag: 'questKettleFought',
       label: 'Win the fight Pell asks for',
+      kind: 'fight',
+      fightTrainer: 'pell',
+      waitSay: ['Pell has the kettle at the mill.', 'He wants a fight first.'],
       say: ['Pell gave it back? Good.', 'Here. A Quiet Leaf, and my thanks.'],
     },
   ],
@@ -640,7 +647,10 @@ export function giverLines(quest: SideQuest, flags: Record<string, unknown>, fal
 export function allQuestLines(): { chain: string; where: string; line: string }[] {
   const out: { chain: string; where: string; line: string }[] = [];
   for (const q of SIDE_QUESTS) {
-    q.steps.forEach((s, i) => s.say.forEach((line) => out.push({ chain: q.id, where: `step ${i + 1}`, line })));
+    q.steps.forEach((s, i) => {
+      s.say.forEach((line) => out.push({ chain: q.id, where: `step ${i + 1}`, line }));
+      (s.waitSay ?? []).forEach((line) => out.push({ chain: q.id, where: `step ${i + 1} wait`, line }));
+    });
     (q.fightLines ?? []).forEach((line) => out.push({ chain: q.id, where: 'fight', line }));
     (q.helperSay ?? []).forEach((h) =>
       h.say.forEach((line) => out.push({ chain: q.id, where: `helper step ${h.atStep + 1}`, line })),

@@ -1,3 +1,72 @@
+## [0.76.280] — Pass 38 player experience: first half-hour UX playtest and ten fixes (UX-01..UX-10)
+
+### Changed (no art, creature-stat, price, balance, new-zone or new-creature change)
+- **Played the first half hour on a fresh profile at 1366 x 768, real keyboard and mouse only, from the title
+  screen; fixed what blocked or made a new player guess.** Before run: 30m09s, character Tessa, starter Spriglet,
+  2/151 caught, 0/8 sigils, 2 Juno losses, ended at ₽477. After run: 17m44s,
+  5/151 caught, 0/8 sigils, ₽603, no blockers. Full logs: `shots/ux/pass38-ux-before.md`,
+  `shots/ux/pass38-ux-after.md`; frames `shots/ux/before-*.png` / `after-*.png`; desktop sheet
+  `C:\Users\ErrorServer\Desktop\Wildsign first hour.png`.
+- **UX-01 (makes you guess):** `workshop` row 4 tile x6 is floor instead of rock, opening the straight tile
+  directly below Rook; the workbench sign stays at x5, y4. Space now opens Rook's opening line without sidestepping.
+- **UX-02 (blocks progress):** after a Juno loss the blackout panel adds a next-step hint, Rook responds with
+  post-loss advice (south-east meadow, catch and train), and Juno's rematch uses new lines instead of repeating
+  the first meeting. Flags `junoLost` / `junoTip` in `store.ts`.
+- **UX-03 (rough):** blackout subtitle now reads "Rook finds you on the path and walks you back to the Alder
+  Hollow bridge." (was "carries you home", which contradicted the bridge respawn).
+- **UX-04 (makes you guess):** `QuestStep.waitSay` added; Old Merrit's first line and journal label say Pip is
+  east of the bridge (not "west millrace"); talking Merrit again before Pip now repeats the waiting hint rather
+  than prematurely saying "Pip says Pell has it"; the Pell step is `kind: 'fight'`, `fightTrainer: 'pell'` with
+  `claimSay` and waiting lines.
+- **UX-05 (makes you guess):** Gotcha guide entry uses `GUIDE_NO.get(speciesId) ?? speciesId`; Mossip shows #012
+  instead of internal id #004.
+- **UX-06 (blocks progress):** `switchTo` callback now calls `resolveFaints()`, so a switched-in Undermon KO'd
+  in the same turn announces its faint and opens the forced-switch panel instead of returning a 0-HP choose menu.
+- **UX-07 (makes you guess):** HUD shows `N / 151 caught` instead of an unqualified `N CAUGHT`; count remains the
+  existing unique-species count.
+- **UX-08 (rough):** Run is now a sixth button on the main battle menu calling existing `game.flee()`; Help
+  Running text names Run on the battle menu.
+- **UX-09 (rough):** visible `.move-key-hint` line under the moves grid explains Plain, Charge, Risk and Timing;
+  no tooltip-only explanation.
+- **UX-10 (makes you guess):** Help Capturing now says a throw works on a healthy wild Undermon and that
+  weakening or a status only improves the odds; tuned x3 / countered 1/2 and sleep/frostbite notes unchanged.
+- Left as-is: numeric XP on the HUD (rough, non-blocking); starter still counts as first caught per existing aim
+  rule; headless FPS 40-60 and auto-LITE under software rendering (no input wait over ~0.5 s observed).
+
+### Proof
+- **Before log (`shots/ux/pass38-ux-before.md`), 16:16:04-16:46:13 UTC (30m09s):** issues UX-01..UX-10 logged
+  with time, place and rating. Key screenshots: Rook blocked (`before-09-rook-talk.png`), Rook
+  repeats go-to-Juno (`before-82-rook-after-loss.png`), old blackout subtitle (`before-101-second-loss.png`),
+  Merrit (`before-84-merrit.png`), #004 Mossip (`before-74-mossip-caught.png`), 0-HP switch-in menu
+  (`before-94-mossip-active.png`), HUD `2 CAUGHT` (`before-102-before-run-end.png`), old FIGHT menu
+  (`before-32-fight-menu.png`), old Help (`before-42-help.png`).
+- **After log (`shots/ux/pass38-ux-after.md`), 16:53:21-17:11:05 UTC (17m44s):** fresh profile, Tessa, Spriglet,
+  5/151 caught (Spriglet, Chirpet #019, Pebblit #022, Mossip #012, Creepcap #018; all wild catches at full HP in
+  one throw), ₽603, 0/8 sigils, 2 Juno losses (same stretch), no blockers. Verified UX-01 direct Rook talk
+  (`after-04-rook-direct.png`), UX-02 blackout hint + Rook advice + new Juno rematch lines
+  (`after-10-blackout-hint.png`, `after-11-rook-advice1.png`, `after-23-juno-rematch.png`), UX-03 bridge subtitle,
+  UX-04 Merrit first/wait lines and journal (`after-29-merrit-first.png`, `after-30-merrit-second-wait.png`), UX-05
+  #012 (`after-21-mossip-caught.png`), UX-06 faint + forced switch (`after-26-switch-faint.png`), UX-07
+  `5 / 151 CAUGHT` (`after-36-hud-5.png`), UX-08 six-button menu and wild Run (`after-08-juno-battle-start.png`,
+  `after-35-run-button.png`), UX-09 move hint (`after-09-move-hint.png`), UX-10 Help and full-HP catches
+  (`after-31-help.png`).
+- **Worst before/after pairs at 1366 x 768:** UX-01 `before-09-rook-talk.png` / `after-04-rook-direct.png`; UX-06
+  `before-94-mossip-active.png` / `after-26-switch-faint.png`; UX-02/03 `before-101-second-loss.png`,
+  `before-82-rook-after-loss.png` / `after-10-blackout-hint.png`, `after-11-rook-advice1.png`.
+- **Desktop sheet:** `C:\Users\ErrorServer\Desktop\Wildsign first hour.png` (1440 x 4934, all ten fixed issues,
+  before/after with one-line labels, no broken images).
+
+### Checked
+- `npm run -s changelog:check`: passed with 0.76.280 as the newest entry (373 versions, in order).
+- Eight gates, one clean run on a fresh `127.0.0.1:3000` (HTTP 200 before the gates and before `perf:budget`; no
+  rerun needed): `tsc --noEmit` 0; `npm test` 0 (smoke 925 checks; content audit 155 species; act pass 1691/1691
+  checks; collision sweep 10123 real steps over 39 zones and 217 objects, 0 sealed-off approaches; gate parity
+  10 matching commands; changelog check 373 versions, newest 0.76.280); `art:audit` 0 (155 species, people 137/137,
+  props 27/27, paths 50 pre-drawn / 105 plan / 50 hidden plans); `art:pose` 0; `art:sheet` 0; `art:motion` 0;
+  `perf:budget` 0 (fog check PASS; `hand play all: nine=true ten=true eleven=true | old kettle=true ledger=true
+  pebble=true cairn=true mold=true gate=true count=true peat=true | nine 26.2s ten 107.5s eleven 28.5s`); server
+  stopped (port 0, no wildsign process) before `npm run build` 0.
+
 ## [0.76.279] — Pass 37 correctness: Alder Hollow tall grass for first-catch (BL-117), art:paths checked in art:audit
 
 ### Changed (no creature, people or prop art change; no balance, price or new-zone change)
