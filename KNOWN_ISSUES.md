@@ -74,10 +74,12 @@ but nobody has completed a genuine post-game rematch/guide run in a browser.
 **KI-012 — Creature art is being reworked line by line.**
 Ten families are hand-built end to end (Emberling's wolf, Finlet's fish,
 Spriglet's deer, the boar, bird, beetle, drake, mantis and bee plans), and ~80
-species carry authored silhouettes. The rest still come off shared body plans;
-the most generic left are `bipedHooded`, the `serpent` forms and the `quad`
-forms other than the wolf and the drake. Phone-width battles, every idle frame
-of every species, and every evolution in motion remain unreviewed.
+species carry authored silhouettes. 0.76.269 gave the last two species that
+still reached the generic `DRAW[arch]` fallback in the current art mode their
+own plans (Sunder, Wander), so no species draws from a shared body plan there;
+the generic `bipedHooded`, `serpent` and `quad` forms remain only for `old`
+mode. Phone-width battles, every idle frame of every species, and every
+evolution in motion remain unreviewed.
 
 **KI-013 — Mobile is groundwork, not a port.**
 v0.76.7 made the pad a held control with multitouch, pointer capture,

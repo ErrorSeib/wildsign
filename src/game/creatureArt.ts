@@ -16118,61 +16118,119 @@ export const SKIP_GENERATED = new Set([
  * idempotent: a second call on the same pixels changes nothing.
  */
 function nudgeOutline(name: string, g: Grid): void {
+  // 0.76.269: outline surgery on the finished grid. The helpers work on the pixels themselves, so a pre-drawn
+  // picture keeps its palette and its face while its outline changes.
+  const H = g.length;
+  const W = g[0]?.length ?? 0;
+  const box = () => {
+    let x0 = W;
+    let x1 = -1;
+    let y0 = H;
+    let y1 = -1;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (g[y]?.[x]) {
+      if (x < x0) x0 = x;
+      if (x > x1) x1 = x;
+      if (y < y0) y0 = y;
+      if (y > y1) y1 = y;
+    }
+    return { x0, y0, x1, y1, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+  };
+  // Shrink the whole picture around its own bottom centre, on the same ground line: a smaller body.
+  const shrink = (k: number): void => {
+    const b = box();
+    if (b.x1 < 0) return;
+    const copy: (string | null)[][] = g.map((row) => row.slice());
+    const nw = Math.max(1, Math.round(b.w * k));
+    const nh = Math.max(1, Math.round(b.h * k));
+    const nx0 = Math.round((b.x0 + b.x1) / 2 - nw / 2);
+    const ny0 = b.y1 - nh + 1;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) g[y][x] = null;
+    for (let ty = 0; ty < nh; ty++) for (let tx = 0; tx < nw; tx++) {
+      const sx = b.x0 + Math.min(b.w - 1, Math.floor(((tx + 0.5) * b.w) / nw));
+      const sy = b.y0 + Math.min(b.h - 1, Math.floor(((ty + 0.5) * b.h) / nh));
+      const c = copy[sy]?.[sx] ?? null;
+      const px = nx0 + tx;
+      const py = ny0 + ty;
+      if (c && px >= 0 && px < W && py >= 0 && py < H) g[py][px] = c;
+    }
+  };
+  const mainColor = (): string => {
+    const n = new Map<string, number>();
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const c = g[y][x];
+      if (c && c.toLowerCase() !== INK.toLowerCase()) n.set(c, (n.get(c) ?? 0) + 1);
+    }
+    let best = '#cfc7b4';
+    let top = 0;
+    for (const [c, v] of n) if (v > top) { top = v; best = c; }
+    return best;
+  };
+  // A filled shape takes a one-pixel ink rim: ink on every neighbour first, then the fill on top.
+  const blob = (inside: (x: number, y: number) => boolean, c: string): void => {
+    const pts: [number, number][] = [];
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (inside(x, y)) pts.push([x, y]);
+    for (const [x, y] of pts) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as [number, number][]) {
+      const nx = x + dx;
+      const ny = y + dy;
+      if (nx >= 0 && nx < W && ny >= 0 && ny < H) g[ny][nx] = INK;
+    }
+    for (const [x, y] of pts) g[y][x] = c;
+  };
   if (name === 'Glacierine') {
-    // A hard notch out of the upper right of the cone: two rows of cleared pixels, so the profile is not a dome.
-    let top = -1;
-    let right = -1;
-    for (let y = 0; y < g.length && top < 0; y++) for (let x = 0; x < g[y].length; x++) if (g[y][x]) { top = y; break; }
-    for (let y = top; y < Math.min(g.length, top + 26); y++) for (let x = 0; x < g[y].length; x++) if (g[y][x]) right = Math.max(right, x);
-    void right;
-    for (const dy of [12, 13, 14, 15, 16, 17]) {
+    // 0.76.269: the cone loses its side arms and takes a deep step in the upper right slope, so its outline is a
+    // spire with a cut shoulder and not the broad-shouldered bulk of Rimecolossus. The notch is 17 px deep over
+    // 24 rows and reads at 1x; the arms went to a straight cone below the waist.
+    const b = box();
+    if (b.x1 < 0) return;
+    const top = b.y0;
+    const cx = (b.x0 + b.x1) / 2;
+    for (let y = top + 54; y <= top + 78 && y < H; y++) {
+      const hw = 33 + 0.12 * (y - (top + 52));
+      for (let x = 0; x < W; x++) if (x < cx - hw || x > cx + hw) g[y][x] = null;
+    }
+    for (let dy = 8; dy <= 34; dy++) {
       const y = top + dy;
       if (!g[y]) continue;
-      let rowRight = -1;
-      for (let x = 0; x < g[y].length; x++) if (g[y][x]) rowRight = x;
-      for (let k = 1; k <= 8; k++) if (rowRight - k >= 0) g[y][rowRight - k] = null;
+      let rr = -1;
+      for (let x = 0; x < W; x++) if (g[y][x]) rr = x;
+      const k = dy < 10 ? 5 : dy < 12 ? 11 : 17;
+      for (let i = 0; i < k; i++) if (rr - i >= 0) g[y][rr - i] = null;
     }
     return;
   }
   if (name === 'Fluffin') {
-    // Three iron-hard crest spikes above the head, in ink. Outline only: no colour tells Fluffin from Breezlet.
-    let top = -1;
-    let topX = -1;
-    for (let y = 0; y < g.length && top < 0; y++) for (let x = 0; x < g[y].length; x++) if (g[y][x]) { top = y; topX = x; break; }
-    if (topX < 0) return;
-    for (const [o, h] of [[-2, 5], [3, 9], [8, 6]] as [number, number][]) {
+    // 0.76.269: Fluffin is a small bird, not a ball. Shrink the body to 78 % around its ground line, then give it
+    // a raised wing, a low tail fan and a three-spike crest, so its outline stops being Breezlet's round ball and
+    // Spriglet's horned cap. Wing and tail are filled in the body colour with an ink rim: they are body, not lines.
+    shrink(0.78);
+    const b = box();
+    if (b.x1 < 0) return;
+    const body = mainColor();
+    const topX = Math.round((b.x0 + b.x1) / 2);
+    for (const [o, h] of [[-5, 6], [0, 11], [4, 8]] as [number, number][]) {
       for (let i = 0; i < h; i++) {
-        const y = top - 1 - i;
-        const x = topX + 4 + o - i;
-        if (y >= 0 && g[y] && x >= 0 && x < g[y].length) g[y][x] = INK;
+        const y = b.y0 - 1 - i;
+        const x = topX + o - i;
+        if (y >= 0 && y < H && x >= 0 && x < W) g[y][x] = INK;
       }
     }
-    // 0.76.213: a raised wing twelve pixels past the body, and a tail that reaches as far left as the body
-    // is wide. Ink only: no colour tells Fluffin from Breezlet.
-    let minX = g[0].length;
-    let maxX = -1;
-    let minY = g.length;
-    let maxY = -1;
-    for (let y = 0; y < g.length; y++) for (let x = 0; x < g[y].length; x++) if (g[y][x]) {
-      if (x < minX) minX = x;
-      if (x > maxX) maxX = x;
-      if (y < minY) minY = y;
-      if (y > maxY) maxY = y;
-    }
-    if (maxX < 0) return;
-    const midY = Math.round((minY + maxY) / 2);
-    for (let i = 0; i < 12; i++) {
-      const x = maxX + 1 + i;
-      const y = midY - Math.floor(i / 3);
-      for (let t = 0; t < 3; t++) if (g[y + t] && x < g[y + t].length) g[y + t][x] = INK;
-    }
-    const reach = Math.max(10, maxX - minX);
-    for (let i = 0; i < reach; i++) {
-      const x = minX - 1 - i;
-      const y = maxY - 2 - Math.floor(i / 3);
-      const thick = Math.max(1, 4 - Math.floor(i / 3));
-      for (let t = 0; t < thick; t++) if (g[y + t] && x >= 0) g[y + t][x] = INK;
-    }
+    const wx = b.x1 - 2;
+    const wy = b.y0 + Math.round(b.h * 0.32);
+    blob((x, y) => ((x - wx) / 13) ** 2 + ((y - wy) / 8) ** 2 <= 1, body);
+    const tx = b.x0 - 1;
+    const ty = b.y1 - 11;
+    blob((x, y) => ((x - tx) / 12) ** 2 + ((y - ty) / 6) ** 2 <= 1, body);
+    return;
+  }
+  // 0.76.269: a smaller body on the same ground line separates these two from the pair they collided with:
+  // Pipwing is a tinybird under Bubblit's big seal, Cloudpup a pup under Fernick's wide leaf.
+  if (name === 'Pipwing') {
+    shrink(0.8);
+    return;
+  }
+  if (name === 'Cloudpup') {
+    shrink(0.82);
+    return;
   }
 }
 
@@ -16699,6 +16757,12 @@ export function creatureGrid(species: Species, frame = 0, mood: CreatureMood = '
     mantisFamily(ctx);
   } else if (BEE_LINE.has(species.name)) {
     beeFamily(ctx);
+  } else if (species.name === 'Sunder' && activeMode() !== 'old') {
+    // 0.76.269: the last keeper on the generic quad plan gets its own anchor-beast shape.
+    veSunder(ctx);
+  } else if (species.name === 'Wander' && activeMode() !== 'old') {
+    // 0.76.269: the last keeper on the generic avian plan gets its own wind-heron shape.
+    veWander(ctx);
   } else {
     generic = true;
     evolveBack(ctx);
@@ -19156,7 +19220,8 @@ function birdEvo(ctx: Ctx): void {
     default:
       blob(ctx);
   }
-}/* ------------------------------------------------------------------ tide route 1 evolutions
+}
+/* ------------------------------------------------------------------ tide route 1 evolutions
  *
  * Seven Tide creatures that share a type and must still be seven different animals on the nearest
  * battle tile. They are separated by the animal first, then by posture, then by colour:
@@ -19195,65 +19260,53 @@ const TE_REED = { base: '#5a8a3a', lit: '#a8c964', dark: '#2c4a1c' };
 const TE_ICE = { base: '#bfe6f2', lit: '#f2fbff', dark: '#7fb6cc' };
 
 /**
- * Frothfin: a span across, its fur clumped into ice-weighted tufts. An otter, upright on its hind
- * legs and its tail, paws held in: the tallest and narrowest of the seven.
+ * Frothfin: a span across, its fur clumped into ice-weighted tufts. A long low pup: four short legs under a body
+ * twice as long as it is tall, the head carried forward and a flat tail flipper behind. 0.76.269: the upright
+ * otter outline collided with the Monolith slab; the note says "a span across", and a low span is the opposite of
+ * a standing slab.
  */
 function veFrothfin(ctx: Ctx): void {
   const { g, bob } = ctx;
   const ground = 60;
-  const cx = 32;
+  const cx = 30;
   const t = TE_CYAN;
-  // The tail, flat on the ground behind it and rooted under the hips.
-  poly(g, [[cx + 3, ground - 5], [cx + 15, ground - 3], [cx + 16, ground - 1], [cx + 4, ground - 1]], t.dark);
-  thickLine(g, cx + 4, ground - 5, cx + 15, ground - 3, 1, t.base);
-  // Two hind feet under the body, three toes each.
-  for (const [x, d] of [[cx - 9, -2], [cx + 1, 2]] as [number, number][]) {
-    rect(g, x, ground - 11, 7, 11, t.dark);
-    rect(g, x + 1, ground - 11, 5, 9, t.base);
-    for (const k of [-1, 1, 3]) put(g, x + 2 + k + d, ground - 2, t.dark);
+  const by = 49 + bob;
+  // Tail flipper, flat on the ground off the back.
+  poly(g, [[cx - 16, by + 2], [cx - 24, by], [cx - 23, by + 5], [cx - 15, by + 6]], t.dark);
+  thickLine(g, cx - 16, by + 3, cx - 22, by + 2, 1, t.base);
+  // Four short legs under the long body, planted on the ground.
+  for (const x of [cx - 13, cx - 6, cx + 3, cx + 10] as number[]) {
+    rect(g, x, by + 4, 5, ground - by - 4, t.dark);
+    rect(g, x, by + 4, 2, ground - by - 5, t.base);
   }
-  // The body: one upright mass, cream from the chin to the belly.
-  ellipse(g, cx - 1, 44 + bob, 9, 12, t.base);
-  ellipse(g, cx - 2, 43 + bob, 7, 10, t.lit);
-  ellipse(g, cx - 2, 46 + bob, 5, 8, VE_CREAM.base);
-  // The front paws, held in at the chest, each a small mitt.
-  for (const dir of [-1, 1] as const) {
-    const px2 = cx + dir * 4;
-    thickLine(g, cx + dir * 7, 40 + bob, px2, 36 + bob, 3, t.base);
-    ellipse(g, px2, 34 + bob, 3, 4, t.base);
-    ellipse(g, px2, 34 + bob, 2, 3, VE_CREAM.base);
-    put(g, px2 + dir, 32 + bob, t.dark);
+  // The long low body: one oval twice as long as it is tall, cream along the belly.
+  ellipse(g, cx, by, 17, 8, t.base);
+  ellipse(g, cx - 1, by - 1, 15, 6, t.lit);
+  ellipse(g, cx, by + 3, 12, 4, VE_CREAM.base);
+  // Ice weights: pale tufts hanging under the belly between the legs.
+  for (const [x, len] of [[cx - 9, 4], [cx - 3, 4], [cx + 3, 4], [cx + 8, 3]] as [number, number][]) {
+    poly(g, [[x - 3, by + 5], [x, by + 5 + len], [x + 3, by + 5]], TE_ICE.base);
+    put(g, x, by + 5 + len, TE_ICE.dark);
   }
-  // The head: round, with two small ears and the otter's flat muzzle.
-  const hy = 26 + bob;
-  ellipse(g, cx, hy, 7, 7, t.base);
-  ellipse(g, cx - 1, hy - 1, 5, 5, t.lit);
-  for (const dir of [-1, 1] as const) {
-    ellipse(g, cx + dir * 6, hy - 5, 2, 2, t.base);
-    put(g, cx + dir * 6, hy - 5, t.dark);
+  // The head, carried forward at the right: round, two small ears, a cream muzzle.
+  const hy = by - 5;
+  ellipse(g, cx + 16, hy, 7, 6, t.base);
+  ellipse(g, cx + 15, hy - 1, 5, 4, t.lit);
+  for (const dx of [-4, 3]) {
+    ellipse(g, cx + 16 + dx, hy - 5, 2, 2, t.base);
+    put(g, cx + 16 + dx, hy - 5, t.dark);
   }
-  ellipse(g, cx, hy + 3, 5, 3, VE_CREAM.base);
-  rect(g, cx - 1, hy + 2, 2, 1, t.dark);
-  put(g, cx, hy + 1, mix(t.dark, EYE_W, 0.4));
-  // Ice tufts: thin blades across the crown, so they read as frozen fur and not as horns.
-  for (const [dx, len, dir] of [[0, 3, 1], [3, 4, 1], [5, 3, 1]] as [number, number, number][]) {
-    veBlade(g, cx + dx, hy - 5, len, dir, -4, 2, TE_ICE.base, TE_ICE.dark);
+  ellipse(g, cx + 20, hy + 2, 4, 3, VE_CREAM.base);
+  put(g, cx + 23, hy + 1, t.dark);
+  // Ice tufts along the back: a frozen ridge, so the fur reads clumped and not smooth.
+  for (const [dx, len, dir] of [[-13, 4, 1], [-7, 5, 1], [-1, 5, -1], [5, 4, 1]] as [number, number, number][]) {
+    veBlade(g, cx + dx, by - 6, len, dir, -3, 2, TE_ICE.base, TE_ICE.dark);
   }
-  for (const [dx, len, dir] of [[-2, 3, -1]] as [number, number, number][]) {
-    veBlade(g, cx + dx, hy - 6, len, dir, -3, 2, TE_ICE.base, TE_ICE.dark);
-  }
-  for (const [x, y, dir] of [[cx - 8, 36 + bob, -1], [cx + 7, 35 + bob, 1]] as [number, number, number][]) {
-    veBlade(g, x, y, 4, dir, -3, 2, TE_ICE.base, TE_ICE.dark);
-  }
-  // The face: two eyes under soft brows, whisker dots, and a small mouth.
-  veEyes(g, cx, hy - 2, 3, 2, 3, 1, VE_CREAM.lit);
-  for (const dir of [-1, 1] as const) {
-    put(g, cx + dir * 7, hy + 2, t.dark);
-    put(g, cx + dir * 8, hy + 4, t.dark);
-  }
-  veMouth(g, cx, hy + 5, 1, 'smile');
-  veGround(g, cx - 10, cx + 17, ground);
-  ctx.geo = { cx, cy: 40 + bob, rx: 14, ry: 28, hx: cx, hy, hr: 8, legTop: ground - 11, ground };
+  // The face: two eyes under soft brows and a small mouth.
+  veEyes(g, cx + 17, hy - 1, 2, 2, 2, 1, VE_CREAM.lit);
+  veMouth(g, cx + 20, hy + 4, 1, 'smile');
+  veGround(g, cx - 23, cx + 27, ground);
+  ctx.geo = { cx, cy: by, rx: 19, ry: 9, hx: cx + 17, hy, hr: 7, legTop: by + 4, ground };
 }
 
 /**
@@ -19956,61 +20009,56 @@ function veCapacitoad(ctx: Ctx): void {
   ctx.geo = { cx, cy: by, rx: 20, ry: 13, hx, hy, hr: 10, legTop: by + 6, ground };
 }
 
-/** Dynamo: spins for no reason and lights the entire street. */
+/**
+ * Dynamo: spins for no reason and lights the entire street. 0.76.269: a drum that reads as a drum at 1x — a flat
+ * pale head wider than the shell, straight sides, a dark bottom rim on the ground and one bold coil bolt on the
+ * shell. The old ball with three bright stripes had no drum outline at 96 px.
+ */
 function veDynamo(ctx: Ctx): void {
   const { g, bob } = ctx;
-  const ground = 58;
+  const ground = 60;
   const cx = 32;
   const t = VT_BRASS;
-  const by = 40 + bob;
-  // A drum of wound brass: five bands, each lit on top and dark underneath, so it turns.
-  ellipse(g, cx, by, 14, 14, t.dark);
-  ellipse(g, cx, by - 1, 12, 12, t.base);
-  // Three bands with a dark seam between them, and a bright rim on each: a wound drum, not a barrel.
-  for (let i = 0; i < 3; i++) {
-    const y = by - 8 + i * 7;
-    rect(g, cx - 11, y, 23, 3, t.lit);
-    rect(g, cx - 11, y + 3, 23, 2, t.dark);
-    rect(g, cx - 11, y, 3, 3, t.paleDark);
-    rect(g, cx + 9, y, 2, 3, t.deep);
-  }
-  ellipse(g, cx - 4, by - 7, 5, 3, t.lit);
-  // Two vents in the front plate, with a pale rotor line turning behind each one.
-  for (const dx of [-5, 1]) {
-    rect(g, cx + dx, by + 4, 4, 3, t.deep);
-    put(g, cx + dx + 1, by + 5, t.pale);
-    put(g, cx + dx + 2, by + 4, t.paleDark);
-  }
-  // The terminal: two copper rings on the crown, not a flat cap.
-  rect(g, cx - 4, by - 15, 9, 2, t.paleDark);
-  rect(g, cx - 3, by - 17, 7, 2, t.base);
-  put(g, cx - 2, by - 18, t.pale);
-  put(g, cx + 2, by - 18, t.pale);
+  const top = 36 + bob;
+  const h = 16;
+  // The bottom rim: a dark band wider than the shell, planted on the ground.
+  ellipse(g, cx, top + h + 4, 18, 4, t.deep);
+  ellipse(g, cx, top + h + 3, 18, 4, t.dark);
+  // The shell: straight sides, lit left and dark right, with a dark seam at each edge.
+  rect(g, cx - 16, top, 33, h + 3, t.base);
+  rect(g, cx - 16, top, 2, h + 3, t.deep);
+  rect(g, cx + 15, top, 2, h + 3, t.deep);
+  rect(g, cx - 14, top, 5, h + 3, mix(t.base, t.lit, 0.5));
+  rect(g, cx + 10, top, 5, h + 3, t.dark);
+  // Hoops: a pale hoop at the top and a dark one at the bottom of the shell.
+  rect(g, cx - 16, top + 1, 33, 2, t.lit);
+  rect(g, cx - 16, top + h, 33, 2, t.dark);
+  // Tension lugs down both sides, so the shell reads as a wound drum.
+  for (const dx of [-14, 12] as number[]) for (let i = 0; i < 3; i += 1) rect(g, cx + dx, top + 4 + i * 4, 3, 2, t.deep);
+  // The head: a flat pale ellipse wider than the shell, the outline that says "drum".
+  ellipse(g, cx, top - 1, 19, 5, t.dark);
+  ellipse(g, cx, top - 2, 17, 4, t.lit);
+  ellipse(g, cx, top - 2, 12, 2, t.pale);
+  // The face on the drum skin: two eyes, no brows.
+  veEyes(g, cx, top - 4, 5, 2, 2, 0, t.deep);
+  // The terminal on the crown.
+  rect(g, cx - 4, top - 11, 9, 2, t.paleDark);
+  rect(g, cx - 3, top - 13, 7, 2, t.base);
+  put(g, cx - 2, top - 14, t.pale);
+  put(g, cx + 2, top - 14, t.pale);
+  // The bolt: one bold coil lightning across the shell, ink edge then bright core.
+  poly(g, [[cx + 5, top + 4], [cx - 5, top + 9], [cx + 1, top + 9], [cx - 4, top + 16], [cx + 6, top + 9], [cx, top + 9]], INK);
+  poly(g, [[cx + 4, top + 5], [cx - 4, top + 9], [cx + 1, top + 9], [cx - 3, top + 14], [cx + 4, top + 9], [cx, top + 9]], t.pale);
   // A cable out of the base and onto the floor, which no barrel has.
-  thickLine(g, cx + 11, by + 8, cx + 16, by + 12, 2, t.dark);
-  thickLine(g, cx + 16, by + 12, cx + 15, ground - 3, 2, t.dark);
-  put(g, cx + 15, ground - 2, t.paleDark);
-  // The spin: two pale arcs either side, thrown off the drum, and a spark at the top.
+  thickLine(g, cx + 17, top + h + 5, cx + 22, top + h + 7, 2, t.dark);
+  thickLine(g, cx + 22, top + h + 7, cx + 20, ground - 2, 2, t.dark);
+  put(g, cx + 20, ground - 1, t.paleDark);
+  // The spin: two pale arcs either side, thrown off the drum.
   for (const d of [-1, 1]) {
-    for (const [ax, ay] of [[15, -2], [17, 2], [17, 7], [15, 11]] as [number, number][]) {
-      put(g, cx + d * ax, by + ay, t.pale);
-    }
-    put(g, cx + d * 18, by + 4, t.paleDark);
+    for (const [ax, ay] of [[21, 0], [23, 4], [23, 9], [21, 13]] as [number, number][]) put(g, cx + d * ax, top + ay, t.pale);
   }
-  put(g, cx, by - 16, t.pale);
-  put(g, cx + 1, by - 17, t.pale);
-  put(g, cx - 1, by - 15, t.paleDark);
-  put(g, cx + 2, by - 18, t.paleDark);
-  // The face: a dark plate on the front of the drum, two eyes and a grille mouth.
-  const hx = cx;
-  const hy = by - 2;
-  rect(g, hx - 7, hy - 5, 15, 10, t.deep);
-  rect(g, hx - 6, hy - 4, 13, 8, t.dark);
-  veEyes(g, hx, hy - 2, 3, 3, 3, 1, t.pale);
-  for (const dy of [2, 4]) rect(g, hx - 5, hy + dy, 11, 1, t.base);
-  rect(g, hx - 5, hy + 6, 11, 1, t.deep);
-  veGround(g, cx - 18, cx + 18, ground, '#1a2213');
-  ctx.geo = { cx, cy: by, rx: 14, ry: 15, hx, hy: hy - 2, hr: 9, legTop: ground - 3, ground };
+  veGround(g, cx - 22, cx + 26, ground, '#1a2213');
+  ctx.geo = { cx, cy: top + 7, rx: 16, ry: 15, hx: cx, hy: top + 7, hr: 9, legTop: top + h, ground };
 }
 
 /** Thundershrike: screams downward at the sea, and the sea answers. */
@@ -21085,6 +21133,123 @@ function veMonolith(ctx: Ctx): void {
   thickLine(g, cx + 4, ground - 6, cx + 6, ground - 12, 1, t.deep);
   veGround(g, cx - 16, cx + 16, ground, '#12200f');
   ctx.geo = { cx, cy: by + 20, rx: 11, ry: 26, hx, hy: hy + 1, hr: 8, legTop: ground - 5, ground };
+}
+
+/**
+ * Sunder (Stone): the anchor of the first Seal, holding still for twenty years. 0.76.269: its own plan, not the
+ * generic quad. A squat stone anchor-beast: a broad faceted slab body on four short columns, a heavy iron hoist
+ * ring standing on its back with real ground showing through it, and an anchor-fluke tail spread behind.
+ */
+function veSunder(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const cx = 36;
+  const t = { base: p.body, lit: lighten(p.body, 0.22), dark: mix(p.body, p.dark, 0.45), deep: mix(p.dark, INK, 0.3) };
+  const iron = { base: '#5a6070', lit: '#8f97aa', dark: '#2c313c' };
+  const by = 42 + bob;
+  // The four column legs, rooted in the slab, each with a splayed foot.
+  for (const x of [cx - 23, cx - 13, cx + 8, cx + 16] as number[]) {
+    rect(g, x, by + 4, 8, ground - by - 3, t.dark);
+    rect(g, x + 1, by + 5, 4, ground - by - 4, t.base);
+    rect(g, x - 1, ground - 3, 10, 3, t.dark);
+    put(g, x, ground - 1, t.deep);
+    put(g, x + 8, ground - 1, t.deep);
+  }
+  // The anchor-fluke tail: a heavy fork lying on the ground off the back left.
+  poly(g, [[cx - 26, by + 2], [cx - 35, ground - 10], [cx - 31, ground - 7], [cx - 28, ground - 2], [cx - 21, ground - 2], [cx - 21, by + 2]], iron.dark);
+  poly(g, [[cx - 28, by + 3], [cx - 34, ground - 11], [cx - 32, ground - 9], [cx - 27, by + 3]], iron.base);
+  // The slab body: a faceted boulder with a flat back and chamfered corners.
+  poly(g, [[cx - 26, by + 6], [cx - 24, by - 6], [cx - 16, by - 12], [cx + 14, by - 12], [cx + 22, by - 6], [cx + 24, by + 6], [cx + 18, by + 11], [cx - 20, by + 11]], t.dark);
+  poly(g, [[cx - 24, by + 5], [cx - 22, by - 5], [cx - 15, by - 10], [cx + 13, by - 10], [cx + 20, by - 5], [cx + 22, by + 5], [cx + 17, by + 9], [cx - 19, by + 9]], t.base);
+  // The lit top plane and three strata lines, so the slab reads as cut stone.
+  poly(g, [[cx - 15, by - 10], [cx + 13, by - 10], [cx + 18, by - 6], [cx - 20, by - 6]], t.lit);
+  for (const dx of [-14, -2, 10]) thickLine(g, cx + dx, by - 5, cx + dx - 3, by + 8, 1, t.dark);
+  thickLine(g, cx - 20, by + 4, cx + 21, by + 4, 1, t.deep);
+  // The hoist ring on the back: a black iron ring with a real hole in the outline, on two posts.
+  rect(g, cx - 12, by - 21, 4, 12, iron.dark);
+  rect(g, cx + 7, by - 21, 4, 12, iron.dark);
+  rect(g, cx - 12, by - 21, 2, 12, iron.base);
+  rect(g, cx + 7, by - 21,2, 12, iron.base);
+  for (let a = 0; a < 360; a += 12) {
+    const a0 = (a * Math.PI) / 180;
+    const a1 = ((a + 12) * Math.PI) / 180;
+    thickLine(g, cx - 1 + Math.cos(a0) * 9.5, by - 25 + Math.sin(a0) * 9.5, cx - 1 + Math.cos(a1) * 9.5, by - 25 + Math.sin(a1) * 9.5, 3, a % 24 === 0 ? iron.lit : iron.base);
+  }
+  // The face: low and heavy at the right front, eyes half lidded — it would like to stop.
+  const hx = cx + 18;
+  const hy = by + 1;
+  ellipse(g, hx, hy, 8, 7, t.dark);
+  ellipse(g, hx, hy - 1, 6, 5, t.base);
+  rect(g, hx - 6, hy - 6, 12, 2, t.lit);
+  veEyes(g, hx, hy - 1, 3, 2, 2, 1, t.lit);
+  rect(g, hx - 5, hy - 3, 4, 1, t.deep);
+  rect(g, hx + 3, hy - 3, 4, 1, t.deep);
+  veMouth(g, hx, hy + 4, 2, 'flat');
+  // Moss pads on the stone, the only soft thing on it.
+  for (const [dx, dy] of [[-16, 1], [-8, -2], [4, 2], [12, -1]] as [number, number][]) ellipse(g, cx + dx, by + dy, 2, 1, p.accent);
+  veGround(g, cx - 35, cx + 26, ground, '#241a10');
+  ctx.geo = { cx, cy: by, rx: 24, ry: 12, hx, hy, hr: 8, legTop: by + 8, ground };
+}
+
+/**
+ * Wander (Gale): the wind that refused to be shut in, circling the same hill for two decades. 0.76.269: its own
+ * plan, not the generic avian. A tall wind heron: two long wings swept up in a high V, a swept-back crest plume,
+ * two ribbon streamers trailing to the ground, standing through a thin circling wind ring with real gaps.
+ */
+function veWander(ctx: Ctx): void {
+  const { g, p, bob } = ctx;
+  const ground = 60;
+  const cx = 32;
+  const body = p.body;
+  const mid = p.belly;
+  const lit = lighten(p.belly, 0.25);
+  const dark = mix(p.body, p.dark, 0.4);
+  const deep = mix(p.dark, INK, 0.25);
+  const by = 44 + bob;
+  // Two thin legs under the hips, each with three toes on the ground.
+  for (const x of [cx - 4, cx + 3] as number[]) {
+    rect(g, x, by + 8, 2, ground - by - 8, deep);
+    for (const dx of [-2, 0, 2]) put(g, x + 1 + dx, ground - 1, deep);
+  }
+  // The two ribbon streamers: long tail feathers curving out and down to the ground.
+  for (const d of [-1, 1] as const) {
+    poly(g, [[cx + d * 1, by + 7], [cx + d * 10, by + 11], [cx + d * 22, ground - 4], [cx + d * 18, ground - 1], [cx + d * 8, by + 13], [cx, by + 9]], dark);
+    thickLine(g, cx + d * 3, by + 10, cx + d * 17, ground - 4, 1, mid);
+  }
+  // The wings: swept up and out in a high V, with pale coverts and cut feathers on the trailing edge.
+  for (const d of [-1, 1] as const) {
+    poly(g, [[cx + d * 2, by - 8], [cx + d * 16, by - 24], [cx + d * 29, by - 26], [cx + d * 27, by - 16], [cx + d * 18, by - 10], [cx + d * 10, by - 2], [cx + d * 4, by - 2]], dark);
+    poly(g, [[cx + d * 4, by - 8], [cx + d * 16, by - 22], [cx + d * 26, by - 24], [cx + d * 24, by - 17], [cx + d * 16, by - 11], [cx + d * 8, by - 4]], body);
+    thickLine(g, cx + d * 6, by - 9, cx + d * 24, by - 23, 2, lit);
+    for (const k of [0, 1, 2]) {
+      const fx = cx + d * (22 - k * 5);
+      const fy = by - 16 + k * 3;
+      put(g, fx, fy, deep);
+      put(g, fx, fy - 1, mid);
+    }
+  }
+  // The body: a slim upright teardrop with a pale breast.
+  poly(g, [[cx - 7, by + 10], [cx - 7, by - 4], [cx - 4, by - 14], [cx, by - 17], [cx + 4, by - 14], [cx + 7, by - 4], [cx + 7, by + 10]], dark);
+  poly(g, [[cx - 5, by + 9], [cx - 5, by - 4], [cx - 3, by - 12], [cx, by - 15], [cx + 3, by - 12], [cx + 5, by - 4], [cx + 5, by + 9]], body);
+  ellipse(g, cx, by + 2, 4, 7, mid);
+  // The crest plume: three long feathers swept back off the crown.
+  for (const [dx, dy] of [[-6, -20], [-9, -17], [-8, -14]] as [number, number][]) thickLine(g, cx - 1, by - 19, cx + dx, by + dy, 1, mid);
+  // The head: small and round, a pale cheek, a straight beak.
+  ellipse(g, cx + 1, by - 20, 5, 5, body);
+  ellipse(g, cx, by - 21, 3, 3, lit);
+  poly(g, [[cx + 4, by - 22], [cx + 12, by - 19], [cx + 4, by - 17]], p.accent);
+  veEyes(g, cx + 2, by - 21, 2, 2, 2, 1, lit);
+  veMouth(g, cx + 4, by - 17, 1, 'flat');
+  // The wind ring: two thin arcs off the flanks at hip height, passing behind the body.
+  for (const d of [-1, 1] as const) {
+    for (let a = -60; a < 60; a += 10) {
+      const a0 = (a * Math.PI) / 180;
+      const a1 = ((a + 10) * Math.PI) / 180;
+      thickLine(g, cx + d * Math.cos(a0) * 17, by + 7 + Math.sin(a0) * 6, cx + d * Math.cos(a1) * 17, by + 7 + Math.sin(a1) * 6, 1, a % 20 === 0 ? lit : mid);
+    }
+  }
+  veGround(g, cx - 24, cx + 24, ground, '#12200f');
+  ctx.geo = { cx, cy: by - 2, rx: 14, ry: 22, hx: cx + 1, hy: by - 20, hr: 6, legTop: by + 10, ground };
 }
 
 /** Obsidrake: a glass-scaled drake. Every plate on it has an edge that would cut you. */
