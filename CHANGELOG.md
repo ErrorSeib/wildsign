@@ -1,3 +1,31 @@
+## [0.76.283] — Pass 41 second wall: Keeper Sunder Lv 22 -> Lv 13, winnable by the honest party
+
+### Changed (no art, creature-stat, price, catch-rate, XP, wild-level, new-zone or new-creature change)
+- **Keeper Sunder is now winnable by the party the story produces.** Added a targeted override in
+  `src/game/campaign.ts` (`KEEPER_LEVEL_OVERRIDES = { keeper_sunder: 13 }`, applied in
+  `scaleCampaignTrainers` before the trainer/level branches). Live Sunder at Cairn Hollow drops from **Lv 22**
+  (authored Lv 14 × cairn trainer factor 1.6) to **Lv 13**, matching the party lead. Live stats derived from
+  the level change: HP 89 -> 56, ATK 57 -> 36, DEF 68 -> 42, SPD 35 -> 23.
+- **Sunder stays a real keeper fight.** His authored level (Lv 14), moves (Fault Line, Bedrock, Tremor Grip,
+  Quarry Crush), AI, catch rate (60) and reward (P118) are unchanged. Authored wild bands, XP, prices, art,
+  zones and creatures are untouched. Hush remains Lv 16. Nothing before Juno or after Sunder changed.
+
+### Proof
+- **Measured party at Sunder — before (Pass 40 honest run, 0.76.282, failed):** Spriglet Lv 10 (HP 32/32,
+  XP 304/470), Mossip Lv 9 (HP 31/31, XP 73/423), Pebblit Lv 13 (HP 39/39, XP 79/610); bag Salve x1,
+  Field Orb x11, Verdant Snare x2, Warden Seal x1; P1452; 1/8 sigils, 3/151 caught. Lv 22 Sunder one-shot
+  the whole party and the run stopped blacked out at 29m50s.
+- **Full fresh-profile hand run (1366 x 768, real keyboard/mouse, title -> Juno -> second hour -> Sunder win):**
+  party at Sunder was Spriglet Lv 11 (HP 34/34, XP 91/516), Mossip Lv 6 (HP 24/24, XP 143/286), Pebblit Lv 12
+  (HP 37/37, XP 109/563); bag Field Orb x12, Rain Swatch x1, Salve x6, Verdant Snare x4, Warden Seal x1;
+  P1470; 1/8 sigils, 3/151 caught. Title 20:42:12 -> Sunder caught 21:15:12 UTC = **33m00s**, attempts **1**.
+  Spore Cloud poisoned Sunder; Spriglet fainted to a critical Fault Line; Pebblit survived at 3/37 HP with a
+  Salve while poison brought Sunder to about 50% HP; Warden Seal caught Sunder. Final: 4/151 caught, P1588,
+  Sunder Lv 13 joined; party Spriglet Lv 11 0/34, Mossip Lv 6 24/24, Pebblit Lv 12 3/37, Sunder Lv 13 56/56.
+- **Evidence:** `shots/ux/pass41-winrun.md` (timeline, measured before/after party tables, attempts, number
+  table); frames `shots/ux/pass41-01-title.png` ... `pass41-28-bag-after.png`; desktop sheet
+  `C:\Users\ErrorServer\Desktop\Wildsign Sunder.png` (labelled BEFORE/AFTER).
+
 ## [0.76.282] — Pass 40 second hour: readable XP, journal stage, Greta order, Odda direction, trainer tag
 
 ### Changed (no art, creature-stat, price, catch-rate, XP, wild-level, balance, new-zone or new-creature change)
