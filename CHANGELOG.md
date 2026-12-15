@@ -1,3 +1,17 @@
+## [0.76.262] — The rematch numbers, taken at the level a player holds
+
+### Changed
+- The postgame aim target now puts the party at the Keep's level before it measures anything:
+  `setHandPlayLevel('vesper_keep', true)` runs the game's own `learnToLevel` and sets HP from `statsOf`, so a level-100 partner
+  holds 302 max HP (260 and 256 for the two smaller partners) and its four moves. The kept save's party was level 10 with 39 max
+  HP, which is why a tier-1 rematch always lost. Nothing is written into the save by hand, and the roster is printed, not assumed.
+
+### Fixed
+- A rematch in a low area met the party at that area's story level (level 10 against a level-37 team), because the walk to the
+  trainer sets the party for the area. A rematch is a postgame fight, so the party goes back to the Keep's level after the walk.
+- A won rematch reported `result none`: the win is set a moment after the last hit, so the result was read too early. The read
+  now waits for the game and clears any dialog on the way.
+
 ## [0.76.261] — The road to the last six trainers, and a fight they could not give
 
 ### Changed
