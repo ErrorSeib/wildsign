@@ -1,3 +1,53 @@
+## [0.76.284] — Pass 43 chapter-two fixes: Warden Seal, catch counter, keeper KO catch, Cairn levels; Pass 44 Charhide hand-play catch
+
+### Fixed (no art, no new content, no balance change; Sunder and Hush unchanged)
+- **Warden Seal at full HP:** `catchChance` capped every device at 0.96, so the Warden Seal could fail at full
+  HP (4%) and `attemptCatch` still consumed it with `The device cracked open!`. The item is now flagged
+  `guaranteed: true`; `catchChance` returns `1` for it, its description says `It does not fail.`, and the
+  seal is spent only on the successful throw. A throw that cannot catch a trainer's partner is still refused
+  with `You can't catch another trainer's Undermon!` and keeps the seal. Tests: `Warden Seal is a guaranteed
+  catch at full HP`, `a full-HP Warden Seal throw is spent only when the target is caught`, `a Warden Seal
+  throw that cannot catch says why and is not consumed`.
+- **Catch counter mismatch:** the HUD used `s.caught.length` (which includes keepers and Wildsign) while the
+  journal used `guideCaughtCount()` (the 151 ordinary species), giving `4/151` vs `CAUGHT 2/151`. Both now use
+  one engine method, `Game.caughtCount()`, with the same 151 total. Tests: `HUD and journal start on the same
+  caught total`, `catching a creature raises both HUD and journal totals by one`, `the caught total never counts
+  the keepers`.
+- **Keeper knocked out:** a wild keeper KO paid XP and showed `was defeated`, then stayed standing until
+  re-engaged. A knocked-out keeper now yields and is caught on the spot: the win still pays XP and wild purse,
+  then the log says it `lets itself be caught`, `receiveCatch` records it, pays survey/milestones and adds it
+  to the party/box, and the result screen shows `Gotcha!` / `<name> was caught.` The hollow is empty afterwards.
+  Tests: `talking to Hush starts its keeper battle`, `a knocked-out keeper is caught on the spot`, `the battle
+  screen explains that the keeper yielded and joined`, `the keeper battle ends back in the world`, `the next
+  step works: Hush is in the party and its hollow is empty`, `a caught keeper cannot be fought a second time`.
+- **Cairn Hollow wild levels:** intended, left unchanged. Authored 9-14 table is one step above Slagmoor's
+  7-11; live Lv19-22 comes from `wildBand` under `TARGET_PEAK.cairn_hollow = 24`, pinned by the story-peak
+  checks. Test: `Cairn Hollow wilds stay in the intended 19-22 band from its authored 9-14 table`.
+- **Pass 44 — Charhide catch step in hand play (`ten=false`):** the fault was in `scripts/play-hand.mjs`, not the
+  game. The debug run at the first foundry-yard Charhide showed the real party (Breezlet L35 87 HP, Spriglet L35
+  87 HP, Thistlewick L35 83 HP), bag `{field_orb:8, salve:5, verdant_snare:5}` (no Warden Seal), caught
+  `[Thistlewick, Breezlet, Spriglet]`, and 13 devices; the step never threw the seal, caught nothing earlier and
+  tripped on no changed catch total. The step's `weakenInner` skipped weakening every wild under 100 max HP as
+  if it had catchRate 180: Charhide has catchRate 90, so a full-HP Field Orb is 11.8%, not about 24%; the
+  level-35 party was slower than Charhide's boosted Ember moves and wiped after about three throws, far short
+  of the 20-throw cap. The step also threw the first bag row (Field Orb) instead of the game's `bestDeviceForFoe`,
+  did not use the shop's Ember-tuned Cinder Capsule, and did not settle evolution for the hand-play level set.
+  Fixed only in the step: settle evolution through `checkEvolution` and heal before the sweep; buy the tuned
+  Cinder Capsule through `stockDevices`; throw the `bestDeviceForFoe` row; weaken only when the active partner
+  is full HP and sturdy (and stop after one hit for a small catchRate-90 foe); do not waste a Salve when the
+  heal cannot cover the next hit. No hunt table/weights/caps, threshold or game balance changed. Proof: `node
+  scripts/play-hand.mjs ... ten` caught first encounter (`Cinder Capsule x3, chance 65.2%`) in 64.5s.
+- **Left alone:** wild Chirpet Lv2 blackout (damage numbers correct); Sunder and Hush levels, moves, catch
+  rates and rewards; no art, content, zone, creature or price change.
+- **Proof:** `shots/ux/pass43-fixes.md` (each bug, cause, old/new behaviour, tests; Pass 44 Charhide cause and
+  step fix); smoke 938 checks. Eight gates all green in one clean run on a fresh `127.0.0.1:3000` (HTTP 200
+  before gates and before `perf:budget`): `tsc --noEmit` 0; `npm test` 0 (smoke 938; content 155; act
+  1691/1691; collision 10123 real steps over 39 zones; gate parity; changelog 377 versions, newest 0.76.284);
+  `build` 0 (built in 5.72s); `art:audit` 0; `art:pose` 0; `art:sheet` 0; `perf:budget` 0 (fog PASS;
+  `hand play all: nine=true ten=true eleven=true | old kettle=true ledger=true pebble=true cairn=true
+  mold=true gate=true count=true peat=true | nine 26.2s ten 55.3s eleven 20.6s`); `art:motion` 0. Server
+  stopped after (port 3000 free, HTTP 000). Merged to `main` and pushed.
+
 ## [0.76.283] — Pass 41 second wall: Keeper Sunder Lv 22 -> Lv 13, winnable by the honest party
 
 ### Changed (no art, creature-stat, price, catch-rate, XP, wild-level, new-zone or new-creature change)

@@ -15,7 +15,6 @@ import { LAYER_OVERLAY } from '../game/layers';
 import { tileAt } from '../game/zones';
 import type { Zone } from '../game/zones';
 import { spotIsLive } from '../game/sidequest';
-import { GUIDE } from '../game/guide';
 import { speciesByName } from '../game/creatures';
 import { CreatureSprite, PersonSprite, PropSprite } from './sprites';
 import { rimFogStyle } from './rimFog';
@@ -464,7 +463,7 @@ export function WorldView({
           <div className={`hud-panel hud-left ${zonePlate ? '' : 'plate-out'}`}>
             <div className="hud-zone">{zone.name}</div>
             <div className="hud-sub">
-              {sigils} / 8 sigils · {game.s.caught.length} / {GUIDE.length} caught
+              {sigils} / 8 sigils · {game.caughtCount()} / {game.totalSpecies()} caught
             </div>
           </div>
           <div className={`hud-panel hud-right ${game.menu !== 'none' ? 'hud-open' : ''}`}>

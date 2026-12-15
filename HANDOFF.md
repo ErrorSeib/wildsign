@@ -1,6 +1,96 @@
 # Handoff
 
-Updated 2026-12-15 (v0.76.283; Pass 41 done and merged). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-15 (main v0.76.284; **Pass 43 and Pass 44 are done, merged to `main` and pushed**; all eight
+gates green in one clean run on a fresh `127.0.0.1:3000`). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Pass 43 and Pass 44 — chapter-two fixes and the Charhide hand-play catch (DONE and MERGED)
+
+- **State:** based on `main` `25eebf5` (v0.76.283); landed as **v0.76.284** on `main` (merge commit for Pass
+  43+44), pushed. Changed: `src/game/items.ts`, `src/game/engine.ts`, `src/game/store.ts`,
+  `src/ui/WorldView.tsx`, `src/ui/MenuOverlay.tsx`, `scripts/play-hand.mjs`, `scripts/smoke.ts`, `package.json`,
+  `package-lock.json`, `CHANGELOG.md`, `HANDOFF.md`. Proof log: `shots/ux/pass43-fixes.md` (ignored like other
+  `shots/`); final gate log `.perf-play/pass44-gates.log`. No balance, encounter table, hunt cap/odds,
+  threshold, Sunder or Hush change; no art or new content.
+- **Fixes proved with engine tests (smoke 938 checks):**
+  1. **Warden Seal at full HP:** `warden_seal` is now `guaranteed: true`; description says `It does not fail.`;
+     `catchChance` returns `1`; the seal is spent only on a successful throw. Non-catchable trainer throw still
+     says `You can't catch another trainer's Undermon!` and keeps the seal. Tests: `Warden Seal is a guaranteed
+     catch at full HP`, `a full-HP Warden Seal throw is spent only when the target is caught`, `a Warden Seal
+     throw that cannot catch says why and is not consumed`.
+  2. **HUD/journal catch counter:** both now use `Game.caughtCount()` (`guideCaughtCount`, 151 ordinary species
+     only; keepers excluded), denominator `totalSpecies()`/151. Tests: `HUD and journal start on the same caught
+     total`, `catching a creature raises both HUD and journal totals by one`, `the caught total never counts the
+     keepers`.
+  3. **Keeper knocked out:** a fainted wild keeper now yields and is caught on the spot via shared `receiveCatch`:
+     win XP/wild purse still paid, log says it `lets itself be caught`, added to party/box, result `Gotcha!` /
+     `Hush was caught.`, hollow empty afterwards and cannot be re-fought. Tests: `talking to Hush starts its
+     keeper battle`, `a knocked-out keeper is caught on the spot`, `the battle screen explains that the keeper
+     yielded and joined`, `the keeper battle ends back in the world`, `the next step works: Hush is in the party
+     and its hollow is empty`, `a caught keeper cannot be fought a second time`.
+  4. **Cairn Hollow wild levels:** intended, left unchanged. Authored Lv9-14 table is one step above Slagmoor's
+     Lv7-11; live Lv19-22 is `wildBand` under `TARGET_PEAK.cairn_hollow = 24`. Test: `Cairn Hollow wilds stay in
+     the intended 19-22 band from its authored 9-14 table`. Left Chirpet Lv2 blackout alone; Sunder/Hush unchanged.
+- **Pass 44 — Charhide failure cause and fix (step, not game):** run alone
+  `node scripts/play-hand.mjs .perf-hand ten` failed at `catchSpecies('foundry_yard','Charhide','questRidgeCaught')`.
+  Debug state at the first Charhide: party Breezlet L35 87 HP, Spriglet L35 87 HP, Thistlewick L35 83 HP; bag
+  `{field_orb:8, salve:5, verdant_snare:5}` (13 devices, **no Warden Seal**); caught
+  `[Thistlewick, Breezlet, Spriglet]`; foe Wild Charhide Lv36 99 HP `catchRate 90`. Pass 43 suspects cleared:
+  the step never threw the seal (not in the bag), caught no Charhide earlier, and did not trip on a changed
+  caught total (game and step counts agreed; `questRidgeCaught` set only after a real catch). **Cause:** the
+  step's assumption in `weakenInner` skipped weakening every wild with max HP under 100 as if catchRate were
+  180. Charhide is catchRate 90: a full-HP Field Orb is 11.8%, not ~24%, and the level-35 party is slower than
+  Charhide's ash-boosted Ember moves (Breezlet/Thistlewick are one-shot), so the party wiped after about three
+  throws, far short of the 20-throw cap. The game itself was correct (catch math, `receiveCatch`, no false
+  catch total; smoke 938 passes). The step also threw the first bag row instead of `bestDeviceForFoe` (Field Orb
+  instead of a tuned device), did not settle evolution for the level-set party, and did not stock the shop's
+  Ember-tuned Cinder Capsule. **Fix (only `scripts/play-hand.mjs`, no hunt/threshold/balance change):** settle
+  evolution with `checkEvolution` + `freeToWalk` + `healUp` after `setHandPlayLevel`; sort full party by
+  hp/maxHp/def (sturdiest in front); buy Ember-tuned Cinder Capsules through `stockDevices` for Charhide and
+  Cinderpup; throw the `bestDeviceForFoe` row; weaken only for a low catchRate wild when the active partner is
+  full HP and sturdy, stop after one hit for small catchRate-90 foes, and skip the post-stall partner swap there;
+  only drink a Salve when the heal covers the next hit. Proof: `node scripts/play-hand.mjs ... ten` caught the
+  first Charhide in 64.5s (`Bloom Burst 99 -> 57`, `Cinder Capsule x3, chance 65.2%`); final `perf:budget`
+  `ten` 55.3s.
+- **Gates — one clean run, all eight green (fresh `127.0.0.1:3000`, HTTP 200 before gates and before
+  `perf:budget`):** `tsc --noEmit` 0; `npm test` 0 (smoke 938; content 155; act 1691/1691; collision 10123 real
+  steps over 39 zones and 217 objects; gate parity; changelog 377 versions, newest 0.76.284); `build` 0 (built in
+  5.72s); `art:audit` 0; `art:pose` 0; `art:sheet` 0; `perf:budget` 0 (fog PASS; `hand play all: nine=true
+  ten=true eleven=true | old kettle=true ledger=true pebble=true cairn=true mold=true gate=true count=true
+  peat=true | nine 26.2s ten 55.3s eleven 20.6s`); `art:motion` 0 (same informational Pipwing note). Server
+  stopped after (port 3000 free, HTTP 000). Merged to `main` and pushed; working tree clean.
+- **Next pass:** start from the Pass 42 chapter-two hand state in `shots/ux/pass42-chapter2.md`; Pass 43 and 44
+  are done and no longer blockers.
+
+## Pass 42 — chapter two hand run (historical; no source changes)
+
+- **Working tree:** clean at `main` `25eebf5` (v0.76.283). Sunder override untouched. No Pass 42 fix is in the
+  code; no CHANGELOG bump, gates, commit, merge or push were started.
+- **Run:** fresh profile `.perf-play/pass42-profile`, 1366×768, real keyboard/mouse through the Playwright bridge;
+  title **21:46:00 UTC** → **Hush caught 22:21:57 UTC** (35m57s); last journal **22:22:38** (36m38s). Log:
+  `shots/ux/pass42-chapter2.md`; transcript `.perf-play/pass42-transcript.log`; frames `shots/ux/pass42-*.png`.
+- **State at stop:** Slagmoor Road `(21,2)`, party **Spriglet Lv10, Mossip Lv8, Mossip Lv15, Sunder Lv14, Hush
+  Lv16** (HUD `10 8 15 14 16`); ₽1237; bag Field Orb ×8, Salve ×3; **1/8 sigils, 4/151 HUD caught
+  (journal CAUGHT 2/151), Keepers 2/3 (Sunder + Hush)**. Spriglet, Mossip Lv15 and Sunder are damaged/fainted
+  from the catch; heal at Brann before leaving. Journal next: `Put the Keepers back together at the Cairn`,
+  `Open the Ashgate and take the Foundry Sigil`. Wander not caught; Cairn fusion, Ashgate, Foundry/Cassiel,
+  northern towns/wardens and Provost **not played**.
+- **Findings:** Hush is **on the story path** (journal/Cairn requires all three Keepers; live Hush Lv16 Gloom at
+  Slagmoor Road `(21,3)`). Honest healed party before the win: Spriglet Lv7 25/25, Mossip Lv4 19/19, Mossip Lv13
+  41/41, Sunder Lv13 56/56. **Beat Hush Lv16 first try (22:18:13–22:19:46, 1m33s)** using Spore Cloud,
+  switch to Sunder, two Quarry Crush (23 each), poison and Mossip's Bramble Hook (17 super effective); no Salves
+  used. Hush KO is **not** a catch; re-engaged at `(21,3)` (`It has not moved. It is waiting to see what you
+  decide.`) and caught with Field Orb at 22:21:57. **Decision: no Hush level change** — hard but winnable; do not
+  nerf it blindly next pass. Tested party at Hush without Sunder lost the first encounter, so catching Sunder
+  first is the honest route.
+- **Losses/confusions:** one blackout at 21:49:30 (wild Chirpet Lv2, lost ₽51); Sunder attempt 1 failed because
+  Warden Seal printed `The device cracked open!` at full HP and was consumed, both Mossips fainted, escaped; Sunder
+  caught attempt 2 with Field Orbs. Confusions logged: Warden Seal wording/failure; Hush KO gives no catch/next
+  hint; Cairn Hollow wilds Lv20–21 on the route (escaped); HUD `4/151` vs journal `CAUGHT 2/151`.
+- **Sheet:** `C:\Users\ErrorServer\Desktop\Wildsign chapter two.png` made (1440×1189; BEFORE first Hush
+  Lv16 encounter without Sunder vs AFTER honest party beats and catches Hush; no game change; beats/times on it).
+- **Not done:** finish chapter two, time to end, gates, CHANGELOG `0.76.284`, `changelog:check`, commit,
+  merge, push. Next pass should resume from the state above (or start fresh if proving a new change) and play to
+  the Provost/end.
 
 ## Current build: v0.76.283 (Pass 41 done and merged to `main`)
 

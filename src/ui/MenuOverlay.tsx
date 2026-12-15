@@ -336,7 +336,7 @@ export function MenuOverlay() {
   });
   const releaseTarget = releaseUid ? s.box.find((c) => c.uid === releaseUid) : undefined;
   const caught = new Set(s.caught);
-  const caughtCount = game.guideCaughtCount();
+  const caughtCount = game.caughtCount();
   // Switching tabs used to keep the old scroll offset, so Settings could open
   // halfway down its page. Each tab starts at the top.
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -390,7 +390,7 @@ export function MenuOverlay() {
   const journal = journalState({
     flags,
     caught: s.caught.length,
-    guideCaught: game.guideCaughtCount(),
+    guideCaught: game.caughtCount(),
     partySize: s.party.length,
     keepersCaught: keepers,
   });
@@ -433,7 +433,7 @@ export function MenuOverlay() {
               <div className="menu-section">
                 <strong className="card-title">Journal</strong>
                 <span>
-                  {doneCount} of {goals.length} aims done · {game.guideCaughtCount()} recorded
+                  {doneCount} of {goals.length} aims done · {game.caughtCount()} recorded
                 </span>
               </div>
               <div className="journal">
@@ -482,7 +482,7 @@ export function MenuOverlay() {
                   <div className="journal-stat">
                     <span>Caught</span>
                     <strong>
-                      {game.guideCaughtCount()}/{game.totalSpecies()}
+                      {game.caughtCount()}/{game.totalSpecies()}
                     </strong>
                   </div>
                   <div className="journal-stat">

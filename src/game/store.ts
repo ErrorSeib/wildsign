@@ -2089,6 +2089,46 @@ export class Game {
     }
   }
 
+  /** One shared catch settlement for an orb catch and a knocked-out keeper. */
+  private receiveCatch(target: Creature, lines: string[]): void {
+    const speciesId = target.speciesId;
+    const isNewEntry = !this.s.caught.includes(speciesId);
+    this.recordCaught(speciesId);
+    const entries = this.guideCaughtCount();
+    if (isNewEntry) {
+      // The survey pays for a first sighting; without it the guide is a hobby
+      // that costs orbs and returns nothing.
+      const bounty = 40 + target.level * 6;
+      this.s.money += bounty;
+      lines.push(
+        `New guide entry: #${String(GUIDE_NO.get(speciesId) ?? speciesId).padStart(3, '0')} ${displayName(target)}. The survey pays ₽${bounty}.`,
+      );
+    }
+    for (const [at, purse] of [
+      [25, 600],
+      [50, 1500],
+      [100, 3500],
+      [151, 9000],
+    ] as const) {
+      const flag = `dex_milestone_${at}`;
+      if (entries >= at && !this.s.flags[flag]) {
+        this.s.flags[flag] = true;
+        this.s.money += purse;
+        lines.push(
+          `${entries} entries in the guide. The survey sends ₽${purse} and a note that says only: keep going.`,
+        );
+      }
+    }
+    this.battleCue('capture');
+    if (this.s.party.length < 6) {
+      this.s.party.push(target);
+      lines.push(`${displayName(target)} joined your party.`);
+    } else {
+      this.s.box.push(target);
+      lines.push(`${displayName(target)} was sent to the box.`);
+    }
+  }
+
   private isPlayerFirst(): boolean {
     const b = this.battle!;
     const active = this.s.party[b.activeIndex];
@@ -2566,6 +2606,16 @@ export class Game {
         this.s.flags.junoBeaten = true;
         lines.push('Rook is watching from the workshop door. He does not clap, but he nods.');
       }
+      // A keeper that faints yields on the spot instead of giving XP and then
+      // vanishing from the catch path until the player walks back to it.
+      if (!b.trainer && KEEPERS.some((k) => k.id === b.foe.speciesId)) {
+        lines.push(`${b.foeName} has no strength left. It stops fighting and lets itself be caught.`);
+        this.receiveCatch(b.foe, lines);
+        title = 'Gotcha!';
+        caughtName = b.foeName.replace(/^Wild /, '');
+        subtitle = `${caughtName} was caught.`;
+        result = 'caught';
+      }
     } else if (result === 'caught') {
       title = 'Gotcha!';
       caughtName = b.foeName.replace(/^Wild /, '');
@@ -2794,43 +2844,7 @@ export class Game {
     if (success) {
       lines.push('One... two... three...');
       lines.push(`Gotcha! ${displayName(b.foe)} was caught!`);
-      this.battleCue('capture');
-      const isNewEntry = !this.s.caught.includes(b.foe.speciesId);
-      const speciesId = b.foe.speciesId;
-      this.recordCaught(speciesId);
-      const entries = this.guideCaughtCount();
-      if (isNewEntry) {
-        // The survey pays for a first sighting; without it the guide is a hobby
-        // that costs orbs and returns nothing.
-        const bounty = 40 + b.foe.level * 6;
-        this.s.money += bounty;
-        lines.push(
-          `New guide entry: #${String(GUIDE_NO.get(speciesId) ?? speciesId).padStart(3, '0')} ${displayName(b.foe)}. The survey pays ₽${bounty}.`,
-        );
-      }
-      for (const [at, purse] of [
-        [25, 600],
-        [50, 1500],
-        [100, 3500],
-        [151, 9000],
-      ] as const) {
-        const flag = `dex_milestone_${at}`;
-        if (entries >= at && !this.s.flags[flag]) {
-          this.s.flags[flag] = true;
-          this.s.money += purse;
-          lines.push(
-            `${entries} entries in the guide. The survey sends ₽${purse} and a note that says only: keep going.`,
-          );
-        }
-      }
-      const target = b.foe;
-      if (this.s.party.length < 6) {
-        this.s.party.push(target);
-        lines.push(`${displayName(target)} joined your party.`);
-      } else {
-        this.s.box.push(target);
-        lines.push(`${displayName(target)} was sent to the box.`);
-      }
+      this.receiveCatch(b.foe, lines);
       this.saveGame();
       this.pushLines(lines, () => this.finishBattle('caught'));
     } else {
@@ -3174,6 +3188,11 @@ export class Game {
   /** Guide progress counts the 151 ordinary species, never the legendaries. */
   guideCaughtCount(): number {
     return this.s.caught.filter((id) => !getSpecies(id).legendary).length;
+  }
+
+  /** The single caught total used by the HUD, the journal and the field guide. */
+  caughtCount(): number {
+    return this.guideCaughtCount();
   }
 
   guideSeenCount(): number {
