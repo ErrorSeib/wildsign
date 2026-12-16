@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { LOOKS } from '../game/looks';
 import { game } from '../game/store';
 import { PersonSprite } from './sprites';
@@ -6,8 +6,27 @@ import { PersonSprite } from './sprites';
 export function CharacterCreator({ onCancel }: { onCancel: () => void }) {
   const [name, setName] = useState('Wren');
   const [look, setLook] = useState(0);
+  const nameRef = useRef<HTMLInputElement>(null);
   const clean = name.trim().slice(0, 12);
   const chosen = LOOKS[look];
+
+  // 0.76.293: the creator card opens with the name field focused, so the first
+  // Backspace or letter goes into the name. The native window can settle its
+  // focus a moment after the click that opened this card, so focus again on the
+  // next frame and when the window regains focus. The field stays in normal
+  // tab order; Tab reaches it like any other input.
+  useEffect(() => {
+    const focusName = () => nameRef.current?.focus({ preventScroll: true });
+    focusName();
+    const frame = window.requestAnimationFrame(focusName);
+    const timer = window.setTimeout(focusName, 0);
+    window.addEventListener('focus', focusName);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      window.removeEventListener('focus', focusName);
+    };
+  }, []);
 
   return (
     <div className="creator">
@@ -39,11 +58,11 @@ export function CharacterCreator({ onCancel }: { onCancel: () => void }) {
                 Name
               </label>
               <input
+                ref={nameRef}
                 id="wren-name"
                 className="creator-input"
                 value={name}
                 maxLength={12}
-                autoFocus
                 onChange={(e) => setName(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && clean) game.newGame({ name: clean, look });

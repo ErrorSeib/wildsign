@@ -1,9 +1,38 @@
 # Handoff
 
-Updated 2026-12-16 (main v0.76.292; **Pass 56: packaged launch/click focus and menu keys fixed and proven on
-installed 0.76.292; Juno unchanged, Sunder softened to 20% against exactly a two-member party (0.0% → 99.6%
-seeded wins); eight gates PASS, merged and repackaged**. Pass 55's release record is below. Read `AGENTS.md`
-first, then `ROADMAP.md`.
+Updated 2026-12-16 (main v0.76.292; **Pass 57: HAND run on installed 0.76.292, fresh profile — PARTIAL at the
+110-minute limit; title → Sunder 50m24s; 16 fights (2 wins, 4 catches, 1 loss to Wild Hush Lv16, 9 fled);
+1 Wildsign eaten-input fault (creator name field had no focus after New game); no code change, no gates, no
+repackage**. Pass 56's release record is below. Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Pass 57 — HAND run on installed 0.76.292, fresh profile (PARTIAL, no code change)
+
+- **Label: HAND.** Installed `C:\work\release\pass56-installed\Wildsign.exe` (PID 7304, `0.76.292.0`), fresh
+  `%APPDATA%\Wildsign` profile (old profile moved to `.perf-play/pass57-appdata-before-run`). OS-level
+  keyboard/mouse only via `.perf-play/pass57-input.ps1`; no bridge, bot, devtools or save edits. Log
+  `shots/ux/pass57-hand.md`; desktop sheet `C:\Users\ErrorServer\Desktop\Wildsign hand run 2.png`.
+- **Wall clock (UTC):** title 08:54:59; New game 08:55:22; starter Spriglet Lv6 08:59:32; first catch
+  09:05:04; Juno won 09:16:14; Hollow sigil 09:18:13; **Sunder caught 09:45:23 = 50m24s from title** vs
+  17m44s baseline (+32m40s, not within two minutes); Hush battle 09:54:53; **Hush loss 10:05:23 = 70m24s**;
+  stopped ~10:24 (~89m). End of chapter one and chapter two/credits **not reached**.
+- **Fights: 16 — 2 wins, 4 catches, 1 loss, 9 fled.** Wins: wild Chirpet Lv2, Juno's Emberling Lv6. Catches:
+  wild Spriglet Lv2, wild Mossip Lv3, wild Spriglet Lv13, Sunder Lv13 (Warden Seal). Fled: Thistlewick Lv8,
+  Creepcap Lv12, Cobblet Lv12, Spriglet Lv12, Snowlet Lv20, Mothlet Lv19, Shadeling Lv19, Thistlevine Lv21 ×2.
+  **Loss: Wild Hush Lv16 (Gloom, Rain)** — no Verdant Snares or Warden Seal left; 13 Field Orbs at full-HP
+  Hush all failed even after Spore Cloud poison; party wiped (5 faints); blackout to Alder Hollow, ₽108 lost
+  (₽1086 → ₽978), bag empty of orbs/snares/seals/salves. Not a code fault; no balance change.
+- **Input/focus:** **1 Wildsign eaten-input fault reproduced:** after clicking New game the creator name field
+  had no keyboard focus; Backspace ×4 + typing `Pass57` did nothing until the field was clicked (`#wren-name`
+  has `autoFocus` in `src/ui/CharacterCreator.tsx`). Not fixed this pass. External `TaskView` overlay (PID
+  8556, screen x48–363) stole 2 clicks (09:03:44 Devices tab, 10:01:04 party card); clicking the right side of
+  the window refocused Wildsign both times. No crash, art or text fault; no other packaged-only fault.
+- **State at stop:** Slagmoor Road, party Spriglet Lv7 / Spriglet Lv3 / Mossip Lv4 / Spriglet Lv13 / Sunder
+  Lv13 (5/6, healed), 1/8 sigils, 2/151 caught, Keepers 1/3, ₽978. **Not done:** Hush, Wander, Cairn fusion,
+  Foundry Yard/Coyle, Cassiel, end of chapter one, chapter two, credits. **No code/doc version change, no
+  gates, no merge/push, no repackage.** Next: buy Field Orbs at Seppa, lower Hush with Sunder + poison, catch
+  Hush, catch Wander Lv16 at Ashgate `(23,11)`, fuse at Cairn `(16,3)`, beat Coyle, Cassiel **Keep**; then
+  chapter two to credits. If fixing creator focus: `0.76.293` + CHANGELOG + `changelog:check` + eight gates
+  in one clean run + merge/push + repackage + Portable launch.
 
 ## Pass 56 — packaged focus and menu keys; Sunder fair for a two-member party (release 0.76.292)
 
