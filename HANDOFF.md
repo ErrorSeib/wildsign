@@ -1,9 +1,56 @@
 # Handoff
 
-Updated 2026-12-16 (main v0.76.293; **Pass 58: creator-name focus fixed and released as 0.76.293; HAND run
-from the Pass 57 save — end of chapter one reached at 45m52s, chapter two PARTIAL at Thornhollow/Bram at
-the 110-minute limit; credits not reached; 0 Wildsign eaten-input faults; 7 trainer wins, 2 catches, 0
-losses, 3 flees**. Pass 57's record is below. Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-16 (main v0.76.293; **Pass 59: HAND run from the Pass 58 save on installed 0.76.293 —
+chapter two credits reached (Continue→Bram 2m52s, Bram→Vesper Keep 1m42s, Vesper Keep→credits 3m52s), 11m30s
+post-credits Long Road check with live counts (Sable beaten, 1 wild win, 10/84 trainers), 0 eaten-input
+faults; six second-click cases analysed as intended typewriter/mount/response locks — no code fault, no
+0.76.294 release**. Pass 58's record is below. Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Pass 59 — HAND run to chapter two credits and post-credits Long Road on installed 0.76.293 (DONE; no code change)
+
+- **Label: HAND.** Installed `C:\work\release\pass58-installed\Wildsign.exe` (`0.76.293.0`, PID 8012), same
+  Pass 58 profile (Thornhollow `(19,13)`, 6/8 sigils, ₽7518). OS keyboard/mouse only via
+  `.perf-play/pass57-input.ps1`; no bot/bridge/`npm run play`/devtools/save edits. Log
+  `shots/ux/pass59-hand.md`; screenshots `shots/ux/pass59-*.png`; desktop sheet `Wildsign hand run 4.png`.
+- **Code changed: NO.** The six Pass 58 second-click cases are intended locks, not lost clicks: (A) choice
+  rows after Odo/Thane — `DialogBox.tsx` `showChoices = complete && atLast` (line 29), click while typing
+  runs `setShown(line.length)` and returns (lines 31–35, 43); `TEXT_SPEED_MS = [36,18,8,0]` = 18 ms per 2
+  chars at default speed 1 → 37-char line ≈342 ms, 66-char last line = 594 ms; buttons do not exist until
+  complete; (B) battle menus opening (Tace Skyfall, Bram Unsealing) — main buttons `disabled={b.phase !==
+  'choose'}` (BattleView 507–545), moves panel only when `panel === 'moves' && b.phase === 'choose'` (553),
+  move buttons `disabled={spent || striking}` (574), WINDUP 150 + RECOIL 220 = 370 ms, no CSS transition on
+  `.panel-card`/`.move-btn`; click landed inside the panel mount frame (≈17 ms), hover highlighted it; Pass
+  59 with 500–700 ms waits: 0 of 12 move picks needed a second click; (C) response text on screen (Bram
+  Fault Line) — 620 ms/line at battleSpeed 1 (store 2052), 7 lines = 4340 ms + 220 ms handoff ≈ 4.56 s,
+  moves panel unmounted and buttons disabled while `phase === 'busy'`; `skipBattleLine()` (2086) advances one
+  line only during `busy`, disabled button clicks do not bubble. **No test, no gates, no merge/push, no
+  repackage; 0.76.294 not released** (only if code changed).
+- **Wall clock (UTC):** start 12:14:56; Continue 12:16:08; **Bram beaten 12:19:00 = 2m52s** (Thorn Sigil
+  7/8, ₽9518, party 35/35/35/37/41); **Vesper Keep 12:20:42 = 1m42s**; Provost beaten ~12:24:08 (Keep Sigil
+  8/8, END OF CHAPTER TWO, ₽21518, party all Lv41); **credits 12:24:34 = 3m52s** from Vesper Keep; return
+  12:24:51; journal Long Road 12:25:33; Sable beaten ~12:28:25 (₽22158, trainers 10/84); wild Sunbloom Lv40
+  won ~12:35:37 (₽22244, Long-road wild wins 1); **end post-credits check 12:36:04 = 11m30s** from credits
+  (inside 10–15 min). Continue→credits 8m26s; session 21m08s, inside 110-minute limit.
+- **Fights: 4 — 4 wins, 0 losses, 0 catches, 0 flees; 0 faints; 0 items; 0 blackouts.** Bram (Skyfall 210
+  one-shot Thistlevine 25; Skyfall missed once then 384 one-shot Briarwold 26; Unsealing 381 one-shot
+  Warblewing 26; Wildsign took 9; +₽2000). Provost Aurel Vane (Unsealing 250/193 one-shot Swoopclaw 27 /
+  Krakenet 27; Skyfall missed once then 378 KO Gneissel 28; Unsealing missed once then 632 KO Emberling 28;
+  Skyfall 223/perfect KO Thistlevine 29/Briarwold 30; +₽12000). Sable post-credits (Swoopclaw Lv41 Cyclone
+  Cut 41; Unsealing 177 one-shot + drained to 174; Gneissel: Skyfall missed, Wildsign paralysed, Skyfall
+  0/8 PP, Hollow Requiem won; +₽640). Wild Sunbloom Lv40 Highfen rain (Vine Snap 10; Hollow Requiem 77 not
+  very effective; Wildsign paralysed lost one turn; Root Quake 13+14; Hollow Requiem won; +₽86). **Losses:
+  none.**
+- **Post-credits check:** Journal showed **POST-GAME — THE LONG ROAD**, 0 of 6 aims done · 6 recorded;
+  counts moved live 9/84 → **10/84** trainers (Sable) and **1** wild win after credits; final stats TIME 3:54,
+  CAUGHT 6/151, SEEN 33, KEEPERS 3/3, WARDENS 7, HIGHEST LV 41/100, ₽22244, SIGILS 8/8. Note: Sable waits
+  in Vesper Keep with a rematch ladder at tier 0 of 8; ordinary trainers scale to peak; wilds follow median
+  level (Wild Sunbloom Lv40). No fault/crash/text error. Stop 12:36:04Z at Highfen, journal closed.
+- **Input/focus count:** **Wildsign eaten-input faults 0**; window did not lose focus (`FG MATCH=True` every
+  call); 0 second-click cases in Pass 59. Operator misses (not eaten): clicked spent Skyfall 0/8 in Sable and
+  Sunbloom fights (button deliberately disabled, 0 PP); click at `(640,595)` on Provost's battle-over
+  overlay hit overlay text because Continue is below the fold, Space confirmed on first press.
+- **Next:** no open fault and no release owed. Continue from this profile (Highfen, post-credits) for the
+  Long Road aims if wanted; Sable rematch tier 0, trainers 10/84, guide 6/151.
 
 ## Pass 58 — HAND run from the Pass 57 save on installed 0.76.293 (chapter one done; chapter two PARTIAL)
 
