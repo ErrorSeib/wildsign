@@ -38,7 +38,7 @@ import { battleBanter, checkText, wildFieldNote } from './acts';
 import type { Item } from './items';
 import { ITEMS, TYPE_DEVICE, getItem } from './items';
 import type { Interactable, TrainerDef, Zone } from './zones';
-import { partyAnchorLevel, postgameWildLevel, wildLevel } from './levels';
+import { partyAnchorLevel, postgameTrainerLevel, postgameWildLevel, wildLevel } from './levels';
 import { RIVAL_LEVEL } from './campaign';
 import {
   START_POS,
@@ -1220,7 +1220,9 @@ export class Game {
             [
               `${def.name} straightens up when they see you.`,
               tier < 5
-                ? `"Again, then. Same crew, ${next * 3} levels of hard living since last time."`
+                ? this.s.flags.creditsSeen
+                  ? '"Again, then. Same crew, and a heavier purse."'
+                  : `"Again, then. Same crew, ${next * 3} levels of hard living since last time."`
                 : '"Nothing left to prove, and here you are anyway."',
             ],
             {
@@ -1795,10 +1797,21 @@ export class Game {
     // Every win on the ladder is three levels and a third more purse.
     // 0.76.260: a rematch starts from the party's own real level, the way a normal trainer fight does. It used to add the tier
     // to the trainer's own team alone, so a L100 party met a L22 foe at tier 5.
+    // 0.76.287: after the credits, ordinary trainers track the party's strongest partner (-1 to -3), novice
+    // trainers sit a little lower (-3 to -5), and Sable, Wardens and named rule trainers stand at the peak.
+    // The authored level is the floor. Rematch ladders keep their +3-per-tier climb above the party peak.
+    const postgame = !!this.s.flags.creditsSeen;
+    const partyPeak = Math.max(1, ...this.s.party.map((c) => c.level));
     const base = rematchTier ? this.highestLevel() : 0;
-    const team = def.team.map((t) =>
-      makeCreature(speciesByName(t.species).id, Math.min(REMATCH_MAX_LEVEL, Math.max(t.level, base) + rematchTier * 3)),
-    );
+    const team = def.team.map((t) => {
+      // Post-credit rematches level-track the same way as first fights: the tier
+      // still pays more, but Sable, Wardens and named trainers stay at the
+      // party's peak instead of climbing +15 and becoming a wall at Lv.50.
+      const level = postgame
+        ? postgameTrainerLevel(partyPeak, t.level, def)
+        : Math.min(REMATCH_MAX_LEVEL, Math.max(t.level, base) + rematchTier * 3);
+      return makeCreature(speciesByName(t.species).id, level);
+    });
     const trainer = rematchTier
       ? { ...def, reward: Math.round(def.reward * (1 + 0.35 * rematchTier)) }
       : def;

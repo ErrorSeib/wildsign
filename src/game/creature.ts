@@ -111,8 +111,29 @@ export function ppOf(c: Creature, moveId: string): number {
   return c.pp[moveId] ?? 0;
 }
 
+/**
+ * 0.76.287: the story road ends around Lv.40. Above that, the long road uses
+ * an explicit, testable cost table instead of the story formula. The rule is
+ * a multiplier on the same base curve: 1x through Lv.40, then much steeper
+ * bands after it so 30 minutes of road gives a few levels, not sixty, and
+ * Lv.100 stays a long haul rather than a side effect of the credits.
+ */
+export const STORY_XP_PEAK_LEVEL = 40;
+export const XP_LEVEL_BANDS: readonly { from: number; to: number; multiplier: number }[] = [
+  { from: 1, to: STORY_XP_PEAK_LEVEL, multiplier: 1 },
+  { from: 41, to: 60, multiplier: 20 },
+  { from: 61, to: 80, multiplier: 32 },
+  { from: 81, to: 100, multiplier: 48 },
+];
+
+export function xpMultiplier(level: number): number {
+  const band = XP_LEVEL_BANDS.find((entry) => level >= entry.from && level <= entry.to);
+  return band?.multiplier ?? 1;
+}
+
 export function xpNeeded(level: number): number {
-  return Math.floor(18 + level * 44 + level * level * 0.12);
+  const base = Math.floor(18 + level * 44 + level * level * 0.12);
+  return Math.floor(base * xpMultiplier(level));
 }
 
 export function xpGain(enemy: Creature, trainerBonus: boolean): number {
