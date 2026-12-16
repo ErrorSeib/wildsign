@@ -1,19 +1,105 @@
 # Handoff
 
-Updated 2026-12-16 (main v0.76.295; **Pass 72: HAND sitting on installed 0.76.295.0 for 31m18s
-(launch 21:34:37Z, diag boot 21:34:39.137, Continue 21:35:00, clean close 22:05:55.526Z, process gone
-22:06:02Z, one session). Krakenet NOT seen: 15 Highfen north-patch encounters, all registered and fled
-with RUN (Vinesque 6, Puddlet 4, Sunbloom 3, Driftling 2). Two first-RUN failures: a Vinesque Spore
-Cloud poisoned Briarwold (144→126, poison tick 18 ✓, second RUN worked) and a Driftling Wing Slash
-**critical hit, printed 91, HP card 144→53 (91 == HP lost ✓)** — the Pass 69 "printed 82, card −52"
-mismatch did not reproduce. Two heals at Mender Osprey (19,9): party full 144/144, 144/144, 157/157,
-144/144, 202/202, 126/126, no status. 0 orbs bought, 0 orbs spent, 0 Salve, money ₽45855 unchanged.
-Final journal unchanged: 3/6 aims, 22 recorded, 22/151, 11/84, Lv48, ₽45855 (TIME 9:33→10:09). Input:
-0 Wildsign faults, 0 external Task View overlay episodes (every helper call FG_START=APP MATCH=True;
-native log only boot/focus/closed, no blur line, no errors). No code change, no test, no version
-bump, no gates, no repackage. Stop: Highfen (22,7) right, in the north grass patch, party full, no
-status, Field Orbs 19, Salve 10. Next: Highfen grass for Krakenet#45 (w1, Lv21–22).**
-Pass 71's record is below. Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-16 (main v0.76.295; **Pass 73: HAND sitting on installed 0.76.295.0 for 34m30s
+(launch 22:13:21Z, diag boot 22:13:22.987, Continue 22:13:50, clean close 22:47:51.269Z, process gone
+22:47:57Z, one session). Highfen north grass: quota 6 encounters, all registered and fled with RUN
+(Vinesque 3, Puddlet 2, Driftling 1), Krakenet not seen. Bought 10 Field Orbs at Bram's stall
+(₽45855→₽45255, Field Orb 29). Route Highfen (14,19) → Coppervale → Saltmarch → Bellwether → Foundry
+Yard (14,1), then the west grass patch (x3–8, y8–10): **4 NEW guide entries** — Voltmane (Spore Cloud,
+Bramble Hook crit, 1st Field Orb), Cinderpup (Spore Cloud, 4 orbs; Briarwold fainted, Wildsign burned),
+Ashwarden (1 Warden Seal, guaranteed), Cindertail (Spore Cloud, 2 orbs) — plus Loamling fled (first RUN
+failed, Briarwold fainted at 4/144 from poison). Healed twice at Mender Ash (23,12): party full
+144/144, 144/144, 157/157, 144/144, 202/202, 126/126, no status. Final journal: 3/6 aims, **26
+recorded**, field guide **26/151**, caught **30** ids, seen **41**, trainers 11/84, Lv48, **₽47083**,
+TIME 10:54. Orbs 19→29 (bought 10) →22 (7 spent); Warden Seal 3→2; Salve 10. Crit watch: one crit
+(ours), every printed damage matched the HP card; Pass 69 mismatch did not repeat. Input: **0 Wildsign
+faults, 0 external Task View overlay episodes** (every call FG_START=APP MATCH=True; native log 7
+lines, no blur, no errors). No code change, no test, no version bump, no gates, no repackage. Stop:
+Foundry Yard (22,12) right, party full, no status, Field Orbs 22, Salve 10, Warden Seal 2. Next:
+Foundry Yard west grass for the 16 remaining new species (Spore Cloud, then Field Orbs).**
+Pass 72's record is below. Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Pass 73 — HAND Long Road sitting on installed 0.76.295.0 (34m30s; Highfen 6 encounters no Krakenet; Foundry Yard: Voltmane, Cinderpup, Ashwarden (Warden Seal) and Cindertail new; guide 22→26/151, seen 38→41, ₽47083)
+
+- **Label: HAND.** `C:\\work\\release\\pass64-installed\\Wildsign.exe` **0.76.295.0** (desktop shortcut
+  target), same profile; real OS keyboard/mouse only via `.perf-play/pass57-input.ps1`; no
+  bot/bridge/devtools/save edits. PID 10144 HWND 35914690 `1296×728` at `35,0,1331,728`. Log
+  `shots/ux/pass73-longroad.md`; frames `shots/ux/pass73-*.png`; desktop sheet `Wildsign long road
+  hand 14.png`.
+- **Start save (Pass 72 stop):** Highfen `(22,7)` right, ₽45855, party Lv46 Briarwold 144/144 ×3,
+  Lv46 Mossheart 157/157, Lv48 Wildsign 202/202, Lv45 Marshwake 126/126, no status; Field Orbs 19,
+  Salve 10, Warden Seal 3; caught 26 ids, seen 38; guide 22/151; trainers 11/84; aims 3/6; flags
+  `rematch_thane=5`, others 5, `postgameWins=10`, `creditsSeen=true`.
+- **Highfen north grass (x18–23, y7–8), 6 encounters (quota), no Krakenet:** 1 Vinesque Lv45
+  (`pass73-02`) fled; 2 Driftling Lv46 (`pass73-05`) fled; 3 Vinesque Lv45 (`pass73-07`) fled;
+  4 Vinesque Lv45 (`pass73-10`) fled; 5 Puddlet Lv45 (`pass73-12`) fled; 6 Puddlet Lv45
+  (`pass73-14`) fled. No damage, no orb.
+- **Mender Osprey (19,9)** from `(18,9)` facing right (text `pass73-16`), party already full.
+  **Bram's stall (10,9)** from `(10,10)` up: **10 Field Orbs bought**, ₽45855→**₽45255**, Field Orb
+  19→**29** (`pass73-18-shop-bought.png`).
+- **Route:** Highfen `(14,19)` → Coppervale `(14,1)` (`pass73-19`) → Saltmarch `(14,1)` → Bellwether
+  `(14,1)` → **Foundry Yard `(14,1)`** 22:25:17 (`pass73-22`; save zone `foundry_yard`). LEFT 13,
+  DOWN 7, RIGHT 2 → `(3,8)` west grass patch x3–8, y8–10 (`pass73-23`).
+- **Foundry Yard — 4 NEW guide entries.** Engine check `.perf-play/tmp-fy73.ts`/`tmp-fy73b.ts`: 21 of
+  22 species NEW; Field Orb poisoned at full HP 17.6% (catchRate 90), 25.5% (130), 35.3% (180);
+  Ember crits can one-shot Briarwold (ashfall ×1.3, super effective).
+  - **Voltmane Lv45 (Volt) #146** (`pass73-24`–`29`): T1 Spore Cloud poisoned; Sky Fracture 12 →
+    Briarwold 132/144; T2 Bramble Hook (CHARGE popup, SPACE tap = Short) **critical hit**, Voltmane
+    to ~22 after tick; Sky Fracture 13 → 119/144; **Field Orb 1: GOTCHA! New guide entry #147,
+    survey pays ₽310**; orbs 29→28; ₽45255→45565; caught 26→27.
+  - **Cinderpup Lv45 (Ember) #69** (`pass73-30`–`37`): T1 Spore Cloud poisoned; hit 79 → Briarwold
+    119→40; T2 Bramble Hook (SPACE tap); Cinder Lash **73** super effective → Briarwold **fainted**;
+    sent **Wildsign Lv48 202/202**. Orb 1 cracked (Flame Drink missed); Orb 2 cracked (**Scalding
+    Dust: Wildsign burned**, 202→190); Orb 3 cracked (hit 27, drained 13, burn 12 → 151/202);
+    **Orb 4: GOTCHA! New guide entry #069, survey pays ₽310**; orbs 28→24; ₽45565→45875; caught
+    27→28; seen 40.
+  - **Heal 1 at Mender Ash (23,12)** (Grit at (8,11) blocks row 11, yard sign at (16,13) read on the
+    way, row 12 clear): save 22:38:42 → **144/144, 144/144, 157/157, 144/144, 202/202, 126/126**,
+    no status, pos `(22,12)` right (`pass73-45`).
+  - **Ashwarden Lv44 (Ember/Gloom) #78** (`pass73-47`–`50`): used **1 Warden Seal** (DEVICES rows:
+    FIELD ORB `(700,388)`, WARDEN SEAL `(700,440)`) → **GOTCHA! Ashwarden was caught. New guide
+    entry; 25 entries in the guide now**; Warden Seal 3→2; ₽45875→**46779** (+₽904); caught
+    28→29.
+  - **Cindertail Lv44 (Ember) #87** (`pass73-51`–`55`): T1 Spore Cloud poisoned; Furnace Roar **70**
+    super effective → Briarwold 144→74; Orb 1 cracked (Furnace Roar 70 → Briarwold **4/144**);
+    **Orb 2: GOTCHA! New guide entry, survey pays ₽304**; orbs 24→22; ₽46779→**47083**; caught
+    29→30; seen 41.
+  - **Loamling Lv44 (registered)** on the way to the mender (`pass73-57`): first RUN failed, Spore
+    Cloud poisoned the 4-HP lead → **Briarwold fainted**; sent 2nd Briarwold, RUN → **GOT AWAY**
+    (`pass73-59`). No orb.
+  - **Heal 2 at Mender Ash (23,12)** 22:46:50 save (`000113.log`): party **full, no status**
+    (`pass73-61`).
+- **Final journal 22:44:47 (`pass73-56-journal-final.png`):** 3 of 6 aims done · **26 recorded**; ✓
+  Fight any trainer again **4**; ✓ ladder **5/5**; Raise a partner to Lv.100 open; ✓ Win 10 wild
+  battles after the credits **10**; Beat every trainer on the road **11/84**; Complete the field
+  guide **26/151**; SIGILS 8/8; TIME **10:54**; CAUGHT **26/151**; SEEN **41**; KEEPERS 3/3;
+  WARDENS 7; HIGHEST LV **48/100**; **₽47083**.
+- **Crit watch (Pass 69 anomaly):** one crit (our Bramble Hook on Voltmane); every printed number
+  matched the HP card (12, 13, 79, 73, burn 12, 27, 70, 70, poison 4). Pass 69 mismatch did not
+  repeat.
+- **Stop state 22:47:57Z (save 22:46:50, `000113.log`):** **Foundry Yard `(22,12)` facing right**,
+  journal closed, clean close 22:47:51.269 = **34m30s**. Party **Lv46 Briarwold 144/144**, Lv46
+  Briarwold 144/144, Lv46 Mossheart 157/157, Lv46 Briarwold 144/144, Lv48 Wildsign 202/202, Lv45
+  Marshwake 126/126; no status. Bag **Field Orb 22**, **Salve 10**, **Warden Seal 2**. Caught ids 30,
+  seen 41. Flags unchanged. Spent: 10 orbs bought, 7 orbs used, 1 Warden Seal, ₽600.
+- **Input/focus:** **0 Wildsign faults; 0 external Task View overlay episodes.** Native log
+  `main-2026-12-16T22-13-22-986Z.log`: boot 22:13:22.987, focus 22:13:23.697, closed 22:47:51.269,
+  **no blur line**, no error lines. Every helper call `FG_START=35914690 APP=35914690 MATCH=True`.
+  Helper notes (not game faults): move mini-games — root_quake is timing (STRIKE bar), bramble_hook
+  is charge (CHARGE popup: SPACE tap = Short 0.9×, hold to the gold = Clean 1.65×), vine_snap is a
+  risk coin; Foundry Yard south rows draw as the "pale cutaway" view; trainer Grit at (8,11) blocks
+  row 11 and the yard sign at (16,13) opens on SPACE — row 12 to Mender Ash (23,12), talk from
+  `(22,12)` right; Mender Ash dialog 2–3 pages (three clicks `(700,560)`); DEVICES lists FIELD ORB
+  `(700,388)` and WARDEN SEAL `(700,440)`; save lag 20–60 s. **Code/release:** no code change, no
+  test, no version bump, no gates, no repackage. **Next first action:** stay in Foundry Yard at
+  `(22,12)` with 22 Field Orbs and 2 Warden Seals: LEFT 15 to `(7,12)`, UP 2 to `(7,10)`, loop the
+  west grass patch (x3–8, y8–10) for the **16 remaining new species** (Slagmaw w16, Charhide w14,
+  Wickling w5, Charco, Kindlet, Hearthbug, Obsidrake, Monolith, Capacitoad, Dynamo, Thundershrike,
+  Arcwyrm, Glacierine, Rimecolossus, Umbrawraith, Nightwarden): Spore Cloud first, then Field Orbs;
+  keep a Warden Seal for a dangerous target; heal at Mender Ash (23,12) from `(22,12)` right when a
+  lead faints or Wildsign is burned. Ashgate is a second new-species patch; Krakenet #45 still open
+  in Highfen. Open aims: Raise a partner to Lv.100, Beat every trainer (11/84), Complete the field
+  guide (26/151).
 
 ## Pass 72 — HAND Long Road sitting on installed 0.76.295.0 (31m18s; Highfen: 15 encounters, Krakenet not seen, 0 orbs spent, 2 heals, first critical hit checked — printed 91 == HP 144→53; journal unchanged at 22/151)
 
