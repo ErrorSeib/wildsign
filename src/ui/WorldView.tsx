@@ -34,6 +34,7 @@ import { WORLD_ZOOM, WORLD_ZONES, cameraFor, worldViewFor } from './camera';
 import { STAGE_H, STAGE_W } from './layout';
 import { zoneMapImage } from './tiles';
 import { padPress, padRelease } from './touchPad';
+import { prewarmAround } from './zonePrewarm';
 
 /** A 4x scale of a 320x180 widescreen screen: 20 x 11.25 tiles of 16px. */
 const TILE = 64;
@@ -115,6 +116,10 @@ export function WorldView({
     setZonePlate(true);
     const t = window.setTimeout(() => setZonePlate(false), 2600);
     return () => window.clearTimeout(t);
+  }, [zone.id]);
+
+  useEffect(() => {
+    prewarmAround(zone.id);
   }, [zone.id]);
 
   const p = useSyncExternalStore(prefs.subscribe, prefs.get);

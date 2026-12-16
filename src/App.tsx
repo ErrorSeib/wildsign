@@ -16,6 +16,7 @@ import { DialogBox } from './ui/DialogBox';
 import { MenuOverlay, ShopOverlay } from './ui/MenuOverlay';
 import { TitleScreen } from './ui/TitleScreen';
 import { WorldView } from './ui/WorldView';
+import { prewarmAround } from './ui/zonePrewarm';
 import {
   STAGE_H,
   STAGE_W,
@@ -163,6 +164,13 @@ export function App() {
     // Layouts that cannot fit three columns at the larger sizes key off this.
     document.documentElement.dataset.textSize = p.textScale >= 1.15 ? 'lg' : 'base';
   }, [p.textScale]);
+
+  // Warm the first boards while the title is up, then move the queue on as the
+  // player travels; the entry frame then paints cached art instead of baking it.
+  useEffect(() => {
+    const t = window.setTimeout(() => prewarmAround('alder_hollow'), 600);
+    return () => window.clearTimeout(t);
+  }, []);
 
   // One tick a second, kept off the render path (see Game.tickPlaytime).
   useEffect(() => {

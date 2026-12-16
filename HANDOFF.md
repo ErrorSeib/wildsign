@@ -1,21 +1,67 @@
 # Handoff
 
-Updated 2026-12-16 (main v0.76.290; **Pass 54 release 0.76.290: packaged 0.76.289 run to credits with frame
-times; post-credits Long Road journal entry added; gates/merge/repackage status at the bottom of the Pass 54
-section**. Pass 53's note is below it. Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-16 (main v0.76.291; **Pass 55: HAND/BOT run labels made a repo rule, Pass 54's 3m32.9s run
+corrected to BOT, one real HAND packaged chapter-one run logged, and zone-entry boards prewarmed in idle slices;
+before/after worst frame per zone below**. Pass 54's corrected record is below. Pass 53's note is below it. Read `AGENTS.md` first, then `ROADMAP.md`.
 
-## Pass 54 — packaged run to credits; Long Road journal onboarding (release 0.76.290)
+## Pass 55 — HAND/BOT run labels; HAND chapter-one run; zone-entry prewarm (release 0.76.291)
+
+- **State:** based on `main` `69fe0bb` (v0.76.290). Source changes: `src/App.tsx`, `src/ui/WorldView.tsx`,
+  `src/ui/lowPolyMap.ts`, new `src/ui/zonePrewarm.ts`. Docs/rules: `AGENTS.md` (HAND/BOT rule), `HANDOFF.md`,
+  `CHANGELOG.md`, `docs/releases/0.76.291.md`, `docs/releases/0.76.290.md`, `docs/DEVELOPMENT_LOG.md`; Pass 54's
+  BOT correction in all those records and `shots/ux/pass54-packaged.md`. No art, zone, collision, save, level, XP,
+  aim or story data changed.
+- **Run labels rule (now permanent in `AGENTS.md` §8):** every run is **HAND** (real keyboard/mouse, no bridge, no
+  bot, no console or devtools shortcuts) or **BOT** (scripted driver, bridge, injected automation or console
+  shortcut). A BOT run can prove a fault exists; only a HAND run proves the game plays. Pass 54's 3m32.9s /
+  46-fight packaged run is corrected to **BOT**; its "no release-only faults" claim is withdrawn.
+- **HAND run, installed 0.76.290 exe, fresh profile (not a bot):** OS-level keyboard/mouse only, no CDP bridge,
+  no Playwright driver, no console/devtools shortcuts, no localStorage edits. Title → Sunder fight at Cairn
+  Hollow, healed at Mender Ilse and at Brann's House: **69m54s** (4194 s) vs the 17m44s (1064 s) Pass 38 HAND
+  baseline, **+52m10s and not within two minutes**. Reasons: baseline stopped at 5/151 caught and 0/8 sigils before
+  Juno while this endpoint goes through Juno (lost once, retrained, won rematch), Hollow sigil, Slagmoor/Brann and
+  Cairn/Sunder; plus ~10+ min of input/focus/menu troubleshooting. 11 fights (6 wins, 1 caught, 2 losses, 2 fled);
+  faints: Spriglet and Mossip in the Juno loss and both in the Sunder loss; Sunder Lv13 one-shot Lv8 Spriglet and
+  Lv4 Mossip with Fault Line (39/27 dmg). End state after blackout: Alder Hollow, party healed, 1/8 sigils,
+  2/151 caught, ₽855. **Packaged-only faults seen: none.** Log `shots/ux/pass55-hand.md`; sheet
+  `C:\Users\ErrorServer\Desktop\Wildsign hand run.png`.
+- **Zone-entry hitches (BOT dev measurement, NOT hand play):** Vite dev server, headless Chromium, predecessor-zone
+  warm 5.5 s, rAF entry frame before → after (ms): alder_hollow 233 → 100; millrace_path **467 → 217**;
+  slagmoor_road 317 → 100; slagmoor 250 → 100; cairn_hollow 267 → 83; ashgate 233 → 100; foundry_yard 183 → 83;
+  far_moor_gate 117 → 33; far_moor_ridge 133 → 33; bellwether 267 → 150; saltmarch 217 → 67; coppervale 283 → 150;
+  highfen 233 → 83; thornhollow 333 → 100; vesper_keep 250 → 83; workshop 83 → 33; brann_house 67 → 17. Median
+  16.7 ms in every zone before and after. Pass 54 packaged BOT zone-bucket worst context: thornhollow 796.4,
+  alder_hollow 721.6, millrace_path 479.1, foundry_yard 460.1, slagmoor_road 458.9, ashgate 444.1, brann_house
+  424.9, highfen 407.5, cairn_hollow 390.6, saltmarch 375.6, workshop 372.3, coppervale 300.7, bellwether 284.4,
+  slagmoor 247.7, far_moor_ridge 53.7, vesper_keep 53.6. No packaged 0.76.291 frame run was made. Fix: ground/tall
+  builders in `lowPolyMap.ts` split into idle-slice paint with async blob PNG encode; `zonePrewarm.ts` warms current
+  board, nearby outdoor neighbours and door rooms; title starts Alder warm-up, `WorldView` moves the queue.
+- **Gates:** **DONE — eight gates PASS in one clean run** on fresh `127.0.0.1:3000` (07:41:25–07:52:11 UTC;
+  HTTP 200 before gates and before `perf:budget`; HTTP 000 after stop; port free; `.perf-play/pass55-gates.log`,
+  `.perf-play/pass55-gates-status.txt`): `tsc` 0; `npm test` 0 (smoke **965**; content 155 species / 84 families;
+  act **1691/1691**; collision **10123** steps / 39 zones / 217 objects; gate parity 10; changelog **384** newest
+  0.76.291); `build` 0; `art:audit` 0; `art:pose` 0; `art:sheet` 0; `perf:budget` 0 (fog PASS ring 16.6% at
+  corners, 0.0% in middle; hand play all `nine=true ten=true eleven=true | old kettle=true ledger=true pebble=true
+  cairn=true mold=true gate=true count=true peat=true`, nine 26.8s ten 74.7s eleven 18.8s); `art:motion` 0. No
+  hand-play step false; no rerun needed.
+- **Merge/push/repackage:** RECORD_STATUS
+
+## Pass 54 — BOT run to credits; Long Road journal onboarding (release 0.76.290)
 
 - **State:** based on `main` `529bf3d` (v0.76.289), with Pass 53's follow-up record `36195b7`. Source change:
   `src/ui/MenuOverlay.tsx` only (new post-credits journal note with live counts). No levels, XP, aims, catch
   rates, art, zones or story text changed.
-- **Packaged play:** `C:\work\release\0.76.289-release\Wildsign-0.76.289-Windows-Portable.exe` on a fresh
-  portable `WildsignData` profile, UI input + DOM observation only. Wall time New game → credits **3m32.9s**
-  (212.9 s); 46 fights; 8/8 sigils; guide 9/151; party peak Lv41. No release-only faults: zero page errors,
-  console errors, request failures or broken steps. Log `shots/ux/pass54-packaged.md`; raw
+- **BOT play (not hand play):** `C:\work\release\0.76.289-release\Wildsign-0.76.289-Windows-Portable.exe` on
+  a fresh portable `WildsignData` profile, driven by a scripted Playwright CDP bridge (bot) through the UI;
+  DOM read only. Wall time New game → credits **3m32.9s** (212.9 s); 46 fights; 8/8 sigils; guide 9/151;
+  party peak Lv41. This 3m32.9s run is **BOT**, not hand play: hand baselines were 17m44s for chapter one
+  alone and 11m09s for chapter two. The BOT run showed zero page errors, console errors, request failures or
+  broken steps, but a bridge-driven BOT run can only prove a fault exists, not that the game plays; the
+  earlier claim of "no release-only faults" is withdrawn. Pass 55's HAND packaged run is the hand-play
+  evidence. Log `shots/ux/pass54-packaged.md` (corrected to BOT); raw
   `.perf-play/pass54-baseline-result.json`, `.perf-play/pass54-baseline-run.log`; screenshots
   `shots/ux/pass54-*.png`.
-- **Frame times (same rAF window bar as `perf:budget`):** every zone sustained 56–57 FPS median 17.6–17.8 ms;
+- **Frame times (BOT bridged run, same rAF window bar as `perf:budget`):** every zone sustained 56–57 FPS median 17.6–17.8 ms;
   worst frames were zone/menu/battle open hitches: thornhollow 796.4 ms, alder_hollow 721.6 ms, millrace_path
   479.1 ms, foundry_yard 460.1 ms, slagmoor_road 458.9 ms, ashgate 444.1 ms, brann_house 424.9 ms, highfen
   407.5 ms, cairn_hollow 390.6 ms, saltmarch 375.6 ms, workshop 372.3 ms, coppervale 300.7 ms, bellwether

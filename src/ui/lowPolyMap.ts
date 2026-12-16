@@ -1837,21 +1837,50 @@ function drawTallTile(
 
 const mapCache = new Map<string, string>();
 
-/** One cached low-poly ground board per zone, at 64 px per tile. */
-export function lowPolyZoneImage(zone: Zone): string {
-  const cached = mapCache.get(zone.id);
-  if (cached) return cached;
+/**
+ * One frame's worth of idle work: the next prewarm slice runs when the main
+ * thread has a gap, so the board is ready before the zone edge is on screen.
+ */
+export type IdleSlice = () => Promise<void>;
+
+/** Encode a finished canvas off the hot frame. Blob URLs are same-origin and work in `url(...)`. */
+function encodeCanvas(canvas: HTMLCanvasElement): Promise<string> {
+  return new Promise((resolve) => {
+    if (typeof canvas.toBlob !== 'function') {
+      resolve(canvas.toDataURL('image/png'));
+      return;
+    }
+    canvas.toBlob((blob) => {
+      resolve(blob ? URL.createObjectURL(blob) : canvas.toDataURL('image/png'));
+    }, 'image/png');
+  });
+}
+
+type GroundBuild = { canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D; rnd: () => number };
+
+function startGround(zone: Zone): GroundBuild | null {
   const rows = zone.tiles.length;
   const cols = zone.tiles[0].length;
   const canvas = document.createElement('canvas');
   canvas.width = cols * TILE + (zone.world ? WORLD_BLEED : 0);
   canvas.height = rows * TILE + (zone.world ? WORLD_BLEED_Y : 0);
   const ctx = canvas.getContext('2d');
-  if (!ctx) return '';
-  const rnd = seeded(hashString(zone.id));
-  for (let y = 0; y < rows; y++) {
-    for (let x = 0; x < cols; x++) drawGroundTile(ctx, zone, x, y, rnd);
+  if (!ctx) return null;
+  return { canvas, ctx, rnd: seeded(hashString(zone.id)) };
+}
+
+function groundRows(zone: Zone, build: GroundBuild, y0: number, y1: number): void {
+  const rows = zone.tiles.length;
+  const cols = zone.tiles[0].length;
+  for (let y = y0; y < Math.min(y1, rows); y++) {
+    for (let x = 0; x < cols; x++) drawGroundTile(build.ctx, zone, x, y, build.rnd);
   }
+}
+
+function finishGround(zone: Zone, build: GroundBuild): void {
+  const rows = zone.tiles.length;
+  const cols = zone.tiles[0].length;
+  const ctx = build.ctx;
   // Fill the shear wedge with the zone on the far side of the seam, so the
   // next map continues the same ground instead of a strip of empty stage.
   if (zone.world) {
@@ -1878,7 +1907,18 @@ export function lowPolyZoneImage(zone: Zone): string {
     }
   }
   if (STARTER_GROUND.has(zone.id)) drawSurfaceEdges(ctx, zone);
-  const image = canvas.toDataURL('image/png');
+}
+
+/** One cached low-poly ground board per zone, at 64 px per tile. */
+export function lowPolyZoneImage(zone: Zone): string {
+  const cached = mapCache.get(zone.id);
+  if (cached) return cached;
+  const build = startGround(zone);
+  if (!build) return '';
+  const rows = zone.tiles.length;
+  groundRows(zone, build, 0, rows);
+  finishGround(zone, build);
+  const image = build.canvas.toDataURL('image/png');
   mapCache.set(zone.id, image);
   return image;
 }
@@ -1889,6 +1929,31 @@ export interface TallRow {
 }
 
 const tallCache = new Map<string, TallRow[]>();
+
+function buildTallRow(zone: Zone, cols: number, y: number, rnd: () => number): HTMLCanvasElement | null {
+  const canvas = document.createElement('canvas');
+  canvas.width = cols * TILE + TALL_PAD * 2;
+  canvas.height = TALL_HEIGHT;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  // Padding on both sides keeps a tall canopy on the west edge from being
+  // clipped when the oblique camera shears it left.
+  ctx.translate(TALL_PAD, 0);
+  let drew = false;
+  for (let x = 0; x < cols; x++) {
+    const baseY = TALL_TOP - terrainHeight(zone, x, y);
+    // The ground plane is squashed on screen; stretch the strip about each
+    // tile's base by the same factor so trees and roofs keep their true
+    // height instead of shrinking with the depth compression.
+    ctx.save();
+    ctx.translate(0, baseY);
+    ctx.scale(1, 1 / GROUND_DEPTH);
+    ctx.translate(0, -baseY);
+    if (drawTallTile(ctx, zone, x, y, baseY, rnd)) drew = true;
+    ctx.restore();
+  }
+  return drew ? canvas : null;
+}
 
 /**
  * Trees, rocks and buildings live in their own strip per map row so the world
@@ -1904,31 +1969,54 @@ export function lowPolyTallRows(zone: Zone): TallRow[] {
   const result: TallRow[] = [];
   const rnd = seeded(hashString(`${zone.id}:tall`));
   for (let y = 0; y < rows; y++) {
-    const canvas = document.createElement('canvas');
-    canvas.width = cols * TILE + TALL_PAD * 2;
-    canvas.height = TALL_HEIGHT;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) continue;
-    // Padding on both sides keeps a tall canopy on the west edge from being
-    // clipped when the oblique camera shears it left.
-    ctx.translate(TALL_PAD, 0);
-    let drew = false;
-    for (let x = 0; x < cols; x++) {
-      const baseY = TALL_TOP - terrainHeight(zone, x, y);
-      // The ground plane is squashed on screen; stretch the strip about each
-      // tile's base by the same factor so trees and roofs keep their true
-      // height instead of shrinking with the depth compression.
-      ctx.save();
-      ctx.translate(0, baseY);
-      ctx.scale(1, 1 / GROUND_DEPTH);
-      ctx.translate(0, -baseY);
-      if (drawTallTile(ctx, zone, x, y, baseY, rnd)) drew = true;
-      ctx.restore();
-    }
-    if (drew) result.push({ y, url: canvas.toDataURL('image/png') });
+    const canvas = buildTallRow(zone, cols, y, rnd);
+    if (canvas) result.push({ y, url: canvas.toDataURL('image/png') });
   }
   tallCache.set(zone.id, result);
   return result;
+}
+
+/**
+ * Bake one outdoor zone in small idle slices: a few ground rows per slice,
+ * then one tall strip per slice, with each PNG encoded asynchronously into a
+ * blob URL. The result is the exact same board the synchronous path builds,
+ * cached under the same keys, so entering the zone is a cache hit instead of a
+ * long canvas paint plus PNG encode on the entry frame.
+ */
+export async function prewarmLowPolyZone(zone: Zone, idle: IdleSlice): Promise<void> {
+  if (!zone.world) return;
+  if (!mapCache.has(zone.id)) {
+    const build = startGround(zone);
+    if (build) {
+      const rows = zone.tiles.length;
+      const band = 1;
+      for (let y = 0; y < rows && !mapCache.has(zone.id); y += band) {
+        groundRows(zone, build, y, y + band);
+        if (y + band < rows) await idle();
+      }
+      if (!mapCache.has(zone.id)) {
+        finishGround(zone, build);
+        const url = await encodeCanvas(build.canvas);
+        if (!mapCache.has(zone.id)) mapCache.set(zone.id, url);
+      }
+    }
+  }
+  if (!tallCache.has(zone.id)) {
+    const rows = zone.tiles.length;
+    const cols = zone.tiles[0].length;
+    const result: TallRow[] = [];
+    const rnd = seeded(hashString(`${zone.id}:tall`));
+    for (let y = 0; y < rows && !tallCache.has(zone.id); y++) {
+      const canvas = buildTallRow(zone, cols, y, rnd);
+      if (!canvas) continue;
+      await idle();
+      if (tallCache.has(zone.id)) return;
+      const url = await encodeCanvas(canvas);
+      result.push({ y, url });
+      if (y % 2 === 1) await idle();
+    }
+    if (!tallCache.has(zone.id)) tallCache.set(zone.id, result);
+  }
 }
 
 export const WORLD_TALL_TOP = TALL_TOP;
