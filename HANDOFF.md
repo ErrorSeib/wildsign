@@ -1,42 +1,92 @@
 # Handoff
 
-Updated 2026-12-16 (main v0.76.293; **Pass 63: HAND Long Road sitting on installed 0.76.293 for 42m58s
-(14:46:22→15:29:20Z, includes a 2m relaunch to re-check the Mender Ash heal save): healed first at
-Mender Thorne, won the aim "Win 10 wild battles after the credits" with 8 wild KOs in Thornhollow
-orchard grass (2→10, aims 2/6→3/6), won Lissen ordinary rematch tier 3 of 5 (+₽1066) and Coyle
-Warden/rule rematch tier 2 of 5 after healing at Mender Ash (+₽1530, Wildsign Lv45); 7 full-HP Field
-Orbs all cracked on wild Ashwarden Lv42 (no catch, orbs 7→0, caught 15/151); final journal 3/6 aims,
-19 recorded, ✓ Fight any trainer again 3, ✓ ladder 5/5 ✓, ✓ wild wins 10, trainers 11/84, guide
-15/151, highest Lv45, ₽33377; 0 losses, 2 faints; 1 Task View overlay episode (15:19:10–15:19:37Z, two
-clicks eaten); no Wildsign fault, no code change, no 0.76.294**. Pass 62's record is below. Read
-`AGENTS.md` first, then `ROADMAP.md`.
-
-# Handoff
-
-Updated 2026-12-16 (main v0.76.294; **Pass 64: HAND Long Road sitting on installed 0.76.293 for 29m38s
-(15:32:01→16:01:39Z): bought 15 Field Orbs + 5 Salve at Highfen (₽33377→31727), walked Moor Road gate
-to gate (quiet, no encounters), caught Warblewing Lv45 on the first Field Orb (guide 15/151→16/151),
-won Lissen ordinary rematch tier 4 of 5 (+₽1248), Coyle tier 3 of 5 after Mender Ash (+₽1845,
-Wildsign Lv46), and Thane tier 1 of 5 after Mender Thorne (+₽756); final journal 3/6 aims, 16 recorded,
-✓ Fight any trainer again 4, trainers 11/84, guide 16/151, highest Lv46, ₽35886; 0 losses, 0 faints;
-1 Task View overlay episode at start; **heal-save fault real and fixed in 0.76.294** (`src/game/store.ts`
-mender branch now calls `saveGame()`); **guide total is 151** (191 was a pixel-font misread of 151; 155
-includes 4 legendaries); eight gates PASS; installer + portable repackaged**. Pass 63's record is
+Updated 2026-12-16 (main v0.76.295; **Pass 66: HAND sitting on installed 0.76.295.0 for 36m30s
+(17:29:52→18:06:22Z). Healed poison at Mender Thorne (save wrote at once: 141/141/154/141/198/123,
+no status); bought 20 Field Orbs + 3 Salves (₽40428→₽38778; buy-save fix confirmed by hand: first orb
+saved at once, last purchase saved while shop still open); won Thane rematch tier 3 of 5 (+₽1148,
+`rematch_thane=3`; Unsealing was weak vs Thistlevine, Skyfall did the work; Wildsign left poisoned
+36/198); healed at Mender Ash; won Coyle rematch tier 5 of 5 (+₽2475, `rematch_coyle=5`, Coyle ladder
+complete; lead Briarwold Lv46 learned Root Quake, Wildsign stayed Lv47 165/198); final journal 3/6
+aims, 16 recorded, Fight any trainer again 4, trainers 11/84, guide 16/151, highest Lv47, ₽42401;
+caught wild Vinesque Lv44 in Thornhollow grass on the 3rd Field Orb (17 left) — Vinesque was already
+registered, so guide stayed 16/151; box 9. Full-HP Field Orb rate on Vinesque-type = 23.53%, not
+17%; Pass 65's 14 straight misses ≈2.4%. No Wildsign fault; 0 Task View overlay episodes; focus
+click needed after Continue/capture. No code change, version bump or repackage.** Pass 65's record is
 below. Read `AGENTS.md` first, then `ROADMAP.md`.
 
-# Handoff
+## Pass 66 — HAND Long Road sitting on installed 0.76.295.0 (36m30s; Thane tier 3, Coyle tier 5 of 5; Vinesque caught in 3 orbs)
 
-Updated 2026-12-16 (main v0.76.295; **Pass 65: installed app switched to the 0.76.294 fix and
-proved by hand (heal at Mender Thorne 105/194, close without moving, relaunch: 194/194 kept); buy()
-now saves at once, fixed with an engine test that failed before (save money 463, salve 2) and passed
-after (smoke 973); 0.76.295 gated, merged, packaged and installed over pass64-installed (desktop
-shortcut). HAND sitting 33m16s (16:51:09→17:24:25Z): won Thane tier 2 of 5 (+₽952), Lissen tier 5
-of 5 (+₽1430, ladder complete), Coyle tier 4 of 5 (+₽2160, Wildsign Lv47); final journal 3/6 aims,
-16 recorded, Fight any trainer again 4, trainers 11/84, guide 16/151, highest Lv47, ₽40428; 14 Field
-Orbs all cracked on wild Vinesque Lv44 in Thornhollow grass, got away, orbs 14→0, no catch (bad luck,
-P≈7.4%, not a fault); 3 Task View overlay episodes at Continue clicks; 0 losses, 0 faints; stopped
-Thornhollow (23,9) with Wildsign 24/198 poison and lead Briarwold 63/141 poison**. Pass 64's record is
-below. Read `AGENTS.md` first, then `ROADMAP.md`.
+- **Label: HAND.** `C:\work\release\pass64-installed\Wildsign.exe` **0.76.295.0** (desktop shortcut
+  target), same profile, PID 6048, `1296×728` at `35,0,1331,728`. Real keyboard/mouse only via
+  `.perf-play/pass57-input.ps1`; no bot/bridge/devtools/save edits. Start save: Thornhollow `(23,9)`
+  right, ₽40428, Wildsign 24/198 poison, lead Briarwold 63/141 poison, second Briarwold 42/141,
+  Mossheart 154/154, third Briarwold 141/141, Marshwake 123/123, Field Orbs 0, Salve 5, Warden Seal 3,
+  guide 16/151, trainers 11/84, aims 3/6, `rematch_lissen=5`, `rematch_coyle=4`, `rematch_thane=2`,
+  `rematch_sable=5`, `postgameWins=10`. Log `shots/ux/pass66-longroad.md`; frames `shots/ux/pass66-*.png`;
+  desktop sheet `Wildsign long road hand 7.png`. **Wall clock:** launch 17:29:52, Continue 17:30:02,
+  **clean stop 18:06:22 = 36m30s** (inside 30–40 min).
+- **Start journal (17:24:06 from Pass 65):** 3/6 aims, 16 recorded, Fight any trainer again 4, ladder
+  5/5, wild wins 10, trainers 11/84, guide 16/151, highest Lv47/100, ₽40428, 8/8 sigils, caught
+  16/151, seen 37.
+- **Heal at Mender Thorne (19,9):** walked (23,9)→(23,13)→(19,13)→(19,10) facing up; Space; 2 dialog
+  lines closed. Poison cleared; save written at once (`savedAt 17:31:45Z`, pos 19,10 up): **141/141,
+  141/141, 154/154, 141/141, 198/198, 123/123**, no status. Frame `pass66-06-healed.png`.
+- **Shop (10,9) Cider-man:** opened from (10,10) facing up. Bought **20 Field Orbs** (₽1200) and
+  **3 Salves** (₽450): ₽40428→**₽38778**; bag Field Orbs 20, Salve 8, Warden Seal 3. **Buy save proven
+  by hand:** first orb saved at once (17:33:25Z, ₽40368, `field_orb:1`); last purchase saved while shop
+  open (17:34:52Z, ₽38778, `field_orb:20`, `salve:8`). Frame `pass66-10-shop-bought.png`.
+- **Thane rematch tier 3 of 5 WON** 17:37:47–17:40:57 at (15,12): Motes Verdant/Gloom ×1.5. Lead
+  Briarwold → Wildsign Lv47. **Unsealing glanced 38 not very effective** (wrong choice); Thistlevine
+  Sap Siphon 13 + **poison** (160/198). **Skyfall glancing 98 super effective KO Thistlevine**;
+  Warblewing: Skyfall missed (Cyclone Cut 39 →93/198), **Skyfall glancing 73**, Cyclone Cut 39
+  (36/198 after poison), **Skyfall KO Warblewing**. WON, Rematch 3 of 5, **+₽1148**,
+  `rematch_thane=3`; Wildsign left **36/198 poison**. **Journal 17:41:20:** 3/6 aims, 16 recorded,
+  Fight any trainer again **4**, trainers **11/84**, guide **16/151**, Lv47, **₽39926**; 8/8; TIME
+  6:02; caught 16/151; seen 37. No trainer flag added by rematch.
+- **Foundry Yard heal at Mender Ash (23,12)** 17:50:08–17:50:35 from (22,12) facing right (3 lines).
+  Save written at once: party full **141/141, 141/141, 154/154, 141/141, 198/198, 123/123**, no poison.
+  Frame `pass66-35-ash-heal.png`.
+- **Coyle rematch tier 5 of 5 WON** 17:51:53–17:54:07 at (14,9), talked from (14,10) up; Ashfall.
+  Lead Briarwold → Wildsign Lv47 (165/198 after Furnace Roar 33). **Hollow Requiem 146 super
+  effective glancing KO Slagmaw**; **Hollow Requiem 148 super effective glancing KO Charhide**;
+  **Hollow Requiem KO Ashwarden**. WON, Rematch **5 of 5**, **+₽2475**, `rematch_coyle=5` — **Coyle
+  ladder complete**; lead Briarwold **Lv46** learned **Root Quake** (forgot Sprout Tap) 144/144;
+  Marshwake Lv45 126/126; Wildsign Lv47 165/198. **Journal 17:56:22:** 3/6 aims, 16 recorded, Fight
+  any trainer again **4**, ladder 5/5, trainers **11/84**, guide **16/151**, highest Lv47, **₽42401**;
+  8/8; TIME 7:07; caught 16/151; seen 37. Frames `pass66-43-coyle-turn3.png`, `pass66-47-journal-coyle.png`.
+- **Catch try: Vinesque Lv44 caught on the 3rd Field Orb** in Thornhollow right orchard grass
+  `(23,9)` 18:03:00. Lead Briarwold 141/141. Orb1 cracked (Vine Snap 24 →117/141); orb2 cracked
+  (Spore Cloud poison →100/141); **orb3: GOTCHA! "Vinesque was caught." "Vinesque was sent to the
+  box."** Field Orbs **20→17**. **Not a new guide species:** Vinesque (id 13) was already among the 20
+  caught ids, so journal/badge stayed **16/151**, no survey reward; box grew to 9 with Vinesque Lv44.
+  Stopped catching: the other Thornhollow grass species are also already registered. Frame
+  `pass66-61-orb3.png`.
+- **Per-orb catch rate (engine `catchChance`, checked via tsx):** Vinesque `catchRate 180`, Field Orb
+  power 1, no status: **full HP 23.53%** per orb; 50% HP 46.82%; 10% HP 65.83%. Chance to catch by 3rd
+  full-HP throw ≈55.2%. Pass 65's 14 straight full-HP misses ≈**2.4%** likely (0.765^14), not 7.4%.
+  Weakening the target first roughly doubles the rate at half HP.
+- **Final journal 18:05:42 after catch:** 3 of 6 aims done · 16 recorded; ✓ Fight any trainer again **4**;
+  ✓ Climb one rematch ladder to tier 5 **5/5**; Raise a partner to Lv.100 (no); ✓ Win 10 wild battles
+  after credits **10**; Beat every trainer on the road **11/84**; Complete the field guide **16/151**;
+  SIGILS 8/8; TIME 7:11; CAUGHT **16/151**; SEEN 37; KEEPERS 3/3; WARDENS 7; HIGHEST LV **47/100**;
+  **₽42401**.
+- **Stop state 18:06:22Z:** Thornhollow `(23,9)` facing down in right orchard grass, journal closed,
+  no battle, app closed cleanly. Save: ₽**42401**; party **Lv45 Briarwold 100/141 poison**, Lv45
+  Briarwold 141/141, Lv45 Mossheart 154/154, **Lv46 Briarwold 144/144**, Lv47 Wildsign 165/198, Lv45
+  Marshwake 126/126; bag **Field Orb 17**, **Salve 8**, Warden Seal 3; caught 20 ids / seen 37; box 9;
+  `rematch_thane=3`, `rematch_coyle=5`, `rematch_lissen=5`, `rematch_sable=5`, `postgameWins=10`,
+  `creditsSeen=true`.
+- **Input/faults:** **Wildsign faults: none.** No crash, art/text error, save loss or stuck state; heal
+  and buy saves wrote at once. **External Task View overlay episodes: 0** (Continue matched
+  `FG_START=14418928 APP=14418928`). Focus/input quirk (helper timing, external): first movement
+  batch after Continue and after captures dropped keys while foreground matched; one click at
+  `(700,300)` restored input; same-direction batches lost 1–3 taps, checked by save position. Save
+  reads can lag a few seconds (LevelDB flush) and straight movement saves only on a turn/action.
+  No Wildsign-eaten click confirmed. **No code change, no version bump, no repackage.**
+- **Next first action:** heal at Mender Thorne `(19,9)` (lead Briarwold poisoned), then take **Thane
+  rematch tier 4 of 5** at `(15,12)`. Coyle and Lissen ladders are complete (5/5). For a new guide
+  species, go to another zone's grass with the 17 Field Orbs and weaken the target before throwing
+  (full HP 23.5%, 50% HP 46.8% on a Vinesque-type rate).
 
 ## Pass 65 — 0.76.295 buy-save fix, heal-save proof by hand, HAND Long Road sitting (33m16s; Lissen ladder complete, Thane tier 2, Coyle tier 4; no catch)
 
