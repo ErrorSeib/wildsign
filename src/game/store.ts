@@ -665,6 +665,7 @@ export class Game {
     }
     this.s.money -= item.price;
     this.giveItem(id, 1);
+    this.saveGame();
     this.showToast(`Bought ${item.name}.`);
   }
 
