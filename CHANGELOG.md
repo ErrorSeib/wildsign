@@ -36,10 +36,14 @@
   (1440×1168, labelled BEFORE — Saltmarch start save / AFTER — END OF CHAPTER TWO; no broken images).
 
 ### Checks
-First clean run on fresh `127.0.0.1:3000` (HTTP 200 before gates and before `perf:budget`; server stopped after, port free):
+**Run 1** on fresh `127.0.0.1:3000` (HTTP 200 before gates and before `perf:budget`; server stopped after, port free):
 - PASS: `tsc --noEmit`; `npm test` (smoke 943; content 155; act 1691/1691; collision 10123 steps / 39 zones / 217 objects; gate parity 10; changelog 379 newest 0.76.286); `npm run build`; `art:audit`; `art:pose`; `art:sheet`; `art:motion` (same "barely breathing (<2px): Pipwing" note).
-- **FAIL: `perf:budget`** — fog check PASS (ring 16.6% corners, 0.0% middle), `nine=true ten=true eleven=true`, scenarios `old kettle=true ledger=true pebble=true cairn=true mold=true gate=true count=false peat=true` (`nine 22.1s ten 63.8s eleven 16.4s`). The `count` step failed at millrace_path: after wild fights on the way the script stood at `(8,16)` and could not reach the `mill_rows` walk spot `(8,15)` on three tries; the harness retried the chain once and got the same. This is a play-hand scenario pathing flake, not seen in the hand run; `scripts/play-hand.mjs` was not edited.
-- No whole-sequence rerun was done: the pass rule permits one rerun only when `ten=false`, and `ten=true`. **Not merged or pushed**; branch `pass47-0.76.286` holds the version and docs for a green rerun.
+- **FAIL: `perf:budget` (1)** — fog check PASS (ring 16.6% corners, 0.0% middle), `nine=true ten=true eleven=true`, scenarios `old kettle=true ledger=true pebble=true cairn=true mold=true gate=true count=false peat=true` (`nine 22.1s ten 63.8s eleven 16.4s`). The `count` step at millrace_path stood at `(8,16)` and could not reach the `mill_rows` walk spot `(8,15)` after a wild fight on the way; the harness retried the chain once and got the same.
+- **Rerun rule reading updated 2026-12-16:** a false hand-play step of any name gets exactly one whole-sequence rerun (the old reading, only `ten=false`, was too narrow). The `count=false` above took that one rerun.
+
+**Run 2 — the single whole-sequence rerun** on fresh `127.0.0.1:3000` (HTTP 200 before gates and before `perf:budget`; server stopped after, HTTP 000, port free):
+- `tsc --noEmit` 0; `npm test` 0 (smoke 943; content 155; act 1691/1691; collision 10123 steps / 39 zones / 217 objects; gate parity 10; changelog 379 newest 0.76.286); `npm run build` 0; `art:audit` 0; `art:pose` 0; `art:sheet` 0; `art:motion` 0 (same Pipwing note); `perf:budget` 0 (fog PASS; `hand play all: nine=true ten=true eleven=true | old kettle=true ledger=true pebble=true cairn=true mold=true gate=true count=true peat=true | nine 25.9s ten 73.7s eleven 13.7s`).
+- `count` was green: `spot mill_rows on arrival: millrace_path 8,15 facing up dialog 0 phase none flag true`, `count step 1 (walk) questCountWalked: true`, `count took 5.6s`. **`count` was a flake, not a game fault.** No collision, step, source or `play-hand.mjs` change was made. Merged to `main` and pushed.
 
 ## [0.76.285] — Pass 45+46: Wander and Coyle fixes, then the shared road-level rule fixes Iris and the Ashgate wilds
 

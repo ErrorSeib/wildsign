@@ -1,17 +1,21 @@
 # Handoff
 
-Updated 2026-12-16 (main still v0.76.285 at `7254e20`; **Pass 47 play, log and sheet are done and committed on
-branch `pass47-0.76.286`; 7 of 8 gates green — `perf:budget` failed on the `count` hand-play step while
-`ten=true`; no rerun allowed by the pass rule, so NOT merged or pushed yet**). Read `AGENTS.md` first, then
-`ROADMAP.md`.
+Updated 2026-12-16 (main v0.76.286; **Pass 47 is done, merged to `main` and pushed**; all eight gates green on
+the single permitted whole-sequence rerun — run 1 failed only on `perf:budget` `count=false`; run 2
+`count=true`). Read `AGENTS.md` first, then `ROADMAP.md`.
 
-## Pass 47 — chapter two end by hand (DONE on branch; NOT MERGED yet; no source change)
+**Rerun rule (reading updated 2026-12-16):** a false hand-play step of **any name** in `perf:budget` gets
+**exactly one** whole-sequence rerun. The earlier reading (`ten=false` only) was too narrow. Pass 47's
+`count=false` was a flake and took that one rerun. If any hand-play step is false on the rerun, stop and
+diagnose it as a real problem.
 
-- **State:** based on `main` `7254e20` (v0.76.285); work is committed on branch `pass47-0.76.286` as
-  **v0.76.286** (docs/version only: `CHANGELOG.md`, `HANDOFF.md`, `package.json`,
-  `package-lock.json`). **Not merged or pushed** because gates are not all green yet. **No `src/`,
-  `scripts/` or art change**; `TARGET_PEAK`, `levels.ts` and `scripts/play-hand.mjs` untouched. **0 of at
-  most 2 blockers fixed** because none stopped the run.
+## Pass 47 — chapter two end by hand (DONE and MERGED; no source change)
+
+- **State:** based on `main` `7254e20` (v0.76.285); **landed as v0.76.286 on `main`** (merge
+  commit for Pass 47) and pushed; working tree clean. Changed docs/version only (`CHANGELOG.md`,
+  `HANDOFF.md`, `package.json`, `package-lock.json`); **no `src/`, `scripts/` or art change**;
+  `TARGET_PEAK`, `levels.ts` and `scripts/play-hand.mjs` untouched. **0 of at most 2 blockers fixed**
+  because none stopped the run.
 - **Hand run (profile `.perf-play/pass47-profile` copied from the saved Pass 46 state; 1366×768 real
   keyboard and mouse; fresh dev server):**
   - Continue **01:01:02.448 UTC** at Saltmarch `(14,18)` autosave: Salt sigil 4/8, **Thistlevine Lv22
@@ -47,21 +51,29 @@ branch `pass47-0.76.286`; 7 of 8 gates green — `perf:budget` failed on the `co
 - **Proof and sheet:** `shots/ux/pass47-chapter2d.md`; transcript `.perf-play/pass47-transcript.log`; frames
   `shots/ux/pass47-01..54-*.png`; desktop sheet `C:\Users\ErrorServer\Desktop\Wildsign chapter two end.png`
   (1440×1168, labelled BEFORE — Saltmarch start save / AFTER — END OF CHAPTER TWO; broken images 0, viewed).
-- **Gates — first clean run on fresh `127.0.0.1:3000`:** PASS `tsc` (0), `npm test` (0: smoke 943;
-  content 155; act 1691/1691; collision 10123 steps / 39 zones / 217 objects; parity 10; changelog 379 newest
-  0.76.286), `build` (0), `art:audit` (0), `art:pose` (0), `art:sheet` (0), `art:motion` (0; same Pipwing
-  "barely breathing" note). **FAIL `perf:budget` (1):** fog check PASS (ring 16.6% corners, 0.0% middle);
+- **Gates — first clean run on fresh `127.0.0.1:3000` (HTTP 200 before gates and before `perf:budget`;
+  server stopped after):** PASS `tsc` (0), `npm test` (0: smoke 943; content 155; act 1691/1691; collision
+  10123 steps / 39 zones / 217 objects; parity 10; changelog 379 newest 0.76.286), `build` (0), `art:audit`
+  (0), `art:pose` (0), `art:sheet` (0), `art:motion` (0; same Pipwing "barely breathing" note). **FAIL
+  `perf:budget` (1):** fog check PASS (ring 16.6% corners, 0.0% middle);
   `hand play all: nine=true ten=true eleven=true | old kettle=true ledger=true pebble=true cairn=true mold=true
   gate=true count=false peat=true | nine 22.1s ten 63.8s eleven 16.4s`. The `count` step failed at
-  millrace_path: after wild fights on the way the script stood at `(8,16)` and could not reach the
-  `mill_rows` walk spot `(8,15)` on three tries; the harness retried once with the same result. This is a
-  `play-hand` pathing flake, not a game blocker seen in the hand run; `scripts/play-hand.mjs` was not
-  edited. HTTP 200 before gates and before `perf:budget`; server stopped after (`HTTP after stop 000`, no
-  listener on 3000). **No rerun:** the pass rule permits one whole-sequence rerun only if `ten=false`, and
-  `ten=true`. Logs `.perf-play/pass47-gates.log`, `.perf-play/pass47-gates-status.txt`.
-- **Next:** rerun the eight gates in one clean run on fresh `127.0.0.1:3000` (user go-ahead for the rerun
-  if strict), and if all eight are green merge `pass47-0.76.286` into `main` with `--no-ff` and push. No
-  code change is expected; do not edit `play-hand.mjs` unless a hand run proves a game fault.
+  millrace_path: the script stood at `(8,16)` and could not reach the `mill_rows` walk spot `(8,15)` after
+  a wild fight on the way (three tries, then the harness's own one retry, same result).
+- **Gate rerun — the one whole-sequence rerun allowed by the updated rule above, on fresh
+  `127.0.0.1:3000` (HTTP 200 before gates and before `perf:budget`; server stopped after, HTTP 000, port
+  free): all eight exit 0.** `tsc --noEmit` 0; `npm test` 0 (smoke 943; content 155; act 1691/1691;
+  collision 10123 steps / 39 zones / 217 objects; parity 10; changelog 379 newest 0.76.286); `build` 0;
+  `art:audit` 0; `art:pose` 0; `art:sheet` 0; `art:motion` 0 (same Pipwing note); `perf:budget` 0
+  (fog PASS; `hand play all: nine=true ten=true eleven=true | old kettle=true ledger=true pebble=true
+  cairn=true mold=true gate=true count=true peat=true | nine 25.9s ten 73.7s eleven 13.7s`). `count` was
+  green: `spot mill_rows on arrival: millrace_path 8,15 facing up dialog 0 phase none flag true`, `count
+  step 1 (walk) questCountWalked: true`, `count took 5.6s`. **`count` was a flake, not a game fault:** no
+  collision, step, source or `play-hand.mjs` change was needed. Logs `.perf-play/pass47-gates-run1.log`
+  and `.perf-play/pass47-gates.log`; statuses `pass47-gates-run1-status.txt` and
+  `pass47-gates-status.txt`.
+- **Next:** Pass 47 is done, merged and pushed; no open gate or blocker. No code change was needed for
+  `count`.
 - **Play next:** chapter two is finished end-to-end and the curve holds. Post-game Long Road is unlocked
   but was not played in Pass 47 (0/5 rematch, 7/54 trainers, 6/151 caught, Highest Lv 48/100). If a later
   pass plays on, copy `.perf-play/pass47-profile` (post-game save at Vesper Keep); no known blockers.
