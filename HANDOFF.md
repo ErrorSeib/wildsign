@@ -1,9 +1,47 @@
 # Handoff
 
-Updated 2026-12-16 (main v0.76.292; **Pass 57: HAND run on installed 0.76.292, fresh profile — PARTIAL at the
-110-minute limit; title → Sunder 50m24s; 16 fights (2 wins, 4 catches, 1 loss to Wild Hush Lv16, 9 fled);
-1 Wildsign eaten-input fault (creator name field had no focus after New game); no code change, no gates, no
-repackage**. Pass 56's release record is below. Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-16 (main v0.76.293; **Pass 58: creator-name focus fixed and released as 0.76.293; HAND run
+from the Pass 57 save — end of chapter one reached at 45m52s, chapter two PARTIAL at Thornhollow/Bram at
+the 110-minute limit; credits not reached; 0 Wildsign eaten-input faults; 7 trainer wins, 2 catches, 0
+losses, 3 flees**. Pass 57's record is below. Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Pass 58 — HAND run from the Pass 57 save on installed 0.76.293 (chapter one done; chapter two PARTIAL)
+
+- **Label: HAND.** Installed `C:\work\release\pass58-installed\Wildsign.exe` (`0.76.293.0`, PID 5500), same
+  Pass 57 profile. OS keyboard/mouse only via `.perf-play/pass57-input.ps1`; no bridge/bot/devtools/save edits.
+  Log `shots/ux/pass58-hand.md`; screenshots `shots/ux/pass58-*.png`; desktop sheet `Wildsign hand run 3.png`.
+- **Code changed — 0.76.293:** `src/ui/CharacterCreator.tsx` name field takes focus when the creator card
+  opens (typing works on the first press; Tab reaches it; Pass 56 fixes untouched), plus
+  `tests/browser/creator-focus.spec.ts`, version, CHANGELOG, `docs/releases/0.76.293.md`. Proof twice:
+  (a) `tests/browser/creator-focus.spec.ts` passed; (b) HAND on installed 0.76.293 fresh profile typed
+  `Pass58` with no click. All eight gates green in ONE clean run (`.perf-play/pass58-gates.log`), merged to
+  `main` and pushed, packaged to `C:\work\release\0.76.293-release\` and Desktop `Wildsign release 0.76.293`
+  (Setup/Portable/README SHA-256 identical in both), installed `0.76.293.0`, Portable launched once.
+- **Hush numbers (no balance change):** Slagmoor Road live band 11–14; Hush keeper Lv16 HP64 ATK45 DEF38
+  SPD43 catchRate 60; full-HP Field Orb chance 7.84%, expected 12.75 orbs, P(13 failures) 34.6% — normal
+  chance, no rate bug (poisoned 11.76%, expected 8.5, P 19.65%). Hollow Requiem 27 into Spriglet Lv7 (super
+  effective), 19–21 into Sunder Lv13; Umbral Claw 18 into Sunder; Lv3/Lv4/Lv7 one-shot, Lv13 about 2–3
+  hits. A Lv16 wild Hush can wipe that party in one unbroken fight without a heal; band/formula correct.
+- **Wall clock (UTC):** Continue 10:59:08; **end of chapter one 11:45:00 = 45m52s** (Cassiel Keep, 3 Warden
+  Seals); Bellwether 11:47:10; stopped cleanly **12:11:25** mid-battle with Bram (Thornhollow) — chapter two
+  start → credits **NOT reached** (24m15s in chapter two). Total from Continue 1h12m17s; Pass 58 session
+  ~10:26 → 12:11:25 inside the 110-minute limit.
+- **Fights since Continue: 12 completed — 7 wins, 2 catches, 0 losses, 3 fled; 1 unfinished (Bram).** Wins:
+  Coyle (Foundry sigil), Nell optional (Bellwether), Iris (Bell sigil), Odo (Salt sigil), Tace (Copper
+  sigil), Maud (Fen sigil), Thane optional (Thornhollow). Catches: Hush Lv16 via KO settlement, Wander Lv16
+  with 5th Field Orb while asleep (to box). Fled: Thistlevine Lv16, Swoopclaw Lv13, Hollowling Lv20. Losses:
+  none; blackouts none; 2 faints (Spriglet Lv9, Spriglet Lv7 in the two fled wild fights). Money at stop
+  ₽7518; 6/8 sigils; bag Field Orb ×7, Warden Seal ×3; party Briarwold 32, Loamling 31, Loamling 31,
+  Thistlevine 33, Wildsign 39 (burned, 112/166, only Fault Line has PP). **Not done:** Bram, Vesper Keep,
+  Provost, Keep Sigil, END OF CHAPTER TWO, credits.
+- **Input/focus count:** **Wildsign eaten-input faults 0**; no window focus loss in this continuation
+  (`FG MATCH=True` every call); external overlay losses 0 in this continuation (earlier Pass 58 TaskView
+  losses were external). Six timing re-clicks (choice row highlighted on first click after Odo and Thane,
+  two battle-menu clicks before the panel opened, one while text was still on screen) needed a second click
+  and worked; operator wrong-y Continue click once; extra Space reopened Nell/Thane dialogs (both won).
+- **Next:** Continue from profile at Thornhollow `(19,13)` before Bram; heal at Mender Thorne and restore
+  Wildsign PP; beat Bram (Thorn sigil 7/8), enter Vesper Keep, heal, beat Provost Aurel Vane (sealed bag,
+  6 mons Lv24–30), Keep Sigil 8/8, read END OF CHAPTER TWO and credits; record chapter-two wall clock.
 
 ## Pass 57 — HAND run on installed 0.76.292, fresh profile (PARTIAL, no code change)
 
