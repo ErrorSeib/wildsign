@@ -320,4 +320,4 @@ HTTP 200 before gates and before `perf:budget`; HTTP 000 after stop; port free):
 (smoke 972; content 155 species = 151 guide + 4 keepers / 84 families; act 1691/1691; collision 10123
 steps / 39 zones / 217 objects; gate parity 10; changelog 387 newest 0.76.294); build 0; art:audit 0;
 art:pose 0; art:sheet 0; perf:budget 0 (fog PASS ring 16.6% corners / 0.0% middle; hand play all true,
-nine 26.3s ten 71.2s eleven 19.8s); art:motion 0. No rerun. PACKAGE_RESULT_PENDING
+nine 26.3s ten 71.2s eleven 19.8s); art:motion 0. No rerun. Feature `10ac81a` merged `--no-ff` to main `f2d09cc`, pushed. `npm run package:win` exit 0: Setup 122,798,854 B sha256 `d6bc1b49...d479`; Portable 111,811,998 B sha256 `73f1e238...17b2`; copied with README to `C:/work/release/0.76.294-release/` and Desktop `Wildsign release 0.76.294`; hashes matched. Portable launched (PID 8164, title Wildsign); installer exit 0, fresh `C:/work/release/pass64-installed/Wildsign.exe` version 0.76.294.0. Log `shots/ux/pass64-longroad.md`; desktop sheet `C:/Users/ErrorServer/Desktop/Wildsign long road hand 5.png` (viewed, 9 frames, 0 broken).
