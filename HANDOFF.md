@@ -1,27 +1,86 @@
 # Handoff
 
-Updated 2026-12-16 (main v0.76.295; **Pass 70: HAND sitting on installed 0.76.295.0 for 31m50s
-(launch 20:23:08Z; first clean close 20:52:55 = 29m45s, under the 30-min floor, so the same build was
-relaunched 20:53:07 and played on; final clean close 20:54:57.770Z, process gone 20:55:02). Healed at
-Mender Sister Fen, Bellwether (19,9) from (18,9) facing right: party full 144/144, 144/144, 157/157,
-144/144, 202/202, 126/126. Bellwether grass (x2-7, y8-9): wild Fernick Lv45 poisoned with Spore Cloud
-(Bloom Burst 40 -> Briarwold 1/144), caught on the FIRST Field Orb — new guide entry #027, survey
-+₽310, guide 20→21/151, caught ids 24→25, ₽46817, orbs 8→7. Healed again. Wild Breezlet Lv43
-poisoned (Wing Slash 49 -> 95/144); 3 Field Orbs: orb 1 cracked (Cyclone Cut 74 -> 21/144), orb 2
-cracked (Wing Slash 86 -> Briarwold 0/144 fainted), sent Wildsign Lv48 202/202, orb 3 GOTCHA — new
-guide entry #061, survey +₽298, guide 21→22/151, caught ids 25→26, ₽47115, orbs 7→4 (4 spent this
-sitting). Healed a third time. Fled 12 registered encounters with RUN (all got away). Final journal
-3/6 aims, 22 recorded, 22/151, 11/84, Lv48, ₽47115. Pass 69 damage anomaly INVESTIGATED: NOT a code
-fault — source `store.ts` `performMove` and the installed `app.asar` print and subtract the same
-`damage` variable, the card reads `active.hp` directly, and an engine run (`.perf-play/tmp-orb70.ts`,
-wild Chirpet Lv44 Skyfall vs Wildsign Lv48) gave non-crit 34–40, crit 51–60 with printed always ==
-HP lost; the applied −52 was a normal crit, the printed 82 is outside engine range and stays
-unexplained (watch). No crit happened this sitting; every printed number matched the HP change. No
-code change, no test, no version bump, no gates, no repackage. Input: 0 Wildsign faults, 0 external
-Task View overlay episodes (no blur/focus lines in either diag log; DEVICES clicked at its right edge
-(360,388), FIELD ORB row (700,388)). Stop: Bellwether (2,9) up, in grass, party full, no status,
-Field Orbs 4. Next: Highfen grass for Krakenet#45 (w1, Lv21–22) / Driftling (w2).** Pass 69's record
-is below. Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-16 (main v0.76.295; **Pass 71: HAND sitting on installed 0.76.295.0 for 33m13s
+(launch 20:57:45Z, diag boot 20:57:47.463, Continue 20:58:0x, clean close 21:30:58.218Z, process gone
+21:31:02Z, one session). Bought 16 Field Orbs + 2 Salve at Bram's stall, Highfen (10,9): ₽47115 →
+₽45855, Field Orbs 4→20, Salve 8→10. Highfen grass (both patches, x6–11 y12–14 and x18–23 y7–8):
+11 encounters, all but one registered and fled with RUN (Sunbloom 5, Puddlet 2, Vinesque 2,
+Driftling 2); one RUN failed (Vine Snap 14 → Briarwold 130/144). Wild Driftling Lv45 (Gale, rain
+Tide/Frost ×1.5): Spore Cloud poisoned it, Feather Cut 61 devastating → Briarwold 69/144, Root Quake
+not very effective (timing popup STRIKE) to ~44%, Wing Slash 66 devastating → Briarwold 3/144, poison
+chip to ~32%, then **1st Field Orb GOTCHA** — Driftling was ALREADY in the guide, so no new entry and
+no survey pay (caught 26, seen 38 unchanged), Field Orbs 20→19. Healed at Mender Osprey (19,9): party
+full 144/144, 144/144, 157/157, 144/144, 202/202, 126/126. No Krakenet seen. Final journal 3/6 aims,
+22 recorded, 22/151, 11/84, Lv48, ₽45855 (counts unchanged from Pass 70; TIME 9:19→9:33). No critical
+hit this sitting; all printed damage matched the HP card (14, 61, 66). Input: 0 Wildsign faults; 1
+external Task View foreground episode at the Continue click (FG_START=66220 MATCH=False → FG_END
+MATCH=True, click refocused and landed; native log has no blur line). No code change, no test, no
+version bump, no gates, no repackage. Stop: Highfen (20,7) down, in the north grass patch, party
+full, no status, Field Orbs 19, Salve 10. Next: Highfen grass for Krakenet#45 (w1, Lv21–22).**
+Pass 70's record is below. Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Pass 71 — HAND Long Road sitting on installed 0.76.295.0 (33m13s; Highfen: Driftling caught on 1st Field Orb, 16 Field Orbs + 2 Salve bought, Krakenet not yet seen; journal unchanged at 22/151)
+
+- **Label: HAND.** `C:\\work\\release\\pass64-installed\\Wildsign.exe` **0.76.295.0** (desktop shortcut
+  target), same profile; real OS keyboard/mouse only via `.perf-play/pass57-input.ps1`; no
+  bot/bridge/devtools/save edits. PID 1476 HWND 53937142 `1296×728` at `35,0,1331,728`. Log
+  `shots/ux/pass71-longroad.md`; frames `shots/ux/pass71-*.png`; desktop sheet `Wildsign long road
+  hand 12.png`.
+- **Start save (Pass 70 stop):** Bellwether `(2,9)` up, in grass, ₽47115, party Lv46 Briarwold
+  144/144, Lv46 Briarwold 144/144, Lv46 Mossheart 157/157, Lv46 Briarwold 144/144, Lv48 Wildsign
+  202/202, Lv45 Marshwake 126/126, no status; Field Orbs 4, Salve 8, Warden Seal 3; caught ids 26,
+  seen 38; guide 22/151; trainers 11/84; aims 3/6; `rematch_thane=5`, others 5, `postgameWins=10`,
+  `creditsSeen=true`.
+- **Route Bellwether → Highfen:** up col 1 to `(1,2)`, right row 2 to `(14,2)`, up to `(14,0)` warp →
+  Saltmarch `(14,18)`; up col 14 → Saltmarch `(14,0)` warp → Coppervale `(14,18)`; up col 14 →
+  Coppervale `(14,0)` warp → **Highfen `(14,18)`** ~21:05:50. Bellwether start: encounter 1 wild
+  **Fernick Lv45** and encounter 2 wild **Breezlet Lv44** (both registered), RUN got away.
+- **Shop (10,9) Bram's stall:** SPACE facing up from `(10,10)`; **16 Field Orbs + 2 Salve** = ₽1260;
+  money ₽47115→**₽45855**, Field Orbs **4→20**, Salve **8→10**. Saved and confirmed in save.
+- **Highfen grass — DRIFTLING caught on 1st Field Orb (registered).** South patch: encounter 3
+  **Sunbloom Lv45** (first RUN failed, **Vine Snap 14 → Briarwold 130/144**; second RUN got away),
+  encounter 4 **Puddlet Lv45** (fled). North patch: encounter 5 Sunbloom Lv45, 6 Sunbloom Lv46, 7
+  Vinesque Lv45 (fled). **Encounter 8 wild DRIFTLING Lv45** (Gale, rain Tide/Frost ×1.5) 21:19:
+  T1 **Spore Cloud** poisoned it; **Feather Cut 61 "It's devastating!"** → Briarwold 130→**69/144**;
+  T2 **Root Quake** (timing popup → STRIKE `(590,450)`) "not very effective", bar to ~44%; **Wing
+  Slash 66 "It's devastating!"** → Briarwold 69→**3/144**; poison chip to ~32%. **Field Orb 1:
+  "GOTCHA! Driftling was caught." sent to the box.** No "New guide entry", no survey pay (already
+  registered); Field Orbs **20→19**; money stayed ₽45855; caught 26, seen 38 unchanged. Frames
+  `pass71-37`–`45`.
+- **Healed at Mender Osprey (19,9)** from `(19,8)` facing down (one line + close click): save 21:23:47
+  → **144/144, 144/144, 157/157, 144/144, 202/202, 126/126**, pos `(19,8)` down (`pass71-48/49`).
+- **Running fights (north patch):** 9 Vinesque Lv45 (`pass71-50`), 10 Puddlet Lv44 (`pass71-53`), 11
+  Driftling Lv45 (`pass71-55`), 12 Sunbloom Lv44 (`pass71-58`), 13 Sunbloom Lv44 (`pass71-60`) — all
+  RUN → "Got away safely", no damage, no orb. Highfen tally: 11 encounters — Sunbloom 5, Puddlet 2,
+  Vinesque 2, Driftling 2, **Krakenet 0**.
+- **Final journal 21:30:29 (`pass71-63-journal-final.png`):** 3 of 6 aims done · **22 recorded**; ✓
+  Fight any trainer again **4**; ✓ ladder **5/5**; Raise a partner to Lv.100 open; ✓ Win 10 wild
+  battles after the credits **10**; Beat every trainer on the road **11/84**; Complete the field guide
+  **22/151**; SIGILS 8/8; TIME **9:33**; CAUGHT **22/151**; SEEN **38**; KEEPERS 3/3; WARDENS 7;
+  HIGHEST LV **48/100**; **₽45855**. Counts unchanged from Pass 70 (no new species).
+- **Crit watch (Pass 69 anomaly):** no critical hit happened; printed numbers matched the HP card
+  (Vine Snap 14: 144→130; Feather Cut 61: 130→69; Wing Slash 66: 69→3).
+- **Stop state 21:31:02Z (save 21:30:12, `000093.log`):** **Highfen `(20,7)` facing down**, in the
+  north grass patch (x18–23, y7–8), journal closed, clean close at 21:30:58.218 = **33m13s**. Party
+  **Lv46 Briarwold 144/144**, Lv46 Briarwold 144/144, Lv46 Mossheart 157/157, Lv46 Briarwold 144/144,
+  Lv48 Wildsign 202/202, Lv45 Marshwake 126/126; no status. Bag **Field Orb 19**, **Salve 10**,
+  Warden Seal 3. Caught ids 26, seen 38. Flags unchanged (`rematch_thane=5`, `rematch_coyle=5`,
+  `rematch_lissen=5`, `rematch_sable=5`, `postgameWins=10`, `creditsSeen=true`). Orbs bought 16, orbs
+  spent 1, Salve spent 0, money spent ₽1260.
+- **Input/focus:** **0 Wildsign faults; 1 external Task View overlay episode** — the Continue click at
+  20:58:0x: `FG_START=66220 APP=53937142 MATCH=False → FG_END=53937142 MATCH=True` (click refocused
+  and landed). Native log `main-2026-12-16T20-57-47-462Z.log`: boot 20:57:47.463, focus
+  20:57:48.231, closed 21:30:58.218, **no blur line**, no error lines. Helper notes (not game
+  faults): held movement keys move more tiles the longer they are held — 165 ms holds walked the
+  player out of the grass to `(28,7)`; 70 ms taps dropped in bursts; **110 ms hold / 600 ms gap** gave
+  one tile per tap. A move-slot click before FIGHT does nothing; FIGHT `(890,520)` then the slot;
+  Root Quake asks for STRIKE `(590,450)`. SPACE opens shop/mender only when facing the NPC. The save
+  reader lags 30–60 s. **Code/release:** no code change, no test, no version bump, no gates, no
+  repackage. **Next first action:** stay in Highfen with 19 Field Orbs and walk both grass patches
+  (x6–11, y12–14 and x18–23, y7–8) for **Krakenet#45** (w1, Lv21–22); flee Vinesque, Sunbloom,
+  Puddlet and Driftling with RUN; if Krakenet appears, Spore Cloud poison, chip to about half HP,
+  then Field Orbs; heal at Mender Osprey (19,9) when Briarwold or Wildsign is low. Open aims: Raise a
+  partner to Lv.100, Beat every trainer (11/84), Complete the field guide (22/151).
 
 ## Pass 70 — HAND Long Road sitting on installed 0.76.295.0 (31m50s; Fernick and Breezlet new guide entries 22/151; pass 69 damage anomaly checked — not a code fault)
 
