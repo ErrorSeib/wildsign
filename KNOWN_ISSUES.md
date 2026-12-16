@@ -125,6 +125,9 @@ does not appear on it at all.
 
 ## Resolved (kept for reference)
 
+- Continue loaded the zone-entry tile instead of the tile where the player stopped, and portable logs went to
+  `%APPDATA%\Wildsign\diag` instead of `WildsignData\diag` (v0.76.289). The autosave now keeps zone, tile and
+  facing with fallback to the zone start; Settings → Save file shows the active save folder.
 - Hidden caches used to block their own tile, so thirty patches of empty grass
   refused a step and read as invisible objects (v0.76.6). A cache is under
   walkable ground now: the step that crosses it reveals the sparkle and the

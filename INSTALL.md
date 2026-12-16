@@ -43,8 +43,12 @@ sha256sum -c SHA256SUMS.txt
 
 The desktop app stores saves in Electron's user-data folder:
 
-- Windows: `%APPDATA%\Wildsign`
+- Windows installed: `%APPDATA%\Wildsign`
+- Windows portable: `WildsignData` beside the portable exe
 - Linux: `~/.config/Wildsign`
+
+Settings → Save file shows the exact folder the running build uses. Diagnostic logs
+live in `diag` inside that same folder.
 
 Builds released under the old name stored their saves in a matching folder
 (`Poketales Undermon`). The first launch of a renamed build copies that profile

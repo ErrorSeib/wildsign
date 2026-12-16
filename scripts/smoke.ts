@@ -103,7 +103,7 @@ const mem = new Map<string, string>();
 (globalThis as Record<string, unknown>).window = globalThis;
 // No AudioContext in node: sfx and music no-op, which is what we want to test here.
 
-const { game, LEGACY_SAVE_KEY, slotKey } = await import('../src/game/store');
+const { Game, game, LEGACY_SAVE_KEY, slotKey } = await import('../src/game/store');
 const { MUSIC_THEMES, music, themeForBattle, themeForZone } = await import('../src/game/music');
 
 let pass = 0;
@@ -1911,6 +1911,72 @@ const preserved = game.saveSlots();
 check(
   'a differing legacy save is kept in a manual slot',
   preserved.find((slot) => slot.slot === '1')?.name === 'Older' && !mem.get(LEGACY_SAVE_KEY),
+);
+
+// 0.76.289: Continue resumes on the tile and facing the autosave recorded.
+game.newGame({ name: 'Position' });
+while (game.dialog) game.advanceDialog();
+game.move('right');
+game.move('right');
+const savedAuto = JSON.parse(mem.get(slotKey('auto')) ?? '{}') as Record<string, unknown>;
+const midX = START_POS.x + 2;
+const midY = START_POS.y;
+check(
+  'autosave records the live mid-zone zone, tile and facing',
+  game.zoneId === START_ZONE &&
+    game.player.x === midX &&
+    game.player.y === midY &&
+    game.player.dir === 'right' &&
+    savedAuto.zone === START_ZONE &&
+    savedAuto.x === midX &&
+    savedAuto.y === midY &&
+    savedAuto.dir === 'right',
+  `${game.zoneId}@${game.player.x},${game.player.y} ${game.player.dir} | save ${savedAuto.zone}@${savedAuto.x},${savedAuto.y} ${savedAuto.dir}`,
+);
+const reloadedPosition = new Game();
+reloadedPosition.continueGame('auto');
+check(
+  'Continue resumes on the same mid-zone zone, tile and facing',
+  reloadedPosition.zoneId === START_ZONE &&
+    reloadedPosition.player.x === midX &&
+    reloadedPosition.player.y === midY &&
+    reloadedPosition.player.dir === 'right',
+  `${reloadedPosition.zoneId}@${reloadedPosition.player.x},${reloadedPosition.player.y} ${reloadedPosition.player.dir}`,
+);
+
+// An unusable saved tile or a zone that is no longer in the game falls back to the zone start.
+game.newGame({ name: 'Fallback' });
+while (game.dialog) game.advanceDialog();
+const blockedSave = JSON.parse(mem.get(slotKey('auto'))!) as Record<string, unknown>;
+blockedSave.x = 3;
+blockedSave.y = 8; // millrace water
+blockedSave.dir = 'left';
+mem.set(slotKey('auto'), JSON.stringify(blockedSave));
+const blockedReload = new Game();
+blockedReload.continueGame('auto');
+check(
+  'a save on a blocked tile falls back to the zone start',
+  blockedReload.zoneId === START_ZONE &&
+    blockedReload.player.x === START_POS.x &&
+    blockedReload.player.y === START_POS.y &&
+    blockedReload.player.dir === 'down',
+  `${blockedReload.zoneId}@${blockedReload.player.x},${blockedReload.player.y} ${blockedReload.player.dir}`,
+);
+const movedZoneSave = JSON.parse(mem.get(slotKey('auto'))!) as Record<string, unknown>;
+movedZoneSave.zone = 'removed_zone';
+movedZoneSave.x = 4;
+movedZoneSave.y = 4;
+mem.set(slotKey('auto'), JSON.stringify(movedZoneSave));
+check('a save from a changed zone stays readable', new Game().hasSave('auto'));
+const movedZoneReload = new Game();
+movedZoneReload.continueGame('auto');
+check(
+  'a save from a changed zone falls back to the start zone',
+  movedZoneReload.zoneId === START_ZONE &&
+    movedZoneReload.player.x === START_POS.x &&
+    movedZoneReload.player.y === START_POS.y &&
+    movedZoneReload.player.dir === 'down',
+  `${movedZoneReload.zoneId}@${movedZoneReload.player.x},${movedZoneReload.player.y} ${movedZoneReload.player.dir}`,
 );
 
 // every zone is still reachable from the start position in a fresh state
