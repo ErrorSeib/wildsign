@@ -2,9 +2,12 @@ import { ZONES } from './zones';
 import type { Zone } from './zones';
 
 /**
- * The order a player walks the valley. The wild level band is set from the
- * strongest local trainer, carried forward so a later area never drops back
- * below a fight the player has already cleared.
+ * The order a player walks the valley. Each open route's wild band is set from
+ * that route's own strongest trainer. 0.76.285: the old running maximum carried
+ * Cairn Hollow's intended Lv24 over Ashgate and every later route, so lowering
+ * Ashgate's trainers alone still left its grass at Lv19-22. A route with its own
+ * trainers now sets its own boss; a trainerless or non-wild map keeps the last
+ * peak only as a fallback.
  */
 const WALK_ORDER = [
   'alder_hollow',
@@ -35,7 +38,16 @@ let carried = 5;
 for (const zoneId of WALK_ORDER) {
   const zone = ZONES[zoneId];
   if (!zone) continue;
-  carried = Math.max(carried, trainerPeak(zone));
+  const peak = trainerPeak(zone);
+  if (zone.encounters?.length) {
+    // An open route follows its own boss. Cairn's Lv24 is intended for Cairn and
+    // must not hold Ashgate (or any later route) above the party road.
+    if (peak > 0) carried = peak;
+  } else {
+    // Towns, interiors and the Keep have no grass of their own; keep the high-water
+    // mark for callers that ask them for a level.
+    carried = Math.max(carried, peak);
+  }
   BOSS_LEVEL.set(zoneId, carried);
 }
 

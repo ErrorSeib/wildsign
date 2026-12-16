@@ -1,7 +1,76 @@
 # Handoff
 
-Updated 2026-12-15 (main v0.76.284; **Pass 43 and Pass 44 are done, merged to `main` and pushed**; all eight
+Updated 2026-12-16 (main v0.76.285; **Pass 45 and Pass 46 are done, merged to `main` and pushed**; all eight
 gates green in one clean run on a fresh `127.0.0.1:3000`). Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Pass 45 and Pass 46 — Wander, Coyle, and the shared road levels (DONE and MERGED)
+
+- **State:** based on `main` `c5ad722` (v0.76.284); landed as **v0.76.285** on `main` (merge commit for Pass
+  45+46), pushed. Changed: `src/game/campaign.ts`, `src/game/levels.ts`, `scripts/smoke.ts`,
+  `package.json`, `package-lock.json`, `CHANGELOG.md`, `HANDOFF.md`. `scripts/play-hand.mjs` unchanged.
+  No art, zone, creature, story, encounter table, move, AI, reward, catch-rate, XP or price change.
+- **Shared cause of Iris Lv45/48 and Ashgate wilds Lv27-30:** `TARGET_PEAK` in `campaign.ts` lifted whole
+  zones to 32, 40, 48 ... 100; `levels.ts` built each wild band from that lifted trainer peak and carried the
+  running maximum forward. Cairn Hollow's intended Lv24 then also held every later band up once the trainer
+  targets were lowered. Fixed in the shared rule, not with an Iris override:
+  1. `TARGET_PEAK` after Cairn is **authored peak + 3**: Ashgate **18**, Foundry Yard **20** (live peak 18
+     after Coyle), Bellwether **19**, Saltmarch **21**, Coppervale **23**, Highfen **24**, Thornhollow **26**,
+     Vesper Keep **30**. Earlier unchanged: Millrace 10, Slagmoor Road 16, Slagmoor local boss 16, Cairn
+     Hollow 24 (wilds 19-22 intended). Post-credits long road still climbs to Lv100.
+  2. `levels.ts`: an open route with encounters uses its **own** trainer peak for `localBossLevel`/`wildBand`,
+     not the running maximum; towns/trainerless maps keep the high-water mark only as a fallback.
+  Live wild bands now: Ashgate **13-16**, Foundry **13-16**, Bellwether **14-17**, Saltmarch **16-19**,
+  Coppervale **18-21**, Highfen **19-22**, Thornhollow **21-24**. Bell-Warden Iris is **Lv18/19** (same
+  Rally Cry rule, moves, ₽900 reward and catch rules). Smoke 943 checks pin the curve, Ashgate/Bellwether
+  bands, Iris Lv18/19, and the unchanged earlier road.
+- **Pass 45 fixes carried in the same release:** Keeper Wander live Lv32 → **Lv16** via
+  `keeper_wander: 16` in `KEEPER_LEVEL_OVERRIDES`; Foundry-warden Coyle live Lv35/38/40 → **Lv15/16/17**
+  via `TRAINER_TEAM_OVERRIDES = { coyle: [15, 16, 17] }`. Moves, AI, catch rates, rewards and team order
+  untouched. Pass 44 Charhide hand-play note stays in the 0.76.284 entry.
+- **Measured Pass 45 hand run (log `shots/ux/pass45-chapter2b.md`, transcript
+  `.perf-play/pass45-transcript.log`):** Continue from the saved Pass 42 state on Slagmoor Road at
+  **23:47:37 UTC 2026-12-15** (party Spriglet 10, Mossip 8, Mossip 15, Sunder 14, Hush 16; ₽1237; Field Orb
+  ×8, Salve ×3; 1/8 sigils, 2/151 caught, Keepers 2/3). Healed at Brann 23:49:45 (full HP: 32/32, 29/29,
+  46/46, 60/60, 64/64). **Wander before:** Ashgate 23:50:47 live **Lv32** vs party Lv10–16; ran safely.
+  **Wander after:** 23:53:14 live **Lv16**; Spore/poison and five Field Orbs; **caught 23:57:17**; ₽1411;
+  party Spriglet 12, Mossip 10, Loamling 16, Sunder 16, Hush 17, Wander 16; Orb ×3, Salve ×3; 3/151 after
+  evolution. Cairn fused 23:59:28 → Spriglet 12, Mossip 10, Loamling 16, Wildsign 19. Foundry entered
+  00:04:07. **Coyle before:** 00:04:29 live **Lv35/38/40** vs party Lv12/10/16/19; blackout 00:07:55 lost
+  ₽141 (1411→1270); walked back; retry 00:11:41 blackout 00:13:05 (message lost ₽127). **Coyle after:**
+  00:14:34 live **Lv15/16/17**; Wildsign perfect Unsealing 201/193/200 in three turns; **won 00:15:15**;
+  +₽900 → ₽2170; Foundry Sigil 2/8; party 16/15/19/23; 4/151. Cassiel **Keep it** 00:16:22 → 3 Warden
+  Seals; bag Orb ×3, Salve ×3, Warden Seal ×3; entered Bellwether 00:17:06; **stopped at Iris 00:18:18**
+  (live Warblewing Lv45 vs party 16–23). Play time to the stop: **30m41s** (31m19s from title load).
+- **Measured Pass 46 hand run (log `shots/ux/pass46-fixes.md`, transcript
+  `.perf-play/pass46-transcript.log`):** copied Pass 45 profile to `.perf-play/pass46-profile`; Continue
+  **00:30:41.250 UTC** on Bellwether `(14,18)` with **Thistlevine Lv16 45/51, Mossip Lv15 46/46, Loamling
+  Lv19 63/63, Wildsign Lv23 102/102**; ₽2170; Field Orb ×3, Salve ×3, Warden Seal ×3; 2/8 sigils, 4/151,
+  Keepers 3/3, WARDENS 1. Clicked Iris **00:31:00.210**; battle **00:31:05.815**: Warblewing **Lv18**,
+  Swoopclaw **Lv19**. **Attempt 1, no items, no faints, four turns:** Spore Cloud poisoned Warblewing
+  (Thistlevine 45/51 → 24/51); switched to Wildsign (91/102 after Feather Cut 11); Unsealing timing slipped
+  for 70 + drain to 102/102, Warblewing fainted; perfect Unsealing **180** felled Swoopclaw. **Won
+  00:32:23.800** = **1m18.0s** from battle start (**1m23.6s** from click). +₽900 → **₽3070**; **Bell Sigil
+  3/8, WARDENS 2**; party after **Thistlevine Lv19 32/59, Loamling Lv18 53/60, Loamling Lv22 71/71,
+  Wildsign Lv25 110/110**; bag unchanged Orb ×3, Salve ×3, Warden Seal ×3; Journal 2/7 aims, 3/8 sigils,
+  4/151 caught, Seen 20, TIME 1:03. **Ashgate walk 00:34:35.353:** met **Wild Swoopclaw Lv14** (00:35:33,
+  escaped 00:35:44 after Thistlevine dropped 32 → 6/59 HP on a failed Run) and **Wild Loamling Lv15**
+  (00:36:52, escaped 00:36:59); both inside Ashgate's new **13-16** band; no catch, item or money change.
+- **Proof and sheet:** `shots/ux/pass45-chapter2b.md` and `shots/ux/pass46-fixes.md`; frames
+  `shots/ux/pass45-*.png` (73) and `shots/ux/pass46-01..24-*.png`; level snapshots
+  `.perf-play/pass46-levels-before.txt` / `pass46-levels-after.txt`; desktop sheet from Pass 45
+  `C:\Users\ErrorServer\Desktop\Wildsign Ashgate.png` (1440×1634).
+- **Gates — eight gates, one clean run on a fresh `127.0.0.1:3000` (HTTP 200 before gates and before
+  `perf:budget`; no rerun, `ten=true`):** `tsc --noEmit` 0; `npm test` 0 (smoke **943**; content 155;
+  act 1691/1691; collision 10123 real steps over 39 zones and 217 objects; gate parity 10; changelog 378
+  versions, newest 0.76.285); `build` 0 (built in 5.63s); `art:audit` 0; `art:pose` 0; `art:sheet` 0;
+  `perf:budget` 0 (fog PASS; hand play all: nine=true ten=true eleven=true | old kettle=true ledger=true
+  pebble=true cairn=true mold=true gate=true count=true peat=true | nine 26.1s ten 65.3s eleven 17.0s);
+  `art:motion` 0 (same informational Pipwing note, worst 0.864 Breezlet vs Charhide). Server stopped
+  after (HTTP 000, port 3000 free). Log `.perf-play/pass46-gates.log`.
+- **Still to do next:** hand play continues from the Pass 46 profile toward Saltmarch and the later towns.
+  Any post-merge continuation facts are in `shots/ux/pass46-chapter2c.md` (if present). Nothing new was
+  fixed in the continuation; the next walls to measure there are live levels on the Saltmarch road after the
+  shared rule fix.
 
 ## Pass 43 and Pass 44 — chapter-two fixes and the Charhide hand-play catch (DONE and MERGED)
 

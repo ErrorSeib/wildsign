@@ -18,7 +18,9 @@ import {
   propAt,
   tileAt,
   trainerClassOf,
+  AUTHORED_ZONES,
 } from '../src/game/zones';
+import { TARGET_PEAK } from '../src/game/campaign';
 import {
   SPECIES,
   DEX_COUNT,
@@ -179,23 +181,88 @@ check(
     return band.high === boss - 2 && band.low === boss - 5;
   }),
 );
+// 0.76.285: the shared TARGET_PEAK rule follows the authored road after Cairn. The live
+// Foundry peak is 18 (Coyle is fixed at 15/16/17; Bolt and Cinder reach 18), while its target is 20.
 const storyPeaks = [
   ['millrace_path', 10],
   ['slagmoor_road', 16],
   ['cairn_hollow', 24],
-  ['ashgate', 32],
-  ['foundry_yard', 40],
-  ['bellwether', 48],
-  ['saltmarch', 56],
-  ['coppervale', 64],
-  ['highfen', 72],
-  ['thornhollow', 80],
-  ['vesper_keep', 100],
+  ['ashgate', 18],
+  ['foundry_yard', 18],
+  ['bellwether', 19],
+  ['saltmarch', 21],
+  ['coppervale', 23],
+  ['highfen', 24],
+  ['thornhollow', 26],
+  ['vesper_keep', 30],
 ] as const;
 check(
-  'the story trainer curve climbs to the level cap',
+  'the story trainer curve follows the authored road, not an inflated target',
   storyPeaks.every(([id, peak]) => localBossLevel(id) === peak),
   storyPeaks.map(([id, peak]) => `${id}:${localBossLevel(id)}/${peak}`).join(' '),
+);
+const authoredPeaks = (ids: readonly string[]) =>
+  ids.map((id) => {
+    let peak = 0;
+    for (const object of AUTHORED_ZONES[id].objects) {
+      for (const member of object.trainer?.team ?? []) peak = Math.max(peak, member.level);
+    }
+    return { id, peak };
+  });
+const roadTargets = authoredPeaks([
+  'ashgate',
+  'foundry_yard',
+  'bellwether',
+  'saltmarch',
+  'coppervale',
+  'highfen',
+  'thornhollow',
+  'vesper_keep',
+]);
+check(
+  'every target after Cairn is authored peak + 3, so a later zone cannot climb away again',
+  roadTargets.every(({ id, peak }) => TARGET_PEAK[id] === peak + 3),
+  roadTargets.map(({ id, peak }) => `${id}:${TARGET_PEAK[id]}/${peak}+3`).join(' '),
+);
+check(
+  'the earlier road is unchanged: Millrace 10, Slagmoor Road 16, Cairn Hollow 24',
+  TARGET_PEAK.millrace_path === 10 &&
+    TARGET_PEAK.slagmoor_road === 16 &&
+    TARGET_PEAK.cairn_hollow === 24 &&
+    localBossLevel('millrace_path') === 10 &&
+    localBossLevel('slagmoor_road') === 16 &&
+    localBossLevel('slagmoor') === 16 &&
+    localBossLevel('cairn_hollow') === 24 &&
+    wildBand('millrace_path').low === 5 &&
+    wildBand('millrace_path').high === 8 &&
+    wildBand('slagmoor_road').low === 11 &&
+    wildBand('slagmoor_road').high === 14 &&
+    wildBand('cairn_hollow').low === 19 &&
+    wildBand('cairn_hollow').high === 22,
+);
+const ashBand = wildBand('ashgate');
+check(
+  'Ashgate wilds are back on the authored road band (Lv13-16 from Lv11-15 entries)',
+  ashBand.low === 13 &&
+    ashBand.high === 16 &&
+    ZONES.ashgate.encounters.every((e) => e.min >= 11 && e.max <= 15),
+  `band ${ashBand.low}-${ashBand.high}`,
+);
+const bellBand = wildBand('bellwether');
+check(
+  'Bellwether wilds sit in their authored Lv14-17 band',
+  bellBand.low === 14 &&
+    bellBand.high === 17 &&
+    ZONES.bellwether.encounters.every((e) => e.min >= 14 && e.max <= 17),
+  `band ${bellBand.low}-${bellBand.high}`,
+);
+const irisLive = ZONES.bellwether.objects.find((o) => o.id === 'bell_warden')?.trainer;
+check(
+  'Bell-Warden Iris is Lv18/19 with her authored rule, reward and moves',
+  irisLive?.rule === 'rally' &&
+    irisLive.reward === 900 &&
+    irisLive.team.map((m) => `${m.species} L${m.level}`).join(', ') === 'Warblewing L18, Swoopclaw L19',
+  irisLive ? `${irisLive.rule} ${irisLive.team.map((m) => `${m.species} ${m.level}`).join(' / ')}` : 'missing',
 );
 check(
   'every story trainer team stays within the level cap',
