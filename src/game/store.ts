@@ -46,6 +46,7 @@ import {
   TRAINER_CLASS_FRAME,
   blockedAt,
   objectAt as objectAtIn,
+  standableAt,
   ZONES,
   tileAt,
   trainerClassOf,
@@ -254,6 +255,28 @@ function sanitiseSave(data: SaveData): SaveData {
   return data;
 }
 
+const DIRECTIONS: Dir[] = ['up', 'down', 'left', 'right'];
+
+/** Where a run starts again when its saved tile or zone cannot be used. */
+function zoneStart(zoneId: string): { x: number; y: number; dir: Dir } {
+  if (zoneId === START_ZONE) return { x: START_POS.x, y: START_POS.y, dir: 'down' };
+  const zone = ZONES[zoneId];
+  if (!zone) return { x: START_POS.x, y: START_POS.y, dir: 'down' };
+  for (const source of Object.values(ZONES)) {
+    for (const warp of source.warps) {
+      if (warp.to === zoneId && standableAt(zone, warp.tx, warp.ty)) {
+        return { x: warp.tx, y: warp.ty, dir: 'down' };
+      }
+    }
+  }
+  for (let y = 0; y < zone.tiles.length; y++) {
+    for (let x = 0; x < zone.tiles[y].length; x++) {
+      if (standableAt(zone, x, y)) return { x, y, dir: 'down' };
+    }
+  }
+  return { x: START_POS.x, y: START_POS.y, dir: 'down' };
+}
+
 export class Game {
   version = 0;
   screen: Screen = 'title';
@@ -342,7 +365,6 @@ export class Game {
         data.version !== 1 ||
         typeof data.name !== 'string' ||
         typeof data.zone !== 'string' ||
-        !ZONES[data.zone] ||
         !Array.isArray(data.party) ||
         !Array.isArray(data.box) ||
         !data.flags ||
@@ -448,8 +470,22 @@ export class Game {
   /** Everything that has to happen when a save becomes the live run. */
   private adoptSave(data: SaveData): void {
     this.save = data;
-    this.zoneId = data.zone;
-    this.player = { x: data.x, y: data.y, dir: data.dir };
+    const zone = typeof data.zone === 'string' && ZONES[data.zone] ? data.zone : START_ZONE;
+    const savedDir = DIRECTIONS.includes(data.dir) ? data.dir : null;
+    const start = zoneStart(zone);
+    const canStand =
+      zone === data.zone &&
+      Number.isInteger(data.x) &&
+      Number.isInteger(data.y) &&
+      savedDir !== null &&
+      standableAt(ZONES[zone], data.x, data.y, this.takenObjects(zone));
+    const pos = canStand ? { x: data.x, y: data.y, dir: savedDir! } : start;
+    this.zoneId = zone;
+    this.player = { x: pos.x, y: pos.y, dir: pos.dir };
+    this.save.zone = zone;
+    this.save.x = pos.x;
+    this.save.y = pos.y;
+    this.save.dir = pos.dir;
     this.screen = 'world';
     this.menu = 'none';
     this.battle = null;
@@ -472,9 +508,19 @@ export class Game {
     if (this.s.party.some((c) => c.pendingMoves?.length)) this.checkMoveLearning();
   }
 
+  /** The serialised save must carry the live zone, tile and facing. */
+  private syncSavePosition(): void {
+    if (!this.save) return;
+    this.save.zone = this.zoneId;
+    this.save.x = this.player.x;
+    this.save.y = this.player.y;
+    this.save.dir = this.player.dir;
+  }
+
   saveGame(): void {
     if (!this.save) return;
     try {
+      this.syncSavePosition();
       this.save.savedAt = Date.now();
       localStorage.setItem(slotKey('auto'), JSON.stringify(this.save));
     } catch {
@@ -486,6 +532,7 @@ export class Game {
   saveToSlot(slot: ManualSlot): boolean {
     if (!this.save) return false;
     try {
+      this.syncSavePosition();
       const snapshot = { ...this.save, savedAt: Date.now() };
       localStorage.setItem(slotKey(slot), JSON.stringify(snapshot));
       this.showToast(`Saved to Slot ${slot}.`);
@@ -499,6 +546,7 @@ export class Game {
   /** A portable copy of the run: one header, then the save as plain JSON. */
   exportSave(): string | null {
     if (!this.save) return null;
+    this.syncSavePosition();
     return `${SAVE_HEADER}${JSON.stringify(this.save)}`;
   }
 
@@ -516,7 +564,7 @@ export class Game {
       if (!Array.isArray(data.party) || !Array.isArray(data.box) || !data.bag) {
         throw new Error('missing fields');
       }
-      if (typeof data.zone !== 'string' || !ZONES[data.zone]) throw new Error('unknown zone');
+      if (typeof data.zone !== 'string') throw new Error('missing zone');
       this.adoptSave(sanitiseSave(data));
       this.saveGame();
       this.showToast(`Loaded ${data.name}'s run.`);
@@ -736,7 +784,9 @@ export class Game {
   // ------------------------------------------------------------- movement
   move(dir: Dir): void {
     if (this.screen !== 'world' || this.dialog || this.battle || this.menu !== 'none') return;
+    const turned = this.player.dir !== dir;
     this.player.dir = dir;
+    if (turned) this.saveGame();
     const [dx, dy] = DELTA[dir];
     const nx = this.player.x + dx;
     const ny = this.player.y + dy;
@@ -791,6 +841,8 @@ export class Game {
     // discovery: reveal it (sparkle and line) instead of bumping a wall.
     const under = this.objectAt(this.player.x, this.player.y);
     if (under?.kind === 'item' && under.hidden) this.revealHidden(under);
+    // 0.76.289: Continue must put the player back on this tile and facing, so the autosave keeps pace with walking.
+    this.saveGame();
     // 0.76.216: a chain step of kind 'walk' completes the moment the player stands on its spot.
     if (this.questWalk()) {
       this.touch();

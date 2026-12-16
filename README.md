@@ -27,6 +27,8 @@ sha256sum -c SHA256SUMS.txt
 Installing details, save locations and troubleshooting:
 [`INSTALL.md`](INSTALL.md).
 
+Saves: installed Windows builds use `%APPDATA%\Wildsign` (Linux `~/.config/Wildsign`), portable Windows builds use `WildsignData` beside the exe, and the browser build uses this site's browser storage.
+
 ## Run from source
 
 Requires Node 22+.

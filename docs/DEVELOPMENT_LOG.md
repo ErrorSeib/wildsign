@@ -175,3 +175,17 @@ full session of over twenty minutes with the console, F11 and a save across a re
 
 The app had no file log, which is why the first diagnosis was a guess. It has one now, and it records
 every way a window can die.
+
+### Entry 72 - 0.76.289: Continue resumes on the saved tile; portable logs stay beside portable data
+
+The release test found two faults. Continue always sent the player back to Alder Hollow's start tile even after
+walking elsewhere, because `saveGame()` wrote the stale `save` object while `move()` updated only `player`. The
+autosave now copies the live zone, tile and facing before writing, and updates on walking/turning. On load, a
+standable saved tile restores zone, tile and facing; a blocked tile or removed zone falls back to the zone start.
+Smoke covers the mid-zone save/reload (same zone, tile and facing), blocked-tile fallback and changed-zone fallback
+(smoke 965).
+
+The portable build resolved its `WildsignData` profile after opening the diagnostic log, so portable logs went to
+`%APPDATA%\Wildsign\diag`. Profile resolution now runs first; portable logs sit in `WildsignData\diag`. Settings →
+Save file shows the folder the running build uses, and README/INSTALL state the installed, portable and browser save
+folders. No art, story, level, XP, aim or catch-rate changes. Eight gates passed once on fresh `127.0.0.1:3000`.

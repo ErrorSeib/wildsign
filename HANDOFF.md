@@ -1,8 +1,36 @@
 # Handoff
 
-Updated 2026-12-16 (main v0.76.288; **Pass 51 release 0.76.288: Long Road aim proof, six rematch blockers fixed;
-gates/merge status at the bottom of the Pass 51 section**. Pass 50's note is below it. Read `AGENTS.md`
-first, then `ROADMAP.md`.
+Updated 2026-12-16 (main v0.76.289; **Pass 53 release 0.76.289: Continue resumes on the saved tile and facing,
+portable logs move to `WildsignData\diag`, save folders shown in README and Settings; gates/merge/repackage
+status at the bottom of the Pass 53 section**. Pass 51's note is below it. Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Pass 53 — Continue resumes on saved tile; portable diagnostics beside portable data (release 0.76.289)
+
+- **State:** based on `main` `339e2cf` (v0.76.288). Source changes: `src/game/store.ts` (autosave position/facing,
+  load restore with fallback to zone start), `electron/main.cjs` (portable profile before diagnostic log; active save
+  folder passed to Settings), `src/ui/SettingsPanel.tsx` + `src/styles.css` (Save folder line). Docs: `README.md`,
+  `INSTALL.md`, `CHANGELOG.md`, `docs/releases/0.76.289.md`. Tests: `scripts/smoke.ts` (+5 checks; smoke **965**).
+  No change to art, story, levels, XP, aims or catch rates.
+- **Fix 1 — Continue resumes where the player stopped:** `saveGame()` / `saveToSlot()` / `exportSave()` sync the live
+  `zone`, `x`, `y` and `dir` before writing; walking and turning also autosave the position. `adoptSave()` restores
+  the saved zone, tile and facing when the tile is standable; if the tile is blocked or the zone no longer exists,
+  it falls back to the zone start (Alder Hollow `(8,12)` down for a changed zone). Engine tests: `autosave records
+  the live mid-zone zone, tile and facing`; `Continue resumes on the same mid-zone zone, tile and facing`;
+  `a save on a blocked tile falls back to the zone start`; `a save from a changed zone stays readable`;
+  `a save from a changed zone falls back to the start zone`.
+- **Fix 2 — Portable diagnostics:** the portable profile (`WildsignData` beside the exe) is resolved before
+  `LOG_DIR`/`LOG_FILE` are opened, so portable logs now land in `WildsignData\diag`, not `%APPDATA%\Wildsign\diag`.
+- **Save-folder clarity:** `README.md` states in one line where installed, portable and browser builds save;
+  `INSTALL.md` lists them; Settings → Save file shows the exact folder the running build uses (desktop shell passes
+  `app.getPath('userData')`; browser build says `this browser's site storage`).
+- **Gates:** **DONE — eight gates PASS in one clean run** on fresh `127.0.0.1:3000` (04:12:23–04:23:01 UTC;
+  HTTP 200 before gates and before `perf:budget`; HTTP 000 after stop; port free; `.perf-play/pass53-gates.log`):
+  `tsc` 0; `npm test` 0 (smoke **965**; content 155; act 1691/1691; collision 10123 steps / 39 zones / 217 objects;
+  gate parity 10; changelog 382 newest 0.76.289); `build` 0; `art:audit` 0; `art:pose` 0; `art:sheet` 0;
+  `perf:budget` 0 (hand play all: `nine=true ten=true eleven=true | old kettle=true ledger=true pebble=true
+  cairn=true mold=true gate=true count=true peat=true`); `art:motion` 0. No hand-play step false; no rerun needed.
+- **Merge/push and repackage:** `pass53` commit merged `--no-ff` to `main` and pushed; Windows 0.76.289 package,
+  installed/portable checks and save-fix log `shots/ux/pass53-saves.md` recorded after merge.
 
 ## Pass 51 — Long Road aim proof, blockers and three unwalked stretches (release 0.76.288)
 

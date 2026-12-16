@@ -27,6 +27,13 @@ const SCALES: { value: WindowScale; label: string }[] = [
 const SPEEDS = ['Slow', 'Normal', 'Fast', 'Instant'];
 const BATTLE_LABELS: Record<BattleSpeed, string> = { 1: 'Normal', 2: 'Fast', 4: 'Instant' };
 
+/** The desktop shell passes its real user-data folder; a browser has only site storage. */
+function saveFolderLabel(): string {
+  if (typeof window === 'undefined') return 'Browser storage';
+  const desktop = new URLSearchParams(window.location.search).get('saveDir');
+  return desktop || "this browser's site storage";
+}
+
 /** The browser's own fullscreen; the document is the only source of truth. */
 function useFullscreen(): [boolean, () => void] {
   const [on, setOn] = useState(() => !!document.fullscreenElement);
@@ -430,6 +437,7 @@ export function SettingsPanel() {
       {settings ? (
         <section className="set-card">
           <h3>Save file</h3>
+          <p className="opt-note save-folder">Save folder: {saveFolderLabel()}</p>
           <p className="opt-note">
             A downloaded copy keeps this run if the browser ever clears its storage, and it can
             be loaded on another machine. Nothing leaves this computer.
@@ -505,7 +513,7 @@ export function SettingsPanel() {
 
       <p className="settings-foot">
         {game.save
-          ? `Text speed and motion are saved with ${game.save.name}. The autosave is written whenever you change zone or finish a battle; manual slots only change from this screen.`
+          ? `Text speed and motion are saved with ${game.save.name}. The autosave follows your position as you walk and updates when you change zone or finish a battle; manual slots only change from this screen.`
           : 'Text speed and motion are stored with a playthrough, so they appear once a game is running. The autosave is written whenever you change zone or finish a battle.'}
       </p>
     </div>

@@ -3754,6 +3754,15 @@ img.pixel,
   max-width: none;
 }
 
+.set-card .save-folder {
+  margin: 0 0 10px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+  overflow-wrap: anywhere;
+  opacity: 0.9;
+}
+
 .set-row {
   display: flex;
   justify-content: space-between;

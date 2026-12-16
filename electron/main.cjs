@@ -45,6 +45,33 @@ protocol.registerSchemesAsPrivileged([
 let mainWindow = null;
 
 /**
+ * The portable build gets its own profile, 0.76.64.
+ *
+ * Every copy of Wildsign shares one userData folder, so one lock covers them all. That made the
+ * portable exe quit about a second after launch whenever an installed or unpacked copy was already
+ * running (or a stale main process still held the lock), which reads to a player as "the portable
+ * build is broken". The portable target sets PORTABLE_EXECUTABLE_DIR; when it is present the profile
+ * sits beside the exe instead, so the portable copy is independent and a player can carry their save
+ * on the same drive.
+ *
+ * Set the profile before opening the log, 0.76.289: portable diagnostics belong in WildsignData\diag,
+ * not in %APPDATA%\Wildsign\diag.
+ */
+const portableDir = process.env.PORTABLE_EXECUTABLE_DIR;
+let portableProfile = null;
+let portableError = null;
+if (portableDir) {
+  const profile = path.join(portableDir, 'WildsignData');
+  try {
+    fsSync.mkdirSync(profile, { recursive: true });
+    app.setPath('userData', profile);
+    portableProfile = profile;
+  } catch (error) {
+    portableError = String(error);
+  }
+}
+
+/**
  * A log that outlives the window, 0.76.63.
  *
  * The window closed itself twice with nothing on stdout to say why, so main-process output and every
@@ -69,6 +96,8 @@ function log(...parts) {
   console.log(line);
 }
 log('boot', `version=${app.getVersion()}`, `log=${LOG_FILE}`);
+if (portableError) log('portable profile failed', portableError);
+if (portableProfile) log('portable profile', portableProfile);
 process.on('uncaughtException', (error) => {
   log('uncaughtException', error && error.stack ? error.stack : String(error));
 });
@@ -141,29 +170,9 @@ function createWindow() {
     mainWindow = null;
   });
 
-  void mainWindow.loadURL(`${APP_ORIGIN}/index.html`);
-}
-
-/**
- * The portable build gets its own profile, 0.76.64.
- *
- * Every copy of Wildsign shares one userData folder, so one lock covers them all. That made the
- * portable exe quit about a second after launch whenever an installed or unpacked copy was already
- * running (or a stale main process still held the lock), which reads to a player as "the portable
- * build is broken". The portable target sets PORTABLE_EXECUTABLE_DIR; when it is present the profile
- * sits beside the exe instead, so the portable copy is independent and a player can carry their save
- * on the same drive.
- */
-const portableDir = process.env.PORTABLE_EXECUTABLE_DIR;
-if (portableDir) {
-  const portableProfile = path.join(portableDir, 'WildsignData');
-  try {
-    fsSync.mkdirSync(portableProfile, { recursive: true });
-    app.setPath('userData', portableProfile);
-    log('portable profile', portableProfile);
-  } catch (error) {
-    log('portable profile failed', String(error));
-  }
+  const saveDir = app.getPath('userData');
+  log('save folder', saveDir);
+  void mainWindow.loadURL(`${APP_ORIGIN}/index.html?saveDir=${encodeURIComponent(saveDir)}`);
 }
 
 if (!app.requestSingleInstanceLock()) {

@@ -1,3 +1,11 @@
+## [0.76.289] — Pass 53: Continue resumes on the saved tile; portable logs stay beside the portable save
+
+### Fixed
+- **Continue resumes where the player stopped.** The autosave now copies the live zone, tile and facing before every write, including while walking, and restores them on Continue or Load. If the saved tile is not walkable or its zone no longer exists, loading falls back to the zone start instead of dropping the run.
+- **Portable diagnostics go beside portable data.** The portable profile (`WildsignData` beside the exe) is resolved before the diagnostic log is opened, so logs now land in `WildsignData\diag`, not `%APPDATA%\Wildsign\diag`.
+- **Save locations are clear.** README and INSTALL state the installed, portable and browser save folders in one line, and Settings → Save file shows the exact folder the running build uses. No art, story, level, XP, aim or catch-rate changes.
+- **Tests:** smoke covers mid-zone autosave/save/reload with facing, a blocked-tile fallback, and a changed-zone fallback.
+
 ## [0.76.288] — Pass 51: Long Road aim proof; beaten giver/helper trainers can rematch
 
 ### Fixed (true blockers only)
