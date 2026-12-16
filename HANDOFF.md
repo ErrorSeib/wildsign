@@ -1,8 +1,58 @@
 # Handoff
 
-Updated 2026-12-16 (main v0.76.286; **Pass 50 release 0.76.287: source, measurements, log and sheet done;
-gates/merge status at the bottom of the Pass 50 section**. Pass 49's `HANDOFF.md` note is folded here. Read
-`AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-16 (main v0.76.288; **Pass 51 release 0.76.288: Long Road aim proof, six rematch blockers fixed;
+gates/merge status at the bottom of the Pass 51 section**. Pass 50's note is below it. Read `AGENTS.md`
+first, then `ROADMAP.md`.
+
+## Pass 51 — Long Road aim proof, blockers and three unwalked stretches (release 0.76.288)
+
+- **State:** based on `main` `6deb1e6` (v0.76.287). Source change only `src/game/store.ts` (`talkTo` /
+  `talkQuest` rematch fix); tests `scripts/smoke.ts` (2 new checks; smoke **960**); version/CHANGELOG to
+  **0.76.288**. No change to aims, counts, XP curve, trainer bands, catch rates, encounter tables, art or story.
+- **Species blockers: 0 of 151.** Static audit: 94 ordinary species have wild tables; 57 non-wild ordinary
+  species are covered by evolution (55) or keeper/evolution (Batticlaw, Frostjaw); every one of the 83 line
+  bases has a wild home; max `evolvesAt` 32 < Lv100 cap. Smoke checks `every line has a wild base` and
+  `every evolution is reachable inside the level cap`. No species fix needed.
+- **True blockers fixed: 6 trainers that could never be re-fought.** BEFORE: `tam@millrace_path`,
+  `orla@millrace_path`, `hollis@millrace_path`, `far_moor_walker` (Hesk) `@far_moor_gate`,
+  `ridge_watcher` (Ivy) `@far_moor_ridge`, `merrit@ashgate`. `talkTo` sent any giver/helper id to
+  `talkQuest` before `case 'trainer'`; duplicate `tam`/`merrit` ids crossed zones, and the giver/helper
+  branches have no rematch. Fix: scope giver ids to the giver's zone; for a beaten trainer, only intercept
+  while the giver's reward is unclaimed or a helper `setFlag` word is unset; otherwise fall through to the
+  normal rematch choices. Unfinished chains still speak first. AFTER: all **54/54** beaten trainers offer a
+  rematch; first fights **54/54** with side-quests done. Raw saves can rematch Hollis/Hesk/Ivy after one
+  normal helper-word talk sets the chain flag.
+- **Scripted aims from the true end-of-chapter-two save** (`.perf-play/pass50-start-save.json`, guide6,
+  party40/40/41/48), `.perf-play/pass51-aims.ts` → `.perf-play/pass51-aims-after.json`, 147s script wall,
+  **14.06h player-clock** (clock model in log; not a hand-play of the full aim):
+  - **All 54 trainers:** **86.1 min (1h26m)**; 7 roster trainers already beaten, **47 first fights**, **0
+    losses**; party → **59/51/51/51**; rate **32.8 new trainers/hour**.
+  - **Guide 151/151:** **14.06h total (843.9 min)**; **12.63h (757.8 min)** after trainers; guide6→151
+    (+145 entries), **81 line bases caught**, 375 Field Orb throws, **708 wild encounters**, 519 one-shots,
+    15 faints, 1 blackout; party → **85/78/78/78** (peak85, median78); rate **11.5 new entries/hour**, 6.4
+    lines/hour, 56 encounters/hour. Both aims reachable; no aim/catch-rate changes.
+- **Three stretches walked on fresh `127.0.0.1:3000` by keyboard** (frames `shots/ux/pass51-*.png`):
+  - `moor_side_road` Moor Road: 40×20 pale dirt lane with wide clearing, grey leaning stone at20,8, grass
+    strips, Tam17,10, Siskin34,9, no trainer; Highfen west/east gates; wild Thistlevine Lv42 met on west
+    grass edge and escaped.
+  - `far_moor_gate` Far Moor Gate: 30×20 fog-wall crossing from Millrace east gap; narrow road opens to
+    pale clearing; keeper16,8, Hesk24,9, grey stone gate post x28,y9–10 beside ravine, far_gate spot26,10,
+    Ridge warp28,12; blue-grey fog alpha .5.
+  - `far_moor_ridge` Ridge Road: 30×20 thin tan road over foggy plateau; two north grass patches; salter10,8,
+    sheller12,13; Ivy20,9, Cass18,13, Brack16,16 clustered east; dead-end cliff around x28; fog alpha .58.
+- **Proof:** log `shots/ux/pass51-aims.md`; desktop sheet `C:\Users\ErrorServer\Desktop\Wildsign long road.png`
+  (1440×1053, broken0, viewed); engine `.perf-play/pass51-aims.log`; audits `.perf-play/pass51-audit.mjs`,
+  `.perf-play/pass51-trainers.mjs`; frames `shots/ux/pass51-*.png`. Tests: smoke **960** checks (new:
+  `every beaten trainer offers a rematch again, giver or helper included` 54/54;
+  `every evolution is reachable inside the level cap`).
+- **Gates/merge:** **DONE — eight gates PASS in one clean run on fresh `127.0.0.1:3000`**
+  (03:25:49–03:37:27 UTC; HTTP 200 before gates and before `perf:budget`; HTTP 000 after stop, port free;
+  `.perf-play/pass51-gates.log`): `tsc` 0; `npm test` 0 (smoke **960**; content 155; act 1691/1691; collision
+  10123 steps / 39 zones / 217 objects, 0 sealed/unreachable; gate parity 10; changelog 381 newest 0.76.288);
+  `build` 0; `art:audit` 0; `art:pose` 0; `art:sheet` 0; `perf:budget` 0 (fog PASS; hand play all:
+  `nine=true ten=true eleven=true | old kettle=true ledger=true pebble=true cairn=true mold=true gate=true
+  count=true peat=true | nine 26.4s ten 120.0s eleven 13.7s`); `art:motion` 0. No hand-play step false; no
+  rerun needed. Committed on `pass51`, merged `--no-ff` to `main`, pushed. Server/bridge stopped after run.
 
 ## Pass 50 — post-credits Long Road scaling and XP curve (release 0.76.287)
 
