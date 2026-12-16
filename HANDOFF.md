@@ -1,25 +1,115 @@
 # Handoff
 
-Updated 2026-12-16 (main v0.76.295; **Pass 69: HAND sitting on installed 0.76.295.0 for 34m45s
-(19:34:25→20:09:10Z, one session, no relaunch). Healed Wildsign at Mender Quill, Saltmarch (19,8):
-party full 144/144, 144/144, 157/157, 144/144, 202/202, 126/126. Coppervale grass: wild Gneissel
-Lv44 poisoned with Spore Cloud (Ore Siphon 24 ashfall 1.3× → Briarwold 120/144), chipped with Root
-Quake (glancing 26), caught on the FIRST Field Orb — new guide entry #089, survey +₽304, guide
-18→19/151, caught ids 22→23. Then Saltmarch (14,0)→Coppervale→Saltmarch (14,1)→Bellwether (14,1)
-grass: 1st wild Chirpet Lv44 (Gale, Verdant/Gloom ×1.5) poisoned (Skyfall 103 → Briarwold 17/144)
-and chipped with Root Quake (not very effective) to ~35%, then lost to a helper miss (BAG click did
-not leave the bag open; TAB×3+ENTER hit RUN, no orb spent). 2nd wild Chirpet Lv44: Spore Cloud
-poisoned it but Skyfall 107 KO'd Briarwold (0/144); sent Wildsign Lv48 (202/202); 4 Field Orbs
-(cracked open, Skyfall 82 crit "super effective" printed but card 202→150, then 35 and 34 →
-Wildsign 81/202) — 4th orb GOTCHA: new guide entry #019, survey +₽304, guide 19→20/151, caught ids
-23→24, ₽46507, Field Orbs 13→8 (5 spent). Final journal 3/6 aims, 20 recorded, 20/151, 11/84, Lv48,
-₽46507. Input: 0 Wildsign faults proven; 3 external Task View overlay blur/focus episodes
-(19:51:33–19:51:44, 20:05:07–20:05:15, 20:05:16–20:05:39Z; DEVICES clicked at its right edge
-(360,388) outside the overlay, then FIELD ORB row (700,388)); 1 unexplained number anomaly logged for
-follow-up (printed 82 vs HP −52 on Orb 1 of the 2nd Chirpet fight; source prints and applies the same
-number). Stop: Bellwether (6,9) left, Briarwold 0/144 (fainted, slot 1), Wildsign 81/202. No code
-change, no version bump, no repackage.** Pass 68's record is below. Read `AGENTS.md` first, then
-`ROADMAP.md`.
+Updated 2026-12-16 (main v0.76.295; **Pass 70: HAND sitting on installed 0.76.295.0 for 31m50s
+(launch 20:23:08Z; first clean close 20:52:55 = 29m45s, under the 30-min floor, so the same build was
+relaunched 20:53:07 and played on; final clean close 20:54:57.770Z, process gone 20:55:02). Healed at
+Mender Sister Fen, Bellwether (19,9) from (18,9) facing right: party full 144/144, 144/144, 157/157,
+144/144, 202/202, 126/126. Bellwether grass (x2-7, y8-9): wild Fernick Lv45 poisoned with Spore Cloud
+(Bloom Burst 40 -> Briarwold 1/144), caught on the FIRST Field Orb — new guide entry #027, survey
++₽310, guide 20→21/151, caught ids 24→25, ₽46817, orbs 8→7. Healed again. Wild Breezlet Lv43
+poisoned (Wing Slash 49 -> 95/144); 3 Field Orbs: orb 1 cracked (Cyclone Cut 74 -> 21/144), orb 2
+cracked (Wing Slash 86 -> Briarwold 0/144 fainted), sent Wildsign Lv48 202/202, orb 3 GOTCHA — new
+guide entry #061, survey +₽298, guide 21→22/151, caught ids 25→26, ₽47115, orbs 7→4 (4 spent this
+sitting). Healed a third time. Fled 12 registered encounters with RUN (all got away). Final journal
+3/6 aims, 22 recorded, 22/151, 11/84, Lv48, ₽47115. Pass 69 damage anomaly INVESTIGATED: NOT a code
+fault — source `store.ts` `performMove` and the installed `app.asar` print and subtract the same
+`damage` variable, the card reads `active.hp` directly, and an engine run (`.perf-play/tmp-orb70.ts`,
+wild Chirpet Lv44 Skyfall vs Wildsign Lv48) gave non-crit 34–40, crit 51–60 with printed always ==
+HP lost; the applied −52 was a normal crit, the printed 82 is outside engine range and stays
+unexplained (watch). No crit happened this sitting; every printed number matched the HP change. No
+code change, no test, no version bump, no gates, no repackage. Input: 0 Wildsign faults, 0 external
+Task View overlay episodes (no blur/focus lines in either diag log; DEVICES clicked at its right edge
+(360,388), FIELD ORB row (700,388)). Stop: Bellwether (2,9) up, in grass, party full, no status,
+Field Orbs 4. Next: Highfen grass for Krakenet#45 (w1, Lv21–22) / Driftling (w2).** Pass 69's record
+is below. Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Pass 70 — HAND Long Road sitting on installed 0.76.295.0 (31m50s; Fernick and Breezlet new guide entries 22/151; pass 69 damage anomaly checked — not a code fault)
+
+- **Label: HAND.** `C:\\work\\release\\pass64-installed\\Wildsign.exe` **0.76.295.0** (desktop shortcut
+  target), same profile; real OS keyboard/mouse only via `.perf-play/pass57-input.ps1` (slower taps
+  and holds); no bot/bridge/devtools/save edits. Session 1 PID 9144 HWND 21365700 `1296×728` at
+  `35,0,1331,728`; session 2 PID 9428 HWND 23331222, same rect. Log `shots/ux/pass70-longroad.md`;
+  frames `shots/ux/pass70-*.png`; desktop sheet `Wildsign long road hand 11.png`. **Wall clock (UTC):**
+  launch 20:23:08 (diag boot 20:23:09.996, focus 20:23:11.081), Continue 20:23:2x, **first clean close
+  20:52:55.001 = 29m45s** (under the 30-min floor), relaunch 20:53:07 (diag boot 20:53:07.522, focus
+  20:53:08.295), **final clean close 20:54:57.770** (process gone 20:55:02) = **31m50s**.
+- **Start save (Pass 69 stop):** Bellwether `(6,9)` left, ₽46507, Lv46 Briarwold **0/144 (fainted)**,
+  Lv46 Briarwold 144/144, Lv46 Mossheart 157/157, Lv46 Briarwold 144/144, Lv48 Wildsign 81/202, Lv45
+  Marshwake 126/126; Field Orbs 8, Salve 8, Warden Seal 3; caught ids 24, seen 37; guide 20/151;
+  trainers 11/84; aims 3/6; `rematch_thane=5`, others 5, `postgameWins=10`, `creditsSeen=true`.
+- **Heal at Sister Fen (19,9):** walked (6,9)→down to row 11→left to col 2→down col 2 to row 15→right
+  along row 15 (cart at (10,15) blocks)→up col 9/13 to row 8→right along row 8 to `(18,9)`, face right,
+  SPACE opens the dialog (a bump does not), two clicks `(700,560)`; save 20:25:37: **144/144, 144/144,
+  157/157, 144/144, 202/202, 126/126**, no status, pos `(18,9)` right. Frames `pass70-03`–`06`.
+- **Bellwether grass — FERNICK new guide entry #027 (1 orb).** Back via row 8 to `(9,8)` (flower cart
+  at (8,8) blocks), down `(9,9)`, left to `(7,9)`. Encounter 1 wild **Chirpet Lv44** (Gale): RUN failed,
+  **Skyfall 103 "It's devastating!"** → Briarwold **41/144**; second RUN got away (`pass70-08`–`10`).
+  Encounter 2 wild **FERNICK Lv45** (Verdant; motes Verdant/Gloom ×1.5) 20:30:1x: T1 **Spore Cloud**
+  poisoned it; **Bloom Burst 40** ("The motes boosts Verdant moves (1.5×)!") → Briarwold 41→**1/144**;
+  poison chip (`pass70-14/15`). **Field Orb 1: GOTCHA! "New guide entry #027 Fernick. The survey pays
+  ₽310." sent to the box.** Orbs **8→7**; money 46507+310=**₽46817**; caught ids **24→25**; guide
+  **20→21/151**. Frames `pass70-16`–`19`; save 20:31:06 `000077.log`.
+- **Healed again** at Sister Fen (save 20:33:57 `000079.log`): party full **144/144, 144/144, 157/157,
+  144/144, 202/202, 126/126**, pos `(18,9)` right. Frames `pass70-23`–`25`. Fled 8 registered
+  encounters with RUN (Fernick Lv44, Fernick Lv45, Mossip Lv45, Mossip Lv44, Fernick Lv45, Fernick
+  Lv44, Fernick Lv43, Chirpet Lv43; all "Got away safely", no damage, no orb) (`pass70-27`–`47`).
+- **Bellwether grass — BREEZLET new guide entry #061 (3 orbs); Briarwold fainted.** Encounter 11 wild
+  **BREEZLET Lv43** (Gale) 20:43:4x (`pass70-49`): T1 **Spore Cloud** poisoned it; **Wing Slash 49
+  "It's devastating!"** → Briarwold **95/144**; poison chip (`pass70-50`). **Orb 1** cracked open;
+  **Cyclone Cut 74 "It's devastating!"** → **21/144** (`pass70-53`). **Orb 2** cracked open; **Wing
+  Slash 86 "It's devastating!"** → **0/144 — Briarwold fainted** (`pass70-55`); sent **Wildsign Lv48**
+  202/202 (`pass70-56`). **Orb 3: GOTCHA! "New guide entry #061 Breezlet. The survey pays ₽298." sent
+  to the box.** Orbs **7→4** (3 spent); money 46817+298=**₽47115**; caught ids **25→26**; seen **38**;
+  guide **21→22/151**. Frames `pass70-51`–`59`; save 20:46:28 `000082.log`.
+- **Healed a third time** at Sister Fen (save 20:47:36): party full **144/144, 144/144, 157/157,
+  144/144, 202/202, 126/126**, pos `(18,9)` right (`pass70-60`–`62`). Back in grass; fled Fernick Lv43,
+  Chirpet Lv44, Fernick Lv44 with RUN (`pass70-64`–`72`).
+- **Final journal 20:52:25 (`pass70-73-journal-final.png`):** 3 of 6 aims done · **22 recorded**; ✓
+  Fight any trainer again **4**; ✓ Climb one rematch ladder to tier 5 **5/5**; Raise a partner to
+  Lv.100 (open); ✓ Win 10 wild battles **10**; Beat every trainer on the road **11/84**; Complete the
+  field guide **22/151**; SIGILS 8/8; TIME **9:19**; CAUGHT **22/151**; SEEN **38**; KEEPERS 3/3;
+  WARDENS 7; HIGHEST LV **48/100**; **₽47115**.
+- **Second session (20:53:07–20:54:57):** relaunched the same build to pass the 30-minute floor;
+  Continue 20:53:2x (banner "BELLWETHER 8/8 SIGILS · 22/151 CAUGHT", ₽47115, party strip all six
+  coloured; `pass70-75-relaunch.png`); walked in the grass, wild **Breezlet Lv44** (Gale, registered)
+  — RUN → "Got away safely" (`pass70-77/78`); no damage, no orb, no money change. Closed cleanly
+  20:54:57.770.
+- **Stop state 20:55:02Z (save 20:54:54, `000086.log`):** **Bellwether `(2,9)` facing up**, in the
+  grass, journal closed, no battle, clean close. ₽**47115**; party **Lv46 Briarwold 144/144**, Lv46
+  Briarwold 144/144, Lv46 Mossheart 157/157, Lv46 Briarwold 144/144, **Lv48 Wildsign 202/202**, Lv45
+  Marshwake 126/126; **no status**. Bag **Field Orb 4**, Salve 8, Warden Seal 3. Caught ids **26**,
+  seen **38**. Flags unchanged (`rematch_thane=5`, `rematch_coyle=5`, `rematch_lissen=5`,
+  `rematch_sable=5`, `postgameWins=10`, `creditsSeen=true`). **Orbs spent this sitting: 4** (Fernick 1,
+  Breezlet 3).
+- **Pass 69 damage anomaly — checked, NOT a code fault.** Frames `pass69-73`/`pass69-74`: log "Wildsign
+  took 82 damage. A critical hit! It's super effective!" but card 202→150 (−52). Source
+  `src/game/store.ts` `performMove`: one `calcDamage` call, one `damage` variable applied as
+  `target.hp = Math.max(0, target.hp - damage)` and printed as `${targetName} took ${damage} damage.`;
+  the crit line only reads `hit.crit`. Installed `app.asar` (offset ~375922) is the same minified code
+  (`r.hp=Math.max(0,r.hp-m),s.push(`${b} took ${m} damage.`),p&&s.push("A critical hit!")`), and the
+  card renders `{active.hp} / {activeStats.maxHp}` straight from the store. Engine run
+  `.perf-play/tmp-orb70.ts` (real `attemptCatch` with a failed orb, wild Chirpet Lv44 Skyfall vs
+  Wildsign Lv48, motes, fresh stages): non-crit **34–40**, crit **51–60**, printed always == HP lost
+  (51→151, 56→146, 60→142, 34→168, 40→162). So −52 was a normal crit; 82 is outside engine range
+  (max crit 60; a ×4 hit would print "It's devastating!") and stays unexplained — watch for it. This
+  sitting no crit happened; every printed number matched the HP change (103: 144→41; 40: 41→1; 49:
+  144→95; 74: 95→21; 86: 21→0). No test, no fix, no version bump, no gates, no repackage.
+- **Input/focus:** **0 Wildsign faults; 0 external Task View overlay episodes.** Both native logs
+  (`main-2026-12-16T20-23-09-995Z.log`, `main-2026-12-16T20-53-07-521Z.log`) have no blur/focus lines
+  (boot, save folder, ready-to-show, focus, closed, window-all-closed, before-quit only); no error
+  lines. Every helper call `FG_START=APP MATCH=True`, `FG_END=APP MATCH=True`. DEVICES clicked at its
+  right edge `(360,388)` (screen 395, outside overlay x≈51–383) and FIELD ORB row `(700,388)` every
+  time; bag opened with a BAG click and checked with a capture. Helper notes (not game faults): SPACE
+  opens the mender dialog only when facing her; long tap batches drop taps (first walk to the mender
+  stopped at (14,9) instead of (18,9)); the player sprite is hidden behind the party strip in grass
+  cols 2–7 (camera clamped), so the save position confirmed motion. **Code/release:** no code change,
+  no test, no version bump, no gates, no repackage. **Next first action:** all four Bellwether species
+  are registered (Mossip, Chirpet #019, Fernick #027, Breezlet #061); party full at Bellwether (2,9)
+  with 4 Field Orbs. Go to **Highfen** grass (x6–11, y12–14 and x18–23, y7–8; table Vinesque w4,
+  Sunbloom w3, Puddlet w3, Driftling w2, **Krakenet#45 w1 Lv21–22**) — Bellwether (14,19) warp →
+  Foundry Yard (14,1), or Saltmarch (14,19) → Bellwether (14,1) → Saltmarch (14,0) → Coppervale →
+  Highfen; buy Field Orbs at the Highfen shop (10,9) first. Open aims: Raise a partner to Lv.100,
+  Beat every trainer (11/84), Complete the field guide (22/151).
 
 ## Pass 69 — HAND Long Road sitting on installed 0.76.295.0 (34m45s; Gneissel and Chirpet new guide entries 20/151; Briarwold fainted, 8 Field Orbs left)
 
