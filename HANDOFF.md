@@ -24,6 +24,88 @@ mender branch now calls `saveGame()`); **guide total is 151** (191 was a pixel-f
 includes 4 legendaries); eight gates PASS; installer + portable repackaged**. Pass 63's record is
 below. Read `AGENTS.md` first, then `ROADMAP.md`.
 
+# Handoff
+
+Updated 2026-12-16 (main v0.76.295; **Pass 65: installed app switched to the 0.76.294 fix and
+proved by hand (heal at Mender Thorne 105/194, close without moving, relaunch: 194/194 kept); buy()
+now saves at once, fixed with an engine test that failed before (save money 463, salve 2) and passed
+after (smoke 973); 0.76.295 gated, merged, packaged and installed over pass64-installed (desktop
+shortcut). HAND sitting 33m16s (16:51:09→17:24:25Z): won Thane tier 2 of 5 (+₽952), Lissen tier 5
+of 5 (+₽1430, ladder complete), Coyle tier 4 of 5 (+₽2160, Wildsign Lv47); final journal 3/6 aims,
+16 recorded, Fight any trainer again 4, trainers 11/84, guide 16/151, highest Lv47, ₽40428; 14 Field
+Orbs all cracked on wild Vinesque Lv44 in Thornhollow grass, got away, orbs 14→0, no catch (bad luck,
+P≈7.4%, not a fault); 3 Task View overlay episodes at Continue clicks; 0 losses, 0 faints; stopped
+Thornhollow (23,9) with Wildsign 24/198 poison and lead Briarwold 63/141 poison**. Pass 64's record is
+below. Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Pass 65 — 0.76.295 buy-save fix, heal-save proof by hand, HAND Long Road sitting (33m16s; Lissen ladder complete, Thane tier 2, Coyle tier 4; no catch)
+
+- **Label: HAND.** Installed `C:\work\release\pass64-installed\Wildsign.exe` (desktop/Start menu
+  shortcut target). Part A on **0.76.294.0**, Part B sitting on **0.76.295.0** (PID 3224, `1296×728` at
+  `35,0,1331,728`), same profile (Thornhollow `(19,10)` up, full HP, ₽35886, guide 16/151, 11/84, aims
+  3/6, `rematch_lissen=4`, `rematch_coyle=3`, `rematch_thane=1`, `rematch_sable=5`, Field Orbs 14, Salve
+  5, Warden Seal ×3). OS keyboard/mouse only via `.perf-play/pass57-input.ps1`; no bot/bridge. Log
+  `shots/ux/pass65-longroad.md`; frames `shots/ux/pass65-*.png`; desktop sheet `Wildsign long road
+  hand 6.png`.
+- **A1. Installed app + heal-save proof (0.76.294.0):** shortcuts already pointed to
+  `pass64-installed` 0.76.294.0 (`pass58-installed` is gone). Launched PID 9820, walked to Mender Thorne
+  with Wildsign **105/194**, pressed Space, closed app WITHOUT moving (16:29:13); save showed Wildsign
+  **194/194** at `(19,10)` up; relaunched PID 1020, Continue, HUD full, badge `16 / 151 CAUGHT`.
+- **A2. Buy save gap (real, fixed):** `Game.buy()` did not call `saveGame()`; purchase waited for the
+  next movement. Engine test `scripts/smoke.ts` "buying writes the autosave at once" failed before
+  (`save money 463, salve 2`, 1 FAILED / 972 passed) and passed after `this.saveGame()` after
+  `giveItem` in `buy()` (`smoke: 973 checks passed`). No balance/price change.
+- **A3. Release 0.76.295:** version bump, CHANGELOG, `docs/releases/0.76.295.md`. Eight gates PASS in
+  one run on fresh `127.0.0.1:3000` (16:31:14–16:41:14Z; HTTP 200 before gates and before perf; HTTP 000
+  after stop; port free): tsc 0; npm test 0 (smoke 973; content 155 = 151 guide + 4 keepers / 84
+  families; act 1691/1691; collision 10123 steps / 39 zones / 217 objects; gate parity 10; changelog 388
+  newest 0.76.295); build 0; art:audit 0; art:pose 0; art:sheet 0; perf:budget 0 (fog PASS; hand play
+  all true, nine 26.7s ten 68.2s eleven 13.9s); art:motion 0. Feature `100e972` merged `--no-ff` to main
+  `7804ad8`, pushed. `npm run package:win` exit 0: Setup 122,798,966 B sha256 `84c40b75…6615`; Portable
+  111,815,054 B sha256 `a441e6bb…93e4`; copied with README to `C:/work/release/0.76.295-release/` and
+  Desktop `Wildsign release 0.76.295`; hashes matched. Portable launched (PID 3864); installer exit 0
+  over `pass64-installed` → **0.76.295.0**; desktop shortcut unchanged.
+- **B. Sitting wall clock:** launch 16:51:09; Continue 16:51:21; **clean stop 17:24:25 = 33m16s**
+  (inside 30–40 min). Healed at Mender Thorne (already full).
+- **Thane tier 2 of 5 WON** 16:52:40–16:55:16: Thistlevine Lv43 + Warblewing Lv45; Wildsign Lv46
+  (173/194 after Vine Snap 21); Skyfall glancing 104, Sap Siphon 22 (healed 11), **Skyfall KO
+  Thistlevine**; Warblewing: **Skyfall 73**, Wing Slash 27 super effective (102/194), **Skyfall KO
+  Warblewing**; +**₽952**, Rematch 2 of 5, `rematch_thane=2`; one Briarwold to Lv45. Journal 16:55:32:
+  3/6 aims, 16 recorded, Fight any trainer again **4**, trainers 11/84, guide 16/151, Lv46, **₽36838**.
+- **Lissen tier 5 of 5 WON** 16:57:30–16:59:23 (Highfen; healed at Mender Osprey first): Rain;
+  Vinesque Lv45 + Sunbloom Lv44; Wildsign 182/194; Skyfall missed (Vine Snap 13 →169/194), **Skyfall
+  glancing 140 KO Vinesque**; Sunbloom: two Skyfall misses / Root Quake miss (156/194), **Skyfall KO
+  Sunbloom**; +**₽1430**, Rematch 5 of 5, `rematch_lissen=5`; party to Lv45/45/45/45, Wildsign 46,
+  Marshwake 44. Journal 16:59:41: 3/6 aims, 16 recorded, Fight any trainer again **4**, 11/84, 16/151,
+  Lv46, **₽38268**.
+- **Coyle tier 4 of 5 WON** 17:09:01–17:10:36 (Foundry Yard; healed at **Mender Ash** 17:07:11–17:08:09):
+  Slagmaw/Charhide/Ashwarden Lv46; Ashfall; Wildsign (161/194 after Furnace Roar 33); **Hollow Requiem
+  139 super effective KO Slagmaw**; Charhide: one miss (took hit), **Hollow Requiem 133 KO Charhide**;
+  **Hollow Requiem KO Ashwarden**; +**₽2160**, Rematch 4 of 5, `rematch_coyle=4`; **Wildsign Lv47**.
+  Journal 17:10:54: 3/6 aims, 16 recorded, Fight any trainer again **4**, 11/84, 16/151, **Lv47**,
+  **₽40428**.
+- **Catch try — 14 Field Orbs, no catch:** wild **Vinesque Lv44** in Thornhollow right orchard grass at
+  17:17:55; all 14 orbs cracked at full HP; lead Briarwold poisoned/chipped 141→63; Wildsign poisoned
+  198→24; second Briarwold 141→42; last orb cracked, **Got away safely** 17:23:46. Orbs **14→0**, guide
+  stayed **16/151**, money ₽40428. Bad luck: ~17.0% per full-HP Field Orb, P(14 failures) ≈ **7.4%**.
+- **Final journal 17:24:06:** **3 of 6 aims done · 16 recorded**; ✓ Fight any trainer again **4**;
+  ✓ ladder 5/5; ✓ wild wins 10; trainers **11/84**; guide **16/151**; SIGILS 8/8; TIME 6:41; CAUGHT
+  16/151; SEEN 37; KEEPERS 3/3; WARDENS 7; HIGHEST LV **47/100**; ₽**40428**. Rematches added no
+  trainer flags; caught stayed 16 through all three rematches and the failed catch; money
+  35886+952+1430+2160=40428. Guide total is 151 (pixel-font 5 reads as 9 at 1×).
+- **Input/focus:** **3 Task View overlay episodes** at Continue clicks (16:28:36, 16:29:33, 16:51:21;
+  `FG_START=66220 MATCH=False`), each click refocused and landed. One focus/input quirk 17:15–17:16:
+  movement keys dropped while `FG_START` matched; click at `(700,300)` restored movement. Helper timing:
+  multi-key batches after dialog close/transition partly dropped, resent slowly; one route miss entered
+  the Counting Room door at Foundry `(13,4)`, exited via UP/DOWN on warp `(6,7)`. No Wildsign fault.
+- **Stop state:** Thornhollow `(23,9)` facing right in right orchard grass, journal closed, no battle,
+  app closed cleanly 17:24:25. Party Lv45 Briarwold 63/141 **poison**, Lv45 Briarwold 42/141, Lv45
+  Mossheart 154/154, Lv45 Briarwold 141/141, Lv47 Wildsign 24/198 **poison**, Lv44 Marshwake 123/123.
+  ₽40428; 8/8; guide 16/151; trainers 11/84; aims 3/6; `postgameWins=10`, `rematch_lissen=5` (done),
+  `rematch_coyle=4`, `rematch_thane=2`, `rematch_sable=5`; **Field Orbs 0**, Salve 5, Warden Seal ×3.
+  **Next first action:** heal at Mender Thorne `(19,9)`, buy Field Orbs at Thornhollow/Highfen shop
+  `(10,9)`, then Thane tier 3 of 5 and Coyle tier 5 of 5 (heal at Mender Ash first); Lissen ladder done.
+
 ## Pass 64 — HAND Long Road sitting on installed 0.76.293 (29m38s; orbs + Salve, Moor Road, Warblewing, Lissen tier 4, Coyle tier 3, Thane tier 1; heal-save fault fixed in 0.76.294)
 
 - **Label: HAND.** Installed `C:\work\release\pass58-installed\Wildsign.exe` (`0.76.293.0`, PID 5280,
