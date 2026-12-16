@@ -20,7 +20,7 @@ import {
   trainerClassOf,
   AUTHORED_ZONES,
 } from '../src/game/zones';
-import { TARGET_PEAK } from '../src/game/campaign';
+import { TARGET_PEAK, smallPartyKeeperScale } from '../src/game/campaign';
 import {
   SPECIES,
   DEX_COUNT,
@@ -2853,6 +2853,224 @@ check(
       cairnBand.high === 22 &&
       ZONES.cairn_hollow.encounters.every((e) => e.min >= 9 && e.max <= 14),
     `boss ${localBossLevel('cairn_hollow')} band ${cairnBand.low}-${cairnBand.high}`,
+  );
+}
+
+// 5. Chapter-one fairness: Sunder's blows are softened only for a two-member party.
+{
+  check(
+    'a two-member party softens Sunder only',
+    smallPartyKeeperScale('Sunder', 2) === 0.2 &&
+      smallPartyKeeperScale('Sunder', 3) === 1 &&
+      smallPartyKeeperScale('Hush', 2) === 1 &&
+      smallPartyKeeperScale('Wander', 2) === 1,
+    `Sunder2=${smallPartyKeeperScale('Sunder', 2)} Sunder3=${smallPartyKeeperScale('Sunder', 3)}`,
+  );
+  // A real turn with Fault Line against each Pass 55 party member: neither hit may
+  // faint a full-HP member, so one move cannot sweep the party before it acts.
+  for (const [lead, reserve] of [
+    ['Spriglet', 'Mossip'],
+    ['Mossip', 'Spriglet'],
+  ] as const) {
+    game.newGame({ name: 'SunderSoft' });
+    while (game.dialog) game.advanceDialog();
+    const lv = lead === 'Spriglet' ? 8 : 4;
+    const rlv = reserve === 'Spriglet' ? 8 : 4;
+    game.s.party = [
+      makeCreature(speciesByName(lead).id, lv),
+      makeCreature(speciesByName(reserve).id, rlv),
+    ];
+    const sunder = makeCreature(speciesByName('Sunder').id, 13);
+    sunder.moves = ['fault_line'];
+    sunder.pp = { fault_line: 8 };
+    game.debugBattle({ kind: 'wild', foe: sunder, foeTeam: [sunder] });
+    if (game.battle) {
+      game.battle.phase = 'choose';
+      const rng = Math.random;
+      Math.random = () => 0.5;
+      game.useBattleMove(0);
+      Math.random = rng;
+      const line = game.battle?.log.find((entry) => entry.includes('took') && entry.includes('damage'));
+      const dealt = Number(line?.match(/took (\d+) damage/)?.[1] ?? NaN);
+      const maxHp = statsOf(game.s.party[0]).maxHp;
+      check(
+        `Sunder Fault Line leaves ${lead} standing from full HP`,
+        Number.isFinite(dealt) && dealt > 0 && dealt < maxHp,
+        `dealt ${dealt}, maxHp ${maxHp}, log ${line}`,
+      );
+    }
+    game.endBattle();
+  }
+}
+
+// 6. Chapter-one boss win rates with the authored Pass 39 / Pass 55 parties.
+// Real store turns, 1000 fights per scenario, fixed seed, careful player policy
+// (best matchup, Spore Cloud, Salves before a lethal hit, strongest move; no
+// Warden Seal). These pin Juno's fairness and Sunder's two-member softening.
+{
+  type Mon = [string, number];
+  const maxHit = (attacker: Creature, defender: Creature, move: ReturnType<typeof movesOf>[number]) => {
+    const old = Math.random;
+    let call = 0;
+    Math.random = () => {
+      call += 1;
+      return call === 1 ? 0.99 : 1;
+    };
+    const r = calcDamage(attacker, defender, move, newStages(), newStages());
+    Math.random = old;
+    return r.damage;
+  };
+  const damageMove = (active: Creature, foe: Creature) => {
+    let best: ReturnType<typeof movesOf>[number] | undefined;
+    let score = -1;
+    for (const m of movesOf(active)) {
+      if (m.kind !== 'damage' || (active.pp[m.id] ?? 0) <= 0) continue;
+      const s = maxHit(active, foe, m) * (m.acc / 100);
+      if (s > score) {
+        score = s;
+        best = m;
+      }
+    }
+    return best;
+  };
+  const foeDanger = (foe: Creature, active: Creature) =>
+    movesOf(foe)
+      .filter((m) => m.kind === 'damage' && (foe.pp[m.id] ?? 0) > 0)
+      .reduce((worst, m) => Math.max(worst, maxHit(foe, active, m)), 0);
+  const matchup = (active: Creature, foe: Creature) => {
+    const m = damageMove(active, foe);
+    const deal = m ? maxHit(active, foe, m) : 1;
+    const take = Math.max(1, foeDanger(foe, active));
+    const status = movesOf(active).some((x) => x.id === 'spore_cloud') ? 1.15 : 1;
+    return (deal / take) * status;
+  };
+  const bestOther = (party: Creature[], foe: Creature, activeIndex: number) => {
+    let best = -1;
+    let score = -Infinity;
+    party.forEach((c, i) => {
+      if (c.hp <= 0 || i === activeIndex) return;
+      const s = matchup(c, foe);
+      if (s > score) {
+        score = s;
+        best = i;
+      }
+    });
+    return best;
+  };
+  const runFight = (
+    foeName: string,
+    foeLevel: number,
+    partySpec: Mon[],
+    salves: number,
+    kind: 'trainer' | 'wild',
+  ) => {
+    game.newGame({ name: 'Balance' });
+    while (game.dialog) game.advanceDialog();
+    game.s.flags.starter = partySpec[0][0];
+    game.s.flags.junoLost = true;
+    game.s.party = partySpec.map(([n, l]) => makeCreature(speciesByName(n).id, l));
+    game.s.bag = { salve: salves, field_orb: 3 };
+    const foe = makeCreature(speciesByName(foeName).id, foeLevel);
+    if (kind === 'trainer') {
+      game.startTrainerBattle({
+        id: 'juno_1',
+        name: 'Juno',
+        title: 'Rival',
+        team: [{ species: foeName, level: foeLevel }],
+        intro: ['x'],
+        defeat: ['x'],
+        win: ['x'],
+        reward: 400,
+        after: ['x'],
+      } as never);
+    } else {
+      game.debugBattle({ kind: 'wild', foe, foeTeam: [foe] });
+    }
+    let turns = 0;
+    let moves = 0;
+    let guard = 0;
+    while (game.battle && !game.battle.over && guard < 300) {
+      guard += 1;
+      const b = game.battle;
+      if (b.phase === 'party') {
+        const idx = bestOther(game.s.party, b.foe, b.activeIndex);
+        const fallback = game.s.party.findIndex((c, i) => c.hp > 0 && i !== b.activeIndex);
+        if (idx < 0 && fallback < 0) break;
+        game.switchTo(idx >= 0 ? idx : fallback);
+        continue;
+      }
+      if (b.phase !== 'choose') break;
+      const active = game.s.party[b.activeIndex];
+      if (turns === 0 && moves === 0) {
+        const other = bestOther(game.s.party, b.foe, b.activeIndex);
+        if (other >= 0 && matchup(game.s.party[other], b.foe) > matchup(active, b.foe) * 1.15) {
+          game.switchTo(other);
+          continue;
+        }
+      }
+      if (
+        b.foe.status === undefined &&
+        movesOf(active).some((m) => m.id === 'spore_cloud') &&
+        (active.pp.spore_cloud ?? 0) > 0
+      ) {
+        game.useBattleMove(movesOf(active).findIndex((m) => m.id === 'spore_cloud'));
+        moves += 1;
+        turns += 1;
+        continue;
+      }
+      const max = statsOf(active).maxHp;
+      const danger = foeDanger(b.foe, active);
+      if ((game.s.bag.salve ?? 0) > 0 && active.hp <= danger && active.hp < max) {
+        game.useBattleItem('salve');
+        turns += 1;
+        continue;
+      }
+      if ((game.s.bag.salve ?? 0) > 0 && active.hp <= max * 0.45 && danger >= active.hp) {
+        game.useBattleItem('salve');
+        turns += 1;
+        continue;
+      }
+      const mv = damageMove(active, b.foe);
+      game.useBattleMove(mv ? movesOf(active).findIndex((m) => m.id === mv.id) : 0);
+      moves += 1;
+      turns += 1;
+    }
+    const result = game.battle?.over?.result;
+    const win = result === 'win' || result === 'caught';
+    if (game.battle) game.endBattle();
+    return { win, sweep: result === 'lose' && moves === 0 };
+  };
+  const realLog = console.log;
+  console.log = () => {};
+  const rate = (foe: string, lv: number, party: Mon[], salves: number, kind: 'trainer' | 'wild') => {
+    let seed = 0x5eed1234;
+    const old = Math.random;
+    Math.random = () => {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
+    };
+    let wins = 0;
+    let sweeps = 0;
+    for (let i = 0; i < 1000; i += 1) {
+      const r = runFight(foe, lv, party, salves, kind);
+      if (r.win) wins += 1;
+      if (r.sweep) sweeps += 1;
+    }
+    Math.random = old;
+    return { wins, sweeps };
+  };
+  const juno39 = rate('Emberling', 6, [['Spriglet', 6], ['Mossip', 3], ['Pebblit', 4]], 3, 'trainer');
+  const juno55 = rate('Emberling', 6, [['Spriglet', 7], ['Mossip', 3]], 2, 'trainer');
+  const sunder55 = rate('Sunder', 13, [['Spriglet', 8], ['Mossip', 4]], 3, 'wild');
+  console.log = realLog;
+  check('Juno is fair for the Pass 39 three-member party', juno39.wins >= 900, `${juno39.wins}/1000`);
+  check('Juno is fair for the Pass 55 two-member party', juno55.wins >= 800, `${juno55.wins}/1000`);
+  check('Sunder is fair for the Pass 55 two-member party', sunder55.wins >= 950, `${sunder55.wins}/1000`);
+  check('Sunder cannot sweep a two-member party with no player turn', sunder55.sweeps === 0, `${sunder55.sweeps}/1000`);
+  console.log(
+    `chapter-one balance (1000 fights each): Juno pass39 ${(juno39.wins / 10).toFixed(1)}% wins; ` +
+      `Juno pass55 ${(juno55.wins / 10).toFixed(1)}% wins; ` +
+      `Sunder pass55 ${(sunder55.wins / 10).toFixed(1)}% wins, 0-move sweeps ${sunder55.sweeps}/1000`,
   );
 }
 

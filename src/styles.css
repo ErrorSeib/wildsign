@@ -2003,6 +2003,11 @@ img.pixel,
   flex-direction: column;
   overflow: hidden;
 }
+/* The menu card is focused on open so keys never land on a hidden HUD button;
+   it is not an interactive control, so it draws no focus ring. */
+.menu-card:focus {
+  outline: none;
+}
 .menu-head {
   flex: 0 0 auto;
   padding: 12px 16px;

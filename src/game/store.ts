@@ -39,7 +39,7 @@ import type { Item } from './items';
 import { ITEMS, TYPE_DEVICE, getItem } from './items';
 import type { Interactable, TrainerDef, Zone } from './zones';
 import { partyAnchorLevel, postgameTrainerLevel, postgameWildLevel, wildLevel } from './levels';
-import { RIVAL_LEVEL } from './campaign';
+import { RIVAL_LEVEL, smallPartyKeeperScale } from './campaign';
 import {
   START_POS,
   START_ZONE,
@@ -2456,6 +2456,18 @@ export class Game {
       weather,
     );
     let damage = hit.damage;
+    // 0.76.292: a two-member party gets a softer blow from a keeper tuned for it
+    // (Sunder), so a single move cannot sweep both members before either can act.
+    const keeperBattle = this.battle;
+    if (
+      keeperBattle &&
+      keeperBattle.kind === 'wild' &&
+      user === keeperBattle.foe &&
+      this.s.party.length === 2
+    ) {
+      const softScale = smallPartyKeeperScale(speciesOf(keeperBattle.foe).name, this.s.party.length);
+      if (softScale < 1) damage = Math.max(1, Math.round(damage * softScale));
+    }
     if (timing > 1.5) {
       damage = Math.max(1, Math.round(damage * timing));
       lines.push('Perfect timing! The hit lands clean.');

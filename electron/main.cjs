@@ -7,7 +7,7 @@
  * exposed to the renderer.
  */
 
-const { app, BrowserWindow, Menu, protocol, shell } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, protocol, shell } = require('electron');
 const fs = require('node:fs/promises');
 const fsSync = require('node:fs');
 const path = require('node:path');
@@ -105,6 +105,25 @@ process.on('unhandledRejection', (reason) => {
   log('unhandledRejection', reason && reason.stack ? reason.stack : String(reason));
 });
 
+/**
+ * 0.76.292: the packaged window must come to the front on launch and on a
+ * click inside the game. Windows sometimes refuses a plain focus() when the
+ * launcher did not own the foreground; a brief topmost toggle releases that
+ * lock without leaving the window pinned above other apps.
+ */
+function bringToFront(win) {
+  if (!win || win.isDestroyed()) return;
+  if (win.isMinimized()) win.restore();
+  if (!win.isVisible()) win.show();
+  win.moveTop();
+  win.focus();
+  if (process.platform === 'win32') {
+    win.setAlwaysOnTop(true);
+    win.focus();
+    win.setAlwaysOnTop(false);
+  }
+}
+
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1280,
@@ -118,6 +137,7 @@ function createWindow() {
     icon: ICON,
     autoHideMenuBar: true,
     webPreferences: {
+      preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true,
@@ -132,8 +152,18 @@ function createWindow() {
   mainWindow.setMenuBarVisibility(false);
   mainWindow.once('ready-to-show', () => {
     log('window ready-to-show');
-    mainWindow.show();
+    bringToFront(mainWindow);
+    // A launcher can finish handing over the foreground a moment after
+    // ready-to-show. Try once more if focus did not stick, then leave it alone.
+    setTimeout(() => {
+      if (mainWindow && !mainWindow.isDestroyed() && !mainWindow.isFocused()) {
+        log('window refocus');
+        bringToFront(mainWindow);
+      }
+    }, 180);
   });
+  mainWindow.on('focus', () => log('window focus'));
+  mainWindow.on('blur', () => log('window blur'));
   mainWindow.on('closed', () => log('window closed'));
   mainWindow.webContents.on('render-process-gone', (_event, details) => {
     log('render-process-gone', JSON.stringify(details));
@@ -187,12 +217,18 @@ if (!app.requestSingleInstanceLock()) {
 
   app.on('second-instance', () => {
     if (!mainWindow) return;
-    if (mainWindow.isMinimized()) mainWindow.restore();
-    mainWindow.focus();
+    bringToFront(mainWindow);
   });
 
   app.whenReady().then(() => {
     app.setAppUserModelId('com.kidseib.poketalesundermon');
+
+    // The renderer asks the main process to focus the native window on the
+    // first click or key after another app stole focus.
+    ipcMain.on('window:focus', (event) => {
+      const win = BrowserWindow.fromWebContents(event.sender);
+      if (win) bringToFront(win);
+    });
 
     protocol.handle('app', async (request) => {
       try {

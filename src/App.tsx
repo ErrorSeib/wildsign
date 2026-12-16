@@ -172,6 +172,25 @@ export function App() {
     return () => window.clearTimeout(t);
   }, []);
 
+  // 0.76.292: the first click or key in the packaged window must also give the
+  // native window focus when another app held it. The bridge only asks the
+  // desktop shell to focus; the browser build simply has no bridge.
+  useEffect(() => {
+    const focusGame = () => {
+      if (document.hasFocus()) return;
+      const desktop = (window as unknown as { wildsignDesktop?: { focusWindow?: () => void } })
+        .wildsignDesktop;
+      desktop?.focusWindow?.();
+      window.focus();
+    };
+    window.addEventListener('pointerdown', focusGame, true);
+    window.addEventListener('keydown', focusGame, true);
+    return () => {
+      window.removeEventListener('pointerdown', focusGame, true);
+      window.removeEventListener('keydown', focusGame, true);
+    };
+  }, []);
+
   // One tick a second, kept off the render path (see Game.tickPlaytime).
   useEffect(() => {
     const id = window.setInterval(() => game.tickPlaytime(), 1000);
