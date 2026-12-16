@@ -1,12 +1,71 @@
 # Handoff
 
-Updated 2026-12-16 (main v0.76.293; **Pass 61: HAND Long Road sitting on installed 0.76.293 for 38m40s
-(13:17:50→13:56:30Z): Coppervale entered and walked, Sable rematch ladder tiers 3, 4 and 5 all won
-(aims 1/6→2/6, ladder 5/5, Sable tier 5/5), 3 new species caught in Alder Hollow (Fluffin #019, Pebblit
-#022, Creepcap #018; guide 10→13/151); one ordinary trainer rematch attempted (Thane tier 1) and LOST by
-blackout −₽2936 (all 6 fainted; entered underhealed with Wildsign 122/182 paralysed vs Lv41 Gale Warblewing)
-— no balance/code change; 1 external Task View focus-loss episode ate 1 click; no Wildsign fault, no code
-change, no 0.76.294**. Pass 60's record is below. Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-16 (main v0.76.293; **Pass 62: HAND Long Road sitting on installed 0.76.293 for 38m35s
+(14:02:14→14:40:49Z): healed first at Mender Ilse, walked new Long Road zones Millrace Path and Slagmoor
+Road, caught Swoopclaw #032 and Sunbloom #063 (guide 13→15/151), won Lissen ordinary rematch tier 2 of 5
+(healed, no Gale weakness, +₽884) and Coyle Warden/rule rematch tier 1 of 5 (+₽1215); read all six aims
+(2/6, Fight any trainer again ✓3, ladder 5/5 ✓, Lv100 0, wild wins 2, trainers 11/84, guide 15/151);
+0 losses, 2 faints, 13 Field Orbs thrown (20→7); 0 Wildsign-eaten inputs, 0 Task View focus loss; no
+Wildsign fault, no code change, no 0.76.294**. Pass 61's record is below. Read `AGENTS.md` first, then
+`ROADMAP.md`.
+
+## Pass 62 — HAND Long Road sitting on installed 0.76.293 (38m35s; ordinary rematch won; two new zones; no code change)
+
+- **Label: HAND.** Installed `C:\work\release\pass58-installed\Wildsign.exe` (`0.76.293.0`, PID 8012,
+  `1296×728` at `35,0,1331,728`), same Pass 61 profile (Alder Hollow grass `(21,14)`, 8/8, ₽27288,
+  13/151, 11/84, aims 2/6, Sable tier 5/5, lead Briarwold 29/132 poisoned). OS keyboard/mouse only via
+  `.perf-play/pass57-input.ps1`; no bot/bridge/`npm run play`/devtools/save edits. Log
+  `shots/ux/pass62-longroad.md`; frames `shots/ux/pass62-*.png`; desktop sheet
+  `Wildsign long road hand 3.png`.
+- **Wall clock (UTC):** start 14:02:14; **Mender Ilse** heal first ~14:05 (poison cleared); walked
+  Alder Hollow east edge → **Millrace Path** (new Long Road zone) → north gap → **Slagmoor Road**
+  `(15,23)` 14:07:49 (new zone), north into Slagmoor → east edge → **Ashgate** 14:08:31; wild
+  **Swoopclaw Lv40 caught** 14:09:04→14:10:13 (2 Field Orbs, #032, +₽280); gate `(27,8)` → **Foundry
+  Yard** 14:17:53; Coyle `Rematch (tier 1 of 5)` offered 14:18:29, chose leave; **Mender Ash** full
+  heal 14:21:12→14:21:31; **Coyle tier 1 WON** offer 14:22:02, battle ~14:22:15→**14:24:12** (+₽1215,
+  next offer tier 2 of 5); walked Foundry→Bellwether→Saltmarch→Coppervale→Highfen; **Lissen ordinary
+  rematch tier 2 of 5 WON** 14:27:22→**14:29:29** (+₽884, Wildsign Lv44); Highfen→Thornhollow orchard
+  grass; **Sunbloom Lv41 caught** on 11th Field Orb 14:29:50→**14:39:45** (#063, +₽286; Briarwold and
+  Marshwake fainted); **journal read 14:39:55**; closed journal; **clean stop 14:40:49 = 38m35s** (inside
+  30–40 min; 110-min limit 15:52:14Z). Partial sitting, not a finished Long Road.
+- **Fights: 5 encounters — 3 wins, 0 losses, 2 catches, 0 flees; 2 faints; 13 Field Orbs (20→7).**
+  Wild Swoopclaw #1 caught (2 orbs; Wing Slash 81 on Briarwold 132→51). Wild Swoopclaw #2 **KO'd** for
+  road wins (switch to Wildsign; Wing Slash 26; Skyfall perfect 187; +₽86; `postgameWins` 1→2).
+  **Coyle** (Foundry-warden, `sealed-bag`; Lv43 Slagmaw/Charhide/Ashwarden; Ashfall Ember/Stone ×1.5):
+  switched to Wildsign; Scalding Dust 11 + burn (171/182); **Fault Line 184 KO Slagmaw**; **Fault Line
+  196 KO Charhide**; Fault Line missed, Inferno Crest 40 (120/182); **Unsealing 294 super effective KO
+  Ashwarden**, drained 62 to 182/182; +₽1215, `rematch_coyle=1`. **Lissen** (ordinary, healed at Mender
+  Ash; Lv42 Vinesque + Lv40 Sunbloom; Rain Tide/Frost ×1.5): Wildsign burned 182/182; Sap Siphon 12 +
+  burn →153; **Skyfall 242 super effective KO Vinesque**; Sunbloom: Skyfall missed, Root Quake 13 + burn →
+  135; Unsealing 68 resisted, drained 20; **Skyfall KO Sunbloom**; ended 138/186 burned, Lv44; +₽884,
+  `rematch_lissen=2`. **No losses / no blackouts / no flees.**
+- **Catches:** Swoopclaw Lv40 in Ashgate grass, 2 Field Orbs, #032, survey +₽280. Sunbloom Lv41 in
+  Thornhollow orchard grass, **11 Field Orbs** (first 10 cracked at full HP; Vine Snap/Root Quake/Spore
+  Cloud; Briarwold fainted at 3 HP to Vine Snap; Marshwake fainted to Root Quake 72 super effective;
+  Mossheart 110/147 finished the catch), #063, survey +₽286. **Bad luck, not a catch fault:** single-stage
+  catchRate 130 → full-HP Field Orb ≈17.0% (`hpFactor 1/3 × 130/255`), P(10 failures) ≈15.5%, 11th caught.
+  Guide 13→14→**15/151**; box now 7 entries. Briarwold #1 and Marshwake 0 HP at stop; Wildsign burned.
+- **All six Long Road aims read 14:39:55:** ✓ Fight any trainer again **3**; ✓ Climb one rematch ladder to
+  tier 5 **5/5**; Raise a partner to Lv.100 **0** (HIGHEST LV 44/100); Win 10 wild battles after the
+  credits **2**; Beat every trainer on the road **11/84**; Complete the field guide **15/151**. Header
+  **2 of 6 aims done · 15 recorded**; SIGILS 8/8, CAUGHT 15/151, SEEN 37, KEEPERS 3/3, WARDENS 7, TIME
+  9:00, ₽30039. Reachable in a reasonable sitting: the two done aims and 10 wild wins (8 more KOs); Lv100,
+  84 trainers and the 151 guide are longer grinds — **the 151-species guide is the long grind**. Counts
+  moved correctly: Fight-any-trainer 2→3 on Coyle rematch; wild wins 1→2 on wild Swoopclaw KO; trainers
+  stayed 11/84 (rematches add no `beat_*`); caught 13→14 (Swoopclaw) →15 (Sunbloom); aims stayed 2/6;
+  highest Lv 43→44. Money 27288+280+86+1215+884+286=**30039**.
+- **Input/focus:** **0 Wildsign-eaten keys; 0 Wildsign-eaten clicks; 0 external Task View focus-loss
+  episodes** (overlay avoided; party cards at x≥555, Devices tab at `(352,390)` safe; `FG MATCH=True`
+  every call). Operator misses (not eaten): a few facing/adjacency turns, keys sent while Coyle's leave
+  line was open, one click at `(645,486)` below the battle-over CONTINUE button, planter detour at
+  Thornhollow `(10,13)`. No crash/art/text/packaged-only fault. **Code/release: no code change**, no
+  tests/gates, no merge/push of code, **no 0.76.294**, no repackage. Stop state: Thornhollow `(3,10)`
+  facing right, journal closed, no battle, app closed cleanly; ₽30039; 8/8; 15/151; 11/84; aims 2/6;
+  Sable 5/5; `rematch_lissen=2`, `rematch_coyle=1`, `rematch_sable=5`, `postgameWins=2`; party Lv43
+  Briarwold **0 HP fainted**, Lv43 Briarwold 135/135, Lv43 Mossheart 110/147, Lv43 Briarwold 135/135,
+  Lv44 Wildsign **138/186 burned**, Lv42 Marshwake **0/118 fainted**; Field Orbs 7, Salve 0, Warden Seal
+  ×3. Next: heal first at Mender Thorne `(19,9)`; remaining nearby rematches Lissen tier 3, Coyle tier 2,
+  Thane tier 1; catch more species, 8 more wild KOs; Lv100/84 trainers/151 guide are long grinds.
 
 ## Pass 61 — HAND Long Road sitting on installed 0.76.293 (38m40s; Sable tier 5 reached; one loss; no code change)
 
