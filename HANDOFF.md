@@ -1,12 +1,75 @@
 # Handoff
 
-Updated 2026-12-16 (main v0.76.293; **Pass 60: HAND Long Road sitting on installed 0.76.293 for 30m12s
-(12:42:46→13:12:58Z): trainer rematch Lissen tier 1 won, Sable rematches tier 1 and tier 2 won, 3 wild
-species caught (guide 6→10/151), south road walked Vesper Keep→Thornhollow→Highfen; journal live counts
-checked 4× (aims 1/6, trainers 11/84, caught 10/151, Sable tier 2/5); 4 wins, 3 catches, 0 losses, 0 flees;
-0 keys eaten, 0 Wildsign clicks lost, 1 external Task View focus-loss episode ate 2 Devices-tab clicks; no
-Wildsign fault, no code change, no 0.76.294**. Pass 59's record is below. Read `AGENTS.md` first, then
-`ROADMAP.md`.
+Updated 2026-12-16 (main v0.76.293; **Pass 61: HAND Long Road sitting on installed 0.76.293 for 38m40s
+(13:17:50→13:56:30Z): Coppervale entered and walked, Sable rematch ladder tiers 3, 4 and 5 all won
+(aims 1/6→2/6, ladder 5/5, Sable tier 5/5), 3 new species caught in Alder Hollow (Fluffin #019, Pebblit
+#022, Creepcap #018; guide 10→13/151); one ordinary trainer rematch attempted (Thane tier 1) and LOST by
+blackout −₽2936 (all 6 fainted; entered underhealed with Wildsign 122/182 paralysed vs Lv41 Gale Warblewing)
+— no balance/code change; 1 external Task View focus-loss episode ate 1 click; no Wildsign fault, no code
+change, no 0.76.294**. Pass 60's record is below. Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Pass 61 — HAND Long Road sitting on installed 0.76.293 (38m40s; Sable tier 5 reached; one loss; no code change)
+
+- **Label: HAND.** Installed `C:\work\release\pass58-installed\Wildsign.exe` (`0.76.293.0`, PID 8012,
+  `1296×728` at `35,0,1331,728`), same Pass 60 profile (Highfen `(14,14)`, 8/8, ₽24758, 10/151, 11/84,
+  aims 1/6, Sable tier 2/5). OS keyboard/mouse only via `.perf-play/pass57-input.ps1`; no bot/bridge/
+  `npm run play`/devtools/save edits. Log `shots/ux/pass61-longroad.md`; frames `shots/ux/pass61-*.png`;
+  desktop sheet `Wildsign long road hand 2.png`.
+- **Wall clock (UTC):** start 13:17:50; entered **Coppervale** ~13:18:15, walked main street, read town
+  sign 13:19:33; back via Highfen/Thornhollow to Vesper Keep 13:20:45; **Mender Vane** heal 13:21:25;
+  **Sable tier 3** 13:22:23→13:26:35 WON (+₽1312; Wildsign Lv43; both Briarwolds/Mossheart Lv42,
+  Marshwake Lv41); **tier 4** 13:27:25→13:28:17 WON (+₽1536; 182/182, paralysed); **tier 5**
+  13:28:33→13:30:35 WON (+₽1760; 122/182, paralysed); journal 13:31:03 (**aims 2/6, ladder 5/5 ✓,
+  Sable tier 5/5, ₽29366**); **Thane rematch tier 1** ~13:32:20→**13:45:51 LOSS / blackout** (−₽2936);
+  Alder Hollow 13:46:16; **Mender Ilse** full heal 13:47:14; Juno (10,10) has no rematch; SE grass
+  13:50:53; catches **Fluffin Lv41** 13:51:13→13:52:03 (1 Field Orb, #019), **Pebblit Lv42**
+  13:52:47→13:53:17 (1 Field Orb, #022), **Creepcap Lv40** 13:54:44→13:56:04 (4 Field Orbs, #018);
+  journals 13:54:06 (12/151) and 13:56:18 (**13/151, 11/84, 2/6 aims, tier 5/5, ₽27288**); **clean stop
+  13:56:30 = 38m40s** (inside 30–40 min; 110-min limit 15:07:50Z). Partial sitting, not a finished Long Road.
+- **Fights: 7 encounters — 3 wins, 1 loss, 3 catches, 0 flees; 6 faints (all in the loss); 0 battle
+  healing items; 6 Field Orbs thrown (26→20).** Sable tier 3: Wildsign switched in; Unsealing glancing
+  71 then glancing 68 KO Swoopclaw (drain 20); Gneissel 43: Hollow Requiem 49 + 68 (not very effective),
+  one miss, one full paralysis (Tremor Grip); perfect Unsealing KO (drain 11; 178/178). Tier 4: Wing Slash
+  29; Unsealing perfect KO Swoopclaw; Unsealing perfect KO Gneissel; 182/182. Tier 5: Wing Slash 31;
+  full-paralysis turn + Cyclone Cut 40; Unsealing perfect 184 KO Swoopclaw; Gneissel: Unsealing 0/6 PP,
+  Hollow Requiem 99, miss, then KO; ended 122/182 paralysed. **Loss — Thane tier 1, Thornhollow:**
+  Thane Lv41 Thistlevine + Warblewing; party Lv42–43 but **Wildsign entered 122/182 and paralysed, no
+  Salve, no heal after Sable tier 5**. Thistlevine: Sap Siphon 21/23, Hollow Requiem 68 resisted, full
+  para, crit Sap Siphon 38 (43/182); swapped to Briarwold (Spore Cloud poisoned both; Vine Snap 27;
+  Bramble Hook charge 38; poison tick; Thistlevine died to poison). Warblewing (poisoned) Cyclone Cut 90
+  SE on Briarwold (132→42), crit 92 SE on Marshwake (115→23), 34 on Wildsign (43→9), 33 KO Wildsign
+  before Fault Line (slower/paralysed); then Wing Slash 69, crit Cyclone Cut 99, crit 101, crit Wing
+  Slash 87, Cyclone Cut 62 KO'd the last four (Briarwolds, Mossheart, Marshwake). Warblewing survived at
+  about half HP (poisoned) → **YOU BLACKED OUT**, dropped ₽2936, back to Alder Hollow bridge. Cause:
+  unhealed party + Gale weakness (4 of 6 Verdant/Stone) + no healing items; not a code/balance fault.
+- **Catches:** Alder Hollow SE grass post-game Lv40–42. Fluffin Lv41: Sprout Tap first, crit Wing Slash
+  62 on Briarwold (132→70), 1 Field Orb. Pebblit Lv42: full HP, 1 Field Orb. Creepcap Lv40: first 3 orbs
+  cracked, Root Quake 23, Spore Cloud poisoned Briarwold (poison tick to 23/132), one miss, 4th orb
+  caught. All three new entries (#019 Fluffin, #022 Pebblit, #018 Creepcap); 13/151 caught; box holds
+  Driftling, Vinesque, Fluffin, Pebblit, Creepcap.
+- **Journal counts moved correctly:** Sable note/ladder 2/5→3/5→4/5→5/5 on each win and next offer;
+  aim "Climb one rematch ladder to tier 5" completed at tier 5 (aims **1/6→2/6**, ladder **5/5 ✓**, note
+  `tier 5 of 5`); trainers stayed **11/84** (Thane loss adds no beat flag; Sable rematches add none);
+  caught/guide 10→11→12→**13/151** on each catch; "Fight any trainer again" stayed ✓2 (distinct trainers
+  Lissen 1, Sable 5); road wins stayed 1 (catches not KO wins); SIGILS 8/8, KEEPERS 3/3, WARDENS 7,
+  HIGHEST LV 43/100. Money 24758+1312+1536+1760=29366; −2936 blackout=26430; +858 surveys=**27288**.
+- **Input/focus:** **0 Wildsign-eaten keys; 0 Wildsign-eaten clicks.** **1 external PC Task View overlay
+  focus-loss episode 13:35:30→13:35:47Z, 1 click eaten** at window-relative `(245,390)` (screen 280,390,
+  inside overlay `51,40–383,708`, HWND 66220/PID 8556): `FG_START=30868070 MATCH=True → FG_END=66220
+  MATCH=False`; refocused by click `(1200,300)` → `MATCH=True`. Party panel was open; card 1 lies under
+  the overlay, so selected it with **TAB ×3 + ENTER** (normal keyboard UI). Operator misses (not eaten by
+  game): clicked `(645,552)` below CONTINUE (real ~`645,486`); helper key name `ESCAPE` unsupported (use
+  `ESC`); movement keys pressed while Mender Ilse's multi-line dialogue was still open (modal ignored
+  them); skipped Mender Vane heal before Thane. No crash/art/text/packaged-only fault. "The road is
+  closed." is Sable's defeat line (`north.ts` 1563); pixel font 5 reads like 8/9 (ledger confirms 5).
+- **Code/release:** **no code change**, no test, no gates, no merge of code, **no 0.76.294**, no
+  repackage. Stop state: Alder Hollow SE grass `(21,14)` facing up, journal closed, no battle; ₽27288;
+  8/8 sigils; 13/151 caught; 11/84 trainers; aims 2/6; Sable tier 5/5; party Lv42 Briarwold 29/132
+  poisoned (lead), 2 other Briarwolds + Mossheart full, Wildsign Lv43 182/182 clear, Marshwake Lv41 full;
+  Field Orbs 20, Salve 0, Warden Seal ×3. **Partial:** Coppervale walked; Sable tiers 3–5 all won; 3 new
+  catches; **0 ordinary trainer rematches won (1 attempted, lost)**. Next: heal at Mender Ilse `(16,6)`
+  before any fight; ordinary rematch targets are Highfen (Lissen/Maud) or Thornhollow (Thane still tier 1);
+  more Alder Hollow grass species (Spriglet/Mossip/Chirpet) or Highfen wilds; Sable tier 5 repeatable.
 
 ## Pass 60 — HAND Long Road sitting on installed 0.76.293 (30m12s; no code change)
 
