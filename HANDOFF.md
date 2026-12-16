@@ -29,8 +29,15 @@ status at the bottom of the Pass 53 section**. Pass 51's note is below it. Read 
   gate parity 10; changelog 382 newest 0.76.289); `build` 0; `art:audit` 0; `art:pose` 0; `art:sheet` 0;
   `perf:budget` 0 (hand play all: `nine=true ten=true eleven=true | old kettle=true ledger=true pebble=true
   cairn=true mold=true gate=true count=true peat=true`); `art:motion` 0. No hand-play step false; no rerun needed.
-- **Merge/push and repackage:** `pass53` commit merged `--no-ff` to `main` and pushed; Windows 0.76.289 package,
-  installed/portable checks and save-fix log `shots/ux/pass53-saves.md` recorded after merge.
+- **Merge/push:** `b3e7c65` on `pass53`; merged `--no-ff` to `main` = **`529bf3d`**; pushed `339e2cf..529bf3d main -> main`.
+- **Repackage: DONE.** `npm run package:win` exit 0; rebuilt Windows 0.76.289 Setup (122,796,840 bytes, sha256
+  `3610567d...41885`) and Portable (111,809,648 bytes, sha256 `08d83223...2ad8`) into
+  `C:\work\release\0.76.289-release\` and `C:\Users\ErrorServer\Desktop\Wildsign release 0.76.289\` with
+  updated `README.txt`. Installed and portable packaged checks: Continue resumed at `(11,12)` and `(10,12)`
+  respectively, facing right; Settings showed the active save folder; portable logs landed in
+  `WildsignData\diag` with no new `%APPDATA%\Wildsign\diag` entry; no console errors. Test install uninstalled,
+  shortcuts/registry/test folders and test Local Storage removed. Proof log `shots/ux/pass53-saves.md`; desktop
+  sheet `C:\Users\ErrorServer\Desktop\Wildsign save fix.png`.
 
 ## Pass 51 — Long Road aim proof, blockers and three unwalked stretches (release 0.76.288)
 
