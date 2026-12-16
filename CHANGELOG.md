@@ -1,3 +1,45 @@
+## [0.76.285] — Pass 45+46: Wander and Coyle fixes, then the shared road-level rule fixes Iris and the Ashgate wilds
+
+### Fixed (levels only; no art, new content, move, AI, reward, catch-rate, wild-table, XP or price change)
+- **One shared cause for Iris and the Ashgate wilds.** `TARGET_PEAK` in `src/game/campaign.ts` lifted whole
+  zones to 32, 40, 48 ... 100, far above the party the story produces; `levels.ts` then built each wild band
+  from that lifted trainer peak and carried the running maximum forward. So Ashgate's authored Lv11-15 grass
+  became Lv27-30, Bell-Warden Iris's authored Lv15/16 team became Lv45/48, and Cairn Hollow's intended Lv24
+  would have held every later band up even after the trainer targets were lowered. Fixed in the shared rule:
+  after Cairn, each target is **authored peak + 3** — Ashgate 18, Foundry Yard 20, Bellwether 19, Saltmarch 21,
+  Coppervale 23, Highfen 24, Thornhollow 26, Vesper Keep 30 — and each open route's wild band comes from its
+  **own** boss, not a carried maximum. Millrace 10, Slagmoor Road 16, Slagmoor local boss 16 and Cairn Hollow
+  24 (wilds 19-22) are unchanged. Towns and trainerless maps keep the last peak as a fallback; the post-credits
+  long road in `levels.ts` still climbs to Lv. 100.
+- **Bell-Warden Iris (Pass 46).** Live `Warblewing Lv18, Swoopclaw Lv19` (from Lv45/48; authored 15/16) on
+  the same `rally` rule, moves, ₽900 reward and catch rules. No Iris override was added. Measured party at
+  Bellwether: Thistlevine 16, Mossip 15, Loamling 19, Wildsign 23 (then 19/18/22/25); three seals, three orbs,
+  ₽2170. Beat on attempt 1 in 1m18s from battle start; no item used. Ashgate wilds now Lv13-16 (met
+  Swoopclaw Lv14 and Loamling Lv15), Bellwether wilds Lv14-17, Foundry Yard Lv13-16, Saltmarch Lv16-19,
+  Coppervale Lv18-21, Highfen Lv19-22, Thornhollow Lv21-24; nothing in the encounter tables changed.
+- **Pass 45 — Keeper Wander.** `KEEPER_LEVEL_OVERRIDES` now includes `keeper_wander: 16`; live Wander fell
+  from Lv32 (Ashgate factor) to the authored **Lv16**; caught by hand at 23:57:17 with five Field Orbs and
+  poison. Moves, AI, catch rate, survey and hollow reward unchanged.
+- **Pass 45 — Foundry-warden Coyle.** New `TRAINER_TEAM_OVERRIDES = { coyle: [15, 16, 17] }`; live team fell
+  from Lv35/38/40 to the authored **Lv15/16/17** under Sealed Bag; won by hand on the fresh run in 3 turns
+  (00:15:15 UTC) after two blackouts before the fix. Moves, AI, reward and team order unchanged.
+- **Charhide note:** the Pass 44 Charhide hand-play catch note stays where it is in the 0.76.284 entry;
+  `scripts/play-hand.mjs` is unchanged.
+- **Not changed:** species stats, moves, AI, rewards, catch rates, XP, prices, art, zones, story, encounter
+  tables or the past ledger. Proof: `shots/ux/pass45-chapter2b.md`, `shots/ux/pass46-fixes.md`, transcript
+  `.perf-play/pass46-transcript.log`.
+
+### Checks
+- **Eight gates, one clean run on a fresh `127.0.0.1:3000`** (HTTP 200 before the gates and before
+  `perf:budget`; no rerun needed, `ten=true`): `tsc --noEmit` 0; `npm test` 0 (smoke **943** checks; content
+  audit 155 species; act 1691/1691; collision 10123 real steps over 39 zones and 217 objects; gate parity 10
+  commands; changelog 378 versions, newest 0.76.285); `build` 0 (built in 5.63s); `art:audit` 0;
+  `art:pose` 0; `art:sheet` 0; `perf:budget` 0 (fog PASS; hand play all: nine=true ten=true eleven=true |
+  old kettle=true ledger=true pebble=true cairn=true mold=true gate=true count=true peat=true | nine 26.1s
+  ten 65.3s eleven 17.0s); `art:motion` 0 (same informational Pipwing note, worst 0.864 Breezlet vs
+  Charhide). Server stopped after (HTTP 000, port 3000 free). Log `.perf-play/pass46-gates.log`.
+
+
 ## [0.76.284] — Pass 43 chapter-two fixes: Warden Seal, catch counter, keeper KO catch, Cairn levels; Pass 44 Charhide hand-play catch
 
 ### Fixed (no art, no new content, no balance change; Sunder and Hush unchanged)

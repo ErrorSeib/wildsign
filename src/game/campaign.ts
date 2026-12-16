@@ -2,36 +2,36 @@ import type { Zone } from './zones';
 
 /**
  * The authored teams were written for a campaign that ended around Lv. 27.
- * The battle system has supported Lv. 100 since v0.32, so the story curve is
- * lifted here instead of leaving the last twenty levels to post-game grinding.
+ * 0.76.285: after Cairn Hollow, each story target follows the authored peak + 3
+ * (the same margin Millrace 7->10 and Slagmoor Road 13->16 already used). The
+ * old 32, 40, 48 ... 100 table lifted whole zones far above the road party:
+ * Ashgate wilds became Lv27-30 and Bell-Warden Iris became Lv45/48 against the
+ * Lv15-23 party that reaches Bellwether. Raising those targets also lifted
+ * every wild band, because `localBossLevel` reads the built trainer peak.
  *
- * Each zone's strongest trainer team is lifted to its target peak. The rest of
- * the zone's teams scale with it, preserving the authored gaps between a route
- * trainer, a Warden and the local keepers; an optional keeper cannot outrank
- * the area boss. Wild levels are not listed here: `levels.ts` already places
- * them two to three levels below the trainer peak.
+ * Cairn Hollow stays at 24 (its Lv19-22 wild band is intended). From Ashgate
+ * on, the target tracks the authored team: Ashgate 18, Foundry Yard 20,
+ * Bellwether 19, Saltmarch 21, Coppervale 23, Highfen 24, Thornhollow 26,
+ * Vesper Keep 30. Coyle's targeted override keeps the Foundry's live peak at
+ * Lv18. The level cap is still reached after the credits through the long road
+ * in `levels.ts`; no creature, move, reward or wild table is changed here.
  *
- * Keep this table ordered by the walk. `levels.ts` also carries a peak forward,
- * so a later zone can never fall below a fight the player has already cleared.
- *
- * This is also the last pass over the assembled map - `BASE_ZONES`,
- * `NORTH_ZONES` and `TOWN_DECOR` are merged before it runs - so the one place a
- * placement authored under an older rule gets corrected belongs here too. See
- * `LAYOUT_FIXES`.
+ * Keep this table ordered by the walk. The smoke test pins the curve so a later
+ * zone cannot silently climb away from the authored road again.
  */
 /** The route order and each zone's built peak; the key order is the walk order. */
 export const TARGET_PEAK: Record<string, number> = {
   millrace_path: 10,
   slagmoor_road: 16,
   cairn_hollow: 24,
-  ashgate: 32,
-  foundry_yard: 40,
-  bellwether: 48,
-  saltmarch: 56,
-  coppervale: 64,
-  highfen: 72,
-  thornhollow: 80,
-  vesper_keep: 100,
+  ashgate: 18,
+  foundry_yard: 20,
+  bellwether: 19,
+  saltmarch: 21,
+  coppervale: 23,
+  highfen: 24,
+  thornhollow: 26,
+  vesper_keep: 30,
 };
 
 /**
@@ -48,7 +48,14 @@ const LEVEL_CAP = 100;
  * trainer factor lifted his authored L14 to L22, which one-shot that party.
  * L13 matches the party's lead and leaves his moves, AI and hollow reward alone.
  */
-const KEEPER_LEVEL_OVERRIDES: Record<string, number> = { keeper_sunder: 13 };
+// 0.76.285: Keeper Wander is the third story catch. Ashgate's trainer factor lifted Wander's authored Lv16
+// to Lv32, far above the party that arrives with the two caught keepers; Lv16 keeps the authored keeper fight.
+const KEEPER_LEVEL_OVERRIDES: Record<string, number> = { keeper_sunder: 13, keeper_wander: 16 };
+
+// 0.76.285: Coyle is the story Warden of the Foundry Yard. Its authored Lv15/16/17 team was lifted by the
+// yard factor 40/17 to Lv35/38/40, beating the Lv12-19 story party that arrives after the Cairn fusion;
+// the authored team keeps the sealed-bag Warden fight and leaves the rest of the yard alone.
+const TRAINER_TEAM_OVERRIDES: Record<string, number[]> = { coyle: [15, 16, 17] };
 
 /**
  * Placements that no longer work under a rule added after they were authored.
@@ -118,11 +125,15 @@ export function scaleCampaignTrainers(zones: Record<string, Zone>): Record<strin
           return { ...object, level: keeperLevel };
         }
         if (object.trainer) {
+          const fixedTeam = TRAINER_TEAM_OVERRIDES[object.id];
           return {
             ...object,
             trainer: {
               ...object.trainer,
-              team: object.trainer.team.map((member) => ({ ...member, level: lift(member.level) })),
+              team: object.trainer.team.map((member, i) => ({
+                ...member,
+                level: fixedTeam?.[i] ?? lift(member.level),
+              })),
             },
           };
         }
