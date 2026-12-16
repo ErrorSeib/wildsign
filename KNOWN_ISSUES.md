@@ -125,6 +125,8 @@ does not appear on it at all.
 
 ## Resolved (kept for reference)
 
+- The post-credits journal did not plainly introduce the Long Road, Sable's rematch ladder, ordinary trainer
+  rematches or where to go next; a live-count journal entry now does (v0.76.290).
 - Continue loaded the zone-entry tile instead of the tile where the player stopped, and portable logs went to
   `%APPDATA%\Wildsign\diag` instead of `WildsignData\diag` (v0.76.289). The autosave now keeps zone, tile and
   facing with fallback to the zone start; Settings → Save file shows the active save folder.

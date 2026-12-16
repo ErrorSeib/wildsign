@@ -1,3 +1,12 @@
+## [0.76.290] — Pass 54: packaged run to credits; Long Road journal onboarding
+
+### Added
+- **The post-credits journal now introduces the Long Road.** One journal entry after the credits names the Long Road, Sable's rematch ladder in Vesper Keep (tier X of 5), ordinary trainers on the valley routes (rematch ladders to tier 5), the 151-species field guide with live counts (caught X/151, trainers beaten X/54, road wins), and where to go next: leave the Keep by the south road and walk the valley. Existing scaling note, post-game aims and ledger are unchanged. `src/ui/MenuOverlay.tsx`.
+
+### Verified
+- **Packaged 0.76.289 run:** fresh portable profile played through title, new game, chapter one, chapter two, all eight sigils and credits. Wall time **3m32.9s**; 46 fights; 8/8 sigils; guide 9/151; no page, console or request errors; **no release-only faults**. Heaviest fog zone `far_moor_ridge`: **56 FPS sustained** with default Auto performance (LITE) and with full effects (Auto performance temporarily off); worst frame **376.2 ms** default / **426.6 ms** full. Warden fights: **57 FPS sustained**, 7 fights / 31.4 s, worst frame **463.5 ms** (Tace). No levels, XP, aims, catch rates, art or story text changed.
+- **Tests:** smoke 965; content 155 species / 84 families; act 1691/1691; collision 10123 steps; gate parity 10; changelog newest 0.76.290.
+
 ## [0.76.289] — Pass 53: Continue resumes on the saved tile; portable logs stay beside the portable save
 
 ### Fixed
