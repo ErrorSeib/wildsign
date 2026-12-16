@@ -1,3 +1,46 @@
+## [0.76.286] — Pass 47: chapter two played to the end by hand; the curve holds, no blockers
+
+### Hand run (no code change; no blocker fixed)
+- **Played the rest of chapter two by hand** from the saved Saltmarch state (Salt sigil 4/8, party
+  Thistlevine Lv22 / Loamling Lv22 / Loamling Lv25 / Wildsign Lv29, ₽4170, Field Orb ×3, Salve ×3, Warden
+  Seal ×3) to **END OF CHAPTER TWO**: Coppervale → Highfen → Thornhollow → Vesper Keep, 1366×768 real
+  keyboard and mouse on fresh dev server `127.0.0.1:3000`.
+- **No blocker stopped the run; no source or level change was made.** `TARGET_PEAK`, `levels.ts` and
+  `scripts/play-hand.mjs` are untouched; no move, AI, reward, catch-rate, encounter-table, price, art, zone,
+  creature or story change. **0 of at most 2 fixes used.**
+- **Result:** Continue 01:01:02.448 → credits 01:12:11.626 = **11m09.2s** (title 01:01:00.345 → credits
+  11m11.3s); Provost battle won 01:12:04.915 = 11m02.5s. Every Warden won on attempt 1; no loss, no faint,
+  no item used, bag unchanged all run (Field Orb ×3, Salve ×3, Warden Seal ×3).
+  - **Forge-warden Tace (Coppervale):** live **Emberling Lv22 / Gneissel Lv23 / Crabble Lv23** (target 23)
+    vs party 22/22/25/29. Won 01:03:35.099 (**58.6s**); +₽1400 → ₽5570; **Copper sigil 5/8**; party
+    26/25/28/32; burn on Wildsign, healed free at Mender Vess.
+  - **Fen-warden Maud (Highfen):** live **Vinesque Lv23 / Sunbloom Lv24 / Puddlet Lv24** (target 24) vs
+    party 26/25/28/32. Won 01:05:33.624 (**50.3s**); +₽1700 → ₽7270; **Fen sigil 6/8**; party 29/28/31/35;
+    poison, healed free at Mender Osprey.
+  - **Hedge-warden Bram (Thornhollow):** live **Thistlevine Lv25 / Briarwold Lv26 / Warblewing Lv26**
+    (target 26) vs party 29/28/31/35. Won 01:07:31.153 (**70.9s**); +₽2000 → ₽9270; **Thorn sigil 7/8**;
+    party 33/32/35/40; Thistlevine → Briarwold, both Loamling → Mossheart (caught 6/151); healed at Mender
+    Thorne.
+  - **Provost Aurel Vane (Vesper Keep):** live **27/27/28/28/29/30** (target 30) vs party 33/32/35/40;
+    Sealed Bag (no items). Won 01:12:04.915 (**92.2s**); +₽12000 → **₽21270**; **Keep sigil 8/8**; party
+    **Briarwold 40 / Mossheart 40 / Mossheart 41 / Wildsign 48**; credits: Trainer Tessa, Played 1h24m,
+    Sigils 8/8, Guide 6/151, Lead Briarwold Lv40, Wildsign walks again. Post-game Journal TIME 1:26.
+- **Difficulty note:** all four Wardens are on the fixed curve, and all fell easily (mostly one-shot by
+  Wildsign's perfect Unsealing/Skyfall). This is easy, not a blocker; no level change was made for feel.
+  Town grass in Coppervale, Highfen and Thornhollow was not walked (no wild encounter observed there);
+  Hask's Stall was the only shop opened (Field Orb ₽60, Salve ₽150, Poultice ₽400, Loosen Herb ₽120, Spark
+  ₽500 — standard); all four north gates opened immediately on the sigil just earned. No next step was
+  unclear.
+- **Proof:** `shots/ux/pass47-chapter2d.md`; transcript `.perf-play/pass47-transcript.log`; frames
+  `shots/ux/pass47-01..54-*.png`; desktop sheet `C:\Users\ErrorServer\Desktop\Wildsign chapter two end.png`
+  (1440×1168, labelled BEFORE — Saltmarch start save / AFTER — END OF CHAPTER TWO; no broken images).
+
+### Checks
+First clean run on fresh `127.0.0.1:3000` (HTTP 200 before gates and before `perf:budget`; server stopped after, port free):
+- PASS: `tsc --noEmit`; `npm test` (smoke 943; content 155; act 1691/1691; collision 10123 steps / 39 zones / 217 objects; gate parity 10; changelog 379 newest 0.76.286); `npm run build`; `art:audit`; `art:pose`; `art:sheet`; `art:motion` (same "barely breathing (<2px): Pipwing" note).
+- **FAIL: `perf:budget`** — fog check PASS (ring 16.6% corners, 0.0% middle), `nine=true ten=true eleven=true`, scenarios `old kettle=true ledger=true pebble=true cairn=true mold=true gate=true count=false peat=true` (`nine 22.1s ten 63.8s eleven 16.4s`). The `count` step failed at millrace_path: after wild fights on the way the script stood at `(8,16)` and could not reach the `mill_rows` walk spot `(8,15)` on three tries; the harness retried the chain once and got the same. This is a play-hand scenario pathing flake, not seen in the hand run; `scripts/play-hand.mjs` was not edited.
+- No whole-sequence rerun was done: the pass rule permits one rerun only when `ten=false`, and `ten=true`. **Not merged or pushed**; branch `pass47-0.76.286` holds the version and docs for a green rerun.
+
 ## [0.76.285] — Pass 45+46: Wander and Coyle fixes, then the shared road-level rule fixes Iris and the Ashgate wilds
 
 ### Fixed (levels only; no art, new content, move, AI, reward, catch-rate, wild-table, XP or price change)
