@@ -1,3 +1,13 @@
+## [0.76.295] — Pass 65: shop purchases are saved at once
+
+### Fixed
+- **Shop purchases are saved at once.** `Game.buy()` now calls `saveGame()` after it takes the money and adds the item (`src/game/store.ts`). Before, a purchase changed money and bag in memory but the save was only written on the next movement turn, so closing the app right after buying (before moving) lost the purchase. Found in Pass 64 notes; same class as the mender heal fixed in 0.76.294. No balance, price, stock, art, zone, aim or story change.
+
+### Verified
+- **Engine test (`scripts/smoke.ts`):** "buying writes the autosave at once" sets money 500, calls `buy('salve')`, and checks the autosave slot already has money 350 and salve count +1. Failed before the fix (`save money 463, salve 2`), passed after.
+- **HAND Pass 65 on installed 0.76.294:** mender heal at Mender Thorne with Wildsign 105/194, closed the app without moving; the save showed Wildsign 194/194 at the same tile (19,10 facing up), and a relaunch + Continue kept full HP.
+- **Tests:** smoke 973; content 155 species / 84 families; act 1691/1691; collision 10123 steps / 39 zones / 217 objects; gate parity 10; changelog 388 versions newest 0.76.295.
+
 ## [0.76.294] — Pass 64: mender heal is saved at once
 
 ### Fixed

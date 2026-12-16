@@ -1802,6 +1802,17 @@ check(
 check('new games write the autosave immediately', !!mem.get(slotKey('auto')));
 check('no legacy single-save key remains', !mem.get(LEGACY_SAVE_KEY));
 
+// 0.76.295: a purchase writes the autosave at once, so closing right after buying keeps it.
+game.s.money = 500;
+const salveBeforeBuy = game.countOf('salve');
+game.buy('salve');
+const boughtAuto = JSON.parse(mem.get(slotKey('auto'))!) as { money: number; bag: Record<string, number> };
+check(
+  'buying writes the autosave at once',
+  boughtAuto.money === 350 && boughtAuto.bag.salve === salveBeforeBuy + 1,
+  `save money ${boughtAuto.money}, salve ${boughtAuto.bag.salve}`,
+);
+
 game.s.money = 1234;
 game.s.flags.sigilHollow = true;
 game.saveGame();

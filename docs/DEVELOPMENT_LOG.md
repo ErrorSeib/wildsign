@@ -321,3 +321,21 @@ HTTP 200 before gates and before `perf:budget`; HTTP 000 after stop; port free):
 steps / 39 zones / 217 objects; gate parity 10; changelog 387 newest 0.76.294); build 0; art:audit 0;
 art:pose 0; art:sheet 0; perf:budget 0 (fog PASS ring 16.6% corners / 0.0% middle; hand play all true,
 nine 26.3s ten 71.2s eleven 19.8s); art:motion 0. No rerun. Feature `10ac81a` merged `--no-ff` to main `f2d09cc`, pushed. `npm run package:win` exit 0: Setup 122,798,854 B sha256 `d6bc1b49...d479`; Portable 111,811,998 B sha256 `73f1e238...17b2`; copied with README to `C:/work/release/0.76.294-release/` and Desktop `Wildsign release 0.76.294`; hashes matched. Portable launched (PID 8164, title Wildsign); installer exit 0, fresh `C:/work/release/pass64-installed/Wildsign.exe` version 0.76.294.0. Log `shots/ux/pass64-longroad.md`; desktop sheet `C:/Users/ErrorServer/Desktop/Wildsign long road hand 5.png` (viewed, 9 frames, 0 broken).
+
+### Entry 77 - 0.76.295: shop purchases saved at once; mender heal save proved by hand
+
+**Installed app:** desktop and Start menu shortcuts point to `C:/work/release/pass64-installed/Wildsign.exe`, already 0.76.294.0 from Pass 64 (the older `pass58-installed` folder is gone).
+
+**HAND heal-save proof on installed 0.76.294.0:** launched PID 9820, clicked Continue (overlay refocused),
+walked from Thornhollow (15,11) to Mender Thorne (19,9) and pressed Space; Wildsign was 105/194. Closed the
+app without moving (16:29:13 UTC); the save showed Wildsign **194/194** at the same tile (19,10 facing up).
+Relaunched PID 1020, clicked Continue; HUD full, zone badge `16 / 151 CAUGHT`. Fix confirmed by hand.
+
+**Buy save gap (real, fixed):** `Game.buy()` changed money and bag and only called `giveItem`/`showToast`;
+no `saveGame()`, so closing before moving lost the purchase. Added `this.saveGame()` after `giveItem` in
+`buy()` (`src/game/store.ts`). Engine test in `scripts/smoke.ts`: "buying writes the autosave at once" sets
+money 500, buys `salve`, checks the autosave has money 350 and salve +1. Failed before the fix (`.perf-play/
+pass65-smoke-before.log`: `save money 463, salve 2`, 1 failed / 972 passed); passed after (`.perf-play/
+pass65-smoke-after.log`: `smoke: 973 checks passed`).
+
+**Gates/merge/package:** eight gates PASS in one run on fresh `127.0.0.1:3000` (16:31:14–16:41:14 UTC; HTTP 200 before gates and before `perf:budget`; HTTP 000 after stop; port free): tsc 0; npm test 0 (smoke 973; content 155 species = 151 guide + 4 keepers / 84 families; act 1691/1691; collision 10123 steps / 39 zones / 217 objects; gate parity 10; changelog 388 newest 0.76.295); build 0; art:audit 0; art:pose 0; art:sheet 0; perf:budget 0 (fog PASS ring 16.6% corners / 0.0% middle; hand play all true, nine 26.7s ten 68.2s eleven 13.9s); art:motion 0. No rerun. PACKAGE_PASS65_PENDING
