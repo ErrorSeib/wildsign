@@ -1,18 +1,94 @@
 # Handoff
 
-Updated 2026-12-16 (main v0.76.295; **Pass 66: HAND sitting on installed 0.76.295.0 for 36m30s
-(17:29:52→18:06:22Z). Healed poison at Mender Thorne (save wrote at once: 141/141/154/141/198/123,
-no status); bought 20 Field Orbs + 3 Salves (₽40428→₽38778; buy-save fix confirmed by hand: first orb
-saved at once, last purchase saved while shop still open); won Thane rematch tier 3 of 5 (+₽1148,
-`rematch_thane=3`; Unsealing was weak vs Thistlevine, Skyfall did the work; Wildsign left poisoned
-36/198); healed at Mender Ash; won Coyle rematch tier 5 of 5 (+₽2475, `rematch_coyle=5`, Coyle ladder
-complete; lead Briarwold Lv46 learned Root Quake, Wildsign stayed Lv47 165/198); final journal 3/6
-aims, 16 recorded, Fight any trainer again 4, trainers 11/84, guide 16/151, highest Lv47, ₽42401;
-caught wild Vinesque Lv44 in Thornhollow grass on the 3rd Field Orb (17 left) — Vinesque was already
-registered, so guide stayed 16/151; box 9. Full-HP Field Orb rate on Vinesque-type = 23.53%, not
-17%; Pass 65's 14 straight misses ≈2.4%. No Wildsign fault; 0 Task View overlay episodes; focus
-click needed after Continue/capture. No code change, version bump or repackage.** Pass 65's record is
-below. Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-16 (main v0.76.295; **Pass 67: HAND sitting on installed 0.76.295.0 for 31m46s
+(18:14:46→18:46:32Z). Healed at Mender Thorne (save wrote full HP, poison cleared); won Thane rematch
+tier 4 of 5 (+₽1344, `rematch_thane=4`; Skyfall KO Thistlevine and crit-KO Warblewing; Wildsign Lv48,
+two Briarwolds Lv46 learned Root Quake, Mossheart Lv46); journal after Thane 3/6 aims, 16/151, 11/84,
+Lv48, ₽43745. Highfen grass: wild Puddlet Lv44 poisoned with Spore Cloud and caught in 2 orbs (already
+registered, guide stayed 16/151; fled a second Puddlet Lv45). Coppervale grass: wild Emberling Lv44
+poisoned and caught on the FIRST Field Orb — new guide entry #004, survey +₽304, guide 16→17/151,
+caught ids 20→21, ₽44049, orbs 17→14. Final journal 3/6 aims, 17 recorded, 17/151, 11/84, Lv48, ₽44049.
+Input-drop question answered: helper timing only, NOT a Wildsign fault — Esc immediately after
+Continue opened the journal, and Up/Left moved with no click after Continue, dialog close, battle +
+move prompts, and both captures; diag logs show native focus never blurred; engine has no first-input
+gate. No Wildsign faults; 0 Task View overlay episodes. No code change, no version bump, no
+repackage.** Pass 66's record is below. Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Pass 67 — HAND Long Road sitting on installed 0.76.295.0 (31m46s; Thane tier 4 of 5; Emberling new guide entry, 17/151)
+
+- **Label: HAND.** `C:\work\release\pass64-installed\Wildsign.exe` **0.76.295.0** (desktop shortcut
+  target), same profile, PID 8712, `1296×728` at `35,0,1331,728`. Real keyboard/mouse only via
+  `.perf-play/pass57-input.ps1`; no bot/bridge/devtools/save edits. Start save: Thornhollow `(23,9)`
+  down, ₽42401, Lv46 Briarwold 100/141 poison, Lv45 Briarwold 141/141, Lv45 Mossheart 154/154, Lv46
+  Briarwold 144/144, Lv47 Wildsign 165/198, Lv45 Marshwake 126/126, Field Orbs 17, Salve 8, Warden
+  Seal 3, guide 16/151, trainers 11/84, aims 3/6, `rematch_thane=3`, `rematch_coyle=5`,
+  `rematch_lissen=5`, `rematch_sable=5`, `postgameWins=10`. Log `shots/ux/pass67-longroad.md`; frames
+  `shots/ux/pass67-*.png`; desktop sheet `Wildsign long road hand 8.png`. **Wall clock:** launch
+  18:14:46, Continue 18:15:00, **clean stop 18:46:32 = 31m46s** (inside 30–40 min; window closed
+  18:46:29).
+- **Heal at Mender Thorne (19,9):** talked from (19,8) facing down; 2 lines. Poison cleared; save
+  written at once (18:18:20Z): party **144/144, 141/141, 154/154, 144/144, 198/198, 126/126**, no
+  status. Frame `pass67-07-at-thorne-now.png`.
+- **Thane rematch tier 4 of 5 WON** 18:20:42–18:22:53 at (15,12): Motes Verdant/Gloom ×1.5, offer
+  "Rematch (tier 4 of 5)". Lead Briarwold Lv46 → Wildsign Lv48 (178/198 after Vine Snap 20). Skyfall
+  (slot 4): glancing **108 super effective** (Sap Siphon →155/198); glancing **98 super effective KO
+  Thistlevine Lv44**; **critical hit super effective KO Warblewing Lv44** (no hit back; Wildsign
+  153/202). WON, Rematch **4 of 5**, **+₽1344**, `rematch_thane=4`. Level-ups: two Briarwolds Lv45→46
+  each learned **Root Quake** (forgot Sprout Tap), Mossheart Lv45→46 (157/157), Wildsign Lv47→**48**
+  (202 max). **Journal 18:26:12:** 3/6 aims, 16 recorded; Fight any trainer again **4**; ladder 5/5;
+  wild battles 10; trainers **11/84**; guide **16/151**; SIGILS 8/8; TIME 7:21; CAUGHT 16/151; SEEN
+  37; KEEPERS 3/3; WARDENS 7; HIGHEST LV **48/100**; **₽43745**. Frames `pass67-11-thane-offer.png`,
+  `pass67-16-thane-warble1.png`, `pass67-23-journal-thane.png`.
+- **Highfen grass (19,8): Puddlet caught in 2 orbs (already registered).** Thornhollow (14,19) warp →
+  Highfen (14,1) → down to grass. Wild **Puddlet Lv44** (Tide; rain boosts Tide/Frost ×1.5) at
+  18:27:11. Lead Briarwold used **Spore Cloud** (slot 3): Puddlet **poisoned**; Maelstrom missed.
+  Orb 1 cracked (poison chipped, Maelstrom missed); **Orb 2 GOTCHA! "Puddlet was caught." sent to
+  box.** Puddlet id 42 was already in the 20 caught ids → journal/badge stayed **16/151**, no survey
+  reward. Orbs **17→15**. Frame `pass67-31-orb2.png`. Second Highfen grass encounter (wild **Puddlet
+  Lv45**) was **fled** via RUN ("Got away safely", 18:31:43), no orb, no damage.
+- **Coppervale grass (5,11): Emberling caught on FIRST orb — new guide entry #004, guide 17/151.**
+  Highfen (14,19) warp → Coppervale (14,1); walked to the grass at x2–6, y9–11 (via column 6,
+  around the flower basket at (6,12)). Wild **Emberling Lv44** (Ember;
+  Ashfall boosts Ember/Stone ×1.5) at 18:41:40; **new species id 4**. Lead Briarwold 144/144 used
+  **Spore Cloud**: Emberling **poisoned**; Inferno Crest **75 super effective** → Briarwold
+  **69/144** (frame `pass67-50-emberling-spore.png`). Switched to Wildsign Lv48: Inferno Crest only
+  **27** (resisted) → Wildsign **132/202**; poison chipped Emberling (about 105/120 left). **Orb 1:
+  GOTCHA! "Emberling was caught." "New guide entry #004 Emberling. The survey pays ₽304." "Emberling
+  was sent to the box."** (frame `pass67-52-ember-orb1.png`). Field Orbs **15→14** (3 spent this
+  sitting on 2 catches); money ₽43745+304=**₽44049**; **caught ids 20→21**; badge `8/8 SIGILS ·
+  17/151 CAUGHT` (frame `pass67-53-after-ember-catch.png`).
+- **Catch rate note:** both catches were poisoned first with Spore Cloud (1.5× status bonus in the
+  catch formula). Emberling was at about 105/120 HP and took **1 orb**; Puddlet took **2 orbs**. The
+  `tsx` check this sitting gave a catchRate-180 species (Vinesque/Puddlet/Driftling) 23.53% at full HP,
+  46.82% at 50% HP, 65.83% at 10% HP before the status bonus.
+- **Final journal 18:45:33:** 3 of 6 aims done · **17 recorded**; ✓ Fight any trainer again **4**;
+  ✓ ladder 5/5; group wild battles **10**; trainers **11/84**; field guide **17/151**; SIGILS 8/8;
+  TIME 7:46; CAUGHT **17/151**; SEEN 37; KEEPERS 3/3; WARDENS 7; HIGHEST LV 48/100; **₽44049**. Frame
+  `pass67-55-journal-final.png`.
+- **Stop state 18:46:32Z:** Coppervale `(5,10)` facing up in grass, journal closed, no battle, clean
+  close. Save: ₽**44049**; party Lv46 Briarwold **69/144**, Lv46 Briarwold 144/144, Lv46 Mossheart
+  157/157, Lv46 Briarwold 144/144, Lv48 Wildsign **132/202**, Lv45 Marshwake 126/126; no status. Bag
+  **Field Orb 14**, Salve 8, Warden Seal 3. Caught ids **21**, seen 37. Flags `rematch_thane=4`,
+  `rematch_coyle=5`, `rematch_lissen=5`, `rematch_sable=5`, `postgameWins=10`, `creditsSeen=true`.
+- **Input-drop investigation — helper timing, not a Wildsign fault.** Tested with no click at
+  (700,300): immediately after Continue, **Esc opened the journal** (`pass67-01-esc-no-click.png`),
+  Esc closed it and **Up moved** (`pass67-02-up-no-click.png`); two Down taps moved two tiles
+  (`pass67-03-down2-no-click.png`); after Mender Thorne dialog closed, **Up moved**
+  (`pass67-09-after-dialog-up.png`); after Thane battle and both move prompts closed, **Left moved**
+  to (14,11); after both captures (Continue clicked), **Up moved** with no extra click (`pass67-33`,
+  `pass67-54`; final save (5,10) up). Diag log has `window focus 18:14:49.255` and **no window blur**
+  until closed 18:46:29; Pass 66's log also had no blur. Code checked: `useWalkKeyboard.ts` keydown on
+  window has no focus gate and steps inside the keydown; `App.tsx` `focusGame` only calls the desktop
+  focus helper when `!document.hasFocus()`; `walkInput.ts` has headless tests. The helper's short
+  70–80 ms taps with 280–350 ms gaps lose 1–3 taps per long same-direction batch, while `hold:KEY:500`
+  or slower taps work. No game fault, so **no engine test/fix, no version bump, no gates, no
+  repackage.**
+- **Faults:** Wildsign faults **none**; external Task View overlay episodes **0** this sitting.
+  **Next first action:** heal the party at **Mender Vess in Coppervale (19,8)** (Briarwold 69/144,
+  Wildsign 132/202), then either stay in the Coppervale grass (x2–6, y9–11) with the 14 Field Orbs
+  to try for Gneissel or Crabble (Pebblit and Sunbloom are already registered; table: Pebblit,
+  Gneissel, Crabble, Emberling, Sunbloom) or go to Thornhollow (15,12) for **Thane rematch tier 5 of 5** — the last
+  tier.
 
 ## Pass 66 — HAND Long Road sitting on installed 0.76.295.0 (36m30s; Thane tier 3, Coyle tier 5 of 5; Vinesque caught in 3 orbs)
 
