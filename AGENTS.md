@@ -128,6 +128,16 @@ suppression to get green.
 
 ## 8. Working rules
 
+### Run labels (HAND / BOT)
+
+Every run recorded in `HANDOFF.md`, logs, release notes or reports must be labelled:
+
+- **HAND** — real keyboard and mouse input from a person; no bridge, no bot, no console or devtools shortcuts.
+- **BOT** — any scripted driver, bridge, injected automation or console shortcut.
+
+A BOT run can prove a fault exists; only a HAND run proves the game plays. Never report a BOT run as hand play,
+never compare a BOT wall time to a HAND baseline, and never claim "no release-only faults" from a BOT run.
+
 - Conventional commit subjects; explain *why* in the body.
 - One concern per commit. Documentation and behaviour do not share a commit
   unless they are the same change.

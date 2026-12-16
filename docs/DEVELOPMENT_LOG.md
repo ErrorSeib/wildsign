@@ -190,12 +190,14 @@ The portable build resolved its `WildsignData` profile after opening the diagnos
 Save file shows the folder the running build uses, and README/INSTALL state the installed, portable and browser save
 folders. No art, story, level, XP, aim or catch-rate changes. Eight gates passed once on fresh `127.0.0.1:3000`.
 
-### Entry 73 - 0.76.290: packaged run to credits and the Long Road journal entry
+### Entry 73 - 0.76.290: BOT run to credits and the Long Road journal entry
 
-Pass 54 played the packaged portable 0.76.289 exe from a fresh profile through title, new game, chapter one,
-chapter two, all eight sigils and the credits in **3m32.9s** (46 fights, 8/8 sigils, guide 9/151), using only
-real UI input and DOM reads. No release-only fault appeared: zero page errors, console errors, failed requests
-or broken steps. Every zone held 56–57 FPS median (17.6–17.8 ms); worst frames were open/menu hitches
+Pass 54 drove the packaged portable 0.76.289 exe from a fresh profile through title, new game, chapter one,
+chapter two, all eight sigils and the credits in **3m32.9s** (46 fights, 8/8 sigils, guide 9/151) with a
+scripted Playwright CDP bridge: this was a **BOT** run, not hand play (corrected in Pass 55; hand baselines were
+17m44s chapter one and 11m09s chapter two). The BOT run saw zero page errors, console errors, failed requests
+or broken steps, but a BOT run can prove a fault exists and cannot prove the game plays; the "no release-only
+faults" claim is withdrawn. Every zone held 56–57 FPS median (17.6–17.8 ms); worst frames were open/menu hitches
 (thornhollow 796.4 ms, alder_hollow 721.6 ms). The heaviest fog zone `far_moor_ridge` held **56 FPS sustained**
 both with default Auto performance (LITE) and with full effects (worst frame 376.2 ms / 426.6 ms). Seven Warden
 fights held **57 FPS sustained**, worst frame 463.5 ms (Tace).
@@ -208,3 +210,34 @@ ladders, the 151-species field guide with live caught/trainers-beaten/road-win c
 of the Keep. No screen, art, zone, level, XP, aim, catch rate or other story text changed.
 Eight gates passed once on fresh `127.0.0.1:3000`; merge `6912de3` pushed to main; 0.76.290 Setup and
 Portable rebuilt and the portable exe verified the new journal entry on the copied post-credits save.
+
+### Entry 74 - 0.76.291: HAND/BOT run labels; real HAND chapter-one run; zone-entry prewarm
+
+Pass 55 made run provenance a permanent rule in `AGENTS.md` §8: every run is labelled **HAND** (real keyboard and
+mouse, no bridge, no bot, no console/devtools shortcuts) or **BOT** (scripted driver, bridge, injected automation
+or console shortcut); a BOT run can prove a fault exists, only a HAND run proves the game plays. Pass 54's 3m32.9s /
+46-fight packaged run is corrected to **BOT** in `HANDOFF.md`, `CHANGELOG.md`, `docs/releases/0.76.290.md`,
+`docs/DEVELOPMENT_LOG.md` and `shots/ux/pass54-packaged.md`, and its "no release-only faults" claim is withdrawn.
+
+**HAND run (not bot), installed 0.76.290 exe, fresh profile:** OS-level keyboard/mouse only, no CDP bridge, no
+Playwright driver, no console/devtools shortcuts. Title → Sunder fight at Cairn Hollow, healed at Mender Ilse and
+Brann's House: **69m54s** (4194 s) against the Pass 38 HAND baseline 17m44s (1064 s); +52m10s, not within two
+minutes. Baseline stopped at 5/151 caught and 0/8 sigils before Juno; this run also lost ~10+ minutes to input/focus
+and menu troubleshooting, lost Juno once and retrained, then continued through the Hollow sigil, Slagmoor/Brann and
+Cairn/Sunder. 11 fights: 6 wins, 1 caught, 2 losses, 2 fled; faints: Spriglet and Mossip in the Juno loss and both
+to Sunder's Fault Line (39/27 dmg) in the final loss; end state after blackout Alder Hollow, healed, 1/8 sigils,
+2/151 caught, ₽855. **No packaged-only faults seen.** Log `shots/ux/pass55-hand.md`; sheet
+`C:\Users\ErrorServer\Desktop\Wildsign hand run.png`.
+
+**Zone-entry prewarm:** `src/ui/lowPolyMap.ts` now splits the low-poly ground board and tall scenery strips into
+idle-slice builders with asynchronous PNG encoding into blob URLs, cached under the same keys and producing the same
+board art (synchronous path kept as fallback). New `src/ui/zonePrewarm.ts` warms the current board, nearby outdoor
+neighbours (adjacent seams first) and door rooms one idle slice at a time; `src/App.tsx` starts Alder Hollow warm-up
+on the title and `src/ui/WorldView.tsx` moves the queue on zone changes. BOT dev measurement (headless Chromium,
+predecessor-zone warm 5.5 s, entry rAF frame before → after, ms): alder_hollow 233 → 100; millrace_path 467 → 217;
+slagmoor_road 317 → 100; slagmoor 250 → 100; cairn_hollow 267 → 83; ashgate 233 → 100; foundry_yard 183 → 83;
+far_moor_gate 117 → 33; far_moor_ridge 133 → 33; bellwether 267 → 150; saltmarch 217 → 67; coppervale 283 → 150;
+highfen 233 → 83; thornhollow 333 → 100; vesper_keep 250 → 83; workshop 83 → 33; brann_house 67 → 17. Median
+16.7 ms unchanged. No packaged 0.76.291 frame run.
+
+Eight gates passed once on fresh `127.0.0.1:3000` (07:41:25–07:52:11 UTC; HTTP 200 before gates and before `perf:budget`; HTTP 000 after stop; port free; `.perf-play/pass55-gates.log`, `.perf-play/pass55-gates-status.txt`): tsc 0; npm test 0 (smoke 965; content 155/84; act 1691/1691; collision 10123 steps / 39 zones / 217 objects; gate parity 10; changelog 384 newest 0.76.291); build 0; art:audit 0; art:pose 0; art:sheet 0; perf:budget 0 (fog PASS 16.6% corners / 0.0% middle; hand play all true, nine 26.8s ten 74.7s eleven 18.8s); art:motion 0. No hand-play step false; no rerun needed. Merge/push/repackage recorded in the following record commit.
