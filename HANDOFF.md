@@ -1,21 +1,100 @@
 # Handoff
 
-Updated 2026-12-16 (main v0.76.295; **Pass 68: HAND sitting on installed 0.76.295.0 for 33m44s
-(18:55:07→19:28:51Z, first close 19:24:09 at 29m02s then relaunched to pass the 30-minute floor).
-Healed at Mender Vess, Coppervale (party full 144/144, 144/144, 157/157, 144/144, 202/202, 126/126).
-Coppervale grass: wild Crabble Lv45 poisoned with Spore Cloud, chipped with Root Quake (64 super
-effective) to ~12/102 HP, caught on the FIRST Field Orb — new guide entry #036, survey +₽310, guide
-17→18/151, caught ids 21→22, ₽44359, orbs 14→13. Wild Gneissel Lv45 was poisoned (Spore Cloud; Ore
-Siphon 24 + 28 boosted 1.3× by ashfall, Briarwold to 55/144) and chipped by Root Quake to ~60% HP,
-then lost to an operator miss (BAG clicked while the turn text was still resolving; TAB×3+ENTER hit
-RUN → fled; no orb spent). Thane rematch tier 5 of 5 at Thornhollow (15,12) WON after healing at
-Mender Thorne: Wildsign Lv48 switched in and used Skyfall (miss, hit, glancing 108 KO Thistlevine
-Lv46, glancing 72, glancing 73 KO Warblewing Lv47; Cyclone Cut 41 took Wildsign to 80/202); reward
-₽1540 (card glyph reads like 1840; ledger +1540), `rematch_thane=4→5` — all four ladders 5/5. Final
-journal 3/6 aims, 18 recorded, 18/151, 11/84, Lv48, ₽45899. Input: 0 Wildsign faults; 1 external
-Task View overlay episode 19:05:07–19:06:17Z (click on DEVICES hit TaskView HWND 66220; refocused at
-(700,300); used TAB×3+ENTER for the Devices tab). No code change, no version bump, no repackage.**
-Pass 67's record is below. Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-16 (main v0.76.295; **Pass 69: HAND sitting on installed 0.76.295.0 for 34m45s
+(19:34:25→20:09:10Z, one session, no relaunch). Healed Wildsign at Mender Quill, Saltmarch (19,8):
+party full 144/144, 144/144, 157/157, 144/144, 202/202, 126/126. Coppervale grass: wild Gneissel
+Lv44 poisoned with Spore Cloud (Ore Siphon 24 ashfall 1.3× → Briarwold 120/144), chipped with Root
+Quake (glancing 26), caught on the FIRST Field Orb — new guide entry #089, survey +₽304, guide
+18→19/151, caught ids 22→23. Then Saltmarch (14,0)→Coppervale→Saltmarch (14,1)→Bellwether (14,1)
+grass: 1st wild Chirpet Lv44 (Gale, Verdant/Gloom ×1.5) poisoned (Skyfall 103 → Briarwold 17/144)
+and chipped with Root Quake (not very effective) to ~35%, then lost to a helper miss (BAG click did
+not leave the bag open; TAB×3+ENTER hit RUN, no orb spent). 2nd wild Chirpet Lv44: Spore Cloud
+poisoned it but Skyfall 107 KO'd Briarwold (0/144); sent Wildsign Lv48 (202/202); 4 Field Orbs
+(cracked open, Skyfall 82 crit "super effective" printed but card 202→150, then 35 and 34 →
+Wildsign 81/202) — 4th orb GOTCHA: new guide entry #019, survey +₽304, guide 19→20/151, caught ids
+23→24, ₽46507, Field Orbs 13→8 (5 spent). Final journal 3/6 aims, 20 recorded, 20/151, 11/84, Lv48,
+₽46507. Input: 0 Wildsign faults proven; 3 external Task View overlay blur/focus episodes
+(19:51:33–19:51:44, 20:05:07–20:05:15, 20:05:16–20:05:39Z; DEVICES clicked at its right edge
+(360,388) outside the overlay, then FIELD ORB row (700,388)); 1 unexplained number anomaly logged for
+follow-up (printed 82 vs HP −52 on Orb 1 of the 2nd Chirpet fight; source prints and applies the same
+number). Stop: Bellwether (6,9) left, Briarwold 0/144 (fainted, slot 1), Wildsign 81/202. No code
+change, no version bump, no repackage.** Pass 68's record is below. Read `AGENTS.md` first, then
+`ROADMAP.md`.
+
+## Pass 69 — HAND Long Road sitting on installed 0.76.295.0 (34m45s; Gneissel and Chirpet new guide entries 20/151; Briarwold fainted, 8 Field Orbs left)
+
+- **Label: HAND.** `C:\\work\\release\\pass64-installed\\Wildsign.exe` **0.76.295.0** (desktop shortcut
+  target), same profile; real OS keyboard/mouse only via `.perf-play/pass57-input.ps1` (slower taps
+  and holds); no bot/bridge/devtools/save edits. PID 7032 HWND 29819890 `1296×728` at `35,0,1331,728`.
+  Log `shots/ux/pass69-longroad.md`; frames `shots/ux/pass69-*.png`; desktop sheet `Wildsign long
+  road hand 10.png`. **Wall clock (UTC):** launch 19:34:25 (diag boot 19:34:27.041, focus
+  19:34:27.764), Continue 19:34:36, **clean close 20:09:10.014** (process gone 20:09:14) = **34m45s**.
+- **Start save (Pass 68 stop):** Saltmarch `(1,2)` left, ₽45899, Lv46 Briarwold 144/144, Lv46
+  Briarwold 144/144, Lv46 Mossheart 157/157, Lv46 Briarwold 144/144, Lv48 Wildsign 80/202, Lv45
+  Marshwake 126/126, no status; Field Orbs 13, Salve 8, Warden Seal 3; caught ids 22, seen 37; guide
+  18/151; trainers 11/84; aims 3/6; `rematch_thane=5`, others 5, `postgameWins=10`, `creditsSeen=true`.
+- **Heal at Mender Quill (19,8):** row 2 right to x18, down col 18 to row 8, face right at (18,8);
+  one line, clicked `(700,560)`; save 19:36:14: **144/144, 144/144, 157/157, 144/144, 202/202,
+  126/126**, no status, pos `(18,8)` right. Frames `pass69-05-quill-dialog.png`, `pass69-07-healed.png`.
+- **Coppervale grass — GNEISSEL new guide entry #089 (1 orb).** Saltmarch (14,0) → Coppervale (14,18)
+  19:37:05; up col 14 to row 11; mine-cart prop at (12,11) blocks left from (13,11), so down (13,12)
+  → left to (7,12) → up (7,11) → left (6,11); grass (6,10) 19:44:17. Fled 7 registered encounters
+  with RUN (Emberling Lv46, Sunbloom Lv44, Pebblit Lv44 ×2, Pebblit Lv45, Crabble Lv45, Pebblit
+  Lv44). Wild **Gneissel Lv44** (Stone) 19:50:2x: T1 **Spore Cloud**: poisoned; **Ore Siphon 24**
+  ("The ashfall boosts Stone moves (1.3×)!") → Briarwold **120/144**. T2 **Root Quake**: glancing
+  **26**; Ore Siphon missed; hurt by poison; bar ~44% (`pass69-37/38`). **Field Orb 1: GOTCHA!
+  "New guide entry #089 Gneissel. The survey pays ₽304." sent to the box.** Orbs **13→12**; money
+  ₽45899+304=**₽46203**; caught ids **22→23**; guide **18→19/151**. Frames `pass69-42-gneissel-orb1.png`,
+  `pass69-43-after-gneissel.png`. Save 19:52:22 `000072.log`.
+- **Bellwether grass — CHIRPET new guide entry #019 (4 orbs).** Coppervale (5,18)→row 18 right→(14,19)
+  warp→Saltmarch (14,1); hold DOWN col 14→Saltmarch (14,19) warp→**Bellwether (14,1)**; down row 8,
+  left past the flower cart at (8,8) via (9,9)→(8,9)→(7,9) grass. 1st wild **Chirpet Lv44** (Gale;
+  motes **Verdant/Gloom ×1.5**) 19:58:5x: Spore Cloud missed (Skyfall missed); Spore Cloud poisoned
+  it, **Skyfall 103 "It's devastating!"** → Briarwold **17/144**; **Root Quake not very effective**
+  (bar to ~35%), Skyfall missed, poison chip (`pass69-53`–`56`). **Operator/helper miss:** BAG click
+  did not leave the bag open; TAB×3+ENTER landed on RUN → "GOT AWAY — You slipped back out of the
+  grass." No orb spent (`pass69-57`). 2nd wild **Chirpet Lv44** 20:02:0x while walking toward the
+  mender: T1 Spore Cloud poisoned it; **Skyfall 107** → Briarwold 17→**0/144 fainted**
+  (`pass69-61`); sent **Wildsign Lv48** 202/202 (`pass69-62`). **Orb 1** cracked open; Skyfall **82
+  "A critical hit! It's super effective!"** card `150/202` (see anomaly below). **Orb 2** cracked;
+  Skyfall **35** → 115/202. **Orb 3** cracked; Skyfall **34** → 81/202. **Orb 4: GOTCHA! "New guide
+  entry #019 Chirpet. The survey pays ₽304." sent to the box.** Orbs **12→8** (4 spent); money
+  46203+304=**₽46507**; caught ids **23→24**; guide **19→20/151**. Frames `pass69-73`–`78`. Bag path
+  after the overlay: click BAG → click **DEVICES right edge (360,388)** → click FIELD ORB row
+  `(700,388)`.
+- **Final journal 20:08:53 (`pass69-79-journal-final.png`):** 3 of 6 aims done · **20 recorded**; ✓
+  Fight any trainer again **4**; ✓ ladder 5/5; Raise a partner to Lv.100 (open); ✓ Win 10 wild battles
+  **10**; Beat every trainer on the road **11/84**; Complete the field guide **20/151**; SIGILS 8/8;
+  TIME **6:00**; CAUGHT **20/151**; SEEN 37; KEEPERS 3/3; WARDENS 7; HIGHEST LV **48/100**; **₽46507**.
+- **Stop state 20:09:14Z (save 20:08:34, `000074.log`):** **Bellwether `(6,9)` facing left**, in the
+  grass, journal closed, clean close. ₽**46507**; party **Lv46 Briarwold 0/144 (fainted, slot 1)**,
+  Lv46 Briarwold 144/144, Lv46 Mossheart 157/157, Lv46 Briarwold 144/144, Lv48 Wildsign **81/202**,
+  Lv45 Marshwake 126/126. Bag **Field Orb 8**, Salve 8, Warden Seal 3. Caught ids **24**, seen 37.
+  Flags unchanged (`rematch_thane=5`, `rematch_coyle=5`, `rematch_lissen=5`, `rematch_sable=5`,
+  `postgameWins=10`, `creditsSeen=true`).
+- **Input/focus:** **0 Wildsign faults proven; 3 external Task View overlay episodes.** Native log
+  `main-2026-12-16T19-34-27-040Z.log`: boot 19:34:27.041, focus 19:34:27.764, **blur 19:51:33.634 /
+  focus 19:51:44.893** (Gneissel battle, click DEVICES `(310,388)` eaten), **blur 20:05:07.591 /
+  focus 20:05:15.750** and **blur 20:05:16.977 / focus 20:05:39.856** (2nd Chirpet battle, same click
+  eaten twice), closed 20:09:10.014; no error lines. Recovery: click on uncovered game area
+  `(700,300)` or bag `(600,322)`; in-bag TAB only cycles BACK ↔ ITEMS and TAB from ITEMS leaves the
+  bag to PARTY (`pass69-64`), so DEVICES was clicked on its right edge `(360,388)` (screen 395,
+  outside overlay x≈51–383) and FIELD ORB row `(700,388)` — worked for all 4 orbs.
+- **Unexplained number anomaly (logged, not confirmed as fault):** Orb 1 of the 2nd Chirpet fight:
+  "Wildsign took 82 damage. A critical hit! It's super effective!" but card went 202 → **150**
+  (−52); next hits matched exactly (150−35=115, 115−34=81; save 81). `src/game/store.ts`
+  `performMove` prints and subtracts the same `damage`, and `calcDamage` returns one number, so the
+  source does not explain a 30-point gap. Frames `pass69-73-orb-select.png`,
+  `pass69-74-orb1-result.png`. Reproduce a crit on Wildsign next sitting before calling it a fault.
+- **"Pale" town view at Coppervale (5,18) / Saltmarch south (`pass69-44`–`48`):** lower-row town art
+  (cutaway floors with A/B tiles), not a glitch; movement, warps and save matched.
+- **Code/release:** no code change, no test, no version bump, no gates, no repackage. **Next first
+  action:** heal at **Mender, Bellwether (19,9)** (stand at (18,9) facing right; approach from row 8
+  or row 15→col 18→up, the flower cart at (8,8) and shop at (10,9) block the direct row 8/9 line) to
+  revive Briarwold (0/144) and refill Wildsign (81/202), then back to Bellwether grass (x2–7, y8–9)
+  with the 8 Field Orbs for **Fernick#7** (w3) and **Breezlet#64** (w2) (Chirpet#50 now registered
+  #019; Highfen has Krakenet#45 w1). Open aims: Raise a partner to Lv.100, Beat every trainer
+  (11/84), Complete the field guide (20/151).
 
 ## Pass 68 — HAND Long Road sitting on installed 0.76.295.0 (33m44s; Crabble new guide entry 18/151; Thane tier 5 of 5 WON, all ladders 5/5)
 
