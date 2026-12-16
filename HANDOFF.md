@@ -1,10 +1,56 @@
 # Handoff
 
-Updated 2026-12-16 (main v0.76.293; **Pass 59: HAND run from the Pass 58 save on installed 0.76.293 —
-chapter two credits reached (Continue→Bram 2m52s, Bram→Vesper Keep 1m42s, Vesper Keep→credits 3m52s), 11m30s
-post-credits Long Road check with live counts (Sable beaten, 1 wild win, 10/84 trainers), 0 eaten-input
-faults; six second-click cases analysed as intended typewriter/mount/response locks — no code fault, no
-0.76.294 release**. Pass 58's record is below. Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-16 (main v0.76.293; **Pass 60: HAND Long Road sitting on installed 0.76.293 for 30m12s
+(12:42:46→13:12:58Z): trainer rematch Lissen tier 1 won, Sable rematches tier 1 and tier 2 won, 3 wild
+species caught (guide 6→10/151), south road walked Vesper Keep→Thornhollow→Highfen; journal live counts
+checked 4× (aims 1/6, trainers 11/84, caught 10/151, Sable tier 2/5); 4 wins, 3 catches, 0 losses, 0 flees;
+0 keys eaten, 0 Wildsign clicks lost, 1 external Task View focus-loss episode ate 2 Devices-tab clicks; no
+Wildsign fault, no code change, no 0.76.294**. Pass 59's record is below. Read `AGENTS.md` first, then
+`ROADMAP.md`.
+
+## Pass 60 — HAND Long Road sitting on installed 0.76.293 (30m12s; no code change)
+
+- **Label: HAND.** Installed `C:\work\release\pass58-installed\Wildsign.exe` (`0.76.293.0`, PID 8012), same
+  Pass 59 profile (Highfen `(11,12)`, post-credits, 8/8, ₽22244, 6/151, 10/84). OS keyboard/mouse only via
+  `.perf-play/pass57-input.ps1`; no bot/bridge/`npm run play`/devtools/save edits. Log
+  `shots/ux/pass60-longroad.md`; frames `shots/ux/pass60-*.png`; desktop sheet `Wildsign long road hand.png`.
+  First action: pushed `6137f14` (`854a8ab..6137f14 main -> main`).
+- **Wall clock (UTC):** start 12:42:46; Lissen first fight 12:43:00→12:45:24 (10→11/84, +₽520, Wildsign
+  Lv42); Mender Vane 12:47; **Lissen rematch tier 1 of 5** 12:49:12→12:50:38 (+₽702, journal 12:51:01:
+  aims 1/6, rematch counter 1, ladder 1/5, trainers 11/84, caught 6/151, Sable tier 0/5); **Sable rematch
+  tier 1** 12:51:55→12:53:44 (+₽864; journal 12:54:46: Sable tier 1/5, counter 2, caught 6/151); **Sable
+  rematch tier 2** 12:55:09→12:56:06 (+₽1088; next offer tier 3); shop 12:57:33→12:58:45 (25 Field Orbs,
+  ₽1500); **south road** Vesper Keep→Thornhollow→Highfen 12:58:50→12:59:17; wild catches Puddlet 13:01:56
+  (+Marshwake evolution), Driftling 13:04:29, Vinesque 13:09:56; journals 13:05:14 (9/151) and 13:11:13
+  (10/151, aims 1/6, 11/84, tier 2/5); **stop 13:12:58 = 30m12s** (inside 30–40 min, limit 14:32:46Z).
+- **Fights: 7 encounters — 4 wins, 0 losses, 3 catches, 0 flees; 0 faints; 0 battle items (6 Field Orbs).**
+  Wins: Lissen first fight (Vinesque Lv39/Sunbloom Lv38; Spore Cloud, switched to Wildsign, Fault Line 233,
+  Fault Line KO; Briarwold fell to 39/129), Lissen rematch tier 1 (Vinesque 40/Sunbloom 39; Fault Line 172,
+  Fault Line KO; Wildsign poisoned 156/178; +₽702), Sable tier 1 (Swoopclaw 42/Gneissel 42; Cyclone Cut
+  41; Unsealing 129 drain to 175; Skyfall miss, Rock Slam 8, Tremor Grip paralysis; Hollow Requiem missed then
+  KO; +₽864), Sable tier 2 (Cyclone Cut 43; Unsealing 189 drain to 178; Hollow Requiem KO; +₽1088).
+  Catches: Puddlet Lv39 in 1 Field Orb (poisoned, evolved Marshwake), Driftling Lv40 in 2 Field Orbs
+  (poisoned; Feather Cut 50 + Wing Slash 56 on Briarwold 129→23), Vinesque Lv41 in 3 Field Orbs (poisoned;
+  Wildsign poisoned 146/178, then Briarwold Lv42 101→87/132). **Losses: none.** Money ₽22244→₽25418→shop
+  ₽23918→**₽24758**. Caught 6→**10/151** (Puddlet, Marshwake, Driftling, Vinesque).
+- **Journal counts moved correctly:** trainers 10→11/84 at Lissen first fight only; caught 6→9/151 after
+  Puddlet→Marshwake+Driftling, then 10/151 after Vinesque; aims 0→1/6 when Lissen was rematched, stayed
+  1/6; Sable note tier 0→1→2 of 5 (ledger tier 2, offer tier 3); "Fight any trainer again" counter 1→2;
+  ladder peak 1/5→2/5; road wins stayed 1. **Record correction:** ladder max is **5** (`store.ts` 1296/1310,
+  `journal.ts` 197, `MenuOverlay.tsx` 512); Pass 59's "of 8" was pixel-font 5 misread — corrected here.
+- **Input/focus:** **0 keys eaten; 0 Wildsign-caused clicks lost.** 1 external focus-loss episode
+  13:00:21→13:01:38Z from PC task view overlay (TaskView PID 8556, HWND 66220, screen 51,40–383,708); it ate
+  **2 clicks** at the Battle Bag Devices tab `(308,390)` (screens `pass60-47`, `48`); refocused via right-side
+  click + `(352,390)` and Devices opened (`pass60-49`). Not a Wildsign fault. Operator errors (not eaten):
+  extra Space reopened Sable's dialog 2–3× (12:56:57–12:57:52); a malformed bash-built action string bought
+  only 1 orb before the corrected loop bought 24. No crash, art, text or packaged-only fault. Ashfall log
+  `1.5×` matches banner/source; Driftling "ground. It" is tight wrap, source has the space.
+- **Code/release:** **no code change**, no test, no gates, no merge/push of code, **no 0.76.294**, no
+  repackage. Stop state: Highfen overworld on south road, journal closed; ₽24758; 8/8 sigils; 10/151;
+  trainers 11/84; aims 1/6; Sable tier 2/5; party Lv41/41/41/42/42/39 + box Driftling/Vinesque; Wildsign
+  146/178 poisoned, Briarwold 23/129 and 87/132. **Partial by design:** Long Road not finished; south road
+  walked to Highfen, Coppervale not entered. Next: Sable tier 3, Lissen tier 2, heal first at Mender Osprey
+  `(19,9)` or Vane `(19,8)`; catch 141 more species, win 9 more post-credit wilds, raise Lv100, climb tier 5.
 
 ## Pass 59 — HAND run to chapter two credits and post-credits Long Road on installed 0.76.293 (DONE; no code change)
 
@@ -43,7 +89,7 @@ faults; six second-click cases analysed as intended typewriter/mount/response lo
 - **Post-credits check:** Journal showed **POST-GAME — THE LONG ROAD**, 0 of 6 aims done · 6 recorded;
   counts moved live 9/84 → **10/84** trainers (Sable) and **1** wild win after credits; final stats TIME 3:54,
   CAUGHT 6/151, SEEN 33, KEEPERS 3/3, WARDENS 7, HIGHEST LV 41/100, ₽22244, SIGILS 8/8. Note: Sable waits
-  in Vesper Keep with a rematch ladder at tier 0 of 8; ordinary trainers scale to peak; wilds follow median
+  in Vesper Keep with a rematch ladder at tier 0 of 5; ordinary trainers scale to peak; wilds follow median
   level (Wild Sunbloom Lv40). No fault/crash/text error. Stop 12:36:04Z at Highfen, journal closed.
 - **Input/focus count:** **Wildsign eaten-input faults 0**; window did not lose focus (`FG MATCH=True` every
   call); 0 second-click cases in Pass 59. Operator misses (not eaten): clicked spent Skyfall 0/8 in Sable and
