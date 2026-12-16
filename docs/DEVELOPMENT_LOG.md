@@ -241,3 +241,53 @@ highfen 233 → 83; thornhollow 333 → 100; vesper_keep 250 → 83; workshop 83
 16.7 ms unchanged. No packaged 0.76.291 frame run.
 
 Eight gates passed once on fresh `127.0.0.1:3000` (07:41:25–07:52:11 UTC; HTTP 200 before gates and before `perf:budget`; HTTP 000 after stop; port free; `.perf-play/pass55-gates.log`, `.perf-play/pass55-gates-status.txt`): tsc 0; npm test 0 (smoke 965; content 155/84; act 1691/1691; collision 10123 steps / 39 zones / 217 objects; gate parity 10; changelog 384 newest 0.76.291); build 0; art:audit 0; art:pose 0; art:sheet 0; perf:budget 0 (fog PASS 16.6% corners / 0.0% middle; hand play all true, nine 26.8s ten 74.7s eleven 18.8s); art:motion 0. No hand-play step false; no rerun needed. Feature commit `18d724c` on `pass55`; merged `--no-ff` to `main` = `d148779`; pushed `69fe0bb..d148779 main -> main` (no force-push). Repackage: `npm run package:win` exit 0; 0.76.291 Setup (122,797,746 bytes, sha256 `01e2488d...30649`) and Portable (111,816,440 bytes, sha256 `fd99c00f...6a52`) copied with `README.txt` to `C:/work/release/0.76.291-release/` and Desktop `Wildsign release 0.76.291`; SHA-256 matched; version checks app.asar 0.76.291, unpacked exe 0.76.291.0, Setup/Portable 0.76.291. No packaged 0.76.291 play or frame run.
+
+### Entry 75 - 0.76.292: packaged focus and menu keys; Sunder fair for a two-member party
+
+Pass 56 fixed packaged input/focus and first-chapter boss fairness only. No art, story, zones, XP, aims, catch
+rates or Long Road changes. Base `main` `3e821e0` (0.76.291); feature `5d986d7`; merge `3101d15` pushed.
+
+**Input baseline on installed 0.76.291:** launch took foreground here (`APP_HAS_FOCUS=True`), so launch focus
+loss did not reproduce on this machine; first click Continue opened the world; click Menu opened Journal.
+**ArrowRight (Left/A/D) was eaten** (Journal stayed); **Tab focused a hidden D-pad button behind the overlay and
+Enter did nothing**, so Party was unreachable by keyboard. No renderer focus bridge existed for clicks delivered
+while another app held foreground.
+
+**Fixes:** `electron/main.cjs` `bringToFront(win)` on `ready-to-show`, a 180 ms refocus check if not focused,
+second-instance activation, and focus/blur logs; new minimal `electron/preload.cjs` exposes only
+`window.wildsignDesktop.focusWindow()`; `src/App.tsx` capture pointerdown/keydown calls it when
+`!document.hasFocus()`. `src/ui/MenuOverlay.tsx` focuses the menu card on open/tab change and cycles pages on
+first press with Left/Right (bound keys including A/D) and Tab/Shift+Tab, ignoring inputs/selects/
+contentEditable/key capture/repeat; Help text updated. `src/styles.css` hides the card focus outline only.
+
+**Proof on installed 0.76.292.0** (`C:/work/release/pass56-installed/Wildsign.exe`, no focus prelude):
+Freebuff foreground -> Wildsign `APP_HAS_FOCUS=True` on launch; diag `boot version=0.76.292` -> `window focus`.
+First click Continue -> world; click Menu once -> Journal; **Right once -> Party** (Spriglet Lv8, Mossip Lv4);
+**Tab once -> Bag**; Esc closed; from world **M once -> Journal**, Right -> Party. With Notepad foreground
+(`DUMMY_HAS_FOCUS=True`), one click on HUD Menu focused Wildsign (`GAME_HAS_FOCUS=True`) and opened Journal on
+that first click. Logs `.perf-play/pass56-proof-292.log`, `.perf-play/pass56-clickfocus-292.log`; frames
+`shots/ux/pass56-291-*` and `pass56-292-*`.
+
+**Juno (unchanged):** Emberling Lv6 Cinder Pop 55 pow/100 acc. Pass 39 party: Spriglet Lv6 23 HP takes 11-13
+(crit 20), 3 hits min/2 max; Mossip Lv3 17 HP takes 14-16 (25), 2 hits; Pebblit Lv4 19 HP takes 6-7 (11),
+4 min/3 max. Emberling is faster, but needs >=7 turns for the party, >=5 for Pass 55 Spriglet Lv7 25 HP (10-12
+crit 18, 3 hits) + Mossip Lv3 (2 hits): no sweep, no one-shot. Seeded 2000 / smoke 1000 wins before and after:
+Pass 39 **98.2% / 97.8%**; Pass 55 **86.8% / 86.6%**.
+
+**Sunder (fixed):** Lv13 Fault Line 110 pow/80 acc, Spd 23. Pass 55 Cairn party: Spriglet Lv8 27 HP and Mossip
+Lv4 19 HP. Before: 34-40 (crit 60) and 50-59 (crit 88) -> 1 hit each, sweep with 0 player turns; **0/2000 =
+0.0%** wins (0/1000 smoke). After: `SMALL_PARTY_KEEPER_DAMAGE_SCALE={Sunder:0.2}` in `campaign.ts`, applied in
+`store.ts` `performMove` only when wild battle, `user === battle.foe`, `party.length === 2`: 7-8 (crit 12),
+4 hits on Spriglet; 10-12 (crit 18), 2 hits on Mossip; crits cannot faint a full-health member; no sweep.
+Seeded 2000 **1992/2000 = 99.6%**; smoke 1000 **995/1000 = 99.5%**, 0 zero-turn sweeps. Hush, Wander, Juno and
+3+ member parties unchanged. Smoke 972 checks pass.
+
+**Gates/merge/package:** eight gates PASS in one clean run on fresh `127.0.0.1:3000` (08:26:20-08:36:49 UTC;
+HTTP 200 before gates and before `perf:budget`; HTTP 000 after stop; port free): tsc 0; npm test 0 (smoke 972;
+content 155/84; act 1691/1691; collision 10123 steps/39 zones/217 objects; gate parity 10; changelog 385 newest
+0.76.292); build 0; art:audit 0; art:pose 0; art:sheet 0; perf:budget 0 (fog PASS; hand play all true, nine
+26.7s ten 61.4s eleven 16.8s); art:motion 0. No rerun. Feature `5d986d7` merged `--no-ff` to main `3101d15`,
+pushed. `npm run package:win` exit 0: Setup 122,798,954 B sha256 `9ef3c6b6...d479b`; Portable 111,821,384 B
+sha256 `77652362...6caf`; copied with README to `C:/work/release/0.76.292-release/` and Desktop `Wildsign
+release 0.76.292`; hashes matched; installed exe 0.76.292.0 proved above. Log `shots/ux/pass56-input.md`;
+desktop sheet `C:/Users/ErrorServer/Desktop/Wildsign first chapter.png` (viewed, 0 broken images).

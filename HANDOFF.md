@@ -1,8 +1,66 @@
 # Handoff
 
-Updated 2026-12-16 (main v0.76.291; **Pass 55: HAND/BOT run labels made a repo rule, Pass 54's 3m32.9s run
-corrected to BOT, one real HAND packaged chapter-one run logged, and zone-entry boards prewarmed in idle slices;
-before/after worst frame per zone below**. Pass 54's corrected record is below. Pass 53's note is below it. Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-16 (main v0.76.292; **Pass 56: packaged launch/click focus and menu keys fixed and proven on
+installed 0.76.292; Juno unchanged, Sunder softened to 20% against exactly a two-member party (0.0% → 99.6%
+seeded wins); eight gates PASS, merged and repackaged**. Pass 55's release record is below. Read `AGENTS.md`
+first, then `ROADMAP.md`.
+
+## Pass 56 — packaged focus and menu keys; Sunder fair for a two-member party (release 0.76.292)
+
+- **State:** based on `main` `3e821e0` (v0.76.291; Pass 55 merge `d148779` + Pass 55 record commit). Source:
+  `electron/main.cjs`, new `electron/preload.cjs`, `src/App.tsx`, `src/ui/MenuOverlay.tsx`, `src/styles.css`,
+  `src/game/campaign.ts`, `src/game/store.ts`, `scripts/smoke.ts`; `package.json`/`package-lock.json` 0.76.292,
+  `CHANGELOG.md`, new `docs/releases/0.76.292.md`. No art, story, zone, XP, aim, catch-rate or Long Road change.
+- **Baseline faults on installed 0.76.291:** launching took foreground here (`APP_HAS_FOCUS=True`), so launch
+  focus loss did not reproduce on this machine; first click Continue worked; click Menu opened Journal.
+  **ArrowRight (and Left/A/D) was eaten** with Journal unchanged; **Tab focused a hidden D-pad button behind
+  the overlay and Enter did nothing**, so the keyboard had no route to Party. The renderer had no focus bridge
+  for a click delivered while another app held foreground.
+- **Fixes:** `electron/main.cjs` adds `bringToFront(win)` (restore/show, `moveTop`, `focus`, brief Windows
+  topmost toggle) on `ready-to-show`, one 180 ms refocus check if not focused, second-instance activation, and
+  focus/blur logs. New `electron/preload.cjs` exposes only `window.wildsignDesktop.focusWindow()`;
+  `src/App.tsx` capture pointerdown/keydown calls it when `!document.hasFocus()` and calls `window.focus()`.
+  `src/ui/MenuOverlay.tsx` focuses the menu card on open/tab change and handles Left/Right (bound keys,
+  including A/D/remaps) and Tab/Shift+Tab to cycle pages on the first press, ignoring inputs/selects/
+  contentEditable/key capture/repeat; Help text says Left/Right or Tab switch pages. `src/styles.css` hides
+  the card focus outline only.
+- **Proof on installed 0.76.292.0** (`C:\work\release\pass56-installed\Wildsign.exe`, helper has no
+  SetForegroundWindow/focus prelude; `.perf-play/pass56-proof-292.log`, `pass56-clickfocus-292.log`):
+  Freebuff foreground → Wildsign `APP_HAS_FOCUS=True` on launch; diag `boot version=0.76.292` → `window
+  ready-to-show` → `window focus`. First click Continue → world. Click Menu once → Journal. **Right once →
+  Party** (Spriglet Lv8 27/27, Mossip Lv4 19/19). **Tab once → Bag**. Esc closed. From world **M once opened
+  Journal**, Right once → Party. With Notepad foreground (`DUMMY_HAS_FOCUS=True`), one click on HUD Menu both
+  focused Wildsign (`GAME_HAS_FOCUS=True`) and opened Journal (`pass56-292-12-unfocused-click-menu.png`); diag
+  shows blur then focus. Screenshots `shots/ux/pass56-291-*` (before) and `pass56-292-*` (after).
+- **Juno unchanged** (Emberling Lv6, Cinder Pop 55 pow/100 acc; engine `calcDamage`): Pass 39 party Spriglet Lv6
+  23 HP takes 11–13 (crit 20), 3 hits min/2 max; Mossip Lv3 17 HP takes 14–16 (25), 2 hits; Pebblit Lv4 19 HP
+  takes 6–7 (11), 4 min/3 max. Emberling is faster than all, but needs ≥7 turns for the party (≥5 for Pass 55
+  Spriglet Lv7 25 HP, 3 hits; Mossip Lv3, 2 hits): no sweep, no one-shot. Seeded 2000 (1000 smoke): Pass 39
+  **98.2% / 97.8%** before and after; Pass 55 **86.8% / 86.6%** before and after.
+- **Sunder fixed** (Lv13, Fault Line 110 pow/80 acc; Spd 23): Pass 55 Cairn party Spriglet Lv8 27 HP and Mossip
+  Lv4 19 HP. Before: 34–40 (crit 60) and 50–59 (crit 88), **1 hit each, sweep with 0 player turns; 0/2000
+  (0.0%) and 0/1000 wins**. After: `SMALL_PARTY_KEEPER_DAMAGE_SCALE = { Sunder: 0.2 }` in `campaign.ts`,
+  applied in `store.ts` `performMove` only when wild battle, `user === battle.foe`, `party.length === 2`:
+  7–8 (crit 12), 4 hits on Spriglet; 10–12 (crit 18), 2 hits on Mossip; even a crit cannot faint a full-health
+  member; no sweep. Seeded 2000 **1992/2000 = 99.6%**; smoke 1000 **995/1000 = 99.5%**, 0 zero-turn sweeps.
+  Hush, Wander, Juno, 3+ member parties and the Pass 39 3-member party unchanged. Smoke adds real Fault Line
+  turns and seeded 1000-fight Juno/Sunder sims (972 checks pass).
+- **Gates:** **DONE — eight gates PASS in one clean run** on fresh `127.0.0.1:3000` (08:26:20–08:36:49 UTC;
+  HTTP 200 before gates and before `perf:budget`; HTTP 000 after stop; port 3000 free; `.perf-play/pass56-gates.log`,
+  `.perf-play/pass56-gates-status.txt`): `tsc` 0; `npm test` 0 (smoke **972**; content 155 species / 84 families;
+  act **1691/1691**; collision **10123** steps / 39 zones / 217 objects, 0 sealed; gate parity 10; changelog **385**
+  newest 0.76.292); `build` 0; `art:audit` 0; `art:pose` 0; `art:sheet` 0; `perf:budget` 0 (fog PASS ring
+  16.6% corners / 0.0% middle; hand play all true, nine 26.7s ten 61.4s eleven 16.8s); `art:motion` 0. No
+  hand-play step false; no rerun needed.
+- **Merge/push:** feature commit **`5d986d7`** on `pass56`; merged `--no-ff` to `main` = **`3101d15`**; pushed
+  `3e821e0..3101d15 main -> main` to `github.com:ErrorSeib/wildsign.git`. No force-push.
+- **Repackage: DONE.** `npm run package:win` exit 0 (`.perf-play/pass56-package.log`), Electron 45.5.0 x64
+  unsigned. Windows 0.76.292 Setup (122,798,954 B, sha256 `9ef3c6b6...d479b`) and Portable (111,821,384 B,
+  sha256 `77652362...6caf`) copied with `README.txt` to `C:\work\release\0.76.292-release\` and
+  `C:\Users\ErrorServer\Desktop\Wildsign release 0.76.292\`; SHA-256 matched; installed exe version
+  0.76.292.0. Setup installed and used for the input proof above; Portable not launched this pass.
+- **Proof log:** `shots/ux/pass56-input.md`. **Desktop sheet:** `C:\Users\ErrorServer\Desktop\Wildsign
+  first chapter.png` (1600×1058, 0 broken images, viewed).
 
 ## Pass 55 — HAND/BOT run labels; HAND chapter-one run; zone-entry prewarm (release 0.76.291)
 
