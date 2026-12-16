@@ -189,3 +189,20 @@ The portable build resolved its `WildsignData` profile after opening the diagnos
 `%APPDATA%\Wildsign\diag`. Profile resolution now runs first; portable logs sit in `WildsignData\diag`. Settings →
 Save file shows the folder the running build uses, and README/INSTALL state the installed, portable and browser save
 folders. No art, story, level, XP, aim or catch-rate changes. Eight gates passed once on fresh `127.0.0.1:3000`.
+
+### Entry 73 - 0.76.290: packaged run to credits and the Long Road journal entry
+
+Pass 54 played the packaged portable 0.76.289 exe from a fresh profile through title, new game, chapter one,
+chapter two, all eight sigils and the credits in **3m32.9s** (46 fights, 8/8 sigils, guide 9/151), using only
+real UI input and DOM reads. No release-only fault appeared: zero page errors, console errors, failed requests
+or broken steps. Every zone held 56–57 FPS median (17.6–17.8 ms); worst frames were open/menu hitches
+(thornhollow 796.4 ms, alder_hollow 721.6 ms). The heaviest fog zone `far_moor_ridge` held **56 FPS sustained**
+both with default Auto performance (LITE) and with full effects (worst frame 376.2 ms / 426.6 ms). Seven Warden
+fights held **57 FPS sustained**, worst frame 463.5 ms (Tace).
+
+After the credits the game returned to Vesper Keep with no toast or dialog. The journal had the stage-five
+Long Road aims, stats, ledger and scaling note, but did not plainly say ordinary trainers would fight again,
+that Sable has a rematch ladder, or where to go next. One new `journal-note` entry in `MenuOverlay.tsx` now
+names the Long Road, Sable's ladder in Vesper Keep with its current tier, ordinary trainers and their tier-5
+ladders, the 151-species field guide with live caught/trainers-beaten/road-win counts, and the south road out
+of the Keep. No screen, art, zone, level, XP, aim, catch rate or other story text changed.

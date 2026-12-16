@@ -1,8 +1,48 @@
 # Handoff
 
-Updated 2026-12-16 (main v0.76.289; **Pass 53 release 0.76.289: Continue resumes on the saved tile and facing,
-portable logs move to `WildsignData\diag`, save folders shown in README and Settings; gates/merge/repackage
-status at the bottom of the Pass 53 section**. Pass 51's note is below it. Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-16 (main v0.76.290; **Pass 54 release 0.76.290: packaged 0.76.289 run to credits with frame
+times; post-credits Long Road journal entry added; gates/merge/repackage status at the bottom of the Pass 54
+section**. Pass 53's note is below it. Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Pass 54 — packaged run to credits; Long Road journal onboarding (release 0.76.290)
+
+- **State:** based on `main` `529bf3d` (v0.76.289), with Pass 53's follow-up record `36195b7`. Source change:
+  `src/ui/MenuOverlay.tsx` only (new post-credits journal note with live counts). No levels, XP, aims, catch
+  rates, art, zones or story text changed.
+- **Packaged play:** `C:\work\release\0.76.289-release\Wildsign-0.76.289-Windows-Portable.exe` on a fresh
+  portable `WildsignData` profile, UI input + DOM observation only. Wall time New game → credits **3m32.9s**
+  (212.9 s); 46 fights; 8/8 sigils; guide 9/151; party peak Lv41. No release-only faults: zero page errors,
+  console errors, request failures or broken steps. Log `shots/ux/pass54-packaged.md`; raw
+  `.perf-play/pass54-baseline-result.json`, `.perf-play/pass54-baseline-run.log`; screenshots
+  `shots/ux/pass54-*.png`.
+- **Frame times (same rAF window bar as `perf:budget`):** every zone sustained 56–57 FPS median 17.6–17.8 ms;
+  worst frames were zone/menu/battle open hitches: thornhollow 796.4 ms, alder_hollow 721.6 ms, millrace_path
+  479.1 ms, foundry_yard 460.1 ms, slagmoor_road 458.9 ms, ashgate 444.1 ms, brann_house 424.9 ms, highfen
+  407.5 ms, cairn_hollow 390.6 ms, saltmarch 375.6 ms, workshop 372.3 ms, coppervale 300.7 ms, bellwether
+  284.4 ms, slagmoor 247.7 ms, far_moor_ridge 53.7 ms, vesper_keep 53.6 ms, counting_room 18.7 ms. Heaviest
+  fog zone `far_moor_ridge` (two 8.5 s idle windows): 56 FPS sustained both default LITE (worst 376.2 ms) and
+  full effects with Auto performance off (worst 426.6 ms); p99 ~21 ms. Warden fights (7, 31.4 s): 57 FPS
+  sustained, worst 463.5 ms (Tace), Coyle 35.4, Iris 35.7, Odo 123.9, Tace 463.5, Maud 69.7, Bram 444.9,
+  Aurel 35.1 ms. Worst fight overall: wild Petalpuff 511.4 ms.
+- **Post-credits before:** Return to the valley put the player in Vesper Keep at (14,7), HUD 8/8 sigils,
+  9/151 caught, no toast or dialog. Journal showed the stage-five `Post-game — the long road` aims (rematch,
+  ladder, Lv100, 10 wild wins, 54 trainers 7/54, guide 9/151), stats (Highest Lv 41/100, Long-road wins 0,
+  Rematch peak 0/5) and ledger (7 of 54 beaten), plus the scaling note. It did not plainly say ordinary
+  trainers will fight again, that Sable has a rematch ladder, or where to go next.
+- **Post-credits after (0.76.290):** new `journal-note` entry: “The Long Road is open. Sable waits in
+  Vesper Keep with a rematch ladder at tier {X} of 5. Ordinary trainers on the valley routes will fight you
+  again, and their ladders climb to tier 5. The field guide holds 151 species: {caught}/151 caught,
+  {beaten}/54 trainers beaten, {wins} road wins. Leave the Keep by the south road and walk the valley to
+  find them.” Counts come from live save state (`rematchTier('sable')`, `caughtCount()`, ledger, postgameWins).
+- **Gates:** **DONE — eight gates PASS in one clean run** on fresh `127.0.0.1:3000` (05:41:31–05:51:41 UTC;
+  HTTP 200 before gates and before `perf:budget`; HTTP 000 after stop; port free; `.perf-play/pass54-gates.log`):
+  `tsc` 0; `npm test` 0 (smoke **965**; content 155 species / 84 families; act **1691/1691**; collision **10123**
+  steps / 39 zones / 217 objects; gate parity 10; changelog **383** newest 0.76.290); `build` 0; `art:audit` 0;
+  `art:pose` 0; `art:sheet` 0; `perf:budget` 0 (fog PASS; hand play all: `nine=true ten=true eleven=true |
+  old kettle=true ledger=true pebble=true cairn=true mold=true gate=true count=true peat=true`);
+  `art:motion` 0. No hand-play step false; no rerun needed.
+- **Merge/push:** PENDING.
+- **Repackage:** PENDING.
 
 ## Pass 53 — Continue resumes on saved tile; portable diagnostics beside portable data (release 0.76.289)
 

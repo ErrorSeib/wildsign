@@ -386,6 +386,8 @@ export function MenuOverlay() {
   const postgameWins = Number(flags.postgameWins) || 0;
   const ledger = trainerLedger(flags);
   const ledgerBeaten = ledger.filter((entry) => entry.beaten).length;
+  const sableTier = game.rematchTier('sable');
+  const guideTotal = game.totalSpecies();
   const keepers = game.keepersCaught();
   const journal = journalState({
     flags,
@@ -459,6 +461,16 @@ export function MenuOverlay() {
                       </ol>
                     </div>
                   ))}
+                  {flags.creditsSeen ? (
+                    <p className="journal-note">
+                      The Long Road is open. Sable waits in Vesper Keep with a rematch ladder at
+                      tier {sableTier} of 5. Ordinary trainers on the valley routes will fight you
+                      again, and their ladders climb to tier 5. The field guide holds {guideTotal}{' '}
+                      species: {game.caughtCount()}/{guideTotal} caught, {ledgerBeaten}/
+                      {ledger.length} trainers beaten, {postgameWins} road wins. Leave the Keep by
+                      the south road and walk the valley to find them.
+                    </p>
+                  ) : null}
                   {flags.creditsSeen ? (
                     <p className="journal-note">
                       The long road: wild Undermon now follow your party’s median level, up to
