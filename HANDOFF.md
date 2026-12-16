@@ -44,7 +44,16 @@ before/after worst frame per zone below**. Pass 54's corrected record is below. 
   corners, 0.0% in middle; hand play all `nine=true ten=true eleven=true | old kettle=true ledger=true pebble=true
   cairn=true mold=true gate=true count=true peat=true`, nine 26.8s ten 74.7s eleven 18.8s); `art:motion` 0. No
   hand-play step false; no rerun needed.
-- **Merge/push/repackage:** RECORD_STATUS
+- **Merge/push:** feature commit **`18d724c`** on `pass55`; merged `--no-ff` to `main` = **`d148779`**; pushed
+  `69fe0bb..d148779 main -> main` to `github.com:ErrorSeib/wildsign.git`. No force-push.
+- **Repackage: DONE.** `npm run package:win` exit 0 (`.perf-play/pass55-package.log`). Electron 45.5.0, x64,
+  unsigned (existing). Version checks: `app.asar` 0.76.291; `win-unpacked\Wildsign.exe` ProductVersion
+  0.76.291.0; Setup and Portable 0.76.291. Windows 0.76.291 Setup (122,797,746 bytes, sha256
+  `01e2488d...30649`) and Portable (111,816,440 bytes, sha256 `fd99c00f...6a52`) copied with `README.txt` to
+  `C:\work\release\0.76.291-release\` and `C:\Users\ErrorServer\Desktop\Wildsign release 0.76.291\`; SHA-256
+  matched between both folders. Release `WildsignData` cleaned. No packaged 0.76.291 play or frame run was made.
+  Desktop sheets: `C:\Users\ErrorServer\Desktop\Wildsign hand run.png` (viewed, no broken images) and corrected
+  `Wildsign packaged run.png` (BOT wording, viewed, no broken images).
 
 ## Pass 54 — BOT run to credits; Long Road journal onboarding (release 0.76.290)
 
