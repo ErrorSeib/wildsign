@@ -291,3 +291,33 @@ pushed. `npm run package:win` exit 0: Setup 122,798,954 B sha256 `9ef3c6b6...d47
 sha256 `77652362...6caf`; copied with README to `C:/work/release/0.76.292-release/` and Desktop `Wildsign
 release 0.76.292`; hashes matched; installed exe 0.76.292.0 proved above. Log `shots/ux/pass56-input.md`;
 desktop sheet `C:/Users/ErrorServer/Desktop/Wildsign first chapter.png` (viewed, 0 broken images).
+
+### Entry 76 - 0.76.294: mender heal saved at once
+
+**HAND Pass 64 on installed 0.76.293** (`C:/work/release/pass58-installed/Wildsign.exe`, PID 5280, same
+Pass 63 profile, Foundry Yard `(23,13)`): 29m38s (15:32:01→16:01:39 UTC). Bought 15 Field Orbs + 5 Salve
+at Highfen `(10,9)` (₽33377→31727); walked Moor Road gate to gate (quiet); caught Warblewing Lv45 on the
+first Field Orb in Thornhollow orchard grass (+₽310, guide 15/151→16/151); won Lissen ordinary rematch
+tier 4 of 5 (+₽1248), Coyle tier 3 of 5 after Mender Ash (+₽1845, Wildsign Lv46), Thane tier 1 of 5
+after Mender Thorne (+₽756); final journal 16:00:50: 3/6 aims, 16 recorded, Fight any trainer again 4,
+trainers 11/84, guide 16/151, highest Lv46, ₽35886; 0 losses, 0 faints; 1 Task View overlay episode at
+start; 0 confirmed eaten keys/clicks. Log `shots/ux/pass64-longroad.md`; desktop sheet
+`C:/Users/ErrorServer/Desktop/Wildsign long road hand 5.png` (viewed, 9 frames, 0 broken).
+
+**Guide total:** real total is **151** (`DEX_COUNT = SPECIES.length - LEGENDARY_DEFS.length = 151`;
+151 ordinary + 4 legendaries = 155 total; `guide.ts` 151; `journal.ts` aim `atLeast: 151, of: 151`;
+`MenuOverlay.tsx` prints `totalSpecies()` = 151). Save `caught` length 20 includes the 4 legendaries, so
+guide count is 16/151. "191" was a pixel-font misread of 151 (the 5 glyph looks like a 9 at 1×).
+
+**Heal-save fault (real, fixed):** `src/game/store.ts` `case 'mender'` called `healParty()` (only
+`touch()`) and never `saveGame()`; autosave only runs on movement turn/step. Confirmed in Pass 64: after
+Mender Ash healed at 15:50:53, the save still showed Wildsign 179/190 until movement. Fix: added
+`this.saveGame()` right after `this.healParty()` in the mender branch. No balance change. Pass 63's
+wrong 19/191 notes corrected to 15/151 in `HANDOFF.md` and `shots/ux/pass63-longroad.md`.
+
+**Gates/merge/package:** eight gates PASS in one run on fresh `127.0.0.1:3000` (16:03:51–16:14:55 UTC;
+HTTP 200 before gates and before `perf:budget`; HTTP 000 after stop; port free): tsc 0; npm test 0
+(smoke 972; content 155 species = 151 guide + 4 keepers / 84 families; act 1691/1691; collision 10123
+steps / 39 zones / 217 objects; gate parity 10; changelog 387 newest 0.76.294); build 0; art:audit 0;
+art:pose 0; art:sheet 0; perf:budget 0 (fog PASS ring 16.6% corners / 0.0% middle; hand play all true,
+nine 26.3s ten 71.2s eleven 19.8s); art:motion 0. No rerun. PACKAGE_RESULT_PENDING
