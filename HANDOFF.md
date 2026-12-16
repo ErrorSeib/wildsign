@@ -1,18 +1,104 @@
 # Handoff
 
-Updated 2026-12-16 (main v0.76.295; **Pass 67: HAND sitting on installed 0.76.295.0 for 31m46s
-(18:14:46→18:46:32Z). Healed at Mender Thorne (save wrote full HP, poison cleared); won Thane rematch
-tier 4 of 5 (+₽1344, `rematch_thane=4`; Skyfall KO Thistlevine and crit-KO Warblewing; Wildsign Lv48,
-two Briarwolds Lv46 learned Root Quake, Mossheart Lv46); journal after Thane 3/6 aims, 16/151, 11/84,
-Lv48, ₽43745. Highfen grass: wild Puddlet Lv44 poisoned with Spore Cloud and caught in 2 orbs (already
-registered, guide stayed 16/151; fled a second Puddlet Lv45). Coppervale grass: wild Emberling Lv44
-poisoned and caught on the FIRST Field Orb — new guide entry #004, survey +₽304, guide 16→17/151,
-caught ids 20→21, ₽44049, orbs 17→14. Final journal 3/6 aims, 17 recorded, 17/151, 11/84, Lv48, ₽44049.
-Input-drop question answered: helper timing only, NOT a Wildsign fault — Esc immediately after
-Continue opened the journal, and Up/Left moved with no click after Continue, dialog close, battle +
-move prompts, and both captures; diag logs show native focus never blurred; engine has no first-input
-gate. No Wildsign faults; 0 Task View overlay episodes. No code change, no version bump, no
-repackage.** Pass 66's record is below. Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-16 (main v0.76.295; **Pass 68: HAND sitting on installed 0.76.295.0 for 33m44s
+(18:55:07→19:28:51Z, first close 19:24:09 at 29m02s then relaunched to pass the 30-minute floor).
+Healed at Mender Vess, Coppervale (party full 144/144, 144/144, 157/157, 144/144, 202/202, 126/126).
+Coppervale grass: wild Crabble Lv45 poisoned with Spore Cloud, chipped with Root Quake (64 super
+effective) to ~12/102 HP, caught on the FIRST Field Orb — new guide entry #036, survey +₽310, guide
+17→18/151, caught ids 21→22, ₽44359, orbs 14→13. Wild Gneissel Lv45 was poisoned (Spore Cloud; Ore
+Siphon 24 + 28 boosted 1.3× by ashfall, Briarwold to 55/144) and chipped by Root Quake to ~60% HP,
+then lost to an operator miss (BAG clicked while the turn text was still resolving; TAB×3+ENTER hit
+RUN → fled; no orb spent). Thane rematch tier 5 of 5 at Thornhollow (15,12) WON after healing at
+Mender Thorne: Wildsign Lv48 switched in and used Skyfall (miss, hit, glancing 108 KO Thistlevine
+Lv46, glancing 72, glancing 73 KO Warblewing Lv47; Cyclone Cut 41 took Wildsign to 80/202); reward
+₽1540 (card glyph reads like 1840; ledger +1540), `rematch_thane=4→5` — all four ladders 5/5. Final
+journal 3/6 aims, 18 recorded, 18/151, 11/84, Lv48, ₽45899. Input: 0 Wildsign faults; 1 external
+Task View overlay episode 19:05:07–19:06:17Z (click on DEVICES hit TaskView HWND 66220; refocused at
+(700,300); used TAB×3+ENTER for the Devices tab). No code change, no version bump, no repackage.**
+Pass 67's record is below. Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Pass 68 — HAND Long Road sitting on installed 0.76.295.0 (33m44s; Crabble new guide entry 18/151; Thane tier 5 of 5 WON, all ladders 5/5)
+
+- **Label: HAND.** `C:\work\release\pass64-installed\Wildsign.exe` **0.76.295.0** (desktop shortcut
+  target), same profile; real OS keyboard/mouse only via `.perf-play/pass57-input.ps1` (slower taps
+  and holds); no bot/bridge/devtools/save edits. PID 9516 HWND 23658726 `1296×728` at `35,0,1331,728`;
+  second session PID 7308 HWND 40436714 same rect. Log `shots/ux/pass68-longroad.md`; frames
+  `shots/ux/pass68-*.png`; desktop sheet `Wildsign long road hand 9.png`. **Wall clock (UTC):** launch
+  18:55:07, Continue 18:55:15, **first clean close 19:24:09 = 29m02s**, relaunch 19:24:27, **final
+  clean stop 19:28:51 = 33m44s** (native close 19:28:48).
+- **Start save (Pass 67 stop):** Coppervale `(5,11)`/`(5,10)` grass, ₽44049, Lv46 Briarwold 69/144,
+  Lv46 Briarwold 144/144, Lv46 Mossheart 157/157, Lv46 Briarwold 144/144, Lv48 Wildsign 132/202, Lv45
+  Marshwake 126/126, no status; Field Orbs 14, Salve 8, Warden Seal 3; caught ids 21, seen 37; guide
+  17/151; trainers 11/84; aims 3/6; `rematch_thane=4`, others 5, `postgameWins=10`.
+- **Heal at Mender Vess (19,8):** walked (5,10)→(5,12)→(5,11)→row 11 right→col 11 up→row 8 right to
+  (18,8) facing right (row 10 right is blocked by `c` at x9–10; the sign at (12,17) and flower basket
+  at (6,12) block). One line; save 19:00:15: **144/144, 144/144, 157/157, 144/144, 202/202, 126/126**,
+  no status. Frames `pass68-08-vess-dialog.png`, `pass68-09-after-vess.png`.
+- **Coppervale grass — Crabble new guide entry #036 (1 orb).** Encounters in order: (1) wild
+  **Emberling Lv45** — RUN, got away. (2) wild **Crabble Lv45** (Tide, id 31, catchRate 180,
+  **new**) at 19:02:10: turn 1 **Spore Cloud** (slot 3): poisoned, Maelstrom missed; turn 2 **Root
+  Quake** (slot 1): **64 super effective**, Crabble's Undertow 14 → Briarwold **104/144**, Crabble
+  hurt by poison to about **3/25 HP segments** (~12/102). **Field Orb 1: GOTCHA! "New guide entry
+  #036 Crabble. The survey pays ₽310." sent to the box.** Orbs **14→13**; money ₽44049+310=**₽44359**;
+  caught ids **21→22**; guide **17→18/151**. Frames `pass68-16-crabble-spore.png`,
+  `pass68-18-after-quake.png`, `pass68-25-orb1.png`, `pass68-26-after-crabble.png`. (3) wild
+  **Gneissel Lv45** (Stone, id 102, catchRate 180, **not registered**) at 19:11:18: turn 1 Spore Cloud
+  poisoned it; **Ore Siphon 24** ("The ashfall boosts Stone moves (1.3×)!") → Briarwold 80/144; turn
+  2 Root Quake hit (bar to ~15/25, ~60%), Ore Siphon **28** → Briarwold **55/144**, "drained 18 HP".
+  **Then lost by operator error:** clicked BAG while the turn text was still resolving (dimmed
+  buttons), TAB×3+ENTER landed on RUN → "GOT AWAY — You slipped back out of the grass." No orb spent;
+  **Gneissel still not registered**. Frames `pass68-29-gneissel-spore.png`,
+  `pass68-30-gneissel-quake1.png`, `pass68-31-gneissel-devices.png`. (4) wild **Pebblit Lv44** — first
+  RUN failed (Ore Siphon 26 → **29/144**), second RUN worked. (5) wild **Emberling Lv45** — RUN, got
+  away.
+- **Thane rematch tier 5 of 5 at (15,12) — WON.** Thornhollow (14,19)→Highfen (14,1)→up col 14→Highfen
+  (14,0)→Thornhollow (14,18) (19:17:23); to (18,9); **healed at Mender Thorne** (one line; save
+  19:18:47 → party full 144/144, 144/144, 157/157, 144/144, 202/202, 126/126). Talked to Thane from
+  (15,11) facing down, chose **Rematch (tier 5 of 5)**; battle 19:20:2x–19:22:49. Motes
+  **Verdant/Gloom ×1.5**; team **Thistlevine Lv46**, **Warblewing Lv47**. Lead Briarwold → **Wildsign
+  Lv48** (card 5). T1 Thistlevine Root Quake 29 → 173/202. T2 **Skyfall** missed; Root Quake 28 →
+  145/202. T3 Skyfall **super effective**; Sap Siphon 24 → 121/202 (drained 12). T4 Skyfall
+  **glancing 108 super effective KO Thistlevine**; Warblewing in. T5 Skyfall glancing **72**;
+  Warblewing **Cyclone Cut 41 super effective** → **80/202**. T6 Skyfall **glancing 73 KO
+  Warblewing** → **BATTLE WON**, "Rematch **5 of 5**. They will be ready again.", "You received
+  ₽1540." (glyph reads like 1840; ledger 44359→45899), "Thorns close." **`rematch_thane=4→5`; all
+  four ladders 5/5** (Coyle, Lissen, Sable, Thane). No level-ups (Wildsign stayed Lv48, 80/202).
+  Frames `pass68-47-thane-choices.png`, `pass68-48-thane5-intro.png`, `pass68-50`–`55`.
+- **Final journal 19:23:25:** 3 of 6 aims done · **18 recorded**; ✓ Fight any trainer again **4**; ✓
+  Climb one rematch ladder to tier 5 **5/5**; Raise a partner to Lv.100 (open); ✓ Win 10 wild battles
+  **10**; Beat every trainer on the road **11/84**; Complete the field guide **18/151**; SIGILS 8/8;
+  TIME **8:19**; CAUGHT **18/151**; SEEN 37; KEEPERS 3/3; WARDENS 7; HIGHEST LV **48/100**;
+  **₽45899**. Frame `pass68-57-journal-thane5.png`.
+- **Second session (19:24:27–19:28:48):** relaunched the same build to pass the 30-minute floor;
+  Continue at 19:24:33; walked south out of Thornhollow via Highfen and Coppervale toward the grass.
+  Long batch lost taps (DOWN 19 moved 11 tiles); slower 130 ms/430 ms taps worked. The walk ended in
+  **Saltmarch (1,2) facing left** (`pass68-65-final.png`); no encounters, battles, or money/bag/HP
+  change. Diag logs: `main-2026-12-16T18-55-08-946Z.log` (focus 18:55:09.699, **blur 19:05:07.807,
+  focus 19:06:17.492**, closed 19:24:09.166) and `main-2026-12-16T19-24-25-312Z.log` (focus
+  19:24:26.006, no blur, closed 19:28:48.132).
+- **Stop state 19:28:51Z (save 19:27:28, `000068.log`):** **Saltmarch `(1,2)` facing left**, journal
+  closed, no battle, clean close. ₽**45899**; party Lv46 Briarwold 144/144, Lv46 Briarwold 144/144,
+  Lv46 Mossheart 157/157, Lv46 Briarwold 144/144, Lv48 Wildsign **80/202**, Lv45 Marshwake 126/126;
+  no status. Bag **Field Orb 13**, Salve 8, Warden Seal 3. Caught ids **22**, seen 37. Flags
+  **`rematch_thane=5`**, `rematch_coyle=5`, `rematch_lissen=5`, `rematch_sable=5`, `postgameWins=10`,
+  `creditsSeen=true`.
+- **Input/focus:** **0 Wildsign faults; 1 external Task View overlay episode** 19:05:07–19:06:17Z:
+  click on DEVICES at `(310,388)` (screen 345,388) hit TaskView.exe PID 8556 HWND 66220
+  (`FG_START=23658726 MATCH=True → FG_END=66220 MATCH=False`, bag stayed on Items; native blur
+  19:05:07.807). Refocused by click `(700,300)` at 19:06:12 (`FG_END=23658726 MATCH=True`); the
+  Devices tab lies under the overlay so it was chosen with **TAB ×3 + ENTER** and the Field Orb row
+  with TAB + ENTER (normal keyboard UI; frames `pass68-22/23/24`). Helper/operator notes (not game
+  faults): short SPACE taps did not advance Mender Thorne's one-line dialog, a click `(700,560)` did
+  and the heal applied at once; BAG click `(1090,520)` during a resolving turn (dimmed buttons) was
+  ignored and TAB×3+ENTER then fled the wild Gneissel; long tap batches drop taps. All other calls
+  `FG_START=APP MATCH=True`, `FG_END=APP MATCH=True`.
+- **Code/release:** no code change, no test, no version bump, no gates, no repackage. **Next first
+  action:** heal Wildsign (80/202) at **Mender Quill in Saltmarch (19,8)** (stand at (18,8) facing
+  right: from (1,2) walk right along row 2 to x18, then up col 18 to row 8), then take Saltmarch
+  (14,0) warp → Coppervale (14,18), walk up col 14 to row 11 and left to the **Coppervale grass
+  (x2–6, y9–11)** with the 13 Field Orbs for **Gneissel** (Spore Cloud poison, Root Quake chip to
+  about half HP, then Field Orb). All ladders 5/5; open aims: Raise a partner to Lv.100, Beat every
+  trainer (11/84), Complete the field guide (18/151).
 
 ## Pass 67 — HAND Long Road sitting on installed 0.76.295.0 (31m46s; Thane tier 4 of 5; Emberling new guide entry, 17/151)
 
