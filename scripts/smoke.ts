@@ -90,6 +90,7 @@ import { TEXT_SCALES, normalisePrefs, prefs } from '../src/game/prefs';
 import { CREATURE_FRAMES, CREATURE_H, CREATURE_W, creatureGrid } from '../src/game/creatureArt';
 import { SPRITE_SLOTS } from '../src/game/palette';
 import { GUIDE } from '../src/game/guide';
+import { SIDE_QUESTS } from '../src/game/sidequest';
 import { terrainHeight } from '../src/ui/lowPolyMap';
 
 // --- browser stubs, installed before the store module loads -------------------
@@ -909,6 +910,15 @@ for (const base of lineBases.values()) {
   if (!wildHome.has(sp.id)) homeless.push(sp.name);
 }
 check('every line has a wild base', homeless.length === 0, homeless.join(','));
+// 0.76.288: every evolution edge must be usable inside the level cap. With a wild base for every line, that proves
+// every stage in the 151 guide can be reached by catching and levelling without a special event.
+const unreachableEvos = SPECIES.filter(
+  (sp) =>
+    !sp.legendary &&
+    ((sp.evoInto !== undefined && (sp.evolvesAt === undefined || sp.evolvesAt > MAX_LEVEL || !getSpecies(sp.evoInto))) ||
+      (sp.evolvesAt !== undefined && sp.evoInto === undefined)),
+);
+check('every evolution is reachable inside the level cap', unreachableEvos.length === 0, unreachableEvos.map((sp) => sp.name).join(','));
 
 // atmosphere: every outdoor zone is dressed, and tint alpha stays subtle
 let undressed = 0;
@@ -2096,6 +2106,58 @@ check('start position walkable', WALKABLE.has(ZONES[START_ZONE].tiles[START_POS.
   );
   game.endBattle();
   prefs.set({ battleSpeed: 1 });
+}
+
+// --- beaten giver/helper trainers can be fought again (0.76.288) --------------
+{
+  const flagsBackup = { ...game.s.flags };
+  const zoneBackup = game.zoneId;
+  const dialogBackup = game.dialog;
+  const screenBackup = game.screen;
+  const menuBackup = game.menu;
+  const battleBackup = game.battle;
+  game.dialog = null;
+  game.battle = null;
+  game.screen = 'world';
+  game.menu = 'none';
+  for (const q of SIDE_QUESTS) {
+    game.s.flags[q.startedFlag] = true;
+    game.s.flags[q.claimedFlag] = true;
+    game.s.flags[q.keepsakeFlag] = true;
+    for (const st of q.steps) game.s.flags[st.flag] = true;
+    for (const h of q.helperSay ?? []) if (h.setFlag) game.s.flags[h.setFlag] = true;
+  }
+  const pairs = Object.values(ZONES).flatMap((zone) =>
+    zone.objects
+      .filter((o) => o.kind === 'trainer' && !!o.trainer)
+      .map((o) => ({ zone, obj: o, id: o.trainer!.id })),
+  );
+  const noRematch: string[] = [];
+  for (const { zone, obj, id } of pairs) {
+    game.s.zone = zone.id;
+    (game as unknown as { zoneId: string }).zoneId = zone.id;
+    game.s.flags[`beat_${id}`] = true;
+    game.talkTo(obj);
+    let guard = 0;
+    while (game.dialog && !game.dialog.choices && guard++ < 30) game.advanceDialog();
+    const hasRematch = !!game.dialog?.choices?.some((c) => /rematch/i.test(c.label));
+    if (!hasRematch) noRematch.push(`${id}@${zone.id}`);
+    if (hasRematch) game.chooseDialog(game.dialog!.choices!.find((c) => /leave/i.test(c.label))?.value ?? 'later');
+    while (game.dialog) game.advanceDialog();
+    delete game.s.flags[`beat_${id}`];
+  }
+  check(
+    'every beaten trainer offers a rematch again, giver or helper included',
+    noRematch.length === 0 && pairs.length === TRAINER_COUNT,
+    `${noRematch.join(',') || 'none'} (${pairs.length}/${TRAINER_COUNT})`,
+  );
+  game.s.flags = flagsBackup;
+  (game as unknown as { zoneId: string }).zoneId = zoneBackup;
+  game.s.zone = zoneBackup;
+  game.dialog = dialogBackup;
+  game.screen = screenBackup;
+  game.menu = menuBackup;
+  game.battle = battleBackup;
 }
 
 // --- outdoor elevation seams -------------------------------------------------

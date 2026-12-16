@@ -1054,7 +1054,11 @@ export class Game {
 
   /** 0.76.215: any side-quest giver or helper answers here, from the chain list, not from one chain. */
   talkQuest(obj: Interactable): void {
-    const q = SIDE_QUESTS.find((c) => c.giver === obj.id || (!!c.helper && c.helper === obj.id));
+    // 0.76.288: a giver id belongs to the giver's zone. Tam on Millrace Path and Merrit at Ashgate share an id with a
+    // giver in another zone; those trainers must keep their own voice and their rematch.
+    const q = SIDE_QUESTS.find(
+      (c) => (c.giver === obj.id && c.zone === this.zoneId) || (!!c.helper && c.helper === obj.id),
+    );
     if (!q) return;
     const step = questStep(q, this.s.flags);
     // 0.76.263: a giver or helper who is also a trainer is still a trainer once the chain is over. The chain speaks first; when
@@ -1141,8 +1145,27 @@ export class Game {
     // 0.76.230: a trainer who is also a chain helper must be beaten before he speaks his chain lines. Until then his
     // talk is his fight, so the helper's word cannot be taken without it.
     const unbeatenTrainer = obj?.kind === 'trainer' && !!obj.trainer && !this.s.flags[`beat_${obj.trainer.id}`];
-    const isGiver = !!obj && SIDE_QUESTS.some((c) => c.giver === obj.id);
+    const beatenTrainer = obj?.kind === 'trainer' && !!obj.trainer && !!this.s.flags[`beat_${obj.trainer.id}`];
+    // 0.76.288: giver ids are scoped to the giver's zone; helper ids still work across zones (Vell sits in the quarry).
+    const isGiver =
+      !!obj && SIDE_QUESTS.some((c) => c.giver === obj.id && c.zone === this.zoneId);
     const isHelper = !!obj && SIDE_QUESTS.some((c) => !!c.helper && c.helper === obj.id);
+    // 0.76.288: a beaten giver or helper still gets the chain's unfinished talk; once the chain no longer needs
+    // this person, the normal trainer branch offers the rematch. Before this, Tam, Orla, Hollis, Merrit, Hesk
+    // and Ivy answered every talk with a quest line and could never be fought again.
+    const giverUnfinished =
+      !!obj &&
+      SIDE_QUESTS.some(
+        (c) => c.giver === obj.id && c.zone === this.zoneId && this.s.flags[c.claimedFlag] !== true,
+      );
+    const helperStillNeeded =
+      !!obj &&
+      SIDE_QUESTS.some(
+        (c) =>
+          !!c.helper &&
+          c.helper === obj.id &&
+          (c.helperSay ?? []).some((h) => !!h.setFlag && this.s.flags[h.setFlag] !== true),
+      );
     // 0.76.230: only a helper whose chain asks for a flag holds his word behind a fight. Hollis is a trainer too, and
     // his word was never gated; Hesk's is.
     const gatedHelper =
@@ -1162,12 +1185,15 @@ export class Game {
       // his after-lines; before this, a giver the player had never fought challenged him instead, and his after-lines were lost.
       SIDE_QUESTS.some(
         (c) =>
-          (c.giver === obj.id || (!!c.helper && c.helper === obj.id)) &&
+          ((c.giver === obj.id && c.zone === this.zoneId) || (!!c.helper && c.helper === obj.id)) &&
           this.s.flags[c.claimedFlag] === true &&
           this.s.flags[c.keepsakeFlag] !== true,
       );
     // A giver always speaks his chain first, even if he is also a trainer (Orla is).
-    if (obj && (isGiver || (isHelper && !(gatedHelper && unbeatenTrainer))) && !claimedTrainer) {
+    const giverBlocked = isGiver && (!beatenTrainer || giverUnfinished);
+    const helperBlocked =
+      isHelper && !(gatedHelper && unbeatenTrainer) && (!beatenTrainer || helperStillNeeded);
+    if (obj && (giverBlocked || helperBlocked) && !claimedTrainer) {
       this.talkQuest(obj);
       return;
     }

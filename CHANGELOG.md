@@ -1,3 +1,49 @@
+## [0.76.288] — Pass 51: Long Road aim proof; beaten giver/helper trainers can rematch
+
+### Fixed (true blockers only)
+- **Six beaten trainers could not be re-fought.** `Game.talkTo` sent every talk to `talkQuest` when an object's id
+  matched a side-quest giver or helper, even after the trainer was beaten and the chain no longer needed them;
+  `talkQuest` has no rematch branch. Locked out: `tam@millrace_path`, `orla@millrace_path`, `hollis@millrace_path`,
+  `far_moor_walker` (Hesk) `@far_moor_gate`, `ridge_watcher` (Ivy) `@far_moor_ridge`, `merrit@ashgate`. Giver ids are
+  now scoped to the giver's zone (stops the Tam/Merrit cross-zone id collisions), and a beaten giver/helper reaches
+  the normal trainer rematch branch once the giver reward is claimed or the helper's word flag is set. Unfinished
+  chains still speak first, so no chain words or rewards are skipped.
+- **Species blockers: 0 of 151.** Static audit: 94 ordinary species have wild tables; the other 57 non-wild ordinary
+  species are covered by evolution (55) or keeper/evolution (Batticlaw, Frostjaw); every evolution line base has a
+  wild home; highest `evolvesAt` is 32, under the Lv100 cap. No catch rate, encounter table, aim, count, curve, art
+  or story change.
+- **Tests:** smoke **960** checks (was 958): every beaten trainer offers a rematch again, giver/helper included
+  (54/54); every evolution is reachable inside the level cap. Engine rematch audit: 0/54 blocked with side-quests
+  done; first fights 0/54 blocked with side-quests done. Raw saves can rematch Hollis/Hesk/Ivy after their one
+  normal helper-word talk sets the chain flag; the chain still works.
+
+### Scripted Long Road aim times (from end-of-chapter-two save, 0.76.287 curve + level-tracked trainers)
+- Run `.perf-play/pass51-aims.ts` from `.perf-play/pass50-start-save.json`: **147s wall**, **14.06h player-clock**
+  (clock model: 10s battle overhead +12s/attack or orb round +8s/switch +4s item +25s between fights; 0.3s/tile,
+  average 1/encounterRate grass steps; 25s/zone link +15s local walk; 15s mender; 30s shop).
+- **All 54 trainers: 86.1 min** (47 remaining first fights, 7 already beaten at start; 0 losses; party
+  40/40/41/48 → 59/51/51/51). Rate **32.8 new trainers/hour**.
+- **Field guide 151/151: 14.06 h total (843.6 min)** from the start save; **12.63 h (757.8 min)** after trainers.
+  81 missing line bases caught with Field Orbs (375 throws) over 708 wild encounters (519 one-shots, 15 faints,
+  1 blackout). Wilds tracked the party median; end party **85/78/78/78** (peak 85, median 78). Rate **11.5 new
+  guide entries/hour** (145 entries, 6→151), 6.4 lines/hour, 56 encounters/hour.
+- **Not hand-played through the full aim.** No species/trainer/aim/catch-rate/story/art changes.
+
+### Proof
+- Log `shots/ux/pass51-aims.md`; desktop sheet `C:\\Users\\ErrorServer\\Desktop\\Wildsign long road.png`; engine
+  `.perf-play/pass51-aims.ts`, `.perf-play/pass51-aims.log`, `.perf-play/pass51-aims-after.json`, audit
+  `.perf-play/pass51-audit.mjs`, `.perf-play/pass51-trainers.mjs`. Three unwalked stretches walked by keyboard on a
+  fresh dev server: `moor_side_road`, `far_moor_gate`, `far_moor_ridge` (shots `shots/ux/pass51-*.png`).
+
+### Checks
+Eight gates in one clean run on a fresh `127.0.0.1:3000` server (03:25:49–03:37:27 UTC, **PASS all eight**;
+HTTP 200 before gates and before `perf:budget`, HTTP 000 after stop, port free; `.perf-play/pass51-gates.log`):
+`tsc --noEmit` 0; `npm test` 0 (smoke **960**; content 155; act 1691/1691; collision 10123 steps / 39 zones /
+217 objects, 0 sealed/unreachable; gate parity 10; changelog 381 newest 0.76.288); `npm run build` 0;
+`art:audit` 0; `art:pose` 0; `art:sheet` 0; `perf:budget` 0 (fog PASS; hand play all: `nine=true ten=true
+eleven=true | old kettle=true ledger=true pebble=true cairn=true mold=true gate=true count=true peat=true | nine
+26.4s ten 120.0s eleven 13.7s`); `art:motion` 0. No hand-play step false; no rerun needed.
+
 ## [0.76.287] — Pass 50: post-credits trainers track the party; XP curve slows past Lv.40
 
 ### Fixed after the credits only (chapter one/two/credits untouched)
