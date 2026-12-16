@@ -1266,6 +1266,7 @@ export class Game {
         break;
       case 'mender':
         this.healParty();
+        this.saveGame();
         this.say([...(obj.lines ?? []), 'There. Every one of them mended, and no charge for it.'], {
           name: obj.name,
         });

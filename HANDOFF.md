@@ -5,16 +5,99 @@ Updated 2026-12-16 (main v0.76.293; **Pass 63: HAND Long Road sitting on install
 Mender Thorne, won the aim "Win 10 wild battles after the credits" with 8 wild KOs in Thornhollow
 orchard grass (2→10, aims 2/6→3/6), won Lissen ordinary rematch tier 3 of 5 (+₽1066) and Coyle
 Warden/rule rematch tier 2 of 5 after healing at Mender Ash (+₽1530, Wildsign Lv45); 7 full-HP Field
-Orbs all cracked on wild Ashwarden Lv42 (no catch, orbs 7→0, caught 19/191); final journal 3/6 aims,
+Orbs all cracked on wild Ashwarden Lv42 (no catch, orbs 7→0, caught 15/151); final journal 3/6 aims,
 19 recorded, ✓ Fight any trainer again 3, ✓ ladder 5/5 ✓, ✓ wild wins 10, trainers 11/84, guide
-19/191, highest Lv45, ₽33377; 0 losses, 2 faints; 1 Task View overlay episode (15:19:10–15:19:37Z, two
+15/151, highest Lv45, ₽33377; 0 losses, 2 faints; 1 Task View overlay episode (15:19:10–15:19:37Z, two
 clicks eaten); no Wildsign fault, no code change, no 0.76.294**. Pass 62's record is below. Read
 `AGENTS.md` first, then `ROADMAP.md`.
+
+# Handoff
+
+Updated 2026-12-16 (main v0.76.294; **Pass 64: HAND Long Road sitting on installed 0.76.293 for 29m38s
+(15:32:01→16:01:39Z): bought 15 Field Orbs + 5 Salve at Highfen (₽33377→31727), walked Moor Road gate
+to gate (quiet, no encounters), caught Warblewing Lv45 on the first Field Orb (guide 15/151→16/151),
+won Lissen ordinary rematch tier 4 of 5 (+₽1248), Coyle tier 3 of 5 after Mender Ash (+₽1845,
+Wildsign Lv46), and Thane tier 1 of 5 after Mender Thorne (+₽756); final journal 3/6 aims, 16 recorded,
+✓ Fight any trainer again 4, trainers 11/84, guide 16/151, highest Lv46, ₽35886; 0 losses, 0 faints;
+1 Task View overlay episode at start; **heal-save fault real and fixed in 0.76.294** (`src/game/store.ts`
+mender branch now calls `saveGame()`); **guide total is 151** (191 was a pixel-font misread of 151; 155
+includes 4 legendaries); eight gates PASS; installer + portable repackaged**. Pass 63's record is
+below. Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Pass 64 — HAND Long Road sitting on installed 0.76.293 (29m38s; orbs + Salve, Moor Road, Warblewing, Lissen tier 4, Coyle tier 3, Thane tier 1; heal-save fault fixed in 0.76.294)
+
+- **Label: HAND.** Installed `C:\work\release\pass58-installed\Wildsign.exe` (`0.76.293.0`, PID 5280,
+  `1296×728` at `35,0,1331,728`), same Pass 63 profile (Foundry Yard `(23,13)`, 8/8, ₽33377,
+  15/151 guide, 11/84, aims 3/6, `postgameWins=10`, `rematch_lissen=3`, `rematch_coyle=2`,
+  `rematch_sable=5`, Field Orbs 0, Salve 0, Warden Seal ×3). OS keyboard/mouse only via
+  `.perf-play/pass57-input.ps1`; no bot/bridge/`npm run play`/devtools/save edits. Log
+  `shots/ux/pass64-longroad.md`; frames `shots/ux/pass64-*.png`; desktop sheet
+  `Wildsign long road hand 5.png`.
+- **Wall clock (UTC):** launch 15:32:01; Continue clicked 15:33:27; **clean stop 16:01:39 = 29m38s**
+  (22 s under the 30-min floor; under the 43-min limit). Partial sitting, not a finished Long Road.
+- **Shop:** walked Foundry→Bellwether→Saltmarch→Coppervale→Highfen; bought **15 Field Orbs + 5 Salve**
+  at Highfen shop `(10,9)` 15:36:27; money 33377→**31727** (900+750=1650); save confirmed `field_orb 15`,
+  `salve 5`.
+- **Moor Road:** walked Highfen west gate `(1,17)`→`(1,10)` to east gate `(39,10)`→Highfen `(28,17)`
+  15:37:34–15:40:14; quiet, no encounters; new Long Road zone done.
+- **Catch:** wild **Warblewing Lv45** (Gale) in Thornhollow right orchard grass, **first Field Orb**
+  15:42:32; new guide entry, survey +₽310; money 31727→**32037**; Field Orbs 15→**14**; journal
+  15:42:53: 3/6 aims, 16 recorded, caught **16/151**, trainers 11/84, highest Lv45.
+- **Fights: 4 encounters — 3 rematch wins, 1 catch, 0 losses, 0 faints, 0 flees; 1 Field Orb used
+  (15→14), 5 Salve unused.** **Lissen** (ordinary, tier 4 of 5; Vinesque Lv42 + Sunbloom Lv44; Rain):
+  switched to Wildsign (179/190 after Vine Snap 11); **Skyfall 263 super effective KO Vinesque**;
+  **Skyfall KO Sunbloom**; +₽1248, `rematch_lissen=4`, next offer tier 5 of 5; journal 15:47:37
+  (3/6 aims, 16 recorded, 16/151, 11/84, Lv45, ₽33285). **Coyle** (Foundry-warden, `sealed-bag`,
+  tier 3 of 5; Slagmaw/Charhide/Ashwarden Lv45; Ashfall): healed at **Mender Ash** 15:50:53–15:51:16
+  first; switched to Wildsign (173/190 burned after Scalding Dust 11 + burn); **Hollow Requiem 183 KO
+  Slagmaw**; **Hollow Requiem 181 KO Charhide**; **Hollow Requiem KO Ashwarden**; +₽1845,
+  `rematch_coyle=3`, next offer tier 4 of 5; Wildsign Lv45→**46**; money **35130**; journal 15:54:09
+  (3/6 aims, 16 recorded, ✓ Fight any trainer again 3, ✓ ladder 5/5, ✓ wild wins 10, 11/84, 16/151,
+  SIGILS 8/8, TIME 8:01, CAUGHT 16/151, SEEN 37, KEEPERS 3/3, WARDENS 7, HIGHEST LV 46/100, ₽35130).
+  **Thane** (Thorn-binder, tier 1 of 5; Thistlevine Lv43 + Warblewing Lv43; Motes Verdant/Gloom ×1.5):
+  healed at **Mender Thorne** 15:56:42–15:57:08; battle started 15:58:42 at Thornhollow `(15,12)`;
+  switched to Wildsign Lv46 (173/194 clear after Vine Snap 21); **Skyfall 196 super effective KO
+  Thistlevine**; Warblewing: Skyfall missed, Cyclone Cut 33 (140/194); Hollow Requiem missed, Cyclone
+  Cut 35 (105/194); **Skyfall 148 KO Warblewing**; **BATTLE WON**, +₽756, Rematch 1 of 5,
+  `rematch_thane=1`; Wildsign 105/194 clear. Rematches added no `beat_*` flags.
+- **Final journal 16:00:50:** **3 of 6 aims done · 16 recorded**; ✓ Fight any trainer again **4**;
+  ✓ Climb one rematch ladder to tier 5 **5/5**; Raise a partner to Lv.100 (no); ✓ Win 10 wild battles
+  after the credits **10**; Beat every trainer on the road **11/84**; Complete the field guide
+  **16/151**. SIGILS 8/8; TIME 6:08; CAUGHT 16/151; SEEN 37; KEEPERS 3/3; WARDENS 7; HIGHEST LV
+  46/100; ₽35886. Counts moved correctly: Fight-any-trainer 3→4 on Thane; caught 15→16 on Warblewing
+  and stayed 16 through three rematches; trainers stayed 11/84; highest Lv 45→46; money
+  33377−1650+310+1248+1845+756=**35886**.
+- **Field guide total — real number is 151.** `src/game/creatures.ts` has 151 ordinary species + 4
+  legendaries (`Sunder`, `Hush`, `Wander`, `Wildsign`, ids 152–155) = 155 total;
+  `DEX_COUNT = SPECIES.length - LEGENDARY_DEFS.length = 151`; `store.totalSpecies()` returns
+  `DEX_COUNT`; `journal.ts` aim `guide-all` is `atLeast: 151, of: 151`; `guide.ts` `GUIDE` has 151
+  entries; `MenuOverlay.tsx` prints `guideTotal = game.totalSpecies()` = 151. Save `caught` has 20 ids
+  including the 4 legendaries, so `guideCaughtCount()` = **16/151**. "191" is a pixel-font misread: the
+  5 glyph looks like a 9 at 1× (the same font renders "tier 5 of 5" as "tier S of S"). 155 is the total
+  including the 4 legendaries, which are not in the guide count.
+- **Heal-save fault — REAL, fixed in 0.76.294.** `store.ts` `case 'mender'` called `healParty()`
+  (only `touch()`) and never `saveGame()`; autosave only runs on movement turn/step. Confirmed in
+  Pass 64: after Mender Ash healed, the save still showed Wildsign 179/190 until movement. Fix:
+  `this.saveGame()` right after `this.healParty()` in the mender branch. No balance change.
+- **Input/focus:** **1 external Task View overlay episode** at start 15:33:27 (`FG_START=66220
+  MATCH=False`); Continue click `(380,586)` refocused and landed. No other overlay episodes; 0
+  confirmed Wildsign-eaten keys/clicks; helper timing dropped a few movement keys sent in the same
+  call after a blocked step or dialog/journal close (resent in a separate call). No crash, art, text
+  or packaged-only fault.
+- **Stop state:** Thornhollow `(15,11)` facing down, journal closed, no battle, app closed cleanly
+  16:01:39. Party Lv44 Briarwold 138/138, Lv44 Briarwold 138/138, Lv44 Mossheart 150/150, Lv44
+  Briarwold 138/138, Lv46 Wildsign 105/194 clear, Lv43 Marshwake 120/120; ₽35886; 8/8; guide 16/151;
+  trainers 11/84; aims 3/6; `postgameWins=10`, `rematch_lissen=4`, `rematch_coyle=3`, `rematch_thane=1`,
+  `rematch_sable=5`; Field Orbs **14**, Salve **5**, Warden Seal ×3. **Next first action:** heal at
+  Mender Thorne `(19,9)`, then Thane rematch tier 2 of 5 at `(15,12)`; next Lissen tier 5 of 5 at
+  Highfen, Coyle tier 4 of 5 at Foundry Yard; catch new species in Thornhollow orchard grass with the
+  14 Field Orbs.
+- **Release:** `0.76.294`; eight gates PASS in one run on fresh `127.0.0.1:3000` (16:03:51–16:14:55 UTC; HTTP 200 before gates and before `perf:budget`; HTTP 000 after stop; port free): tsc 0; npm test 0 (smoke 972; content 155 species = 151 guide + 4 keepers / 84 families; act 1691/1691; collision 10123 steps / 39 zones / 217 objects; gate parity 10; changelog 387 newest 0.76.294); build 0; art:audit 0; art:pose 0; art:sheet 0; perf:budget 0 (fog PASS; hand play all true, nine 26.3s ten 71.2s eleven 19.8s); art:motion 0. No rerun. Log `.perf-play/pass64-gates.log`; status `.perf-play/pass64-gates-status.txt`.
 
 ## Pass 63 — HAND Long Road sitting on installed 0.76.293 (42m58s; wild-win aim done; Lissen tier 3 and Coyle tier 2 won; no code change)
 
 - **Label: HAND.** Installed `C:\work\release\pass58-installed\Wildsign.exe` (`0.76.293`, PID 4536,
-  `1296×728` at `35,0,1331,728`), same Pass 62 profile (Thornhollow `(3,10)`, 8/8, ₽30039, 19/191,
+  `1296×728` at `35,0,1331,728`), same Pass 62 profile (Thornhollow `(3,10)`, 8/8, ₽30039, 15/151,
   11/84, aims 2/6, `postgameWins=2`, `rematch_lissen=2`, `rematch_coyle=1`, `rematch_sable=5`). OS
   keyboard/mouse only via `.perf-play/pass57-input.ps1`; no bot/bridge/`npm run play`/devtools/save
   edits. Log `shots/ux/pass63-longroad.md`; frames `shots/ux/pass63-*.png`; desktop sheet
@@ -24,10 +107,10 @@ clicks eaten); no Wildsign fault, no code change, no 0.76.294**. Pass 62's recor
   (right patch x23–27 y8–9) 14:48→15:03:04, mid-grind heal at Mender Thorne 14:57; **journal 15:03:21**
   shows wild-win aim **10** ✓ and **3 of 6 aims done · 19 recorded**; healed at Mender Thorne again
   15:04:27; Highfen **Lissen tier 3 of 5** offer 15:05:35, battle 15:05:51→**15:07:25** (+₽1066, next
-  offer tier 4 of 5); journal 15:08:10 (₽31847, 19/191, 11/84, Lv44); walked Highfen→Coppervale→
+  offer tier 4 of 5); journal 15:08:10 (₽31847, 15/151, 11/84, Lv44); walked Highfen→Coppervale→
   Saltmarch→Bellwether→Foundry Yard; **Mender Ash** heal 15:12:35–15:13:07; **Coyle tier 2 of 5**
   offer 15:13:55, battle 15:14:13→**15:16:41** (+₽1530, next offer tier 3 of 5, Wildsign Lv45);
-  journal 15:17:47 (₽33377, 19/191, 11/84, Lv45/100); Foundry Yard grass 15:18:43→15:24:54, 7 Field
+  journal 15:17:47 (₽33377, 15/151, 11/84, Lv45/100); Foundry Yard grass 15:18:43→15:24:54, 7 Field
   Orbs all cracked on wild Ashwarden Lv42, ran; healed at Mender Ash 15:25:25→15:26:18; final journal
   15:26:00; first clean close 15:26:41 showed saved party still pre-heal, so relaunched 15:27:11,
   continued, advanced all three Mender Ash lines, opened/closed journal to trigger a save, confirmed
@@ -48,27 +131,29 @@ clicks eaten); no Wildsign fault, no code change, no 0.76.294**. Pass 62's recor
 - **Catch attempt:** wild **Ashwarden Lv42** in Foundry Yard right grass (x20–25, y8–10); 7 Field Orbs
   at full HP, **all 7 cracked**; Inferno Crest 108 super effective on Briarwold (138→30); Wildsign took
   Furnace Roar 35/40/40/30 and fainted on orb 4; Mossheart took 54/52/44 and fainted on orb 7; next
-  Briarwold ran (got away). No catch, caught stayed **19/191**, money stayed ₽33377. Bad luck, not a
+  Briarwold ran (got away). No catch, caught stayed **15/151**, money stayed ₽33377. Bad luck, not a
   catch-rate fault: single-stage catchRate 130 → full-HP Field Orb ≈17.0%, P(7 failures) ≈27%.
 - **All six Long Road aims read 15:26:00:** ✓ Fight any trainer again **3**; ✓ Climb one rematch ladder
   to tier 5 **5/5**; Raise a partner to Lv.100 **0**; ✓ Win 10 wild battles after the credits **10**;
-  Beat every trainer on the road **11/84**; Complete the field guide **19/191**. Header **3 of 6 aims
-  done · 19 recorded**; SIGILS 8/8, TIME 9:40, CAUGHT 19/191, SEEN 37, KEEPERS 3/3, WARDENS 7,
+  Beat every trainer on the road **11/84**; Complete the field guide **15/151**. Header **3 of 6 aims
+  done · 19 recorded**; SIGILS 8/8, TIME 9:40, CAUGHT 15/151, SEEN 37, KEEPERS 3/3, WARDENS 7,
   HIGHEST LV 45/100, ₽33377. Counts moved correctly: wild wins 2→10 on the 8 wild KOs; caught stayed
-  19/191 through both rematches and the failed catch; trainers stayed 11/84; highest Lv 44→45; money
-  30039+742+1066+1530=**33377**. Note: the sitting brief said 15/151 caught, but journal and save both
-  read **19/191** (save `caught` length 19; journal text “holds 191 species: 19/191 caught”).
+  15/151 through both rematches and the failed catch; trainers stayed 11/84; highest Lv 44→45; money
+  30039+742+1066+1530=**33377**. Note: Pass 63 read the journal as 19/191, but the real guide total is 151 and the count was
+  **15/151**; the pixel-font 5 looks like a 9 at 1× (corrected in Pass 64). Save `caught` length 19
+  included 4 legendaries (ids 152–155); guide count 19−4 = 15/151.
 - **Input/focus:** **1 external Task View overlay episode** 15:19:10–15:19:37Z (HWND 66220, PID 8556;
   `FG MATCH=False`); two clicks at DEVICES `(302,391)` (screen x337, under overlay x51–383) were eaten;
   refocused with safe click `(700,300)`, then DEVICES at `(360,391)` worked. 0 confirmed Wildsign-eaten
   keys/clicks; operator timing: movement keys right after Mender dialogue close were partly ignored
-  until journal open/close, and the first Mender Ash close+quit saved pre-heal HP because the autosave
-  fired before the third line closed; relaunched and triggered a save after the heal. No crash, art,
-  text or packaged-only fault. **Code/release: no code change**, no tests/gates, no merge/push of code,
-  **no 0.76.294**, no repackage. Stop state: Foundry Yard `(23,13)` facing up in front of Mender Ash,
+  until journal open/close, and the first Mender Ash close+quit saved pre-heal HP because the mender branch did not write a
+  save (autosave only runs on movement); relaunched and triggered a save after the heal. This was a
+  real fault, confirmed in Pass 64 and fixed in 0.76.294. No crash, art,
+  text or packaged-only fault. **Code/release in Pass 63: no code change**, no tests/gates, no merge/push of code, no
+  0.76.294 then; the heal-save fault found here was fixed and released as 0.76.294 in Pass 64. Stop state: Foundry Yard `(23,13)` facing up in front of Mender Ash,
   journal closed, no battle, app closed cleanly; party **all full HP** Lv44 Briarwold 138/138, Lv44
   Briarwold 138/138, Lv44 Mossheart 150/150, Lv44 Briarwold 138/138, Lv45 Wildsign 190/190, Lv43
-  Marshwake 120/120; ₽33377; 8/8; 19/191; 11/84; aims 3/6; `postgameWins=10`, `rematch_lissen=3`,
+  Marshwake 120/120; ₽33377; 8/8; 15/151; 11/84; aims 3/6; `postgameWins=10`, `rematch_lissen=3`,
   `rematch_coyle=2`, `rematch_sable=5`; Field Orbs **0**, Salve 0, Warden Seal ×3. Next: buy Field Orbs
   at Highfen/Thornhollow shop `(10,9)`, catch new species (Thistlevine/Warblewing or Highfen/Moor Road),
   walk **Moor Road** from Highfen west/east gate `(1,17)`/`(28,17)`; next rematches Lissen tier 4, Coyle

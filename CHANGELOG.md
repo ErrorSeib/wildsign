@@ -1,3 +1,12 @@
+## [0.76.294] — Pass 64: mender heal is saved at once
+
+### Fixed
+- **Mender heals are saved when the heal happens.** Talking to a mender now writes the save right after the party is restored (`src/game/store.ts`, `case 'mender'`: `this.saveGame()` after `this.healParty()`). Before, the heal changed the party in memory but the save was only written on the next movement turn, so closing the app right after a heal (before moving) kept the pre-heal HP. Found in Pass 63 and confirmed in Pass 64 HAND play on installed 0.76.293. No balance, level, XP, catch rate, art, zone, aim or story change.
+
+### Verified
+- **HAND Pass 64 on installed 0.76.293:** after the Mender Ash heal at 15:50:53Z the save still showed Wildsign 179/190 until movement; after the Mender Thorne heal at 15:56:42Z and movement the save showed the party clear. The fix writes the save in the mender branch itself.
+- **Tests:** smoke 972; content 155 species / 84 families; act 1691/1691; collision 10123 steps / 39 zones / 217 objects; gate parity 10; changelog 387 versions newest 0.76.294.
+
 ## [0.76.293] — Pass 58: creator name field takes focus on open
 
 ### Fixed
