@@ -206,3 +206,5 @@ that Sable has a rematch ladder, or where to go next. One new `journal-note` ent
 names the Long Road, Sable's ladder in Vesper Keep with its current tier, ordinary trainers and their tier-5
 ladders, the 151-species field guide with live caught/trainers-beaten/road-win counts, and the south road out
 of the Keep. No screen, art, zone, level, XP, aim, catch rate or other story text changed.
+Eight gates passed once on fresh `127.0.0.1:3000`; merge `6912de3` pushed to main; 0.76.290 Setup and
+Portable rebuilt and the portable exe verified the new journal entry on the copied post-credits save.

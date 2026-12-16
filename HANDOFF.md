@@ -41,8 +41,19 @@ section**. Pass 53's note is below it. Read `AGENTS.md` first, then `ROADMAP.md`
   `art:pose` 0; `art:sheet` 0; `perf:budget` 0 (fog PASS; hand play all: `nine=true ten=true eleven=true |
   old kettle=true ledger=true pebble=true cairn=true mold=true gate=true count=true peat=true`);
   `art:motion` 0. No hand-play step false; no rerun needed.
-- **Merge/push:** PENDING.
-- **Repackage:** PENDING.
+- **Merge/push:** `9479910` on `pass54`; merged `--no-ff` to `main` = **`6912de3`**; pushed
+  `36195b7..6912de3 main -> main`. No force-push.
+- **Repackage: DONE.** `npm run package:win` exit 0; rebuilt Windows 0.76.290 Setup (122,796,588 bytes, sha256
+  `18155e7c...077dd`) and Portable (111,808,357 bytes, sha256 `b8559d5c...c961e`) into
+  `C:\work\release\0.76.290-release\` and `C:\Users\ErrorServer\Desktop\Wildsign release 0.76.290\` with updated
+  `README.txt` (1,961 bytes). Version checks: `app.asar` 0.76.290; unpacked exe 0.76.290.0/0.76.290; Setup and
+  Portable 0.76.290. SHA-256 matched between both folders. Packaged 0.76.290 portable check on the copied
+  post-credits profile: Continue -> Journal showed the new entry with live counts (Sable tier 0/5, 9/151 caught,
+  7/54 trainers beaten, 0 road wins), old scaling note kept, 11/11 DOM checks true, 0 errors, clean close
+  (`.perf-play/pass54-after-verify.json`, `shots/ux/pass54-journal-after.png`, `.perf-play/pass54-290-diag`).
+  Release `WildsignData` removed after the check; no Wildsign process left. Desktop sheets
+  `C:\Users\ErrorServer\Desktop\Wildsign packaged run.png` and `Wildsign after credits.png` (viewed, no broken
+  images).
 
 ## Pass 53 — Continue resumes on saved tile; portable diagnostics beside portable data (release 0.76.289)
 
