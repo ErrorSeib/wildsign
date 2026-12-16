@@ -1,3 +1,13 @@
+## [0.76.293] — Pass 58: creator name field takes focus on open
+
+### Fixed
+- **Creator name field focus.** After clicking New game, the name field in the creator card now takes keyboard focus when the card opens, so Backspace and typing work on the first press without clicking the field. `src/ui/CharacterCreator.tsx` focuses the input on mount, again on the next frame and when the window regains focus; the field stays in normal tab order. The pass 56 window-focus bridge and menu focus/keyboard fixes are unchanged. Browser build unchanged.
+
+### Verified
+- **Component test (`tests/browser/creator-focus.spec.ts`, Playwright):** after New game the active element is `#wren-name`; typing `Pass58` changes the value without clicking; Tab leaves the field for the next control and Shift+Tab returns to it. Passed.
+- **HAND check on installed 0.76.293:** new game, typed the name without clicking the field; result recorded in `shots/ux/pass58-hand.md`.
+- **Wild Hush Lv16 numbers (no balance change):** Slagmoor Road wild band is Lv11–14 (boss Lv16); Hush is the Lv16 keeper, not a wild-table entry. Full-HP Field Orb catch chance is 7.84% (expected 12.75 orbs; 13 failures = 34.6% chance), so 13 failures is normal chance, not a rate bug. Hush damage into the Pass 57 party: Spriglet Lv13 16–19 / 13–16 (2–3 / 3 hits), Sunder Lv13 18–21 / 15–18 (3–4 / 4 hits), Spriglet Lv7 26–30 / 21–25 (1 / 1–2 hits), Mossip Lv4 36–42 / 29–35 (1 hit), Spriglet Lv3 45–52 / 36–43 (1 hit). A wild Lv16 can wipe that party in one unbroken fight without a heal.
+
 ## [0.76.292] — Pass 56: packaged focus and menu keys; Sunder fair for a two-member party
 
 ### Fixed
