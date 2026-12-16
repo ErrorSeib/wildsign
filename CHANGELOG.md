@@ -1,3 +1,62 @@
+## [0.76.287] — Pass 50: post-credits trainers track the party; XP curve slows past Lv.40
+
+### Fixed after the credits only (chapter one/two/credits untouched)
+- **Post-credit trainer level tracking.** `Game.startTrainerBattle` now uses `postgameTrainerLevel` from
+  `src/game/levels.ts` when `creditsSeen` is true, for first fights and rematches. Bands: `regular` =
+  party peak −1 to −3; `novice` (authored peak ≤12, not special) = peak −3 to −5; `peak` (Sable, Wardens,
+  named rule trainers) = exact party peak. Authored level is the floor, cap Lv100; party peak is party max,
+  not box. Pre-credit authored levels and the old +3/tier rematch ladder are unchanged; post-credit rematch
+  reward multiplier (+35%/tier) is unchanged. Rematch dialogue post-credits says “Again, then. Same crew,
+  and a heavier purse.” Journal long-road note now explains trainer tracking.
+- **Explicit XP cost bands above the story peak.** `STORY_XP_PEAK_LEVEL = 40`; `XP_LEVEL_BANDS`: Lv1–40
+  ×1, Lv41–60 ×20, Lv61–80 ×32, Lv81–100 ×48 on the existing base formula; `xpMultiplier(level)`
+  exported. Story curve through Lv40 is bit-identical. Lv40→43 road cost 83,970 XP vs 6,070 story (13.83×);
+  Lv48→100 7,611,872 vs 204,199 (37.28×); `xpNeeded(100) = 269,664`.
+- **No change to catch rates, encounter tables, rewards, art, story, move lists or chapters one/two.**
+
+### Measurements (engine 30-minute run from end-of-chapter-two save vs Pass 49 hand 30m53s)
+- **Party levels (start / 10 / 20 / 30 min):** BEFORE 40/40/41/48 → ~66/66/67/77 → ~81/81/82/93 →
+  93/91/92/100 (+new93). AFTER **40/40/41/48 → 42/42/42/49 → 42/42/42/49 → 43/43/43/50** (+3/+3/+2/+2);
+  engine checkpoints recorded at 11m30s / 21m49s / 30m27s.
+- **Ordinary trainer gap to party peak:** BEFORE **67** levels (Ivy Lv25/26 vs peak93); AFTER **1–3**
+  (engine Ivy Lv48/46 vs peak49; hand Ivy Lv45/46 vs peak48 = 2–3). Sable/peak trainers gap **0**.
+- **One-shot fights (strict: every enemy fainted to first damaging hit):** BEFORE **10/17** (trainer 4/7,
+  wild 6/10); AFTER engine **8/21** (trainer 2/7 — Sable rematch tiers3/4 — wild 6/14).
+- Engine 30m27s: 21 fights, 53 turns, 1,911 damage taken, 6 faints (all one each in Sable first/rematches
+  1–5), 0 losses, money ₽30300; wilds Lv39–43 vs party peak49–50; Ivy 5 turns. Hand first 15m04.9s:
+  Sable first + rematches1–2 (all Lv48 at peak, 2 attacks+switch, 48/47/33 damage), Ivy Lv45/46 6 turns
+  incl. switch (lead 43/129, ~119 damage, real threat, +₽570), 8 wilds Lv40–43; **1 faint** (Vinesque KO'd
+  Briarwold, won), 0 losses, no battle items, no purchases; caught **new Warblewing Lv41** with one poisoned
+  Field Orb → guide 6→**8/151**; party 40/40/41/48 → **42/42/42/49 + Songstorm41**; money ₽21270→₽25342;
+  trainers 7→9/54; long-road wins0→7; rematch ladder2/5.
+
+### Tests proving each number (`scripts/smoke.ts`, smoke 958 checks)
+- XP curve: `the story xp curve is unchanged through the Lv.40 story peak`; `xp above Lv.40 follows the
+  explicit long-road bands (20x / 32x / 48x)`; `Lv.40 to Lv.43 costs over 13x the story xp after the
+  credits`; `Lv.48 to Lv.100 costs over 30x the story xp, so the cap is a long haul`.
+- Trainer bands/live scaling: `post-game trainer bands: novice, regular, and peak for Sable/Wardens/named
+  rule trainers`; `ordinary post-credit trainers sit 1-3 under the party peak; novices 3-5 under`; `Sable,
+  Wardens and named rule trainers stand exactly at the party peak`; `post-credit trainer level uses the
+  authored level as its floor and stops at 100`; `before the credits a trainer keeps the authored story
+  levels`; `after the credits an ordinary trainer tracks the party peak minus 1 to 3`; `after the credits a
+  novice trainer sits 3 to 5 under the party peak`; `after the credits Sable stands at the party peak (48)`;
+  `after the credits a Warden stands at the party peak (48)`; `a post-credit tier-5 rematch still pays tier
+  reward but stays at the party peak (no Lv.63 wall)`; `post-game wilds stay near a Lv.40-48 party instead
+  of 60 levels over it`.
+- Proof: `shots/ux/pass50-postcredits.md`; engine `.perf-play/pass50-road-run.mjs`,
+  `.perf-play/pass50-road-after.log/.json`; hand `.perf-play/pass50-transcript.log`, frames
+  `shots/ux/pass50-01..15-*.png`; desktop sheet `C:\Users\ErrorServer\Desktop\Wildsign postgame levels.png`
+  (1440×1553, labelled BEFORE/AFTER, broken images 0, viewed).
+
+### Checks
+Eight gates in one clean run on a fresh `127.0.0.1:3000` server: **PASS all eight** — `tsc --noEmit` (0),
+`npm test` (0: smoke **958**; content 155; act 1691/1691; collision 10123 steps / 39 zones / 217 objects;
+gate parity 10; changelog 380 newest 0.76.287), `npm run build` (0), `art:audit` (0), `art:pose` (0),
+`art:sheet` (0), `perf:budget` (0; fog PASS; `hand play all: nine=true ten=true eleven=true | old kettle=true
+ledger=true pebble=true cairn=true mold=true gate=true count=true peat=true`; `nine 26.8s ten 141.8s
+eleven 14.9s`), `art:motion` (0; same "barely breathing (<2px): Pipwing" note). HTTP 200 before gates and
+before `perf:budget`; HTTP 000 after stop, port free. No rerun needed. Server/bridge stopped after run.
+
 ## [0.76.286] — Pass 47: chapter two played to the end by hand; the curve holds, no blockers
 
 ### Hand run (no code change; no blocker fixed)

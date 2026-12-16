@@ -1,8 +1,138 @@
 # Handoff
 
-Updated 2026-12-16 (main v0.76.286; **Pass 47 is done, merged to `main` and pushed**; all eight gates green on
-the single permitted whole-sequence rerun — run 1 failed only on `perf:budget` `count=false`; run 2
-`count=true`). Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-16 (main v0.76.286; **Pass 50 release 0.76.287: source, measurements, log and sheet done;
+gates/merge status at the bottom of the Pass 50 section**. Pass 49's `HANDOFF.md` note is folded here. Read
+`AGENTS.md` first, then `ROADMAP.md`.
+
+## Pass 50 — post-credits Long Road scaling and XP curve (release 0.76.287)
+
+- **State:** based on `main` `d88a84e` (v0.76.286). Source changes: `src/game/creature.ts` (explicit XP bands),
+  `src/game/levels.ts` (`postgameTrainerBand`/`postgameTrainerLevel`), `src/game/store.ts` (`startTrainerBattle`
+  post-credit scaling, rematch dialogue), `src/ui/MenuOverlay.tsx` (journal note); tests in `scripts/smoke.ts`
+  (15 new checks; smoke **958**). No change to catch rates, encounter tables, rewards, art, story, move lists,
+  chapters one/two or credits. Pass 49's doc-only work is folded into this pass's commit.
+- **Fix 1 — post-credit trainer tracking:** after `creditsSeen`, first fights and rematches use party peak:
+  `regular` peak−1..−3; `novice` authored peak≤12 → peak−3..−5; `peak` (Sable, Wardens `sigil`, named rule
+  trainers `rule`) exact peak. Authored level floor, cap100; party max not box. Pre-credit levels/rematch
+  ladder untouched; post-credit rematch reward multiplier unchanged (+35%/tier).
+- **Fix 2 — XP curve:** `STORY_XP_PEAK_LEVEL=40`; `XP_LEVEL_BANDS` Lv1–40×1, 41–60×20, 61–80×32,
+  81–100×48 on existing base formula; `xpMultiplier` exported. Lv40→43 cost 83,970 vs 6,070 story (13.8×);
+  Lv48→100 7,611,872 vs 204,199 (37.3×); `xpNeeded(100)=269,664`.
+- **Engine 30m run from true end-chapter-two save** (`.perf-play/pass50-start-save.json`, extracted from
+  Pass47 profile): `.perf-play/pass50-road-run.mjs` route Sable first → rematch tiers1–5 → Thornhollow wilds
+  → Ivy → wilds. Start **40/40/41/48**; ~10m (11m30s) **42/42/42/49**; ~20m (21m49s) **42/42/42/49**;
+  30m (30m27s) **43/43/43/50**. 21 fights, 53 turns, 1,911 damage, 6 faints (all Sable fights), 0 losses,
+  **8/21 one-shots** (trainer 2/7 tiers3–4, wild 6/14); ordinary Ivy Lv48/46 vs peak49 gap **1**; wilds
+  Lv41–43 vs peak49–50; money ₽30300; bag Field Orb×3 Salve×0 Seal×3.
+- **Hand first 15m04.9s** (Continue 02:31:18.330 → stop 02:46:23.197, profile `.perf-play/pass50-profile`):
+  Sable first + rematches1–2 all Lv48 at peak (2 attacks+switch each, damage 48/47/33, 0 faint; new dialogue
+  “Again, then. Same crew, and a heavier purse.”), Ivy **Lv45/46 vs peak48 gap 2–3** (6 turns incl. switch,
+  Bloom Burst60 → lead 43/129 faint-next-hit threat, ~119 damage, +₽570, Wildsign grew49), 8 wilds Lv40–43
+  (7 wins, 1 catch; **1 faint** on Wild 5 Vinesque — won; 0 losses; no battle items; no purchases). Caught
+  new **Warblewing Lv41** with 1 poisoned Field Orb → #020, guide **8/151**, survey+₽286, evolved Songstorm
+  (new moves kept unlearned). End party **42/42/42/49 + Songstorm41**, money ₽25342, bag Field Orb×0/
+  Salve×3/Seal×3, trainers 9/54, long-road wins7, rematch ladder2/5, team5/6. Caught 6→8/151, money +₽4072.
+  Feel: trainers now real fights; no empty low-level fights, no level wall, catching works at Lv41.
+- **Before/after:** levels at 10/20/30 min BEFORE ~66/66/67/77 → ~81/81/82/93 → 93/91/92/100 (+53/51/51/52)
+  vs AFTER 42/42/42/49 → 42/42/42/49 → 43/43/43/50 (+3/3/2/2). Ordinary trainer gap BEFORE **67** vs AFTER
+  **1–3** (hand 2–3). One-shots BEFORE **10/17** vs AFTER **8/21**. Sable/peak gap BEFORE first authored27
+  vs peak40 and rematch tiers climbed to92 vs AFTER **0** always.
+- **Proof:** log `shots/ux/pass50-postcredits.md`; desktop sheet
+  `C:\Users\ErrorServer\Desktop\Wildsign postgame levels.png` (1440×1553, BEFORE/AFTER, broken0, viewed);
+  engine `.perf-play/pass50-road-after.log/.json`; hand `.perf-play/pass50-transcript.log`; frames
+  `shots/ux/pass50-01..15-*.png`. Tests: XP curve checks (`the story xp curve is unchanged through the Lv.40
+  story peak`, `xp above Lv.40 follows the explicit long-road bands (20x / 32x / 48x)`, `Lv.40 to Lv.43
+  costs over 13x the story xp after the credits`, `Lv.48 to Lv.100 costs over 30x the story xp, so the cap is
+  a long haul`); trainer checks (`post-game trainer bands: novice, regular, and peak for Sable/Wardens/named
+  rule trainers`, `ordinary post-credit trainers sit 1-3 under the party peak; novices 3-5 under`, `Sable,
+  Wardens and named rule trainers stand exactly at the party peak`, `post-credit trainer level uses the
+  authored level as its floor and stops at 100`, `before the credits a trainer keeps the authored story
+  levels`, `after the credits an ordinary trainer tracks the party peak minus 1 to 3`, `after the credits a
+  novice trainer sits 3 to 5 under the party peak`, `after the credits Sable stands at the party peak (48)`,
+  `after the credits a Warden stands at the party peak (48)`, `a post-credit tier-5 rematch still pays tier
+  reward but stays at the party peak (no Lv.63 wall)`, `post-game wilds stay near a Lv.40-48 party instead of
+  60 levels over it`).
+- **Gates/merge:** **DONE — eight gates PASS in one clean run on fresh `127.0.0.1:3000`** (HTTP 200 before
+  gates and before `perf:budget`; HTTP 000 after stop, port free; `.perf-play/pass50-gates.log`):
+  `tsc` 0; `npm test` 0 (smoke **958**; content 155; act 1691/1691; collision 10123 steps / 39 zones / 217
+  objects; gate parity 10; changelog 380 newest 0.76.287); `build` 0; `art:audit` 0; `art:pose` 0;
+  `art:sheet` 0; `perf:budget` 0 (fog PASS; hand play all: `nine=true ten=true eleven=true | old kettle=true
+  ledger=true pebble=true cairn=true mold=true gate=true count=true peat=true | nine 26.8s ten 141.8s eleven
+  14.9s`); `art:motion` 0 (same Pipwing note). No rerun needed. Committed on `pass50`, merged `--no-ff` to
+  `main`, pushed. Server/bridge stopped after run.
+
+## Pass 49 — chapter three (post-game Long Road) by hand — docs folded into Pass 50
+
+- **State:** based on `main` `d88a84e` (v0.76.286, clean). **No source, script, level, XP, cap, boss,
+  move, AI, reward, catch-rate, art, zone, creature or story change; 0 of at most 2 blockers fixed**
+  because no hard blocker stopped the run. Working tree has only ignored `shots/` and `.perf-play/` files.
+  **Not started:** `0.76.287` bump, CHANGELOG entry, `changelog:check`, the eight gates, merge and push —
+  all left for the next turn per the time rule.
+- **Hand run:** profile `.perf-play/pass49-profile` copied from the Pass 47 end-of-chapter-two save;
+  1366×768 real keyboard and mouse through `.perf-play/ux-after.mjs` on `127.0.0.1:3000`. Continue
+  **01:44:44.483 UTC** at Vesper Keep `(14,18)` (8/8 sigils, caught 6/151, ₽21270, party Briarwold Lv40
+  126/126, Mossheart Lv40 138/138, Mossheart Lv41 141/141, Wildsign Lv48 186/202; bag Field Orb ×3,
+  Salve ×3, Warden Seal ×3; Journal TIME 1:26, Highest Lv48/100, Long-road wins 0, Rematch peak 0/5,
+  Route ledger 7/54). Stop Journal **02:15:37.030 UTC**: **30m52.5s** from Continue (30m58s from title
+  01:44:39). Chapter three on `main` is the post-game `stage-five` Long Road; **no new sigil exists, sigils
+  stayed 8/8**.
+- **Result: 4 of 6 post-game aims done** — ✓ Fight any trainer again 1; ✓ Climb one rematch ladder to tier
+  5 (5/5); ✓ Raise a partner to Lv.100; ✓ Win 10 wild battles after the credits (10). Still open: **Beat
+  every trainer on the road 9/54**; **Complete the field guide 6/151**. End state: Thornhollow, HUD
+  **Briarwold 93 · Mossheart 91 · Mossheart 92 · Wildsign 100 · Briarwold 93** (caught as Thistlevine Lv93,
+  evolved), ₽30322, bag **Field Orb ×8, Salve ×3, Warden Seal ×3**, caught 6/151, seen 30, Keepers 3/3,
+  Wardens 7, Journal TIME 1:56, team 5/6. Party not healed at stop: Briarwold 152/281, Wildsign 322/410,
+  others full. **No losses, no faints, no battle items, no impossible fights, every battle attempt 1.**
+  Only purchase: 7 Field Orbs for ₽420 at Cider-man's Stall (30742→30322); 2 spent on the catch.
+- **Run beats:** Sable first fight click 01:46:18, won ~01:47:25 (4 turns; Swoopclaw Lv27/Gneissel Lv27 vs
+  Briarwold Lv40/Wildsign Lv48; **Wing Slash 44 dropped Briarwold 126→82, faint next hit**; Unsealing 322 +
+  crit 432 KO; +₽640→₽21910; party 42/41/43/50). Sable rematch ladder tiers 1–5, all attempt 1: tier 1
+  Lv53/Lv53 won ~01:48:43 (+₽864→22774; 47/47/48/55); tier 2 Lv61/Lv61 won 01:51:13.472 (+₽1088→23862;
+  53/52/54/62); tier 3 Lv71/Lv71 won 01:52:58.601 (+₽1312→25174; 59/59/60/69); tier 4 Lv81/Lv81 won
+  01:54:17.038 (+₽1536→26710; 66/66/67/77); tier 5 Lv92/Lv92 won 01:56:04.570 (+₽1760→28470;
+  74/74/75/86). Journal 01:57:11 = 2/6 aims, ledger 8/54. Then 10 Thornhollow wilds 02:00:06–02:10:07.698
+  (#1 Vinesque74, #2 Warblewing76, #3 Warblewing78, #4 Thistlevine80, #5 Sunbloom82, #6 Thistlevine83, #7
+  Briarwold86, #8 Vinesque85, #9 Sunbloom88, #10 Sunbloom89; Wildsign hit **Lv100** at #8; +₽1702 total;
+  money 30172). Journal 02:10:15.897 = **4/6 aims**, Highest 100/100. Thornhollow Briar-runner Ivy Lv25/26
+  beaten 02:11:30.772 in 2 turns (glancing 230, perfect 405 one-shots by Briarwold Lv92, no damage; +₽570→
+  30742; ledger 9/54; kept Worldroot unlearned). Bought 7 Field Orbs 02:12:42. Wild Thistlevine Lv93 caught
+  02:13:51.947 (full-HP Field Orb cracked; Spore Cloud poisoned it, hit Briarwold 129; switched to Wildsign,
+  took 88; second Field Orb caught); it immediately evolved into Briarwold, caught stayed **6/151** (both
+  species already registered), 8 queued move prompts kept unlearned. Ledger check 02:15:49 lists all 54
+  trainers with ✓ on 9 (6 Wardens, Sable Tier5, Ivy, Aurel Vane). Free menders Vane/Thorne healed before
+  tier 2, tier 5 and after wilds #2, #4, #7; no cost.
+- **Too-easy measurement (17 fights: 7 trainer + 10 wild):** not every fight is a one-shot, but most trainer
+  fights and Wildsign's fights are trivial. Trainer fights 7/7 attempt 1, 0 faints; ordinary trainers 67–68
+  levels below party (Ivy Lv25/26 vs Lv92) and one-shot with zero damage. Sable ladder 5/5 attempt 1, 0
+  faints; tiers 1–3 and 5 mostly one-shot; tier 4 took 4 turns (one Hollow Requiem missed; Gneissel 3 hits).
+  Lowest Sable HP: Briarwold 82/126 in first fight (faint threat) and Wildsign 169/286 tier 4. Wilds: **7/10
+  fell to one damaging hit**; three did not (#4 Thistlevine80 = 3 player attacks, #5 Sunbloom82 = 4
+  Briarwold attacks / 143 damage, #7 Briarwold86 = 4 turns / 3 Unsealing attempts with one miss, min
+  171/394). **Faint threats (3, all same-level wilds):** Warblewing Lv76 Tempest Crown 227 → Briarwold Lv76
+  **4/231**; Thistlevine Lv80 Heartwood Break 92+94 → Briarwold Lv79 **54/240**; Sunbloom Lv82 72+71 →
+  Briarwold Lv81 **103/246**. Wildsign at Lv77–100 mostly one-shot with perfect Unsealing/Hollow Requiem and
+  Unsealing drain returns it to full. No XP/cap/boss change made.
+- **Next blocker (not a hard blocker):** the next wall is grind, not a fight — **45 more trainers** to reach
+  54 (ordinary trainers do not scale in post-game; authored Lv25/26 at Ivy; unwalked `far_moor_gate`,
+  `far_moor_ridge`, `moor_side_road` hold Lv8–10 trainers and 3 of 16 map stretches were not walked) and
+  **145 more field-guide species** (wilds scale near party median ~Lv92, early routes ease only 6; a Lv93
+  wild catch works with poison + 2 Field Orbs but 145 catches is the time wall). Notes: at Highest Lv100
+  Sable tier 5 would spawn Lv115 enemies (`min(115, max(authored, highest)+tier×3)`) — untested/not needed
+  because tier 5 was cleared at Highest66 → Lv92; ledger has a duplicate name Ivy (Ridge Road — and
+  Thornhollow ✓); no “chapter three” UI label (it is the Long Road journal card). **No spot where the next
+  step was unclear:** journal aims and ROUTE LEDGER (click its text/button) list remaining trainers.
+- **Proof and sheet:** full log `shots/ux/pass49-chapter3.md` (timeline, party/items/money at each beat,
+  all fight tables, too-easy numbers, before/after table); transcript `.perf-play/pass49-transcript.log`;
+  frames `shots/ux/pass49-02..54-*.png`; desktop sheet
+  `C:\Users\ErrorServer\Desktop\Wildsign chapter three.png` (1440×1259, labelled BEFORE — END OF CHAPTER
+  TWO SAVE / AFTER — POST-GAME LONG ROAD 4 OF 6 plus fight cards; broken images 0, viewed). Server/bridge
+  stopped after the run.
+- **Next turn:** (1) optionally resume from `.perf-play/pass49-profile` to finish trainers/guide if wanted;
+  (2) release only if requested: bump `package.json`/`package-lock.json` to `0.76.287`, prepend CHANGELOG
+  entry, `npm run -s changelog:check`, fresh `127.0.0.1:3000` HTTP 200, run all eight gates in one clean run
+  (`tsc --noEmit`, `npm test`, `build`, `art:audit`, `art:pose`, `art:sheet`, `perf:budget`, `art:motion`),
+  HTTP 200 before `perf:budget`, stop server after, one whole-sequence rerun only if a hand-play step is
+  false, then commit/merge `--no-ff`/push if all eight green.
 
 **Rerun rule (reading updated 2026-12-16):** a false hand-play step of **any name** in `perf:budget` gets
 **exactly one** whole-sequence rerun. The earlier reading (`ten=false` only) was too narrow. Pass 47's

@@ -62,11 +62,16 @@ import {
   speciesOf,
   statsOf,
   xpNeeded,
+  xpMultiplier,
+  XP_LEVEL_BANDS,
+  STORY_XP_PEAK_LEVEL,
 } from '../src/game/creature';
 import { MOVES, STATUS_INFO } from '../src/game/moves';
 import {
   localBossLevel,
   partyAnchorLevel,
+  postgameTrainerBand,
+  postgameTrainerLevel,
   postgameWildLevel,
   wildBand,
   wildLevel,
@@ -121,6 +126,42 @@ check('the xp curve rises at every level', xpCurveRises);
 const capTest = makeCreature(1, MAX_LEVEL - 1);
 const capGain = giveXp(capTest, 1_000_000_000);
 check('xp stops exactly at the level cap', capTest.level === MAX_LEVEL && capGain.levelsGained === 1);
+// 0.76.287: story curve through Lv.40, explicit long-road cost bands above it.
+const baseXp = (level: number) => Math.floor(18 + level * 44 + level * level * 0.12);
+check(
+  'the story xp curve is unchanged through the Lv.40 story peak',
+  STORY_XP_PEAK_LEVEL === 40 &&
+    Array.from({ length: STORY_XP_PEAK_LEVEL }, (_, i) => i + 1).every(
+      (level) => xpMultiplier(level) === 1 && xpNeeded(level) === baseXp(level),
+    ),
+  `peak ${STORY_XP_PEAK_LEVEL}`,
+);
+check(
+  'xp above Lv.40 follows the explicit long-road bands (20x / 32x / 48x)',
+  xpMultiplier(41) === 20 &&
+    xpMultiplier(60) === 20 &&
+    xpMultiplier(61) === 32 &&
+    xpMultiplier(80) === 32 &&
+    xpMultiplier(81) === 48 &&
+    xpMultiplier(100) === 48 &&
+    XP_LEVEL_BANDS.map((b) => b.multiplier).join('/') === '1/20/32/48' &&
+    [41, 42, 60, 61, 80, 81, 100].every((level) => xpNeeded(level) === Math.floor(baseXp(level) * xpMultiplier(level))),
+  `${xpMultiplier(41)}/${xpMultiplier(61)}/${xpMultiplier(81)}`,
+);
+const storyCost40to43 = [40, 41, 42].reduce((sum, level) => sum + baseXp(level), 0);
+const roadCost40to43 = [40, 41, 42].reduce((sum, level) => sum + xpNeeded(level), 0);
+check(
+  'Lv.40 to Lv.43 costs over 13x the story xp after the credits',
+  roadCost40to43 > storyCost40to43 * 13 && roadCost40to43 === 83970,
+  `${roadCost40to43} vs ${storyCost40to43}`,
+);
+const storyCost48to100 = Array.from({ length: 52 }, (_, i) => baseXp(48 + i)).reduce((a, b) => a + b, 0);
+const roadCost48to100 = Array.from({ length: 52 }, (_, i) => xpNeeded(48 + i)).reduce((a, b) => a + b, 0);
+check(
+  'Lv.48 to Lv.100 costs over 30x the story xp, so the cap is a long haul',
+  roadCost48to100 > storyCost48to100 * 30 && xpNeeded(100) === 269664,
+  `${roadCost48to100} vs ${storyCost48to100}`,
+);
 const starter = makeCreature(1, STARTER_LEVEL);
 check('a level-6 starter already has two attacks', movesOf(starter).length === 2, movesOf(starter).map((m) => m.name).join(','));
 const finalForms = SPECIES.filter((sp) => !sp.evoInto);
@@ -309,6 +350,51 @@ check(
   Array.from({ length: 100 }, () => postgameWildLevel('vesper_keep', 100, 20, 27)).every(
     (level) => level <= MAX_LEVEL,
   ),
+);
+// 0.76.287: post-credit trainers track the party's highest level; bands are explicit and testable.
+const sableDef = ZONES.vesper_keep.objects.find((o) => o.trainer?.id === 'sable')!.trainer!;
+const ivyDef = ZONES.thornhollow.objects.find((o) => o.trainer?.id === 'ivy')!.trainer!;
+const bramDef = ZONES.thornhollow.objects.find((o) => o.trainer?.id === 'bram')!.trainer!;
+const hollisDef = ZONES.millrace_path.objects.find((o) => o.trainer?.id === 'hollis')!.trainer!;
+const miraDef = ZONES.millrace_path.objects.find((o) => o.trainer?.id === 'mira')!.trainer!;
+check(
+  'post-game trainer bands: novice, regular, and peak for Sable/Wardens/named rule trainers',
+  postgameTrainerBand(miraDef) === 'novice' &&
+    postgameTrainerBand(ivyDef) === 'regular' &&
+    postgameTrainerBand(sableDef) === 'peak' &&
+    postgameTrainerBand(bramDef) === 'peak' &&
+    postgameTrainerBand(hollisDef) === 'peak',
+  [miraDef, ivyDef, sableDef, bramDef, hollisDef].map((d) => `${d.id}:${postgameTrainerBand(d)}`).join(' '),
+);
+const ivyRoad = Array.from({ length: 200 }, () => postgameTrainerLevel(93, ivyDef.team[0].level, ivyDef));
+const miraRoad = Array.from({ length: 200 }, () => postgameTrainerLevel(93, miraDef.team[0].level, miraDef));
+check(
+  'ordinary post-credit trainers sit 1-3 under the party peak; novices 3-5 under',
+  Math.min(...ivyRoad) === 90 &&
+    Math.max(...ivyRoad) === 92 &&
+    Math.min(...miraRoad) === 88 &&
+    Math.max(...miraRoad) === 90,
+  `ivy ${Math.min(...ivyRoad)}-${Math.max(...ivyRoad)}, mira ${Math.min(...miraRoad)}-${Math.max(...miraRoad)}`,
+);
+check(
+  'Sable, Wardens and named rule trainers stand exactly at the party peak',
+  [sableDef, bramDef, hollisDef].every((def) =>
+    Array.from({ length: 50 }, () => postgameTrainerLevel(93, def.team[0].level, def)).every((level) => level === 93),
+  ) &&
+    postgameTrainerLevel(100, sableDef.team[0].level, sableDef) === 100,
+);
+check(
+  'post-credit trainer level uses the authored level as its floor and stops at 100',
+  postgameTrainerLevel(10, 26, ivyDef) === 26 &&
+    postgameTrainerLevel(10, 7, miraDef) === 7 &&
+    [sableDef, ivyDef, miraDef].every((def) => postgameTrainerLevel(100, def.team[0].level, def) <= 100),
+);
+check(
+  'post-game wilds stay near a Lv.40-48 party instead of 60 levels over it',
+  partyAnchorLevel([40, 40, 41, 48]) === 41 &&
+    Array.from({ length: 200 }, () => postgameWildLevel('thornhollow', 41, 21, 24)).every(
+      (level) => level >= 39 && level <= 43,
+    ),
 );
 
 // --- art variety -------------------------------------------------------------
@@ -1944,6 +2030,69 @@ check('start position walkable', WALKABLE.has(ZONES[START_ZONE].tiles[START_POS.
     'a mixed party trains new catches against their own band',
     !!game.battle && game.battle.foe.level >= 10 && game.battle.foe.level <= 14,
     String(game.battle?.foe.level),
+  );
+  game.endBattle();
+  prefs.set({ battleSpeed: 1 });
+}
+
+// --- post-game trainer tracking (0.76.287) ----------------------------------
+{
+  prefs.set({ battleSpeed: 4 });
+  game.newGame({ name: 'Track' });
+  while (game.dialog) game.advanceDialog();
+  game.s.party = [40, 40, 41, 48].map((level) => makeCreature(speciesByName('Spriglet').id, level));
+  game.s.box = [];
+  const ivyTrack = ZONES.thornhollow.objects.find((o) => o.trainer?.id === 'ivy')!.trainer!;
+  const sableTrack = ZONES.vesper_keep.objects.find((o) => o.trainer?.id === 'sable')!.trainer!;
+  const bramTrack = ZONES.thornhollow.objects.find((o) => o.trainer?.id === 'bram')!.trainer!;
+  const miraTrack = ZONES.millrace_path.objects.find((o) => o.trainer?.id === 'mira')!.trainer!;
+  game.doWarp('thornhollow', 14, 5);
+  // Before the credits the authored story team is untouched, even with a high party.
+  game.s.flags.creditsSeen = false;
+  game.startTrainerBattle(ivyTrack, 0);
+  check(
+    'before the credits a trainer keeps the authored story levels',
+    game.battle?.foeTeam.map((c) => c.level).join('/') === ivyTrack.team.map((m) => m.level).join('/'),
+    game.battle?.foeTeam.map((c) => c.level).join('/'),
+  );
+  game.endBattle();
+  game.s.flags.creditsSeen = true;
+  game.startTrainerBattle(ivyTrack, 0);
+  const ivyLevels = game.battle?.foeTeam.map((c) => c.level) ?? [];
+  check(
+    'after the credits an ordinary trainer tracks the party peak minus 1 to 3',
+    ivyLevels.length === 2 && ivyLevels.every((level) => level >= 45 && level <= 47),
+    ivyLevels.join('/'),
+  );
+  game.endBattle();
+  game.startTrainerBattle(miraTrack, 0);
+  const miraLevels = game.battle?.foeTeam.map((c) => c.level) ?? [];
+  check(
+    'after the credits a novice trainer sits 3 to 5 under the party peak',
+    miraLevels.length > 0 && miraLevels.every((level) => level >= 43 && level <= 45),
+    miraLevels.join('/'),
+  );
+  game.endBattle();
+  game.startTrainerBattle(sableTrack, 0);
+  check(
+    'after the credits Sable stands at the party peak (48)',
+    game.battle?.foeTeam.every((c) => c.level === 48),
+    game.battle?.foeTeam.map((c) => c.level).join('/'),
+  );
+  game.endBattle();
+  game.startTrainerBattle(bramTrack, 0);
+  check(
+    'after the credits a Warden stands at the party peak (48)',
+    game.battle?.foeTeam.every((c) => c.level === 48),
+    game.battle?.foeTeam.map((c) => c.level).join('/'),
+  );
+  game.endBattle();
+  game.startTrainerBattle(sableTrack, 5);
+  check(
+    'a post-credit tier-5 rematch still pays tier reward but stays at the party peak (no Lv.63 wall)',
+    game.battle?.foeTeam.every((c) => c.level === 48) &&
+      game.battle?.trainer?.reward === Math.round(sableTrack.reward * 2.75),
+    `${game.battle?.foeTeam.map((c) => c.level).join('/')} reward ${game.battle?.trainer?.reward}`,
   );
   game.endBattle();
   prefs.set({ battleSpeed: 1 });

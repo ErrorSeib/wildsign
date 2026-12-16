@@ -161,3 +161,44 @@ export function postgameWildLevel(
   const level = Math.round(anchorLevel) - postgameEase(zoneId, anchorLevel) + rarityOffset + wobble;
   return Math.max(2, Math.min(100, level));
 }
+
+/**
+ * 0.76.287: after the credits, trainers walk the same road as the party.
+ * The ordinary band is one to three levels under the highest party member;
+ * novice route trainers sit a little lower (three to five under); Sable,
+ * Wardens and named rule trainers stand at the party's peak. Authored level
+ * is always the floor and the cap is 100, matching the wild rule.
+ */
+export type PostgameTrainerBand = 'novice' | 'regular' | 'peak';
+
+export const POSTGAME_TRAINER_BANDS: Record<PostgameTrainerBand, { low: number; high: number }> = {
+  novice: { low: 3, high: 5 },
+  regular: { low: 1, high: 3 },
+  peak: { low: 0, high: 0 },
+};
+export const NOVICE_TRAINER_AUTHORED_PEAK = 12;
+
+/** Which long-road band a trainer belongs to, from the authored team and role. */
+export function postgameTrainerBand(def: {
+  id: string;
+  rule?: unknown;
+  sigil?: unknown;
+  team: { level: number }[];
+}): PostgameTrainerBand {
+  if (def.id === 'sable' || def.rule || def.sigil) return 'peak';
+  const peak = Math.max(0, ...def.team.map((member) => member.level));
+  return peak <= NOVICE_TRAINER_AUTHORED_PEAK ? 'novice' : 'regular';
+}
+
+/** One post-credit enemy level, with the authored level as the floor. */
+export function postgameTrainerLevel(
+  highestPartyLevel: number,
+  authoredLevel: number,
+  def: { id: string; rule?: unknown; sigil?: unknown; team: { level: number }[] },
+  random: () => number = Math.random,
+): number {
+  const band = POSTGAME_TRAINER_BANDS[postgameTrainerBand(def)];
+  const offset = band.low + Math.floor(Math.max(0, Math.min(0.999999, random())) * (band.high - band.low + 1));
+  const tracked = Math.max(1, Math.round(highestPartyLevel)) - offset;
+  return Math.max(authoredLevel, Math.min(100, tracked));
+}
