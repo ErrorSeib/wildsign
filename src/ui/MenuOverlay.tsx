@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { displayName, speciesOf, statsOf, xpNeeded } from '../game/creature';
 import { KEEPERS, SPECIES, getSpecies, speciesByName } from '../game/creatures';
 import { GUIDE, GUIDE_LINES, GUIDE_NO } from '../game/guide';
-import { keyText } from '../game/keys';
+import { actionForCode, isKeyCapturing, keyText } from '../game/keys';
 import type { BoxSort } from '../game/prefs';
 import { prefs } from '../game/prefs';
 import { getItem } from '../game/items';
@@ -327,6 +327,7 @@ export function MenuOverlay() {
   const [dexShown, setDexShown] = useState(DEX_FIRST_SHELVES);
   const [boxSort, setBoxSort] = useState<BoxSort>(prefs.get().boxSort);
   const [releaseUid, setReleaseUid] = useState<string | null>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   const boxed = [...s.box].sort((a, b) => {
     const sa = speciesOf(a);
     const sb = speciesOf(b);
@@ -351,6 +352,48 @@ export function MenuOverlay() {
     game.menu === 'options'
       ? game.menu
       : 'party';
+
+  // Focus the menu card when it opens or changes tab, so the first key is not
+  // spent on a control left behind the overlay (the HUD Menu button) or on a
+  // tab button that no longer matches the page.
+  useEffect(() => {
+    cardRef.current?.focus({ preventScroll: true });
+  }, [tab]);
+
+  // Keyboard menu pages: Left/Right (including WASD or a remap) and Tab move
+  // between the tabs at once. Typing in a Settings field and capturing a key
+  // are left alone.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.repeat || isKeyCapturing()) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+      const index = TABS.findIndex((t) => t.id === tab);
+      let step = 0;
+      if (e.code === 'Tab') {
+        step = e.shiftKey ? -1 : 1;
+      } else {
+        const action = actionForCode(prefs.get().keys, e.code);
+        if (action === 'left') step = -1;
+        else if (action === 'right') step = 1;
+      }
+      if (!step) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const next = TABS[(index + step + TABS.length) % TABS.length];
+      if (next) game.openMenu(next.id);
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [tab]);
 
   // The guide fills in behind its first screenful (see `dexShown`).
   useEffect(() => {
@@ -406,6 +449,8 @@ export function MenuOverlay() {
   return (
     <div className="overlay" onClick={() => game.closeMenu()}>
       <div
+        ref={cardRef}
+        tabIndex={-1}
         className={`menu-card${tab === 'options' || tab === 'map' ? ' menu-wide' : ''}`}
         onClick={(e) => e.stopPropagation()}
       >
@@ -893,9 +938,10 @@ export function MenuOverlay() {
                 </p>
                 <p>
                   {keyText(prefs.get().keys.menu)} opens this menu. {keyText(prefs.get().keys.cancel)}{' '}
-                  goes back; from the world it opens this menu too. Holding{' '}
-                  {keyText(prefs.get().keys.run)} runs. In battle, keys 1–4 pick a move. Change all of
-                  these in Settings → Controls.
+                  goes back; from the world it opens this menu too. Inside the menu,{' '}
+                  {keyText(prefs.get().keys.left)} / {keyText(prefs.get().keys.right)} or Tab switch
+                  pages. Holding {keyText(prefs.get().keys.run)} runs. In battle, keys 1–4 pick a move.
+                  Change all of these in Settings → Controls.
                 </p>
                 <h3>Capturing</h3>
                 <p>

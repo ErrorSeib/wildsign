@@ -1,3 +1,14 @@
+## [0.76.292] — Pass 56: packaged focus and menu keys; Sunder fair for a two-member party
+
+### Fixed
+- **Packaged window focus and menu keys.** The Electron shell now brings the window to the front on launch (with one retry if Windows hands focus back), and a minimal preload bridge lets the first click or key focus the native window. The in-game menu focuses its card on open and on tab change; Left/Right (or the bound left/right keys) and Tab/Shift+Tab switch pages on the first press, and hidden HUD controls behind the overlay can no longer take keys. Before: Left/Right left the page on Journal, and Tab focused the hidden D-pad behind the overlay. Browser build unchanged.
+- **Sunder is fair for a two-member party.** Against exactly two party members, Sunder's damaging moves are scaled to 20% (`SMALL_PARTY_KEEPER_DAMAGE_SCALE` in `src/game/campaign.ts`, applied in `Game.performMove`). Fault Line hits Lv8 Spriglet for 7–8 (crit 12) instead of 34–40 and Lv4 Mossip for 10–12 (crit 18) instead of 50–59, so no single move can sweep both before they act. Three or more members, Hush, Wander, Juno, levels, moves, XP, catch rates, art, zones, aims and story are unchanged.
+
+### Verified
+- **Engine battle test (`npm test` smoke, fixed seed, careful player policy, no Warden Seal, 1000 fights each):** Juno Emberling Lv6: Pass 39 party Spriglet Lv6 + Mossip Lv3 + Pebblit Lv4 (3 Salves) **97.8%** wins; Pass 55 party Spriglet Lv7 + Mossip Lv3 (2 Salves) **86.6%** wins; both unchanged. Sunder Lv13 vs Pass 55 party Spriglet Lv8 + Mossip Lv4 (3 Salves): **0.0% → 99.5%** wins, **0/1000** zero-turn sweeps. Seeded 2000-fight run: Juno 98.2% / 86.8%, Sunder 0.0% → 99.6%.
+- **Hit numbers:** Juno Cinder Pop needed 2–4 hits per member (Spriglet Lv6 11–13, Mossip Lv3 14–16, Pebblit Lv4 6–7; Spriglet Lv7 10–12) and could not sweep. Sunder Fault Line one-shot every member before (Spriglet Lv8 34–40, Mossip Lv4 50–59) and swept both with zero player turns; after, 4 hits on Spriglet and 2 on Mossip (7–8 / 10–12) and no sweep.
+- **Smoke:** 972 checks passed.
+
 ## [0.76.291] — Pass 55: HAND/BOT run labels; real HAND chapter-one run; zone-entry prewarm
 
 ### Changed

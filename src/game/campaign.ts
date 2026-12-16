@@ -52,6 +52,20 @@ const LEVEL_CAP = 100;
 // to Lv32, far above the party that arrives with the two caught keepers; Lv16 keeps the authored keeper fight.
 const KEEPER_LEVEL_OVERRIDES: Record<string, number> = { keeper_sunder: 13, keeper_wander: 16 };
 
+/**
+ * 0.76.292: Sunder's Lv13 Fault Line (and Quarry Crush) one-shot both members of the
+ * two-member Pass 55 party (Spriglet Lv8 27 HP, Mossip Lv4 19 HP). When exactly two
+ * partners stand against a keeper listed here, its damaging moves are softened so
+ * no single move can sweep the party. Three or more partners, Hush and Wander are
+ * unchanged.
+ */
+export const SMALL_PARTY_KEEPER_DAMAGE_SCALE: Record<string, number> = { Sunder: 0.2 };
+
+export function smallPartyKeeperScale(speciesName: string, partySize: number): number {
+  if (partySize !== 2) return 1;
+  return SMALL_PARTY_KEEPER_DAMAGE_SCALE[speciesName] ?? 1;
+}
+
 // 0.76.285: Coyle is the story Warden of the Foundry Yard. Its authored Lv15/16/17 team was lifted by the
 // yard factor 40/17 to Lv35/38/40, beating the Lv12-19 story party that arrives after the Cairn fusion;
 // the authored team keeps the sealed-bag Warden fight and leaves the rest of the yard alone.
