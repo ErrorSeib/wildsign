@@ -1,13 +1,13 @@
 # Handoff
 
-Updated 2026-12-17 (main v0.76.296 + Pass 80 record; **Pass 80 HAND Long Road sitting done on installed
-0.76.296.0.** 32m10s wall clock. Caught #139 Kindlet Lv44 (Ember) with the last Field Orb (cracked) + the
-Warden Seal; saw Wild Arcwyrm Lv43 (Volt) with no devices left (RUN only). Guide 39 -> 40/151, caught 43 -> 44,
-seen 52 -> 54, P49823 -> 50127. **Bag now Salve 12 only: 0 Field Orbs, 0 Warden Seals.** 3 heals, 2 faints,
-no code change. Game closed clean 12:17:20Z. Save `000219.log` 12:17:09: Foundry Yard (4,10) down, hp
-[144,144,157,144,202,126], no status. Still missing: Thundershrike (not seen), Arcwyrm (seen, not caught).
-Next: get Field Orbs first (no shop in Foundry Yard; Seppa in Slagmoor or Harlow in Alder Hollow sell them at 60
-each; Warden Seal price 0, not sold), then loop the Foundry Yard west/east grass.**
+Updated 2026-12-17 (main v0.76.296 + Pass 81 record; **Pass 81 HAND Long Road sitting done on installed
+0.76.296.0.** 36m06s wall clock. Bought 15 Field Orbs at Osric's stall in Bellwether (P900). Caught BOTH
+remaining Foundry Yard species: #143 Thundershrike Lv43 (1 Field Orb after Spore Cloud) and #146 Arcwyrm Lv45
+(2 Field Orbs after Spore Cloud). Guide 40 -> 42/151, caught 44 -> 46, seen 54 -> 55, P50127 -> 49835.
+**Bag: Field Orb 12, Salve 12.** 1 heal, 2 faints, no code change. Game closed clean 12:55:47Z. Save
+`000233.log` 12:54:09: Foundry Yard (24,12) left, hp [144,144,157,144,202,126], no status. **Foundry Yard is
+complete: all its species are caught.** View offset anomaly again 12:22:41-12:53:06 (~30 min), cleared after
+a battle end; no save effect. Next: pick the next zone with missing species (guide 42/151).**
 
 ## Art check 0.76.296 — a route row shadowed three plans (no play, no Pass 79)
 
@@ -48,7 +48,56 @@ each; Warden Seal price 0, not sold), then loop the Foundry Yard west/east grass
 - **Stop state:** after Pass 78 the game closed 02:10:05Z with nothing saved since `000169.log` 01:59:08; no
   Wildsign process runs at check time.
 
-Pass 80's record is below; Pass 79's follows it. Read `AGENTS.md` first, then `ROADMAP.md`.
+Pass 81's record is below; Pass 80's follows it. Read `AGENTS.md` first, then `ROADMAP.md`.
+## Pass 81 — HAND Long Road sitting on installed 0.76.296.0 (36m06s; Bellwether shop 15 Field Orbs at 60 each; Foundry Yard west grass: 2 NEW caught — #143 Thundershrike Lv43 and #146 Arcwyrm Lv45; guide 40 -> 42/151, caught 44 -> 46, seen 54 -> 55, P50127 -> 49227 -> 49835; 1 heal, 2 faints; bag Field Orb 12, Salve 12; view offset 12:22:41-12:53:06; no code change, no gates)
+
+- **Label: HAND.** `C:\work\release\pass64-installed\Wildsign.exe` **0.76.296.0** (not rebuilt),
+  same profile; real OS keyboard/mouse only via `.perf-play/pass79-drive.ps1`,
+  `.perf-play/pass79-clicktest.ps1 -ProcessId 9380`, and the new `.perf-play/pass81-auto.ps1`
+  (topmost + foreground before every key and click, PrintWindow shots, pixels only to tell world /
+  battle / GOT AWAY) with `.perf-play/pass81-cycle.sh`. PID 9380 HWND 24052676 `1296x728` at
+  `35,0,1331,728`. Log `shots/ux/pass81-longroad.md`; frames `shots/ux/pass81-*.png`. Launch
+  12:19:41Z, clean close 12:55:47Z (CloseMainWindow).
+- **Start save `000219.log`:** Foundry Yard `(4,10)` down, full [144,144,157,144,202,126], bag
+  Salve 12, P50127, caught 44, seen 54, guide 40/151.
+- **Shop: Osric (bell_shop) in Bellwether**, (10,9); stood at (10,8) down, SPACE, BUY x15 on Field
+  Orb. P50127 -> 49227 (-900). Save `000224.log` 12:28:22: bellwether, field_orb 15. Osric also
+  lists Salve 150, Poultice 400, Wake Bell 120, Volt Coil 350, Gale Net 350, Panacea 350, Spark 500.
+  Route: Foundry Yard north gate (14,0) -> Bellwether (14,18), open with the story flag; back out
+  (14,19) -> Foundry Yard (14,1) (save `000224.log` 12:29:14).
+- **NEW #143 Thundershrike Lv43 (Volt)**, 12:37:38 at (8,10) right: T1 Spore Cloud -> poisoned,
+  Thunderclap 9 -> Briarwold 114 -> 105; T2 Field Orb (15 -> 14) -> **CAUGHT** 12:39:08, +P298
+  (40 + 43x6). Save `000226.log` 12:39:09: caught 45, seen 55, orbs 14.
+- **NEW #146 Arcwyrm Lv45 (Volt)**, 12:48:36 at (5,10) right: T1 Spore Cloud missed, Voltage Drain 8
+  -> 34 -> 26; T2 Spore Cloud -> poisoned, Thunderclap 10 -> 26 -> 16; T3 Field Orb (14 -> 13)
+  cracked open, Thunderclap 10 -> 16 -> 6, Briarwold paralysed; T4 Field Orb (13 -> 12) -> **CAUGHT**
+  12:51:05, +P310 (40 + 45x6). Save `000233.log`: caught 46, seen 55, orbs 12, P49835; guide
+  42/151. 12 orbs left unspent.
+- **Heal at Mender Ash — 1** (12:54): revived both fainted Briarwolds, cleared paralysis. Stop save
+  hp [144,144,157,144,202,126], no status.
+- **Faints — 2:** lead Briarwold Lv46 at 6 HP ~12:45 and second Briarwold Lv46 at 6 HP paralysed
+  ~12:52:25, both to Wild Monolith Lv44 (Stone) Quarry Crush 38 with the ashfall Stone 1.8x boost.
+  Lead HP path 144 -> 114 (Rimecolossus Glacier Slam 10x3) -> 105 (Thundershrike 9) -> 81
+  (Voltmane 8x3) -> 6 (Cindertail Furnace Roar 75) -> 0 (Monolith 38).
+- **Encounters — 17:** 2 new caught; 15 registered run (Slagmaw Lv44, Rimecolossus Lv44,
+  Nightwarden Lv43, Monolith Lv44 x3, Voltmane Lv44 x2, Cindertail Lv44, Cindertail Lv45, Cinderpup
+  Lv45, Cinderpup Lv44, Wickling Lv44, Charhide Lv44 x2). RUN 25 tries, 10 failed (40%; code says
+  20%). No orb was thrown at a registered species.
+- **Anomalies:** (1) View offset 12:22:41-12:53:06 (~30 min): starts after the walk to (15,1);
+  shifted view showed Bellwether above the Foundry Yard; player drawn at (965,530) [12:22:41],
+  (660,340) [12:25:47, 12:31:27, 12:39:28], (1015,530) [12:28:58], (665,338) [12:51:38]; black
+  bands left 130-235 and bottom 580-640 (20, 31), left 130-385 and bottom 570-640 (39); normal again
+  at 12:53:06 after the Monolith GOT AWAY 12:53:03. No save or logic effect; every input logged
+  `MATCH=True`. (2) Saves are written on a turn, a battle end and a warp only; the file lags plain
+  steps. (3) RUN 10 failed of 25. (4) No Wildsign fault; printed damage matched HP and saves.
+- **Stop state 12:55:47Z (save `000233.log` 12:54:09):** Foundry Yard `(24,12)` facing left, no
+  battle; hp [144,144,157,144,202,126], no status; bag Field Orb 12, Salve 12; P49835; caught 46,
+  seen 55; guide 42/151. Foundry Yard complete.
+- **Next first action:** Foundry Yard has no missing species now. Pick the next zone that still has
+  missing species for guide 42/151, carry the 12 Field Orbs, and expect the view offset again after
+  a zone warp (it does not clear until a battle ends or the view is redrawn).
+
+
 ## Pass 80 — HAND Long Road sitting on installed 0.76.296.0 (32m10s; Foundry Yard west + east grass: 1 NEW caught #139 Kindlet Lv44, 1 NEW seen only Wild Arcwyrm Lv43 with no devices left; guide 39 -> 40/151, caught 43 -> 44, seen 52 -> 54, P49823 -> 50127; 3 heals, 2 faints; bag Field Orbs 1 -> 0, Warden Seal 1 -> 0, Salve 12; no code change, no gates)
 
 - **Label: HAND.** `C:\work\release\pass64-installed\Wildsign.exe` **0.76.296.0** (not rebuilt,
