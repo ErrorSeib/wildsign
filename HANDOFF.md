@@ -1,13 +1,13 @@
 # Handoff
 
-Updated 2026-12-17 (main v0.76.296 + Pass 79 record; **Pass 79 HAND Long Road sitting done on installed
-0.76.296.0.** 101m20s wall clock, 5 of the 8 missing Foundry Yard species caught: #149 Rimecolossus,
-#144 Dynamo, #141 Hearthbug, #151 Nightwarden, #146 Monolith. Guide 34 -> 39/151, caught ids 38 -> 43,
-seen 47 -> 52, P48303 -> 49823 (+304 x5). Field Orbs 15 -> 1, Salve 12, Warden Seal 1. 7 heals, 3
-faints, no code change. Game closed clean 11:42:16Z. Save `000206.log` 11:41:20: Foundry Yard (4,10)
-down, hp [64,144,157,144,202,126], no status. Next: launch installed 0.76.296.0, CONTINUE, heal at
-Ash, then loop the west patch for the last 3 (Kindlet, Thundershrike, Arcwyrm) with 1 Field Orb + 1
-Warden Seal.**
+Updated 2026-12-17 (main v0.76.296 + Pass 80 record; **Pass 80 HAND Long Road sitting done on installed
+0.76.296.0.** 32m10s wall clock. Caught #139 Kindlet Lv44 (Ember) with the last Field Orb (cracked) + the
+Warden Seal; saw Wild Arcwyrm Lv43 (Volt) with no devices left (RUN only). Guide 39 -> 40/151, caught 43 -> 44,
+seen 52 -> 54, P49823 -> 50127. **Bag now Salve 12 only: 0 Field Orbs, 0 Warden Seals.** 3 heals, 2 faints,
+no code change. Game closed clean 12:17:20Z. Save `000219.log` 12:17:09: Foundry Yard (4,10) down, hp
+[144,144,157,144,202,126], no status. Still missing: Thundershrike (not seen), Arcwyrm (seen, not caught).
+Next: get Field Orbs first (no shop in Foundry Yard; Seppa in Slagmoor or Harlow in Alder Hollow sell them at 60
+each; Warden Seal price 0, not sold), then loop the Foundry Yard west/east grass.**
 
 ## Art check 0.76.296 — a route row shadowed three plans (no play, no Pass 79)
 
@@ -48,7 +48,50 @@ Warden Seal.**
 - **Stop state:** after Pass 78 the game closed 02:10:05Z with nothing saved since `000169.log` 01:59:08; no
   Wildsign process runs at check time.
 
-Pass 79's record is below; Pass 78's follows it. Read `AGENTS.md` first, then `ROADMAP.md`.
+Pass 80's record is below; Pass 79's follows it. Read `AGENTS.md` first, then `ROADMAP.md`.
+## Pass 80 — HAND Long Road sitting on installed 0.76.296.0 (32m10s; Foundry Yard west + east grass: 1 NEW caught #139 Kindlet Lv44, 1 NEW seen only Wild Arcwyrm Lv43 with no devices left; guide 39 -> 40/151, caught 43 -> 44, seen 52 -> 54, P49823 -> 50127; 3 heals, 2 faints; bag Field Orbs 1 -> 0, Warden Seal 1 -> 0, Salve 12; no code change, no gates)
+
+- **Label: HAND.** `C:\work\release\pass64-installed\Wildsign.exe` **0.76.296.0** (not rebuilt,
+  remerged or bumped), same profile; real OS keyboard/mouse only via `.perf-play/pass79-drive.ps1`
+  and `.perf-play/pass79-clicktest.ps1 -ProcessId 2492`; no bot/bridge/devtools/save edits. PID 2492
+  HWND 40436680 `1296x728` at `35,0,1331,728`. Log `shots/ux/pass80-longroad.md`; frames
+  `shots/ux/pass80-*.png`. Launch 11:45:10Z, clean close 12:17:20Z (CloseMainWindow).
+- **Start save `000206.log` 11:41:20:** Foundry Yard `(4,10)` down, hp [64,144,157,144,202,126], 1
+  Field Orb, 12 Salve, 1 Warden Seal, P49823, caught 43, seen 52.
+- **NEW: #139 Kindlet Lv44 (Ember) at 12:06** at `(5,10)` left: T1 Spore Cloud poisoned it, Inferno
+  Crest 77 -> Briarwold 144->67; T2 Field Orb (the last one, 1 -> 0) cracked open, Inferno Crest 84 ->
+  Briarwold 67->0 **fainted #2**; Wildsign out (202/202); Warden Seal (1 -> 0) **CAUGHT**. +P304 ->
+  50127. Save `000216.log` 12:06:28: caught 44, seen 53.
+- **NEW SEEN ONLY: Wild Arcwyrm Lv43 (Volt) at 12:15:5x** at `(4,10)` down (`pass80-80-loop10.png`).
+  Bag had 0 devices left; RUN -> GOT AWAY first try 12:16:27. Seen 53 -> 54 (guide `???`).
+- **Thundershrike not seen.** 20 encounters in all: 18 registered RUN (Emberling x2, Umbrawraith,
+  Slagmaw, Cinderpup, Cindertail x5, Charhide x3, Charco, Hearthbug, Kindlet Lv43, Ashwarden x2),
+  RUN failed 4 times: Slagmaw Cinder Lash 62 -> Briarwold 144->82; Cindertail Lv43 Furnace Roar 67
+  -> 82->15; Charhide Inferno Crest missed; Cindertail Lv44 Furnace Roar 67 -> 15->0 **fainted #1**
+  11:58:25 (second Briarwold 144/144 in, GOT AWAY first try).
+- **Heals at Mender Ash — 3:** 11:47 (healed 64), 12:01 (revived Briarwold), 12:09 (revived Briarwold);
+  saves `000210.log` 11:47:03, `000214.log` 12:01:00, `000216.log` 12:08:57, all `(24,12)` left full
+  [144,144,157,144,202,126]. **Faints — 2** (both the lead Briarwold: Cindertail 11:58, Kindlet 12:05).
+- **Anomalies:** (1) External focus theft continuous; every key/click logged `fg=40436680 pid=2492
+  'Wildsign' MATCH=True`, no input lost in a battle. (2) Overworld view offset 11:55:39-11:57:52: map
+  drawn from x~435,y~95 to 1290,545 with black left 130-435 and bottom 540-728, player at (660,340)
+  instead of (360,410) (`pass80-29..32`); rect 35,0,1331,728 and HUD unchanged, input worked (save
+  (4,9)->(4,10)->(4,11)->(4,10)); normal again after the next battle GOT AWAY at 12:00:16. (3) Save
+  lag 30-65 s (step 11:55:39 saved 11:55:40, readable 11:56:46). (4) No Wildsign fault; printed damage
+  == card (77, 84, 62, 67, 67, 304). (5) Source read only: no shop in Foundry Yard; `SHOP_STOCKS` has
+  harlow (Alder Hollow) and shop_seppa (Slagmoor), both sell `field_orb` at price 60; `warden_seal`
+  price 0 (not sold).
+- **Stop state 12:17:20Z (save `000219.log` 12:17:09):** Foundry Yard `(4,10)` facing down (grass), no
+  battle; hp [144,144,157,144,202,126], no status; **bag Salve 12 only (0 Field Orbs, 0 Warden Seals),
+  P50127**; caught 44, seen 54; guide 40/151. Still missing: **Thundershrike (not seen), Arcwyrm (seen,
+  not caught)**.
+- **Next first action:** the bag has no devices and Foundry Yard has no shop. First get Field Orbs
+  (60 each, P50127 in hand) from Seppa in Slagmoor or Harlow in Alder Hollow (Warden Seal cannot be
+  bought); then return to the Foundry Yard and loop the west patch `keys:RIGHT:5; keys:UP:2;
+  keys:LEFT:5; keys:DOWN:2` x3, Spore Cloud poison then Field Orbs on Arcwyrm and Thundershrike. No code
+  changed, so no gates were run.
+
+
 ## Pass 79 — HAND Long Road sitting on installed 0.76.296.0 (101m20s; Foundry Yard west + east grass: 5 NEW species caught — Rimecolossus, Dynamo, Hearthbug, Nightwarden, Monolith; guide 34 -> 39/151, caught 38 -> 43, seen 47 -> 52, P48303 -> 49823; 7 heals, 3 faints; orbs 15 -> 1, seal 1; 3 left: Kindlet, Thundershrike, Arcwyrm; no code change, no gates)
 
 - **Label: HAND.** `C:\work\release\pass64-installed\Wildsign.exe` **0.76.296.0** (not rebuilt,
