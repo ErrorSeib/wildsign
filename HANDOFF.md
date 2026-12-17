@@ -1,5 +1,120 @@
 # Handoff
 
+Updated 2026-12-17 (main v0.76.297 + Pass 87 record; **Pass 87: HAND Long Road sitting on installed
+0.76.297.0 — **Basaltine #090 caught** with 1 Bedrock Cask (Spore Cloud, poison, 1 cask, GOTCHA first
+throw); 35 wild battles (34 run, 1 caught); 2 heals at Brann's House; 0 faints; Field Orbs 10 -> 10,
+bedrock_cask 2 -> 1; caught 62 -> 63, seen 69 -> 70, guide 58 -> 59/151, P54677 -> P54987; Scoria
+still seen only; clicks did not land (keyboard-only play); view offset fault in many frames; no code
+change, no gates.**)
+
+## Pass 87 — HAND Long Road sitting on installed 0.76.297.0 (79m04s; **Basaltine caught**; Slagmoor Road bottom-left patch: 35 wild battles, 34 run, 1 caught; Scoria still seen only; 2 heals at Brann's House; 0 faints, 7 failed escapes; caught 63, seen 70, guide 59/151, P54987, Field Orb 10, Salve 11, bedrock_cask 1; clicks did not land, keyboard-only; view offset fault seen; no code change, no gates)
+
+- **Label: HAND.** `C:\work\release\pass64-installed\Wildsign.exe` **0.76.297.0** (not rebuilt), same
+  profile; real OS keyboard/mouse only via `.perf-play/pass87-drive.ps1` (topmost + foreground before
+  every key and click, PrintWindow shots), `.perf-play/pass87-walk.sh`, `.perf-play/pass87-kbrun.sh`
+  (keyboard RUN: TAB x6 -> RUN, ENTER; ENTER on the GOT AWAY card), `.perf-play/pass87-shifttab.ps1`
+  (Shift+TAB) and `.perf-play/pass87-state.ps1`. Pixel checks only to tell world / battle / GOT AWAY
+  apart. No bot, bridge, devtools or save edits. Log `shots/ux/pass87-longroad.md`; frames
+  `shots/ux/pass87-*.png`.
+- **Process:** PID 8928, HWND 92602602, 1296x728 at 35,0,1331,728. Launch 20:25:01Z; Continue via
+  TAB + ENTER (the Continue click failed: fg=393970): save `000389.log`: Slagmoor (18,5) up, hp
+  [38, 144, 157, 144, 202, 126], Field Orb 10, Salve 11, bedrock_cask 2, P54677, caught 62, seen
+  69, guide 58/151. Clean close 21:44:05Z (CloseMainWindow, CLOSED). Sitting 79m04s.
+- **Heals at Mender Brann, Brann's House (2):** ~20:38:08Z (save `000397`, brann_house (5,3) up,
+  hp [144,144,157,144,202,126]; lead had been 38/144) and ~21:28:20Z (save `000426`, brann_house
+  (5,3) up, hp [144,144,157,144,202,126]; lead had been 31/144). Flow: UP 3, LEFT 1 -> (5,3), UP 1
+  bump, SPACE, then 3 more SPACE presses (the heal is saved at once).
+- **BASALTINE CAUGHT (new seen + caught, first ever):** ~21:07:10Z, Slagmoor Road bottom-left patch,
+  battle r11 at (7,18) facing left (save `000410`, 21:07:35Z). **Wild Basaltine Lv45 (STONE)**, lead
+  Briarwold Lv46 132/144 -> Spore Cloud (digit 3) hit -> **poisoned** ("Wild Basaltine is hurt by
+  poison!"); Basaltine's Quarry Crush was a critical hit, 30 damage -> lead 102/144. Bag -> Devices
+  (Shift+TAB x4 from ACT: ACT -> FIGHT -> SALVE -> BACK? -> ITEMS/DEVICES; see notes) -> **Bedrock
+  Cask** (the Stone-tuned device: deviceMultiplier 3 vs Field Orb 1, with poison x1.5) -> **GOTCHA on
+  the first throw**: "You used one Bedrock Cask... One... two... three... Gotcha! Basaltine was
+  caught. New guide entry: #090 Basaltine. The survey pays P310. ... Basaltine was sent to the
+  box." Money 54677 -> **54987**; bedrock_cask 2 -> 1; Field Orb 10 -> 10; caught 62 -> **63**; seen
+  69 -> **70**; guide 58 -> **59/151**. Frames `pass87-lk-1.png` (foe), `ba1-move3.png` (Spore
+  Cloud, poison), `ba2-next.png`, `ba3-tab3.png` .. `ba13-devlist.png` (Bag -> Devices), `ba14-cask1.png`
+  (GOTCHA), `ba15-after.png`. CAVEAT: the plan said Field Orbs; the hand used 1 Bedrock Cask first
+  because it is tuned for Stone (3x) and the species is rare (2/130).
+- **Slagmoor Road bottom-left patch (rows 16-18, cols 4-13; rock at (12,17)):** 35 wild battles
+  (r1-r35): 34 run, 1 caught (Basaltine). Run list: r1 Pebblit Lv45, r2 Mossip Lv44, r3 Coalit Lv44,
+  r4 Creepcap Lv45, r5 Spriglet Lv45, r6 Mossip Lv43 (1 fail, -12: 144 -> 132), r7 Flintlet Lv44,
+  r8 Spriglet Lv44, r9 Creepcap Lv44, r10 Mossip Lv44, (r11 Basaltine Lv45 CAUGHT), r12 Pebblit
+  Lv44, r13 Spriglet Lv44, r14 Mossip Lv43 (3 fails, -13 x3 = -39: 102 -> 63), r15 Marblug Lv44,
+  r16 Spriglet Lv43, r17 Flintlet Lv44 (1 fail, -17: 63 -> 46), r18 Creepcap Lv44, r19 Coalit Lv44,
+  r20 Pebblit Lv44, r21 Coalit Lv44, r22 Coilit Lv43, r23 Zaplet Lv45 (1 fail, -15: 46 -> 31), r24
+  Flintlet Lv44, r25 Gritling Lv43 (on the walk out), r26 Mossip Lv44, r27 Thistlewick Lv45, r28
+  Spriglet Lv44, r29 Marblug Lv43, r30 Chirpet Lv44, r31 Pebblit Lv45, r32 Flintlet Lv44, r33
+  Cobblet Lv44, r34 Creepcap Lv44, r35 Thistlewick Lv45 (1 fail, -14: 144 -> 130). 7 failed escapes
+  total (r6, r14 x3, r17, r23, r35). No Sootling, Gneissel, Quarrycub or Scoria in 35 battles.
+- **Faints (0):** none; no party member reached 0 HP. Lead: 38 -> heal -> 144 -> 132 -> 63 -> 46 ->
+  31 -> heal -> 144 -> 130. Field Orbs used: 0 (10 -> 10); Bedrock Cask: 1 (2 -> 1); Warden Seal: 0.
+- **Clicks did not land (whole sitting):** `CLICK 380,585 ... tries=8 done=False` - fg=393970 (pid
+  1668, the Freebuff window). Keyboard-only play throughout: TAB + ENTER on the title; digits 1-4 pick
+  a move (3 = Spore Cloud); `.perf-play/pass87-kbrun.sh` for RUN; Bag in battle by keyboard: ENTER
+  on BAG (TAB x3 -> BAG), then TAB cycles BAG -> ITEMS -> PARTY -> MERCY -> RUN (the bag panel's
+  tabs/list are NOT in the TAB cycle from the BAG button); Shift+TAB from the main buttons enters the
+  panel's last row, so from ACT: Shift+TAB x4 -> DEVICES (ACT -> FIGHT -> SALVE row -> ... -> DEVICES;
+  verified `pass87-ba12-st3.png`), ENTER -> the Devices list, TAB x1 -> BEDROCK CASK (the focus rings
+  on the first device row), ENTER -> throw. Dialogue and spot text: SPACE/ENTER only (arrows do
+  nothing in a dialog).
+- **View offset fault on 0.76.297 (seen, not fixed):** frames with the map / player off-centre, the
+  map drawn over the HUD or the HUD displaced: after load `pass87-01-loaded.png` (player at
+  (662,345)); in town `pass87-03-left.png` (view scrolled left), `pass87-10-brann.png`,
+  `pass87-15-brann.png` (player at (660,315)), `pass87-18-brann.png` and `pass87-19-down3.png`
+  (player at (660,335)), `pass87-23-road.png` / `24-road.png` (dialog), `pass87-25-dlg.png` (the HUD
+  shown twice, ghosted) ; inside the Quarry Office `pass87-06-door.png` / `12-brann.png` (player at
+  (672,465)); inside Brann's House `pass87-20-brann.png` / `33-brann-front.png` (player at (672,465))
+  and `pass87-21-brann-front.png` (player at (623,315)); on the road `pass87-28-where.png` (player at
+  (610,405)), `pass87-31-where.png` (player at (512,375)), `pass87-re-1.png` / `tw-1.png` (party HP
+  boxes floating over the map at the left). Battle screens (`pass87-*-1.png`, `ba*`) were normal. It
+  cleared by itself each time; every save matched the intended tile. Stop state normal.
+- **Anomalies / notes:** (1) The town spot `stack_tiles` at (20,8) fires a 2-line dialog when walked
+  over ("Nine stacks, and the loose ones counted." / "That is the count. Odda will want it."): the
+  first walk to the south exit stopped there (save `000399` (20,8) down, 20:40:40Z); arrows do
+  nothing in a dialog, 2 SPACE presses closed it. Do not route down column 20. (2) Town column 15
+  row 13 is 'v' (blocked); the ravine row 13 blocks cols 9-17; the left corridor col 1 (rows 7-13)
+  is open. (3) From Slagmoor (18,5) the walk "DOWN 1, LEFT 14, UP 1" went into the Quarry Office
+  instead of Brann's door (the walk keys drift by one tile); the reliable first-visit route was the
+  same as Pass 86: the player landed at (4,5) only after a detour; see Route. (4) The walk from the
+  town south edge (15,17) "RIGHT 3, UP 10, LEFT 14, UP 2" ended at (4,13) up (save `000424`
+  21:26:42Z: a town NPC or dropped keys stopped the column 18 climb at row 13); from there "LEFT 3,
+  UP 6, RIGHT 3, UP 2" -> (4,5) door -> brann_house (6,6) worked (save `000424`, 21:27:51Z). (5) On
+  the walk out of Brann's the long chunk "DOWN 3, RIGHT 1, DOWN 1, DOWN 2, RIGHT 14, DOWN 10, LEFT 3,
+  DOWN 1" reached the road at (15,0) down (save `000426`, 21:29:46Z). (6) Saves lag 10-60 s; a turn
+  (blocked move), a battle, a warp or the mender writes one. No crash, no stuck save.
+- **Route (confirmed this sitting):** Start Slagmoor (18,5) up -> (18,6) ',' -> LEFT 12 -> (4,6) 's'
+  -> UP 1 -> (4,5) door -> brann_house (6,6) up; heal UP 3, LEFT 1, UP 1 bump, SPACE x4. Exit:
+  DOWN 3, RIGHT 1, DOWN 1 -> Slagmoor (4,5) down. Town to the road: DOWN 2 -> (4,7); RIGHT 14 ->
+  (18,7); DOWN 10 -> (18,17); LEFT 3 -> (15,17); DOWN 1 -> off the map -> Slagmoor Road (15,0) down
+  (first arrival from the road showed (15,1)). Town from the road: (15,17) up -> RIGHT 3 -> (18,17)
+  -> UP 10 -> (18,7); LEFT 14 -> (4,7); UP 2 -> (4,5) door (if the climb stalls at row 13: LEFT 3 ->
+  (1,13), UP 6 -> (1,7), RIGHT 3 -> (4,7), UP 2). Road to the patch: from (15,0) down: DOWN 7 ->
+  (15,7), LEFT 7 -> (8,7), DOWN 8 -> (8,15), LEFT 4 -> (4,15), DOWN 1 -> (4,16) grass; lap RIGHT 9
+  / DOWN 2 / LEFT 9 / UP 2. Road to the town: from the patch exit at (4,15): from (4,16) UP 1 ->
+  (4,15), RIGHT 4 -> (8,15), UP 7 -> (8,8), RIGHT 7 -> (15,8), UP 9 -> off the map -> Slagmoor
+  (15,17) up.
+- **Stop state:** save `000433.log` 21:43:41Z: zone slagmoor_road, (6,18) left, in the bottom-left
+  patch, WORLD, no battle, money **P54987**, bag Field Orb 10, Salve 11, bedrock_cask 1; hp
+  [Briarwold 130, Briarwold 144, Mossheart 157, Briarwold 144, Wildsign 202, Marshwake 126];
+  caught **63**, seen **70**; guide **59/151**. Slagmoor Road still has 1 missing species: **Scoria**
+  (seen only in the Pass 85 Dredge trainer battle, not caught, weight 2/130, Ember). Basaltine #090
+  is caught (in the box).
+- **Next first action:** heal is not urgent (lead 130/144). Launch, Continue (TAB + ENTER if clicks
+  do not land). The game opens at Slagmoor Road (6,18) left. LEFT 2 -> (4,18), UP 2 -> (4,16),
+  then lap RIGHT 9 / DOWN 2 / LEFT 9 / UP 2 in the bottom-left patch for **Scoria** (2/130). When
+  Scoria appears: Spore Cloud (key 3) for poison, then Field Orbs (the 10 in the bag; Bag -> Devices
+  by keyboard: ENTER on BAG, Shift+TAB from ACT x4 -> DEVICES, ENTER, TAB 1 -> first device row;
+  Scoria is Ember, so Field Orbs are the device: no Ember-tuned capsule in the bag, no Bedrock Cask
+  on an Ember foe). Heal at Brann's when the lead drops below about 40 HP (route above). Do not
+  press SPACE near town NPCs (the moor-dredger at (13,14) starts a trainer battle); avoid the stack
+  tiles at (20,8) in Slagmoor (dialog); do not route down town column 15 (ravine).
+- **No code change:** CHANGELOG.md and docs/DEVELOPMENT_LOG.md untouched; no gates run (Pass 82's
+  gates stand).
+
+# Handoff
+
 Updated 2026-12-17 (main v0.76.297 + Pass 86 record; **Pass 86: HAND Long Road sitting on installed
 0.76.297.0 — 2 heals at Brann's House; Slagmoor Road bottom-left patch: 40 wild battles, all run,
 0 caught, 0 orbs used; guide stays 58/151, caught 62, seen 69, P54677; 0 faints, 15 failed
