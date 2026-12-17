@@ -1,5 +1,82 @@
 # Handoff
 
+Updated 2026-12-17 (main v0.76.297 + Pass 86 record; **Pass 86: HAND Long Road sitting on installed
+0.76.297.0 — 2 heals at Brann's House; Slagmoor Road bottom-left patch: 40 wild battles, all run,
+0 caught, 0 orbs used; guide stays 58/151, caught 62, seen 69, P54677; 0 faints, 15 failed
+escapes; clicks did not land (keyboard-only play); view offset fault in many frames; no code
+change, no gates.**)
+
+## Pass 86 — HAND Long Road sitting on installed 0.76.297.0 (76m05s; 2 heals at Brann's House; Slagmoor Road bottom-left patch: 40 wild battles, all run, no Basaltine or Scoria seen; caught 62, seen 69, guide 58/151, P54677, Field Orb 10, Salve 11, bedrock_cask 2; 0 faints, 15 failed escapes; clicks did not land, keyboard-only; view offset fault seen; no code change, no gates)
+
+- **Label: HAND.** `C:\work\release\pass64-installed\Wildsign.exe` **0.76.297.0** (not rebuilt), same
+  profile; real OS keyboard/mouse only via `.perf-play/pass86-drive.ps1` (topmost + foreground before
+  every key and click, PrintWindow shots), `.perf-play/pass86-walk.sh`, `.perf-play/pass86-run.sh`,
+  `.perf-play/pass86-throw.sh`, `.perf-play/pass86-state.ps1` and the new
+  `.perf-play/pass86-kbrun.sh` (keyboard RUN: TAB x6 -> RUN, ENTER; ENTER on the GOT AWAY card).
+  Pixel checks only to tell world / battle / GOT AWAY apart. No bot, bridge, devtools or save edits.
+  Log `shots/ux/pass86-longroad.md`; frames `shots/ux/pass86-*.png`.
+- **Process:** PID 6984, HWND 27788210, 1296x728 at 35,0,1331,728. Launch 19:06:38Z; Continue via
+  TAB + ENTER (the Continue click failed): save `000354.log`: Slagmoor Road (10,17) up, hp
+  [110, 144, 157, 144, 202, 126], Field Orb 10, Salve 11, bedrock_cask 2, P54677, caught 62, seen
+  69, guide 58/151. Clean close 20:22:43Z (CloseMainWindow, CLOSED). Sitting 76m05s.
+- **Heals at Mender Brann, Brann's House (2):** ~19:27:33Z (save `000364`, brann_house (5,3), hp
+  [144,144,157,144,202,126]; lead had been 42/144) and ~19:51:30Z (save `000375`, hp
+  [144,144,157,144,202,126]; lead had been 39/144). Flow: UP 3, LEFT 1 -> (5,3), UP 1 bump, SPACE,
+  then 3 more SPACE presses (clicks at (735,560) do not apply the heal).
+- **Slagmoor Road bottom-left patch (rows 16-18, cols 4-13; rock at (12,17)):** 40 wild battles
+  (r1-r40), all run, 0 caught, 0 Field Orbs used (10 -> 10). 15 failed escapes: r1, r3, r5 x2, r7,
+  r15 x3, r23 x2, r30, r36, r37 x3. Lead damage: r5 -42 (110 -> 68), r7 -26 (68 -> 42), r15 -41
+  and -29 (144 -> 74), r23 -35 (74 -> 39), r30 -25 (144 -> 119), r37 -27 x3 (119 -> 38). Species
+  met (all registered): Gritling (r1, r3, r5, r37 Lv43-44), Boughbeast (r2 Lv43, r13 Lv44, r30
+  Lv45), Coalit (r4, r18 Lv44), Creepcap (r6, r10 Lv44, r11 Lv43, r23 Lv43, r33 Lv43, r40 Lv44),
+  Pebblit (r7, r15 Lv44, r19 Lv44, r27 Lv44, r31 Lv45, r39 Lv44), Mossip (r8, r14 Lv43, r16 Lv44,
+  r32 Lv44), Chirpet (r9, r25 Lv44, r38 Lv45), Zaplet (r12, r22 Lv45, r34 Lv44), Coilit (r17 Lv44,
+  r28 Lv43), Spriglet (r20 Lv43, r35, r36 Lv43), Marblug (r21 Lv45, r29 Lv44). **No Basaltine and
+  no Scoria appeared in 40 battles** (both weight 2/130).
+- **Faints (0):** none; no party member reached 0 HP. Lead went 110 -> 68 -> 42 -> heal -> 74 -> 39
+  -> heal -> 119 -> 38.
+- **Clicks did not land (whole sitting):** `CLICK ... tries=8 done=False` - the Freebuff window
+  took the foreground after each click (fg=393970). Keyboard-only play: TAB (focus Continue) +
+  ENTER on the title; `.perf-play/pass86-kbrun.sh` sends TAB x6 (focus lands on RUN) + ENTER per
+  try, then ENTER on the GOT AWAY card; overall state checks via `pass86-state.ps1`.
+- **View offset fault on 0.76.297 (seen, not fixed):** the map / player are off-centre and the map
+  is drawn over the HUD: after load `pass86-04-loaded.png` (player at (657,340)); after battles
+  `pass86-r1-after.png` (player at (490,440)), `pass86-r15-after.png` (player at (662,340), black
+  band left); after warps `pass86-10-back.png` and `pass86-16-back.png` (player at (560,415),
+  road), `pass86-14-brann.png` (player at (672,470), Brann's House), `pass86-21-warp.png` (player
+  at (662,340), HUD covered); in town `pass86-22-a.png` ... `pass86-32-door.png` (player at
+  (662,340) / (665,345) / (685,345); the camera scrolls with the map). No save or logic effect
+  seen: each save matched the intended tile.
+- **Anomalies / notes:** (1) The walk from the Slagmoor landing (save (15,17) up) with UP 2 /
+  LEFT 14 / UP 8 / RIGHT 3 / UP 2 ended at (16,14) up, not at Brann's door; from (16,14) the walk
+  LEFT 15 / UP 7 / RIGHT 3 / UP 2 reached the door twice (19:27, 19:51). (2) Town NPCs walk and
+  block tiles: at 20:16-20:19 the screen stood still and keys seemed ignored until one key:DOWN
+  moved the player (save went (16,14) up -> (16,15) down at 20:19:17). (3) A walk UP 7 / LEFT 15 /
+  UP 1 from (19,13) ended at (18,5) up (the alley between the houses); a further DOWN 1 /
+  LEFT 14 / UP 1 did not move the player (save stayed 000389, (18,5) up, 20:21:17). (4) A long
+  walk across the patch can trigger battles on the way: from (11,16) the walk LEFT 7 / UP 1 /
+  RIGHT 4 / UP 7 / RIGHT 7 / UP 8 / UP 1 hit r39 at (6,16) and r40 at (4,16). (5) Saves lag
+  10-60 s; a turn (blocked move), a battle or a warp writes one. No crash, no stuck save.
+- **Stop state:** save `000389.log` 20:22:04Z: zone slagmoor, (18,5) up, in the alley between the
+  houses, WORLD, no battle, money P54677, bag Field Orb 10, Salve 11, bedrock_cask 2; hp
+  [Briarwold 38, Briarwold 144, Mossheart 157, Briarwold 144, Wildsign 202, Marshwake 126];
+  caught 62, seen 69; guide 58/151. Slagmoor Road still missing: **Basaltine** (unseen, weight
+  2/130) and **Scoria** (seen only in the Pass 85 trainer battle, weight 2/130).
+- **Next first action:** heal at Brann's House first (lead 38/144). Launch, Continue (TAB + ENTER
+  if clicks do not land). From Slagmoor (18,5) up: DOWN 1 -> (18,6), LEFT 14 -> (4,6) 's', UP 1 ->
+  (4,5) door warp -> Brann's House (6,6); UP 3, LEFT 1 -> (5,3), UP 1 bump, SPACE, 3 more SPACE
+  presses. Exit: RIGHT 1 -> (6,3), DOWN 4 -> (6,7) warp -> Slagmoor (4,5), DOWN 2 -> (4,7),
+  RIGHT 15 -> (19,7), DOWN 10 -> (19,17), LEFT 4 -> (15,17), DOWN 1 -> Slagmoor Road (15,0);
+  DOWN 8 -> (15,8), LEFT 7 -> (8,8), DOWN 8 -> (8,16) grass; lap RIGHT 9 / DOWN 2 / LEFT 9 / UP 2
+  for Basaltine and Scoria (Spore Cloud, then Field Orbs; 10 in bag, P54677 for more at Seppa's
+  stall (12,6) at P60 each). After every walk read the save (`python .perf-play/pass79-save.py`)
+  and confirm the tile: a blocked move (turn) or a battle writes one. Do not press SPACE near town
+  NPCs (the moor-dredger at (13,14) starts a trainer battle).
+- **No code change:** CHANGELOG.md and docs/DEVELOPMENT_LOG.md untouched; no gates run (Pass 82's
+  gates stand).
+
+# Handoff
+
 Updated 2026-12-17 (main v0.76.297 + Pass 85 record; **Pass 85: HAND Long Road sitting on installed
 0.76.297.0 — 4 heals at Brann's House; Slagmoor Road bottom-left patch: 3 NEW caught (Gritling Lv44,
 Flintlet Lv44, #088 Boughbeast Lv45 roamer); trainer Moor-dredger Dredge won (+P260, Scoria seen);
