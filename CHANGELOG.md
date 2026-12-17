@@ -1,3 +1,42 @@
+## [0.76.296] — Art check: three creatures were drawn by the generic route row
+
+### Fixed
+- **Charhide, Cinderpup and Nightwarden are drawn by their own plans again.** `creatureGrid()` reads
+  `handSpec = ROUTE_HAND[species.name]` before the per-name plan branches and the line plans, so a species that still
+  held a `ROUTE_HAND` row was drawn by `routeOne()` (the generic route body, in its default green `#5aa03c` ramp) and
+  its own plan never ran. That is the green stacked box (Charhide), green pup (Cinderpup) and green bottle
+  (Nightwarden) in the Foundry Yard frames and desktop sheets. Their three `ROUTE_HAND` rows are deleted; a sprite
+  with a plan of its own must not hold a route row (same rule as Thistlevine/Loamling 0.76.160, Driftwing 0.76.163,
+  Pylonlet 0.76.177). The 0.76.278 Charhide sweep edit had landed in `charhideShell`, which never ran; it shows now.
+  Charhide draws `charhideShell`, Cinderpup draws `wolfCinder` through the Ember wolf line, Nightwarden draws
+  `nightwardenHood`. Art only: no stat, move, encounter, price, prop, person, room, tile, save or layout change.
+- **`art:paths` now fails when a `ROUTE_HAND` row shadows a plan.** It parses the route rows and the renderer's own
+  dispatch (forced plans, hand-drawn sets, name branches, line sets) and fails on any route row held by a species
+  whose plan would run later and never be reached. Before the fix it failed on three rows: Charhide (`charhideShell`),
+  Cinderpup (`WOLF_LINE`), Nightwarden (`nightwardenHood`); after the fix it passes.
+- **Nightwarden's lowest lantern crack stays inside the coat on the raised breath frame.** With the hood plan now
+  drawn, the smoke ground-line check failed (`Nightwarden's idle loop keeps one ground line — 2 px of foot travel`):
+  on the raised frame the third crack (`cy + 31`) ended at row 61, below the hem (row 59), as a single stray pixel.
+  The crack sits at `cy + 28`, inside the coat on every frame; all eight idle frames end on the same row.
+
+### Checked
+- **Art check (read-only first, then the fix):** the desktop and Start menu shortcuts launch
+  `C:/work/release/pass64-installed/Wildsign.exe` (0.76.295.0); the installed `app.asar` bundle `index-CfK6wFhF.js` is
+  byte-identical to the repo `dist` build of source HEAD (`sha256 334d503a…8b37`). Every creature view (battle, guide,
+  party, box, keeper, title, overworld) goes through `CreatureSprite` → `creatureGrid`. 50 species draw from the
+  pre-drawn intake pictures, 105 from code; of the 105, three (Charhide, Cinderpup, Nightwarden) drew the generic
+  route row. Focus loss cannot change art: the sprite URL comes from `creatureGrid` only and is cached by species,
+  frame and mood.
+- **Sprites at 3x, idle f0, before → after (viewed):** Charhide green stacked blocks with a red dot → warm orange-red
+  shelled cub with a broad dark head (`#b82f1a` body); Cinderpup green round pup with two round eyes → dark red wolf
+  pup with a green back flame (`#731c17` body); Nightwarden green bottle with a pale face → violet hooded warden with
+  a lantern seam (`#3d2e5a` body).
+- **`art:paths`:** `paths: 50 pre-drawn, 105 plan, 50 hidden plans (155 species checked)` after the fix; exit 1 before.
+- **`art:audit`:** 155 species; silhouette median alone 0.352, worst Marlbug 0.310; 0 pairs under 0.30; people 137 of
+  137; props 27 of 27; colour cap and palette 0 off-palette.
+- **Tests:** smoke 973; content 155 species / 84 families; act 1691/1691; collision 10123 steps / 39 zones / 217
+  objects; gate parity 10; changelog 389 versions newest 0.76.296.
+
 ## [0.76.295] — Pass 65: shop purchases are saved at once
 
 ### Fixed

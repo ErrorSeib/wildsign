@@ -1,32 +1,41 @@
 # Handoff
 
-Updated 2026-12-17 (main v0.76.295; **Pass 78: HAND sitting on installed 0.76.295.0 for 40m39s,
-window in foreground ~29m24s (launch 01:29:21Z, diag boot 01:29:21.635, Continue 01:29:4x, clean
-close 02:10:00.281Z, process gone 02:10:05Z, one session). Foundry Yard west grass patch: 11
-encounters, 10 registered wilds fled (13 RUN attempts, 11 GOT AWAY, 2 failed: Loamling Root
-Quake 24, Charhide Inferno Crest 42), **1 NEW species seen: Wild Nightwarden Lv43
-(Gloom) at 01:59:23** — Spore Cloud poisoned it, Hollow Requiem 12 three times, 2 Field Orbs
-cracked (Briarwold 144->108/144), then the Freebuff window took the foreground at 02:01:16 and no
-input reached the game; the sitting closed with the battle open and UNSAVED (save 01:59:08
-`000169.log` keeps the pre-battle state, orbs 15). **Caught: nothing; no new guide entry.**
-Registered Loamling Lv45 also had 2 orbs cracked on it (orbs 17->15). 2 heals at Mender Ash
-(01:41:11, 01:51:54, statuses cured), 0 faints, P48303 unchanged, Salve 12, Warden Seal 1. All
-printed numbers == card == save (incl. crit Inferno Crest 65 -> Wildsign 137/202, engine crit
-56-66; burn 12 -> 190/202; poison ticks 18). **9 external focus-loss episodes** (11m15s;
-foreground: a 160x28 shell window hwnd 65880/262832, Paint "Wildsign art check - Paint",
-Freebuff hwnd 131526; no TaskView.exe); helper calls with MATCH=False sent input to the other
-window (one click landed in Paint's canvas); game dropped to `56 FPS · LITE`. **My helper-string
-error:** `key:UP:2:110:600` is ONE 2 ms tap (use `keys:UP:2:110:600`) - cause of the walk drift.
-**0 Wildsign faults** (diag log 27 lines, no errors). No code change, no test, no bump, no gates,
-no repackage. Stop: last save Foundry Yard **(8,8) facing right**, party Lv46 Briarwold 144/144,
-144/144, 157/157, 144/144, Lv48 Wildsign 137/202, Lv45 Marshwake 90/126, no status, Field Orbs 15,
-Salve 12, Warden Seal 1; caught ids 38, seen 47; journal not captured this sitting (last: 3/6 aims,
-34 recorded, Lv48, trainers 11/84). Next: loop the west patch with `keys:`, catch the 8 remaining
-species (Kindlet, Hearthbug, Monolith, Dynamo, Thundershrike, Arcwyrm, Rimecolossus, Nightwarden),
-Warden Seal on a rare new lead after 2 cracked orbs, heal at Ash from (24,12) left, wait for the
-Wildsign foreground before any input.**
-Pass 77's record is below. Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-17 (main v0.76.296; **art check done, Long Road paused, Pass 79 NOT started.** The owner
+stopped play to ask why creatures look like the old art. Cause found and fixed in 0.76.296: Charhide,
+Cinderpup and Nightwarden drew the generic route row instead of their own plans. Installed app
+`C:/work/release/pass64-installed` updated to 0.76.296.0. Save state untouched: last save `000169.log`
+01:59:08, Foundry Yard **(8,8) facing right**, party Lv46 Briarwold 144/144, 144/144, 157/157, 144/144,
+Lv48 Wildsign 137/202, Lv45 Marshwake 90/126, Field Orbs 15, Salve 12, Warden Seal 1; caught ids 38,
+seen 47; guide 34; P48303. Next: when the owner says resume, launch installed 0.76.296.0 and check
+Charhide, Cinderpup and Nightwarden show their new sprites in the field guide, then continue the Pass 79
+plan from the Pass 78 stop (from (8,8) right `keys:DOWN:2; keys:LEFT:5` -> (4,10), loop the west patch
+`keys:RIGHT:5; keys:UP:2; keys:LEFT:5; keys:DOWN:2` x3, catch the 8 remaining species: Kindlet,
+Hearthbug, Monolith, Dynamo, Thundershrike, Arcwyrm, Rimecolossus, Nightwarden).**
 
+## Art check 0.76.296 — a route row shadowed three plans (no play, no Pass 79)
+
+- **Fault:** `creatureGrid()` read `handSpec = ROUTE_HAND[species.name]` before the per-name plan branches
+  and the line plans, so Charhide, Cinderpup and Nightwarden drew `routeOne` (generic route body in the
+  default green `#5aa03c` ramp) and `charhideShell`, `wolfCinder` (WOLF_LINE) and `nightwardenHood` never
+  ran. Fixed by deleting the three `ROUTE_HAND` rows. `art:paths` now fails on any route row that shadows a
+  plan (failed on Charhide, Cinderpup, Nightwarden before the fix, exit 0 after: 50 pre-drawn, 105 plan, 50
+  hidden plans, 155 species checked). The 0.76.278 Charhide sweep edit had landed in the dead `charhideShell`.
+- **Build check:** desktop and Start menu shortcuts -> `C:/work/release/pass64-installed/Wildsign.exe`
+  (0.76.295.0 before this release); desktop `Wildsign release 0.76.288..295` and
+  `C:/work/release/0.76.288-release..295-release` exes match their folder versions and no shortcut uses them;
+  installed `app.asar` bundle `index-CfK6wFhF.js` sha256 `334d503a...8b37` == repo `dist` of HEAD `100e972`.
+  All creature views go through `CreatureSprite` -> `creatureGrid`; focus loss cannot change art. 50 species
+  draw from the pre-drawn intake pictures, 105 from code (64 hand-drawn sets, 18 forced, 23 name/line plans,
+  before the fix 3 of the 23 were the route row).
+- **Desktop art PNGs (43, none deleted):** render sheets `Wildsign all creatures.png` (Dec 13 11:04, rendered
+  before the 0.76.269-278 redraws), `Wildsign art check.png` (0.76.274), `Wildsign creature check.png`
+  (0.76.278), `Wildsign people check.png`, `Wildsign props check.png`; 38 gameplay capture sheets
+  (`Wildsign long road hand 1-19`, `Wildsign hand run 1-4`, `Wildsign first hour.png` and so on), the latest
+  from installed 0.76.295. Desktop folder `Wildsign starter evolutions` holds six owner JPGs.
+- **Stop state:** after Pass 78 the game closed 02:10:05Z with nothing saved since `000169.log` 01:59:08; no
+  Wildsign process runs at check time.
+
+Pass 78's record is below. Read `AGENTS.md` first, then `ROADMAP.md`.
 ## Pass 78 — HAND Long Road sitting on installed 0.76.295.0 (40m39s, foreground 29m24s; Foundry Yard west patch: 10 registered fled, Nightwarden NEW seen but battle lost to external focus loss at 02:01:16; 2 heals, 0 faints; orbs 17->15; no catch; guide 34 unchanged, P48303 unchanged)
 
 - **Label: HAND.** `C:\\work\\release\\pass64-installed\\Wildsign.exe` **0.76.295.0** (not rebuilt,

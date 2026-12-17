@@ -341,3 +341,58 @@ pass65-smoke-after.log`: `smoke: 973 checks passed`).
 **Gates/merge/package:** eight gates PASS in one run on fresh `127.0.0.1:3000` (16:31:14–16:41:14 UTC; HTTP 200 before gates and before `perf:budget`; HTTP 000 after stop; port free): tsc 0; npm test 0 (smoke 973; content 155 species = 151 guide + 4 keepers / 84 families; act 1691/1691; collision 10123 steps / 39 zones / 217 objects; gate parity 10; changelog 388 newest 0.76.295); build 0; art:audit 0; art:pose 0; art:sheet 0; perf:budget 0 (fog PASS ring 16.6% corners / 0.0% middle; hand play all true, nine 26.7s ten 68.2s eleven 13.9s); art:motion 0. No rerun. Feature `100e972` merged `--no-ff` to main `7804ad8`, pushed. `npm run package:win` exit 0: Setup 122,798,966 B sha256 `84c40b75...6615`; Portable 111,815,054 B sha256 `a441e6bb...93e4`; copied with README to `C:/work/release/0.76.295-release/` and Desktop `Wildsign release 0.76.295`; hashes matched. Portable launched (PID 3864, title Wildsign); installer exit 0 over `C:/work/release/pass64-installed` -> version 0.76.295.0; desktop shortcut points there.
 
 **HAND Pass 65 sitting on installed 0.76.295.0** (`C:/work/release/pass64-installed/Wildsign.exe`, PID 3224, same profile): 33m16s (16:51:09->17:24:25 UTC). Healed at Mender Thorne; won Thane rematch tier 2 of 5 (+P952, `rematch_thane=2`), Lissen tier 5 of 5 (+P1430, `rematch_lissen=5`, ladder done; party to Lv45/45/45/45, Wildsign 46, Marshwake 44), Coyle tier 4 of 5 after Mender Ash (+P2160, `rematch_coyle=4`, Wildsign Lv47). Final journal 3/6 aims, 16 recorded, Fight any trainer again 4, trainers 11/84, guide 16/151, highest Lv47, P40428. Catch try: wild Vinesque Lv44 in Thornhollow right orchard grass, all 14 Field Orbs cracked (P(14 failures) ~7.4% at ~17% per orb, not a fault), Got away safely; orbs 14->0, caught stayed 16/151. 3 Task View overlay episodes at Continue clicks (each refocused and landed); one focus/input quirk (keys dropped until click at 700,300); no fault. Stop: Thornhollow (23,9) facing right, clean close; Wildsign 24/198 poison, lead Briarwold 63/141 poison, second Briarwold 42/141, Salve 5, Warden Seal 3. Log `shots/ux/pass65-longroad.md`; desktop sheet `C:/Users/ErrorServer/Desktop/Wildsign long road hand 6.png` (viewed).
+
+### Entry 78 - 0.76.296: art check - route row shadowed Charhide, Cinderpup and Nightwarden plans
+
+**Question (owner):** the creatures in the game and on the desktop sheets look like the old bad originals, not the
+hand-drawn code sprites. Long Road play stopped (Pass 79 not started); read-only check first.
+
+**Which exe runs:** desktop `Wildsign.lnk` and the Start menu shortcut both target
+`C:/work/release/pass64-installed/Wildsign.exe` (0.76.295.0, built 2026-12-16 08:46). Desktop folders
+`Wildsign release 0.76.288` ... `0.76.295` and `C:/work/release/0.76.288-release` ... `0.76.295-release` hold
+Setup + Portable exes whose file versions match their folder names; no shortcut points at them. No Wildsign
+process was running at check time. The installed `resources/app.asar` (package version 0.76.295) contains
+`dist/assets/index-CfK6wFhF.js` with sha256 `334d503a...8b37`, byte-identical to the repo `dist` build of HEAD
+`100e972` (last commit touching `src/`, 08:41:29 Dec 16), so the installed build runs the source art code.
+
+**Every display path:** `CreatureSprite` in `src/ui/sprites.tsx` calls `creatureGrid` and encodes a data URL;
+BattleView, WorldView, MenuOverlay (party, box, guide, keepers) and TitleScreen use only that. `public/` holds
+only audio; no creature PNG sheets, atlases or emoji exist outside `src/game/art/generated/`. Focus loss cannot
+change art: the URL depends only on species, frame and mood and is cached by those three; LITE mode is CSS only.
+
+**What the renderer draws:** 50 of 155 species come from the pre-drawn intake pictures in
+`src/game/art/generated/` (the pictures are detailed owner drawings, updated through 0.76.152); 105 come from
+code in `creatureArt.ts`: 64 through the hand-drawn sets (0.76.160-173), 18 through forced plans (0.76.177-189),
+23 through name/family branches or line plans. A dispatch probe over all 155 species found three code species
+drawn by the generic route row instead of their own plans: **Charhide, Cinderpup, Nightwarden** - all three
+Foundry Yard wilds seen in the Pass 76-78 frames.
+
+**Cause:** `creatureGrid()` computes `handSpec = ROUTE_HAND[species.name]` and the `else if (handSpec) routeOne(...)`
+branch sits before the per-name plan branches and the family-line sets. `routeOne` draws the generic route body in
+`heroTones`' default green (`RICH_BASE` has only Spriglet, Emberling, Pebblit; everything else gets `#5aa03c`).
+So the green stacked box (Charhide), green pup (Cinderpup) and green bottle (Nightwarden) on the desktop sheets
+are route-row sprites, and `charhideShell`, `wolfCinder` (WOLF_LINE -> emberWolf) and `nightwardenHood` never ran.
+The 0.76.278 Charhide sweep edit (commit `789163a`) changed `charhideShell`, a plan that never ran, which is why
+the sheet after that fix still showed the same green box.
+
+**Fix:** delete the three `ROUTE_HAND` rows (Charhide, Cinderpup, Nightwarden) with a comment; same rule as
+0.76.160/163/177. **Test:** `scripts/art-paths.ts` now parses the `ROUTE_HAND` rows and the renderer's dispatch
+and fails on any route row held by a non-picture, non-forced, non-hand-set species that has a name branch or a
+line plan. Before the fix `npm run art:paths` exit 1 with three FAIL rows (Charhide `charhideShell`, Cinderpup
+`WOLF_LINE`, Nightwarden `nightwardenHood`); after the fix exit 0 with `paths: 50 pre-drawn, 105 plan, 50 hidden
+plans (155 species checked)`.
+
+**Desktop art PNGs (43, not deleted):** 5 render sheets - `Wildsign all creatures.png` (Dec 13 11:04, rendered
+before the 0.76.269-278 redraws: Mossip, Obsidrake and others show their old shapes), `Wildsign art check.png`
+(0.76.274), `Wildsign creature check.png` (0.76.278; its Charhide panel shows the route-row sprite because the
+edit never ran), `Wildsign people check.png` and `Wildsign props check.png` (Dec 15). 38 gameplay capture sheets
+(`Wildsign long road hand*.png`, `Wildsign hand run*.png`, `Wildsign first hour.png` and so on) are frames of the
+installed builds; the latest are 0.76.295 and show current renderer output, which for those three species was
+the route-row sprite. Desktop folder `Wildsign starter evolutions` holds six owner JPGs (reference art).
+
+**Second fix (first gate run):** with `nightwardenHood` now running, the smoke ground-line check failed
+(`Nightwarden's idle loop keeps one ground line - 2 px of foot travel`). The hood plan's third lantern crack
+(`[31, cy + 31, 1]`) ended at unit row 61 on the raised breath frame (bob = +1), 2 rows below the hem row 59,
+as a single stray pixel; frames 0, 6 and 7 reached row 92 and frames 1-5 row 90. The crack moved to `cy + 28`
+(still inside the coat on every frame); idle frame bottoms are now row 90 on all eight frames. Rendered the 8
+idle frames at 3x and viewed them: the violet hooded warden reads clean. Gates rerun clean after this edit.
