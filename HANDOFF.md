@@ -1,24 +1,104 @@
 # Handoff
 
-Updated 2026-12-16 (main v0.76.295; **Pass 74: HAND sitting on installed 0.76.295.0 for 30m41s
-(launch 22:50:56Z, diag boot 22:50:58.104, Continue 22:51:18, clean close 23:21:37.221Z, process
-gone 23:21:42Z, one session). Foundry Yard west grass patch (x3–8, y8–10), 10 encounters, wilds
-Lv43–45: **5 NEW guide entries** — Obsidrake (Spore Cloud, Bramble Hook crit 33, 4 Field Orbs),
-Slagmaw (Spore Cloud; Ember hits + 42 HP crit drain fainted two Briarwolds; **1 Warden Seal**),
-Glacierine (Spore Cloud, 2 orbs), Charhide (Spore Cloud, Inferno Crest 110, 2 orbs), Capacitoad
-(Spore Cloud missed once, hit on retry, 2 orbs). Registered species fled: Cinderpup, Ashwarden,
-Emberling first try; Charhide 3rd RUN (lead fainted); Slagmaw 2nd RUN. **4 heals** at Mender Ash
-(23,12). Final journal: 3/6 aims, **31 recorded**, field guide **31/151**, caught **35** ids, seen
-**44**, trainers 11/84, Lv48, **₽48591**, TIME 11:26. Orbs 22→10 (12 spent); Warden Seal 2→1;
-Salve 10. Crit watch: every printed number matched the HP card; Pass 69 mismatch did not repeat.
-Input: **0 Wildsign faults, 1 external Task View overlay episode** (first Continue click:
-FG_START=66220 MATCH=False → click brought the game forward; all other calls MATCH=True; native log
-7 lines, no blur, no errors). No code change, no test, no version bump, no gates, no repackage.
-Stop: Foundry Yard (9,10) up, party 79/144 + 144/144, 157/157, 144/144, 202/202, 126/126, no
-status, Field Orbs 10, Salve 10, Warden Seal 1. Next: stay in the west grass patch for the 11
-remaining new species (Spore Cloud, then Field Orbs); RUN can fail twice in a row; heal at Mender
-Ash from (22,12) right; rebuy Field Orbs below ~8.**
-Pass 73's record is below. Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-16 (main v0.76.295; **Pass 75: HAND sitting on installed 0.76.295.0 for 30m53s
+(launch 23:27:07Z, diag boot 23:27:08.644, Continue 23:27:27, clean close 23:57:59.539Z, process
+gone 23:58:04Z, one session). Restock first: healed at Mender Ash, walked Foundry Yard → Bellwether
+`(14,0)` warp, bought **15 Field Orbs and 2 Salve at Osric's stall** (₽48591→₽47391, Field Orb
+25), walked back. Foundry Yard west grass patch (x4–9, y8–10), 8 encounters, wilds Lv43–45:
+**2 NEW guide entries** — Umbrawraith (Spore Cloud; poisoned lead; 2 Field Orbs, #150, ₽304) and
+Wickling (Spore Cloud; Inferno Crest 77 and 87 fainted Briarwold; Marshwake in, 4 Field Orbs, #136,
+₽304). 6 registered wilds (Cindertail, Slagmaw ×3, Voltmane, Loamling) all fled on the first RUN.
+**3 heals** at Mender Ash (23,12); one Briarwold fainted. Final journal: 3/6 aims, **33 recorded**,
+field guide **33/151**, caught **37** ids, seen **46**, trainers 11/84, Lv48, **₽47999**, TIME
+11:56. Orbs 10→25 (bought 15)→19 (6 spent); Salve 10→12; Warden Seal 1 (kept). Crit watch: no crit
+this sitting, every printed number matched the HP card (18, 9 + tick 18 = 27, 77, 87, 54, 34);
+Pass 69 mismatch did not repeat. Input: **0 Wildsign faults, 0 external Task View overlay
+episodes** (every call FG_START=22545384 APP=22545384 MATCH=True; native log 7 lines, no blur, no
+errors). No code change, no test, no version bump, no gates, no repackage. Stop: Foundry Yard
+(4,10) right in the west grass patch, party full 144/144, 144/144, 157/157, 144/144, 202/202,
+126/126, no status, Field Orbs 19, Salve 12, Warden Seal 1. Next: stay in the west grass patch for
+the 9 remaining new species (Spore Cloud, then Field Orbs; Ember wilds are dangerous — Marshwake
+resists them); heal at Mender Ash from (22,12) right; restock at Osric's stall in Bellwether when
+orbs drop below ~8.**
+Pass 74's record is below. Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Pass 75 — HAND Long Road sitting on installed 0.76.295.0 (30m53s; restock at Osric's stall Bellwether; Foundry Yard west patch: Umbrawraith and Wickling new; 3 heals; guide 31→33/151, seen 44→46, ₽47999)
+
+- **Label: HAND.** `C:\\work\\release\\pass64-installed\\Wildsign.exe` **0.76.295.0** (desktop shortcut
+  target), same profile; real OS keyboard/mouse only via `.perf-play/pass57-input.ps1`; no
+  bot/bridge/devtools/save edits. PID 3976 HWND 22545384 `1296×728` at `35,0,1331,728`. Log
+  `shots/ux/pass75-longroad.md`; frames `shots/ux/pass75-*.png`; desktop sheet `Wildsign long road
+  hand 16.png`.
+- **Start save (Pass 74 stop, written at load 23:27:59):** Foundry Yard, loaded at `(7,10)` left
+  (Pass 74's on-disk `(9,10)` up was mid-loop), ₽48591, party Lv46 Briarwold 79/144, Briarwold
+  144/144, Mossheart 157/157, Briarwold 144/144, Lv48 Wildsign 202/202, Lv45 Marshwake 126/126, no
+  status; Field Orbs 10, Salve 10, Warden Seal 1; caught 35 ids, seen 44; guide 31/151.
+- **First walks:** LEFT 2 → `(5,10)` grass: **Cindertail Lv45** registered, RUN → GOT AWAY
+  (`pass75-02/03`). Walk LEFT 2, DOWN 2, RIGHT 19: **Slagmaw Lv44** registered at `(4,10)`, RUN →
+  GOT AWAY (`pass75-05/06`). **Heal 1, Mender Ash** 23:31:47 (4 clicks; save all full). The game
+  put the player at `(5,10)` after the run: the GOT AWAY message does not always move off grass.
+- **Restock, Osric's stall, Bellwether:** `(22,12)` LEFT 5 → `(17,12)`, UP 11 → `(17,1)`, LEFT 3 →
+  `(14,1)`, UP 1 → `(14,0)` warp → Bellwether `(14,18)` (`pass75-09`); UP 10 → `(14,8)`, LEFT 4 →
+  `(10,8)`, DOWN bump + SPACE → OSRIC'S STALL (`pass75-10`: Field Orb ₽60 BUY `(900,223)`, Salve
+  ₽150 BUY `(900,275)`, CLOSE `(915,159)`). **Bought 15 Field Orbs and 2 Salve: ₽48591→₽47391**
+  (`pass75-11`). Back: RIGHT 4, DOWN 11 → `(14,19)` warp → Foundry Yard `(14,1)`.
+- **Foundry Yard tiles:** building blocks x5–16, y2–4; rail blocks x2–9 on row 6; grass x4–9 and
+  x20–25, rows 8–10; warps `(14,0)` Bellwether, `(13,4)` counting room, `(14,15)` Ashgate. Route
+  `(14,1)` → LEFT 9 to `(5,1)`, then around the building: RIGHT 13 → `(17,1)`, DOWN 11 →
+  `(17,12)`, LEFT 13 → `(4,12)`, UP 2 → `(4,10)` grass (`pass75-16`).
+- **Running loop (RIGHT 5, UP 2, LEFT 5, DOWN 2):** **Voltmane Lv43** registered, RUN → GOT AWAY
+  (`pass75-18/19`).
+- **Umbrawraith Lv44 (Gloom) #150 — NEW** (`pass75-20`–`24`): T1 Spore Cloud poisoned; Umbral Ichor
+  **18** → Briarwold 126, **Briarwold poisoned**; Orb 1 cracked, Umbral Claw **9** (resisted) + tick
+  18 → 99/144; **Orb 2: GOTCHA! New guide entry #150, ₽304**; orbs 25→23; ₽47391→47695; caught 36;
+  seen 45; save 23:46:49 `(7,8)` left, hp [99 poison, …].
+- **Heal 2, Mender Ash** 23:47:44: LEFT 4, DOWN 4, RIGHT 19, bump, SPACE; 4 clicks; save 23:47:41
+  `(22,12)` right, all full, poison cleared (`pass75-25/26`).
+- **Wickling Lv44 (Ember) #136 — NEW** (`pass75-27`–`34`): T1 Spore Cloud poisoned; **Inferno Crest
+  77** super effective → Briarwold 67; Orb 1 cracked, **Inferno Crest 87 → Briarwold fainted**
+  (`pass75-29`); sent **Marshwake** (resists Ember, `pass75-30`); Orb 2 cracked, Inferno Crest
+  **54** → Marshwake 72; Orb 3 cracked, Cinder Lash **34** → Marshwake 38; **Orb 4: GOTCHA! New
+  guide entry #136, ₽304** (`pass75-33`); orbs 23→19; ₽47695→**47999**; caught 37; seen 46; save
+  23:52:09 `(7,10)` up, hp [0, 144, 157, 144, 202, 38]. Warden Seal kept.
+- **Registered wilds on the way back:** **Slagmaw Lv44** at `(6,10)` (`pass75-35`), RUN → GOT AWAY
+  (`pass75-36`). **Heal 3, Mender Ash** 23:54:04 (from the run tile: DOWN 2, RIGHT 25 stops against
+  Ash at `(22,12)`; 4 clicks, 4th page for the fainted partner; save 23:54:00 `(22,12)` right, all
+  full, `000133.log`). **Loamling Lv44** (`pass75-39`), RUN → GOT AWAY (`pass75-40`). Continue;
+  DOWN 12 → row 14, LEFT 30 → `(1,14)`, UP 4 → `(1,10)`, RIGHT 3 → `(4,10)`, one lap: **Slagmaw
+  Lv44** (`pass75-41`), RUN → GOT AWAY (`pass75-42`).
+- **Final journal 23:57:1x (`pass75-43-journal-final.png`):** 3 of 6 aims done · **33 recorded**; ✓
+  Fight any trainer again **4**; ✓ ladder **5/5**; Raise a partner to Lv.100 open; ✓ Win 10 wild
+  battles after the credits **10**; Beat every trainer on the road **11/84**; Complete the field
+  guide **33/151**; SIGILS 8/8; TIME **11:56**; CAUGHT **33/151**; SEEN **46**; KEEPERS 3/3;
+  WARDENS 7; HIGHEST LV **48/100**; **₽47999**.
+- **Crit watch (Pass 69 anomaly):** no crit by either side; printed damage matched the HP card
+  (18, 9 + tick 18 = 27, 77, 87, 54, 34). The HP number animates down after the tick text
+  (a small read of `pass75-22` looked like 33; a zoom shows 99/144). Pass 69 mismatch did not
+  repeat.
+- **Stop state 23:58:04Z (save 23:56:39, `000133.log`):** **Foundry Yard `(4,10)` facing right** in
+  the west patch, clean close 23:57:59.539 = **30m53s**. Party **Lv46 Briarwold 144/144** ×2, Lv46
+  Mossheart 157/157, Lv46 Briarwold 144/144, Lv48 Wildsign 202/202, Lv45 Marshwake 126/126; no
+  status. Bag **Field Orb 19**, **Salve 12**, **Warden Seal 1**. Caught ids 37, seen 46. Flags
+  unchanged. Spent: 6 Field Orbs, ₽1200 (15 orbs, 2 salve); earned ₽608 survey money. RUN: 6
+  attempts, 6 got away first try.
+- **Input/focus:** **0 Wildsign faults; 0 external Task View overlay episodes.** Native log
+  `main-2026-12-16T23-27-08-643Z.log`: boot 23:27:08.644, focus 23:27:09.390, closed 23:57:59.539,
+  **no blur line**, no error lines. Helper notes (not game faults): player sprite is the red-capped
+  figure (the two kids in the patch are NPCs); Bellwether `bell_shop` is Osric at `(10,9)` dir down
+  (talk from `(10,8)`), BUY Field Orb `(900,223)`, Salve `(900,275)`, CLOSE `(915,159)`; GOT AWAY
+  can leave the player on grass; autosave updates every ~40–70 s of activity; Briarwold's poison
+  tick is 18 (floor(144/8)); Ember ashfall moves hit super effective (Inferno Crest 77–87 on
+  Briarwold; Marshwake takes 54/34). **Code/release:** no code change, no test, no version bump, no
+  gates, no repackage. **Next first action:** stay in Foundry Yard at `(4,10)` with 19 Field Orbs,
+  12 Salve and 1 Warden Seal: loop the west grass patch (x4–9, y8–10; RIGHT 5, UP 2, LEFT 5, DOWN 2)
+  for the **9 remaining new species** (Charco, Kindlet, Hearthbug, Monolith, Dynamo, Thundershrike,
+  Arcwyrm, Rimecolossus, Nightwarden): Spore Cloud first (retry if it misses), then Field Orbs;
+  Ember wilds are dangerous — switch to Marshwake when the lead is low, keep the Warden Seal for a
+  dangerous target; RUN from registered species; heal at Mender Ash (23,12) from `(22,12)` right
+  when the lead is low (poison costs 18 a turn), faints, or is poisoned; restock at Osric's stall in
+  Bellwether when orbs drop below ~8. Ashgate is a second new-species patch; Krakenet #45 still
+  open in Highfen. Open aims: Raise a partner to Lv.100, Beat every trainer (11/84), Complete the
+  field guide (33/151).
 
 ## Pass 74 — HAND Long Road sitting on installed 0.76.295.0 (30m41s; Foundry Yard west patch: Obsidrake, Slagmaw (Warden Seal), Glacierine, Charhide and Capacitoad new; 4 heals; guide 26→31/151, seen 41→44, ₽48591)
 
