@@ -12459,17 +12459,18 @@ const ROUTE_HAND: Record<string, RouteHandSpec> = {
   Cloudpup: { kind: 'cloudpup', rx: 15, ry: 12, top: 26, mark: 'dots' },
   // 0.76.76: The Foundry Yard, by encounter weight.
   Slagmaw: { kind: 'slagmaw', rx: 18, ry: 13, top: 30, mark: 'crack' },
-  Charhide: { kind: 'charhide', rx: 17, ry: 11, top: 34, mark: 'crack' },
+  // 0.76.296: Charhide, Cinderpup and Nightwarden have no route row. Their rows drew the generic
+  // route row first (routeOne, in its default green), so their own plans (charhideShell, wolfCinder,
+  // nightwardenHood) never ran. A sprite with a plan of its own must not hold a route row.
   Ashwarden: { kind: 'warden', rx: 12, ry: 14, top: 18, mark: 'rings' },
   Wickling: { kind: 'candle', rx: 10, ry: 14, top: 22, mark: 'bolt' },
-  Cinderpup: { kind: 'emberpup', rx: 14, ry: 10, top: 34, mark: 'claws' },
   Kindlet: { kind: 'sticks', rx: 12, ry: 13, top: 26, mark: 'bolt' },
   Charco: { kind: 'charco', rx: 9, ry: 20, top: 20, mark: 'crack' },
   // 0.76.77: the rest of The Foundry Yard.
   Glacierine: { kind: 'glacierine', rx: 13, ry: 13, top: 28, mark: 'crack' },
   Rimecolossus: { kind: 'rimecolossus', rx: 15, ry: 22, top: 10, mark: 'rings' },
   Umbrawraith: { kind: 'umbrawraith', rx: 17, ry: 10, top: 32, mark: 'rings' },
-  Nightwarden: { kind: 'nightwarden', rx: 13, ry: 15, top: 20, mark: 'rings' },
+  // 0.76.296: Nightwarden's route row is removed (see Charhide above); nightwardenHood draws it.
   // 0.76.78: The Ashgate, first six by encounter weight.
   Staticub: { kind: 'staticub', rx: 14, ry: 11, top: 32, mark: 'bolt' },
   Pylonlet: { kind: 'pylonlet', rx: 11, ry: 15, top: 22, mark: 'rings' },
@@ -18114,8 +18115,10 @@ function nightwardenHood(ctx: Ctx): void {
       for (let yy2 = 0; yy2 < 5; yy2++) put(g, x0 - 1, y0 + yy2, mix(p.dark, INK, 0.5));
     }
   }
-  // Three lit cracks between the plates: the light the coat cannot hold in.
-  for (const [cx2, cy2, k] of [[27, cy + 20, 1], [35, cy + 24, -1], [31, cy + 31, 1]] as [number, number, number][]) {
+  // Three lit cracks between the plates: the light the coat cannot hold in. The lowest crack ends above
+  // the hem on every breath frame: at cy + 31 its last pixel sat on row 61 on the raised frame, 2 px
+  // under the hem, and the smoke ground-line check counted it as foot travel (0.76.296).
+  for (const [cx2, cy2, k] of [[27, cy + 20, 1], [35, cy + 24, -1], [31, cy + 28, 1]] as [number, number, number][]) {
     put(g, cx2, cy2, glow);
     put(g, cx2 + k, cy2 + 1, glow);
     put(g, cx2, cy2 + 2, glow);

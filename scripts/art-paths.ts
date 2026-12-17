@@ -104,6 +104,56 @@ for (const r of plan) {
   }
 }
 
+// 0.76.296: a route row can shadow a plan just as a picture can. `creatureGrid` reads
+// `handSpec = ROUTE_HAND[name]` before the name branches and the line sets, so a species that still
+// holds a ROUTE_HAND row is drawn by the generic route row (`routeOne`) and its own plan never runs.
+// Charhide, Cinderpup and Nightwarden were drawn that way: the generic row's default green instead of
+// `charhideShell`, `wolfCinder` and `nightwardenHood`. Fail on any row that still shadows a plan.
+const artText = src.split(/\r?\n/);
+{
+  const routeAt = artText.findIndex((l) => l.startsWith('const ROUTE_HAND: Record<string, RouteHandSpec> = {'));
+  const routeKeys = new Set<string>();
+  if (routeAt < 0) issues.push('ROUTE_HAND declaration not found');
+  else {
+    for (let i = routeAt + 1; i < artText.length && artText[i] !== '};'; i += 1) {
+      const m = artText[i].match(/^ {2}([A-Za-z0-9]+): \{/);
+      if (m) routeKeys.add(m[1]);
+    }
+  }
+  const setMembers = (setName: string): string[] => {
+    const m = src.match(new RegExp(`const ${setName} = new Set\\(\\[([\\s\\S]*?)\\]\\)`));
+    return m ? [...m[1].matchAll(/'([A-Za-z0-9]+)'/g)].map((x) => x[1]) : [];
+  };
+  const gridAt = artText.findIndex((l) => l.startsWith('export function creatureGrid'));
+  const handAt = artText.findIndex((l, i) => i > gridAt && l.trim().startsWith('const handSpec ='));
+  const faceAt = artText.findIndex((l, i) => i > gridAt && l.startsWith('const FACE_PASS'));
+  const gridText = artText.slice(gridAt, faceAt > gridAt ? faceAt : gridAt + 600).join('\n');
+  const forced = new Set([...gridText.matchAll(/species\.name === '([A-Za-z0-9]+)' && activeMode\(\) !== 'old'/g)].map((m) => m[1]));
+  const handText = artText.slice(handAt, handAt + 4).join('\n');
+  const handSets = new Set<string>();
+  for (const m of handText.matchAll(/([A-Z_]+)\.has\(species\.name\)/g)) {
+    for (const n of setMembers(m[1])) handSets.add(n);
+  }
+  const familySets = new Map<string, string[]>();
+  for (const m of gridText.matchAll(/([A-Z_]+_LINE)\.has\(species\.name\)/g)) {
+    if (!familySets.has(m[1])) familySets.set(m[1], setMembers(m[1]));
+  }
+  for (const name of routeKeys) {
+    if (!names.has(name)) continue;
+    if ((hasGenerated(name) && !SKIP_GENERATED.has(name)) || forced.has(name) || handSets.has(name)) continue;
+    const planFn = planned.get(name);
+    if (planFn) {
+      issues.push(`ROUTE_HAND: ${name} has route row so the generic route row draws first; its plan ${planFn} never runs`);
+      continue;
+    }
+    for (const [setName, members] of familySets) {
+      if (members.includes(name)) {
+        issues.push(`ROUTE_HAND: ${name} has route row so the generic route row draws first; its line plan ${setName} never runs`);
+      }
+    }
+  }
+}
+
 const md = [
   `# Which path draws each sprite — ${version}`,
   '',
