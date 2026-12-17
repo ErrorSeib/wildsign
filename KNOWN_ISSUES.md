@@ -123,6 +123,13 @@ player is standing; it does not draw terrain inside a stretch, unopened
 interiors, or trainers still standing on a route. The Alder/Millrace water seam
 does not appear on it at all.
 
+**KI-020 — A few outdoor seam corners still show a strip of empty grid.**
+The camera clamps against the union of the maps that touch the frame, and where two maps are offset (Cairn Hollow
+against Slagmoor, the Slagmoor road corners, the gap between the Foundry Yard's bottom row and Ashgate) no camera
+can fill the 21 x 16 tile frame: the frame shows a strip of the dark dotted background there (Foundry Yard (14,15)
+shows a six-row band; the other zones have similar corners). Pass 82 fixed the camera sliding off the player on the
+Foundry Yard west rows and left these corners as they were.
+
 ## Resolved (kept for reference)
 
 - The post-credits journal did not plainly introduce the Long Road, Sable's rematch ladder, ordinary trainer

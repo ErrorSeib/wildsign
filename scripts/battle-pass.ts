@@ -371,8 +371,11 @@ check('every move label is unique', moveNames.size === allMoves.length, `${moveN
 
 // --- public turn-taking: player PP gate and AI PP depletion -----------------
 {
-  const handle = battleFor('Spriglet', ['spore_cloud']);
+  // 0.76.259: a spent card is refused while another move still holds PP; with
+  // every move spent the card falls back to Struggle so the fight can end.
+  const handle = battleFor('Spriglet', ['spore_cloud', 'focus']);
   handle.player.pp.spore_cloud = 1;
+  handle.player.pp.focus = 1;
   handle.game.battle!.phase = 'choose';
   handle.game.useBattleMove(0);
   check('player move spends its last PP', handle.player.pp.spore_cloud === 0);
@@ -382,6 +385,19 @@ check('every move label is unique', moveNames.size === allMoves.length, `${moveN
   check(
     'a zero-PP move is refused and logs nothing',
     handle.player.pp.spore_cloud === 0 && handle.game.battle!.log.length === logBefore,
+  );
+}
+{
+  const handle = battleFor('Spriglet', ['spore_cloud']);
+  handle.player.pp.spore_cloud = 0;
+  handle.game.battle!.phase = 'choose';
+  const logBefore = handle.game.battle!.log.length;
+  handle.game.useBattleMove(0);
+  check(
+    'a spent move with no PP left anywhere falls back to Struggle',
+    handle.game.battle!.log.length > logBefore &&
+      handle.game.battle!.log.slice(logBefore).some((line) => /Struggle/i.test(line)),
+    handle.game.battle!.log.slice(logBefore).join(' | '),
   );
 }
 {

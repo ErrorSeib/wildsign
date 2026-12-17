@@ -411,3 +411,58 @@ play all true, nine 27.8s ten 64.3s eleven 14.0s); motion 0 (`motion audit: 155 
 0.76.296.0; desktop and Start menu shortcuts unchanged; installed `app.asar` 0.76.296 with entry bundle
 `dist/assets/index-uRA5yds3.js` 2,726,554 B sha256 `c68aa1b9...3ef333b` equal to the repo `dist` entry. Release
 folder `WildsignData` removed. Pass 79 not started.
+
+### Entry 79 - 0.76.297: Pass 82 - overworld camera no longer slides off the player; RUN odds pinned
+
+Pass 82. Two items: the view offset seen by hand in Passes 80 and 81 on installed 0.76.296.0, and a check of RUN's
+real chance.
+
+**The offset.** `cameraFor()` in `src/ui/camera.ts` clamps the camera against the union of every outdoor zone that
+touches the frame, and `visible()` counted a zone that merely touched it (inclusive comparisons on all four sides).
+The Slagmoor shelf (world 30,-42, 30x18) touches the Foundry Yard frame by 0.8 of a row when the player stands on
+the yard's west half from row 10 down. Its west edge (30) entered the union, the clamp bounds became [30, 90] x
+[-60, -24] and the camera returned the unclamped centre: (54,-57) at (4,10), (54,-56) at (4,11), (59,-57) at
+(9,10). The yard was drawn six tiles to the right with empty grid on the left and below, the player sprite at the
+frame centre (660,340) instead of its tile (360,410) - the Pass 80 frames. In Pass 81 the grind loop crossed row
+10 on the west patch, so the offset came and went with the player's row and cleared when a battle ended on row 9
+(Monolith GOT AWAY at (5,9), 12:53:03). The view remounting after a battle was a coincidence of position, not the
+cause. `visible()` now counts a zone only when it covers at least one full tile of the frame in both directions.
+Foundry Yard (4,10) -> (60,-60), (4,11) -> (60,-60), (28,14) -> (68.59,-60) (was (68.59,-53)); the south rows no
+longer pan into the gap below the yard. Probe: `.perf-play/probe-inv.ts` (old vs new over all 6944 standable
+outdoor tiles: frames with empty grid 1393 -> 1136, Foundry Yard 67 -> 1, seam crossings unchanged at 0 jumps).
+The one Foundry tile left is (14,15), the gap below the yard; recorded as KI-020 with the other seam corners.
+
+**RUN odds.** `flee()` in `src/game/store.ts`: wild battles only, `devicesLeft() === 0 || Math.random() < 0.8` ->
+80% escape, 20% failure while any device is left, 100% with an empty bag, never from a trainer fight. No speed,
+level or species factor. Pass 81's 10 failures in 25 RUNs is a 2.7% tail of the 20% roll. No balance change; a
+smoke check now pins the roll boundary.
+
+**Tests:** smoke 976 (three new checks: the Foundry Yard west rows keep the camera on the player - fails on the old
+`visible()` with 51 frames of empty grid; the outdoor camera always keeps the player in the frame; RUN fails
+exactly one roll in five while a device is left).
+
+**Two red gates on main, fixed in the same pass.** The first gate run failed `battle:pass` (3991/3992) and
+`play:trainers`; both failed the same way on clean HEAD without this pass's changes. `battle:pass`: "a zero-PP move
+is refused and logs nothing" predates the 0.76.259 rule that a spent card with no PP left anywhere falls back to
+Struggle; the test now uses two moves (a spent card is refused while another holds PP) and a second check pins the
+Struggle fallback. `play:trainers`: "beat every trainer (54)" left `orla,hollis` unbeaten; both stand behind Orla's
+count chain (giver and helper) and the bot never walked its `mill_rows` spot, so the chain was never claimed and
+`talkTo` kept answering with the chain. The trainer sweep now completes a side chain that gates an unbeaten trainer
+(brief the giver, take the helper's word, walk the spot, claim) before it fights. No game rule changed.
+
+**Gates (one run, 13:47:03-13:54:14 UTC; HTTP 200 before gates, HTTP 000 after stop, port free):** tsc 0; test 0
+(smoke 976; content 155 species / 84 families; act 1691/1691; collision 10123 steps / 39 zones / 217 objects; gate
+parity 10; changelog 390 versions newest 0.76.297); battle:pass 0 (3993/3993); play 0 (complete); play:trainers 0
+(complete); test:text 0 (216 screens, 4x3 matrix, 0 failing); build 0; playwright 0 (2 passed). Log
+`.perf-play/pass82-gates.log`.
+
+**Release and hand check.** `npm run package:win` exit 0: Setup 122,798,805 B sha256 `71775b0a...61df`, Portable
+111,813,316 B sha256 `8fb6b474...a70bf`, copied with README to `C:/work/release/0.76.297-release/` and Desktop
+`Wildsign release 0.76.297` (hashes matched; the 0.76.296 desktop folder deleted, its copies stay in
+`C:/work/release/0.76.296-release/`). Installer exit 0 over `pass64-installed` -> 0.76.297.0; desktop and Start
+menu shortcuts -> `pass64-installed/Wildsign.exe`; installed `app.asar` entry bundle `dist/assets/index-CM_Xf_wE.js`
+sha256 `d9fa9661...77b6` == repo `dist` entry. Hand check on the installed build (no Long Road play): Continue ->
+Foundry Yard (24,12) view normal; walked the west grass (3 wild battles, RUN -> GOT AWAY each first try) to (1,12)
+on the old-fault rows: west border at the frame's left edge, ground filling the frame, no empty grid, no offset
+(`shots/ux/pass82-hand-1-10.png`). Save `000239.log` (1,12) down, full HP, Field Orb 12, Salve 12, P49835; clean
+close. The leveldb save file lags plain steps by 30-60 s (seen again during the hand check).

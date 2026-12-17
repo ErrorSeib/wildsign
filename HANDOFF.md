@@ -1,52 +1,66 @@
 # Handoff
 
-Updated 2026-12-17 (main v0.76.296 + Pass 81 record; **Pass 81 HAND Long Road sitting done on installed
-0.76.296.0.** 36m06s wall clock. Bought 15 Field Orbs at Osric's stall in Bellwether (P900). Caught BOTH
-remaining Foundry Yard species: #143 Thundershrike Lv43 (1 Field Orb after Spore Cloud) and #146 Arcwyrm Lv45
-(2 Field Orbs after Spore Cloud). Guide 40 -> 42/151, caught 44 -> 46, seen 54 -> 55, P50127 -> 49835.
-**Bag: Field Orb 12, Salve 12.** 1 heal, 2 faints, no code change. Game closed clean 12:55:47Z. Save
-`000233.log` 12:54:09: Foundry Yard (24,12) left, hp [144,144,157,144,202,126], no status. **Foundry Yard is
-complete: all its species are caught.** View offset anomaly again 12:22:41-12:53:06 (~30 min), cleared after
-a battle end; no save effect. Next: pick the next zone with missing species (guide 42/151).**
+Updated 2026-12-17 (main v0.76.297 + Pass 82 record; **Pass 82: the overworld camera fault of Passes 80/81 is found
+and fixed; RUN's 80% chance is pinned by a test; two red gates fixed; 0.76.297 packaged, installed and hand checked;
+no Long Road play.**)
 
-## Art check 0.76.296 — a route row shadowed three plans (no play, no Pass 79)
+## Camera fix 0.76.297 — the overworld view no longer slides off the player (Pass 82)
 
-- **Fault:** `creatureGrid()` read `handSpec = ROUTE_HAND[species.name]` before the per-name plan branches
-  and the line plans, so Charhide, Cinderpup and Nightwarden drew `routeOne` (generic route body in the
-  default green `#5aa03c` ramp) and `charhideShell`, `wolfCinder` (WOLF_LINE) and `nightwardenHood` never
-  ran. Fixed by deleting the three `ROUTE_HAND` rows. `art:paths` now fails on any route row that shadows a
-  plan (failed on Charhide, Cinderpup, Nightwarden before the fix, exit 0 after: 50 pre-drawn, 105 plan, 50
-  hidden plans, 155 species checked). The 0.76.278 Charhide sweep edit had landed in the dead `charhideShell`.
-- **Build check:** desktop and Start menu shortcuts -> `C:/work/release/pass64-installed/Wildsign.exe`
-  (0.76.295.0 before this release); desktop `Wildsign release 0.76.288..295` and
-  `C:/work/release/0.76.288-release..295-release` exes match their folder versions and no shortcut uses them;
-  installed `app.asar` bundle `index-CfK6wFhF.js` sha256 `334d503a...8b37` == repo `dist` of HEAD `100e972`.
-  All creature views go through `CreatureSprite` -> `creatureGrid`; focus loss cannot change art. 50 species
-  draw from the pre-drawn intake pictures, 105 from code (64 hand-drawn sets, 18 forced, 23 name/line plans,
-  before the fix 3 of the 23 were the route row).
-- **Desktop art PNGs (43, none deleted):** render sheets `Wildsign all creatures.png` (Dec 13 11:04, rendered
-  before the 0.76.269-278 redraws), `Wildsign art check.png` (0.76.274), `Wildsign creature check.png`
-  (0.76.278), `Wildsign people check.png`, `Wildsign props check.png`; 38 gameplay capture sheets
-  (`Wildsign long road hand 1-19`, `Wildsign hand run 1-4`, `Wildsign first hour.png` and so on), the latest
-  from installed 0.76.295. Desktop folder `Wildsign starter evolutions` holds six owner JPGs.
-- **Release:** `0.76.296`; eight gates PASS in one run on fresh `127.0.0.1:3000` (02:51:22-03:03:46 UTC;
-  HTTP 200 before gates and before perf:budget; HTTP 000 after stop; port free): tsc 0; npm test 0 (smoke 973;
-  content 155 species / 84 families; act 1691/1691; collision 10123 steps / 39 zones / 217 objects; gate parity
-  10; changelog 389 newest 0.76.296); build 0; art:audit 0 (silhouette median 0.352, worst Marlbug 0.310, 0
-  pairs under 0.30; people 137 of 137; props 27 of 27; paths 50 pre-drawn, 105 plan, 155 checked); art:pose 0;
-  art:sheet 0; perf:budget 0 (fog PASS; hand play all true, nine 27.8s ten 64.3s eleven 14.0s); art:motion 0
-  (worst 0.853 Spriglet vs Fluffin walk f0, no collisions). One rerun: the first run failed smoke on
-  Nightwarden's stray crack pixel (fixed, see above). Log `.perf-play/art296-gates.log`; status
-  `.perf-play/art296-gates-status.txt`. Feature `6cb72fc` merged `--no-ff` to main `8bac41d`, pushed.
-  `npm run package:win` exit 0: Setup 122,798,911 B sha256 `e93f9e3a...a50b17`; Portable 111,790,914 B
-  sha256 `0c316470...14a89`; copied with README to `C:/work/release/0.76.296-release/` and Desktop
-  `Wildsign release 0.76.296`; hashes matched. Portable launched (window `Wildsign` after 18 s unpack;
-  installer-script 15 s wait was too short for a first launch); installer exit 0 over `pass64-installed` ->
-  **0.76.296.0**; desktop and Start menu shortcuts unchanged (`pass64-installed`); installed `app.asar`
-  0.76.296, entry bundle `dist/assets/index-uRA5yds3.js` 2,726,554 B sha256 `c68aa1b9...3ef333b` == repo
-  `dist` entry. Release folder `WildsignData` removed.
-- **Stop state:** after Pass 78 the game closed 02:10:05Z with nothing saved since `000169.log` 01:59:08; no
-  Wildsign process runs at check time.
+- **Fault (Passes 80/81, installed 0.76.296.0):** `cameraFor()` in `src/ui/camera.ts` clamps the camera against
+  the union of every outdoor zone that touches the frame, and `visible()` counted a zone that merely touched it
+  (inclusive comparisons on all four sides). The Slagmoor shelf (world 30,-42, 30x18) touches the Foundry Yard
+  frame by 0.8 of a row when the player stands on the yard's west half from row 10 down. Its west edge (30)
+  entered the union, the clamp became [30, 90] x [-60, -24] and the camera returned the unclamped centre:
+  (54,-57) at (4,10), (54,-56) at (4,11), (59,-57) at (9,10). The yard was drawn six tiles to the right with
+  empty grid on the left and below, the player sprite at the frame centre (660,340) instead of its tile
+  (360,410). Pass 81's offset came and went with the player's row and cleared after a battle ended on row 9
+  (Monolith GOT AWAY at (5,9), 12:53:03): the battle remount was a coincidence of position, not the cause.
+- **Fix:** `visible()` counts a zone only when it covers at least one full tile of the frame in both directions.
+  Foundry Yard (4,10) -> camera (60,-60) (was (54,-57)); (4,11) -> (60,-60) (was (54,-56)); (28,14) ->
+  (68.59,-60) (was (68.59,-53)); the south rows no longer pan into the gap below the yard. No balance, art,
+  zone, save or layout change. Probe `.perf-play/probe-inv.ts`: old vs new over all 6944 standable outdoor
+  tiles, frames with empty grid 1393 -> 1136, Foundry Yard 67 -> 1, seam crossings 0 jumps both. The one
+  Foundry tile left is (14,15), the gap below the yard; recorded as KI-020 with the other seam corners.
+- **Engine proof:** `scripts/smoke.ts` three new checks: "the Foundry Yard west rows keep the camera on the
+  player" (fails on the old `visible()`: 51 frames with empty grid, first `foundry_yard(1,10) cam 51.0,-57.0
+  171 cells`; passes after the fix), "the outdoor camera always keeps the player in the frame" (all 6944
+  standable outdoor tiles) and "RUN fails exactly one roll in five while a device is left" (`Math.random`
+  stubbed at 0.79 escape, 0.80 fail, 0.99 with an empty bag escape). Smoke = 976 checks.
+- **RUN odds:** `flee()` in `src/game/store.ts`: wild battles only, `devicesLeft() === 0 || Math.random() < 0.8`
+  -> 80% escape / 20% fail while any device is left, 100% with an empty bag, never from a trainer fight; no
+  speed, level or species factor. Pass 81's 10 failures in 25 RUNs is a 2.7% tail. No balance change.
+- **Two red gates on main before this pass, fixed in the same pass:** `battle:pass` "a zero-PP move is refused
+  and logs nothing" predated the 0.76.259 Struggle fallback; it now checks a spent card while another move
+  holds PP and adds "a spent move with no PP left anywhere falls back to Struggle" (3993/3993).
+  `play:trainers` "beat every trainer (54)" left `orla,hollis` unbeaten (both behind Orla's count chain); the
+  trainer sweep now completes a side chain that gates an unbeaten trainer (giver, helper word, walk spot,
+  claim) before it fights. No game rule changed.
+- **Gates (one run, 13:47:03-13:54:14 UTC; HTTP 200 before, 000 after stop, port free):** tsc 0; test 0 (smoke
+  976; content 155 species / 84 families; act 1691/1691; collision 10123 steps / 39 zones / 217 objects; gate
+  parity 10; changelog 390 versions newest 0.76.297); battle:pass 0 (3993/3993); play 0 (complete);
+  play:trainers 0 (complete); test:text 0 (216 screens, 4x3 matrix, 0 failing); build 0; playwright 0 (2
+  passed). Log `.perf-play/pass82-gates.log`; status `.perf-play/pass82-gates-status.txt`.
+- **Release 0.76.297:** `npm run package:win` exit 0 (`.perf-play/pass82-package.log`): Setup 122,798,805 B
+  sha256 `71775b0a...61df`; Portable 111,813,316 B sha256 `8fb6b474...a70bf`; zip 154,849,636 B. Copied with
+  README to `C:/work/release/0.76.297-release/` and Desktop `Wildsign release 0.76.297`; hashes matched.
+  Desktop `Wildsign release 0.76.296` deleted (its copies stay in `C:/work/release/0.76.296-release/`).
+  Portable launched (window `Wildsign`); installer exit 0 over `pass64-installed` -> **0.76.297.0**; desktop
+  and Start menu shortcuts -> `C:/work/release/pass64-installed/Wildsign.exe`. Installed `app.asar` entry
+  bundle `dist/assets/index-CM_Xf_wE.js` 2,726,602 B sha256
+  `d9fa9661752a5581ed6c317f91bf76e33ab2d1b07807927af625a1f1cfff77b6` == repo `dist` entry.
+- **Hand check on installed 0.76.297.0 (no Long Road play):** launched `pass64-installed/Wildsign.exe` (pid 5524,
+  hwnd 14091002), title `pass82-title.png`, click CONTINUE (380,585): Foundry Yard (24,12), view normal
+  `pass82-continue.png`. Walked LEFT along row 12
+  and into the west grass: Wild Arcwyrm Lv44 battle -> RUN -> GOT AWAY -> CONTINUE, view normal
+  `pass82-gotaway-4-10.png`; Wild Loamling Lv44 -> RUN -> GOT AWAY; Wild Slagmaw Lv44 -> RUN -> GOT AWAY (3
+  for 3 first try, no damage, no orb, no catch). Walked to the west wall: stood at Foundry Yard **(1,12)
+  facing down** (the old-fault rows), frame `pass82-hand-1-10.png`: the yard's west border (trees) at the
+  frame's left edge, ground filling the whole frame, no empty grid, no offset, player at the west edge. Save
+  `000239.log`: foundry_yard (1,12) down, hp [144,144,157,144,202,126], Field Orb 12, Salve 12, P49835, caught
+  46, seen 55. Clean close (CloseMainWindow); no Wildsign process runs at check time; port 3000 free. Note: the
+  leveldb save file lags plain steps by 30-60 s (as in Pass 80). Frames `shots/ux/pass82-*.png`.
+- **Stop state:** same save `000239.log`: Foundry Yard (1,12) down, no battle, full HP, Field Orb 12, Salve 12,
+  P49835. Next: pick the next zone with missing species (guide 42/151) as in Pass 81's note below.
 
 Pass 81's record is below; Pass 80's follows it. Read `AGENTS.md` first, then `ROADMAP.md`.
 ## Pass 81 — HAND Long Road sitting on installed 0.76.296.0 (36m06s; Bellwether shop 15 Field Orbs at 60 each; Foundry Yard west grass: 2 NEW caught — #143 Thundershrike Lv43 and #146 Arcwyrm Lv45; guide 40 -> 42/151, caught 44 -> 46, seen 54 -> 55, P50127 -> 49227 -> 49835; 1 heal, 2 faints; bag Field Orb 12, Salve 12; view offset 12:22:41-12:53:06; no code change, no gates)

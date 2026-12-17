@@ -16,6 +16,7 @@ import {
   WALKABLE,
   blockedAt,
   propAt,
+  standableAt,
   tileAt,
   trainerClassOf,
   AUTHORED_ZONES,
@@ -2402,6 +2403,61 @@ check('start position walkable', WALKABLE.has(ZONES[START_ZONE].tiles[START_POS.
     `${crossings} crossings, ${snaps.length} snaps${snaps.length ? `: ${snaps.slice(0, 3).join(', ')}` : ''}`,
   );
 
+  // Pass 80/81: on the Foundry Yard's west rows the camera slid six tiles off
+  // the player and drew the yard out of place with empty grid beside it until a
+  // battle remounted the view. A zone that only brushed the frame corner
+  // (Slagmoor touches it by 0.8 of a row) widened the clamp's bounds. The frame
+  // must always hold the player and sit on outdoor map.
+  const empties: string[] = [];
+  const strayed: string[] = [];
+  const owned = (wx: number, wy: number) =>
+    outdoor.some(
+      (z) =>
+        wx >= z.world!.x &&
+        wx < z.world!.x + z.tiles[0].length &&
+        wy >= z.world!.y &&
+        wy < z.world!.y + z.tiles.length,
+    );
+  let watched = 0;
+  for (const zone of outdoor) {
+    for (let y = 0; y < zone.tiles.length; y++) {
+      for (let x = 0; x < zone.tiles[0].length; x++) {
+        if (!standableAt(zone, x, y)) continue;
+        const cam = cameraFor(zone, x, y, WORLD_VIEW_W, WORLD_VIEW_H);
+        const sx = zone.world!.x + x - cam.camX;
+        const sy = zone.world!.y + y - cam.camY;
+        watched++;
+        if (sx < 0 || sx >= WORLD_VIEW_W || sy < 0 || sy >= WORLD_VIEW_H) {
+          strayed.push(`${zone.id}(${x},${y}) screen ${sx.toFixed(1)},${sy.toFixed(1)}`);
+        }
+        // The rows the pass saw: the Foundry Yard's west half from row 10 down
+        // and the south-east corner. The seam corners of older zones where no
+        // camera can fill the frame are recorded in KNOWN_ISSUES.md (KI-030).
+        const pinned = zone.id === 'foundry_yard' && ((x <= 10 && y >= 10) || (x >= 27 && y >= 13));
+        if (!pinned) continue;
+        let empty = 0;
+        for (let cy = Math.floor(cam.camY); cy <= Math.floor(cam.camY + WORLD_VIEW_H); cy++) {
+          for (let cx = Math.floor(cam.camX); cx <= Math.floor(cam.camX + WORLD_VIEW_W); cx++) {
+            if (!owned(cx, cy)) empty++;
+          }
+        }
+        if (empty > 0) {
+          empties.push(`${zone.id}(${x},${y}) cam ${cam.camX.toFixed(1)},${cam.camY.toFixed(1)} ${empty} cells`);
+        }
+      }
+    }
+  }
+  check(
+    'the outdoor camera always keeps the player in the frame',
+    watched > 0 && strayed.length === 0,
+    `${watched} tiles, ${strayed.length} off frame${strayed.length ? `: ${strayed.slice(0, 3).join(', ')}` : ''}`,
+  );
+  check(
+    'the Foundry Yard west rows keep the camera on the player',
+    empties.length === 0,
+    `${empties.length} frames with empty grid${empties.length ? `: ${empties.slice(0, 3).join(', ')}` : ''}`,
+  );
+
   check(
     'outdoor zone edges read their neighbour instead of dropping to zero',
     edges > 0 && phantoms.length === 0,
@@ -2698,6 +2754,44 @@ check(
   }
   while (game.dialog) game.advanceDialog();
   check('a player with no devices gets away and the fight ends', !!game.battle && game.battle.phase === 'over', `phase ${game.battle?.phase} queue ${game.battle?.queue?.length} result ${(game as unknown as { lastResult?: string }).lastResult}`);
+}
+
+// --- RUN fails exactly one roll in five while a device is left ----------------
+{
+  const realRandom = Math.random;
+  const fleeOnce = (roll: number, bag: Record<string, number>) => {
+    game.newGame({ name: 'Runner' });
+    prefs.set({ battleSpeed: 4 });
+    game.s.party = [makeCreature(speciesByName('Spriglet').id, 40)];
+    game.s.bag = bag;
+    game.doWarp('millrace_path', 15, 1);
+    game.startWildBattle();
+    while (game.dialog) game.advanceDialog();
+    if (game.battle) game.battle.phase = 'choose';
+    Math.random = () => roll;
+    game.flee();
+    Math.random = realRandom;
+    // Drain the exchange: an escape ends the fight, a failed one lets the foe strike.
+    for (let i = 0; i < 12; i += 1) {
+      while (game.dialog) game.advanceDialog();
+      if (!game.battle || game.battle.phase !== 'busy') break;
+      game.skipBattleLine();
+    }
+    while (game.dialog) game.advanceDialog();
+    return game.battle;
+  };
+  const slip = fleeOnce(0.79, { field_orb: 1 });
+  const stuck = fleeOnce(0.8, { field_orb: 1 });
+  const bare = fleeOnce(0.99, {});
+  check(
+    'RUN fails exactly one roll in five while a device is left',
+    slip?.over?.result === 'run' &&
+      !!stuck &&
+      stuck.phase !== 'over' &&
+      !stuck.over &&
+      bare?.over?.result === 'run',
+    `roll 0.79 -> ${slip?.over?.result ?? slip?.phase}; roll 0.80 -> ${stuck?.over?.result ?? stuck?.phase}; empty bag -> ${bare?.over?.result ?? bare?.phase}`,
+  );
 }
 
 // --- 0.76.260: a rematch starts from the party's own level -------------------

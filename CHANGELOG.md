@@ -1,3 +1,39 @@
+## [0.76.297] — Pass 82: the overworld camera no longer slides off the player
+
+### Fixed
+- **The overworld camera no longer slides off the player when a map only brushes the frame corner.**
+  `cameraFor()` (`src/ui/camera.ts`) builds its pan limits from the union of every outdoor zone that touches the
+  frame, and `visible()` counted a zone that merely touched it. The Slagmoor shelf (world 30,-42, 30x18) touches
+  the Foundry Yard frame by 0.8 of a row when the player stands on the yard's west half from row 10 down, so the
+  union's west edge fell from 60 to 30 and the camera dropped its clamp: it returned the unclamped centre
+  (54,-57 at (4,10)) and drew the yard six tiles to the right with empty grid on the left and below. `visible()`
+  now counts a zone only when it covers at least one full tile of the frame in both directions. Foundry Yard
+  (4,10) -> camera (60,-60) (was (54,-57)); (4,11) -> (60,-60) (was (54,-56)); (28,14) -> (68.59,-60) (was
+  (68.59,-53)); the south rows no longer pan into the gap below the yard. No balance, art, zone, save or layout
+  change.
+- **RUN's chance is unchanged and is now pinned by a test.** `flee()` (`src/game/store.ts`) escapes on
+  `devicesLeft() === 0 || Math.random() < 0.8`: 80% escape and 20% failure while any device is left, 100% with an
+  empty bag, and never from a trainer fight. There is no speed, level or species factor. Pass 81's 10 failures in
+  25 RUNs is a 2.7% tail of the 20% roll, not a code fault.
+- **Two gates were red on main before this pass and are fixed.** `battle:pass` failed on "a zero-PP move is
+  refused and logs nothing": the test predates the 0.76.259 rule that a spent card with no PP left anywhere falls
+  back to Struggle, so it now checks a spent card while another move still holds PP (refused, no log) and adds "a
+  spent move with no PP left anywhere falls back to Struggle" (3993/3993). `play:trainers` failed on "beat every
+  trainer (54)" with `orla,hollis` unbeaten: both stand behind Orla's count chain, and the bot never walked its
+  spot. The trainer sweep now completes a side chain that gates an unbeaten trainer (brief the giver, take the
+  helper's word, walk the spot, claim) before it fights them. No game rule changed.
+
+### Checked
+- **Engine test (`scripts/smoke.ts`):** the new check "the Foundry Yard west rows keep the camera on the player"
+  fails on the old `visible()` (51 frames with empty grid, first `foundry_yard(1,10) cam 51.0,-57.0 171 cells`)
+  and passes after the fix; the new check "the outdoor camera always keeps the player in the frame" covers all
+  6944 standable outdoor tiles; the new check "RUN fails exactly one roll in five while a device is left" stubs
+  `Math.random` at 0.79 (escape), 0.80 (foe strikes, fight stays) and 0.99 with an empty bag (escape).
+- **Gates (one run, 13:47:03-13:54:14 UTC):** tsc 0; test 0 (smoke 976; content 155 species / 84 families; act
+  1691/1691; collision 10123 steps / 39 zones / 217 objects; gate parity 10; changelog 390 versions newest
+  0.76.297); battle:pass 0 (3993/3993); play 0 (complete); play:trainers 0 (complete); test:text 0 (216 screens,
+  4x3 matrix, 0 failing); build 0; playwright 0 (2 passed).
+
 ## [0.76.296] — Art check: three creatures were drawn by the generic route row
 
 ### Fixed

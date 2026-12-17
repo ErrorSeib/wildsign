@@ -19,6 +19,7 @@ import { effectiveness } from '../src/game/types';
 import { ITEMS } from '../src/game/items';
 import { KEEPERS, SPECIES } from '../src/game/creatures';
 import { localBossLevel } from '../src/game/levels';
+import { SIDE_QUESTS } from '../src/game/sidequest';
 
 // --- browser stubs, installed before the store module loads -------------------
 const mem = new Map<string, string>();
@@ -621,6 +622,20 @@ async function goTo(goal: (p: Pos) => boolean, label: string, fightOpts: FightOp
 
 const goToZone = (zone: string, label: string) => goTo((p) => p.zone === zone, label);
 
+/** Stand on a chain's walk spot; the arrival line opens a dialog on the tile. */
+async function walkSpot(zone: string, spotId: string): Promise<void> {
+  await goToZone(zone, `the ${spotId} spot`);
+  const spot = (ZONES[zone].spots ?? []).find((s) => s.id === spotId);
+  if (!spot) throw new Error(`no spot ${spotId} in ${zone}`);
+  try {
+    await goTo((p) => p.zone === zone && p.x === spot.x && p.y === spot.y, spotId);
+  } catch (err) {
+    // The arrival line opens a dialog on the spot; that is the step finishing.
+    if (!game.dialog) throw err;
+  }
+  await drainDialogs();
+}
+
 async function standNextTo(obj: Interactable, fightOpts: FightOpts = {}): Promise<void> {
   const cands: { p: Pos; face: Dir }[] = [];
   for (const dir of ['up', 'down', 'left', 'right'] as Dir[]) {
@@ -1111,6 +1126,30 @@ async function main(): Promise<void> {
         .filter((o) => o.kind === 'trainer' && o.trainer)
         .map((o) => ({ zone: z.id, id: o.id, key: o.trainer!.id })),
     );
+    // A side chain gates its giver and helper trainers: Orla and Hollis in
+    // Millrace Path stand behind Orla's count. Brief the giver, take the
+    // helper's word, walk the spot and claim, so the sweep below can fight them.
+    const people = Object.values(ZONES).flatMap((z) => z.objects.map((o) => ({ zone: z.id, o })));
+    for (const q of SIDE_QUESTS) {
+      if (game.s.flags[q.claimedFlag]) continue;
+      const giver = people.find((e) => e.zone === q.zone && e.o.id === q.giver);
+      const helper = q.helper ? people.find((e) => e.o.id === q.helper) : undefined;
+      const gatedTrainer = [giver, helper].some(
+        (e) => !!e && e.o.kind === 'trainer' && !!e.o.trainer && !game.s.flags[`beat_${e.o.trainer.id}`],
+      );
+      if (!gatedTrainer) continue;
+      try {
+        await talk(q.giver, { zone: q.zone });
+        if (helper) await talk(q.helper, { zone: helper.zone });
+        for (const st of q.steps) {
+          if (st.kind !== 'walk' || !st.walkTo || game.s.flags[st.flag]) continue;
+          await walkSpot(q.zone, st.walkTo);
+        }
+        await talk(q.giver, { zone: q.zone });
+      } catch (err) {
+        log(`side chain ${q.id}: ${String(err)}`);
+      }
+    }
     for (const t of trainers) {
       if (game.s.flags[`beat_${t.key}`]) continue;
       try {

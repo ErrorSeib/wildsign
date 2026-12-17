@@ -89,15 +89,15 @@ export function cameraFor(
   const visible = (cx: number, cy: number) =>
     WORLD_ZONES.filter((z) => {
       const s = z.world!;
-      // Inclusive on every side: a zone that merely touches the frame still
-      // fills it. With strict comparisons a third map dropped out of the union
-      // exactly on the boundary row and the camera jumped ten tiles sideways.
-      return (
-        s.x <= cx + viewW &&
-        s.x + z.tiles[0].length >= cx &&
-        s.y <= cy + viewH &&
-        s.y + z.tiles.length >= cy
-      );
+      // A zone has to cover at least one full tile of the frame in both
+      // directions. Inclusive comparisons let a zone that only brushes a corner
+      // into the union: the Slagmoor shelf touches the Foundry Yard frame by
+      // 0.8 of a row, and its west edge let the camera slide six tiles off the
+      // player and draw the yard out of place with empty grid beside it (Pass
+      // 80/81, rows 10 and down on the west side of the Foundry Yard).
+      const across = Math.min(s.x + z.tiles[0].length, cx + viewW) - Math.max(s.x, cx);
+      const down = Math.min(s.y + z.tiles.length, cy + viewH) - Math.max(s.y, cy);
+      return across >= 1 && down >= 1;
     });
 
   // Settle the camera against the zones that actually fill the view. Clamping
