@@ -1,5 +1,167 @@
 # Handoff
 
+Updated 2026-12-17 (main v0.76.297 + Pass 88 record; **Pass 88: HAND Long Road sitting on installed
+0.76.297.0 — 43 wild battles in the Slagmoor Road bottom-left patch: 42 run, 1 Sootling Lv44 caught
+again with 3 Field Orbs (already in the guide, no payout), 1 Scoria Lv44 fought with 6 Field Orbs
+(all cracked open, not caught); 5 failed escapes, 1 faint (2nd Briarwold); 1 heal at Brann's House;
+Field Orbs 10 -> 1; caught 63, seen 70, guide 59/151, P54987; clicks did not land (keyboard-only
+play); view offset fault in many frames; no code change, no gates.**)
+
+## Pass 88 — HAND Long Road sitting on installed 0.76.297.0 (80m26s; Slagmoor Road bottom-left patch: 43 wild battles, 42 run, 1 Sootling caught again; **Scoria Lv44 fought, 6 Field Orbs, not caught**; 1 faint; 1 heal at Brann's House; caught 63, seen 70, guide 59/151, P54987, Field Orb 1, Salve 11, bedrock_cask 1; clicks did not land, keyboard-only; view offset fault seen; no code change, no gates)
+
+- **Label: HAND.** `C:\work\release\pass64-installed\Wildsign.exe` **0.76.297.0** (not rebuilt), same
+  profile; real OS keyboard only via `.perf-play/pass88-drive.ps1` (topmost + foreground before
+  every key, PrintWindow shots), `.perf-play/pass88-walk.sh`, `.perf-play/pass88-kbrun.sh` (keyboard
+  RUN: TAB x6 -> RUN, ENTER; ENTER on the GOT AWAY card), `.perf-play/pass88-shifttab.ps1`
+  (Shift+TAB), `.perf-play/pass88-state.ps1` (pixel checks: world / battle / GOT AWAY / GOTCHA) and
+  `.perf-play/pass88-save.py`. No bot, bridge, devtools or save edits. Log
+  `shots/ux/pass88-longroad.md`; frames `shots/ux/pass88-*.png`.
+- **Process:** PID 2316, HWND 29819762, 1296x728 at 35,0,1331,728. Launch 21:47:31Z; Continue via
+  TAB + ENTER (clicks failed: the Freebuff window kept the foreground all sitting): save
+  `000433.log`: Slagmoor Road (6,18) left, lead 130/144, hp [130,144,157,144,202,126], Field Orb 10,
+  Salve 11, bedrock_cask 1, P54987, caught 63, seen 70, guide 59/151. Clean close 23:07:57Z
+  (CloseMainWindow, CLOSED). Sitting **80m26s**.
+- **Save reader fix:** after relaunch the save JSON has no `savedAt` field and the old `.ldb`
+  records confuse `pass79-save.py` (it returned stale `000005.ldb` alder_hollow, money 500). New
+  `.perf-play/pass88-save.py` reads the newest `*.log` in `%APPDATA%\Wildsign\Local Storage\leveldb`,
+  takes the LAST `{"version":1,` record and regex-extracts money / zone / x / y / dir / hp / level /
+  bag. Every tile below was read from the save (`src 000433.log` .. `000476.log`).
+- **Running fights in the bottom-left patch (rows 16-18, cols 4-13; rock at (12,17); the extended
+  patch row 19 cols 11-13):** lap RIGHT 9 / DOWN 2 / LEFT 9 / UP 2 from (4,16); start (6,18) left:
+  LEFT 2, UP 2 -> (4,16). Keys drift and stall (see Anomalies), so each chunk is one lap at most and
+  the save is read after each walk.
+- **Wild battles (43: 42 run, 1 caught again):** r1 Mossip Lv43 (4,18) left: 2 failed escapes,
+  -49 -> lead 130 -> **81/144, POISONED**; r2 Coilit Lv43 (4,16) up; r3 Spriglet Lv44 (6,16) right;
+  r4 Basaltine Lv44 (11,16) right; r5 Pebblit Lv44 (4,16) up; r6 Zaplet Lv44 (13,17) down; r7
+  Chirpet Lv44 (10,16) right; r8 Boughbeast Lv45 (9,18) left; r9 Pebblit Lv44 (5,18) left; r10
+  Boughbeast Lv45 (7,16) right; r11 Spriglet Lv44 (13,18) down; r12 Chirpet Lv43 (12,18) left; r13
+  Basaltine Lv45 (8,18) left; r14 Creepcap Lv45 (4,16) up; r15 Flintlet Lv43 (9,16) right; r16
+  Zaplet Lv44 (10,16) right; r17 Boughbeast Lv45 (5,16) right (1 fail, hit + poison tick -33: 81
+  -> 48); r18 Flintlet Lv44 (10,16) right -> **heal** 48 -> 144; r19 Gritling Lv44 (9,16) right; r20
+  Chirpet Lv44 (10,18) left; r21 Creepcap Lv44 (8,16) right; **r22 Sootling Lv44 (10,18) left
+  CAUGHT AGAIN (3 Field Orbs)**; r23 Boughbeast Lv45 (4,16) up; r24 Coalit Lv45 (8,16) right; r25
+  Creepcap Lv44 (11,16) right (1 fail, no damage); r26 Gritling Lv44 (13,17) down; r27 Creepcap Lv44
+  (11,18) left; r28 Flintlet Lv44 (10,18) left; r29 Pebblit Lv44 (10,18) left; r30 Gritling Lv44
+  (6,16) right; r31 Coilit Lv45 (8,16) right; r32 Zaplet Lv44 (13,17) down; r33 Gritling Lv44
+  (13,17) down; r34 Cobblet Lv44 (8,18) left; r35 Flintlet Lv44 (6,18) left; r36 Spriglet Lv43
+  (12,16) right; r37 Creepcap Lv44 (13,16) right; r38 Thistlewick Lv45 (7,18) left; r39 Spriglet
+  Lv43 (13,17) down; r40 Coilit Lv44 (9,18) left; r41 Gritling Lv44 (4,18) left; r42 Coilit Lv44
+  (11,16) right; **r43 SCORIA Lv44 (10,18) left: 6 Field Orbs, not caught (below)**.
+- **r22 Sootling Lv44 (EMBER) caught again (~22:35:29Z, save `000461`, `000463`):** Spore Cloud
+  (key 3) hit -> poisoned ("Wild Sootling is hurt by poison!"); its Inferno Crest missed. Bag ->
+  Devices -> Field Orb: orb 1 "The device cracked open!" (hp bar lower), orb 2 "cracked open", orb 3
+  **"Gotcha! Sootling was caught! ... sent to the box"** (ENTER on CONTINUE). Box gains speciesId 79
+  Lv44, status poison, hp 66. Field Orbs 10 -> 7. NO payout, NO count change: caught 63, seen 70,
+  guide 59/151, P54987 (Sootling was already in the guide, so a duplicate catch). Frames
+  `pass88-22-*` (spore, after, st, devlist, x1 BEDROCK CASK, x2/x3 FIELD ORB rows, y0 orb 1, t2, t3,
+  a7 GOTCHA, a8 world).
+- **r43 Scoria Lv44 (EMBER) — fought, NOT caught (~22:57:34Z .. 23:06:46Z, save `000474`, `000476`):**
+  appeared at (10,18) left, Rain, TIDE / FROST x1.5. Lead Briarwold Lv46 144/144 VERDANT/STONE.
+  - Spore Cloud (key 3) **missed** ("Briarwold's attack missed"); Scoria's Furnace Roar -39 super
+    effective -> 105/144 (not poisoned).
+  - Field Orb 1 (7 -> 6): "cracked open"; Furnace Roar -37 -> 68/144.
+  - Field Orb 2 (6 -> 5): "cracked open"; Cinder Lash -28 -> 40/144.
+  - Switched (PARTY panel) to the 2nd Briarwold Lv46 144/144: "Go on, Briarwold! Wild Scoria used
+    Furnace Roar! -63 critical hit!" -> 81/144.
+  - Field Orb 3: "cracked open"; Furnace Roar missed -> 81/144.
+  - Field Orb 4: "cracked open"; Furnace Roar -40 -> 41/144.
+  - Field Orb 5: "cracked open"; Cinder Lash -30 -> 11/144.
+  - Field Orb 6 (2 -> 1): "cracked open"; Furnace Roar -42 -> **Briarwold (2nd) fainted (0/144)**.
+    Panel "BRIARWOLD IS DOWN - SEND OUT ANOTHER": TAB x2 -> card 3 MOSSHEART Lv46, ENTER -> "Go on,
+    Mossheart!".
+  - RUN (kbrun): try 1 BATTLE (failed; Scoria hit Mossheart -27: 157 -> 130), try 2 **GOT AWAY** ->
+    WORLD. Save `000476` 23:07:11Z.
+  - **Scoria's HP bar stayed full through all 6 "cracked open" results** (the bar never showed the
+    device damage; Sootling's did). Ember foe: no tuned device in the bag (Bedrock Cask is Stone
+    only), Field Orbs were the device. Frames `pass88-U-1.png` (foe), `pass88-43-spore.png`,
+    `43-after.png` (miss), `43-t1.png` .. `43-t6.png`, `43-party.png`, `43-sel5b.png`, `43-sw.png`
+    (switch), `43-t3.png` .. `43-t6.png`, `43-sent.png`, `pass88-r43-1.png`, `r43-2.png` GOT AWAY,
+    `r43-after.png`.
+- **Heal at Mender Brann, Brann's House (1):** ~22:19:47Z (save `000454`, brann_house (5,3) up, lead
+  hp **48 -> 144**; P54987 unchanged, the mender is free; the party was otherwise full). Route: from
+  Slagmoor Road (10,16) right: UP 1 -> (10,15) path, LEFT 2 -> (8,15), UP 7 -> (8,8), RIGHT 7 ->
+  (15,8), UP 9 -> off the map -> Slagmoor (15,17) up; then RIGHT 3 -> (18,17), UP 10 -> (18,7),
+  LEFT 14 -> (4,7), UP 2 -> (4,5) door -> brann_house (6,6) -> UP 3, LEFT 1 -> (5,3), UP 1 bump,
+  SPACE x4 -> hp 144. The dialog ("MENDER BRANN: Sit. You look like a quarry face.") stayed open
+  after SPACE x4: 3 more SPACE closed it (frames `pass88-33-dlg`, `34-heal`, `35-now`, `36-sp1` ..
+  `38-sp3`), arrows do nothing in a dialog. Exit: DOWN 3, RIGHT 1, DOWN 1 -> town (4,5) down (save
+  `000454`, 22:21:21Z). Town to the road: DOWN 2 -> (4,7), RIGHT 14 -> (18,7), DOWN 10 -> (18,17),
+  LEFT 3 -> (15,17), DOWN 1 -> road (15,0) down (save 000454, 22:22:50Z showed (15,2) down).
+- **Faints (1):** the 2nd party Briarwold Lv46 fainted in r43 (Furnace Roar -42 at 11/144). It is at
+  0/144 in the stop save. 0 other faints. 5 failed escapes total (r1 x2, r17, r25, r43). Lead HP
+  chain: 130 -> r1 -49 -> 81 (poisoned) -> r17 -33 -> 48 -> heal -> 144 -> r43: lead 1 took -39,
+  -37, -28 (144 -> 105 -> 68 -> 40); 2nd Briarwold 144 -> 81 -> 41 -> 11 -> 0; Mossheart 157 -> 130.
+- **Items:** Field Orbs 10 -> **1** (3 on Sootling, 6 on Scoria); Salve 11 -> 11 (0 used);
+  bedrock_cask 1 -> 1 (0 used); warden_seal 0. Money P54987 (no change: no new species). Caught 63,
+  seen 70, guide 59/151 (unchanged).
+- **Clicks did not land (whole sitting):** the Freebuff window kept the foreground; keyboard-only
+  play throughout: TAB + ENTER on the title; digits pick a move (3 = Spore Cloud); `pass88-kbrun.sh`
+  for RUN; **Bag in battle by keyboard (verified this sitting):** after the move / after a throw
+  result the button ring is hidden: Shift+TAB x4 -> BAG (Shift+TAB x4 from the hidden ring), ENTER
+  opens the bag (ITEMS focused); inside the bag Shift+TAB x4 -> the ring on the DEVICES tab
+  (`pass88-43-st4.png`), ENTER -> the Devices list (BEDROCK CASK first, focused), TAB x1 -> BEDROCK
+  CASK, TAB x2 -> FIELD ORB, ENTER -> throw. Dialogue: SPACE/ENTER only. From the hidden ring TAB
+  x1 shows FIGHT, x2 ACT, x3 BAG, x4 PARTY (`pass88-22-s0..s4`, `z0`, `z1`).
+- **Party panel in battle (used for the switch and the send-out):** Shift+TAB x3 from the hidden
+  ring -> PARTY, ENTER opens the panel. RIGHT does nothing; TAB moves the cursor **one card per
+  panel open** (TAB x4 with 650 ms gaps moved card 1 -> card 2 only; `pass88-43-tab5.png`,
+  `43-sel5c.png`); ENTER on the current lead closed the panel with no switch (`43-sel5b.png`). The
+  switch went through on ENTER on card 2. In the "IS DOWN - SEND OUT ANOTHER" panel TAB x1 -> card
+  3 was accepted (`43-send2.png`, `43-sent.png`). ESC closes the panel.
+- **View offset fault on 0.76.297 (seen, not fixed):** frames with the map / player off-centre or the
+  HUD displaced: `pass88-01-loaded.png` (player at (660,345), HP boxes over the map, P54987 top
+  right); on the road `pass88-s-1.png` (at (2,20), map shifted right, HP boxes left-bottom);
+  `pass88-ex1-1.png` (Slagmoor town, ghosted HUD, HP boxes left-bottom); Brann's House
+  `pass88-ex6-1.png` / `29-front.png` / `31-heal.png` / `38-sp3.png` (player at (720-780, 350-420));
+  after the Sootling catch `pass88-22-a8.png` (map shifted, ghosted "59/151 CAUGHT" HUD). Battle
+  screens normal. It cleared by itself each time; every save matched the intended tile. Stop state
+  normal.
+- **Anomalies / notes:** (1) Walks stall or drop keys: the road walk from (15,2) down "DOWN 5, LEFT
+  7, DOWN 8, LEFT 4, DOWN 1, RIGHT 9, DOWN 2, LEFT 9, UP 2" ended at **(2,20) up** (save `000456`,
+  22:23:35Z) — the keys drifted; from (2,20): UP 4 -> (2,16), RIGHT 11 -> (13,16) works (path via
+  cols 1-3 are ',' walkable). From (15,2) down use the known route DOWN 5 -> (15,7), LEFT 7 -> (8,7),
+  DOWN 8 -> (8,15) instead of the long chunk. Town walks stalled twice: at (13,7) right (`000454`,
+  22:22:xx) and the ex4/probe keys did nothing at (8,13) (`000449`/`000452`). (2) Town at (8,13):
+  LEFT is blocked by the bench prop (the player turns but does not step), (9,13) 'c' and (8,12) '='
+  blocked: only DOWN 1 -> (8,14) works, then LEFT 7 -> (1,14), UP 7 -> (1,7), RIGHT 3 -> (4,7), UP
+  2 -> (4,5) door (verified, save `000452` then Brann's House). (3) From the town (10,16) left the
+  walk "UP 2, LEFT 9, UP 7, RIGHT 3, UP 2" ended at (8,13) up (the UP at (8,12) is the stack wall).
+  (4) Dialogs: arrows do nothing; the mender dialog needs 7 SPACE presses in total (4 then 3).
+  (5) The party panel cursor moves one card per panel open only (see above). (6) Scoria's HP bar
+  stayed full after 6 "cracked open" device results. (7) Saves lag 5-60 s; a turn (even a blocked
+  move), a battle, a warp or the mender writes one. No crash, no stuck save.
+- **Route (confirmed this sitting):** Road patch: (4,16) grass corner; lap RIGHT 9 / DOWN 2 / LEFT 9
+  / UP 2. Patch exit to the path: from (10,16) right UP 1 -> (10,15) path (cols 8-15 rows 14-15 are
+  '.'), LEFT 2 -> (8,15), UP 7 -> (8,8), RIGHT 7 -> (15,8), UP 9 -> off the map -> Slagmoor (15,17)
+  up. Town to Brann: (15,17) up -> RIGHT 3 -> (18,17), UP 10 -> (18,7), LEFT 14 -> (4,7), UP 2 ->
+  (4,5) door; if a climb stalls: from (8,13) DOWN 1, LEFT 7 -> (1,14), UP 7 -> (1,7), RIGHT 3 ->
+  (4,7), UP 2. Heal: (5,3) up, UP 1 bump, SPACE x7 total. Exit Brann's: DOWN 3, RIGHT 1, DOWN 1 ->
+  town (4,5) down. Town to the road: DOWN 2 -> (4,7), RIGHT 14 -> (18,7), DOWN 10 -> (18,17), LEFT 3
+  -> (15,17), DOWN 1 -> road (15,0) down. Road to the patch: (15,0) down: DOWN 7 -> (15,7), LEFT 7
+  -> (8,7), DOWN 8 -> (8,15), LEFT 4 -> (4,15), DOWN 1 -> (4,16). Do not route down town column 20
+  (stack tiles at (20,8) fire a 2-line dialog).
+- **Stop state:** save `000476.log` 23:07:11Z: zone slagmoor_road, **(10,18) right**, bottom-left
+  patch, WORLD, no battle; money **P54987**; bag Field Orb **1**, Salve 11, bedrock_cask 1,
+  warden_seal 0; party hp [Briarwold Lv46 **40/144**, Briarwold Lv46 **0/144 (fainted)**, Mossheart
+  Lv46 130, Briarwold Lv46 144, Wildsign Lv48 202, Marshwake Lv45 126]; caught **63**, seen **70**;
+  guide **59/151**. Slagmoor Road still has 1 missing species: **Scoria** (seen in r43 here and in
+  the Pass 85 trainer battle, not caught, weight 2/130, Ember). Sootling was caught again (box).
+- **Next first action:** **heal at Brann's** (the 2nd party Briarwold is at 0 HP and the lead is at
+  40/144): launch, Continue (TAB + ENTER if clicks do not land; the game opens at Slagmoor Road
+  (10,18) right). Route to Brann's above (patch exit via (10,15) -> (8,15) -> (8,8) -> (15,8) ->
+  (15,0) -> Slagmoor (15,17)). Then go back to the patch for **Scoria**. Problems for the next
+  sitting: only **1 Field Orb** is left (9 used: 3 Sootling, 6 Scoria); a Scoria catch with 1 orb is
+  unlikely — find where Field Orbs are sold in Slagmoor first, or use the Salve/heal route to stay
+  in the fight longer. Scoria's Furnace Roar / Cinder Lash hit the Verdant/STONE Briarwold for -28 to
+  -42 super effective (crit -63); Marshwake (Lv45, 126 HP, water moves) or Wildsign (Lv48, 202 HP)
+  may take the Ember hits better. Spore Cloud on Scoria missed once; Sootling was poisoned and took
+  3 orbs. Scoria's HP bar did not move on "cracked open" results. Do not route down town column 20;
+  do not press SPACE near town NPCs.
+- **No code change:** CHANGELOG.md and docs/DEVELOPMENT_LOG.md untouched; no gates run (Pass 82's
+  gates stand).
+
+# Handoff
+
 Updated 2026-12-17 (main v0.76.297 + Pass 87 record; **Pass 87: HAND Long Road sitting on installed
 0.76.297.0 — **Basaltine #090 caught** with 1 Bedrock Cask (Spore Cloud, poison, 1 cask, GOTCHA first
 throw); 35 wild battles (34 run, 1 caught); 2 heals at Brann's House; 0 faints; Field Orbs 10 -> 10,
