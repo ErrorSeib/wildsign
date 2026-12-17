@@ -1,29 +1,83 @@
 # Handoff
 
-Updated 2026-12-17 (main v0.76.295; **Pass 77: HAND sitting on installed 0.76.295.0 for 37m16s
-(launch 00:48:16Z, diag boot 00:48:15.352, Continue 00:49:12, clean close 01:25:27.468Z, process
-gone 01:25:32Z, one session). Foundry Yard west grass patch (x4-9, y8-10), 11 encounters, wilds
-Lv43-44, all registered species: **0 new guide entries**, 0 orbs thrown. **2 heals** at Mender Ash
-(23,12): 01:01:4x (all full), 01:17:1x (Marshwake fainted 0/126, Briarwold 55, Wildsign 132 ->
-all full). 19 RUN attempts, 11 GOT AWAY, 8 failed; **1 faint** (Marshwake, Charco Cinder Lash 32
-from 27). Charco Lv44 battle: 6 RUN attempts (80, 52, 32, 26, crit 44), Wildsign in, GOT AWAY.
-**Crit anomaly chased as a reading problem (Part 2 first):** source `BattleView.tsx` renders
-`{active.hp} / {activeStats.maxHp}` straight from the store (no tween/state; HpBar width direct;
-CSS no animation); live in two crits with two frames each: Charco crit Inferno Crest printed **44**
--> Wildsign 176->**132/202** in frame a and identical 3 s later (engine crit 38-45); Charhide Lv44
-crit printed **69** -> Marshwake 126->**57/126** both frames (engine crit 68-80). Card does not
-animate or snapshot early; printed == final card on all 9 hits; **no display fault, no code change,
-no test, no version bump, no gates, no repackage**. Pass 69 (82 vs -52) and Pass 76 (131 from 144
--> 0) stay open as unreproduced outliers, not a card-reading artifact. Final journal 01:24:53: 3/6
-aims, **34 recorded**, field guide **34/191**, caught ids 38, seen 47, trainers 11/84, Lv48,
-**P48303**, TIME 13:10. Input: **0 Wildsign faults, 0 Task View overlay episodes** (diag log 7
-lines, no errors, no blur/focus pairs). Stop: Foundry Yard **(10,8) facing left**, party Lv46
-Briarwold 124/144, 144/144, 157/157, 144/144, Lv48 Wildsign 202/202, Lv45 Marshwake 57/126, no
-status, Field Orbs 17, Salve 12, Warden Seal 1. Next: step LEFT onto the grass and loop the west
-patch (3 laps), catch the 8 remaining new species (Kindlet, Hearthbug, Monolith, Dynamo,
-Thundershrike, Arcwyrm, Rimecolossus, Nightwarden); Marshwake in first vs Ember leads; heal at
-Mender Ash from row 11 ((24,11) DOWN 1, LEFT 1 bump, SPACE, 4 clicks; row 12 blocked at (15,12)).**
-Pass 76's record is below. Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-17 (main v0.76.295; **Pass 78: HAND sitting on installed 0.76.295.0 for 40m39s,
+window in foreground ~29m24s (launch 01:29:21Z, diag boot 01:29:21.635, Continue 01:29:4x, clean
+close 02:10:00.281Z, process gone 02:10:05Z, one session). Foundry Yard west grass patch: 11
+encounters, 10 registered wilds fled (13 RUN attempts, 11 GOT AWAY, 2 failed: Loamling Root
+Quake 24, Charhide Inferno Crest 42), **1 NEW species seen: Wild Nightwarden Lv43
+(Gloom) at 01:59:23** — Spore Cloud poisoned it, Hollow Requiem 12 three times, 2 Field Orbs
+cracked (Briarwold 144->108/144), then the Freebuff window took the foreground at 02:01:16 and no
+input reached the game; the sitting closed with the battle open and UNSAVED (save 01:59:08
+`000169.log` keeps the pre-battle state, orbs 15). **Caught: nothing; no new guide entry.**
+Registered Loamling Lv45 also had 2 orbs cracked on it (orbs 17->15). 2 heals at Mender Ash
+(01:41:11, 01:51:54, statuses cured), 0 faints, P48303 unchanged, Salve 12, Warden Seal 1. All
+printed numbers == card == save (incl. crit Inferno Crest 65 -> Wildsign 137/202, engine crit
+56-66; burn 12 -> 190/202; poison ticks 18). **9 external focus-loss episodes** (11m15s;
+foreground: a 160x28 shell window hwnd 65880/262832, Paint "Wildsign art check - Paint",
+Freebuff hwnd 131526; no TaskView.exe); helper calls with MATCH=False sent input to the other
+window (one click landed in Paint's canvas); game dropped to `56 FPS · LITE`. **My helper-string
+error:** `key:UP:2:110:600` is ONE 2 ms tap (use `keys:UP:2:110:600`) - cause of the walk drift.
+**0 Wildsign faults** (diag log 27 lines, no errors). No code change, no test, no bump, no gates,
+no repackage. Stop: last save Foundry Yard **(8,8) facing right**, party Lv46 Briarwold 144/144,
+144/144, 157/157, 144/144, Lv48 Wildsign 137/202, Lv45 Marshwake 90/126, no status, Field Orbs 15,
+Salve 12, Warden Seal 1; caught ids 38, seen 47; journal not captured this sitting (last: 3/6 aims,
+34 recorded, Lv48, trainers 11/84). Next: loop the west patch with `keys:`, catch the 8 remaining
+species (Kindlet, Hearthbug, Monolith, Dynamo, Thundershrike, Arcwyrm, Rimecolossus, Nightwarden),
+Warden Seal on a rare new lead after 2 cracked orbs, heal at Ash from (24,12) left, wait for the
+Wildsign foreground before any input.**
+Pass 77's record is below. Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Pass 78 — HAND Long Road sitting on installed 0.76.295.0 (40m39s, foreground 29m24s; Foundry Yard west patch: 10 registered fled, Nightwarden NEW seen but battle lost to external focus loss at 02:01:16; 2 heals, 0 faints; orbs 17->15; no catch; guide 34 unchanged, P48303 unchanged)
+
+- **Label: HAND.** `C:\\work\\release\\pass64-installed\\Wildsign.exe` **0.76.295.0** (not rebuilt,
+  remerged or bumped), same profile; real OS keyboard/mouse only via `.perf-play/pass57-input.ps1`;
+  no bot/bridge/devtools/save edits. PID 8492 HWND 26411954 `1296x728` at `35,0,1331,728`. Log
+  `shots/ux/pass78-longroad.md`; frames `shots/ux/pass78-*.png`; desktop sheet `Wildsign long road
+  hand 19.png`.
+- **Start save (Pass 77 stop):** Foundry Yard `(10,8)` left, party Lv46 Briarwold 124/144,
+  144/144, Mossheart 157/157, 144/144, Lv48 Wildsign 202/202, Lv45 Marshwake 57/126; Field Orb 17,
+  Salve 12, Warden Seal 1, P48303; caught ids 38, seen 47. `pass78-00-title.png`,
+  `pass78-01-after-continue.png`.
+- **Heals at Mender Ash — 2:** 01:41:11 (`pass78-19` dialog, 4 clicks, `20`; save `000163.log`
+  `(24,12)` left all full [144,144,157,144,202,126]); 01:51:54 (`32` dialog, 4 clicks, `33`; save
+  `000167.log` `(22,12)` right all full, poison + burn cured).
+- **Registered wilds — RUN:** Ashwarden Lv44 (`02/03`), Cindertail Lv44 (`04/05`), Loamling Lv45
+  (`06`: Root Quake 24 -> Briarwold 124->100 `07`, GOT AWAY `08`), Cindertail Lv43 (`09`: PARTY ->
+  Wildsign `10`, Furnace Roar 23 -> 202->179 `11`, GOT AWAY), Cinderpup Lv44 (`12/13`), Charhide
+  Lv45 (`14`: PARTY -> Wildsign, Inferno Crest 42 + 38 on the switch turn -> 179->99 `15`, zoomed
+  `99/202`, GOT AWAY `16`), Loamling Lv45 (`22`-`27`: Spore Cloud poisoned both, Orb 1 cracked
+  Vine Snap 17 + tick 18 -> 91 `25`, Orb 2 cracked Root Quake 22 + tick 18 -> 51 `26`, GOT AWAY
+  `27`; orbs 17->15), Slagmaw Lv45 (`28`: PARTY -> Wildsign, Scolding Dust burn tick 12 ->
+  202->190 `29`, zoomed `190/202`, GOT AWAY), Charhide Lv45 (`34`: PARTY -> Wildsign, **crit
+  Inferno Crest 65** -> 202->137 `36`; this call ran during a focus loss, `35-run-a.png` is the
+  other window), Cindertail Lv44 (`38`: PARTY -> Marshwake, Flame Drink 36 -> 126->90 `39`, GOT
+  AWAY). 13 RUN attempts, 11 GOT AWAY, 2 failed.
+- **NEW: Wild Nightwarden Lv43 (Gloom) `40-loop5` 01:59:23** (`41` moves menu): T1 Spore Cloud
+  **poisoned** it, Hollow Requiem 12 -> Briarwold 144->132 (`42`); T2 Field Orb 3 cracked, 12 ->
+  120 (`43`); T3 Field Orb 4 cracked, 12 -> 108 (`44`). **02:01:16 external focus loss (Freebuff
+  hwnd 131526)**; no further input; battle still open at close, unsaved. Warden Seal not thrown.
+- **Damage checks:** all printed numbers == card == save; twice-read frames identical (24, 23, 42,
+  17+18, 22+18, burn 12, crit 65, 36, 12 x3). No wrong text vs card.
+- **Faults:** **0 Wildsign faults** (diag log `main-2026-12-17T01-29-21-635Z.log` 27 lines: boot,
+  save folder, ready-to-show, focus, blur/focus pairs only, closed 02:10:00.281, window-all-closed,
+  before-quit). **9 external focus-loss episodes, 11m15s** (01:52:28-31, 01:53:26-54, 01:55:14-30,
+  01:55:32-01:56:03, 01:56:07-08, 01:56:08-01:57:12, 02:01:02-06, 02:01:11-14, 02:01:16-close);
+  foreground: hwnd 65880/262832 (160x28 at -32000,-32000), Paint pid 9516 "Wildsign art check -
+  Paint", Freebuff hwnd 131526; no TaskView.exe. Game ran `56 FPS · LITE` after the first blur.
+  Helper sends input to the foreground window when `MATCH=False` (one click landed in Paint's
+  canvas). **My action-string error:** `key:UP:2:110:600` is one 2 ms tap, not two (`keys:` is the
+  counted form) - explains loop/walk drift. Autosave does not run in battle.
+- **Stop state 02:10:05Z (save 01:59:08, `000169.log`):** **Foundry Yard `(8,8)` facing right**
+  (grass), no battle; party Lv46 Briarwold 144/144, 144/144, 157/157, 144/144, Lv48 Wildsign
+  137/202, Lv45 Marshwake 90/126, no status; **Field Orb 15**, **Salve 12**, **Warden Seal 1**,
+  P48303; caught ids 38, seen 47. Journal not captured (last Pass 77: 3/6 aims, 34 recorded, guide
+  34, seen 47, trainers 11/84, Lv48, TIME 13:10). Clean close 02:10:00.281 = 40m39s.
+- **Next first action:** launch, CONTINUE; from `(8,8)` right `keys:DOWN:2; keys:LEFT:5` ->
+  `(4,10)`, loop `keys:RIGHT:5; keys:UP:2; keys:LEFT:5; keys:DOWN:2` x3; catch the 8 remaining
+  species (Kindlet, Hearthbug, Monolith, Dynamo, Thundershrike, Arcwyrm, Rimecolossus,
+  Nightwarden) with Spore Cloud then Field Orbs; throw the Warden Seal on a rare new lead after two
+  cracked orbs; heal at Ash from `(24,12)` left (row 11 RIGHT to col 24, DOWN 1, LEFT 1 bump, SPACE,
+  4 clicks); check the Wildsign foreground before every input call.
 
 ## Pass 77 — HAND Long Road sitting on installed 0.76.295.0 (37m16s; Foundry Yard west patch: 11 registered wilds, 0 new species, 2 heals, 1 faint; crit anomaly chased as reading problem: 2 live crits printed == final card, card not animated; guide 34/191 unchanged, P48303 unchanged)
 
