@@ -1,66 +1,77 @@
 # Handoff
 
-Updated 2026-12-17 (main v0.76.297 + Pass 82 record; **Pass 82: the overworld camera fault of Passes 80/81 is found
-and fixed; RUN's 80% chance is pinned by a test; two red gates fixed; 0.76.297 packaged, installed and hand checked;
-no Long Road play.**)
+Updated 2026-12-17 (main v0.76.297 + Pass 83 record; **Pass 83: HAND Long Road sitting on installed
+0.76.297.0 — Saltmarch complete (4 new species), Ashgate Rimecliff, Slagmoor Road Thistlewick; guide
+42 -> 48/151; camera normal after every warp; no code change, no gates.**)
 
-## Camera fix 0.76.297 — the overworld view no longer slides off the player (Pass 82)
+## Pass 83 — HAND Long Road sitting on installed 0.76.297.0 (83m13s; 10 Field Orbs bought at Osric's stall, Bellwether, P600; 6 NEW caught — #046 Foamwright Lv44, #036 Gulpip Lv44, #038 Rayfin Lv44, #040 Coralit Lv44 (Saltmarch), #131 Rimecliff Lv43 (Ashgate), #024 Thistlewick Lv45 (Slagmoor Road); guide 42 -> 48/151, caught 46 -> 52, seen 55 -> 58, P49835 -> 51059; 1 heal, 2 faints; bag Field Orb 4, Salve 11, bedrock_cask 2; no code change, no gates)
 
-- **Fault (Passes 80/81, installed 0.76.296.0):** `cameraFor()` in `src/ui/camera.ts` clamps the camera against
-  the union of every outdoor zone that touches the frame, and `visible()` counted a zone that merely touched it
-  (inclusive comparisons on all four sides). The Slagmoor shelf (world 30,-42, 30x18) touches the Foundry Yard
-  frame by 0.8 of a row when the player stands on the yard's west half from row 10 down. Its west edge (30)
-  entered the union, the clamp became [30, 90] x [-60, -24] and the camera returned the unclamped centre:
-  (54,-57) at (4,10), (54,-56) at (4,11), (59,-57) at (9,10). The yard was drawn six tiles to the right with
-  empty grid on the left and below, the player sprite at the frame centre (660,340) instead of its tile
-  (360,410). Pass 81's offset came and went with the player's row and cleared after a battle ended on row 9
-  (Monolith GOT AWAY at (5,9), 12:53:03): the battle remount was a coincidence of position, not the cause.
-- **Fix:** `visible()` counts a zone only when it covers at least one full tile of the frame in both directions.
-  Foundry Yard (4,10) -> camera (60,-60) (was (54,-57)); (4,11) -> (60,-60) (was (54,-56)); (28,14) ->
-  (68.59,-60) (was (68.59,-53)); the south rows no longer pan into the gap below the yard. No balance, art,
-  zone, save or layout change. Probe `.perf-play/probe-inv.ts`: old vs new over all 6944 standable outdoor
-  tiles, frames with empty grid 1393 -> 1136, Foundry Yard 67 -> 1, seam crossings 0 jumps both. The one
-  Foundry tile left is (14,15), the gap below the yard; recorded as KI-020 with the other seam corners.
-- **Engine proof:** `scripts/smoke.ts` three new checks: "the Foundry Yard west rows keep the camera on the
-  player" (fails on the old `visible()`: 51 frames with empty grid, first `foundry_yard(1,10) cam 51.0,-57.0
-  171 cells`; passes after the fix), "the outdoor camera always keeps the player in the frame" (all 6944
-  standable outdoor tiles) and "RUN fails exactly one roll in five while a device is left" (`Math.random`
-  stubbed at 0.79 escape, 0.80 fail, 0.99 with an empty bag escape). Smoke = 976 checks.
-- **RUN odds:** `flee()` in `src/game/store.ts`: wild battles only, `devicesLeft() === 0 || Math.random() < 0.8`
-  -> 80% escape / 20% fail while any device is left, 100% with an empty bag, never from a trainer fight; no
-  speed, level or species factor. Pass 81's 10 failures in 25 RUNs is a 2.7% tail. No balance change.
-- **Two red gates on main before this pass, fixed in the same pass:** `battle:pass` "a zero-PP move is refused
-  and logs nothing" predated the 0.76.259 Struggle fallback; it now checks a spent card while another move
-  holds PP and adds "a spent move with no PP left anywhere falls back to Struggle" (3993/3993).
-  `play:trainers` "beat every trainer (54)" left `orla,hollis` unbeaten (both behind Orla's count chain); the
-  trainer sweep now completes a side chain that gates an unbeaten trainer (giver, helper word, walk spot,
-  claim) before it fights. No game rule changed.
-- **Gates (one run, 13:47:03-13:54:14 UTC; HTTP 200 before, 000 after stop, port free):** tsc 0; test 0 (smoke
-  976; content 155 species / 84 families; act 1691/1691; collision 10123 steps / 39 zones / 217 objects; gate
-  parity 10; changelog 390 versions newest 0.76.297); battle:pass 0 (3993/3993); play 0 (complete);
-  play:trainers 0 (complete); test:text 0 (216 screens, 4x3 matrix, 0 failing); build 0; playwright 0 (2
-  passed). Log `.perf-play/pass82-gates.log`; status `.perf-play/pass82-gates-status.txt`.
-- **Release 0.76.297:** `npm run package:win` exit 0 (`.perf-play/pass82-package.log`): Setup 122,798,805 B
-  sha256 `71775b0a...61df`; Portable 111,813,316 B sha256 `8fb6b474...a70bf`; zip 154,849,636 B. Copied with
-  README to `C:/work/release/0.76.297-release/` and Desktop `Wildsign release 0.76.297`; hashes matched.
-  Desktop `Wildsign release 0.76.296` deleted (its copies stay in `C:/work/release/0.76.296-release/`).
-  Portable launched (window `Wildsign`); installer exit 0 over `pass64-installed` -> **0.76.297.0**; desktop
-  and Start menu shortcuts -> `C:/work/release/pass64-installed/Wildsign.exe`. Installed `app.asar` entry
-  bundle `dist/assets/index-CM_Xf_wE.js` 2,726,602 B sha256
-  `d9fa9661752a5581ed6c317f91bf76e33ab2d1b07807927af625a1f1cfff77b6` == repo `dist` entry.
-- **Hand check on installed 0.76.297.0 (no Long Road play):** launched `pass64-installed/Wildsign.exe` (pid 5524,
-  hwnd 14091002), title `pass82-title.png`, click CONTINUE (380,585): Foundry Yard (24,12), view normal
-  `pass82-continue.png`. Walked LEFT along row 12
-  and into the west grass: Wild Arcwyrm Lv44 battle -> RUN -> GOT AWAY -> CONTINUE, view normal
-  `pass82-gotaway-4-10.png`; Wild Loamling Lv44 -> RUN -> GOT AWAY; Wild Slagmaw Lv44 -> RUN -> GOT AWAY (3
-  for 3 first try, no damage, no orb, no catch). Walked to the west wall: stood at Foundry Yard **(1,12)
-  facing down** (the old-fault rows), frame `pass82-hand-1-10.png`: the yard's west border (trees) at the
-  frame's left edge, ground filling the whole frame, no empty grid, no offset, player at the west edge. Save
-  `000239.log`: foundry_yard (1,12) down, hp [144,144,157,144,202,126], Field Orb 12, Salve 12, P49835, caught
-  46, seen 55. Clean close (CloseMainWindow); no Wildsign process runs at check time; port 3000 free. Note: the
-  leveldb save file lags plain steps by 30-60 s (as in Pass 80). Frames `shots/ux/pass82-*.png`.
-- **Stop state:** same save `000239.log`: Foundry Yard (1,12) down, no battle, full HP, Field Orb 12, Salve 12,
-  P49835. Next: pick the next zone with missing species (guide 42/151) as in Pass 81's note below.
+- **Label: HAND.** `C:\work\release\pass64-installed\Wildsign.exe` **0.76.297.0** (not rebuilt), same
+  profile; real OS keyboard/mouse only via `.perf-play/pass83-drive.ps1` (topmost + foreground before
+  every key and click, PrintWindow shots), `.perf-play/pass83-walk.sh`, `.perf-play/pass83-run.sh`,
+  `.perf-play/pass83-throw.sh`, `.perf-play/pass83-state.ps1` (pixel checks only to tell world /
+  battle / GOT AWAY apart). No bot, bridge, devtools or save edits. Log `shots/ux/pass83-longroad.md`;
+  frames `shots/ux/pass83-*.png`.
+- **Process:** PID 8852, HWND 983790, 1296x728 at 35,0,1331,728. Launch 14:29Z; Continue 14:31Z
+  (save `000239.log`: Foundry Yard (1,12) down, hp [144,144,157,144,202,126], Field Orb 12, Salve
+  12, P49835, caught 46, seen 55, guide 42/151). Clean close 15:54:06Z (CloseMainWindow, CLOSED).
+  Sitting 83m13s.
+- **Route:** Foundry Yard (1,12) -> east grass (22,10): Wild Slagmaw Lv45 -> RUN -> GOT AWAY ->
+  north gate (14,0) -> Bellwether (14,18) -> Osric's stall (10,9): stood at (10,8) facing down,
+  SPACE, BUY 10 times on the Field Orb row, P49835 -> P49235 (-P600), bag Field Orb 12 -> 22 ->
+  south gate (14,19) -> Foundry Yard (14,1) -> north gate (14,0) -> Saltmarch (14,18) -> grass
+  patch rows 14-15 cols 2-9 (lap RIGHT 8 / DOWN 1 / LEFT 8 / UP 1, 16 grass steps) -> Saltmarch
+  (14,19) -> Bellwether (14,1) -> (14,19) -> Foundry Yard (14,1) -> Ashgate gate (14,15) ->
+  Ashgate (26,8) -> right grass patch cols 16-24 rows 4-7 (lap RIGHT 8 / DOWN 3 / LEFT 8 / UP 3,
+  22 grass steps) -> Ashgate west exit (0,8) -> Slagmoor (29,12) -> town (27,9) -> south exit
+  (15,17) -> Slagmoor Road (15,0) -> middle grass patch rows 11-12 cols 10-18 (anchor LEFT 20 /
+  UP 20 / RIGHT 9 / DOWN 11 to (10,12); lap RIGHT 8 / UP 1 / LEFT 8 / DOWN 1, 18 grass steps).
+- **Saltmarch complete (4 of 4 missing species caught, 8 orbs):** #046 Foamwright Lv44 (3 orbs:
+  Spore Cloud -> poisoned; orb 1 cracked, Tidal Crush 27 (118 -> 91); BAG click hit the ITEMS tab
+  by mistake -> 1 Salve used (12 -> 11, 91 -> 116); orb 2 cracked, Undertow 19 (116 -> 97); orb 3
+  GOTCHA, +P304). #036 Gulpip Lv44 (2 orbs: poisoned, Undertow 19 (97 -> 78); orb 1 cracked; orb 2
+  GOTCHA, +P304). #038 Rayfin Lv44 (2 orbs: poisoned, Undertow 21 (123 -> 102); orb 1 cracked; orb
+  2 GOTCHA, +P304). #040 Coralit Lv44 (1 orb: Spore Cloud missed, Undertow 17 (93 -> 76); Spore
+  Cloud -> poisoned, Undertow 19 (76 -> 57); orb 1 GOTCHA, +P304). 6 RUNs in Saltmarch (Puddlet
+  Lv42/Lv43/Lv44, Gulpip Lv44 x2, Foamwright Lv45), all GOT AWAY first try.
+- **Ashgate:** #131 Rimecliff Lv43 (8 orbs: Spore Cloud -> poisoned, Freezing Mist -> Briarwold
+  frostbitten; orbs 1-2 cracked; orb 3: frostbite tick -> lead Briarwold 0 HP **faint #1**; 2nd
+  Briarwold sent in (144/144), frostbitten; orbs 4-7 cracked; orb 8 GOTCHA, +P298). Rimecliff Lv44
+  -> RUN 1st try. After the catch the anchor keys dropped and the player walked west along the
+  Ashgate road row 8 through the west exit into the Slagmoor (29,12) -> town (27,9). Tried Seppa's
+  stall: SPACE read the moor_sign instead, no purchase (money stayed P50749). Picked up the moor
+  cache: bag gained bedrock_cask 2.
+- **Slagmoor Road:** #024 Thistlewick Lv45 (2 orbs: Spore Cloud -> poisoned, Bloom Burst missed,
+  frostbite tick 9 (75 -> 66); orb 1 cracked; orb 2 GOTCHA, +P310). 11 RUNs (Pebblit Lv43,
+  Chirpet Lv43 x2, Spriglet Lv44 x2, Creepcap Lv45, Chirpet Lv44 x2, Mossip Lv45, Creepcap Lv44
+  x3): 10 GOT AWAY, 1 failed (Chirpet Lv44: "Couldn't get away!", SkyFall 100, devastating -> 2nd
+  Briarwold 35 -> 0 **faint #2**; Mossheart sent in (157/157); next RUN GOT AWAY). 2 RUNs (Pebblit,
+  Creepcap Lv45) needed a second click (state still BATTLE after the first).
+- **Encounters:** 25 battles (6 caught, 19 run). RUN 19 attempts: 18 GOT AWAY, 1 failed.
+- **Heals (1):** 15:09Z Mender Quill (19,8) in Saltmarch, from (18,8) facing right, SPACE, 4 clicks
+  at (735,560); Briarwold 144/144 (`pass83-s5-1.png`).
+- **Faints (2):** lead Briarwold Lv46 (slot 1) in the Rimecliff Lv43 fight (frostbite tick); 2nd
+  Briarwold Lv46 (slot 2) in the Chirpet Lv44 fight (failed RUN, SkyFall 100). Both stay at 0 HP
+  with frostbite in the stop save (no mender visit after).
+- **Camera on 0.76.297:** no view fault seen. Foundry Yard (1,12) after Continue: west border at
+  the frame's left edge, no empty grid (`pass83-00-continue.png`); Foundry Yard west rows normal
+  (`pass83-06-bellwether.png`, `pass83-11-nw.png`). Warps normal: Foundry Yard -> Bellwether
+  (`pass83-12-bellwether.png`), Bellwether -> Saltmarch (`pass83-16-saltmarch.png`), Saltmarch ->
+  Bellwether -> Foundry Yard -> Ashgate (`pass83-37-mender.png`), Ashgate -> Slagmoor
+  (`pass83-46-where.png`), Slagmoor -> Slagmoor Road (`pass83-56-anchor.png`).
+- **Anomalies (helper only, no game fault):** `pass83-state.ps1` read the Ashgate's pale ground as
+  the gold GOT AWAY button (`pass83-a3-1.png`) so the walk loop stopped early; key batches
+  sometimes dropped keys (the Ashgate anchor walked into the Slagmoor; the first Slagmoor Road
+  anchor landed on the road at (15,10) and 6 laps gave no battle); one BAG click hit the ITEMS tab
+  and used a Salve. No crash, no stuck state, no lost save.
+- **Stop state:** save `000273.log` 15:54:06Z: zone slagmoor_road, (10,12) down, no battle, money
+  P51059, bag Field Orb 4, Salve 11, bedrock_cask 2; hp [Briarwold 0 frostbite, Briarwold 0
+  frostbite, Mossheart 157, Briarwold 144, Wildsign 202, Marshwake 126]; caught 52, seen 58; guide
+  48/151. Next: heal at a mender (both fainted Briarwolds), then Slagmoor Road still has 12 missing
+  species (Zaplet, Boughbeast, Gritling, Cobblet, Flintlet, Quarrycub, Basaltine, Coalit,
+  Sootling, Scoria, Coilit, Battic) with 4 Field Orbs left.
+- **No code change:** CHANGELOG.md and docs/DEVELOPMENT_LOG.md untouched; no gates run (Pass 82's
+  gates stand).
 
 Pass 81's record is below; Pass 80's follows it. Read `AGENTS.md` first, then `ROADMAP.md`.
 ## Pass 81 — HAND Long Road sitting on installed 0.76.296.0 (36m06s; Bellwether shop 15 Field Orbs at 60 each; Foundry Yard west grass: 2 NEW caught — #143 Thundershrike Lv43 and #146 Arcwyrm Lv45; guide 40 -> 42/151, caught 44 -> 46, seen 54 -> 55, P50127 -> 49227 -> 49835; 1 heal, 2 faints; bag Field Orb 12, Salve 12; view offset 12:22:41-12:53:06; no code change, no gates)
