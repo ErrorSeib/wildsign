@@ -1,87 +1,101 @@
 # Handoff
 
-Updated 2026-12-17 (main v0.76.297 + Pass 84 record; **Pass 84: HAND Long Road sitting on installed
-0.76.297.0 — healed at Brann's House, 20 Field Orbs at Seppa's stall (Slagmoor, P1200), Slagmoor
-Road: 7 NEW caught (Quarrycub, Cobblet, Zaplet, Coilit, Sootling, Coalit, Battic); guide 48 ->
-55/151; camera normal after every warp; no code change, no gates.**)
+Updated 2026-12-17 (main v0.76.297 + Pass 85 record; **Pass 85: HAND Long Road sitting on installed
+0.76.297.0 — 4 heals at Brann's House; Slagmoor Road bottom-left patch: 3 NEW caught (Gritling Lv44,
+Flintlet Lv44, #088 Boughbeast Lv45 roamer); trainer Moor-dredger Dredge won (+P260, Scoria seen);
+guide 55 -> 58/151, caught 59 -> 62, seen 65 -> 69, P53499 -> 54677; 6 Field Orbs used, 0 faints;
+view offset fault seen on 0.76.297; no code change, no gates.**)
 
-## Pass 84 — HAND Long Road sitting on installed 0.76.297.0 (83m34s; 20 Field Orbs bought at Seppa's stall, Slagmoor, P1200; 7 NEW caught — #100 Quarrycub Lv44, #094 Cobblet Lv45, #106 Zaplet Lv44, #108 Coilit Lv44, #079 Sootling Lv45, #071 Coalit Lv44, #112 Battic Lv44 (all Slagmoor Road); guide 48 -> 55/151, caught 52 -> 59, seen 58 -> 65, P51059 -> 49859 -> 53499; 3 heals, 1 faint; bag Field Orb 16, Salve 11, bedrock_cask 2; no code change, no gates)
+## Pass 85 — HAND Long Road sitting on installed 0.76.297.0 (95m12s; 4 heals at Brann's House; Slagmoor Road bottom-left patch: 3 NEW caught — Gritling Lv44, Flintlet Lv44, #088 Boughbeast Lv45 (roamer); trainer Moor-dredger Dredge won (+P260) with Scoria seen; guide 55 -> 58/151, caught 59 -> 62, seen 65 -> 69, P53499 -> 53803 -> 54063 -> 54367 -> 54677; 6 Field Orbs used (16 -> 10), 0 faints; no code change, no gates)
 
 - **Label: HAND.** `C:\work\release\pass64-installed\Wildsign.exe` **0.76.297.0** (not rebuilt), same
-  profile; real OS keyboard/mouse only via `.perf-play/pass84-drive.ps1` (topmost + foreground before
-  every key and click, PrintWindow shots), `.perf-play/pass84-walk.sh`, `.perf-play/pass84-run.sh`,
-  `.perf-play/pass84-throw.sh`, `.perf-play/pass84-state.ps1` (pixel checks only to tell world /
-  battle / GOT AWAY apart). No bot, bridge, devtools or save edits. Log `shots/ux/pass84-longroad.md`;
-  frames `shots/ux/pass84-*.png`.
-- **Process:** PID 3488, HWND 53543110, 1296x728 at 35,0,1331,728. Launch 15:57Z; Continue (save
-  `000273.log`: Slagmoor Road (10,12) down, hp [0 frostbite, 0 frostbite, 157, 144, 202, 126], Field
-  Orb 4, Salve 11, bedrock_cask 2, P51059, caught 52, seen 58, guide 48/151). Clean close 17:20:34Z
-  (CloseMainWindow, CLOSED). Sitting 83m34s.
-- **Route:** Slagmoor Road middle patch rows 11-12 cols 10-18 (anchor LEFT 20 / UP 20 / RIGHT 9 /
-  DOWN 11 to (10,12); lap RIGHT 8 / UP 1 / LEFT 8 / DOWN 1, 18 grass steps) -> north exit (15,0) UP
-  -> Slagmoor (15,17) -> RIGHT 4, UP 10 -> (19,7) -> LEFT 15 -> (4,7) -> UP 2 -> (4,5) door warp ->
-  Brann's House (6,6) -> UP 3, LEFT 1 -> (5,3), UP 1 bump, SPACE. Exit: RIGHT 1 -> (6,3), DOWN 4 ->
-  (6,7) warp -> Slagmoor (4,5), DOWN 2 -> (4,7). Seppa's stall at (12,6): stood at (12,7) facing
-  up, SPACE -> SEPPA'S STALL, BUY x20 on the FIELD ORB row (click 905,245); CLOSE (915,170). Back:
-  Slagmoor south exit (15,17) -> Slagmoor Road (15,0) -> DOWN 12 -> (15,12) -> anchor.
-- **Heals at Mender Brann, Brann's House (3):** ~16:00Z (dialog "Sit. You look like a quarry
-  face.", 4 clicks at (735,560) -> "There. Every one of them mended, and no charge."; revived both
-  fainted Briarwolds, frostbite cleared; saves `000278`/`000279`, hp [144,144,157,144,202,126]);
-  ~16:15Z (lead at 29/144; save `000286`, money P52277); ~16:45Z (lead at 11/144 poisoned; save
-  `000299`, poison cleared). All three end at full hp, no status.
-- **Shop: Seppa's stall, Slagmoor (12,6):** 20 Field Orbs at P60 = P1200. P51059 -> P49859; bag
-  Field Orb 4 -> 24. Save `000279.log` confirmed money 49859, field_orb 24 (`pass84-10-seppa.png`,
-  `pass84-11-bought.png`).
-- **Slagmoor Road, 7 NEW caught (8 Field Orbs used, 24 -> 16):**
-  - **#100 Quarrycub Lv44 (Stone):** Spore Cloud hit (Fault Line 26 -> 118/144); orb 1 GOTCHA.
-  - **#094 Cobblet Lv45 (Stone/Gloom):** Spore Cloud missed (Fault Line 30 -> 88), second Spore
-    Cloud hit (Fault Line 27 -> 61); orb 1 GOTCHA.
-  - **#106 Zaplet Lv44 (Volt/Ember):** Spore Cloud hit (Sky Fracture 14 -> 29/144); orb 1 GOTCHA.
-  - **#108 Coilit Lv44 (Volt/Gale):** Spore Cloud missed (Arc Lash 8 -> 29, poison tick 18 ->
-    11/144); orb 1 GOTCHA at full HP with no poison (no faint).
-  - **#079 Sootling Lv45 (Ember/Stone):** Spore Cloud hit (Inferno Crest 55 super effective ->
-    89/144); orb 1 GOTCHA.
-  - **#071 Coalit Lv44 (Ember/Stone):** Spore Cloud hit (Inferno Crest 55 -> 7/144); orb 1
-    cracked; orb 2 GOTCHA (lead stayed at 7/144).
-  - **#112 Battic Lv44 (Volt/Gloom):** Spore Cloud hit -> poisoned; Static Snare ->
-    Briarwold paralysed (50/144 kept); orb 1 GOTCHA.
-- **Encounters:** 56 battles (7 caught, 49 run). RUN 49 battles: 12 needed more than one RUN click
-  (r12, r16, r20, r25, r31 x3, r33, r34, r37, r40, r44); 1 failed escape fainted the lead
-  Briarwold. Registered wilds run included Pebblit, Creepcap, Spriglet, Chirpet, Mossip, Zaplet,
-  Coilit, Cobblet, Quarrycub, Coalit, Marblug Lv44. No new species seen without a catch (seen 58 ->
-  65 = caught 52 -> 59).
-- **Faint (1):** lead Briarwold Lv46 (slot 1) at ~17:00Z, Wild Pebblit Lv45: RUN failed,
-  "Couldn't get away! Wild Pebblit used Ore Siphon! Briarwold took 17 damage. Briarwold fainted!"
-  (7 -> 0 HP; `pass84-r33-5.png`). 2nd Briarwold (144/144) sent in (`pass84-r33-send.png`); RUN
-  failed once (state BATTLE), next RUN GOT AWAY. The fainted Briarwold stays at 0 HP in the stop
-  save (no mender visit after).
-- **Camera on 0.76.297:** no view fault seen after any warp or battle; stop frame
-  `pass84-99-stop.png` normal.
-- **Anomalies / notes:** (1) Encounter-streak observation (not a proven bug): before Coilit
-  appeared, ~34 Slagmoor Road battles (Pass 83 tail + Pass 84 start) gave only species with table
-  weights >= 4; the 9 low-weight species (Boughbeast 4, Gritling 7, Flintlet 5, Basaltine 2,
-  Coalit 5, Sootling 3, Scoria 2, Coilit 4, Battic 3; tail weight 35/130) did not appear. Then
-  Coilit, Sootling, Coalit and Battic came in the last third of the sitting. Source and installed
-  bundle `dist/assets/index-CM_Xf_wE.js` checked: `slagmoor_road` encounter table and
-  `startWildBattle()` identical to source (uniform `Math.random()*total`, weights, no filter). No
-  fault shown. (2) Helper only: key batches sometimes dropped keys (the UP 3 after a warp once left
-  the player at (15,2), so DOWN 12 overshot to (15,14); fixed with UP 2); one anchor LEFT 20 through
-  grass started a Creepcap battle (RUN r26). (3) HUD money briefly read P43359 in
-  `pass84-12-closed.png` right after the shop; save `000279.log` = 49859 (correct). No crash, no
-  stuck state, no lost save.
-- **Stop state:** save `000313.log` 17:20:34Z: zone slagmoor_road, (4,12) left, in the grass, no
-  battle, money P53499, bag Field Orb 16, Salve 11, bedrock_cask 2; hp [Briarwold 0 faint,
-  Briarwold 50 paralysis, Mossheart 157, Briarwold 144, Wildsign 202, Marshwake 126]; caught 59,
-  seen 65; guide 55/151. Slagmoor Road still has 5 missing species (all unseen): **Boughbeast,
-  Gritling, Flintlet, Basaltine, Scoria** (weight 20/130).
-- **Next first action:** heal at Brann's House first (lead Briarwold fainted, 2nd at 50 HP
-  paralysed). From (4,12): UP 11 -> (4,1), RIGHT 11 -> (15,1), UP 1 -> Slagmoor (15,17), RIGHT 4,
-  UP 10 -> (19,7), LEFT 15 -> (4,7), UP 2 -> (4,5) door warp -> Brann's House (6,6), UP 3, LEFT 1
-  -> (5,3), UP 1 bump, SPACE, 4 clicks at (735,560). Exit as above to Slagmoor Road (15,0) ->
-  DOWN 12 -> (15,12), LEFT 7 -> (8,12), DOWN 4 -> (8,16) grass: bottom-left patch rows 16-18 cols
-  4-13 (rock at (12,17)); lap RIGHT 9 / DOWN 2 / LEFT 9 / UP 2 (22 grass steps). The **Boughbeast
-  roamer** walks there (source `roamers`: Boughbeast, center (11,17), radius 3). Catch the 5
-  missing species with Spore Cloud then Field Orbs (16 in bag, P53499 for more at Seppa (12,6)).
+  profile; real OS keyboard/mouse only via `.perf-play/pass85-drive.ps1` (topmost + foreground before
+  every key and click, PrintWindow shots), `.perf-play/pass85-walk.sh`, `.perf-play/pass85-run.sh`,
+  `.perf-play/pass85-throw.sh`, `.perf-play/pass85-state.ps1`, plus `.perf-play/pass85-shifttab.ps1`
+  (Shift+TAB, keyboard-only fallback; see anomalies). Pixel checks only to tell world / battle /
+  GOT AWAY apart. No bot, bridge, devtools or save edits. Log `shots/ux/pass85-longroad.md`; frames
+  `shots/ux/pass85-*.png`.
+- **Process:** PID 2784, HWND 29623154, 1296x728 at 35,0,1331,728. Launch 17:26:50Z; Continue
+  (380,585) -> save `000313.log`: Slagmoor Road (4,12) left, hp [0 faint, 50 paralysis, 157, 144,
+  202, 126], Field Orb 16, Salve 11, bedrock_cask 2, P53499, caught 59, seen 65, guide 55/151.
+  Clean close 19:02:02Z (CloseMainWindow, CLOSED). Sitting 95m12s.
+- **Route:** heal at Brann's House first. Slagmoor Road north exit (15,0) UP -> Slagmoor; the walk
+  UP 2 / LEFT 14 / UP 8 / RIGHT 3 / UP 2 ended at Slagmoor (16,14) up twice, not at the door; from
+  (16,14) the route LEFT 15 -> (1,14), UP 7 -> (1,7), RIGHT 3 -> (4,7), UP 2 -> (4,5) door warp ->
+  Brann's House (6,6) reached the door every time. From (15,17) the route UP 2 -> (15,15), LEFT 14
+  -> (1,15), UP 8 -> (1,7), RIGHT 3 -> (4,7), UP 2 also reached the door (heal 1 and heal 2).
+  Exit: RIGHT 1 -> (6,3), DOWN 4 -> (6,7) warp -> Slagmoor (4,5), DOWN 2 -> (4,7), RIGHT 15 ->
+  (19,7), DOWN 10 -> (19,17), LEFT 4 -> (15,17), DOWN 1 -> Slagmoor Road (15,0); then DOWN 8 ->
+  (15,8), LEFT 7 -> (8,8), DOWN 8 -> (8,16) grass. Bottom-left patch rows 16-18 cols 4-13 (rock at
+  (12,17)); lap RIGHT 9 / DOWN 2 / LEFT 9 / UP 2 (22 grass steps). Patch back to the road:
+  (4,16) UP 1 -> (4,15), RIGHT 4 -> (8,15), UP 7 -> (8,8), RIGHT 7 -> (15,8), UP 8 -> (15,0).
+- **Heals at Mender Brann, Brann's House (4):** ~17:33:53Z (save `000318`, hp
+  [144,144,157,144,202,126]); ~17:59:30Z (save `000329`, lead had been 30/144); ~18:23:55Z (save
+  `000341`); ~18:36:09Z (save `000347`). All end at full hp, no status. **NOTE: 4 clicks at
+  (735,560) in the heal dialog did NOT apply the heal (save stayed at hp 37); SPACE presses do:
+  UP 3, LEFT 1 -> (5,3), UP 1 bump, SPACE ("Sit. You look like a quarry face."), then 3 more
+  SPACE presses (page 2, page 3, close).**
+- **Slagmoor Road, 3 NEW caught (6 Field Orbs used, 16 -> 10):**
+  - **Gritling Lv44 (Stone/Ember):** 18:07:35Z. Spore Cloud hit -> poisoned; Tremor Grip missed;
+    orb 1 cracked; orb 2 GOTCHA (orbs 16 -> 14). P53803 (+304). Save `000334`, (10,18), lead
+    114/144, caught 60, seen 66. Frames `pass85-gr1-poison.png`, `gr2-t1/t2/caught.png`.
+  - **Flintlet Lv44 (Stone/Ember):** 18:28:14Z. Spore Cloud hit -> poisoned; Fault Line 29 ->
+    115/144; orb 1 cracked (lead -43 -> 72/144); orb 2 GOTCHA (orbs 14 -> 12). P54367 (+304).
+    Save `000343`, (10,18), lead 72, caught 61, seen 68. Frames `pass85-fl1-poison.png`,
+    `fl2-t1/t2/caught.png`.
+  - **#088 Boughbeast Lv45 (Verdant, roamer):** 19:01:13Z. Spore Cloud hit -> poisoned; Vine Snap
+    13 -> 110/144; orb 1 cracked (orbs 12 -> 11); Boughbeast Bloom Burst missed; orb 2 GOTCHA
+    (orbs 11 -> 10). "New guide entry: #088 Boughbeast. The survey pays P310." -> P54677. Save
+    `000354`, slagmoor_road (10,17) up, lead 110/144, caught 62, seen 69. Frames
+    `pass85-bo21-t2.png` (GOTCHA), `bo22-after.png` (stop frame).
+- **Trainer battle (1, won):** walked into the moor-dredger NPC at ~(13,14) in Slagmoor facing it
+  and pressed SPACE -> **Moor-dredger Dredge** (2 mons: Coalit Lv45 Ember, then **Scoria Lv43
+  Ember**; ashfall, Ember/Stone x1.5), 18:22Z. Lead 30/144: PARTY switch -> Marshwake (slot 6);
+  Undertow 48 super effective; PARTY -> Wildsign; HOLLOW REQUIEM timing x1.75 480 super effective
+  -> Coalit fainted; Dredge sent Scoria (NEW SEEN); HOLLOW REQUIEM critical 483 x1.75 -> fainted;
+  **BATTLE WON, +P260** -> P54063; CONTINUE (645,472). Save `000338`, slagmoor (16,14) up, hp
+  [(46) 30 lead... active Marshwake 20/126, Wildsign 202]. Frames `pass85-41-space.png` ...
+  `56-afterwin.png`.
+- **Encounters:** 33 wild battles (3 caught, 30 run). Run list (all registered): r1 Pebblit Lv44,
+  r2 Cobblet Lv44, r3 Gneissel Lv44, r4 Mossip Lv44, r5 Chirpet Lv44, r6 Coalit Lv44, r7 Cobblet
+  Lv45, r8 Thistlewick Lv45, r9 Coilit Lv44, r10 Mossip Lv44, r11 Spriglet Lv44, r12 Zaplet Lv44,
+  r13 Creepcap Lv44, r14 Pebblit Lv44, r15 Coalit Lv43, r16 Gneissel Lv44, r17 Cobblet Lv44,
+  r18 Sootling Lv44, r19 Battic Lv43, r20 Chirpet Lv43, r21 Zaplet Lv44, r22 Coalit Lv43,
+  r23 Zaplet Lv44, r24 Creepcap Lv45, r25 Thistlewick Lv45, r26 Thistlewick Lv44, r27 Zaplet
+  Lv44, r28 Thistlewick Lv45, r29 Mossip Lv44, r30 Thistlewick Lv45, r31 Mossip Lv44, r32 Battic
+  Lv43. Failed escapes: r5 (1), r11 (1, -23), r12 (1, -9), r14 (2, -52 -> lead 30), r20 (1),
+  r28 (1, -21 -> lead 123). 0 orbs spent on registered species.
+- **Faints (0):** none this sitting; no party member reached 0 HP.
+- **View offset fault on 0.76.297 (seen, not fixed):** frames with a black left band and the map /
+  player off-centre: `pass85-03-slagmoor.png` (player at (510,240)), `pass85-18-a.png` (player at
+  (512,410)), `pass85-app1-1.png` / `app2-1.png` (player at (560,415)), `r11-after`, `r12-after`
+  (player at (605,405)), `r19-after` (black band left 130-435, map shifted), `pass85-67-back.png`
+  (player at (560,415)), `pass85-68-where.png` (player at (667,410)). It clears and returns; no
+  save or logic effect seen. Stop frame `pass85-bo22-after.png` normal (player at (657,340)).
+- **Anomalies / notes:** (1) Click helper: from ~18:50Z clicks stopped landing - after every click
+  the Freebuff window took the foreground (CLICK ... tries=8 done=False); the game window stayed
+  topmost, WindowFromPoint at the click point returned the Wildsign render widget, keys still
+  worked (done=True). The Boughbeast battle was driven by keyboard only: digits 1-4 pick a move
+  from the main panel (key 3 = Spore Cloud); TAB moves the DOM focus, ENTER activates a button
+  (TAB x3 -> Bag, then TAB x6 -> Devices, ENTER, TAB x2 -> Field Orb, ENTER); `.perf-play/
+  pass85-shifttab.ps1` (Shift+TAB) stepped back from Party to Bag. (2) The walk after the road
+  exit warp ended at Slagmoor (16,14) up twice (same tile as the trainer battle end); see Route.
+  (3) Helper only: the first walk after the warp went to (1,11)/(1,12) and was re-routed. (4) No
+  crash, no stuck state, no lost save.
+- **Stop state:** save `000354.log` 19:01:38Z: zone slagmoor_road, (10,17) up, in the bottom-left
+  patch, WORLD, no battle, money P54677, bag Field Orb 10, Salve 11, bedrock_cask 2; hp
+  [Briarwold 110, Briarwold 144, Mossheart 157, Briarwold 144, Wildsign 202, Marshwake 126];
+  caught 62, seen 69; guide 58/151. Slagmoor Road still has 2 missing species: **Basaltine**
+  (unseen, weight 2/130) and **Scoria** (seen in the Dredge trainer battle, not caught, weight
+  2/130).
+- **Next first action:** heal is not urgent (lead 110/144). From (10,17) up: UP 1 -> (10,16),
+  LEFT 6 -> (4,16), then lap RIGHT 9 / DOWN 2 / LEFT 9 / UP 2 in the bottom-left patch for
+  Basaltine and Scoria (Spore Cloud then Field Orbs; 10 in bag, P54677 for more at Seppa's stall
+  (12,6) in Slagmoor, P60 each). When the lead drops below ~40 HP, heal at Brann's House: exit
+  the patch (4,16) UP 1 -> (4,15), RIGHT 4 -> (8,15), UP 7 -> (8,8), RIGHT 7 -> (15,8), UP 8 ->
+  (15,0), UP 1 -> warp -> Slagmoor; if at (15,17): UP 2, LEFT 14, UP 8, RIGHT 3, UP 2; if at
+  (16,14): LEFT 15, UP 7, RIGHT 3, UP 2 -> door; then UP 3, LEFT 1, UP 1 bump, SPACE, 3 more
+  SPACE presses. Do not bump the moor-dredger NPC at (13,14) (trainer battle).
 - **No code change:** CHANGELOG.md and docs/DEVELOPMENT_LOG.md untouched; no gates run (Pass 82's
   gates stand).
 
