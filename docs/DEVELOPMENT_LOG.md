@@ -396,3 +396,18 @@ the route-row sprite. Desktop folder `Wildsign starter evolutions` holds six own
 as a single stray pixel; frames 0, 6 and 7 reached row 92 and frames 1-5 row 90. The crack moved to `cy + 28`
 (still inside the coat on every frame); idle frame bottoms are now row 90 on all eight frames. Rendered the 8
 idle frames at 3x and viewed them: the violet hooded warden reads clean. Gates rerun clean after this edit.
+
+**Gates and release:** eight gates passed in one run on fresh `127.0.0.1:3000` (02:51:22-03:03:46 UTC; HTTP 200
+before gates and before perf, HTTP 000 after stop, port free): tsc 0; test 0 (smoke 973; content 155 species / 84
+families; act 1691/1691; collision 10123 steps / 39 zones / 217 objects; gate parity 10; changelog 389 newest
+0.76.296); build 0; artaudit 0 (silhouette median 0.352, worst Marlbug 0.310, no pairs under 0.30; people 137 of
+137; props 27 of 27; paths 50 pre-drawn, 105 plan, 155 checked); artpose 0; artsheet 0; perf 0 (fog PASS; hand
+play all true, nine 27.8s ten 64.3s eleven 14.0s); motion 0 (`motion audit: 155 species x 5 moods x 8 frames =
+6200 frames`, worst 0.853 Spriglet vs Fluffin walk f0, no collisions). Feature `6cb72fc` merged `--no-ff` to main
+`8bac41d`, pushed. `npm run package:win` exit 0: Setup 122,798,911 B sha256 `e93f9e3a...a50b17`; Portable
+111,790,914 B sha256 `0c316470...14a89`; copied with README to `C:/work/release/0.76.296-release/` and Desktop
+`Wildsign release 0.76.296`; hashes matched. Portable launched: its `Wildsign` window appeared 18 s after start
+(the unpack takes longer than the 15 s wait in the install script). Setup exit 0 over `pass64-installed` ->
+0.76.296.0; desktop and Start menu shortcuts unchanged; installed `app.asar` 0.76.296 with entry bundle
+`dist/assets/index-uRA5yds3.js` 2,726,554 B sha256 `c68aa1b9...3ef333b` equal to the repo `dist` entry. Release
+folder `WildsignData` removed. Pass 79 not started.
