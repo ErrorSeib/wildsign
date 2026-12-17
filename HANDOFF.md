@@ -1,26 +1,96 @@
 # Handoff
 
-Updated 2026-12-16 (main v0.76.295; **Pass 75: HAND sitting on installed 0.76.295.0 for 30m53s
-(launch 23:27:07Z, diag boot 23:27:08.644, Continue 23:27:27, clean close 23:57:59.539Z, process
-gone 23:58:04Z, one session). Restock first: healed at Mender Ash, walked Foundry Yard → Bellwether
-`(14,0)` warp, bought **15 Field Orbs and 2 Salve at Osric's stall** (₽48591→₽47391, Field Orb
-25), walked back. Foundry Yard west grass patch (x4–9, y8–10), 8 encounters, wilds Lv43–45:
-**2 NEW guide entries** — Umbrawraith (Spore Cloud; poisoned lead; 2 Field Orbs, #150, ₽304) and
-Wickling (Spore Cloud; Inferno Crest 77 and 87 fainted Briarwold; Marshwake in, 4 Field Orbs, #136,
-₽304). 6 registered wilds (Cindertail, Slagmaw ×3, Voltmane, Loamling) all fled on the first RUN.
-**3 heals** at Mender Ash (23,12); one Briarwold fainted. Final journal: 3/6 aims, **33 recorded**,
-field guide **33/151**, caught **37** ids, seen **46**, trainers 11/84, Lv48, **₽47999**, TIME
-11:56. Orbs 10→25 (bought 15)→19 (6 spent); Salve 10→12; Warden Seal 1 (kept). Crit watch: no crit
-this sitting, every printed number matched the HP card (18, 9 + tick 18 = 27, 77, 87, 54, 34);
-Pass 69 mismatch did not repeat. Input: **0 Wildsign faults, 0 external Task View overlay
-episodes** (every call FG_START=22545384 APP=22545384 MATCH=True; native log 7 lines, no blur, no
-errors). No code change, no test, no version bump, no gates, no repackage. Stop: Foundry Yard
-(4,10) right in the west grass patch, party full 144/144, 144/144, 157/157, 144/144, 202/202,
-126/126, no status, Field Orbs 19, Salve 12, Warden Seal 1. Next: stay in the west grass patch for
-the 9 remaining new species (Spore Cloud, then Field Orbs; Ember wilds are dangerous — Marshwake
-resists them); heal at Mender Ash from (22,12) right; restock at Osric's stall in Bellwether when
-orbs drop below ~8.**
-Pass 74's record is below. Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-17 (main v0.76.295; **Pass 76: HAND sitting on installed 0.76.295.0 for 39m17s
+(launch 00:01:50Z, diag boot 00:01:51.943, Continue 00:02:0x, clean close 00:41:00.889Z, process
+gone 00:41:07Z, one session). Foundry Yard west grass patch (x4-9, y8-10), 16 encounters, wilds
+Lv43-45: **1 NEW guide entry** — Charco (Lv44 Ember; Spore Cloud poisoned; Inferno Crest 82 ->
+62/144; Orb 1 cracked, Inferno Crest 77 fainted Briarwold; Marshwake in; Orb 2 GOTCHA #128, P304).
+14 registered wilds (Obsidrake x2, Umbrawraith x2, Voltmane, Cindertail x3, Emberling x2,
+Capacitoad, Wickling, Loamling, Charhide): 18 RUN attempts, 14 GOT AWAY (10 first try), 4 failed
+(Cindertail x3 Furnace Roar 70-75, Charhide x1). **4 heals** at Mender Ash (23,12); Briarwold
+fainted twice (Charco, Charhide). **Unexplained number anomaly (2nd ever, after Pass 69):**
+Charhide Lv43 crit printed "Briarwold took 131 damage. A critical hit! It's super effective! - ash
+x1.5 - Briarwold Fainted!" from 144/144, save hp 0; engine Inferno Crest crit range 149-175,
+131 outside every range; printed == applied in source and installed asar; no failing engine test
+possible, no code change. Final journal: 3/6 aims, **34 recorded**, field guide **34/151**, caught
+**38** ids, seen **47**, trainers 11/84, Lv48, **P48303**, TIME 12:34. Orbs 19->17 (2 spent on
+Charco); Salve 12; Warden Seal 1 (kept). Input: **0 Wildsign faults, 0 external Task View overlay
+episodes** (every call FG_START=37683398 APP=37683398 MATCH=True; native log 14 lines, no errors;
+blur/focus pairs only at 00:40:44-00:40:55 during menu close + CloseMainWindow). No code change, no
+test, no version bump, no gates, no repackage. Stop: Foundry Yard (9,9) left, party Lv46 Briarwold
+**0/144 fainted**, 144/144, 157/157, 144/144, Lv48 Wildsign 202/202, Lv45 Marshwake 126/126, no
+status, Field Orbs 17, Salve 12, Warden Seal 1. Next: heal at Mender Ash from (9,9) (DOWN 5, LEFT
+8, UP 2, RIGHT 25, SPACE, 4 clicks), back to the patch, catch the 8 remaining new species (Kindlet,
+Hearthbug, Monolith, Dynamo, Thundershrike, Arcwyrm, Rimecolossus, Nightwarden); consider
+Marshwake earlier vs Ember leads (Charhide crit can faint Briarwold from full).**
+Pass 75's record is below. Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Pass 76 — HAND Long Road sitting on installed 0.76.295.0 (39m17s; Foundry Yard west patch: Charco #128 new; 14 registered fled; 4 heals; 1 crit number anomaly; guide 33->34/151, seen 46->47, P47999->48303)
+
+- **Label: HAND.** `C:\\work\\release\\pass64-installed\\Wildsign.exe` **0.76.295.0**, same profile;
+  real OS keyboard/mouse only via `.perf-play/pass57-input.ps1`; no bot/bridge/devtools/save edits.
+  PID 4528 HWND 37683398 `1296x728` at `35,0,1331,728`. Log `shots/ux/pass76-longroad.md`; frames
+  `shots/ux/pass76-*.png`; desktop sheet `Wildsign long road hand 17.png`.
+- **Start save (Pass 75 stop):** Foundry Yard `(4,10)` right, party Lv46 Briarwold 144/144,
+  Briarwold 144/144, Mossheart 157/157, Briarwold 144/144, Lv48 Wildsign 202/202, Lv45 Marshwake
+  126/126, no status; Field Orb 19, Salve 12, Warden Seal 1, P47999; guide 33/151, caught 37 ids,
+  seen 46. `pass76-00-title.png`, `pass76-01-after-continue.png` (no overlay episode).
+- **Loop (RIGHT 5, UP 2, LEFT 5, DOWN 2, ~3 laps per batch):** twice the map frame showed the player
+  at `(4,7)` above the grass (`pass76-08`, `pass76-31`) because a GOT AWAY left them on row 8/9;
+  fixed with **DOWN 3** to `(4,10)`.
+- **Registered wilds — all RUN:** Obsidrake Lv44 (`pass76-02/03`), Umbrawraith Lv45 (`04/05`),
+  Voltmane Lv44 (`06/07`), **Cindertail Lv44** (`09`): RUN failed, **Furnace Roar 75** -> 69/144
+  (`10`), RUN -> GOT AWAY (`11`); Umbrawraith Lv44 (`14/15`); Emberling Lv44 (`16/17`); Capacitoad
+  Lv44 (`18/19`); Obsidrake Lv44 (`20/21`); **Cindertail Lv44** (`22`): RUN failed, **Furnace Roar
+  70** -> 74/144 (`23`), RUN -> GOT AWAY (`24`); Wickling Lv43 (`27/28`); Loamling Lv44 (`29/30`);
+  **Cindertail Lv44** (`32`): RUN failed, **Furnace Roar 75** -> 69/144 (`33`), RUN -> GOT AWAY
+  (`34`); Emberling Lv43 (`45/46`); **Charhide Lv43** (`47`): RUN failed, crit anomaly (below),
+  Marshwake in (`49`), RUN -> GOT AWAY (`50`). 18 attempts, 14 GOT AWAY (10 first try), 4 failed.
+- **Heals at Mender Ash (23,12) from `(22,12)` right — 4:** 00:08:17 (`pass76-12/13`, save 00:08:13
+  `000138.log` all full), 00:16:25 (`25/26`, save 00:16:22 `000140.log` all full), 00:22:09
+  (`35/36`), 00:26:31 (`43/44`, 4th page for fainted Briarwold, save 00:26:28 `000143.log` all
+  full). Route from the grass: DOWN 12, LEFT 30, UP 2, RIGHT 25, SPACE; 4 clicks at `(700,560)`.
+- **Charco Lv44 (Ember) #128 — NEW** (`pass76-37`-`42`): T1 Spore Cloud **poisoned**; **Inferno
+  Crest 82** -> Briarwold 144->62 (`38`). Orb 1 cracked; **Inferno Crest 77** -> Briarwold
+  **fainted** (`39`); sent **Marshwake** (`40`); **Orb 2: GOTCHA! New guide entry #128 Charco,
+  P304**, sent to box (`41`, 00:25:01). Orbs 19->17; P47999->**48303**; caught 38 ids; seen 47;
+  save 00:24:50 `000143.log` `(4,10)` left, hp [0,144,157,144,202,126]. Continue `42`.
+- **Number anomaly — Charhide Lv43 crit (`pass76-47`-`48`):** Briarwold **144/144** (zoomed card)
+  at battle start; failed RUN; log `Briarwold took 131 damage.` / `A critical hit!` / `It's super
+  effective!` / `The ashfall boosts Ember moves (1.5x)!` / `Briarwold Fainted!`; party prompt
+  "BRIARWOLD IS DOWN"; save 00:39:37 `000145.log` hp **0**. 144-131 = 13, so the applied damage was
+  >=144 while the printed 131 is outside the engine's range: `.perf-play/tmp-p76-flee.ts` (real
+  `Game.flee()`, wild = `makeCreature` defaults) Inferno Crest vs Lv46 Briarwold in ashfall
+  non-crit **99-116**, crit **149-175** (Flame Drink 65-76/97-114 with drain line, absent;
+  Pebble Toss 19-23/29-34); crit always printed == HP lost. 131 fits no roll of any move. Source
+  `performMove` and installed `app.asar` (~375922) subtract and print the same `m`. Same family as
+  Pass 69 (printed 82, card -52, applied in crit range). No failing engine test is possible ->
+  **no code change, no test, no version bump, no gates, no repackage.**
+- **Final journal 00:40:26 (`pass76-52-menu.png`, zoomed):** 3 of 6 aims done, **34 recorded**;
+  Fight any trainer again 4; ladder 5/5; Raise a partner to Lv.100 open; Win 10 wild battles 10;
+  Beat every trainer 11/84; Complete the field guide **34/151**; SIGILS 8/8; TIME **12:34**;
+  CAUGHT **34/151**; SEEN **47**; KEEPERS 3/3; WARDENS 7; HIGHEST LV 48/100; **P48303**.
+- **Crit watch:** all other printed numbers matched the card: 75, 70, 75 (Furnace Roar), 82, 77
+  (Charco Inferno Crest; 77 fainted from 62); engine ranges 66-78 and 72-85. Only the Charhide crit
+  mismatched. No crit by our side.
+- **Input/focus:** **0 Wildsign faults; 0 external Task View overlay episodes.** Native log
+  `main-2026-12-17T00-01-51-941Z.log` 14 lines: boot 00:01:51.943, save folder, ready-to-show,
+  focus 00:01:52.669, then blur/focus pairs 00:40:44.335-00:40:55.077 (during the helper call that
+  closed the menu and the `CloseMainWindow()` command), closed 00:41:00.889, window-all-closed,
+  before-quit; **no error lines, no blur/focus in the 39 minutes of play**. Every helper call
+  `FG_START=APP MATCH=True`.
+- **Stop state 00:41:07Z (save 00:39:37, `000145.log`):** **Foundry Yard `(9,9)` facing left**, in
+  the grass, no battle, clean close 00:41:00.889 = **39m17s**. Party Lv46 Briarwold **0/144
+  fainted**, Lv46 Briarwold 144/144, Lv46 Mossheart 157/157, Lv46 Briarwold 144/144, Lv48 Wildsign
+  202/202, Lv45 Marshwake 126/126, no status. Bag **Field Orb 17**, **Salve 12**, **Warden Seal
+  1**. Caught ids 38, seen 47; flags unchanged. Spent 2 Field Orbs, earned P304.
+- **Next first action:** heal at Mender Ash: from `(9,9)` left DOWN 5 -> `(9,14)`, LEFT 8 ->
+  `(1,14)`, UP 2 -> `(1,12)`, RIGHT 25 -> `(22,12)`, SPACE, 4 clicks (Briarwold 1 fainted); then
+  LEFT 15, UP 2 -> `(7,10)`, RIGHT 2, UP 2, LEFT 5, DOWN 2, 2 laps. Catch the **8 remaining** west
+  patch species (Kindlet, Hearthbug, Monolith, Dynamo, Thundershrike, Arcwyrm, Rimecolossus,
+  Nightwarden); Ember leads are dangerous (Cindertail Furnace Roar 70-75; Charhide Lv43 crit
+  Inferno Crest 149-175 can faint Briarwold from full) — consider Marshwake earlier; watch crit
+  printed numbers against saved HP.
 
 ## Pass 75 — HAND Long Road sitting on installed 0.76.295.0 (30m53s; restock at Osric's stall Bellwether; Foundry Yard west patch: Umbrawraith and Wickling new; 3 heals; guide 31→33/151, seen 44→46, ₽47999)
 
