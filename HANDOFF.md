@@ -1,29 +1,90 @@
 # Handoff
 
-Updated 2026-12-17 (main v0.76.295; **Pass 76: HAND sitting on installed 0.76.295.0 for 39m17s
-(launch 00:01:50Z, diag boot 00:01:51.943, Continue 00:02:0x, clean close 00:41:00.889Z, process
-gone 00:41:07Z, one session). Foundry Yard west grass patch (x4-9, y8-10), 16 encounters, wilds
-Lv43-45: **1 NEW guide entry** — Charco (Lv44 Ember; Spore Cloud poisoned; Inferno Crest 82 ->
-62/144; Orb 1 cracked, Inferno Crest 77 fainted Briarwold; Marshwake in; Orb 2 GOTCHA #128, P304).
-14 registered wilds (Obsidrake x2, Umbrawraith x2, Voltmane, Cindertail x3, Emberling x2,
-Capacitoad, Wickling, Loamling, Charhide): 18 RUN attempts, 14 GOT AWAY (10 first try), 4 failed
-(Cindertail x3 Furnace Roar 70-75, Charhide x1). **4 heals** at Mender Ash (23,12); Briarwold
-fainted twice (Charco, Charhide). **Unexplained number anomaly (2nd ever, after Pass 69):**
-Charhide Lv43 crit printed "Briarwold took 131 damage. A critical hit! It's super effective! - ash
-x1.5 - Briarwold Fainted!" from 144/144, save hp 0; engine Inferno Crest crit range 149-175,
-131 outside every range; printed == applied in source and installed asar; no failing engine test
-possible, no code change. Final journal: 3/6 aims, **34 recorded**, field guide **34/151**, caught
-**38** ids, seen **47**, trainers 11/84, Lv48, **P48303**, TIME 12:34. Orbs 19->17 (2 spent on
-Charco); Salve 12; Warden Seal 1 (kept). Input: **0 Wildsign faults, 0 external Task View overlay
-episodes** (every call FG_START=37683398 APP=37683398 MATCH=True; native log 14 lines, no errors;
-blur/focus pairs only at 00:40:44-00:40:55 during menu close + CloseMainWindow). No code change, no
-test, no version bump, no gates, no repackage. Stop: Foundry Yard (9,9) left, party Lv46 Briarwold
-**0/144 fainted**, 144/144, 157/157, 144/144, Lv48 Wildsign 202/202, Lv45 Marshwake 126/126, no
-status, Field Orbs 17, Salve 12, Warden Seal 1. Next: heal at Mender Ash from (9,9) (DOWN 5, LEFT
-8, UP 2, RIGHT 25, SPACE, 4 clicks), back to the patch, catch the 8 remaining new species (Kindlet,
-Hearthbug, Monolith, Dynamo, Thundershrike, Arcwyrm, Rimecolossus, Nightwarden); consider
-Marshwake earlier vs Ember leads (Charhide crit can faint Briarwold from full).**
-Pass 75's record is below. Read `AGENTS.md` first, then `ROADMAP.md`.
+Updated 2026-12-17 (main v0.76.295; **Pass 77: HAND sitting on installed 0.76.295.0 for 37m16s
+(launch 00:48:16Z, diag boot 00:48:15.352, Continue 00:49:12, clean close 01:25:27.468Z, process
+gone 01:25:32Z, one session). Foundry Yard west grass patch (x4-9, y8-10), 11 encounters, wilds
+Lv43-44, all registered species: **0 new guide entries**, 0 orbs thrown. **2 heals** at Mender Ash
+(23,12): 01:01:4x (all full), 01:17:1x (Marshwake fainted 0/126, Briarwold 55, Wildsign 132 ->
+all full). 19 RUN attempts, 11 GOT AWAY, 8 failed; **1 faint** (Marshwake, Charco Cinder Lash 32
+from 27). Charco Lv44 battle: 6 RUN attempts (80, 52, 32, 26, crit 44), Wildsign in, GOT AWAY.
+**Crit anomaly chased as a reading problem (Part 2 first):** source `BattleView.tsx` renders
+`{active.hp} / {activeStats.maxHp}` straight from the store (no tween/state; HpBar width direct;
+CSS no animation); live in two crits with two frames each: Charco crit Inferno Crest printed **44**
+-> Wildsign 176->**132/202** in frame a and identical 3 s later (engine crit 38-45); Charhide Lv44
+crit printed **69** -> Marshwake 126->**57/126** both frames (engine crit 68-80). Card does not
+animate or snapshot early; printed == final card on all 9 hits; **no display fault, no code change,
+no test, no version bump, no gates, no repackage**. Pass 69 (82 vs -52) and Pass 76 (131 from 144
+-> 0) stay open as unreproduced outliers, not a card-reading artifact. Final journal 01:24:53: 3/6
+aims, **34 recorded**, field guide **34/191**, caught ids 38, seen 47, trainers 11/84, Lv48,
+**P48303**, TIME 13:10. Input: **0 Wildsign faults, 0 Task View overlay episodes** (diag log 7
+lines, no errors, no blur/focus pairs). Stop: Foundry Yard **(10,8) facing left**, party Lv46
+Briarwold 124/144, 144/144, 157/157, 144/144, Lv48 Wildsign 202/202, Lv45 Marshwake 57/126, no
+status, Field Orbs 17, Salve 12, Warden Seal 1. Next: step LEFT onto the grass and loop the west
+patch (3 laps), catch the 8 remaining new species (Kindlet, Hearthbug, Monolith, Dynamo,
+Thundershrike, Arcwyrm, Rimecolossus, Nightwarden); Marshwake in first vs Ember leads; heal at
+Mender Ash from row 11 ((24,11) DOWN 1, LEFT 1 bump, SPACE, 4 clicks; row 12 blocked at (15,12)).**
+Pass 76's record is below. Read `AGENTS.md` first, then `ROADMAP.md`.
+
+## Pass 77 — HAND Long Road sitting on installed 0.76.295.0 (37m16s; Foundry Yard west patch: 11 registered wilds, 0 new species, 2 heals, 1 faint; crit anomaly chased as reading problem: 2 live crits printed == final card, card not animated; guide 34/191 unchanged, P48303 unchanged)
+
+- **Label: HAND.** `C:\\work\\release\\pass64-installed\\Wildsign.exe` **0.76.295.0**, same profile;
+  real OS keyboard/mouse only via `.perf-play/pass57-input.ps1`; no bot/bridge/devtools/save edits.
+  PID 4480 HWND 45482896 `1296x728` at `35,0,1331,728`. Log `shots/ux/pass77-longroad.md`; frames
+  `shots/ux/pass77-*.png`; desktop sheet `Wildsign long road hand 18.png`.
+- **Start save (Pass 76 stop):** Foundry Yard `(9,9)` left, party Lv46 Briarwold 0/144 fainted,
+  Briarwold 144/144, Mossheart 157/157, Briarwold 144/144, Lv48 Wildsign 202/202, Lv45 Marshwake
+  126/126, no status; Field Orb 17, Salve 12, Warden Seal 1, P48303; guide 34/151, caught 38 ids,
+  seen 47. `pass77-00-title.png`, `pass77-01-after-continue.png`.
+- **Navigation:** the prescribed start route (DOWN 5, LEFT 8, UP 2, RIGHT 25) ended at the yard sign
+  `(15,13)` right (`pass77-02`, `05` sign dialog); LEFT 3 probe -> `(12,13)`, then UP 1, LEFT 12,
+  RIGHT 25 -> Mender Ash `(22,12)` right.
+- **Heals at Mender Ash (23,12) from `(22,12)` right — 2:** 01:01:4x Heal 1 (`pass77-12/13`, save
+  01:01:39 `000150.log` `(22,12)` right all full); 01:17:1x Heal 2 (`41/42`, 4 pages: Briarwold 55,
+  Wildsign 132, Marshwake fainted; save 01:17:15 `000155.log` `(24,12)` left all full). **Ash
+  approach that works:** stand at `(24,12)` facing left (row 11 -> RIGHT to col 24, DOWN 1, LEFT 1
+  bump); **row 12 is blocked at `(15,12)`** by the yard marker stone. 4 clicks at `(700,560)`.
+- **Registered wilds — all RUN:** Slagmaw Lv43 (`pass77-14/15`), Wickling Lv44 (`16/17`),
+  Ashwarden Lv44 (`18/19`), Obsidrake Lv44 (`20/21`), Charhide Lv44 (`22/23`), Cindertail Lv43
+  (`25/26`) — all GOT AWAY first try. **Charco Lv44** (`27`): 6 RUN attempts, 5 failed: Inferno
+  Crest 80 -> Briarwold 144->64 (`28`), PARTY -> Marshwake (`29`), Inferno Crest 47 -> 126->79
+  (`30`), Inferno Crest 52 -> 79->27 (`31`), Cinder Lash 32 -> 27->0 **Marshwake fainted** (`32`),
+  Wildsign in (`33`), Inferno Crest 26 -> 202->176 (`34`), crit 44 -> 176->132 (`35`), RUN 6 GOT
+  AWAY (`36`). Umbrawraith Lv43 (`37`): Umbral Claw 9 -> Briarwold 64->55 (`38`), RUN GOT AWAY
+  (`39`). Loamling Lv43 (`43`): Root Quake 20 -> 144->124 (`44`), RUN GOT AWAY (`45`). **Charhide
+  Lv44** (`48`): PARTY -> Marshwake first (`49`), crit Inferno Crest 69 -> 126->57 (`50`), RUN GOT
+  AWAY. Loamling Lv43 (`51`): GOT AWAY first try (`52`). Total 19 attempts, 11 GOT AWAY, 8 failed.
+  After GOT AWAY the player stands next to the patch on a non-grass tile (e.g. `(9,11)`) and the
+  lead reverts to slot 1 (Briarwold); the autosave is the ground truth for position.
+- **Crit anomaly — verdict (Part 2, done first):** source `src/ui/BattleView.tsx` (~483-486) renders
+  `{active.hp} / {activeStats.maxHp}` straight from the store `active.hp`; `HpBar` width is
+  `frac*100%`; `styles.css` has no animation/transition on the bar or `.hp-numbers`; faint shows 0
+  only when `resolveFaints` sees `a.hp <= 0`. Live, every hit read twice (frame a ~4.2 s after the
+  click, frame b 3 s later): **crit 1** Charco Lv44 Inferno Crest vs Wildsign Lv48 (`pass77-35-a/b`
+  01:12:39Z) printed **44** -> card **132/202** (176-44), both frames identical; engine crit range
+  38-45 (`tmp-p77-range.ts`). **crit 2** Charhide Lv44 Inferno Crest vs Marshwake Lv45
+  (`pass77-50-a/b` 01:22:51Z) printed **69** -> card **57/126** (126-69), both frames identical;
+  engine non-crit 45-53, crit 68-80. Non-crits 80, 47, 52, 32, 26, 9, 20 also printed == card
+  delta. The card does not animate, lag or snapshot early -> **hypothesis (a) refuted; no display
+  fault; no code change, no test, no version bump, no gates, no repackage.** Pass 69 (printed 82 vs
+  card -52) and Pass 76 (crit printed 131 from 144 -> save 0) stay open as unreproduced outliers.
+- **Final journal 01:24:53 (`pass77-54-menu.png`):** 3 of 6 aims done, **34 recorded**; Fight any
+  trainer again 4 done; ladder 9/8 done; Raise a partner to Lv.100 open; Win 10 wild battles 10
+  done; Beat every trainer 11/84 open; Complete the field guide **34/191** open; SIGILS 8/8; TIME
+  **13:10**; CAUGHT **34/191**; SEEN **47**; KEEPERS 3/3; WARDENS 7; HIGHEST LV 48/100; **P48303**.
+- **Input/focus:** **0 Wildsign faults; 0 external Task View overlay episodes.** Diag log
+  `main-2026-12-17T00-48-15-351Z.log` 7 lines: boot 00:48:15.352 version=0.76.295, save folder,
+  ready-to-show, focus 00:48:16.067, closed 01:25:27.468, window-all-closed, before-quit; no
+  error lines, no blur/focus pairs. Every helper call `FG_START=APP MATCH=True`.
+- **Stop state 01:25:32Z (save 01:25:05, `000157.log`):** **Foundry Yard `(10,8)` facing left**, no
+  battle, clean close 01:25:27.468 = **37m16s**. Party Lv46 Briarwold 124/144, 144/144, Mossheart
+  157/157, 144/144, Lv48 Wildsign 202/202, Lv45 Marshwake 57/126, no status. Bag **Field Orb 17**,
+  **Salve 12**, **Warden Seal 1**; P48303; caught ids 38, seen 47; flags unchanged.
+- **Next first action:** from `(10,8)` left step LEFT 1 onto the grass at `(9,8)`, loop the west
+  patch (DOWN 2, LEFT 5, UP 2, RIGHT 5, 3 laps; anchor `(9,10)`); catch the **8 remaining** west
+  patch species (Kindlet, Hearthbug, Monolith, Dynamo, Thundershrike, Arcwyrm, Rimecolossus,
+  Nightwarden); Marshwake in first vs Ember leads (Charhide crit can faint Briarwold from full);
+  heal at Mender Ash from row 11: `(14,11)` RIGHT 10 -> `(24,11)`, DOWN 1, LEFT 1 bump, SPACE, 4
+  clicks; record printed number, card right away, card 3 s later and later save hp on any crit.
 
 ## Pass 76 — HAND Long Road sitting on installed 0.76.295.0 (39m17s; Foundry Yard west patch: Charco #128 new; 14 registered fled; 4 heals; 1 crit number anomaly; guide 33->34/151, seen 46->47, P47999->48303)
 
