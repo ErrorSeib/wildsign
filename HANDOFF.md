@@ -1,16 +1,13 @@
 # Handoff
 
-Updated 2026-12-17 (main v0.76.296; **art check done, Long Road paused, Pass 79 NOT started.** The owner
-stopped play to ask why creatures look like the old art. Cause found and fixed in 0.76.296: Charhide,
-Cinderpup and Nightwarden drew the generic route row instead of their own plans. Installed app
-`C:/work/release/pass64-installed` updated to 0.76.296.0. Save state untouched: last save `000169.log`
-01:59:08, Foundry Yard **(8,8) facing right**, party Lv46 Briarwold 144/144, 144/144, 157/157, 144/144,
-Lv48 Wildsign 137/202, Lv45 Marshwake 90/126, Field Orbs 15, Salve 12, Warden Seal 1; caught ids 38,
-seen 47; guide 34; P48303. Next: when the owner says resume, launch installed 0.76.296.0 and check
-Charhide, Cinderpup and Nightwarden show their new sprites in the field guide, then continue the Pass 79
-plan from the Pass 78 stop (from (8,8) right `keys:DOWN:2; keys:LEFT:5` -> (4,10), loop the west patch
-`keys:RIGHT:5; keys:UP:2; keys:LEFT:5; keys:DOWN:2` x3, catch the 8 remaining species: Kindlet,
-Hearthbug, Monolith, Dynamo, Thundershrike, Arcwyrm, Rimecolossus, Nightwarden).**
+Updated 2026-12-17 (main v0.76.296 + Pass 79 record; **Pass 79 HAND Long Road sitting done on installed
+0.76.296.0.** 101m20s wall clock, 5 of the 8 missing Foundry Yard species caught: #149 Rimecolossus,
+#144 Dynamo, #141 Hearthbug, #151 Nightwarden, #146 Monolith. Guide 34 -> 39/151, caught ids 38 -> 43,
+seen 47 -> 52, P48303 -> 49823 (+304 x5). Field Orbs 15 -> 1, Salve 12, Warden Seal 1. 7 heals, 3
+faints, no code change. Game closed clean 11:42:16Z. Save `000206.log` 11:41:20: Foundry Yard (4,10)
+down, hp [64,144,157,144,202,126], no status. Next: launch installed 0.76.296.0, CONTINUE, heal at
+Ash, then loop the west patch for the last 3 (Kindlet, Thundershrike, Arcwyrm) with 1 Field Orb + 1
+Warden Seal.**
 
 ## Art check 0.76.296 — a route row shadowed three plans (no play, no Pass 79)
 
@@ -51,7 +48,61 @@ Hearthbug, Monolith, Dynamo, Thundershrike, Arcwyrm, Rimecolossus, Nightwarden).
 - **Stop state:** after Pass 78 the game closed 02:10:05Z with nothing saved since `000169.log` 01:59:08; no
   Wildsign process runs at check time.
 
-Pass 78's record is below. Read `AGENTS.md` first, then `ROADMAP.md`.
+Pass 79's record is below; Pass 78's follows it. Read `AGENTS.md` first, then `ROADMAP.md`.
+## Pass 79 — HAND Long Road sitting on installed 0.76.296.0 (101m20s; Foundry Yard west + east grass: 5 NEW species caught — Rimecolossus, Dynamo, Hearthbug, Nightwarden, Monolith; guide 34 -> 39/151, caught 38 -> 43, seen 47 -> 52, P48303 -> 49823; 7 heals, 3 faints; orbs 15 -> 1, seal 1; 3 left: Kindlet, Thundershrike, Arcwyrm; no code change, no gates)
+
+- **Label: HAND.** `C:\work\release\pass64-installed\Wildsign.exe` **0.76.296.0** (not rebuilt,
+  remerged or bumped), same profile; real OS keyboard/mouse only via `.perf-play/pass79-drive.ps1`
+  (keys) and `.perf-play/pass79-clicktest.ps1` (clicks); no bot/bridge/devtools/save edits. PID 7324
+  HWND 54133622 `1296x728` at `35,0,1331,728`. Log `shots/ux/pass79-longroad.md`; frames
+  `shots/ux/pass79-*.png`. Launch 10:00:56Z, clean close 11:42:16Z (CloseMainWindow).
+- **Start save `000169.log` 01:59:08:** Foundry Yard `(8,8)` right, hp [144,144,157,144,137,90], 15
+  orbs, 12 Salve, 1 Warden Seal, P48303, caught 38, seen 47. Journal `pass79-05-menu.png`: 3/6 aims,
+  34 recorded, SIGILS 8/8, TIME 13:42, CAUGHT 34/191, SEEN 47, KEEPERS 3/3, WARDENS 7, LV48/100.
+- **Caught 5 NEW species** (Spore Cloud poison first on the two off-type ones; Field Orbs only):
+  - **#149 Rimecolossus Lv44 (Frost) 10:13:50** — 3 Field Orbs (15 -> 12), Briarwold 119/144, save
+    `000175.log` `(7,8)` left.
+  - **#144 Dynamo Lv44 (Volt) 10:29:00** — 1 Field Orb (12 -> 11), Briarwold 42/144, save `000179.log`
+    `(5,10)` right.
+  - **#141 Hearthbug Lv44 (Ember) 10:32:10** — Inferno Crest 79 fainted the lead Briarwold; Wildsign
+    89/202; 4 Field Orbs (11 -> 7), save `000182.log`.
+  - **#151 Nightwarden Lv44 (Gloom) 10:56:5x** at `(9,10)` — T1 Spore Cloud poisoned it, Hollow
+    Requiem 14 and 12 -> Briarwold 144 -> 120 -> 108; 3 Field Orbs (7 -> 4) with a poison tick each
+    turn; caught, +P304 -> 49519, save `000188.log` `(9,10)` left.
+  - **#146 Monolith Lv44 (Stone) 11:32:10** — T1 Spore Cloud poisoned it; Fault Line 48 -> Briarwold
+    99/144 then missed; Quarry Crush 38 -> 64/144; 3 Field Orbs (4 -> 1) with a poison tick each
+    turn; caught, +P304 -> 49823, save `000202.log` `(20,10)` left.
+- **Heals at Mender Ash — 7:** 10:19:30, 10:33:25, 10:54:20, 11:09:5x, 11:13:5x, 11:18:1x, 11:28:3x
+  (4 clicks at (735,560) each; all full [144,144,157,144,202,126], status cured).
+- **Faints — 3 (lead Briarwold):** Hearthbug battle 10:30 (Inferno Crest 79), Charco battle
+  10:50, Cindertail battle 11:06:40 (Furnace Roar 76 -> Briarwold 66 -> 0; second Briarwold 73/144
+  took the field and ran). Revived at Ash.
+- **Registered wilds — RUN (GOT AWAY, no catch attempts):** Cindertail Lv45/44, Charhide
+  Lv44/43/45, Slagmaw Lv44/45, Wickling Lv43/44, Loamling Lv44/43, Ashwarden Lv45/43, Emberling
+  Lv44, Voltmane Lv44, Rimecolossus Lv45, Capacitoad Lv44 x3, Umbrawraith Lv44 x3 (one took 3 RUN
+  tries and poisoned Briarwold 95 -> 66), Cinderpup Lv44/45, Hearthbug Lv44, Glacierine Lv44,
+  Dynamo Lv44/43, Charco Lv44. RUN failed often (2-4 clicks): Charhide, Capacitoad, Umbrawraith,
+  Cinderpup, Wickling, Loamling, Ashwarden, Slagmaw, Emberling; damage seen: Furnace Roar 71/76/83,
+  Inferno Crest 62/78/83 (crit 102-112 risk), Root Quake 23, Cinder Lash 25/27/74, Flame Drink 27,
+  Sky Fracture 13, Cinder Lash 83 -> burn.
+- **Anomalies / notes:** (1) External focus theft by Freebuff pid 1668 was continuous; the drive
+  script's click action never landed (tries=8 fg=1668) so clicks used `pass79-clicktest.ps1`
+  (HWND_TOPMOST + SetForegroundWindow + click in one process); every call logged
+  `fg=54133622 pid=7324 'Wildsign' MATCH=True`, no input lost mid-battle. (2) No autosave in battle:
+  mid-battle `000193.log` keeps the pre-battle slot 1 = 0 hp poison. (3) Leveldb save lag 3-30 s
+  (one read at 10:54 showed 10:53:18 (21,12)). (4) Arrow keys sent during a battle only move the
+  battle command cursor. (5) Grass also at cols 15-23 rows 10-12 (triggers at (16,10)-(23,10)).
+  (6) No Wildsign fault: no crash, no save corruption, printed damage == card == save every time.
+- **Stop state 11:42:16Z (save `000206.log` 11:41:20):** Foundry Yard `(4,10)` facing down (grass),
+  no battle; hp [64,144,157,144,202,126], no status; **Field Orb 1, Salve 12, Warden Seal 1,
+  P49823**; caught 43, seen 52; guide 39/151. Still missing: **Kindlet, Thundershrike, Arcwyrm**.
+- **Next first action:** launch, CONTINUE, heal at Ash from `(4,10)` right `keys:RIGHT:20;
+  keys:DOWN:2; keys:LEFT:1`, SPACE, 4 clicks at `(735,560)`; back `keys:UP:2; keys:LEFT:20` ->
+  `(4,10)`, loop `keys:RIGHT:5; keys:UP:2; keys:LEFT:5; keys:DOWN:2` x3; throw the last Field Orb
+  then the Warden Seal (guaranteed) on Kindlet, Thundershrike or Arcwyrm. No code changed, so no
+  gates were run.
+
+
 ## Pass 78 — HAND Long Road sitting on installed 0.76.295.0 (40m39s, foreground 29m24s; Foundry Yard west patch: 10 registered fled, Nightwarden NEW seen but battle lost to external focus loss at 02:01:16; 2 heals, 0 faints; orbs 17->15; no catch; guide 34 unchanged, P48303 unchanged)
 
 - **Label: HAND.** `C:\\work\\release\\pass64-installed\\Wildsign.exe` **0.76.295.0** (not rebuilt,
