@@ -1,5 +1,117 @@
 # Handoff
 
+Updated 2026-12-18 (main v0.76.297 + Pass 90 record; **Pass 90: HAND Long Road sitting on installed
+0.76.297.0 — 25 wild battles in the Slagmoor Road patch (all run, none caught); r12 Mossip poisoned
+the lead, HP 144 -> 126 -> 84 -> 51 -> 24; 1 heal at Brann's (free, lead 24 -> 144, poison cleared);
+r28-r31 after the heal; 0 faints; 0 orbs / 0 capsules / 0 Salves used; no Scoria seen; caught 63,
+seen 70, guide 59/151; stop on Slagmoor Road (8,16) right, lead 119/144; clicks did not land
+(keyboard-only); view offset fault seen; party-panel / MERCY keyboard anomaly; no code change,
+no gates.**)
+
+## Pass 90 — HAND Long Road sitting on installed 0.76.297.0 (81m28s; Slagmoor Road bottom-left patch: 25 wild battles, all run; r12 Mossip poisoned the lead, HP 144 -> 24; 1 heal at Brann's; r28-r31 after the heal; **Scoria not seen**; 0 faints; 0 items used; stop on Slagmoor Road (8,16) right, lead 119/144; Field Orb 21, Cinder Capsule 3, P52737; caught 63, seen 70, guide 59/151; clicks did not land, keyboard-only; view offset fault seen; no code change, no gates)
+
+- **Label: HAND.** `C:\work\release\pass64-installed\Wildsign.exe` **0.76.297.0** (not rebuilt), same
+  profile; real OS keyboard only via `.perf-play/pass90-drive.ps1` (topmost + foreground before
+  every key, PrintWindow shots), `.perf-play/pass90-walk.sh`, `.perf-play/pass90-kbrun.sh` (keyboard
+  RUN: TAB x6 -> RUN, ENTER; ENTER on the GOT AWAY card), `.perf-play/pass90-shifttab.ps1`
+  (Shift+TAB), `.perf-play/pass90-state.ps1` (pixel checks: world / battle / GOT AWAY / GOTCHA),
+  `.perf-play/pass90-save.py` (newest `*.log`, last `{"version":1,` record). No bot, bridge,
+  devtools or save edits. Log `shots/ux/pass90-longroad.md`; frames `shots/ux/pass90-*.png`.
+- **Process:** PID 6804, HWND 3277512, 1296x728 at 35,0,1331,728. Launch 00:41:09Z; Continue via
+  TAB + ENTER (clicks failed: the Freebuff window kept the foreground all sitting): save
+  `000525.log`: brann_house (5,1) down, party full [144,144,157,144,202,126], Field Orb 21, Cinder
+  Capsule 3, Salve 11, P52737, caught 63, seen 70, guide 59/151. Clean close 02:02:37Z
+  (CloseMainWindow, CLOSED). Sitting **81m28s**.
+- **Walk out and in:** Brann's House (5,1): RIGHT 1 -> (6,1), DOWN 6 -> door (6,7) -> town (4,5)
+  down (save `000528.log`). Town -> road: DOWN 2 -> (4,7), RIGHT 14 -> (18,7), DOWN 10 -> (18,17),
+  LEFT 3 -> (15,17), DOWN 1 -> road (15,0) down. Road -> patch: DOWN 7 -> (15,7), LEFT 11 ->
+  (4,7), DOWN 9 -> (4,16) down (save `000528.log` updated). Patch rows 16-18, cols 4-13; lap
+  RIGHT 9 / DOWN 2 / LEFT 9 / UP 2 from (4,16).
+- **Wild battles (25: r1-r21, r28-r31; all RUN, none caught; 0 orbs / 0 capsules / 0 Salves used):**
+  r1 Boughbeast Lv45; r2 Cobblet Lv44; r3 Creepcap Lv45; **r4 Spriglet Lv45 (1 failed escape, no
+  damage)**; r5 Spriglet Lv44; r6 Pebblit Lv45; r7 Marblug Lv45; r8 Pebblit Lv44; r9 Boughbeast
+  Lv44; r10 Coalit Lv43; r11 Mossip Lv44; **r12 Mossip Lv44 (1 failed escape: Spore Cloud, lead
+  POISONED -18: 144 -> 126)**; r13 Coalit Lv44; **r14 Pebblit Lv43 (1 failed escape: Fault Line
+  -24 + poison -18: 126 -> 84)**; r15 Pebblit Lv44; r16 Mossip Lv43; r17 Pebblit Lv44; r18 Mossip
+  Lv44; **r19 Spriglet Lv44 (1 failed escape: Sap Siphon -18 + poison -15: 84 -> 51)**; **r20
+  Coilit Lv44 (VOLT) (1 failed escape: Voltage Drain -9 not very effective + poison -18: 51 ->
+  24)**; **r21 Gritling Lv44 (STONE) (party-panel stall ~4 min, then GOTAWAY, below)**; r28
+  Creepcap Lv43 (VERDANT) at road (4,12) down; **r29 Pebblit Lv44 (STONE) at (4,16) down (1 failed
+  escape: Fault Line -25: 144 -> 119)**; r30 Battic Lv45 (VOLT) at (5,16) right; **r31 Gritling
+  Lv44 (STONE) at (8,16) right (1 failed escape: Fault Line missed, no damage)**. All other fights
+  GOTAWAY on try 1. Scoria was NOT seen this sitting.
+- **r21 Gritling Lv44 (STONE) at (7,16) left (~01:29Z .. 01:38Z) — keyboard anomaly:** lead
+  Briarwold Lv46 24/144 POISONED. Tried to switch to a healthy card: Shift+TAB x3 -> PARTY, ENTER
+  opened the PARTY panel. TAB moved the bottom-button ring (PARTY -> MERCY); RIGHT, UP and LEFT did
+  not move the card cursor; ENTER on card 1 closed the panel with no switch; ESC closed it too. No
+  switch was achieved. After ESC the ring stayed on MERCY (not hidden): TAB x6 + ENTER opened the
+  MERCY panel (SOOTHE / SPARE / RUN) instead of RUN. ESC, TAB x1, ENTER -> **GOT AWAY**, ENTER on
+  CONTINUE -> WORLD. No damage, no faint. Frames `pass90-h2-1.png` (foe), `-esc.png`, `-ring.png`,
+  `-run1.png` (MERCY panel), `-run2.png` (GOT AWAY), `-party1..6.png`, `-after.png`.
+- **Heal at Mender Brann, Brann's House (1):** ~01:57Z, save `000557.log`, brann_house (5,1) down,
+  lead 24 -> **144**, poison cleared (`statusTurns` 0), party full, P52737 unchanged (mender free).
+  Talked from (5,1) facing down (one tile ABOVE Brann at (5,2)); SPACE x3: "Sit. You look like a
+  quarry face." / "Second healing in the region, and the only one with a roof over it." / "There.
+  Every one of them mended, and no charge for it." The dialog stayed open after the 3rd SPACE; the
+  next walk's keys went into it; one more SPACE closed it. Frames `pass90-h12-1..3.png`,
+  `pass90-h13-1.png` (dialog still open).
+- **Faints (0).** **Items:** Field Orb 21 -> **21** (0 thrown); Cinder Capsule 3 -> **3** (0
+  thrown); Salve 11 -> 11 (0 used); bedrock_cask 1 -> 1 (0 used); warden_seal 0. Money P52737 ->
+  **P52737** (no spend). Caught **63**, seen **70**, guide **59/151** (unchanged; no new species,
+  nothing caught).
+- **Failed escapes (7):** r4 (no damage), r12 (-18 + poison), r14 (-24 + poison -18), r19 (-18 +
+  poison -15), r20 (-9 + poison -18), r29 (-25), r31 (missed). Lead HP chain: 144 -> r12 126
+  (poisoned) -> r14 84 -> r19 51 -> r20 24 -> heal -> 144 -> r29 119.
+- **Clicks did not land (whole sitting):** the Freebuff window kept the foreground; keyboard-only
+  play throughout: TAB + ENTER on the title; digits pick a move (3 = Spore Cloud); `pass90-kbrun.sh`
+  for RUN; from the hidden battle ring TAB x1 FIGHT, x2 ACT, x3 BAG, x4 PARTY; Shift+TAB x3 from
+  the hidden ring -> PARTY. In the battle ring the focused button stays focused after a
+  party/MERCY/run panel closes, so TAB x6 from a visible ring can land on the wrong button (it
+  opened MERCY in r21).
+- **View offset fault on 0.76.297 (seen, not fixed):** frames with the map / player off-centre or a
+  wrong area: `pass90-01-title.png`, `pass90-ex1-1.png`, `pass90-ex2-1.png`, `pass90-ex3.png`,
+  `pass90-ex4-1.png`, `pass90-ex5.png`, `pass90-h8-1.png` (town shifted, ghosted HUD). It cleared
+  by itself each time; every save matched the intended tile. Battle screens normal. Stop state
+  normal.
+- **Anomalies / notes:** (1) Saves lag 5-30 s; a move, a turn (even a blocked move), a battle, a
+  warp or the mender writes one. Keys often look stalled (the save still showed the old tile after
+  a walk) but the next save showed the steps had happened. (2) Town walk stalled at (4,13) up:
+  UP is blocked by the fence row (town row 12 is `=` at cols 1-8); RIGHT 2 + UP 4 did not move
+  (keys dropped); DOWN 1 + LEFT 1 -> (3,14) left; UP 8 moved only 1 tile to (3,13) (fence above).
+  Clear town path from (3,13) left: LEFT 2 -> (1,13), UP 6 -> (1,7), RIGHT 3 -> (4,7), UP 2 ->
+  (4,5) door -> brann_house (6,6). (3) Road walk: DOWN 9 from (4,7) stopped at (4,12) down (a grass
+  tile; r28 started there); DOWN 4 more -> (4,16). (4) r21: do not run `kbrun` blindly after a
+  panel; the ring can stay on the last focused button. (5) The party panel cursor did not move with
+  TAB / RIGHT / UP / LEFT this sitting; ESC closes the panel with no switch. (6) Brann's heal
+  dialog needs a 4th SPACE to close after the 3-line heal. (7) No crash, no stuck save.
+- **Route (confirmed this sitting):** Road patch: (4,16) corner; lap RIGHT 9 / DOWN 2 / LEFT 9 /
+  UP 2. Patch -> town: from (7,16) right: UP 1 -> (7,15) `,`, UP 1 -> (7,14) `,`, LEFT 6 -> (1,14)
+  `,`, UP 7 -> (1,7) `.`, RIGHT 14 -> (15,7), DOWN 1 -> (15,8), UP 9 -> warp -> Slagmoor (15,17)
+  up (if it stalls at road (15,1) up, UP x1 -> town). Town -> Brann's door (4,5): from (15,17) up:
+  RIGHT 3 -> (18,17), UP 10 -> (18,7), LEFT 14 -> (4,7), UP 2 -> (4,5) door -> brann_house (6,6);
+  talk to Brann from (5,1) facing down (from (6,6): UP 5 -> (6,1), LEFT 1 -> (5,1), DOWN is blocked
+  by Brann). Exit Brann's: from (5,1): RIGHT 1 -> (6,1), DOWN 6 -> (6,7) door -> town (4,5) down.
+  Town -> road: DOWN 2 -> (4,7), RIGHT 14 -> (18,7), DOWN 10 -> (18,17), LEFT 3 -> (15,17), DOWN 1
+  -> road (15,0) down. Road -> patch: (15,0) down: DOWN 7 -> (15,7), LEFT 11 -> (4,7), DOWN 9 ->
+  (4,16).
+- **Stop state:** save `000564.log` 02:02:3xZ: zone **slagmoor_road**, **(8,16) right**, WORLD;
+  money **P52737**; bag Field Orb **21**, Cinder Capsule **3**, Salve 11, bedrock_cask 1,
+  warden_seal 0; party hp [Briarwold Lv46 **119/144**, Briarwold Lv46 144, Mossheart Lv46 157,
+  Briarwold Lv46 144, Wildsign Lv48 202, Marshwake Lv45 126]; lead `statusTurns` 0 (no poison);
+  caught **63**, seen **70**; guide **59/151**. Slagmoor Road still has 1 missing species:
+  **Scoria** (2/130, Ember, seen only; not seen in Pass 90).
+- **Next first action:** launch, Continue (TAB + ENTER if clicks do not land; the game opens on
+  Slagmoor Road at (8,16) right, lead 119/144). Walk LEFT 4 -> (4,16) and lap for **Scoria**. Plan:
+  lead Briarwold, use **Spore Cloud** (key 3) and throw **Cinder Capsules** (3 in the bag,
+  Ember-tuned, P350) or Field Orbs (21) once poison lands; if the lead is not poisoned and Scoria's
+  hits are heavy, switch to **Marshwake** (card 6, water moves) early; use Salves (11) if a member
+  drops low; heal at Brann's when the lead is below about 40 HP (route above). If Scoria is caught,
+  heal at Brann's, stop cleanly and write the next zone and route here.
+- **No code change:** CHANGELOG.md and docs/DEVELOPMENT_LOG.md untouched; no gates run (Pass 82's
+  gates stand).
+
+# Handoff
+
 Updated 2026-12-17 (main v0.76.297 + Pass 89 record; **Pass 89: HAND Long Road sitting on installed
 0.76.297.0 — heal at Brann's, shop at Seppa's stall (3 Cinder Capsules + 20 Field Orbs, P54987 ->
 P52737), 44 wild battles in the Slagmoor Road bottom-left patch: 42 run, r43 Chirpet Lv44 NOT caught
