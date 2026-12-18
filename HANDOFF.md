@@ -1,5 +1,130 @@
 # Handoff
 
+Updated 2026-12-18 (main v0.76.297 + Pass 100 record; **Pass 100: HAND Long Road sitting on installed
+0.76.297.0, millrace_path west patch DONE — 2 new species caught (Bubblit Lv45 TIDE, 2 Field Orbs,
+guide #033, +P310; Stalklet Lv44 VERDANT, 2 Field Orbs, guide #039, +P304); 24 battles (22 run,
+2 caught; 31 RUN presses, 9 failed escapes), 0 faints; 3 heals at Brann's (3 -> 144, 37 -> 144,
+39 -> 144); Field Orb 33 -> 29 (4 thrown: Bubblit 2, Stalklet 2), Cinder Capsule 0, Salve 11
+(0 used); P56733 -> 57043 -> 57347 (+P310, +P304); caught 93 -> 95, seen 98 -> 100, guide 89 ->
+91/151; millrace_path: 29 species, have 28, seen-only 1 (Krakenet w2), MISSING 0; far_moor_gate
+NOT walked (time ran out); stop at brann_house (5,1) down, party full; no code change, no gates.**)
+
+## Pass 100 — HAND Long Road sitting on installed 0.76.297.0 (17:08:13Z .. 18:24:28Z, 76m15s; millrace_path west patch: 24 battles, 2 new species caught (Bubblit, Stalklet), 22 run (31 RUN presses, 9 failed escapes), 0 faints, 3 heals; Field Orb 33 -> 29, P56733 -> 57347; caught 93 -> 95, seen 98 -> 100, guide 89 -> 91/151; millrace_path MISSING 0; stop at brann_house (5,1) down; no code change)
+
+- **Label: HAND.** `C:\work\release\pass64-installed\Wildsign.exe` **0.76.297.0** (not rebuilt), same
+  profile; real OS keyboard and mouse via `.perf-play/pass100-drive.ps1` (topmost + foreground before
+  every key and click), `-run1.sh`, `-lap.sh`, `-state.ps1` (pixel checks), `-save.py`, `-party.py`,
+  `-zonecheck.py <zone>`, `-missing.py`, `-records.py`, `-lastpos.py`, `-grab.ps1` (**real screen
+  grab**, `CopyFromScreen`; the PrintWindow shots are often stale/blended) and `-winstate.ps1`.
+  Copies of the Pass 99 helpers with the Pass 100 process id. No bot, bridge, devtools or save edits.
+  Log `shots/ux/pass100-longroad.md`; frames `shots/ux/pass100-*.png`.
+- **Process:** PID 3948, HWND 127599552, 1296x728. Launch 17:08:13Z; click CONTINUE (378,584) loaded
+  save `001113.log`: Brann's House (5,1) down, lead Briarwold Lv46 144/144, party
+  [144,144,157,144,202,126], Field Orb 33, Cinder Capsule 0, Salve 11, P56733, caught 93, seen 98,
+  guide 89/151. Closed cleanly 18:24:28Z (CloseMainWindow=True, exited=True), stop save
+  `001168.log` (last record brann_house (5,1) down, hp 144, money 57347).
+- **Where the pass went:** (1) Brann's (5,1) down -> RIGHT 1, DOWN 6 -> door -> Slagmoor (4,5) down;
+  DOWN 2 -> (4,7); RIGHT 11 -> (15,7); DOWN 1 -> (15,8); RIGHT 2 -> (17,8); DOWN 4 -> (17,12); LEFT 2
+  -> (15,12); DOWN 5 -> slagmoor_road (15,0) down (**col 17 detour**, (15,9) 'c' and (15,13) 'v');
+  DOWN 11 + DOWN 12 -> (15,23); DOWN 1 -> millrace_path (15,0) down; DOWN 2, LEFT 6, DOWN 3 -> (9,5)
+  grass. (2) **West patch zigzag (rows 5-6, cols 7-16):** RIGHT 7 / DOWN 1 / LEFT 9 / UP 1, then
+  RIGHT 9 / DOWN 1 / LEFT 9 / UP 1. **Fence:** row 4 cols 12-16 '=' blocks UP from cols 12-16; from
+  (15,5) go LEFT 4 to (11,5) first. **Water:** stream cols 17-18 'w' rows 1-18; row 7 crosses the
+  stream only at col 19 (row 7: '.................ww,gTTTTgg,.,' -> col 19 ',' after the water), so
+  the east side (cols 19-28) needs row 3 (cols 2-27 '.', col 28 ',') or row 1-2.
+  (3) **Heals at Brann's (3):** Heal 1 17:32-17:33Z (lead 3 -> 144, record brann_house (5,1) down
+  144); Heal 2 17:57-17:58Z (lead 37 -> 144, save `001148.log`); Heal 3 18:23-18:24Z (lead 39 ->
+  144, save `001168.log`). Route: millrace (11/13,5) UP to (11,1) or (13,...,3), ... (15,0) UP ->
+  slagmoor_road (15,23); UP 23 -> (15,0); UP 1 -> Slagmoor (15,17); UP 3 -> (15,14); RIGHT 6 ->
+  (21,14); UP 7 -> (21,7); LEFT 17 -> (4,7); UP 2 -> door -> Brann's (6,6) up; UP 5, LEFT 1, DOWN,
+  SPACE x4 (3 SPACE to heal, 4th closes). Frames `pass100-heal1*.png`, `-heal2*.png`, `-heal3*.png`.
+  (4) **far_moor_gate attempt (17:57-18:19Z, failed):** tried to reach the warp at millrace_path
+  (29,7) from (11,5)/(13,7)/(16,8)/(12,7) via row 3; bursts kept dropping (RIGHT 19 -> 3 steps,
+  RIGHT 22 -> 0, RIGHT 21 -> 4, LEFT 7 -> 3); at 18:19Z gave up to heal at Brann's and stop.
+  **far_moor_gate was NOT walked this pass.**
+- **Caught (2 new species, both new guide entries):**
+  - **Bubblit Lv45 (TIDE)**, r16, 17:47:12-17:49:40Z, millrace_path (10,5)/(11,5) — **2 Field Orbs**
+    (33 -> 31; orb 1 cracked). Spore Cloud (key 3) poisoned it; turn 1: Maelstrom -27 (lead 91 ->
+    64); orb 1 cracked: Maelstrom -27 (64 -> 37), poison tick; orb 2: **GOTCHA!** "New guide entry #033 Bubblit. The survey
+    pays P310. Bubblit was sent to the box." Guide **#033**, +P310 (P56733 -> 57043). Frames
+    `pass100-lapQ-3.png` (foe), `-bb1.png` .. `-bb7.png`. Then heal 2 (lead 37 -> 144).
+  - **Stalklet Lv44 (VERDANT)**, r20, 18:04:39-18:06:05Z, millrace_path (8,6)/(9,6) — **2 Field Orbs**
+    (31 -> 29; orb 1 cracked). Spore Cloud poisoned it; turn 1: Bloom Burst -33 (motes 1.5x): lead
+    144 -> 111; orb 1 cracked: Bloom Burst -34: 111 -> 77, poison tick; orb 2: **GOTCHA!** "New guide
+    entry #039 Stalklet. The survey pays P304. Stalklet was sent to the box." Guide **#039**, +P304
+    (P57043 -> 57347). Frames `pass100-lapS-1.png` (foe), `-sk1.png` .. `-sk4.png`.
+- **Run battles (22, all GOTAWAY; 9 failed escapes):** r1 Spriglet Lv43 (VERDANT) 1; r2 Fernick Lv44
+  (VERDANT) 1; r3 Fluffin Lv44 (GALE) 1; r4 Coralit Lv45 (TIDE) 1; **r5 Fluffin Lv43 (GALE) 2**
+  (failed escape: Wing Slash -55 devastating, 144 -> 89); **r6 Vinesque Lv43 (VERDANT) 2** (Sap
+  Siphon -24, 89 -> 65); r7 Mossip Lv45 (VERDANT) 1; **r8 Driftling Lv44 (GALE) 2** (Wing Slash -62
+  devastating, 65 -> 3); r9 Fluffin Lv44 (GALE) 1; **r10 Pebblit Lv45 (STONE) 2** (Ore Siphon -18,
+  144 -> 126); **r11 Pipwing Lv44 (GALE) 2** (Skyfall missed, no damage); r12 Puddlet Lv43 (TIDE) 1;
+  r13 Driftling Lv43 (GALE) 1; **r14 Rootling Lv44 (VERDANT) 3** (Vine Snap -17, -18: 126 -> 109 ->
+  91); r15 Chirpet Lv45 (GALE) 1; r17 Boughbeast Lv45 (VERDANT, slagmoor_road, rain) 1; r18 Marlbug
+  Lv45 (STONE, slagmoor_road, rain) 1; r19 Creepcap Lv44 (VERDANT) 1; **r21 Gulpip Lv44 (TIDE) 2**
+  (Undertow -14, 77 -> 63); **r22 Vinesque Lv44 (VERDANT) 2** (Sap Siphon -24, 63 -> 39); r23 Zaplet
+  Lv45 (VOLT) 1; **r24 Acorny Lv43 (VERDANT) 2** (Bloom Burst missed, no damage). r16 = Bubblit,
+  r20 = Stalklet (both caught).
+- **Lead HP chain:** 144 (load) -> 89 (r5) -> 65 (r6) -> 3 (r8) -> heal 1 144 -> 126 (r10) -> 109
+  (r14 #1) -> 91 (r14 #2) -> 64 (r16) -> 37 (r16 orb 1) -> heal 2 144 -> 111 (r20) -> 77 (r20 orb 1) -> 63
+  (r21) -> 39 (22) -> heal 3 144 -> stop 144/144.
+- **Faints: 0. Failed escapes: 9** (r5, r6, r8, r10, r11, r14 x2, r21, r22, r24). **Heals: 3.**
+- **Items / money:** Field Orb **33 -> 31** (Bubblit 2) -> **29** (Stalklet 2); bag **29**. Cinder
+  Capsule 0 -> 0; Salve 11 -> **11** (0 used); bedrock_cask 0, warden_seal 0. Money P56733 ->
+  57043 (+P310 Bubblit) -> **57347** (+P304 Stalklet). Caught 93 -> **95**; seen 98 -> **100**; guide
+  89 -> **91/151**.
+- **Zone status:** `pass100-zonecheck.py millrace_path`: 29 encounter species, `have` 28, `seen` 1,
+  `MISSING` 0. **Caught this pass: Bubblit, Stalklet.** Still seen only: **Krakenet id 45 w2**
+  (weight 2 of 162; the last species in millrace_path not in the guide as caught). Weather: "MOTES ·
+  VERDANT / GLOOM x1.5". **millrace_path is done for the "unseen" hunt.**
+- **far_moor_gate (NOT walked yet; data from `src/game/zones.ts`):** warp millrace_path (29,7) ->
+  far_moor_gate (1,10). Map 20 rows x 30 cols. Warps: (0,10) -> millrace_path (28,7) [back];
+  (28,12) -> far_moor_ridge (1,10). Entry route inside millrace_path to the warp: from (15,0) DOWN
+  3 -> (15,3) (do not use row 1: water cols 17-18), RIGHT 13 -> (28,3), DOWN 4 -> (28,7), RIGHT 1 ->
+  (29,7). **Grass ('g') bounds:** row 8 and row 11 only — west patch cols 1-12; east patch cols
+  20-26 plus col 28 (rows 8 and 11). Path rows 9-10 cross the zone (cols 1-28; row 10 col 0 is the
+  back warp); rows 7 and 12-13 have small 'g' patches at row 7 col 14 and cols 13-19 ('.','g'), row
+  12 cols 13-19 ('.','f'), row 13 cols 13-19 ('.','g'). Encounters: Thistlewick w10, Boughbeast w8,
+  Coilit w6, Ashling w4 — **all 4 already caught (`MISSING 0`)**. **Roamer: Mothlet Lv10-12 at
+  (8,9), radius 3 — seen only (the only new species there).** Mothlet must be met as the roamer
+  sprite on the path rows 9-10 near cols 5-11 (bump into it); grass steps there only give the four
+  caught species. Field Orb 29 in bag is enough; rebuy at Seppa's (Slagmoor (12,7) up + SPACE; BUY
+  (905,249), CLOSE (908,183)) when under 15.
+- **Next first action:** launch, click CONTINUE (378,584) (never ENTER on the title); the game opens
+  in Brann's House at (5,1) down, party full, lead Briarwold Lv46 144/144. Walk to far_moor_gate:
+  RIGHT 1, DOWN 6 -> Slagmoor (4,5) down; DOWN 2 -> (4,7); RIGHT 11 -> (15,7); DOWN 1 -> (15,8);
+  RIGHT 2 -> (17,8); DOWN 4 -> (17,12); LEFT 2 -> (15,12); DOWN 5 -> slagmoor_road (15,0) down;
+  DOWN 23 -> (15,23); DOWN 1 -> millrace_path (15,0) down; DOWN 3 -> (15,3); RIGHT 13 -> (28,3);
+  DOWN 4 -> (28,7); RIGHT 1 -> (29,7) warp -> far_moor_gate (1,10). **Warp steps drop: use UP/DOWN
+  in 6s, RIGHT in 5s, or single keys at 200 ms on the east side** (row 3 col 2-27 is clear path;
+  col 28 is ',' rows 3-7). Then walk rows 9-10 cols 5-11 to meet the **Mothlet roamer (Lv10-12,
+  seen only)** and catch it: Spore Cloud (key 3), then Field Orbs. Second choice: the other
+  seen-only species (Snowlet, Shadeling, Hollowling, etc. — see `pass100-missing.py`). far_moor_gate
+  foes are Lv 7-12, so failed escapes cost little.
+- **Anomalies / notes:** (1) **RUN after a failed escape:** the run script's 2.2 s shot reads
+  BATTLE while the result log is still flushing (phase 'busy'); a plain ENTER on the RUN button (no
+  gold focus ring) did nothing in r5. Clear it with TAB x6 + ENTER after a ~4 s wait (worked for
+  all 9 failed escapes after r5), or TAB x1 (FIGHT ring), ENTER (MOVES panel), ESC, TAB x5 -> RUN
+  (gold ring), ENTER. The white border on RUN is NOT the focus ring; the focus ring is gold.
+  (2) **State reader false BATTLE:** world frames where the blue stream sits in the bottom-right of
+  the frame read as BATTLE (`pass100-go10-3.png`, `-fm4.png`, `-fm5.png`, `-fm8.png`, `-fm10.png`).
+  Use `pass100-grab.ps1` (real screen grab) to check. (3) **Burst drops, mostly RIGHT:**
+  RIGHT 19 -> 3 steps (18:09Z), RIGHT 22 -> 0 (18:17Z), RIGHT 16 -> 2 (18:11Z), RIGHT 21 -> 4
+  (18:18Z), LEFT 7 -> 3 (18:15Z), DOWN 4 from (16,7) blocked by fence '=' at (16,4). Saves lag
+  20-60 s; after a battle the player stays on the encounter tile; a save written mid-walk holds the
+  mid-walk tile (poll with `pass100-records.py`). (4) **View frames** stale/blended or shifted
+  (`pass100-h7.png`, `-fm10.png`); the HUD does not show the lead HP (the cards show levels + bars),
+  use `pass100-party.py`. (5) No crash, no stuck save, 0 items lost.
+- **Stop state:** save `001168.log` (mtime 18:24:16; close 18:24:28): zone **brann_house**, **(5,1)
+  down**, WORLD; money **P57347**; bag Field Orb **29**, Cinder Capsule **0**, Salve **11**,
+  bedrock_cask 0, warden_seal 0; party [Briarwold Lv46 **144/144**, Briarwold Lv46 144/144,
+  Mossheart Lv46 157/157, Briarwold Lv46 144/144, Wildsign Lv48 202/202, Marshwake Lv45 126/126];
+  caught **95**, seen **100**; guide **91/151**.
+- **No code change:** CHANGELOG.md and docs/DEVELOPMENT_LOG.md untouched; no gates run (Pass 82's
+  gates stand).
+
+# Handoff
+
 Updated 2026-12-18 (main v0.76.297 + Pass 99 record; **Pass 99: HAND Long Road sitting on installed
 0.76.297.0, millrace_path west grass patch — 30 battles, 26 run (28 RUN presses, 2 failed escapes
 on r25), 4 CAUGHT (Depthlamp Lv45, Acorny Lv44, Rootling Lv44, Pipwing Lv44 — all new species),
