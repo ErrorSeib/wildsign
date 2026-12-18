@@ -1,5 +1,177 @@
 # Handoff
 
+Updated 2026-12-18 (main v0.76.297 + Pass 96 record; **Pass 96: HAND Long Road sitting on installed
+0.76.297.0, Seppa's stall + cairn_hollow east grass patch — 37 battles, 35 run (all GOTAWAY), 2
+CAUGHT (Veilpup Lv45, Swifttail Lv44 — both new species), 1 faint (card 1 Briarwold, Swifttail
+Skyfall); 3 heals at Brann's; 5 failed escapes; bought 20 Field Orbs at Seppa's (P1200), Field Orb
+26 -> 46 -> 39 (7 thrown), Cinder Capsule 0, Salve 11, bedrock_cask 0, warden_seal 0; P55771 ->
+54571 -> 55185 (+P614 survey); caught 82 -> 84, seen 87 -> 89, guide 78 -> 80/151; cairn_hollow
+missing 1: Icikle (Frost, w4); stop at brann_house (5,1) down, party full; view offset fault seen;
+no code change, no gates.**)
+
+## Pass 96 — HAND Long Road sitting on installed 0.76.297.0 (11:20:01Z .. 12:46:31Z, 86m30s; Seppa's stall (bought 20 Field Orbs) + cairn_hollow east grass patch only: 37 battles, 35 run (all GOTAWAY), 2 caught (Veilpup, Swifttail — both new), 1 faint; 3 heals at Brann's; 5 failed escapes; Field Orb 26 -> 46 -> 39, Cinder Capsule 0, Salve 11, P55771 -> 55185; caught 82 -> 84, seen 87 -> 89, guide 78 -> 80/151; missing Icikle only; stop at brann_house (5,1) down, party full; view offset fault seen; no code change, no gates)
+
+- **Label: HAND.** `C:\work\release\pass64-installed\Wildsign.exe` **0.76.297.0** (not rebuilt), same
+  profile; real OS keyboard and mouse via `.perf-play/pass96-drive.ps1` (topmost + foreground before
+  every key and click, PrintWindow shots), `.perf-play/pass96-kbrun.sh` (keyboard RUN: TAB x6 -> RUN,
+  ENTER; ENTER on the GOT AWAY card; up to 5 tries), `.perf-play/pass96-run1.sh` (same, 1 try only),
+  `.perf-play/pass96-state.ps1` (pixel checks: world / battle / GOT AWAY), `.perf-play/pass96-save.py`
+  (newest `*.log`, last `{"version":1,` record), `.perf-play/pass96-party.py` (party hp/status, bag,
+  money, zone, caught/seen), `.perf-play/pass96-lap.sh` (walk steps one at a time, screenshot +
+  state after each step, stop at the first non-WORLD screen) and `.perf-play/pass96-missing.py`
+  (save caught/seen + `zones.ts` encounters -> missing weights). No bot, bridge, devtools or save
+  edits. Log `shots/ux/pass96-longroad.md`; frames `shots/ux/pass96-*.png`.
+- **Process:** PID 8848, HWND 96404342, 1296x728. Launch 11:20:01Z; click CONTINUE (378,584) loaded
+  save `000870.log`: Brann's House (5,1) down, lead Briarwold Lv46 144/144, party
+  [144,144,157,144,202,126], Field Orb 26, Cinder Capsule 0, Salve 11, P55771, caught 82, seen 87,
+  guide 78/151. Closed cleanly 12:46:27Z (CloseMainWindow=True, exited=True), stop save
+  `000928.log`. The Cloud runner restarted at 11:53:31Z during r8 (see anomalies).
+- **Shop (first action):** Seppa's stall in Slagmoor: stall object at (12,6), buy from (12,7) facing
+  up + SPACE; BUY row for Field Orb (905,249) = one orb per click (P60 each); CLOSE (908,183).
+  Bought 20: P55771 -> 54571, Field Orb 26 -> **46** (save `000874.log`, slagmoor (12,7) up).
+- **Where the pass went:** Seppa's stall -> LEFT 12, LEFT 1 -> cairn_hollow (29,12) facing left ->
+  DOWN 1, LEFT 8, UP 2 -> **east patch** (rows 8-11, cols 20-27; saves (25,10) up, then (25,11)
+  down). Only the east patch was used this pass (no west patch visit). East patch lap from (25,11)
+  up: UP 3 -> (25,8), RIGHT 2 -> (27,8), DOWN 3 -> (27,11), LEFT 7 -> (20,11), UP 3 -> (20,8),
+  RIGHT 7 -> (27,8); then repeats of DOWN 3 / LEFT 7 / UP 3 / RIGHT 7. Session 1 (before heal 1):
+  laps 1-8, r1-r6, Veilpup caught, heal 1. After heal 1: lap 9 .. lap 10 (r7), heal 2; lap 10 ..
+  lap 28 (r8-r25, Swifttail caught), heal 3; lap 29 .. lap 41 (r26-r35), then the walk back to
+  Brann's (no heal needed: party full, lead 144/144).
+- **Cairn_hollow map fact (new, explains the 11:45Z "stuck" spell):** the road is row 12 (cols 8-29
+  '.') and row 13 is ',' cols 1-28 **but col 29 is 'T' (wall)**. At (29,12) facing left, DOWN only
+  turns the player to face down; further DOWN presses do nothing (not dropped keys). From (29,12)
+  the way to the east patch is **LEFT 4 -> (25,12), UP 1 -> (25,11) grass** (pilgrim_vey at (24,12)
+  blocks the row). Exit from the east patch: from (25,11) DOWN 1 -> (25,12), RIGHT 4 -> (29,12),
+  RIGHT 1 -> Slagmoor (0,7) right; RIGHT 4 -> (4,7); UP 2 -> door -> Brann's (6,6) up; UP 5 ->
+  (6,1), LEFT 1 -> (5,1), DOWN, SPACE x4. Return from Brann's (5,1) down: RIGHT 1 -> (6,1), DOWN 6
+  -> door -> Slagmoor (4,5) down; DOWN 2 -> (4,7); LEFT 4 -> (0,7); LEFT 1 -> cairn_hollow (29,12)
+  left; LEFT 4 -> (25,12); UP 1 -> (25,11) grass.
+- **Heals at Mender Brann, Brann's House (3, all free, P unchanged, save `brann_house (5,1) down`
+  each time, party full [144,144,157,144,202,126] after each):** (1) ~11:42:48-11:43:14Z, save
+  `000885.log`, lead (card 1) 32 -> 144 (after r6 Sootclaw Inferno Crest -72 super effective).
+  (2) 11:50:53-11:51:19Z, save `000889.log`, lead (card 1) 41 -> 144 (after r7 Mothlet Skyfall -103
+  devastating). (3) 12:25:21-12:25:47Z, save `000912.log`, card 1 FAINTED (0) revived to 144, card 2
+  21 -> 144, card 5 Wildsign 128 -> 202; lead reset to card 1. Frames `pass96-heal1.png`,
+  `-heal2.png`, `-heal3.png` (bars full).
+- **Caught (2 new species, both recorded):**
+  - **Veilpup Lv45 (GLOOM)** at ~11:35Z — 3 Field Orbs (first two cracked, third GOTCHA). Spore
+    Cloud poisoned it; Hollow Requiem -14, -13, -13 not very effective: lead Briarwold 144 -> 104.
+    Guide **#115**, survey +P310. Frames `pass96-vp1.png` .. `pass96-vp4.png`,
+    `pass96-veilpup-caught.png`, `-vp-after.png`. Save after: `000876.log`, cairn_hollow (27,10)
+    down, lead 104/144, money 54881, Field Orb 43, caught 83, seen 88.
+  - **Swifttail Lv44 (GALE)** at ~12:07-12:09Z — **4 Field Orbs**. Spore Cloud poisoned it; Skyfall
+    -107 devastating: lead 144 -> 37. Orb 1: "The device cracked open!"; Skyfall **-114
+    devastating: card 1 Briarwold FAINTED 37 -> 0 (FAINT 1)**; send-out panel TAB x4 + ENTER ->
+    card 5 Wildsign Lv48 out 202/202. Orb 2: cracked; Skyfall -39 super effective: Wildsign 202 ->
+    163. Orb 3: cracked; Skyfall -35 super effective: Wildsign 163 -> 128. Orb 4: **GOTCHA!**
+    "New guide entry #109 Swifttail. The survey pays P304." Guide **#109**, +P304. Frames
+    `pass96-st1.png` (Spore Cloud turn), `-st2-bag.png`, `-st2-dev.png`, `-st2.png` (orb 1, faint),
+    `-st3.png` (Wildsign out), `-st4.png`, `-st5.png` (orbs 2, 3), `-st6.png` /
+    `pass96-swifttail-caught.png` (GOTCHA), `-st-after.png`. Save after: `000898.log`, cairn_hollow
+    (21,8) right, lead card 1 0/144 (card 2 144 out), Wildsign 128/202, money 55185, Field Orb 39,
+    caught 84, seen 89.
+- **Run battles (35 distinct, all GOTAWAY; "rN" = frame tag; the tile is the save after the
+  battle):** r1 Snowlet Lv43 (FROST) try 1; r2 Snowlet Lv44 (FROST) try 1; r3 Ashling Lv44 (EMBER)
+  try 1; r4 Thistlevine Lv44 (VERDANT) try 1; r5 Dimmoth Lv44 (GLOOM) try 1; **r6 Sootclaw Lv45
+  (EMBER/STONE) 2 presses** (run1 printed "RUN: too many tries" after the failed escape; Inferno
+  Crest -72 super effective: 104 -> 32; clicked RUN (1085,606) again -> GOTAWAY; `-r6-now.png`,
+  `-r6b.png`); **r7 Mothlet Lv44 (GALE) 2 presses** (failed escape, Skyfall -103 devastating: 144 ->
+  41; clicked RUN -> GOTAWAY); r8 Mothlet Lv44 (GALE) try 1 (first GOTAWAY? script cut by the runner
+  restart; GOT AWAY card on screen, ENTER -> WORLD) (25,9) up; r9 Kitewing Lv44 (GALE) try 1 (27,8)
+  right; r10 Snowlet Lv43 (FROST) try 1 (25,10) left; r11 Cloudpup Lv44 (GALE) try 1 (22,10) left;
+  r12 Kitewing Lv44 (GALE) try 1 (25,8) right; r13 Driftwing Lv44 (GALE/TIDE) try 1 (26,10) left;
+  r14 Sootclaw Lv43 (EMBER/STONE) try 1 (23,8) right; r15 Kitewing Lv44 (GALE) try 1 (20,10) left;
+  r16 Snowlet Lv44 (FROST) try 1 (22,8) right; r17 Flurrit Lv43 (FROST) try 1 (21,10) left;
+  r18 Mothlet Lv45 (GALE) try 1 (27,8) right; r19 Flurrit Lv43 (FROST) try 1; r20 Mothlet Lv44
+  (GALE) try 1 (20,8) up; r21 Snowlet Lv42 (FROST) try 1 (22,8) right; r22 Cloudpup Lv45 (GALE) try
+  1 (23,8) right; r23 Hollowling Lv45 (GLOOM) try 1 (27,10) down; **r24 Veilpup Lv45 (GLOOM) 2
+  tries** (failed escape, Hollow Requiem -14 not very effective: 144 -> 130; kbrun try 2 GOTAWAY)
+  (20,9) up; **r25 Driftwing Lv44 (GALE/TIDE) 2 presses** (failed escape, Cyclone Out -109
+  devastating: 130 -> 21; `-r25-now.png`; clicked RUN -> GOTAWAY, `-r25b.png`; the CONTINUE click did
+  not land twice, ENTER cleared the card, `-r25-after3.png`) (24,8) right; r26 Snowlet Lv43 (FROST)
+  try 1 (26,8) right; **r27 Mothlet Lv43 (GALE) 2 presses** (failed escape, Skyfall **missed**,
+  lead 144; clicked RUN -> GOTAWAY, `-r27-now.png`, `-r27b.png`) (22,10) left; r28 Snowlet Lv42
+  (FROST) try 1 (25,8) right; r29 Flurrit Lv44 (FROST) try 1 (25,10) left; r30 Frostcub Lv44
+  (FROST) try 1 (24,10) left; r31 Mothlet Lv44 (GALE) try 1 (23,10) left; r32 Snowlet Lv43 (FROST)
+  try 1 (27,10) down; r33 Mothlet Lv43 (GALE) try 1 (27,9) down; r34 Ashling Lv44 (EMBER) try 1
+  (25,10) left; r35 Mothlet Lv44 (GALE) try 1 (24,8) right. Frames `pass96-rN-1.png`,
+  `-rN-after.png`, `-rN-now.png`, `-rNb.png`, `pass96-lapN-M.png`.
+- **Lead HP chain:** 144 (load) -> Veilpup catch 104 -> r6 Sootclaw 32 -> heal 1 144 -> r7 Mothlet
+  41 -> heal 2 144 -> r8-r17 no damage -> Swifttail: 37 -> **card 1 FAINTED (0)**, Wildsign out 202
+  -> 163 -> 128 (catch) -> r18-r23 card 2 144 -> r24 Veilpup 130 -> r25 Driftwing 21 -> heal 3
+  (card 1 revived 144, card 2 144, Wildsign 202) -> r26-r35 no damage -> 144 (stop).
+- **Faints: 1** (card 1 Briarwold Lv46, 37 -> 0, Swifttail Lv44 Skyfall -114 devastating). **Failed
+  escapes: 5** (r6, r7, r24, r25, r27). All other runs GOTAWAY on try 1.
+- **Items / money:** Field Orb **26 -> 46** (+20 bought at Seppa's, P1200) -> **39** (7 thrown:
+  Veilpup 3, Swifttail 4); Cinder Capsule 0 -> 0 (none owned, none thrown); Salve 11 -> **11** (0
+  used); bedrock_cask 0; warden_seal 0. Money P55771 -> 54571 (20 x P60) -> 54881 (+P310 Veilpup)
+  -> **55185** (+P304 Swifttail). Caught 82 -> **84**; seen 87 -> **89**; guide 78 -> **80/151**
+  (HUD read 80/151 in Slagmoor and Cairn Hollow).
+- **cairn_hollow status — NOT done; missing 1 species:** **Icikle (FROST, w4 of 104, guide #101,
+  never seen this pass)**. Caught in cairn_hollow this pass: Veilpup, Swifttail (2 of the 3 that
+  were missing at the start). Wild table (`src/game/zones.ts` cairn_hollow, total weight 104):
+  Mothlet 16, Driftwing 14, Ashling 12, Thistlevine 10, Kitewing 8, Sootclaw 6, Snowlet 5, Icikle 4,
+  Flurrit 4, Shadeling 4, Hollowling 4, Frostcub 3, Veilpup 3, Swifttail 3, Cloudpup 3, Dimmoth 2.
+  Encounters seen this pass (37): Mothlet 8, Snowlet 8, Kitewing 3, Flurrit 3, Cloudpup 2, Sootclaw
+  2, Driftwing 2, Ashling 2, Veilpup 2 (1 caught), Thistlevine 1, Dimmoth 1, Hollowling 1, Frostcub
+  1, Swifttail 1 (caught); Icikle 0. Both patches use the
+  same table; east patch (cols 20-27, rows 8-11) is the fast lap. Roamer Mothlet (8,9) r3. Cairn
+  objects: the_cairn (16,3), pilgrim_mab (21,4), keeper_sunder (13,2), cairn_sign (27,11),
+  cairn_cache (25,14), pilgrim_ash (12,15), pilgrim_morn (17,15), pilgrim_vey (24,12), pilgrim_ost
+  (20,12).
+- **Next zone after cairn_hollow:** the guide order (`src/game/guide.ts` PROGRESSION) is
+  alder_hollow, millrace_path, slagmoor_road, slagmoor, drowned_shift, cairn_hollow, ashgate,
+  foundry_yard, bellwether, saltmarch, coppervale, highfen, thornhollow, vesper_keep, bell_vault,
+  workshop, then interiors. **The Ashgate still has Sablet (w3)** left from Pass 94 (46 battles,
+  not seen; 0 in 33 earlier); Foundry Yard is the next new zone after that.
+- **Battle notes (verified this pass):** Spore Cloud (key 3, ACT slot 3) poisons on hit and can
+  MISS (r27: Skyfall missed). Gale Skyfall on card 1/2 Briarwold Lv46: -103/-107/-114 devastating;
+  **Wildsign Lv48 (Stone/Gloom/Gale) is NOT a Gale wall**: Skyfall did -39/-35 super effective on
+  it (it is the wall for Ember only). Gloom Hollow Requiem -13/-14 not very effective on Briarwold.
+  Ember Inferno Crest -72 super effective on Briarwold. Send-out panel ("X IS DOWN - SEND OUT
+  ANOTHER"): TAB x1 + ENTER = card 2, TAB x4 + ENTER = card 5 (Wildsign). After a catch with card 1
+  fainted, the next battle starts with the next healthy card automatically (r18 began with card 2
+  at 144/144; the save "lead hp" still reads card 1 = 0). A Brann's heal revives fainted cards and
+  resets the lead to card 1. BAG in battle: TAB x3 + ENTER -> BAG; ITEMS tab is shown first; click
+  DEVICES (310,387) -> FIELD ORB row (400,438) throws at once (with Cinder Capsule 0 the Field Orb
+  is the only device row).
+- **Anomalies / notes:** (1) Saves lag 20-40 s; the reader often showed an older tile/HP/money and
+  caught up later. (2) View offset fault frames were frequent: left half Cairn Hollow + right half
+  Slagmoor (`pass96-go3`..`go7b`, `-go9`, `-go11`, `-h4a`, `-end1`, `-end2`), or Cairn + Slagmoor
+  split with a stale half (`-lap41-9`). Keys pressed during a fault frame are partly dropped: the
+  walks to Brann's ended at (28,10) right twice (12:23Z and 12:43Z) and once at (27,9); re-read the
+  save and redo with short steps. (3) At (29,12) DOWN only turns the player (wall at (29,13)) --
+  looked like dropped keys 11:45-11:47Z; resolved with LEFT 4, UP 1 -> (25,11). (4)
+  `pass96-run1.sh` printed "RUN: too many tries" on r6, r7, r25, r27 (failed-escape message read as
+  BATTLE); handled by hand: shot, click RUN (1085,606) -> GOTAWAY (all four). (5) The CONTINUE
+  click on the GOT AWAY card did not land twice on r25 (645,528); ENTER cleared it. After a catch
+  the GOTCHA dialog swallows keys: click CONTINUE (645,528), wait, then re-check the save. (6) The
+  Cloud runner restarted at 11:53:31Z during r8 (run1 try 1): the game stayed alive (PID 8848,
+  responding), `pass96-r8-1.png` was already written (GOT AWAY card), ENTER -> WORLD; no data lost.
+  (7) The heal-3 walk was sent while the view was a fault frame and was partly dropped; the player
+  stayed in the east patch and stepped into a battle (r18, save (23,11) up) instead. (8) No crash,
+  no stuck save, 0 items lost.
+- **Stop state:** save `000928.log` (written 12:46:27Z, close 12:46:27Z): zone **brann_house**,
+  **(5,1) down**, WORLD; money **P55185**; bag Field Orb **39**, Cinder Capsule **0**, Salve **11**,
+  bedrock_cask 0, warden_seal 0; party [Briarwold Lv46 **144/144**, Briarwold Lv46 144/144,
+  Mossheart Lv46 157/157, Briarwold Lv46 144/144, Wildsign Lv48 202/202, Marshwake Lv45 126/126];
+  caught **84**, seen **89**; guide **80/151**.
+- **Next first action:** launch, click CONTINUE (378,584) (never ENTER on the title); the game opens
+  in Brann's House at (5,1) down, party full, lead Briarwold Lv46 144/144, no status. Walk to
+  cairn_hollow: RIGHT 1 -> (6,1), DOWN 6 -> door -> Slagmoor (4,5) down; DOWN 2 -> (4,7); LEFT 4 ->
+  (0,7); LEFT 1 -> cairn_hollow (29,12) left; LEFT 4 -> (25,12); UP 1 -> (25,11) grass. Lap the
+  east patch: UP 3 / RIGHT 2 / DOWN 3 / LEFT 7 / UP 3 / RIGHT 7 / DOWN 3 / LEFT 7 / UP 3 / RIGHT 7.
+  Hunt **Icikle (FROST, w4, guide #101)** (the only missing species; 4 of 104 weight) with Spore
+  Cloud (key 3) then Field Orbs (39 in bag, P60 each at Seppa's (12,7) up + SPACE, BUY (905,249),
+  CLOSE (908,183)); Icikle is Frost like Snowlet/Flurrit/Frostcub, so use Frost moves on it and
+  throw orbs. Heal at Brann's when the lead is below about 40 HP or fainted (heal route above); use
+  `run1.sh` for Gale/Ember foes (Mothlet, Kitewing, Cloudpup, Driftwing, Ashling, Sootclaw). When
+  cairn_hollow is done, The Ashgate still has Sablet (w3).
+- **No code change:** CHANGELOG.md and docs/DEVELOPMENT_LOG.md untouched; no gates run (Pass 82's
+  gates stand).
+
+# Handoff
+
 Updated 2026-12-18 (main v0.76.297 + Pass 95 record; **Pass 95: HAND Long Road sitting on installed
 0.76.297.0, cairn_hollow east and west grass patches — 31 battles, 22 run (all GOTAWAY), 9 CAUGHT
 (Kitewing Lv45, Chillbug Lv45, Frostcub Lv44, Driftwing Lv45, Cloudpup Lv44, Sootclaw Lv44, Dimmoth
