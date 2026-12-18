@@ -1,5 +1,143 @@
 # Handoff
 
+Updated 2026-12-17 (main v0.76.297 + Pass 89 record; **Pass 89: HAND Long Road sitting on installed
+0.76.297.0 — heal at Brann's, shop at Seppa's stall (3 Cinder Capsules + 20 Field Orbs, P54987 ->
+P52737), 44 wild battles in the Slagmoor Road bottom-left patch: 42 run, r43 Chirpet Lv44 NOT caught
+(2 Briarwold faints, then GOT AWAY), r44 Marblug run; 3 heals at Brann's; 6 failed escapes; 0 orbs /
+0 capsules / 0 Salves used; no Scoria seen; caught 63, seen 70, guide 59/151; stop at Brann's House
+with the party full; clicks did not land (keyboard-only); view offset fault seen; no code change,
+no gates.**)
+
+## Pass 89 — HAND Long Road sitting on installed 0.76.297.0 (85m51s; Slagmoor Road bottom-left patch: 44 wild battles, 42 run; Chirpet Lv44 felled 2 Briarwolds then let us go; **Scoria not seen**; 3 heals at Brann's; party full at stop; Field Orb 21, Cinder Capsule 3, P52737; caught 63, seen 70, guide 59/151; clicks did not land, keyboard-only; view offset fault seen; no code change, no gates)
+
+- **Label: HAND.** `C:\work\release\pass64-installed\Wildsign.exe` **0.76.297.0** (not rebuilt), same
+  profile; real OS keyboard only via `.perf-play/pass89-drive.ps1` (topmost + foreground before
+  every key, PrintWindow shots), `.perf-play/pass89-walk.sh`, `.perf-play/pass89-kbrun.sh` (keyboard
+  RUN: TAB x6 -> RUN, ENTER; ENTER on the GOT AWAY card), `.perf-play/pass89-shifttab.ps1`
+  (Shift+TAB), `.perf-play/pass89-state.ps1` (pixel checks: world / battle / GOT AWAY / GOTCHA),
+  `.perf-play/pass89-save.py` (newest `*.log`, last `{"version":1,` record) and
+  `.perf-play/pass89-probe.py` (one key, then read the save). No bot, bridge, devtools or save edits.
+  Log `shots/ux/pass89-longroad.md`; frames `shots/ux/pass89-*.png`.
+- **Process:** PID 224, HWND 34472934, 1296x728 at 35,0,1331,728. Launch 23:11:30Z; Continue via
+  TAB + ENTER (clicks failed: the Freebuff window kept the foreground all sitting): save
+  `000476.log`: Slagmoor Road (10,18) right, lead 40/144, party [40,0,157,144,202,126], Field Orb 1,
+  P54987, caught 63, seen 70, guide 59/151. Clean close 00:37:21Z (CloseMainWindow, CLOSED). Sitting
+  **85m51s**.
+- **Running fights in the bottom-left patch (rows 16-18, cols 4-13; rock at (12,17); lap RIGHT 9 /
+  DOWN 2 / LEFT 9 / UP 2 from (4,16)):** start (10,18) right: LEFT 3, UP 2 -> (4,16). Keys drift and
+  stall (see Anomalies), so each walk is at most one lap and the save is read after each walk.
+- **Wild battles (44: 42 run, r43 fought and escaped, r44 run):** r1 Gritling Lv43 (10,17) up;
+  r2 Pebblit Lv45; r3 Pebblit Lv43; r4 Chirpet Lv44; r5 Creepcap Lv44; r6 Gritling Lv43; **r7
+  Gritling Lv45 (1 failed escape, -29: 144 -> 115)**; r8 Coalit Lv45; r9 Thistlewick Lv45; **r10
+  Pebblit Lv44 (1 failed escape, no damage)**; r11 Pebblit Lv44; r12 Pebblit Lv43; r13 Chirpet Lv43;
+  r14 Marblug Lv43; **r15 Pebblit Lv44 (1 failed escape, -16: 115 -> 99)**; r16 Thistlewick Lv45;
+  **r17 Chirpet Lv43 (1 failed escape, -66: 99 -> 33)**; r18 Sootling Lv43 -> heal 2; r19 Spriglet
+  Lv45; r20 Zaplet Lv45; r21 Chirpet Lv44; r22 Creepcap Lv45; r23 Coalit Lv44; r24 Boughbeast Lv45;
+  r25 Pebblit Lv44; r26 Spriglet Lv44; r27 Chirpet Lv44; r28 Pebblit Lv44; r29 Creepcap Lv44;
+  r30 Spriglet Lv43; r31 Cobblet Lv44; r32 Cobblet Lv45; r33 Spriglet Lv43; r34 Creepcap Lv44;
+  r35 Spriglet Lv43; **r36 Coalit Lv44 (1 failed escape, -51: 144 -> 93)**; r37 Gneissel Lv43;
+  r38 Pebblit Lv44; **r39 Thistlewick Lv45 (1 failed escape, -40: 93 -> 53)**; r40 Creepcap Lv44;
+  r41 Spriglet Lv44; r42 Pebblit Lv44; **r43 Chirpet Lv44 (11,16) right: 2 Briarwolds fainted, then
+  GOT AWAY (below)**; r44 Marblug Lv44 (9,16) left: Mossheart auto-sent, GOTAWAY 1 try. All other
+  fights GOTAWAY on try 1. Scoria was NOT seen this sitting.
+- **r43 Chirpet Lv44 (GALE) at (11,16) right — NOT caught, 2 faints (~00:18Z .. 00:22:25Z):** lead
+  Briarwold Lv46 53/144. RUN try 1: "Couldn't get away!" Wing Slash -64 devastating -> lead
+  **fainted (0/144)**; panel "BRIARWOLD IS DOWN - SEND OUT ANOTHER". `pass89-kbrun.sh` pressed TAB
+  x6 + ENTER while that panel was up: the TABs moved the card cursor and ENTER sent out the 2nd
+  Briarwold Lv46 144/144. Next RUN try: "Couldn't get away!" Skyfall -100 devastating -> 44/144.
+  Next try: "Couldn't get away!" Skyfall -103 devastating -> 2nd Briarwold **fainted (0/144)**;
+  panel again, TAB x6 + ENTER sent out card 4 Briarwold 144/144 ("Go on, Briarwold!"). The menu then
+  showed no ring and ENTER did nothing visible; TAB x1 showed the ring on FIGHT, SPACE opened MOVES
+  (Root Quake, Bramble Hook, Spore Cloud 15/15, Vine Snap), ESC closed the submenu, TAB x5 moved the
+  ring to RUN, ENTER -> **GOT AWAY**, ENTER on CONTINUE -> WORLD. Save `000516.log`: slagmoor_road
+  (11,16) right, party [Briarwold 0/144, Briarwold 0/144, Mossheart 157, Briarwold 144, Wildsign
+  202, Marshwake 126]. Frames `pass89-Q-1.png`, `r43-1..5.png`, `r43-now..now5`, `r43-live..live7`,
+  `r43-after.png`.
+- **r44 Marblug Lv44 (STONE) at (9,16) left (~00:23:20Z):** with the lead at 0 HP the game sent out
+  Mossheart Lv46 157/157 ("Go on, Mossheart!") and it took no damage; GOTAWAY 1 try. Frames
+  `pass89-T1-1.png`, `r44-1.png`, `r44-after.png`.
+- **Heals at Mender Brann, Brann's House (3):** (1) ~23:18:45Z, save `000482.log`, brann_house
+  (5,3) up, lead 40 -> **144**, party [144,144,157,144,202,126] (the 2nd Briarwold at 0 HP was
+  mended too), P54987 unchanged. (2) ~23:51:33Z, save `000500.log`, brann_house (5,3) up, lead
+  33 -> **144**, same full party. (3) ~00:36:00Z, save `000525.log` updated 00:36:42Z, brann_house
+  (5,1) down, party **[144,144,157,144,202,126]** (both fainted Briarwolds mended). Talked from
+  (5,1) facing down (one tile ABOVE Brann at (5,2)); SPACE x3: "Sit. You look like a quarry
+  face." / "Second healing in the region, and the only one with a roof over it." / "There. Every
+  one of them mended, and no charge for it."; extra SPACE re-opens the talk, 3 SPACE closed it.
+  Frames `pass89-25-heal.png`, `heal3-a..e`, `heal4-a/f`, `heal5-a..e`, `heal6-a..c`.
+- **Shop at Seppa's stall, Slagmoor (12,6), from (12,7) up + SPACE (~23:21:50Z .. 23:24Z):**
+  "SEPPA'S STALL"; ring hidden -> TAB x1 = CLOSE; TAB cycles FIELD ORB / POULTICE / BURN BALM /
+  CINDER CAPSULE / BEDROCK CASK / PANACEA / SPARK / CLOSE; Shift+TAB reverses; ENTER on BUY buys 1;
+  ESC closes. Bought **3 x CINDER CAPSULE** ("A clay capsule fired hot. Tuned for Ember", P350) =
+  -P1050 and **20 x FIELD ORB** (P60) = -P1200. Money 54987 -> 54637 -> **52737** (save `000484.log`,
+  then updated: bag field_orb **21**, cinder_capsule **3**, salve 11, bedrock_cask 1, warden_seal 0).
+  Frames `pass89-a-1..B-1.png`.
+- **Faints (2):** both Briarwold Lv46 in r43 (Wing Slash -64 at 53/144; Skyfall -103 at 44/144).
+  Both mended by heal 3. 0 other faints.
+- **Failed escapes (6):** r7, r10, r15, r17 (before heal 2) and r36, r39 (before r43); each took 1
+  extra try; damage -29, 0, -16, -66, -51, -40. r43 needed several tries (above). Lead HP chain: 40
+  -> heal 1 -> 144 -> r7 -29 -> 115 -> r15 -16 -> 99 -> r17 -66 -> 33 -> heal 2 -> 144 -> r36 -51 ->
+  93 -> r39 -40 -> 53 -> r43 fainted -> heal 3 -> 144.
+- **Items:** Field Orbs 1 -> **21** (0 thrown); Cinder Capsules 0 -> **3** (0 thrown); Salve 11 -> 11
+  (0 used); bedrock_cask 1 -> 1 (0 used); warden_seal 0. Money P54987 -> **P52737** (spent P2250).
+  Caught **63**, seen **70**, guide **59/151** (unchanged; no new species, nothing caught).
+- **Clicks did not land (whole sitting):** the Freebuff window kept the foreground; keyboard-only
+  play throughout: TAB + ENTER on the title; digits pick a move (3 = Spore Cloud); `pass89-kbrun.sh`
+  for RUN; from the hidden battle ring TAB x1 FIGHT, x2 ACT, x3 BAG, x4 PARTY (`pass89-live4.png`
+  shows the MOVES list after TAB + SPACE). In r43 the menu showed no ring and plain ENTER did
+  nothing: TAB x1 lit the ring on FIGHT, SPACE opened MOVES, ESC closed MOVES with the ring on
+  FIGHT, TAB x5 -> RUN.
+- **View offset fault on 0.76.297 (seen, not fixed):** frames with the map / player off-centre or a
+  wrong area: `pass89-ex3-1.png`, `14-1.png`, `go1.png`, `go2.png`, `c-1.png` (town / road after the
+  shop), `25-heal.png` (Brann's House), `T4-1.png`, `T5.png` (town map shown as a wide area),
+  `T10b.png`, `T11.png` (player between the houses), `T13.png`, `T14.png`, `T15.png` (town shown
+  as a wide fenced yard). It cleared by itself each time; every save matched the intended tile
+  (`T17.png` normal, `T18.png` BRANN'S HOUSE). Battle screens normal. Stop state normal.
+- **Anomalies / notes:** (1) Saves lag 5-30 s; a move, a turn (even a blocked move), a battle, a
+  warp or the mender writes one. Keys often look stalled (the save still showed the old tile after
+  a walk) but the next save showed the steps had happened; `pass89-probe.py` confirmed one tile per
+  key. (2) The walk back from the road drifted: from (9,16) left, LEFT 2 / UP 2 / LEFT 6 / UP 7 ->
+  (1,7) (save `000518.log`); RIGHT 14 / DOWN 1 / UP 9 ended at road **(15,1) up** (not (15,0)), then
+  UP, UP -> town (15,15) up. Town walks then landed on (19,6) up, (18,4) up, (18,5) down, (10,6)
+  up, (4,10) left, (4,10) up before reaching Brann's door. (3) From town (4,10) the walk RIGHT 6 /
+  UP 3 / LEFT 6 / UP 2 ended at (6,6) up; DOWN 1 / LEFT 2 / UP 2 from there entered Brann's House
+  (door (4,5) -> brann_house). (4) In Brann's House (tiles 12x9, warp (6,7) -> slagmoor (4,5),
+  Brann at (5,2)): from the door UP x4 overshot to (6,1); LEFT 1 -> (5,1); DOWN is blocked by
+  Brann; talking from (5,1) facing down works. Brann's dialog needs 3 SPACE for the heal, and each
+  SPACE after it closes re-opens line 1. (5) r43: `pass89-kbrun.sh` pressed TAB x6 + ENTER while
+  the "SEND OUT ANOTHER" panel was up, so the party cursor moved and another Briarwold was sent
+  out; 2 Briarwolds fainted. Do not run `kbrun` blindly on a faint panel. (6) The party panel
+  cursor moves one card per panel open only; RIGHT does nothing; ESC closes the panel (Pass 88).
+  (7) Scoria's Ember moves hit the Verdant/STONE Briarwold very hard: Wing Slash -64, Skyfall -100
+  and -103 on a 144 HP Briarwold (from Chirpet; not Scoria). No crash, no stuck save.
+- **Route (confirmed this sitting):** Road patch: (4,16) corner; lap RIGHT 9 / DOWN 2 / LEFT 9 /
+  UP 2. Clear route patch -> town: from (7,16) right: UP 1 -> (7,15) ',', UP 1 -> (7,14) ',', LEFT 6
+  -> (1,14) ',', UP 7 -> (1,7) '.', RIGHT 14 -> (15,7), DOWN 1 -> (15,8), UP 9 -> warp -> Slagmoor
+  (15,17) up (if it stalls at road (15,1) up, UP x1 -> town). Town -> Brann's door (4,5): from
+  (15,17) up: RIGHT 3 -> (18,17), UP 10 -> (18,7), LEFT 14 -> (4,7), UP 2 -> (4,5) door ->
+  brann_house (6,7); talk to Brann from (5,1) facing down (RIGHT 1 -> (6,1), UP ... keep (5,1); or
+  from (6,7): UP 4 overshoots to (6,1), LEFT 1 -> (5,1)). Exit Brann's: from (5,1): RIGHT 1 ->
+  (6,1), DOWN 6 -> (6,7) door -> town (4,5) down. Town -> road: DOWN 2 -> (4,7), RIGHT 14 -> (18,7),
+  DOWN 10 -> (18,17), LEFT 3 -> (15,17), DOWN 1 -> road (15,0) down. Road -> patch: (15,0) down:
+  DOWN 7 -> (15,7), LEFT 7 -> (8,7), DOWN 8 -> (8,15), LEFT 4 -> (4,15), DOWN 1 -> (4,16).
+- **Stop state:** save `000525.log` 00:36:46Z: zone **brann_house**, **(5,1) down**, WORLD, dialog
+  closed; money **P52737**; bag Field Orb **21**, Cinder Capsule **3**, Salve 11, bedrock_cask 1,
+  warden_seal 0; party hp [Briarwold Lv46 **144/144**, Briarwold Lv46 **144/144**, Mossheart Lv46
+  157, Briarwold Lv46 144, Wildsign Lv48 202, Marshwake Lv45 126] — all full; caught **63**, seen
+  **70**; guide **59/151**. Slagmoor Road still has 1 missing species: **Scoria** (2/130, Ember,
+  seen only; not seen in Pass 89).
+- **Next first action:** launch, Continue (TAB + ENTER if clicks do not land; the game opens in
+  Brann's House at (5,1) down with the party full). Walk out and back to the Slagmoor Road patch
+  (route above) and lap for **Scoria**. Plan: lead Briarwold, use **Spore Cloud** (key 3) and throw
+  **Cinder Capsules** (3 in the bag, Ember-tuned, P350) or Field Orbs (21) once poison lands; if the
+  lead is not poisoned and Scoria's hits are heavy, switch to **Marshwake** (card 6, water moves)
+  early; use Salves (11) if a member drops low; heal at Brann's when the lead is below about 40 HP.
+  If Scoria is caught, heal at Brann's, stop cleanly and write the next zone and route here.
+- **No code change:** CHANGELOG.md and docs/DEVELOPMENT_LOG.md untouched; no gates run (Pass 82's
+  gates stand).
+
+# Handoff
+
 Updated 2026-12-17 (main v0.76.297 + Pass 88 record; **Pass 88: HAND Long Road sitting on installed
 0.76.297.0 — 43 wild battles in the Slagmoor Road bottom-left patch: 42 run, 1 Sootling Lv44 caught
 again with 3 Field Orbs (already in the guide, no payout), 1 Scoria Lv44 fought with 6 Field Orbs
