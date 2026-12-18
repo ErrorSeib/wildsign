@@ -1,5 +1,175 @@
 # Handoff
 
+Updated 2026-12-18 (main v0.76.297 + Pass 97 record; **Pass 97: HAND Long Road sitting on installed
+0.76.297.0, cairn_hollow east grass patch + The Ashgate west south grass patch — 33 battles, 31 run
+(all GOTAWAY, 6 needed a second try), 2 CAUGHT (Icikle Lv43, Sablet Lv44 — both new species), 1
+faint (card 1 Briarwold, Warblewing Cyclone Out -101); 3 heals at Brann's; Field Orb 39 -> 35 (4
+thrown: Icikle 1, Sablet 3), no purchase, Cinder Capsule 0, Salve 11; P55185 -> 55787 (+P298
+Icikle, +P304 Sablet); caught 84 -> 86, seen 89 -> 91, guide 80 -> 82/151; cairn_hollow: Icikle
+caught, 0 unseen left, but 4 species are only SEEN (Mothlet, Snowlet, Shadeling, Hollowling); The
+Ashgate: 20 of 20 encountered species in the caught list, COMPLETE; stop at brann_house (5,1) down,
+party full; Slagmoor door warp glitch + frozen view 13:53-14:01Z; no code change, no gates.**)
+
+## Pass 97 — HAND Long Road sitting on installed 0.76.297.0 (12:52:38Z .. 14:02:05Z, 69m27s; cairn_hollow east patch + The Ashgate west south patch: 33 battles, 31 run (all GOTAWAY), 2 caught (Icikle, Sablet), 1 faint, 6 failed escapes; 3 heals; Field Orb 39 -> 35, P55185 -> 55787; caught 84 -> 86, seen 89 -> 91, guide 80 -> 82/151; The Ashgate COMPLETE; stop at brann_house (5,1) down; no code change)
+
+- **Label: HAND.** `C:\work\release\pass64-installed\Wildsign.exe` **0.76.297.0** (not rebuilt), same
+  profile; real OS keyboard and mouse via `.perf-play/pass97-drive.ps1` (topmost + foreground before
+  every key and click, PrintWindow shots), `.perf-play/pass97-kbrun.sh` (keyboard RUN: TAB x6 -> RUN,
+  ENTER; ENTER on the GOT AWAY card; up to 5 tries), `.perf-play/pass97-run1.sh` (same, 1 try only),
+  `.perf-play/pass97-state.ps1` (pixel checks: world / battle / GOT AWAY), `.perf-play/pass97-save.py`
+  (newest `*.log`, last `{"version":1,` record), `.perf-play/pass97-party.py` (party hp/status, bag,
+  money, zone, caught/seen), `.perf-play/pass97-lap.sh` (walk steps one at a time, screenshot +
+  state after each step, stop at the first non-WORLD screen), `.perf-play/pass97-missing.py` and
+  `.perf-play/pass97-zonecheck.py <zone>` (save caught/seen list + `zones.ts` encounters -> caught /
+  seen / unseen counts per zone) and `.perf-play/pass97-records.py` (all save records in the newest
+  log). No bot, bridge, devtools or save edits. Log `shots/ux/pass97-longroad.md`; frames
+  `shots/ux/pass97-*.png`.
+- **Process:** PID 2476, HWND 1704710, 1296x728. Launch 12:52:38Z; click CONTINUE (378,584) loaded
+  save `000928.log`: Brann's House (5,1) down, lead Briarwold Lv46 144/144, party
+  [144,144,157,144,202,126], Field Orb 39, Cinder Capsule 0, Salve 11, P55185, caught 84, seen 89,
+  guide 80/151. Closed cleanly 14:02:05Z (CloseMainWindow=True, exited=True), stop save
+  `000980.log` (written 14:01:40Z).
+- **Where the pass went:** (1) Brann's (5,1) down -> RIGHT 1, DOWN 6 -> door -> Slagmoor (4,5)
+  down; DOWN 2 -> (4,7); LEFT 4 -> (0,7); LEFT 1 -> cairn_hollow (29,12) left; LEFT 4 -> (25,12);
+  UP 1 -> (25,11) grass. East patch lap: UP 3 -> (25,8), RIGHT 2 -> (27,8), DOWN 3 -> (27,11),
+  LEFT 7 -> (20,11), UP 3 -> (20,8), RIGHT 7 -> (27,8), DOWN 3 -> (27,11), LEFT 7 -> (20,11), UP 3
+  -> (20,8), RIGHT 7 -> (27,8). **Icikle caught in lap 2** (r1 Mothlet, r2 Hollowling on the way).
+  (2) Heal 1 at Brann's (13:04:50Z). (3) From Brann's: RIGHT 1 -> (6,1), DOWN 6 -> door -> Slagmoor
+  (4,5) down, DOWN 2 -> (4,7); RIGHT 24 -> (28,7); DOWN 5 -> (28,12); RIGHT 2 -> **The Ashgate
+  (0,8) right** (banner THE ASHGATE 81/151). From (0,8) walked to the (3,9) grass and lap RIGHT 9 /
+  DOWN 3 / LEFT 9 / UP 3 (rows 9-12, cols 3-12). (4) Heal 2 at Brann's 13:32:48Z: walked back UP 4
+  -> (5,8), LEFT 5 -> (0,8), LEFT 1 -> Slagmoor (29,12) left; LEFT 1, UP 5, LEFT 24 (keys partly
+  dropped, reached (13,7)); LEFT 9 -> (4,7); UP 2 -> (3,6) steps; RIGHT 1, UP 1 -> door; save
+  `000960.log` brann_house (5,1) down. (5) Back to The Ashgate by the same route: RIGHT 1, DOWN 6,
+  DOWN 2, RIGHT 24, DOWN 5, RIGHT 2 -> Ashgate (0,8) right; to the (3,9) grass, lap RIGHT 9 / DOWN 3
+  / LEFT 9 / UP 3. **Sablet caught in lap 14**. (6) Walk back: from (3,11) up: UP 3, LEFT 4 ->
+  Slagmoor (29,12) left (banner SLAGMOOR 8/8 SIGILS · 82/151 CAUGHT); LEFT 1, UP 5, LEFT 24
+  (reached (13,7) on the road), LEFT 9 -> (4,7), UP 2 -> door; **the door sent the player to
+  cairn_hollow instead of Brann's House** (see anomalies). Recovered: from (24,3) up (after one UP key):
+  DOWN 2 -> (24,5), RIGHT 4 -> (28,5), DOWN 7 -> (28,12), RIGHT 1, RIGHT 1 -> Slagmoor (0,7) right
+  (save `000980.log` record), RIGHT 4 -> (4,7), UP 2 -> Brann's House (6,6) up (clean view back,
+  banner BRANN'S HOUSE 8/8 SIGILS · 82/151 CAUGHT); heal 3 14:01:34Z.
+- **Ashgate west south patch (map, Pass 94):** open path row 8 cols 0-27 (trainer merrit at
+  (12,8)); west south grass: row 9 cols 3-12, rows 10-12 cols 2-11. Entered from the (3,9) grass;
+  the lap RIGHT 9 / DOWN 3 / LEFT 9 / UP 3 (rows 9-12, cols 3-12) never crossed merrit's tile.
+- **Heals at Mender Brann, Brann's House (3, all free, P unchanged, save `brann_house (5,1) down`
+  each time, party full [144,144,157,144,202,126] after each):** (1) 13:04:50-13:05:16Z, save
+  `000938.log`, lead (card 1) 126 -> 144 (after the Icikle catch, Absolute Zero crit -18). (2)
+  13:32:48-13:33:18Z, save `000960.log`, **card 1 Briarwold FAINTED (0) revived to 144**, card 2 out
+  (144) -> lead reset to card 1, party full. (3) 14:01:34-14:01:54Z, save `000980.log`, lead 85 ->
+  144, party full. Frames `pass97-heal1.png`, `-heal2.png`, `-heal3.png`.
+- **Caught (2 new species, both recorded):**
+  - **Icikle Lv43 (FROST)** in cairn_hollow east patch, ~12:56:25-12:57:10Z — **1 Field Orb**.
+    Spore Cloud (key 3) poisoned it; Absolute Zero crit -18: lead 144 -> 126. Orb 1: **GOTCHA!**
+    "New guide entry #101 Icikle. The survey pays P298." Guide **#101**, +P298 (P55185 -> 55483).
+    Frames `pass97-ic1.png` (Spore Cloud turn), `pass97-ic2.png` / `pass97-icikle-caught.png`,
+    `-ic-after.png`. Save after: `000933.log`, cairn_hollow (21,10) left, lead 126/144, money 55483,
+    Field Orb 38, caught 85, seen 90.
+  - **Sablet Lv44 (GLOOM)** in The Ashgate west south patch, lap 14, ~13:50:18-13:52:00Z — **3 Field
+    Orbs**. It appeared on lap 14 step 3 (`pass97-lap14-3.png`). Spore Cloud poisoned it; Hollow
+    Requiem hit (lead 114 -> 99). Orb 1: "The device cracked open!", Sablet's attack MISSED, poison
+    tick. Orb 2: cracked again, Hollow Requiem -14: lead 99 -> 85, poison tick. Orb 3: **GOTCHA!**
+    "New guide entry #119 Sablet. The survey pays P304." Guide **#119**, +P304 (P55483 -> 55787).
+    Frames `pass97-sa1.png` .. `pass97-sa4.png`, `pass97-sablet-caught.png`, `-sa-after.png`. Save
+    after: `000974.log`, ashgate (3,11) up, lead 85/144, money 55787, Field Orb 35, caught 86, seen
+    91.
+- **Run battles (31, all GOTAWAY; "rN" = frame tag):** cairn_hollow: r1 Mothlet Lv44 (GALE) try 1;
+  r2 Hollowling Lv43 (GLOOM) try 1 (on the walk to heal 1). The Ashgate, before heal 2: r3 Pylonlet
+  Lv44 (VOLT) try 1; r4 Permafrost Lv44 (FROST) try 1; r5 Nocturne Lv44 (GLOOM) try 1; r6
+  Permafrost Lv44 (FROST) try 1; r7 Swoopclaw Lv43 (GALE) try 1; r8 Warblewing Lv43 (GALE) try 1;
+  r9 Swoopclaw Lv44 (GALE) try 1; r10 Warblewing Lv43 (GALE) try 1; r11 Charhide Lv44
+  (EMBER/STONE) try 1; r12 Crabble Lv44 (TIDE) try 1; **r13 Nocturne Lv45 (GLOOM) 2 tries** (failed
+  escape, Hollow Requiem -8: 144 -> 136; kbrun try 2 GOTAWAY); r14 Thistlevine Lv44 (VERDANT) try
+  1; **r15 Slagmaw Lv44 (EMBER) 2 presses** (failed escape, Flame Drink -68 super effective: 136 ->
+  71; clicked RUN (1085,606) -> GOTAWAY); r16 Warblewing Lv44 (GALE) try 1; r17 Swoopclaw Lv44
+  (GALE) try 1; **r18 Loamling Lv44 (VERDANT) 2 tries** (failed escape, Root Quake -22: 71 -> 49;
+  kbrun try 2 GOTAWAY); **r19 Warblewing Lv43 (GALE) 2 presses — FAINT 1** (failed escape, Cyclone
+  Out **-101 devastating: card 1 Briarwold FAINTED 49 -> 0**; send-out panel TAB x1 + ENTER -> card 2
+  Briarwold 144/144 out; r19c RUN try 1 GOTAWAY); r20 Warblewing Lv45 (GALE) try 1. After heal 2:
+  r21 Rimecliff Lv44 (FROST) try 1; **r22 Joulet Lv45 (VOLT) 2 tries** (failed escape, Voltage Drain
+  -9: 144 -> 135; kbrun try 2 GOTAWAY); r23 Charhide Lv45 (EMBER/STONE) try 1; r24 Warblewing Lv44
+  (GALE) try 1; r25 Warblewing Lv44 (GALE) try 1; r26 Crabble Lv44 (TIDE) try 1; r27 Rimecliff Lv43
+  (FROST) try 1; r28 Glacierine Lv44 (FROST) try 1; **r29 Loamling Lv44 (VERDANT) 2 tries** (failed
+  escape, Root Quake -21: 135 -> 114; kbrun try 2 GOTAWAY); r30 Ashwarden Lv45 (EMBER/GLOOM) try 1;
+  r31 Snowveil Lv43 (FROST) try 1. Frames `pass97-rN-1.png`, `-rN-after.png`, `-rN-now.png`,
+  `-rNb.png`, `pass97-lapN-M.png`.
+- **Lead HP chain:** 144 (load) -> Icikle catch: Spore Cloud turn -18 -> 126 -> heal 1 144 -> r3-r12
+  no damage -> r13 136 -> r15 71 -> r18 49 -> **r19 card 1 FAINTED (0)**, card 2 Briarwold 144 out
+  -> r19c-r20 no damage -> heal 2 (card 1 revived 144, lead back to card 1) -> r21 no damage -> r22
+  135 -> r23-r28 no damage -> r29 114 -> r30-r31 no damage -> Sablet: 99 -> 85 (catch) -> heal 3 144
+  -> stop 144/144.
+- **Faints: 1** (card 1 Briarwold Lv46, 49 -> 0, r19 Warblewing Lv43 Cyclone Out -101 devastating).
+  **Failed escapes: 6** (r13, r15, r18, r19, r22, r29). All other runs GOTAWAY on try 1.
+- **Items / money:** Field Orb **39 -> 35** (4 thrown: Icikle 1, Sablet 3); no purchase (35 left,
+  above the 15 floor); Cinder Capsule 0 -> 0; Salve 11 -> **11** (0 used); bedrock_cask 0,
+  warden_seal 0. Money P55185 -> 55483 (+P298 Icikle) -> **55787** (+P304 Sablet). Caught 84 ->
+  **86**; seen 89 -> **91**; guide 80 -> **82/151** (HUD read 82/151 in Slagmoor and Brann's House).
+- **cairn_hollow status — all 17 species SEEN, Icikle caught; 4 species still not caught:**
+  `pass97-zonecheck.py cairn_hollow` on the stop save: 17 encounter species, `have` 13, `seen` 4,
+  `MISSING` 0. **Mothlet (w16), Snowlet (w5), Shadeling (w4), Hollowling (w4)** are in the save
+  `seen` list but NOT in the `caught` list (they were never caught anywhere; the Pass 95/96 handoffs
+  counted them as owned — the save caught list does not include ids 56, 121, 134, 136). This pass
+  saw them only as runs: r1 Mothlet, r2 Hollowling. So for "unseen" cairn_hollow is done (0 left);
+  for "caught" 4 remain, and Mothlet (w16, most common) + Snowlet are the easy ones.
+- **The Ashgate status — COMPLETE:** `pass97-zonecheck.py ashgate`: 20 encounter species, `have` 20,
+  `seen` 0, `MISSING` 0. Sablet (w3 of 115) was the last unseen species; caught this pass with 3
+  Field Orbs. Joulet Lv45 (VOLT) appeared again this pass as r22 (run).
+- **Next zone: millrace_path** (`pass97-zonecheck.py millrace_path`: 29 species, `have` 19, `seen` 1,
+  `MISSING` 9 — weight 34 of 162): **Finlet w6, Bubblit w5, Acorny w5, Rootling w4, Stalklet w4,
+  Eelip w4, Pipwing w4, Petalpuff w2, Depthlamp w2** unseen; **Krakenet** seen only. Warp:
+  `drowned_shift` south exit (0,10) -> millrace_path (28,7) (`src/game/zones.ts` line 1694); the
+  `drowned_shift` door is in Slagmoor (27,5), so from Brann's: RIGHT 1, DOWN 6 -> door -> Slagmoor
+  (4,5) down, DOWN 2 -> (4,7), RIGHT along row 7 to col 27, UP 2 -> door. (Also left: moor_side_road
+  Mothlet w10 seen only; far_moor_gate all caught.) Foundry Yard after that is already complete
+  (`ashgate` is the last incomplete guide-order zone before foundry_yard).
+- **Battle notes (verified this pass):** Spore Cloud (key 3, ACT slot 3) poisons on hit. Ashgate
+  foes hit hard: Slagmaw Lv44 Flame Drink -68 super effective; Warblewing Lv43/Lv45 Cyclone Out -101
+  / -122 devastating (crit 141) on Briarwold — use `run1.sh` for Warblewing, Swoopclaw, Slagmaw,
+  Charhide, Ashwarden; use `kbrun.sh` for Gloom foes (Nocturne, Sablet: Hollow Requiem only -8..-15
+  not very effective) and Loamling (Root Quake -21/-22), Joulet (Voltage Drain -9). Wildsign Lv48
+  (Stone/Gloom/Gale) is NOT a Gale wall. Send-out panel ("X IS DOWN - SEND OUT ANOTHER"): TAB x1 +
+  ENTER = card 2 (Briarwold 144/144). A Brann's heal revives fainted cards and resets the lead to
+  card 1 (play card 1 again after a heal). BAG in battle: TAB x3 + ENTER -> BAG; DEVICES tab
+  (310,387) -> FIELD ORB row (400,438) throws at once; wait ~3.4 s before the shot. RUN click
+  (1085,606); GOT AWAY / GOTCHA card CONTINUE (645,528) (ENTER also clears it).
+- **Anomalies / notes:** (1) Saves lag 10-40 s; use `pass97-records.py` (all records with `savedAt`)
+  when a record looks wrong — the newest `*.log` last `{"version":1,` line can be a half-written
+  record (`bad json` once). (2) **Door warp glitch at ~13:54:57Z:** the player was on Slagmoor road
+  (4,7) left (save `000976.log` record) and pressed UP 2 at Brann's door; the save then read zone
+  **cairn_hollow** (25,10) up, then (24,4) down after UP 6, LEFT 1, DOWN (savedAt 13:56:51,
+  `000978.log`, field_orb 35, caught 86 — the real state), i.e. the warp landed in cairn_hollow
+  instead of brann_house. The view was a frozen Slagmoor/Cairn Hollow blend ("57 FPS" static) from
+  ~13:53:20Z to 14:01:10Z, but the keys were applied and saved (each burst moved the record). Fixed
+  by walking out: DOWN 2, RIGHT 4, DOWN 7, RIGHT 1, RIGHT 1 -> Slagmoor (0,7) right, RIGHT 4, UP 2 ->
+  Brann's House (6,6) up; the view came back clean. Check the door warp code (`zones.ts` slagmoor
+  (4,5) -> brann_house) for a stale-warp / wrong-target case. (3) `run1.sh` / `kbrun.sh` print "RUN:
+  too many tries" on a failed escape; handled by hand (shot, click RUN, or send-out panel: TAB x1 +
+  ENTER for card 2). During the r19 send-out panel `pass97-state.ps1` read WORLD (panel layout is
+  not the battle layout) — ENTER confirmed the send-out. (4) The Cloud runner restarted at
+  13:45:18Z during lap 10 with a battle on screen; the game stayed alive (PID 2476), kbrun r28
+  resumed; no data lost. (5) The walk back to Brann's lost keys in the frozen frames: stopped at
+  about (13,7) and (13,10) instead of (4,7); short bursts + save check fixed it. (6) No crash, no
+  stuck save, 0 items lost.
+- **Stop state:** save `000980.log` (written 14:01:40Z, close 14:02:05Z): zone **brann_house**,
+  **(5,1) down**, WORLD; money **P55787**; bag Field Orb **35**, Cinder Capsule **0**, Salve **11**,
+  bedrock_cask 0, warden_seal 0; party [Briarwold Lv46 **144/144**, Briarwold Lv46 144/144,
+  Mossheart Lv46 157/157, Briarwold Lv46 144/144, Wildsign Lv48 202/202, Marshwake Lv45 126/126];
+  caught **86**, seen **91**; guide **82/151**.
+- **Next first action:** launch, click CONTINUE (378,584) (never ENTER on the title); the game opens
+  in Brann's House at (5,1) down, party full, lead Briarwold Lv46 144/144. Walk to millrace_path:
+  RIGHT 1 -> (6,1), DOWN 6 -> door -> Slagmoor (4,5) down; DOWN 2 -> (4,7); RIGHT 23 -> (27,7);
+  UP 2 -> drowned_shift door; inside go DOWN to the south exit (0,10) -> millrace_path (28,7) (check
+  the drowned_shift map first, it is a small interior). Hunt the 9 unseen species there: Finlet w6,
+  Bubblit w5, Acorny w5, Rootling w4, Stalklet w4, Eelip w4, Pipwing w4, Petalpuff w2, Depthlamp w2
+  (weight 34 of 162; Krakenet w2 seen only). Field Orbs 35 in bag; rebuy at Seppa's (Slagmoor
+  (12,7) up + SPACE; BUY (905,249), CLOSE (908,183)) when under 15. Second choice: catch the 4
+  seen-only cairn_hollow species (Mothlet w16, Snowlet w5, Shadeling w4, Hollowling w4) — run1+kbrun
+  GOTAWAY left them uncaught; a Spore Cloud + Field Orb catch attempt is what Pass 95/96 never did.
+- **No code change:** CHANGELOG.md and docs/DEVELOPMENT_LOG.md untouched; no gates run (Pass 82's
+  gates stand).
+
+# Handoff
+
 Updated 2026-12-18 (main v0.76.297 + Pass 96 record; **Pass 96: HAND Long Road sitting on installed
 0.76.297.0, Seppa's stall + cairn_hollow east grass patch — 37 battles, 35 run (all GOTAWAY), 2
 CAUGHT (Veilpup Lv45, Swifttail Lv44 — both new species), 1 faint (card 1 Briarwold, Swifttail
