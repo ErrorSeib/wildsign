@@ -1,5 +1,150 @@
 # Handoff
 
+Updated 2026-12-18 (main v0.76.297 + Pass 93 record; **Pass 93: HAND Long Road sitting on installed
+0.76.297.0, The Ashgate west south grass patch — 2 of the 3 missing Ashgate species CAUGHT with
+Spore Cloud (key 3) then Field Orbs: Joulet Lv44 (2 Field Orbs, #131, +P304) and Staticub Lv43
+(2 Field Orbs, #124, +P298); 6 heals at Brann's (52 PARALYSED -> 144, 7 -> 144, 18 -> 144, 20 -> 144,
+3 -> 144, 88 -> 144); 0 faints; 11 failed escapes; 53 battles (51 run, 2 caught); Field Orb 46 -> 42
+(0 bought, 4 thrown); Cinder Capsule 2, Salve 11, bedrock_cask 0; P52409 -> 53011; caught 71 -> 73,
+seen 76 -> 78, guide 67 -> 69/151; stop at brann_house (5,1) down, party full; Ashgate still missing
+1: Sablet; view offset fault seen; no code change, no gates.**)
+
+## Pass 93 — HAND Long Road sitting on installed 0.76.297.0 (06:33:59Z .. 08:05:25Z, 91m26s; The Ashgate west south grass patch: **Joulet Lv44 CAUGHT** (2 Field Orbs, #131) and **Staticub Lv43 CAUGHT** (2 Field Orbs, #124); 6 heals at Brann's; 0 faints; 11 failed escapes; Field Orb 46 -> 42, Cinder Capsule 2, Salve 11, P53011; caught 71 -> 73, seen 76 -> 78, guide 67 -> 69/151; stop at brann_house (5,1) down, party full; Ashgate still missing 1: Sablet; view offset fault seen; no code change, no gates)
+
+- **Label: HAND.** `C:\work\release\pass64-installed\Wildsign.exe` **0.76.297.0** (not rebuilt), same
+  profile; real OS keyboard and mouse via `.perf-play/pass93-drive.ps1` (topmost + foreground before
+  every key and click, PrintWindow shots), `.perf-play/pass93-kbrun.sh` (keyboard RUN: TAB x6 -> RUN,
+  ENTER; ENTER on the GOT AWAY card; up to 5 tries), `.perf-play/pass93-run1.sh` (same, 1 try only,
+  used for the hard-hitting foes: Warblewing, Swoopclaw, Aetherplume, Slagmaw, Charhide),
+  `.perf-play/pass93-state.ps1` (pixel checks: world / battle / GOT AWAY), `.perf-play/pass93-save.py`
+  (newest `*.log`, last `{"version":1,` record), `.perf-play/pass93-party.py` (party hp/status, bag,
+  money, zone, caught/seen) and `.perf-play/pass93-lap.sh` (walk steps one at a time, screenshot +
+  state after each step, stop at the first non-WORLD screen). No bot, bridge, devtools or save edits.
+  Log `shots/ux/pass93-longroad.md`; frames `shots/ux/pass93-*.png`.
+- **Process:** PID 8880, HWND 1639150, 1296x728. Launch 06:33:59Z; TAB + ENTER: save `000712.log`:
+  Ashgate (3,9) up, lead Briarwold Lv46 **52/144 PARALYSIS**, party [52,144,157,144,202,126], Field
+  Orb 46, Cinder Capsule 2, Salve 11, P52409, caught 71, seen 76, guide 67/151. Closed cleanly
+  08:05:25Z (CloseMainWindow, CLOSED), stop save `000765.log`. The Cloud runner restarted at
+  07:48:55Z; the game kept running (PID 8880, responding) and the save read Ashgate (3,9) up, lead
+  124/144 after the restart.
+- **Heals at Mender Brann, Brann's House (6, all free, P unchanged, save `brann_house (5,1) down`
+  each time, party full [144,144,157,144,202,126] after each):** (1) ~06:38Z, save `000718.log`,
+  lead 52 PARALYSED -> 144, paralysis cleared. (2) ~06:51Z, save `000724.log`, lead 7 -> 144.
+  (3) ~07:01Z, save `000729.log`, lead 18 -> 144. (4) ~07:31Z, save `000747.log`, lead 20 -> 144.
+  (5) ~07:39Z, save `000751.log`, lead 3 -> 144. (6) ~08:05Z, save `000765.log`, lead 88 -> 144.
+  Frames `pass93-heal1-0..4.png`, `-heal2-0..4.png`, `-heal3-0..4.png`, `-heal4-0..4.png`,
+  `-healA-0..4.png` (the successful heal 4), `-heal5-0..4.png`, `-heal6-0..4.png`.
+- **Joulet Lv44 (VOLT) at ~(3,10) up, ~06:41:30Z .. 06:42:30Z — CAUGHT (2 Field Orbs):** lead
+  Briarwold 144/144. Spore Cloud (key 3): "Wild Joulet was poisoned!"; "Wild Joulet used Arc Lash!
+  Briarwold took 8 damage. It's not very effective..." + poison tick: 144 -> 136. BAG (TAB x3 -> BAG,
+  ENTER) -> click DEVICES tab (310,387) -> click FIELD ORB row (400,438) throws at once. Orb 1: "The
+  device cracked open!"; "Wild Joulet used Sky Fracture! Briarwold took 14 damage. It's not very
+  effective..." + poison tick: 136 -> 122. Orb 2: "GOTCHA! Joulet was caught. New guide entry #131
+  Joulet. The survey pays P304. Joulet was sent to the box." Field Orb 46 -> 44; money 52409 ->
+  52713; caught 71 -> 72, seen 76 -> 77, guide 67 -> 68/151. Save `000720.log`: ashgate (4,11) left,
+  lead 122/144. Frames `pass93-jo1..jo4.png`, `-jo-t1a.png`, `-jo-t1b.png`, `-jo-t2a.png`,
+  `-jo-t2b.png`, `-jo-after.png`.
+- **Staticub Lv43 (VOLT) at ~(3,10) up, ~07:56:35Z .. 07:58:00Z — CAUGHT (2 Field Orbs):** lead
+  Briarwold 109/144. Spore Cloud: "Wild Staticub was poisoned!"; "Wild Staticub used Voltage Drain!
+  Briarwold took 9 damage. It's not very effective..." + poison tick: 109 -> 100. Orb 1: "The device
+  cracked open!"; "Wild Staticub used Sky Fracture! Briarwold took 12 damage. It's not very
+  effective..." + poison tick: 100 -> 88. Orb 2: "GOTCHA! Staticub was caught. New guide entry #124
+  Staticub. The survey pays P298. Staticub was sent to the box." Field Orb 44 -> 42; money 52713 ->
+  53011; caught 72 -> 73, seen 77 -> 78, guide 68 -> 69/151. Save `000760.log`: ashgate (3,12) left,
+  lead 88/144. Frames `pass93-st1..st4.png`, `-st-t1a.png`, `-st-t1b.png`, `-st-t2a.png`,
+  `-st-t2b.png`, `-st-after.png`.
+- **Wild battles (53: 51 run, all GOTAWAY; r30+r31 and r34+r35 are one battle each with 2 run
+  attempts; the tile is the save after the battle):** r1 Slagmaw Lv44 (EMBER) (5,11) left; **r2
+  Grimlet Lv44 (GLOOM) 2 tries** (Umbral Claw critical -17, not very effective: 122 -> 105) (5,9)
+  right; **r3 Warblewing Lv45 (GALE) 2 tries** (Cyclone Out -98 devastating: 105 -> 7) (10,9) right;
+  r4 Permafrost Lv44 (FROST) (11,9) right; r5 Warblewing Lv44 (GALE) (11,10) down; r6 Slagmaw Lv43
+  (EMBER) (11,10) down; r7 Thistlevine Lv43 (VERDANT) (11,10) down; **r8 Zaplet Lv44 (VOLT) 2 tries**
+  (-14: 144 -> 130) (12,11) down; **r9 Charhide Lv44 (EMBER/STONE) 3 tries** (Inferno Crest missed;
+  Inferno Crest -112 super effective: 130 -> 18) (3,9) up; r10 Glacierine Lv44 (FROST) (9,9) right;
+  r11 Snowveil Lv43 (FROST) (3,11) left; r12 Joulet Lv44 (VOLT) (3,10) up; **r13 Crabble Lv44 (TIDE)
+  2 tries** (Maelstrom -22: 144 -> 122) (4,9) right; **r14 Loamling Lv45 (VERDANT) 2 tries** (Root
+  Quake -20: 122 -> 102) (6,9) right; r15 Slagmaw Lv44 (EMBER) (10,12) left; r16 Warblewing Lv44
+  (GALE) (9,12) left; r17 Thistlevine Lv43 (VERDANT) (7,12) left; r18 Crabble Lv45 (TIDE) (6,12)
+  left; r19 Swoopclaw Lv44 (GALE) (9,9) right; r20 Slagmaw Lv43 (EMBER) (10,12) left; r21 Nocturne
+  Lv44 (GLOOM) (3,10) up; r22 Charhide Lv45 (EMBER/STONE) (4,9) right; r23 Warblewing Lv44 (GALE)
+  (5,9) right; r24 Swoopclaw Lv44 (GALE) (6,9) right; r25 Glacierine Lv44 (FROST) (12,12) down;
+  r26 Warblewing Lv44 (GALE) (10,12) left; **r27 Crabble Lv43 (TIDE) 2 tries** (Maelstrom missed)
+  (8,12) left; r28 Pylonlet Lv44 (VOLT) (7,12) left; r29 Crabble Lv44 (TIDE) (6,12) left; **r30
+  Aetherplume Lv44 (GALE) 2 tries** (Cyclone Out -82 devastating: 102 -> 20) (3,12) left; r32
+  Thistlevine Lv43 (VERDANT) (11,10) down; r33 Warblewing Lv43 (GALE) (4,10) left; **r34 Warblewing
+  Lv44 (GALE) 2 tries** (Cyclone Out critical -141 devastating: 144 -> 3) (4,9) right; r36 Slagmaw
+  Lv44 (EMBER) (11,11) down; r37 Warblewing Lv44 (GALE) (3,11) up; r38 Joulet Lv44 (VOLT) (4,9)
+  right; r39 Charhide Lv44 (EMBER/STONE) (12,12) down; r40 Slagmaw Lv44 (EMBER) (5,12) left; r41
+  Loamling Lv44 (VERDANT) (9,9) right; **r42 Thistlevine Lv43 (VERDANT) 2 tries** (Sap Siphon -20:
+  144 -> 124) (5,12) left; r43 Crabble Lv44 (TIDE) (5,9) right; r44 Slagmaw Lv44 (EMBER) (7,9)
+  right; r45 Loamling Lv44 (VERDANT) (12,9) right; r46 Loamling Lv44 (VERDANT) (6,12) left; r47
+  Aetherplume Lv44 (GALE) (5,9) right; **r48 Crabble Lv43 (TIDE) 2 tries** (Undertow -18: frame and
+  save after r49 read 109/144) (10,9) right; r49 Slagmaw Lv44 (EMBER) (5,12) left; r50 Warblewing
+  Lv44 (GALE) (4,9) right; r51 Slagmaw Lv45 (EMBER) (10,9) right; r52 Aetherplume Lv44 (GALE) (5,12)
+  left; r53 Loamling Lv44 (VERDANT) (9,9) right. All other fights GOTAWAY on try 1. Every Ashgate
+  battle shows "ASHFALL - EMBER / STONE x1.5". Frames `pass93-rN-1.png`, `-rN-2.png`, `-rN-after.png`,
+  `-lapN-M.png`, `-goN-M.png`.
+- **Lead HP chain:** 52 PARALYSED (load) -> heal 1 144 -> r2 105 -> r3 7 -> heal 2 144 -> r8 130 ->
+  r9 18 -> heal 3 144 -> r13 122 -> r14 102 -> r30 20 -> heal 4 144 -> r34 3 -> heal 5 144 -> r42
+  124 -> r48 109 -> Joulet fight 122 -> Staticub fight 88 -> heal 6 144 (stop).
+- **Faints: 0.** **Failed escapes: 11** (r2, r3, r8, r9 x2, r13, r14, r27, r30, r34, r42, r48).
+- **Items:** Field Orb 46 -> **42** (0 bought, 4 thrown: 2 Joulet, 2 Staticub); Cinder Capsule 2 -> 2
+  (0 thrown); Salve 11 -> 11 (0 used); bedrock_cask 0; warden_seal 0. Money P52409 -> 52713 (+P304
+  Joulet) -> 53011 (+P298 Staticub). Caught 71 -> **73**; seen 76 -> **78**; guide 67 -> **69/151**
+  (#131 Joulet, #124 Staticub). No shop visit this pass.
+- **The Ashgate still has 1 missing species (installed asar vs save):** **Sablet** (w3). Caught there
+  this pass: Joulet, Staticub. Grass: west patch cols 3-12 (rows 4-7 and 9-12), east patch cols
+  16-24 (rows 4-7 and 9-12); open path row 8 cols 0-26 but the trainer NPC **merrit at (12,8)**
+  blocks it; trainer serle at (20,7). Other zones (Pass 91 numbers, not re-checked): cairn_hollow 16,
+  millrace_path 10, slagmoor town / moor_side_road 3 each (Ashling, Driftwing, Mothlet), far_moor_gate
+  1 (Ashling); foundry_yard, far_moor_ridge and alder_hollow are complete.
+- **Battle notes (verified this pass):** digits pick a move (3 = Spore Cloud); when the buttons are
+  visible the ring is hidden: TAB x3 -> BAG, ENTER opens the bag; a click on DEVICES (310,387) then
+  on the FIELD ORB row (400,438) throws at once. RUN: `pass93-kbrun.sh` (TAB x6 + ENTER; ENTER on
+  GOT AWAY/CONTINUE); `pass93-run1.sh` does one try only (use it when a failed escape could faint
+  the lead). Statuses (frostbite, paralysis) are stored in the save and stay out of battle; Brann's
+  heal clears them.
+- **Anomalies / notes:** (1) Saves lag 5-30 s; after battles the reader often showed an older tile
+  and then caught up. (2) View offset fault frames: `pass93-h2.png` (Slagmoor + Ashgate side by
+  side), `-h4.png` (town shifted, ghost player), `-h5.png` (Brann's house interior, HUD displaced),
+  `-heal1-4.png` (Brann's house displaced), `-heal2b-5.png`, `-heal2c.png` (Slagmoor + Ashgate
+  split), `-heal3b-4.png` (town shifted, two player sprites), `-heal4a-5.png` (Slagmoor + Ashgate
+  split), `-heal4b.png`, `-heal4d.png`, `-heal4f.png`, `-heal4h.png`, `-heal4i.png` (town shifted),
+  `-heal5a-5.png` (Slagmoor + moor_side_road split), `-heal6b.png` (Slagmoor + Ashgate split),
+  `-heal6c.png` (moor_side_road + Slagmoor split), `-lap12-3.png`, `-lap12-4.png`, `-lap39-4.png`,
+  `-nudge1.png` (moor_side_road + Ashgate split). They cleared by themselves; every save matched the
+  intended tile after settling. (3) Keys pressed during a fault frame were dropped or applied late:
+  the town walk from the gate (`LEFT 2, UP 5, LEFT 23, UP 2`) ended at (10,9) up or (10,8) up
+  instead of the door; a single UP nudge then moved the player and the save caught up. (4) The heal
+  4 walk (`UP 5, LEFT 1, DOWN, SPACE x4`) was swallowed once at 07:27Z (save stayed slagmoor (6,6)
+  up, lead 20; frames showed the town, not the house); it was redone after the view cleared (frames
+  `pass93-healA-0..4.png`). (5) The save sometimes refreshed only after a key press (after the town
+  walk it stayed at (29,12) left for 30+ s until a single UP was pressed). (6) `pass93-lap.sh`
+  reported WORLD on all 4 steps of lap39 during a fault frame; the save later showed the walk had
+  applied ((3,9) up). (7) r48: the frame read "Undertow -18" and showed 109/144 (124 - 18 = 106);
+  the save after r49 also read 109/144, and the Staticub fight ran 109 -> 100 -> 88 with the save
+  reading 88. (8) No crash, no stuck save; the game survived the Cloud runner restart at 07:48:55Z.
+- **Stop state:** save `000765.log` (written on close, 08:05:25Z): zone **brann_house**, **(5,1)
+  down**, WORLD; money **P53011**; bag Field Orb **42**, Cinder Capsule **2**, Salve **11**,
+  bedrock_cask 0, warden_seal 0; party [Briarwold Lv46 **144/144**, Briarwold Lv46 144/144, Mossheart
+  Lv46 157/157, Briarwold Lv46 144/144, Wildsign Lv48 202/202, Marshwake Lv45 126/126]; caught
+  **73**, seen **78**; guide **69/151**.
+- **Next first action:** launch, Continue (TAB + ENTER if clicks do not land; the game opens in
+  Brann's House at (5,1) down, party full, lead Briarwold Lv46 144/144, no status). Walk out:
+  RIGHT 1 -> (6,1), DOWN 6 -> door -> town (4,5) down; DOWN 2 -> (4,7), RIGHT 24 -> (28,7), DOWN 5
+  -> (28,12), RIGHT 2 -> Ashgate (0,8) (if the save shows (29,12) right, press RIGHT 1 more); RIGHT 2
+  -> (2,8), DOWN 1 -> (2,9), RIGHT 1 -> (3,9) grass; lap RIGHT 9 / DOWN 3 / LEFT 9 / UP 3. Plan for
+  the last missing species (**Sablet**, w3): lead Briarwold, **Spore Cloud** (key 3) then **Field
+  Orbs** (42 in bag; P60 each at Seppa's stall, Slagmoor (12,7) up + SPACE, BUY click at (905,249));
+  heal at Brann's when the lead is below about 40 HP; use `pass93-run1.sh` for Warblewing,
+  Swoopclaw, Aetherplume, Slagmaw and Charhide (Cyclone Out did 98, critical 141; Inferno Crest did
+  112). If Sablet is caught, The Ashgate is complete; the next zone with missing species is
+  cairn_hollow (16 missing, Pass 91 numbers) — the route there has not been walked yet.
+- **No code change:** CHANGELOG.md and docs/DEVELOPMENT_LOG.md untouched; no gates run (Pass 82's
+  gates stand).
+
+# Handoff
+
 Updated 2026-12-18 (main v0.76.297 + Pass 92 record; **Pass 92: HAND Long Road sitting on installed
 0.76.297.0, The Ashgate grass hunt, two sittings (sitting 1 cut off at ~04:10Z when the laptop
 slept/offline; sitting 2 clean) — 6 of the 9 missing Ashgate species CAUGHT with Spore Cloud (key 3)
