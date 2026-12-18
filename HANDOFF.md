@@ -1,5 +1,149 @@
 # Handoff
 
+Updated 2026-12-18 (main v0.76.297 + Pass 94 record; **Pass 94: HAND Long Road sitting on installed
+0.76.297.0, The Ashgate west south grass patch — 46 battles, 45 run, 0 caught, 1 faint; Sablet NOT
+seen in 46 encounters (weight 3 of 115); 2 heals at Brann's (33 -> 144, 22 -> 144); 8 failed
+escapes; Ashwarden Lv45 Inferno Crest did 122 and fainted card 1 Briarwold at r18 (144 -> 0), card 2
+sent out; Field Orb 42 -> 42 (0 thrown), Cinder Capsule 2, Salve 11, P53011 unchanged; caught 73,
+seen 78, guide 69/151 unchanged; cairn_hollow ENTRY ROUTE WALKED AND VERIFIED: Slagmoor (0,7) LEFT ->
+cairn_hollow (29,12) facing left, save 000815; stop at brann_house (5,1) down, party full; view
+offset fault seen; no code change, no gates.**)
+
+## Pass 94 — HAND Long Road sitting on installed 0.76.297.0 (08:07:47Z .. 09:39:03Z, 91m16s; The Ashgate west south grass patch: 46 battles, 45 run (all GOTAWAY), 0 caught, 1 faint; Sablet not seen; 2 heals at Brann's; 8 failed escapes; Field Orb 42 -> 42, Cinder Capsule 2, Salve 11, P53011; caught 73, seen 78, guide 69/151 unchanged; cairn_hollow entry route walked (Slagmoor (0,7) LEFT -> cairn_hollow (29,12) left, save 000815); stop at brann_house (5,1) down, party full; view offset fault seen; no code change, no gates)
+
+- **Label: HAND.** `C:\work\release\pass64-installed\Wildsign.exe` **0.76.297.0** (not rebuilt), same
+  profile; real OS keyboard and mouse via `.perf-play/pass94-drive.ps1` (topmost + foreground before
+  every key and click, PrintWindow shots), `.perf-play/pass94-kbrun.sh` (keyboard RUN: TAB x6 -> RUN,
+  ENTER; ENTER on the GOT AWAY card; up to 5 tries), `.perf-play/pass94-run1.sh` (same, 1 try only),
+  `.perf-play/pass94-state.ps1` (pixel checks: world / battle / GOT AWAY), `.perf-play/pass94-save.py`
+  (newest `*.log`, last `{"version":1,` record), `.perf-play/pass94-party.py` (party hp/status, bag,
+  money, zone, caught/seen) and `.perf-play/pass94-lap.sh` (walk steps one at a time, screenshot +
+  state after each step, stop at the first non-WORLD screen). No bot, bridge, devtools or save edits.
+  Log `shots/ux/pass94-longroad.md`; frames `shots/ux/pass94-*.png`.
+- **Process:** PID 9892, HWND 85459908, 1296x728. Launch 08:07:47Z; TAB + ENTER (Continue) 08:08:05Z;
+  save `000765.log`: Brann's House (5,1) down, lead Briarwold Lv46 144/144, party
+  [144,144,157,144,202,126], Field Orb 42, Cinder Capsule 2, Salve 11, P53011, caught 73, seen 78,
+  guide 69/151. Closed cleanly 09:39:03Z (CloseMainWindow, CLOSED), stop save `000818.log`.
+- **Heals at Mender Brann, Brann's House (6, all free, P unchanged, save `brann_house (5,1) down`
+  each time, party full [144,144,157,144,202,126] after each):** (1) ~09:01Z, save `000797.log`, lead
+  (card 2) 33 -> 144, fainted card 1 (0) revived to 144. (2) ~09:30Z, save `000813.log`, lead (card 1)
+  22 -> 144. Frames `pass94-heal1.png`, `-heal2.png` (party bars full), `-heal3.png`. Note: the heal
+  also reset the lead to card 1, so the restored card 1 was the one hit at r49 (144 -> 22).
+- **Sablet: NOT seen this pass.** 46 Ashgate encounters (list below), none was Sablet (w3 of 115
+  total weight, about 2.6% an encounter). Installed table `src/game/zones.ts` ashgate encounters:
+  Warblewing 16, Swoopclaw 12, Slagmaw 12, Thistlevine 10, Loamling 10, Crabble 8, Zaplet 8,
+  Ashwarden 6, Charhide 5, Staticub 4, Pylonlet 3, Rimecliff 3, Glacierine 3, Sablet 3, Joulet 2,
+  Snowveil 2, Permafrost 2, Grimlet 2, Nocturne 2, Aetherplume 2. No Sablet was seen in 33 earlier
+  encounters this sitting either (r1-r33 of this pass are included in the 46; 0 Sablet in 46).
+- **Wild battles (46 distinct: 45 run GOTAWAY, 0 caught; the "rN" is the frame tag; the tile is the
+  save after the battle; r18+r19, r39+r40, r47+r48 and r49+r50 are one battle each with 2 run
+  attempts):** r1 Aetherplume Lv44 (GALE); r2 Pylonlet Lv44 (VOLT); r3 Loamling Lv44 (VERDANT); r4
+  Staticub Lv44 (VOLT) (5,9) right; r5 Zaplet Lv44 (VOLT) (4,12) left; r6 Crabble Lv44 (TIDE) (3,12)
+  left; r7 Nocturne Lv43 (GLOOM) (3,10) up; r8 Swoopclaw Lv44 (GALE) (4,9) right; r9 Charhide Lv45
+  (EMBER/STONE) (12,9) right; r10 Zaplet Lv44 (VOLT) (12,11) down; r11 Loamling Lv44 (VERDANT) (7,12)
+  left; r12 Slagmaw Lv44 (EMBER) (5,12) left; r13 Ashwarden Lv44 (EMBER/GLOOM) (4,12) left; r14
+  Warblewing Lv44 (GALE) (3,12) left; r15 Permafrost Lv44 (FROST) (12,10) down; **r16 Crabble Lv44
+  (TIDE) 2 tries** (Maelstrom -25: 144 -> 119) (10,12) left; r17 Swoopclaw Lv44 (GALE) (6,12) left;
+  **r18 Ashwarden Lv45 (EMBER/GLOOM) 2 tries, 1 FAINT** (failed escape; Inferno Crest -122 super
+  effective: card 1 Briarwold 144 -> 0; "BRIARWOLD IS DOWN - SEND OUT ANOTHER", TAB x1 + ENTER sent
+  card 2 Briarwold 144/144; r19 RUN try 1 GOTAWAY) (3,12) left; r20 Slagmaw Lv44 (EMBER) (3,9) up; r21
+  Thistlevine Lv43 (VERDANT) (4,9) right; **r22 Grimlet Lv43 (GLOOM) 2 tries** (Hollow Requiem -13,
+  not very effective: 144 -> 131) (9,12) left; r23 Snowveil Lv44 (FROST) (5,9) right; r24 Ashwarden
+  Lv45 (EMBER/GLOOM) (11,9) right; r25 Glacierine Lv44 (FROST) (12,9) right; r26 Warblewing Lv44
+  (GALE) (10,12) left; r27 Swoopclaw Lv44 (GALE) (9,12) left; r28 Loamling Lv44 (VERDANT) (4,9) right;
+  **r29 Zaplet Lv45 (VOLT) 2 tries** (Voltage Drain -9: 131 -> 122) (4,9) right; **r30 Loamling Lv44
+  (VERDANT) 2 tries** (Root Quake -21: 122 -> 101) (9,9) right; r31 Ashwarden Lv45 (EMBER/GLOOM) (7,12)
+  left; r32 Thistlevine Lv44 (VERDANT) (4,12) left; r33 Slagmaw Lv45 (EMBER) (8,9) right; r34 Loamling
+  Lv43 (VERDANT) (7,9) right; r35 Warblewing Lv45 (GALE) (8,9) right; r36 Ashwarden Lv45 (EMBER/GLOOM)
+  (3,12) left; r37 Swoopclaw Lv44 (GALE) (3,10) up; r38 Loamling Lv43 (VERDANT) (3,9) up; **r39
+  Slagmaw Lv44 (EMBER) 2 tries** (failed escape; Cinder Lash -68 super effective: 101 -> 33; r40 RUN
+  try 1 GOTAWAY) (6,12) left; r41 Loamling Lv45 (VERDANT) (6,11) down; r42 Warblewing Lv45 (GALE)
+  (11,12) left; r43 Thistlevine Lv44 (VERDANT) (10,12) left; r44 Joulet Lv44 (VOLT) (9,12) left; r45
+  Warblewing Lv44 (GALE) (3,11) up; r46 Zaplet Lv44 (VOLT) (12,9) right; **r47 Charhide Lv45
+  (EMBER/STONE) 2 tries** (failed escape; Inferno Crest MISSED; r48 RUN try 1 GOTAWAY) (4,12) left;
+  **r49 Swoopclaw Lv45 (GALE) 2 tries** (failed escape; Cyclone Out -122 devastating: 144 -> 22; r50
+  RUN try 1 GOTAWAY) (3,11) up. All other fights GOTAWAY on try 1. Every Ashgate battle shows
+  "ASHFALL - EMBER / STONE x1.5". Frames `pass94-rN-1.png`, `-rN-2.png`, `-rN-after.png`,
+  `-lapN-M.png`, `-goN-M.png`.
+- **Lead HP chain:** 144 (load) -> r16 119 -> r18 card 1 fainted (0), card 2 out at 144 -> r22 131 ->
+  r29 122 -> r30 101 -> r39 33 -> heal 1 144 -> r49 22 -> heal 2 144 (stop).
+- **Faints: 1** (card 1 Briarwold Lv46, 144 -> 0, Ashwarden Lv45 Inferno Crest -122, r18). **Failed
+  escapes: 8** (r16, r18, r22, r29, r30, r39, r47, r49).
+- **Items:** Field Orb 42 -> **42** (0 bought, 0 thrown); Cinder Capsule 2 -> 2 (0 thrown); Salve 11 ->
+  11 (0 used); bedrock_cask 0; warden_seal 0. Money P53011 -> 53011 (+P0). Caught 73 -> **73**; seen
+  78 -> **78**; guide 69 -> **69/151**. No shop visit, no catch this pass.
+- **The Ashgate still has 1 missing species:** **Sablet** (w3). The west south grass patch is rows
+  9-12, cols 2-12 (row 9 grass cols 3-12, rows 10-12 grass cols 2-11; rows 4-7 cols 2-11 is the
+  west north patch; east patches rows 4-7 and 9-12 cols 15-23). Open path row 8 cols 0-27; the
+  trainer NPC **merrit at (12,8)** blocks it. Lap used: RIGHT 9 / DOWN 3 / LEFT 9 / UP 3 on rows
+  9-12, cols 3-12.
+- **cairn_hollow ENTRY ROUTE — WALKED AND VERIFIED (new this pass):** from Brann's House (5,1) down:
+  RIGHT 1 -> (6,1), DOWN 6 -> door -> Slagmoor (4,5) down (warp exit tile, facing down); DOWN 2 ->
+  (4,7); LEFT 4 -> (0,7) (the open west road row 7); **LEFT 1 -> cairn_hollow (29,12) facing left**
+  (save `000815.log`, CAIRN HOLLOW title). The zone has NO warps; the seam is Slagmoor (0,7) <->
+  cairn_hollow (29,12) (world: Slagmoor 30,-42; cairn_hollow 0,-47; y -35 on both). Return: from
+  cairn_hollow (29,12) RIGHT 1 -> Slagmoor (0,7) right; RIGHT 4 -> (4,7); UP 2 -> door -> Brann's
+  (6,6) up. Slagmoor moor_sign at (14,17): "Cairn west."
+- **cairn_hollow map notes (from `src/game/zones.ts` + the walk):** 30x18. Entry road row 12 from
+  col 29 west to col 8 (open '.'); **two trainer NPCs block row 12: pilgrim_vey at (24,12) and
+  pilgrim_ost at (20,12)** — walk around on row 13 (DOWN 1, LEFT/RIGHT, UP 1). Grass: **west patch
+  rows 7-11, cols 2-12** (11 wide x 5 tall), **east patch rows 8-11, cols 20-27**; vertical path col
+  17 rows 7-11 joins row 12 to the top area rows 2-5. Objects: the_cairn (16,3) script, pilgrim_mab
+  (21,4) npc, keeper_sunder (13,2) script, cairn_sign (27,11), cairn_cache (25,14), pilgrim_ash
+  (12,15), pilgrim_morn (17,15); roamer Mothlet (8,9) r3. Encounters: Mothlet w16, Driftwing w14,
+  Ashling w12, Thistlevine w10, Kitewing w8, Sootclaw w6, Snowlet w5, Icikle w4, Flurrit w4,
+  Shadeling w4, Hollowling w4, Frostcub w3, Veilpup w3, Swifttail w3, Cloudpup w3, Dimmoth w2.
+  Species found in cairn_hollow this pass: **none** (road only, no grass step, no battle).
+- **Battle notes (verified this pass):** Ember moves in the Ashfall hit Briarwold hard: Inferno Crest
+  122 (critical 141), Cinder Lash 68; Gale: Cyclone Out 122 devastating (critical 141); Gloom: Hollow
+  Requiem 13; Tide: Maelstrom 25; Volt: Voltage Drain 9; Verdant: Root Quake 21. RUN: `pass94-kbrun.sh`
+  (TAB x6 + ENTER; ENTER on GOT AWAY/CONTINUE); `pass94-run1.sh` does one try only. After a failed
+  escape the message frame reads as BATTLE: send RUN again from a fresh TAB x6 + ENTER (r40, r48, r50
+  all GOTAWAY on the very next press). On the "X IS DOWN - SEND OUT ANOTHER" panel: TAB x1 moves to
+  the next card, ENTER sends it out (card 1 greyed cannot be sent).
+- **Anomalies / notes:** (1) Saves lag 5-30 s; after battles the reader often showed an older tile
+  and then caught up (e.g. r46 left the save at (12,9) right; r19's save read (3,11) up from before
+  the walk). (2) View offset fault frames: `-lap10-2.png`, `-lap11-2.png`, `-lap12-2.png` (dimmed
+  buttons/"..." overlay), `-lap27-4.png`, `-lap33-4.png`, `-lap34-4.png`, `-nudge1.png`, `-nudge2.png`,
+  `-go2b.png`, `-go3a.png`, `-go3d.png`, `-go5a.png`, `-go6a.png`, `-go6b.png`, `-go6d.png`..`-go6l.png`
+  (Slagmoor + Ashgate split, or Cairn Hollow + Slagmoor split), `-cairn1.png`, `-cairn2.png`. From
+  about 09:22:19Z to 09:38Z PrintWindow returned the same torn/frozen image (static "57 FPS") while
+  the game still saved; CPU read 0.1% idle and a click at (650,300) or a new key woke a new save
+  file (`000811.log`). (3) From 09:22Z to 09:31Z the player at Slagmoor (6,6) was blocked going LEFT
+  by the sign object **brann_sign at (5,6)**: turns saved ((6,6) left/up) but moves did not; this
+  looked like dropped keys. The way in from (6,6) is DOWN 1, LEFT 2, UP 2 -> door (4,5) -> Brann's
+  (6,6) up. (4) `pass94-run1.sh` printed "state=WORLD" on the r18 send-out panel (panel read as
+  WORLD) and "RUN: too many tries" on r39/r47/r49 after 1 try (failed-escape message read as
+  BATTLE); handled by hand with TAB x1 + ENTER (panel) and a second run1 call (r40, r48, r50). (5)
+  After the heal the party order put the restored card 1 back in front; the save "lead hp" followed
+  card 1 (144 -> 22 at r49). (6) The heal 2 sequence at 09:00Z first read `brann_house (6,6) up`
+  (stale warp record) and the party full only after a shot check (`pass94-heal2.png`). (7) No crash,
+  no stuck save, 0 items used.
+- **Stop state:** save `000818.log` (written on close, 09:39:03Z): zone **brann_house**, **(5,1)
+  down**, WORLD; money **P53011**; bag Field Orb **42**, Cinder Capsule **2**, Salve **11**,
+  bedrock_cask 0, warden_seal 0; party [Briarwold Lv46 **144/144**, Briarwold Lv46 144/144, Mossheart
+  Lv46 157/157, Briarwold Lv46 144/144, Wildsign Lv48 202/202, Marshwake Lv45 126/126]; caught
+  **73**, seen **78**; guide **69/151**.
+- **Next first action:** launch, Continue (TAB + ENTER if clicks do not land; the game opens in
+  Brann's House at (5,1) down, party full, lead Briarwold Lv46 144/144, no status).
+  **Option A (finish The Ashgate first):** walk out: RIGHT 1 -> (6,1), DOWN 6 -> door -> town (4,5)
+  down; DOWN 2 -> (4,7), RIGHT 24 -> (28,7), DOWN 5 -> (28,12), RIGHT 2 -> Ashgate (0,8) (if the save
+  shows (29,12) right, press RIGHT 1 more); RIGHT 2 -> (2,8), DOWN 1 -> (2,9), RIGHT 1 -> (3,9) grass;
+  lap RIGHT 9 / DOWN 3 / LEFT 9 / UP 3; hunt **Sablet** (w3) with Spore Cloud (key 3) then Field Orbs
+  (42 in bag); heal at Brann's when the lead is below about 40 HP; use `pass94-run1.sh` for
+  Ashwarden, Charhide, Warblewing, Swoopclaw (Inferno Crest 122, Cinder Lash 68, Cyclone Out 122).
+  **Option B (cairn_hollow, 16 missing, Pass 91 numbers):** from Brann's (5,1) down: RIGHT 1, DOWN 6
+  -> town (4,5) down; DOWN 2 -> (4,7); LEFT 4 -> (0,7); LEFT 1 -> cairn_hollow (29,12) left. Go
+  around the two trainers on row 12 (pilgrim_vey (24,12), pilgrim_ost (20,12)) on open row 13:
+  DOWN 1 -> (29,13), LEFT 12 -> (17,13), UP 1 -> (17,12), LEFT 5 -> (12,12), UP 1 -> (12,11) grass
+  (west patch rows 7-11, cols 2-12); lap UP 4 / LEFT 10 / DOWN 4 / RIGHT 10 / UP 4. East patch rows
+  8-11, cols 20-27 (reach it from row 12: LEFT to col 20, UP). Heal at Brann's when the lead is below
+  about 40 HP (route back above).
+- **No code change:** CHANGELOG.md and docs/DEVELOPMENT_LOG.md untouched; no gates run (Pass 82's
+  gates stand).
+
+# Handoff
+
 Updated 2026-12-18 (main v0.76.297 + Pass 93 record; **Pass 93: HAND Long Road sitting on installed
 0.76.297.0, The Ashgate west south grass patch — 2 of the 3 missing Ashgate species CAUGHT with
 Spore Cloud (key 3) then Field Orbs: Joulet Lv44 (2 Field Orbs, #131, +P304) and Staticub Lv43
