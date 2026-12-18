@@ -1,5 +1,132 @@
 # Handoff
 
+Updated 2026-12-18 (main v0.76.297 + Pass 91 record; **Pass 91: HAND Long Road sitting on installed
+0.76.297.0 — 34 wild battles in the Slagmoor Road patch; Scoria Lv44 CAUGHT with 1 Cinder Capsule
+(Spore Cloud first), Marlbug Lv43 CAUGHT with 1 Bedrock Cask (Spore Cloud first); Slagmoor Road now
+complete; 2 heals at Brann's (lead 39 -> 144, lead 94 -> 144); 0 faints; 6 failed escapes; Field Orb
+21 (0 thrown), Cinder Capsule 3 -> 2, Salve 11 (0 used), bedrock_cask 1 -> 0; P52737 -> 53339;
+caught 63 -> 65, seen 70, guide 59 -> 61/151; walked to Ashgate, stop at Ashgate (12,13) right,
+party full; view offset fault seen; no code change, no gates.**)
+
+## Pass 91 — HAND Long Road sitting on installed 0.76.297.0 (55m44s; Slagmoor Road patch: 34 wild battles; **Scoria Lv44 CAUGHT** (1 Cinder Capsule after Spore Cloud) and **Marlbug Lv43 CAUGHT** (1 Bedrock Cask after Spore Cloud); Slagmoor Road complete; 2 heals at Brann's; 0 faints; 6 failed escapes; stop at Ashgate (12,13) right with the party full; Field Orb 21, Cinder Capsule 2, Salve 11, bedrock_cask 0, P53339; caught 65, seen 70, guide 61/151; view offset fault seen; no code change, no gates)
+
+- **Label: HAND.** `C:\work\release\pass64-installed\Wildsign.exe` **0.76.297.0** (not rebuilt), same
+  profile; real OS keyboard and mouse via `.perf-play/pass91-drive.ps1` (topmost + foreground before
+  every key and click, PrintWindow shots), `.perf-play/pass91-walk.sh`, `.perf-play/pass91-kbrun.sh`
+  (keyboard RUN: TAB x6 -> RUN, ENTER; ENTER on the GOT AWAY card), `.perf-play/pass91-state.ps1`
+  (pixel checks: world / battle / GOT AWAY / GOTCHA) and `.perf-play/pass91-save.py` (newest `*.log`,
+  last `{"version":1,` record). No bot, bridge, devtools or save edits. Log
+  `shots/ux/pass91-longroad.md`; frames `shots/ux/pass91-*.png`.
+- **Process:** PID 2592, HWND 1508078, 1296x728 at 35,0,1331,728. Launch 02:05:01Z; Continue via
+  TAB + ENTER: save `000568.log`: Slagmoor Road (8,16) right, lead 119/144, party
+  [119,144,157,144,202,126], Field Orb 21, Cinder Capsule 3, Salve 11, bedrock_cask 1, P52737,
+  caught 63, seen 70, guide 59/151. Clean close 03:00:45Z (CloseMainWindow, CLOSED). Sitting
+  **55m44s**.
+- **Wild battles (34: r1-r32 run, r33 Scoria caught, r34 Marlbug caught):** r1 Coalit Lv44 (EMBER)
+  (4,16) left; r2 Chirpet Lv43 (GALE); **r3 Marlbug Lv44 (STONE)**; **r4 Mossip Lv43 (VERDANT) (1
+  failed escape: Vine Snap -14: 119 -> 105)**; **r5 Quarrycub Lv44 (STONE) (1 failed escape: Fault
+  Line -24: 105 -> 81)**; r6 Chirpet Lv44 (GALE); r7 Mossip Lv44 (VERDANT); r8 Thistlewick Lv45
+  (VERDANT) (11,16) right; r9 Creepcap Lv44 (VERDANT) (13,17) down; r10 Pebblit Lv44 (STONE)
+  (12,18) left; **r11 Zaplet Lv43 (VOLT) (1 failed escape: Sky Fracture -14, not very effective: 81
+  -> 67)**; r12 Pebblit Lv44 (STONE) (4,17) up; r13 Marlbug Lv44 (STONE) (13,17) down; r14 Gneissel
+  Lv44 (STONE) (5,16) right; r15 Pebblit Lv43 (STONE) (7,16) right; r16 Spriglet Lv45 (VERDANT)
+  (11,16) right; r17 Chirpet Lv44 (GALE) (13,18) down; **r18 Pebblit Lv45 (STONE) (1 failed
+  escape: Fault Line -28: 67 -> 39)**; r19 Boughbeast Lv46 (VERDANT) (4,16) up -> heal 1; r20
+  Chirpet Lv44 (GALE) (7,16) right; **r21 Spriglet Lv44 (VERDANT) (1 failed escape: Bloom Burst
+  missed, no damage)** (12,16) right; r22 Cobblet Lv45 (STONE) (10,18) left; r23 Chirpet Lv44
+  (GALE) (9,18) left; **r24 Creepcap Lv43 (VERDANT) (1 failed escape: Spore Cloud missed, no
+  damage)** (8,16) right; r25 Pebblit Lv43 (STONE) (9,18) left; r26 Gneissel Lv43 (STONE) (5,16)
+  right; r27 Creepcap Lv44 (VERDANT) (8,16) right; r28 Gritling Lv45 (STONE) (9,16) right; r29
+  Mossip Lv44 (VERDANT) (5,18) left; r30 Boughbeast Lv44 (VERDANT) (7,16) right; r31 Cobblet Lv44
+  (STONE) (13,16) right; r32 Zaplet Lv44 (VOLT) (7,18) left; **r33 SCORIA Lv44 (EMBER) (6,18) left
+  — CAUGHT**; **r34 Marlbug Lv43 (STONE) (4,16) up — CAUGHT**. All other fights GOTAWAY on try 1.
+  (The game spells the species **Marlbug**; Pass 88-90 notes wrote "Marblug".)
+- **r33 SCORIA Lv44 (EMBER) at (6,18) left, rain (~02:40:30Z .. 02:43:30Z) — CAUGHT:** lead
+  Briarwold Lv46 144/144. Move 1: **Spore Cloud (key 3)**: "Wild Scoria was poisoned!"; "Wild Scoria
+  used Cinder Lash! Briarwold took 27 damage. It's super effective!" (144 -> 117); Scoria took
+  poison damage. Then **BAG -> DEVICES -> CINDER CAPSULE (1 thrown)**: "GOTCHA! Scoria was caught."
+  "New guide entry #089 Scoria." "The survey pays P304." "Scoria was sent to the box." Money 52737
+  -> **53041**; Cinder Capsule 3 -> **2**. Save `000587.log`: slagmoor_road (6,18) left, lead
+  117/144. Frames `pass91-b14-0.png` (foe), `pass91-s1-1.png` (Spore Cloud), `pass91-s2-ring.png`,
+  `pass91-s2-bag.png`, `pass91-s2-tab.png`, `pass91-s2-dev.png`, `pass91-s3-ring.png`,
+  `pass91-s3-bagA..bagD.png`, `pass91-s3-dev1.png` (DEVICES list), `pass91-s4-1.png` (GOTCHA),
+  `pass91-s5-aftercatch.png` (WORLD).
+- **r34 Marlbug Lv43 (STONE) at (4,16) up (~02:50:20Z .. 02:51:05Z) — CAUGHT:** the game showed
+  "Wild Marblug" / guide "Marlbug" (data name **Marlbug**). Lead 117/144. Move 1: **Spore Cloud
+  (key 3)**: "Wild Marblug was poisoned!"; "Wild Marlb[ug] used Fault Line! Briarwold took 23
+  damage." (117 -> 94); poison tick on the foe. Then **BAG -> DEVICES -> BEDROCK CASK (1 thrown)**:
+  "GOTCHA! Marblug was caught." "New guide entry #079 Marblug." "The survey pays P298." "Marblug
+  was sent to the box." Money 53041 -> **53339**; bedrock_cask 1 -> **0**. Save `000590.log`:
+  slagmoor_road (4,16) up, lead 94/144. Frames `pass91-h6-1.png` (foe), `pass91-m1-1.png` (Spore
+  Cloud), `pass91-m2-bag.png`, `pass91-m2-1.png` (GOTCHA), `pass91-m3-aftercatch.png` (WORLD).
+- **Heals at Mender Brann, Brann's House (2):** (1) ~02:26Z, save `000578.log`, brann_house (5,1)
+  down, lead 39 -> **144**, party full, P52737 unchanged. Talked from (5,1) facing down; SPACE x4
+  (3 lines + 1 to close). (2) ~02:57Z, save `000596.log`, brann_house (5,3) up, lead 94 -> **144**,
+  party full, P53339 unchanged. Talked from (5,3) facing up (bump into Brann at (5,2) turns the
+  facing up); SPACE x4. Frames `pass91-h4-1..4.png`, `pass91-h14-1..4.png`.
+- **Faints (0).** **Failed escapes (6):** r4 (-14 Vine Snap), r5 (-24 Fault Line), r11 (-14 Sky
+  Fracture, not very effective), r18 (-28 Fault Line), r21 (Bloom Burst missed, 0), r24 (Spore Cloud
+  missed, 0); each took 1 extra try. Lead HP chain: 119 -> r4 105 -> r5 81 -> r11 67 -> r18 39 ->
+  heal 1 -> 144 -> r33 117 -> r34 94 -> heal 2 -> 144.
+- **Items:** Field Orb 21 -> **21** (0 thrown); Cinder Capsule 3 -> **2** (1 thrown at Scoria);
+  Salve 11 -> 11 (0 used); bedrock_cask 1 -> **0** (1 thrown at Marlbug); warden_seal 0. Money
+  P52737 -> 53041 (+P304) -> **P53339** (+P298). Caught 63 -> **65**; seen **70** (unchanged; both
+  new species were already seen); guide 59 -> **61/151** (#089 Scoria, #079 Marlbug).
+- **Battle bag by mouse:** the clicks landed this sitting. Hidden battle ring: TAB x3 -> BAG, ENTER
+  opens the bag (ITEMS tab shows SALVE only). Plain TAB inside the bag moved the bottom ring (BAG ->
+  PARTY -> MERCY -> RUN) and did not change tabs; ENTER on PARTY opened the PARTY panel (6 cards,
+  ESC closed it, no switch). A click on the **DEVICES** tab at (310,387) switched the list; rows:
+  BEDROCK CASK y~337, CINDER CAPSULE y~386, FIELD ORB y~438; a click on a row (x 400) throws it at
+  once (no confirm). Dialogue text: ENTER.
+- **Slagmoor Road is now complete:** all 20 encounter species caught (Basaltine, Battic, Boughbeast,
+  Chirpet, Coalit, Cobblet, Coilit, Creepcap, Flintlet, Gneissel, Gritling, Marlbug, Mossip,
+  Pebblit, Quarrycub, Scoria, Sootling, Spriglet, Thistlewick, Zaplet). The zone data (installed
+  asar) was checked against the save's `caught` list.
+- **Stop state:** save `000599.log` (written on close; `000596.log` a moment earlier read Ashgate
+  (11,8) right): zone **ashgate**, **(12,13) right**, WORLD; money **P53339**; bag Field Orb **21**,
+  Cinder Capsule **2**, Salve 11, bedrock_cask 0, warden_seal 0; party hp [Briarwold Lv46
+  **144/144**, Briarwold Lv46 144, Mossheart Lv46 157, Briarwold Lv46 144, Wildsign Lv48 202,
+  Marshwake Lv45 126], lead `statusTurns` 0, Spore Cloud PP 15/15; caught **65**, seen **70**;
+  guide **61/151**.
+- **Next zone: The Ashgate** (`ashgate`, 30x16, world 60,-38; rain/ash; wilds base Lv11-15). Missing
+  there (9, all unseen, weight /130): Staticub w4, Pylonlet w3, Sablet w3, Aetherplume w2, Grimlet
+  w2, Joulet w2, Nocturne w2, Permafrost w2, Snowveil w2 (22/130 in total). Ashgate grass: west
+  patch cols 3-12 rows 4-7 and 9-12; east patch cols 16-24 rows 4-7 and 9-12; the open path is row
+  8 (cols 0-26); the east gate warp (27,8) -> Foundry Yard (14,14); the west edge (0,8) connects to
+  Slagmoor town (29,12). Other zones with missing species (installed asar vs save): cairn_hollow 16,
+  millrace_path 10, slagmoor town / moor_side_road 3 each (Ashling, Driftwing, Mothlet),
+  far_moor_gate 1 (Ashling); foundry_yard, far_moor_ridge and alder_hollow are complete.
+- **Verified route Slagmoor -> Ashgate (walked this sitting):** Brann's House (5,3) up: DOWN 3 ->
+  (5,6), RIGHT 1 -> (6,6), DOWN 1 -> door (6,7) -> town (4,5) down. Town: DOWN 2 -> (4,7), RIGHT 24
+  -> (28,7), DOWN 5 -> (28,12), RIGHT 1 -> (29,12) exit -> **Ashgate (0,8)**. Stop was reached by
+  walking on the open row 8 to (12,13) right off the south edge of the west patch (no battle).
+- **Next first action:** launch, Continue (TAB + ENTER if clicks do not land; the game opens in
+  Ashgate at (12,13) right, party full). From (12,13): UP 1 -> (12,12) grass. West south patch rows
+  9-12, cols 3-12: lap LEFT 9 / UP 3 / RIGHT 9 / DOWN 3 from (12,12). West north patch rows 4-7,
+  cols 3-12: from (12,8) path UP 1 -> (12,7) grass, lap LEFT 9 / UP 3 / RIGHT 9 / DOWN 3. East
+  patch cols 16-24 rows 4-7 and 9-12: cross row 8 RIGHT to (24,8) or (16,8), UP/DOWN 1 into grass.
+  Plan: lead Briarwold, **Spore Cloud** (key 3) then **Field Orbs** (21 in bag, P60 each at Seppa's
+  stall in Slagmoor (12,6) when they drop below ~8); Salves (11) if a member drops low; heal at
+  Brann's when the lead is below about 40 HP (reverse route: Ashgate (0,8) LEFT -> Slagmoor town east
+  edge; LEFT 1 -> (28,12), UP 5 -> (28,7), LEFT 24 -> (4,7), UP 2 -> (4,5) door -> brann_house
+  (6,6); then either UP 5 -> (6,1), LEFT 1 -> (5,1), DOWN, or LEFT 1 and bump up into Brann at
+  (5,2); SPACE x4). If a guide entry is caught, heal at Brann's and update this record.
+- **Anomalies / notes:** (1) Saves lag 5-30 s; after battles and walks the reader often showed the
+  previous tile (e.g. r7 at (2,16) up, r12 at (6,18) left, r24 at (8,16) right) until the next
+  write. The close save (`000599.log`) read Ashgate (12,13) right, not (11,8). (2) View offset fault
+  frames: `pass91-h1-1.png`, `-h2-1.png`, `-h3-1.png` (Brann's House), `-h9-1.png`, `-h10-1.png`
+  (town, panel side by side), `-g1-1.png` (two maps side by side), `-g2-1.png` (Ashgate shifted,
+  with the message "SOMETHING SLIPPED AWAY INTO THE GRASS."). They cleared by themselves; every save
+  matched the intended tile. (3) Town walk stalls: RIGHT 3 / UP 10 / LEFT 14 / UP 2 from (15,17) up
+  ended at (6,14) left (UP 10 moved only 3 tiles); the Brann's exit walk DOWN 3 / RIGHT 1 / DOWN 1 /
+  DOWN 2 / RIGHT 24 / DOWN 5 / RIGHT 1 wrote (5,7) right first and then reached Ashgate. (4) In
+  Brann's House UP 5 from (6,6) moved only 3 tiles to (6,3). (5) Brann's heal needs 3 SPACE for the
+  lines and a 4th SPACE to close the dialog. (6) No crash, no stuck save.
+- **No code change:** CHANGELOG.md and docs/DEVELOPMENT_LOG.md untouched; no gates run (Pass 82's
+  gates stand).
+
+# Handoff
+
 Updated 2026-12-18 (main v0.76.297 + Pass 90 record; **Pass 90: HAND Long Road sitting on installed
 0.76.297.0 — 25 wild battles in the Slagmoor Road patch (all run, none caught); r12 Mossip poisoned
 the lead, HP 144 -> 126 -> 84 -> 51 -> 24; 1 heal at Brann's (free, lead 24 -> 144, poison cleared);
