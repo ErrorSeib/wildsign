@@ -1,5 +1,141 @@
 # Handoff
 
+Updated 2026-12-18 (main v0.76.297 + Pass 101 record; **Pass 101: HAND Long Road sitting on installed
+0.76.297.0 — far_moor_gate walked: NOTHING new there (no roamer, 4 species all caught, MISSING 0);
+the Mothlet roamer (8,9) r3 is in cairn_hollow, NOT far_moor_gate (Pass 100 note corrected from
+zones.ts + installed app.asar); walked to cairn_hollow and hunted the east patch; 17 battles (0
+caught, 17 run, 7 failed escapes), 2 faints, 2 heals at Brann's; Field Orb 29 -> 29 (0 thrown),
+Cinder Capsule 0, Salve 11 (0 used); P57347 -> 57347; caught 95 -> 95, seen 100 -> 100, guide
+91/151; cairn_hollow: have 13, seen-only 4 (Mothlet w16, Snowlet w5, Shadeling w4, Hollowling w4),
+MISSING 0; stop at brann_house (5,1) down, party full, 144/144; no code change, no gates.**)
+
+## Pass 101 — HAND Long Road sitting on installed 0.76.297.0 (18:30:21Z .. 19:44:05Z, 73m44s; far_moor_gate walked (no roamer, MISSING 0); cairn_hollow east patch: 17 battles, 0 caught, 17 run (7 failed escapes), 2 faints, 2 heals; Field Orb 29 -> 29, P57347 -> 57347; caught 95 -> 95, seen 100 -> 100, guide 91/151; cairn_hollow MISSING 0; stop at brann_house (5,1) down; no code change)
+
+- **Label: HAND.** `C:\work\release\pass64-installed\Wildsign.exe` **0.76.297.0** (not rebuilt), same
+  profile; real OS keyboard and mouse via `.perf-play/pass101-drive.ps1` (topmost + foreground before
+  every key and click), `-run1.sh`, `-lap.sh`, `-state.ps1` (pixel checks), `-save.py`, `-party.py`,
+  `-zonecheck.py <zone>`, `-missing.py`, `-records.py`, `-lastpos.py`, `-grab.ps1` (**real screen
+  grab**, `CopyFromScreen`) and `-winstate.ps1`; copies of the Pass 100 helpers with the Pass 101
+  process id. No bot, bridge, devtools or save edits. Log `shots/ux/pass101-longroad.md`; frames
+  `shots/ux/pass101-*.png`.
+- **Process:** PID 8068, HWND 85918660, 1296x728. Launch 18:30:21Z; click CONTINUE (378,584) loaded
+  save `001168.log`: Brann's House (5,1) down, lead Briarwold Lv46 144/144, party
+  [144,144,157,144,202,126], Field Orb 29, Cinder Capsule 0, Salve 11, P57347, caught 95, seen 100,
+  guide 91/151. Closed cleanly 19:44:05Z (CloseMainWindow=True, exited=True), stop save
+  `001225.log` (last record brann_house (5,1) down, hp 144, money 57347, Field Orb 29, Cinder 0,
+  Salve 11, caught 95, seen 100).
+- **Where the pass went:** (1) Brann's (5,1) down -> RIGHT 1, DOWN 6 -> door -> Slagmoor (4,5) down
+  (18:31:23Z); DOWN 2 -> (4,7); RIGHT 11 -> (15,7); DOWN 1 -> (15,8); RIGHT 2 -> (17,8); DOWN 4 ->
+  (17,12); LEFT 2 -> (15,12); DOWN 5 -> slagmoor_road (15,0) down (18:32:23Z); DOWN 11 + DOWN 12 ->
+  (15,23); DOWN 1 -> millrace_path (15,0) down (18:33:23Z); DOWN 3 -> (15,3); RIGHT 13 -> (28,3);
+  DOWN 4 -> (28,7); RIGHT 1 -> warp (29,7) -> **far_moor_gate (1,10) right** (18:34:23Z, save
+  001173). (2) **far_moor_gate (no roamer, MISSING 0):** walked RIGHT 5, RIGHT 2, UP (8,9) and
+  scored 6 grass battles (r1-r6), all already caught. Tried the roamer hunt the note asked for: 7
+  fresh roamer respawns (LEFT to (0,10) -> warp millrace_path (28,7); RIGHT 1 -> warp back to (1,10),
+  which runs doWarp -> spawnRoamers) and 16 ticks each of single-key walking in the (5-11, 6-12) box
+  around (8,9) (patterns m1, m3, n1, o1, p1, q1, a1) -> **0 battles on '.' tiles** (the only
+  far_moor_gate battles were grass encounters r1-r6). (3) From far_moor_gate back to Slagmoor:
+  (7,9) LEFT 6, DOWN 1, LEFT 1 -> warp -> millrace (28,7); UP 4, LEFT 13, UP 3 -> (15,0); UP 1 ->
+  seam -> slagmoor_road (15,23); UP 24 -> seam -> Slagmoor (15,17) (one grass battle r7 Zaplet Lv44
+  at (15,11) on the way up). **Slagmoor route to Brann's / cairn_hollow:** from (15,17) UP 3 ->
+  (15,14) (row 13 cols 9-18 is 'v' water, so col 15 is blocked above (15,14)); LEFT 14 -> (1,14);
+  UP 7 -> (1,7); LEFT 1 -> (0,7); LEFT 1 -> seam -> **cairn_hollow (29,12) left** (19:18:23Z).
+  (4) **cairn_hollow east patch (rows 8-11, cols 19-26):** from (29,12) LEFT 3 -> (26,12), UP 1 ->
+  (26,11) grass; zigzag single-key laps ch2-ch10, r8-r17 (10 battles there, 0 caught). (5) **Two
+  heals at Brann's:** Heal 1 19:32Z (after the r12 faint; "Every one of them mended, and no charge
+  for it."; save 001216 brann_house 144), Heal 2 19:43Z (after r16/r17; save 001225 brann_house (5,1)
+  down 144/144). **Heal trip from cairn_hollow east patch (20 steps):** DOWN 2 -> (20,12); RIGHT 9 ->
+  (29,12); RIGHT 1 -> seam -> Slagmoor (0,7); RIGHT 4 -> (4,7); UP 2 -> (4,5) warp -> brann_house
+  (6,6) up; UP 5 -> (6,1); LEFT 1 -> (5,1); DOWN 1 (turn to face Brann); **SPACE x3 (heal), 4th
+  SPACE closes.** Back out: RIGHT 1, DOWN 6 -> door -> Slagmoor (4,5); DOWN 2 -> (4,7); LEFT 4 ->
+  (0,7); LEFT 1 -> seam -> cairn_hollow (29,12).
+- **far_moor_gate (walked, recorded):** warp millrace_path (29,7) -> far_moor_gate (1,10) right.
+  Route in millrace to that warp (single keys, 200-240 ms): from (15,0) DOWN 3 -> (15,3); RIGHT 13
+  -> (28,3); DOWN 4 -> (28,7); RIGHT 1 -> (29,7). Map 20 rows x 30 cols. Warps: (0,10) ->
+  millrace_path (28,7) [back]; (28,12) -> far_moor_ridge (1,10). **Grass ('g') bounds:** row 8 and
+  row 11 only — west patch cols 1-12; east patch cols 20-26 plus col 28; small patches row 7 col 14
+  ('g'), row 13 cols 13-19 ('.','g'), row 12 cols 13-19 ('.','f'). Path rows 9-10 cross the zone
+  (cols 1-28; row 10 col 0 is the back warp); rows 1-6, 7 and 12-19 are ',' + trees ('T' on the
+  border). **Encounters:** Thistlewick w10, Boughbeast w8, Coilit w6, Ashling w4 — all caught
+  (`MISSING 0`). **NO roamer in far_moor_gate** (source and installed app.asar agree). Objects:
+  far_moor_sign (2,8); Moor Keeper NPC (16,8); trainer Hesk "Far-moor walker" (24,9). Battle weather
+  dark/mist. Frames `pass101-fm1.png`..`pass101-fm9.png`, `pass101-m1-*`..`pass101-a2-*`.
+- **cairn_hollow (walked, recorded):** seam Slagmoor (0,7) LEFT 1 -> cairn_hollow (29,12) left;
+  back: cairn_hollow (29,12) RIGHT 1 -> Slagmoor (0,7). Map 18 rows x 30 cols. **Roamer: Mothlet
+  Lv10-12 at (8,9), radius 3 — inside the west patch** (this is the roamer the Pass 100 note put in
+  far_moor_gate). **Roamer rule (store.ts spawnRoamers/tickRoamers/movePlayer):** spawns at (8,9)
+  on zone entry AND on every warp (doWarp); each player step ticks it (steps += 1); 60% chance it
+  moves 1 tile inside radius 3 of home; if it lands on the player's tile -> battle; player stepping
+  onto its tile -> battle before any grass roll; at steps > 16 it slips away ("Something slipped
+  away into the grass."); re-enter the zone (seam or warp) to respawn it. **Grass ('g') bounds:**
+  west patch rows 7-11, cols 2-12 (also contains the roamer home (8,9)); east patch rows 8-11, cols
+  19-26; row 12 cols 7-29 is the path (east exit at (29,12) = col 29), rows 13-16 ',', row 1 col 15
+  'c', rows 2-5 the inner court (cols 12-20 '.', 'f' fences), row 6 cols 11-21 '='/'s'. Encounter
+  rate 0.12. **Encounters (table from zones.ts + app.asar):** Mothlet w16 (seen only), Driftwing w14,
+  Ashling w12, Thistlevine w10, Kitewing w8, Sootclaw w6, Snowlet w5 (seen only), Icikle w4,
+  Flurrit w4, Chillbug w3, Frostcub w3, Shadeling w4 (seen only), Hollowling w4 (seen only),
+  Veilpup w3, Dimmoth w2, Swifttail w3, Cloudpup w3... 17 species, total weight 104; zonecheck:
+  `have` 13, `seen` 4, `MISSING` 0. Seen-only 4 = 29/104 = 28% of battles there. Battles seen this
+  pass in cairn_hollow: Flurrit, Thistlevine x4, Ashling, Driftwing x2, Dimmoth, Frostcub, Sootclaw.
+  Frames `pass101-ch1.png`, `pass101-ch2-*`..`pass101-ch10-*`, `pass101-r8g.png`..`pass101-r17*.png`.
+- **Caught this pass: none.** 17 battles, 0 caught, 0 Field Orbs thrown, 0 guide entries.
+- **Run battles (17, all GOTAWAY; 7 failed escapes; 2 faints):** r1 Boughbeast Lv46 (VERDANT)
+  far_moor_gate 1 try; r2 Ashling Lv47 (EMBER) 1; r3 Thistlewick Lv47 (VERDANT) 1; r4 Ashling Lv47
+  (EMBER) 1; r5 Boughbeast Lv46 (VERDANT) 1; r6 Ashling Lv47 (EMBER) 1; r7 Zaplet Lv44 (VOLT,
+  slagmoor_road (15,11), rain) 1; r8 Flurrit Lv44 (FROST, east patch (20,10)) 1; r9 Thistlevine Lv44
+  (VERDANT, (21,8)) 1; **r10 Ashling Lv43 (EMBER, (23,11)) 2** — failed escape #1: Cinder Lash, crit,
+  super effective, log says 82 damage, HP 144 -> 92; **r11 Thistlevine Lv44 (VERDANT, (25,10)) 2** —
+  failed escape #2: Sap Siphon -22, 92 -> 70; **r12 Driftwing Lv44 (GALE/TIDE, (25,11)) 3** — failed
+  escape #3: Wing Slash -70 devastating, 70 -> 0, **lead (slot 1 Briarwold Lv46) fainted #1**, sent
+  slot 2 (click 440,390, 144/144), then GOTAWAY; r13 Dimmoth Lv43 (GLOOM, (25,11)) 1; r14
+  Thistlevine Lv44 (VERDANT, (24,8)) 1; r15 Frostcub Lv44 (FROST, (20,10)) 1; **r16 Driftwing Lv44
+  (GALE/TIDE, (20,10)) 7** — 3 failed escapes: Wing Slash -77 devastating (144 -> 67); Cyclone Cut
+  -101 devastating (67 -> 0, **lead (slot 2 Briarwold Lv46) fainted #2**, sent slot 3-slot-2 again
+  by click 440,390, 144/144); Cyclone Cut -100 devastating (144 -> 44); then GOTAWAY; **r17 Sootclaw
+  Lv44 (EMBER/STONE, (26,11)) 3** — failed escape (Inferno Crest missed, 44 HP unchanged), GOTAWAY.
+- **Faints: 2** (r12 lead slot 1; r16 lead slot 2). **Heals: 2** at Brann's (19:32Z all -> 144;
+  19:43Z all -> 144). **Failed escapes: 7** (r10, r11, r12, r16 x3, r17) — TAB x6 + ENTER after
+  ~4 s cleared every one.
+- **Items / money:** Field Orb **29 -> 29** (0 thrown); Cinder Capsule 0; Salve 11 (0 used);
+  bedrock_cask 0, warden_seal 0. Money **P57347 -> 57347** (no catch, no buy). Caught 95 -> 95; seen
+  100 -> 100; guide 91/151.
+- **Zone status:** far_moor_gate 4 species, have 4, MISSING 0, no roamer. cairn_hollow 17 species,
+  have 13, seen-only 4 (Mothlet w16, Snowlet w5, Shadeling w4, Hollowling w4), MISSING 0.
+  millrace_path 29, have 28, seen-only 1 (Krakenet w2), MISSING 0.
+- **Anomalies / notes:** (1) **Pass 100 note corrected:** the Mothlet roamer `{ species: 'Mothlet',
+  min: 10, max: 12, x: 8, y: 9, radius: 3 }` is in `cairn_hollow` (zones.ts, and the installed
+  `resources/app.asar` has the same); `far_moor_gate` has no `roamers` field. Do NOT hunt roamers in
+  far_moor_gate. (2) **Wild levels do not match the zone tables:** far_moor_gate table 7-9, battles
+  Lv46-47; cairn_hollow table 9-14, battles Lv43-44; Zaplet Lv44 in slagmoor_road. (3) **cairn_hollow
+  hits hard:** Wing Slash / Cyclone Cut on Briarwold Lv46 144/144 did 70, 77, 100, 101
+  (devastating); Cinder Lash crit 82. The lead fainted twice in 10 battles there — heal at Brann's
+  when the lead is under ~70 HP, not 40. (4) **Faint panel:** "BRIARWOLD IS DOWN — SEND OUT
+  ANOTHER": RIGHT/ENTER did not move the selection (gold border stayed on slot 1); clicking the
+  slot 2 card at (440,390) sent the next creature out (2/2). After the battle the fainted creature
+  stays in slot 1; Brann heals all. (5) **Bursts drop here too:** "LEFT:21" in cairn_hollow moved
+  9 tiles ((29,12) -> (20,12)); use single keys at ~220-230 ms. (6) **Slagmoor geometry:**
+  slagmoor_road (15,0) UP 1 -> Slagmoor (15,17); (15,13) is 'v' water (cols 9-18), so north-bound
+  from (15,17) the col-15 lane stops at (15,14): LEFT 14 -> (1,14), UP 7 -> (1,7) is the way to the
+  (0,7) seam -> cairn_hollow (29,12). (7) **State reader:** false WORLD/BATTLE frames still happen
+  (r12 try 1 read WORLD while the battle continued; r16 read BATTLE); confirm with `-grab.ps1`.
+  (8) **run1.sh "too many tries":** when the escape fails the log "Couldn't get away!" stays and the
+  RUN button loses its gold focus ring; TAB x6 + ENTER after ~4 s works (9/9 this pass incl. retries).
+  (9) **10 cairn_hollow east-patch battles gave none of the 4 seen-only species** (expected ~2.8;
+  chance 0.72^10 = 3.7%): unlucky, not a table problem (table has Mothlet w16, Snowlet w5, Shadeling
+  w4, Hollowling w4 in both source and app.asar).
+- **Next first action:** launch, click CONTINUE (378,584) (never ENTER on the title); opens in
+  Brann's House at (5,1) down, party full, 144/144, Field Orb 29. **Go to cairn_hollow's WEST
+  patch** (rows 7-11, cols 2-12; Mothlet w16 is the top weight and the Mothlet roamer is at (8,9)):
+  RIGHT 1, DOWN 6 -> door -> Slagmoor (4,5); DOWN 2 -> (4,7); LEFT 4 -> (0,7); LEFT 1 -> seam ->
+  cairn_hollow (29,12) left; LEFT 21 in **single keys** -> (8,12); UP 1 -> (8,11) grass; zigzag
+  single-key steps (UP/LEFT/RIGHT/DOWN 1) through rows 7-11 cols 2-12. Catch Mothlet / Snowlet /
+  Shadeling / Hollowling (29% of battles): Spore Cloud (key 3) then Field Orbs. Heal at Brann's when
+  the lead is under ~70 HP or fainted (20-step trip above); rebuy Field Orbs at Seppa's (Slagmoor
+  (12,7) up + SPACE; BUY (905,249), CLOSE (908,183)) when under 15 (29 in the bag now). Second
+  choice: Krakenet w2 in millrace_path west patch (rare, 2/162).
+
+# Handoff
+
 Updated 2026-12-18 (main v0.76.297 + Pass 100 record; **Pass 100: HAND Long Road sitting on installed
 0.76.297.0, millrace_path west patch DONE — 2 new species caught (Bubblit Lv45 TIDE, 2 Field Orbs,
 guide #033, +P310; Stalklet Lv44 VERDANT, 2 Field Orbs, guide #039, +P304); 24 battles (22 run,
