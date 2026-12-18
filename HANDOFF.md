@@ -1,5 +1,203 @@
 # Handoff
 
+Updated 2026-12-18 (main v0.76.297 + Pass 92 record; **Pass 92: HAND Long Road sitting on installed
+0.76.297.0, The Ashgate grass hunt, two sittings (sitting 1 cut off at ~04:10Z when the laptop
+slept/offline; sitting 2 clean) — 6 of the 9 missing Ashgate species CAUGHT with Spore Cloud (key 3)
+then Field Orbs: Aetherplume Lv44 (8 Field Orbs, sitting 1), Snowveil Lv45 (5), Permafrost Lv45 (1),
+Nocturne Lv43 (2), Pylonlet Lv44 (4), Grimlet Lv44 (1); 3 heals at Brann's (0 -> 144, 0 -> 144,
+40 -> 144); 4 faints (2 Briarwolds in the Aetherplume fight, Mossheart to a Zaplet, card 1 Briarwold
+to a Swoopclaw Cyclone Out -116); 8 failed escapes in sitting 2; Field Orb 21 -> 46 (46 bought for
+P2760, 21 thrown); Cinder Capsule 2, Salve 11, bedrock_cask 0; P53339 -> 52409; caught 65 -> 71,
+seen 70 -> 76, guide 61 -> 67/151; stop at Ashgate (3,9) up, lead Briarwold Lv46 52/144 PARALYSED;
+Ashgate still missing 3: Staticub, Sablet, Joulet; view offset fault seen; no code change, no
+gates.**)
+
+## Pass 92 — HAND Long Road sitting on installed 0.76.297.0 (sitting 1: 03:05:45Z .. ~04:10Z; sitting 2: 05:01Z .. 06:26:42Z, 85m44s; The Ashgate grass: 6 new species CAUGHT — Aetherplume Lv44 (#130, 8 orbs), Snowveil Lv45 (#133, 5 orbs), Permafrost Lv45 (#134, 1 orb), Nocturne Lv43 (#121, 2 orbs), Pylonlet Lv44 (#126, 4 orbs), Grimlet Lv44 (#120, 1 orb); 3 heals at Brann's; 4 faints; Field Orb 21 -> 46 (46 bought), Cinder Capsule 2, Salve 11, P52409; caught 65 -> 71, seen 70 -> 76, guide 61 -> 67/151; stop at Ashgate (3,9) up, lead 52/144 PARALYSED; view offset fault seen; no code change, no gates)
+
+- **Label: HAND.** `C:\work\release\pass64-installed\Wildsign.exe` **0.76.297.0** (not rebuilt), same
+  profile; real OS keyboard and mouse via `.perf-play/pass92-drive.ps1` (topmost + foreground before
+  every key and click, PrintWindow shots), `.perf-play/pass92-kbrun.sh` (keyboard RUN: TAB x6 -> RUN,
+  ENTER; ENTER on the GOT AWAY card), `.perf-play/pass92-shifttab.ps1`, `.perf-play/pass92-state.ps1`
+  (pixel checks: world / battle / GOT AWAY; the GOT AWAY test now needs bright gold on a dark
+  background, a fault frame with a gold message arrow gave a false GOT AWAY), `.perf-play/pass92-save.py`
+  (newest `*.log`, last `{"version":1,` record), `.perf-play/pass92-party.py` (party hp/status, bag,
+  money, zone, caught/seen) and `.perf-play/pass92-lap.sh` (walk steps one at a time, screenshot +
+  state after each step, stop at the first non-WORLD screen). No bot, bridge, devtools or save edits.
+  Log `shots/ux/pass92-longroad.md`; frames `shots/ux/pass92-*.png`.
+- **Process:** PID 9288, HWND 91554752, 1296x728 at 35,0,1331,728. Launch 03:05:45Z; TAB + ENTER:
+  save `000599.log`: Ashgate (12,13) right, party [144,144,157,144,202,126], Field Orb 21, Cinder
+  Capsule 2, Salve 11, P53339, caught 65, seen 70, guide 61/151. **Sitting 1** ran to ~04:10Z and was
+  cut off by the laptop sleeping / losing the network while the game sat on a battle party panel
+  (`000631.log` still read Ashgate (21,9) left, lead 0 HP). The game process stayed open. **Sitting 2**
+  resumed 05:01Z, closed cleanly 06:26:42Z (CloseMainWindow, CLOSED), stop save `000712.log`.
+- **Sitting 1 battles (Ashgate, then Foundry Yard):** r1 Slagmaw Lv44 (EMBER) ~(8,12) left, GOTAWAY
+  try 2; r2 (3,12) left GOTAWAY try 1, lead 144 -> 124 (-20); r3 Slagmaw Lv44 (EMBER) GOTAWAY
+  (Mossheart Lv46 103/157); r4 Warblewing Lv44 (GALE) GOTAWAY; r5 Swoopclaw Lv44 (GALE) GOTAWAY.
+  **Aetherplume Lv44 (GALE) — CAUGHT** with 8 Field Orbs (21 -> 13) after 2 Briarwolds fainted (party
+  [0, 0, 103, 144, 202, 126]); Mossheart 103/157 finished: "GOTCHA! Aetherplume was caught. New guide
+  entry #130 Aetherplume. The survey pays P304. Aetherplume was sent to the box." P53339 -> 53643;
+  save `000602.log`: caught 66, seen 71, guide 62/151; frames `pass92-c3-1.png`, `-c3-bagA/dev1.png`,
+  `-c3-t1..t7.png`. Long walk rows 1-13 and the east gate to Foundry Yard (complete zone; about
+  12 min lost): r6 Kindlet Lv45 (EMBER) at foundry_yard (4,9) right, 3 tries (Inferno Crest -42:
+  Mossheart 61 -> 19/157); r7 Charhide Lv44 (EMBER/STONE) at foundry_yard (9,8) left, GOTAWAY try 1;
+  r8 Loamling Lv44 (VERDANT) at Ashgate (22,9) left, GOTAWAY try 1; r9 Zaplet Lv44 (VOLT) at Ashgate
+  (21,9) left, kbrun try 1: "Couldn't get away! Wild Zaplet used Sky Fracture! Mossheart took 81
+  damage. Mossheart fainted!" (19 -> 0). Send-out panel "MOSHEART IS DOWN - SEND OUT ANOTHER" stayed
+  open; clicks at (608,140) and (545,390) did nothing.
+- **Sitting 2 — resumed the r9 panel by keyboard:** TAB x1 -> card 4, ENTER -> "Go on, Briarwold!"
+  (card 4 Briarwold Lv46 144/144; `pass92-res-sel.png`, `-res-sent.png`); kbrun r9b: GOTAWAY try 1,
+  ENTER on CONTINUE -> WORLD. Walk out to heal: Ashgate row 8 path is blocked by the trainer NPC
+  merrit at (12,8) (player stops at (13,8) left). Detour DOWN 6 / LEFT 12 / UP 6 / LEFT 2 drifted
+  into the grass at (6,12) left -> r10 Loamling Lv44 (VERDANT), GOTAWAY try 1. Grass-free way in:
+  (6,12) DOWN 1 -> (6,13), LEFT 5 -> (1,13), UP 5 -> (1,8), LEFT 2 -> gate (0,8) -> town (29,12)
+  left. Town -> Brann's door: LEFT 1 -> (28,12), UP 5 -> (28,7), LEFT 24 -> (4,7), UP 2 -> door
+  (4,5) -> brann_house (6,6); UP 5 -> (6,1), LEFT 1 -> (5,1), DOWN bump into Brann, SPACE x4.
+- **Wild battles in Ashgate, sitting 2 (r9b then r10-r51: 42 run, all GOTAWAY; counts below are the
+  ones the frames show):** r10 Loamling Lv44; r11 Swoopclaw Lv45 (GALE); **r12 Zaplet Lv44 (VOLT)
+  2 tries** (Sky Fracture -14: 144 -> 130); r13 Warblewing Lv44 (GALE); r14 Warblewing Lv43 (GALE);
+  r15 Slagmaw Lv43 (EMBER); r16 Warblewing Lv44; r17 Rimecliff Lv44 (FROST); r18 Loamling Lv44;
+  r19 Slagmaw Lv44 (EMBER); **r20 Swoopclaw Lv43 (GALE): failed escape, Cyclone Out -116 devastating,
+  lead Briarwold fainted (58 -> 0); TAB x6 + ENTER on the send-out panel sent card 2 Briarwold Lv46
+  144/144 ("Go on, Briarwold!"); GOTAWAY try 3**; r21 Charhide Lv45 (EMBER/STONE); **r22 Rimecliff
+  Lv44 (FROST) 2 tries** (Freezing Mist -> Frostbitten, frost -9: 144 -> 135); r23 Crabble Lv44
+  (TIDE); r24 Swoopclaw Lv44 (GALE); r25 Rimecliff Lv44 (FROST); **r26 Thistlevine Lv44 (VERDANT)
+  2 tries** (-35: 135 -> 100); r27 Slagmaw Lv43 (EMBER); r28 Thistlevine Lv44 (VERDANT); r29
+  Glacierine Lv45 (FROST); r30 Aetherplume Lv45 (GALE); r31 Zaplet Lv44 (VOLT); **r32 Zaplet Lv43
+  (VOLT) 2 tries** (-21: 77 -> 56); r33 Glacierine Lv43 (FROST); **r34 Thistlevine Lv43 (VERDANT)
+  2 tries** (Sap Siphon -18: 113 -> 95); r35 Zaplet Lv44 (VOLT); r36 Loamling Lv44 (VERDANT); r37
+  Thistlevine Lv43 (VERDANT); r38 Charhide Lv45 (EMBER/STONE); r39 Loamling Lv44 (VERDANT); r40
+  Swoopclaw Lv44 (GALE); r41 Zaplet Lv44 (VOLT); r42 Swoopclaw Lv44 (GALE); r43 Warblewing Lv43
+  (GALE); r44 Zaplet Lv45 (VOLT); r45 Glacierine Lv43 (FROST); **r46 Pylonlet Lv45 (VOLT) 2 tries**
+  (-13: 95 -> 82); r47 Slagmaw Lv44 (EMBER); r48 Pylonlet Lv43 (VOLT); **r49 Pylonlet Lv44 (VOLT)
+  3 tries** (2 failed escapes, -16 total: 68 -> 52); r50 Warblewing Lv43 (GALE); r51 Loamling Lv44
+  (VERDANT). All other fights GOTAWAY on try 1. Every Ashgate battle shows "ASHFALL - EMBER / STONE
+  x1.5". Frames `pass92-r10-1.png` .. `-r51-1.png`, `-lapN-M.png`.
+- **Snowveil Lv45 (FROST) at (5,11), ~05:17Z .. 05:20Z — CAUGHT (5 Field Orbs):** lead Briarwold
+  144/144. Spore Cloud (key 3): "Wild Snowveil was poisoned!"; "Wild Snowveil used Freezing Mist!
+  Briarwold was Frostbitten!"; frost -9: 130 -> 121. BAG (TAB x3 -> BAG, ENTER) -> click DEVICES
+  tab (310,387) -> click FIELD ORB row (400,438) throws at once: orbs 1-4 "The device cracked open!"
+  (Glacier Slam -10, Rime Grip -7, one miss; frost -9 each turn; after orb 4 Briarwold 58/144 and
+  the Snowveil bar was yellow). Orb 5: "GOTCHA! Snowveil was caught. New guide entry #133 Snowveil.
+  The survey pays P310. Snowveil was sent to the box." Field Orb 39 -> 34; money 52083 -> 52393;
+  caught 66 -> 67, seen 71 -> 72, guide 62 -> 63/151. Save `000654.log`: ashgate (5,11) left, lead
+  58/144 (frostbite stored in the save). Frames `pass92-sv1..sv4`, `-sv-dev`, `-sv-t1b..t5b`,
+  `-sv-after.png`.
+- **Permafrost Lv45 (FROST) at (3,12), ~05:40:45Z .. 05:42Z — CAUGHT (1 Field Orb):** lead Briarwold
+  100/144 FROSTBITTEN. Spore Cloud: "Wild Permafrost was poisoned!"; "Wild Permafrost used Absolute
+  Zero! Briarwold took 14 damage. It's not very effective..." + frost -9: 100 -> 77. Orb 1:
+  "GOTCHA! Permafrost was caught. New guide entry #134 Permafrost. The survey pays P310. Permafrost
+  was sent to the box." Field Orb 54 -> 53; money 51193 -> 51503; caught 67 -> 68, seen 72 -> 73,
+  guide 63 -> 64/151. Save `000681.log`: ashgate (3,12) left, lead 77/144. Frames `pass92-pf1..pf4`,
+  `-pf-t1b.png`, `-pf-after.png`.
+- **Nocturne Lv43 (GLOOM) at (4,9), ~05:47Z .. 05:51Z — CAUGHT (2 Field Orbs):** lead Briarwold
+  56/144 FROSTBITTEN. Spore Cloud MISSED ("Briarwold's attack missed."); "Wild Nocturne used Siphon!
+  Briarwold took 7 damage. It's not very effective..." + frost -9: 56 -> 40. **Switch:** TAB x4 +
+  ENTER opened the PARTY panel with the bottom ring visible; TAB moved the ring PARTY -> MERCY and
+  ENTER opened the MERCY panel (0/3 calm, SOOTHE / SPARE / RUN; Nocturne 96/96); ESC closed it;
+  Shift+TAB x1 put the ring back on PARTY; ENTER opened the PARTY panel; **a mouse click on card 2
+  (398,385) switched at once**: "Go on, Briarwold!"; "Wild Nocturne used Umbral Claw! Briarwold
+  took 10 damage. It's not very effective..." (lead 144 -> 134/144, no status). Spore Cloud (card 2):
+  "Wild Nocturne was poisoned!"; Umbral Claw -10: 134 -> 124. Orb 1: "cracked open"; critical
+  Umbral Claw -14: 124 -> 110. Orb 2: "GOTCHA! Nocturne was caught. New guide entry #121 Nocturne.
+  The survey pays P298. Nocturne was sent to the box." Field Orb 53 -> 51; money 51503 -> 51801;
+  caught 68 -> 69, seen 73 -> 74, guide 64 -> 65/151. Save `000690.log`: ashgate (4,9) right, party
+  [40, 110, 157, 144, 202, 126]. Frames `pass92-no1..no4`, `-no-party2.png`, `-no-sw2.png`,
+  `-no-sp1..sp4`, `-no-t1b.png`, `-no-t2b.png`.
+- **Pylonlet Lv44 (VOLT) at (4,11), ~05:54Z .. 05:57Z — CAUGHT (4 Field Orbs):** lead Briarwold
+  144/144. Spore Cloud: "Wild Pylonlet was poisoned!"; "Wild Pylonlet used Static Snare! Briarwold
+  was paralysed!" (144/144 PARALYSED). Orb 1: "cracked open"; Arc Lash -7 (not very effective):
+  137/144. Orb 2: cracked; Sky Fracture -11: 126. Orb 3: cracked; Sky Fracture -13: 113. Orb 4:
+  "GOTCHA! Pylonlet was caught. New guide entry #126 Pylonlet. The survey pays P304. Pylonlet was
+  sent to the box." Field Orb 51 -> 47; money 51801 -> 52105; caught 69 -> 70, seen 74 -> 75,
+  guide 65 -> 66/151. Save `000696.log`: ashgate (4,11) left, lead 113/144 (paralysis stored in the
+  save). Frames `pass92-py-0.png`, `-py1..py4`, `-py-t1b..t4b`, `-py-after.png`.
+- **Grimlet Lv44 (GLOOM) at (3,11), ~06:21Z .. 06:22Z — CAUGHT (1 Field Orb):** lead Briarwold
+  68/144 PARALYSED. "Wild Grimlet used Hollow Requiem! Briarwold took 14 damage. It's not very
+  effective..."; "Briarwold used Spore Cloud! Wild Grimlet was poisoned!" (68 -> 54/144). Orb 1:
+  "GOTCHA! Grimlet was caught. New guide entry #120 Grimlet. The survey pays P304. Grimlet was sent
+  to the box." Field Orb 47 -> 46; money 52105 -> 52409; caught 70 -> 71, seen 75 -> 76, guide
+  66 -> 67/151. Frames `pass92-gr1..gr4`, `-gr-t1b.png`, `-gr-after.png`.
+- **Heals at Mender Brann, Brann's House (3, all sitting 2; free, P unchanged):** (1) ~05:06Z, save
+  `000636.log`, brann_house (5,1) down, lead 0 -> 144, party [144,144,157,144,202,126], Frostbite
+  cleared, P53643. (2) ~05:29Z, save `000663.log`, brann_house (5,1) down, lead 0 -> 144 (the
+  frostbitten 58 HP lead), party full. (3) ~05:53Z, save `000694.log`, brann_house (5,1) down, lead
+  40 -> 144, party full, P51801. Frames `pass92-heal1..4.png`, `-heal5-0..4.png`, `-heal9-0..4.png`.
+- **Shop at Seppa's stall, Slagmoor (12,7) up + SPACE (3 buys, sitting 2):** the stall screen shows
+  FIELD ORB first with a BUY button at (905,249); a click on BUY buys 1 Field Orb for P60. Bought
+  1 + 25 + 20 = **46 Field Orbs** for P2760: money 53643 -> 53583 -> 52083 -> (Snowveil +310)
+  52393 -> 51193; Field Orb 13 -> 14 -> 39 -> (Snowveil) 34 -> 54. Frames `pass92-sh3..sh8.png`.
+- **Faints (4 total):** sitting 1: 2 Briarwolds during the Aetherplume fight, Mossheart Lv46 in r9
+  (Sky Fracture -81 at 19/157); sitting 2: card 1 Briarwold Lv46 in r20 (Cyclone Out -116
+  devastating at 58/144). All mended by the heals (stop party is full except the lead at 52/144).
+- **Failed escapes:** sitting 1: r1 (1), r6 (1, -42). Sitting 2: r12 (-14), r20 (faint), r22
+  (Freezing Mist, -9), r26 (-35), r32 (-21), r34 (-18), r46 (-13), r49 (2, -16); each took 1 extra
+  try (r20 and r49 more). Lead HP chain, sitting 2: 144 (heal 1) -> r12 130 -> Snowveil fight 58 ->
+  r20 fainted (0; card 2 Briarwold out at 144) -> heal 2 144 -> r22 135 (Frostbitten) -> r26 100 ->
+  Permafrost fight 77 -> r32 56 -> Nocturne switch (card 2: 144 -> 124 -> 110) -> heal 3 144 ->
+  Pylonlet fight 113 (PARALYSED) -> r34 95 -> r46 82 -> r49 52 -> stop 52/144.
+- **Items:** Field Orb 21 -> **46** (46 bought for P2760; 21 thrown across the pass: 8 Aetherplume,
+  5 Snowveil, 1 Permafrost, 2 Nocturne, 4 Pylonlet, 1 Grimlet); Cinder Capsule 2 -> 2 (0 thrown);
+  Salve 11 -> 11 (0 used); bedrock_cask 0; warden_seal 0. Money P53339 -> 53643 (+P304 Aetherplume)
+  -> 52409 (+P310 +P310 +P298 +P304 +P304 survey, -P2760 orbs). Caught 65 -> **71**; seen 70 -> **76**;
+  guide 61 -> **67/151** (#130 Aetherplume, #133 Snowveil, #134 Permafrost, #121 Nocturne,
+  #126 Pylonlet, #120 Grimlet).
+- **The Ashgate still has 3 missing species (installed asar vs save):** **Staticub** (w4), **Sablet**
+  (w3), **Joulet** (w2); 9/130 in total. Caught there this pass: Aetherplume, Snowveil, Permafrost,
+  Nocturne, Pylonlet, Grimlet. Grass: west patch cols 3-12 (rows 4-7 and 9-12), east patch cols
+  16-24 (rows 4-7 and 9-12); open path row 8 cols 0-26 but the trainer NPC **merrit at (12,8)**
+  blocks it; trainer serle at (20,7). Other zones (Pass 91 numbers, not re-checked): cairn_hollow 16,
+  millrace_path 10, slagmoor town / moor_side_road 3 each (Ashling, Driftwing, Mothlet), far_moor_gate
+  1 (Ashling); foundry_yard, far_moor_ridge and alder_hollow are complete.
+- **Battle notes (verified this pass):** digits pick a move (3 = Spore Cloud); when the buttons are
+  visible the ring is hidden: TAB x3 -> BAG, ENTER opens the bag; a click on DEVICES (310,387) then
+  on the FIELD ORB row (400,438) throws at once (CINDER CAPSULE row 386, BEDROCK CASK row 337). The
+  bag re-opens on the same tab. RUN: `pass92-kbrun.sh` (TAB x6 + ENTER; ENTER on GOT AWAY/CONTINUE).
+  Party panel: opening it with a visible ring leaves the bottom ring active (TAB moves the ring,
+  ENTER opens MERCY); with the ring on MERCY, Shift+TAB x1 -> PARTY, ENTER opens the panel, and a
+  **mouse click on a card switches at once** (card 2 at (398,385); the foe gets its move). On the
+  "X IS DOWN - SEND OUT ANOTHER" panel TAB x1 -> next card, ENTER sends it out. Statuses (frostbite,
+  paralysis) are stored in the save and stay out of battle; Brann's heal clears them.
+- **Anomalies / notes:** (1) Saves lag 5-30 s; after battles the reader often showed an older tile
+  and then caught up (e.g. after r45 the save settled on (7,12) left; the close save `000712.log`
+  read Ashgate (3,9) up, not (7,9) right). (2) View offset fault frames sitting 2:
+  `pass92-res-world1.png` (HUD displaced at resume), `pass92-ash1.png` (Slagmoor + Ashgate side by
+  side), `pass92-in1.png`, `pass92-lap2-1.png` (two maps + the message "SOMETHING SLIPPED AWAY INTO
+  THE GRASS."), `pass92-lap8-1.png`, `pass92-loc23.png`, `-loc24.png`, `-loc26.png`, `-loc27.png`,
+  `-loc30.png`, `-loc33.png` (town strip + Ashgate shifted, stale player layer); sitting 1:
+  `pass92-01-title.png`, `pass92-p2-0.png`, `pass92-n1-0.png`, `pass92-p5-0.png` (foundry_yard).
+  They cleared by themselves; every save matched the intended tile after settling. (3) The state
+  test gave a false GOT AWAY on a fault frame (gold message arrow at (648,442)); fixed to require
+  bright gold on a dark background. (4) Keys pressed during a fault frame were sometimes dropped or
+  applied late (after the shop `RIGHT 2` + `DOWN 1` needed a retry; LEFT during the fault after r39
+  landed late). (5) The lap-1 walk from (12,12) and the walk-out from (13,8) drifted into grass
+  (r1 landed at (8,12)/(3,12); r10 at (6,12)). (6) r20: kbrun's TAB x6 + ENTER on the send-out
+  panel sent out card 2 Briarwold; do not run kbrun blindly on that panel (Pass 89 r43 note stands).
+  (7) Ashgate row 8 is blocked at (12,8) by merrit: the grass-free way to the gate from the west
+  south patch is column 13 -> row 13/14 -> column 1 -> (1,8) -> LEFT 2. (8) No crash, no stuck save;
+  the game survived the laptop sleep and resumed from the same battle panel.
+- **Stop state:** save `000712.log` (written on close, 06:26:42Z): zone **ashgate**, **(3,9) up**,
+  WORLD; money **P52409**; bag Field Orb **46**, Cinder Capsule **2**, Salve **11**, bedrock_cask 0,
+  warden_seal 0; party [Briarwold Lv46 **52/144 PARALYSIS**, Briarwold Lv46 144/144, Mossheart Lv46
+  157/157, Briarwold Lv46 144/144, Wildsign Lv48 202/202, Marshwake Lv45 126/126]; caught **71**,
+  seen **76**; guide **67/151**.
+- **Next first action:** launch, Continue (TAB + ENTER if clicks do not land; the game opens in
+  Ashgate at (3,9) up with the lead Briarwold Lv46 52/144 PARALYSED). **Heal at Brann's first:**
+  from (3,9): LEFT 1 -> (2,9), UP 1 -> (2,8), LEFT 2 -> (0,8), LEFT 1 -> Slagmoor (29,12) left;
+  LEFT 1 -> (28,12), UP 5 -> (28,7), LEFT 24 -> (4,7), UP 2 -> door (4,5) -> brann_house (6,6);
+  UP 5 -> (6,1), LEFT 1 -> (5,1), DOWN, SPACE x4. Back: RIGHT 1 -> (6,1), DOWN 6 -> door -> town
+  (4,5) down; DOWN 2 -> (4,7), RIGHT 24 -> (28,7), DOWN 5 -> (28,12), RIGHT 2 -> Ashgate (0,8) (if
+  the save shows (29,12) right, press RIGHT 1 more); RIGHT 2 -> (2,8), DOWN 1 -> (2,9), RIGHT 1 ->
+  (3,9) grass; lap RIGHT 9 / DOWN 3 / LEFT 9 / UP 3. Plan for the 3 missing species (Staticub,
+  Sablet, Joulet): lead Briarwold, **Spore Cloud** (key 3) then **Field Orbs** (46 in bag; P60 each
+  at Seppa's stall, Slagmoor (12,7) up + SPACE, BUY click at (905,249)); heal at Brann's when the
+  lead is below about 40 HP; if a Frost foe frostbites the lead, switch by PARTY panel + mouse click
+  on a healthy card (card 2 at (398,385)); stay out of Foundry Yard (complete). When a new species is
+  caught, heal at Brann's and update this record before moving to the next zone.
+- **No code change:** CHANGELOG.md and docs/DEVELOPMENT_LOG.md untouched; no gates run (Pass 82's
+  gates stand).
+
+# Handoff
+
 Updated 2026-12-18 (main v0.76.297 + Pass 91 record; **Pass 91: HAND Long Road sitting on installed
 0.76.297.0 — 34 wild battles in the Slagmoor Road patch; Scoria Lv44 CAUGHT with 1 Cinder Capsule
 (Spore Cloud first), Marlbug Lv43 CAUGHT with 1 Bedrock Cask (Spore Cloud first); Slagmoor Road now
