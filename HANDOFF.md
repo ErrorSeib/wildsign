@@ -1,5 +1,144 @@
 # Handoff
 
+Updated 2026-12-18 (main v0.76.297 + Pass 102 record; **Pass 102: HAND Long Road sitting on installed
+0.76.297.0 — cairn_hollow west patch, then the east patch: 15 battles, 2 caught (Mothlet Lv44 ->
+guide #083, Hollowling Lv44 -> guide #107; 1 Field Orb each after Spore Cloud), 13 run (5 failed
+escapes), 1 faint, 2 heals at Brann's; Field Orb 29 -> 27, Cinder Capsule 0, Salve 11 (0 used);
+P57347 -> 57955; caught 95 -> 97, seen 100 -> 100, guide 91/151 -> 93/151; cairn_hollow: have 15,
+seen-only 2 (Snowlet w5, Shadeling w4), MISSING 0; stop at cairn_hollow (22,8) left, lead
+105/144 poisoned; no code change, no gates.**)
+
+## Pass 102 — HAND Long Road sitting on installed 0.76.297.0 (19:50:42Z .. 21:06:16Z, 75m34s; cairn_hollow: 15 battles, 2 caught (Mothlet, Hollowling), 13 run (5 failed escapes), 1 faint, 2 heals; Field Orb 29 -> 27, P57347 -> 57955; caught 95 -> 97, seen 100 -> 100, guide 91/151 -> 93/151; cairn_hollow MISSING 0, seen-only 2; stop at cairn_hollow (22,8) left, lead 105/144 poisoned; no code change)
+
+- **Label: HAND.** `C:\work\release\pass64-installed\Wildsign.exe` **0.76.297.0** (not rebuilt), same
+  profile; real OS keyboard and mouse via `.perf-play/pass102-drive.ps1` (topmost + foreground before
+  every key and click), `-run1.sh`, `-walk1.sh` (one key per real screen grab; stops on non-WORLD),
+  `-state3.ps1` (pixel checks; see anomaly 1), `-save.py`, `-party.py`, `-zonecheck.py <zone>`,
+  `-missing.py`, `-records.py`, `-lastpos.py`, `-grab.ps1` (**real screen grab**, `CopyFromScreen`) and
+  `-winstate.ps1`; copies of the Pass 101 helpers with PID 5404. No bot, bridge, devtools or save
+  edits. Log `shots/ux/pass102-longroad.md`; frames `shots/ux/pass102-*.png`.
+- **Process:** PID 5404, HWND 63833020, 1296x728. Launch 19:50:42Z; click CONTINUE (378,584) loaded
+  save `001225.log`: Brann's House (5,1) down, lead Briarwold Lv46 144/144, party
+  [144,144,157,144,202,126], Field Orb 29, Cinder Capsule 0, Salve 11, P57347, caught 95, seen 100,
+  guide 91/151. Closed 21:06:16Z (CloseMainWindow=True, exited=True) after the user minimized the
+  game window at ~21:04Z (anomaly 6). Stop save `001282.log` (mtime 21:04:44): cairn_hollow (22,8)
+  left, lead Lv46 105/144 (poison), money 57955, Field Orb 27, Cinder 0, Salve 11, caught 97, seen
+  100; party [105 poison, 144, 157, 144, 202, 126].
+- **Where the pass went:** (1) Brann's (5,1) down -> RIGHT 1, DOWN 6 -> door -> Slagmoor (4,5) down;
+  DOWN 2 -> (4,7); LEFT 4 -> (0,7); LEFT 1 -> seam -> **cairn_hollow (29,12) left** (19:51:44, save
+  001228). LEFT 21 / UP 1 in one burst only reached (25,11) (keys dropped; and pilgrim_ost (20,12)
+  + pilgrim_vey (24,12) block row 12) -> to the west patch via rows 12/13; save 001235 (20:01:44)
+  cairn_hollow (8,11) up. (2) **West patch 19:52-20:11:** r1-r5 (run, 1 try each) and **r6 Mothlet
+  Lv44 CAUGHT at (5,7) 20:11:07** (save 001242: money 57651, Field Orb 28, (5,7) right). (3) **r7
+  Ashling Lv45 at (7,7) 20:11:50:** the state reader misread the battle frame as WORLD (anomaly 1)
+  -> s7-s9 (61 keys) were arrow keys on the battle menu; noticed on grab v6 20:18:31; 2 failed
+  escapes (Inferno Crest -62 super effective x2: 144 -> 82 -> 20); GOTAWAY try 3 20:19:54. (4)
+  **Heal 1** (20:20:30-20:26:30): h1 DOWN 5 -> (7,13) (3 grass steps), RIGHT 22 -> (29,13), UP ->
+  (29,12), RIGHT -> Slagmoor (0,7), RIGHT 4, UP ... saved slagmoor (3,6) up (001251, 20:24:44);
+  RIGHT 1, UP 1 -> door warp -> brann_house (6,6) up; UP 5, LEFT 1, DOWN (turn);
+  **SPACE x3 (heal), 4th SPACE closes** ("Every one of them mended, and no charge for it."; save
+  001253 20:27:44 hp 144). Exit: RIGHT 1, DOWN 6 -> door -> Slagmoor (4,5) (save 001255 20:30:44);
+  DOWN 2, LEFT 4, LEFT 1 -> cairn_hollow (29,12) left (001258 20:31:44). (5) s10 DOWN, LEFT 21, UP 2:
+  **DOWN from (29,12) is blocked (row 13 col 29 is 'T')**, LEFT stopped at (25,12) behind
+  pilgrim_vey, UP 2 -> (25,11), (25,10) -> **east patch** (save 001269 20:47:44 (25,10) up). East
+  patch hunt 20:33-21:04: r8-r15. (6) **r8 Driftwing Lv44 at (26,8)** 20:34:52: 2 failed escapes,
+  Cyclone Cut -101 devastating (144 -> 43) then Cyclone Cut -110 devastating (43 -> 0, **lead slot 1
+  Briarwold Lv46 fainted #1**); slot 2 sent out by click (440,390); GOTAWAY. (7) **Heal 2**
+  (20:36:5x-20:42:5x): s13 DOWN 4, RIGHT 19 from (26,8) crossed the seam and walked Slagmoor row 7
+  to ~(16,7); found at Slagmoor (16,4) up (001262 20:39:44); h12 DOWN 3 -> (16,7), LEFT 12 ->
+  (4,7), UP 2 -> door -> brann_house (6,6) (001264 20:42:44); UP 5, LEFT 1, DOWN, SPACE x3 + SPACE
+  -> heal (slot 1 revived; save 001267 hp 144 20:43:44). Exit RIGHT 1, DOWN 6 -> Slagmoor (4,5)
+  (001267 20:44:44); DOWN 2, LEFT 5 -> cairn_hollow (29,12) left (001267 20:45:44); s14: DOWN
+  blocked, LEFT 21 -> (25,12), UP 2 -> (25,10) (001269 20:47:44); s15 LEFT 4 -> **r10 at (21,10)**.
+  (8) **r10 Thistlevine Lv43 at (20,10) 20:49:40:** state2 misread this battle too -> s16-s18 (50
+  keys) were arrow keys on the battle menu; noticed on grab v24 20:53:10; RUN: "Couldn't get away!
+  Sap Siphon" -21 (144 -> 123); GOTAWAY 20:56:54. (9) **r11 Mothlet Lv44 at (25,9)** 20:57:59:
+  GOTAWAY 1 try. **r12 Hollowling Lv44 GLOOM at (23,10)** 20:59:02: **CAUGHT 21:00:40** (Spore
+  Cloud poisoned it; Umbral Ichor hit and poisoned Briarwold -18, 123 -> 105 + poison tick; 1 Field
+  Orb -> "Gotcha! Hollowling was caught." guide #107, +P304, sent to the box; save 001278 21:00:40:
+  money 57955, Field Orb 27, (23,10) left, hp 105). (10) r13 Ashling Lv45 at (21,10) 21:01:27 run
+  1; r14 Veilpup Lv44 GLOOM at (26,9) 21:02:54 run 1; r15 Thistlevine Lv44 VERDANT at (24,8)
+  21:03:50 escaped. (11) 21:04:42 s23 step 1 LEFT: the grab showed the **Freebuff chat window** (the
+  user minimized the game); no more keys sent; game closed 21:06:16Z. Stop save 001282 (mtime
+  21:04:44): cairn_hollow (22,8) left.
+- **cairn_hollow (walked again, corrected):** seam Slagmoor (0,7) LEFT 1 -> cairn_hollow (29,12)
+  left; back: (29,12) RIGHT 1 -> Slagmoor (0,7). **Route to the WEST patch (fixed):** from (29,12)
+  LEFT 4 -> (25,12) (pilgrim_vey (24,12) blocks; do not send LEFT past it); **DOWN 1 -> (25,13);
+  LEFT 17 -> (8,13); UP 2 -> (8,11) grass.** (DOWN from (29,12) is blocked: row 13 col 29 is 'T';
+  Pass 101's "LEFT 21 -> (8,12)" does not work from (29,12).) East patch: from the seam LEFT stops
+  at (25,12) -> UP 2 -> (25,10) grass. **Grass ('g') bounds:** west patch rows 7-11 cols 2-12; east
+  patch rows 8-11 **cols 20-27** (Pass 101 wrote 19-26; col 19 is ','). Row 12 cols 8-29 is the path
+  ('.'; cols 1-7 ','), row 13 all ',' (cols 1-28), row 12 col 29 = col 29 is '.', row 13 col 29 is
+  'T'. Encounter rate 0.12. Encounters table unchanged (17 species, total weight 104; Mothlet w16,
+  Driftwing w14, Ashling w12, Thistlevine w10, Kitewing w8, Sootclaw w6, Snowlet w5, Icikle w4,
+  Flurrit w4, Chillbug w3, Frostcub w3, Shadeling w4, Hollowling w4, Veilpup w3, Dimmoth w2,
+  Swifttail w3, Cloudpup w3). Roamer Mothlet (8,9) r3 unchanged (this pass never touched it; Mothlet
+  is caught now). `zonecheck.py cairn_hollow`: **have 15, seen 2, MISSING 0** — seen-only: **Snowlet
+  w5, Shadeling w4** (9/104 = 8.7% of battles). No grass patch difference seen (same table).
+- **Caught this pass (2, both on the first Field Orb after Spore Cloud):** r6 **Mothlet Lv44 GALE**
+  west patch (5,7) 20:11:07 — Spore Cloud poisoned it (SkyFall missed), 1 Field Orb, "Gotcha! Mothlet
+  was caught. New guide entry #083 Mothlet. The survey pays P304. Mothlet was sent to the box.";
+  r12 **Hollowling Lv44 GLOOM** east patch (23,10) 21:00:40 — Spore Cloud poisoned it, Umbral Ichor
+  hit and poisoned Briarwold (-18), 1 Field Orb, "Gotcha! Hollowling was caught. New guide entry
+  #107 Hollowling. The survey pays P304. Hollowling was sent to the box."
+- **Run battles (13, all GOTAWAY; 5 failed escapes):** r1 Flurrit Lv44 (FROST, west (3,10)) 1 try;
+  r2 Driftwing Lv43 (GALE/TIDE, (11,9)) 1; r3 Swifttail Lv44 (GALE, (3,8)) 1; r4 Driftwing Lv44
+  escapes #1, #2: Inferno Crest -62 super effective x2 (144 -> 82 -> 20); r8 **Driftwing Lv44
+  (GALE/TIDE, (26,8)) 3+ tries** — failed escapes #3, #4: Cyclone Cut -101 devastating (144 -> 43),
+  Cyclone Cut -110 devastating (43 -> 0, **faint #1**), sent slot 2 (click 440,390, 144/144),
+  GOTAWAY; r9 Thistlevine Lv43 (VERDANT, (21,10)) escaped (run1 printed "too many tries" but grab
+  WORLD, hp 144 unchanged); r10 **Thistlevine Lv43 (VERDANT, (20,10)) 2 tries** — failed escape #5:
+  Sap Siphon -21 (144 -> 123); r11 Mothlet Lv44 (GALE, (25,9)) 1; r13 Ashling Lv45 (EMBER,
+  (21,10)) 1; r14 Veilpup Lv44 (GLOOM, (26,9)) 1; r15 Thistlevine Lv44 (VERDANT, (24,8)) escaped
+  ("too many tries" but grab WORLD, hp 105 unchanged).
+- **Faints: 1** (r8 lead slot 1 Briarwold Lv46, Cyclone Cut -110). **Heals: 2** at Brann's (20:26Z
+  after r7 HP 20; 20:42Z after r8 faint; all -> 144 both times). **Failed escapes: 5** (r7 x2, r8
+  x2, r10 x1) — TAB x6 + ENTER after ~4 s cleared every one. **No Salves used.**
+- **Items / money:** Field Orb **29 -> 27** (2 thrown, 2 caught); Cinder Capsule 0; Salve 11 (0
+  used); bedrock_cask 0, warden_seal 0. Money **P57347 -> 57955** (+P304 x2 survey for the two new
+  guide entries; no buy). Caught 95 -> 97; seen 100 -> 100; guide 91/151 -> 93/151.
+- **Zone status:** cairn_hollow 17 species, have 15, seen-only 2 (Snowlet w5, Shadeling w4), MISSING
+  0. far_moor_gate 4, have 4, MISSING 0, no roamer. millrace_path 29, have 28, seen-only 1
+  (Krakenet w2), MISSING 0.
+- **Anomalies / notes:** (1) **State reader defect (cost ~15 min):** `pass102-state.ps1` misreads
+  cairn_hollow frames; `pass102-state2.ps1` (BATTLE = (250,495) and (600,500) dark) fails when the
+  battle text covers (600,500) (e.g. "Briarwold took 21 damage") -> r7 (20:11:50-20:18:31) and r10
+  (20:49:40-20:53:10) were read as WORLD while the game sat in the battle; 61 + 50 arrow keys went
+  to the battle menu. New **`pass102-state3.ps1`** checks (250,495), (800,520), (820,600), (700,520)
+  dark; verified BATTLE on 35 battle frames (s7-2..s9-22, s16-13, v24) and WORLD on 4 world frames;
+  `walk1.sh` switched to state3 at 20:56:54 (walk1 sleep raised 700 -> 1000 ms before the grab).
+  (2) **cairn_hollow route:** (29,12) DOWN blocked (row 13 col 29 'T'); row 12 blocked by pilgrims
+  at (24,12) and (20,12) -> use row 13: (25,12) DOWN 1, LEFT 17, UP 2 -> (8,11). (3) **Slagmoor:**
+  from cairn_hollow (29,12) RIGHT 1 -> (0,7) and RIGHT 4 -> (4,7) -> UP 2 -> door (4,5) works;
+  walking RIGHT 6+ continues along row 7 past (4,7) (the s13 walk ran to (16,7)); the lane at col 16
+  (rows 4-6, ',') is open. Row 6: brann_sign (5,6), shop_seppa (12,6), foreman_odda (20,6),
+  shift_plate (26,6). (4) **Brann's house:** mender Brann sits at (5,2) and BLOCKS (5,1) DOWN — the
+  turn key stays in place (that is what turns the player to face him); heal at (5,1) down: SPACE x3,
+  4th SPACE closes. Exit: RIGHT 1, DOWN 6 -> (6,7) door -> Slagmoor (4,5). (5) **Poison persists
+  out of battle:** lead at the stop save is Lv46 105/144 with the POISON tag (Brann clears it).
+  (6) **Screen capture / drive:** the user minimized the Wildsign window at ~21:04Z; `-grab.ps1`
+  (CopyFromScreen) then captured the Freebuff chat window and `state3` read that desktop frame as
+  BATTLE (false positive; the s23-1 "LEFT" key went with the game not foreground). `drive.ps1`
+  uses SetForegroundWindow + keybd_event — do NOT run it when the game is minimized or behind
+  another window (keys land in the foreground app). Stop = close the game there. (7) Wild levels
+  still Lv43-45 in cairn_hollow (table 9-14). (8) Both catches were on the 1st Field Orb after
+  Spore Cloud (poison): 2/2; Spore Cloud is key 3 on the lead Briarwold Lv46; bag = TAB x3 + ENTER,
+  DEVICES tab click (340,385), FIELD ORB row click (450,443).
+- **Next first action:** launch, click CONTINUE (378,584) (never ENTER on the title); opens at
+  **cairn_hollow (22,8) left**, lead Lv46 **105/144 POISONED**, party [105 poison, 144, 157, 144,
+  202, 126], Field Orb 27, P57955. **Heal first** (poison): (22,8) DOWN 4 -> (22,12); RIGHT 7 ->
+  (29,12); RIGHT 1 -> Slagmoor (0,7); RIGHT 4 -> (4,7); UP 2 -> door -> brann_house (6,6); UP 5,
+  LEFT 1, DOWN (turn), SPACE x3 + SPACE. Back: RIGHT 1, DOWN 6 -> Slagmoor (4,5); DOWN 2, LEFT 4,
+  LEFT 1 -> cairn_hollow (29,12); LEFT 4 -> (25,12); DOWN 1 -> (25,13); LEFT 17 -> (8,13); UP 2 ->
+  (8,11) grass. Then zigzag single-key steps through the west patch (rows 7-11, cols 2-12) for the
+  last two seen-only species: **Snowlet w5 and Shadeling w4** (9/104 = 8.7% of battles; 2 caught in
+  15 battles this pass). Heal at Brann's whenever the lead is poisoned or under ~70 HP. Rebuy Field
+  Orbs at Seppa's (Slagmoor (12,7) up + SPACE; BUY (905,249), CLOSE (908,183)) when under 15 (27 in
+  the bag). When cairn_hollow is complete (MISSING 0 and seen 0): Krakenet w2 in millrace_path west
+  patch (rare 2/162), route recorded in Pass 99/100 records.
+
+# Handoff
+
 Updated 2026-12-18 (main v0.76.297 + Pass 101 record; **Pass 101: HAND Long Road sitting on installed
 0.76.297.0 — far_moor_gate walked: NOTHING new there (no roamer, 4 species all caught, MISSING 0);
 the Mothlet roamer (8,9) r3 is in cairn_hollow, NOT far_moor_gate (Pass 100 note corrected from
