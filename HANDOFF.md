@@ -1,5 +1,145 @@
 # Handoff
 
+Updated 2026-12-18 (main v0.76.297 + Pass 98 record; **Pass 98: HAND Long Road sitting on installed
+0.76.297.0, millrace_path west grass patch — 20 battles, 17 run (20 RUN presses, 3 failed escapes:
+r5, r13, r17), 3 CAUGHT (Petalpuff Lv45, Eelip Lv45, Finlet Lv44 — all new species), 0 faints;
+4 heals at Brann's; Field Orb 35 -> 24 (11 thrown: Petalpuff 4, Eelip 3, Finlet 4), no purchase,
+Cinder Capsule 0, Salve 11 (0 used); P55787 -> 56711
+(+P310 Petalpuff, +P310 Eelip, +P304 Finlet); caught 86 -> 89, seen 91 -> 94, guide 82 -> 85/151;
+millrace_path: 29 species, have 22, seen-only 1 (Krakenet w2), unseen 6 (Bubblit w5, Acorny w5,
+Rootling w4, Stalklet w4, Pipwing w4, Depthlamp w2); Pass 97's drowned_shift route to
+millrace_path is WRONG (drowned_shift is a 15x10 interior, only its door back to Slagmoor (27,6));
+real entry is the world-coordinate edges Slagmoor (15,17) <-> slagmoor_road (15,0) <-> millrace_path
+(15,0); stop at brann_house (5,1) down, party full; no code change, no gates.**)
+
+## Pass 98 — HAND Long Road sitting on installed 0.76.297.0 (14:10:10Z .. 15:38:38Z, 88m28s; millrace_path west patch: 20 battles, 17 run, 3 caught (Petalpuff, Eelip, Finlet), 0 faints, 3 failed escapes; 4 heals; Field Orb 35 -> 24, P55787 -> 56711; caught 86 -> 89, seen 91 -> 94, guide 82 -> 85/151; drowned_shift route corrected; stop at brann_house (5,1) down; no code change)
+
+- **Label: HAND.** `C:\work\release\pass64-installed\Wildsign.exe` **0.76.297.0** (not rebuilt), same
+  profile; real OS keyboard and mouse via `.perf-play/pass98-drive.ps1` (topmost + foreground before
+  every key and click, PrintWindow shots), `.perf-play/pass98-run1.sh` (keyboard RUN: TAB x6 -> RUN,
+  ENTER; ENTER on the GOT AWAY card; 1 try only), `.perf-play/pass98-kbrun.sh` (up to 5 tries),
+  `.perf-play/pass98-state.ps1` (pixel checks: world / battle / GOT AWAY), `.perf-play/pass98-save.py`
+  (newest `*.log`, last `{"version":1,` record), `.perf-play/pass98-party.py` (party hp, bag, money,
+  zone, caught/seen), `.perf-play/pass98-lap.sh` (walk steps one at a time, screenshot + state after
+  each step, stop at the first non-WORLD screen), `.perf-play/pass98-lastpos.py` (last N records with
+  savedAt), `.perf-play/pass98-records.py`, `.perf-play/pass98-missing.py`, `.perf-play/pass98-zonecheck.py <zone>`
+  and `.perf-play/pass98-winstate.ps1` / `-grab.ps1`. No bot, bridge, devtools or save edits. Log
+  `shots/ux/pass98-longroad.md`; frames `shots/ux/pass98-*.png`.
+- **Process:** PID 10064, HWND 73466654, 1296x728. Launch 14:10:10Z; click CONTINUE (378,584) loaded
+  save `000980.log`: Brann's House (5,1) down, lead Briarwold Lv46 144/144, party
+  [144,144,157,144,202,126], Field Orb 35, Cinder Capsule 0, Salve 11, P55787, caught 86, seen 91,
+  guide 82/151. Closed cleanly 15:38:38Z (CloseMainWindow=True, exited=True), stop save
+  `001049.log` (record savedAt 15:37:24Z, written 15:38:12Z).
+- **Where the pass went:** (1) Brann's (5,1) down -> RIGHT 1, DOWN 6 -> door -> Slagmoor (4,5) down;
+  DOWN 2 -> (4,7); RIGHT 23 -> (27,7); UP 2 -> drowned_shift door. **drowned_shift is a 15x10
+  interior (`src/game/north.ts` line 534) with only its door back to Slagmoor (27,6)** — the Pass 97
+  route "drowned_shift south exit (0,10) -> millrace_path (28,7)" does not exist (`drowned_shift`
+  (1,8) left -> back to Slagmoor (27,6) right). (2) **Real entry (world-coordinate edges,
+  `src/game/store.ts` stepIntoWorld):** Slagmoor world (30,-42), 18 rows, bottom edge (15,17) <->
+  slagmoor_road world (30,-24), 24 rows, top row (15,0); slagmoor_road bottom row (15,23) <->
+  millrace_path world (30,0) top row (15,0). Walk: Slagmoor (4,7) -> RIGHT 11 -> (15,7); DOWN 1 ->
+  (15,8); RIGHT 2 -> (17,8); DOWN 4 -> (17,12); LEFT 2 -> (15,12); DOWN 5 -> slagmoor_road (15,0)
+  down. **Slagmoor rotation trap:** (15,9) is 'c' (blocked) and (15,13) is 'v' (a one-way ledge
+  down), so do not go straight down col 15; the col 17 detour above is proven by saves.
+  slagmoor_road (15,0) -> DOWN 23 -> millrace_path (15,0) down (banner MILLRACE PATH 8/8 SIGILS,
+  84/151 CAUGHT). (3) **millrace_path entry:** DOWN 2 -> (15,2) steps; LEFT 6 -> (9,2); DOWN 3 ->
+  (9,5) grass ((15,4) is fence '=' and blocks). (4) **West grass patch bounds:** grass rows 5-6
+  cols 7-16, path row 7 cols 0-16, grass rows 8-9 cols 7-16; col 6 is '.' path; row 3 road cols
+  5-22; fence '=' row 4 cols 12-16; NPC at (12,3) blocks LEFT on row 3. Petalpuff roamer home
+  (8,5) r3; Coilit (14,8); Boughbeast (8,12). Small east grass: row 9 cols 20-21, 23-26 and row 11
+  cols 20-26; stream cols 17-18. (5) Laps on rows 5-6: zigzag LEFT 4 / UP 1 / RIGHT 4 / DOWN 1 and
+  LEFT 2 / RIGHT 9 / DOWN 1 / LEFT 9 / UP 1 (1 grass entry per step). (6) **Heal 1** 14:44-14:45Z
+  (save `001008.log`); **Heal 2** 15:02Z (save `001022.log`); **Heal 3** 15:24-15:25Z (save
+  `001038.log`, record 15:25:03Z); **Heal 4** 15:37Z (save `001049.log`, record 15:37:24Z).
+  All heals: Brann's (4,7) left -> UP 2 door -> Brann's House (6,6) up; UP 5, LEFT 1, DOWN,
+  SPACE x4 -> (5,1) down, party full [144,144,157,144,202,126]. Heal frames `pass98-heal1.png`,
+  `-heal1a.png`, `-heal2.png`, `-heal3.png`, `-heal4.png`.
+- **Caught (3 new species, all recorded):**
+  - **Petalpuff Lv45 (VERDANT)**, millrace_path west patch, caught 14:55:46Z — **4 Field Orbs**
+    (35 -> 31; orbs 1-3 cracked). Spore Cloud (key 3) poisoned it; its Spore Cloud back poisoned
+    Briarwold (lead 144 -> 126 -> 93 -> 53 -> 21, poisoned); orb 4: **GOTCHA!** "New guide entry
+    #061 Petalpuff. The survey pays P310." Guide **#061**, +P310 (P55787 -> 56097). Frames
+    `pass98-pp1.png` .. `pass98-pp11.png`, `pass98-pp-after.png`. Save `001015.log`: millrace_path
+    (8,5) left, hp 21. Then heal 2.
+  - **Eelip Lv45 (TIDE)**, millrace_path, caught 15:10:18Z — **3 Field Orbs** (31 -> 28; orbs 1-2
+    cracked). Spore Cloud poisoned it; Under-tow -13, -13 and Tide Leech -18 (drained 7): lead
+    144 -> 99. Orb 3: **GOTCHA!** "New guide entry #043 Eelip. The survey pays P310." Guide **#043**,
+    +P310 (56097 -> 56407). Frames `pass98-ee1.png` .. `pass98-ee4.png`, `pass98-ee-after.png`. Save
+    `001029.log`: millrace_path (15,6) left, lead 99/144, money 56407, Field Orb 28, caught 88,
+    seen 93, guide 84/151.
+  - **Finlet Lv44 (TIDE)**, millrace_path (r19, lapP step 1 RIGHT:8 from (8,5)), caught 15:32:01Z —
+    **4 Field Orbs** (28 -> 24; orbs 1-3 cracked). Spore Cloud poisoned it; Under-tow -16 (144 ->
+    128), -14 (-> 114), -15 (-> 99), Chill Brine -9 + **Frostbite** (-> 90); orb 4: **GOTCHA!** "New
+    guide entry #001 Finlet. The survey pays P304." Guide **#001**, +P304 (56407 -> **56711**).
+    Frames `pass98-fl1.png` .. `pass98-fl5.png`. Then heal 4 (cleared Frostbite).
+- **Run battles (17, all GOTAWAY; 3 needed a second try):** r1 Fluffin Lv45 (GALE) try 1; r2 Gulpip
+  Lv44 (TIDE) try 1; r3 Mossip Lv44 (VERDANT) try 1; r4 Fluffin Lv44 (GALE) try 1; **r5 Mossip Lv44
+  (VERDANT) 2 tries** (failed escape "Couldn't get away", poisoned Briarwold: lead 144 -> 126
+  poisoned; 2nd RUN GOTAWAY); r6 Pebblit Lv43 (STONE) try 1 (slagmoor_road); r7 Creepcap Lv45
+  (VERDANT) try 1 (slagmoor_road); r8 Pebblit Lv44 (STONE) try 1 (slagmoor_road); r9 Sunbloom Lv45
+  (VERDANT) try 1; r11 Pebblit Lv44 (STONE) try 1; **r13 Spriglet Lv43 (VERDANT) 2 tries** (failed
+  escape, Bloom Burst **-33**: 99 -> 64; try 2 GOTAWAY); r14 Pebblit Lv44 (STONE) try 1; r15
+  Fluffin Lv43 (GALE) try 1; r16 Chirpet Lv44 (GALE) try 1; **r17 Spriglet Lv44 (VERDANT) 2 tries**
+  (failed escape, Bloom Burst **-33**: 64 -> 31; try 2 GOTAWAY); r18 Petalpuff Lv44 (VERDANT) try
+  1; r20 Coilit Lv44 (VOLT) try 1 (slagmoor_road, rain "TIDE / FROST x1.5"). r10 = Petalpuff caught,
+  r12 = Eelip caught, r19 = Finlet caught. Frames `pass98-rN-1.png`, `-rN-after.png`,
+  `pass98-lapN-M.png`.
+- **Lead HP chain:** 144 (load) -> r5: poisoned, 144 -> 126 -> heal 1 144 -> Petalpuff catch:
+  Spore Cloud back poisoned, 144 -> 126 -> 93 -> 53 -> 21 -> heal 2 144 -> Eelip catch: 144 -> 99
+  -> r13 64 -> r17 31 -> heal 3 144 -> Finlet catch: 144 -> 128 -> 114 -> 99 -> 90 (Frostbite) ->
+  heal 4 144 -> stop 144/144.
+- **Faints: 0.** Failed escapes: 3 (r5, r13, r17). All other runs GOTAWAY on try 1.
+- **Items / money:** Field Orb **35 -> 24** (11 thrown: Petalpuff 4, Eelip 3, Finlet 4); no purchase
+  (24 left, above the 15 floor); Cinder Capsule 0 -> 0; Salve 11 -> **11** (0 used); bedrock_cask
+  0, warden_seal 0. Money P55787 -> 56097 (+P310 Petalpuff) -> 56407 (+P310 Eelip) -> **56711**
+  (+P304 Finlet). Caught 86 -> **89**; seen 91 -> **94**; guide 82 -> **85/151** (HUD read 84/151
+  before the Finlet catch, 85/151 after).
+- **millrace_path status:** `pass98-zonecheck.py millrace_path` on the stop save: 29 encounter
+  species, `have` 22, `seen` 1, `MISSING` 6. **Caught this pass: Finlet, Eelip, Petalpuff.**
+  Still unseen (6): **Bubblit w5, Acorny w5, Rootling w4, Stalklet w4, Pipwing w4, Depthlamp w2**
+  (weight 24 of 162); **Krakenet w2** is seen only. Weather in millrace_path battles: "MOTES ·
+  VERDANT / GLOOM x1.5".
+- **Next first action:** launch, click CONTINUE (378,584) (never ENTER on the title); the game opens
+  in Brann's House at (5,1) down, party full, lead Briarwold Lv46 144/144. Walk to millrace_path:
+  RIGHT 1 -> (6,1), DOWN 6 -> door -> Slagmoor (4,5) down; DOWN 2 -> (4,7); RIGHT 11 -> (15,7);
+  DOWN 1 -> (15,8); RIGHT 2 -> (17,8); DOWN 4 -> (17,12); LEFT 2 -> (15,12); DOWN 5 -> slagmoor_road
+  (15,0) down; DOWN 23 -> millrace_path (15,0) down; DOWN 2 -> (15,2); LEFT 6 -> (9,2); DOWN 3 ->
+  (9,5) grass. Zigzag rows 5-6 cols 7-16 (LEFT 4 / UP 1 / RIGHT 4 / DOWN 1 or LEFT 2 / RIGHT 9 /
+  DOWN 1 / LEFT 9 / UP 1) and hunt the 6 unseen species (Bubblit w5, Acorny w5, Rootling w4,
+  Stalklet w4, Pipwing w4, Depthlamp w2) plus Krakenet w2 (seen only): Spore Cloud (key 3), then
+  Field Orbs (TAB x3 + ENTER -> BAG -> DEVICES (310,387) -> FIELD ORB (400,438), wait ~4 s).
+  Back to Brann's: millrace_path (15,0) UP 1 -> slagmoor_road (15,23); UP 23 -> (15,0); UP 1 ->
+  Slagmoor (15,17); UP 3 -> (15,14); RIGHT 6 -> (21,14); UP 7 -> (21,7); LEFT 17 -> (4,7); UP 2 ->
+  door -> Brann's (6,6) up; UP 5, LEFT 1, DOWN, SPACE x4. Field Orb 24 in bag; rebuy at Seppa's
+  (Slagmoor (12,7) up + SPACE; BUY (905,249), CLOSE (908,183)) when under 15. Second choice: catch
+  the 4 seen-only cairn_hollow species (Mothlet w16, Snowlet w5, Shadeling w4, Hollowling w4).
+- **Battle notes (verified this pass):** Spore Cloud (key 3, ACT slot 3) poisons on hit. TIDE foes
+  (Eelip, Finlet) hit the lead hard: Under-tow -13..-16, Tide Leech -18 (drains 7), Chill Brine -9
+  + Frostbite. Petalpuff Lv45's Spore Cloud back poisons the lead (needs a heal after). Spriglet
+  VERDANT Bloom Burst -33 after a failed escape (r13, r17). GOTCHA / GOT AWAY: click CONTINUE
+  (645,528) or ENTER. BAG in battle: TAB x3 + ENTER; DEVICES (310,387); FIELD ORB row (400,438)
+  throws at once. Saves lag 20-60 s; PrintWindow often returns stale or blended frames (left slice
+  from an older frame); single moves and bursts are sometimes dropped (e.g. RIGHT 7 -> 3 steps,
+  UP 4 -> 2 steps); the view is not a reliable position read — trust `pass98-save.py` /
+  `pass98-lastpos.py` and redo the missing steps.
+- **Anomalies / notes:** (1) **Pass 97 route wrong:** drowned_shift (Slagmoor door (27,5)) is a
+  15x10 interior with one door back to Slagmoor (27,6); there is no south exit to millrace_path.
+  The real link is the world-coordinate edges Slagmoor (15,17) <-> slagmoor_road (15,0) <->
+  millrace_path (15,0). (2) Slagmoor (15,9) 'c' blocked and (15,13) 'v' ledge one-way down: use the
+  col 17 detour (RIGHT 2 / DOWN 4 / LEFT 2 from (15,7)). (3) Saves lag 20-60 s (write timestamps vs
+  savedAt); blends in PrintWindow frames (left slice from an older frame); dropped keys found and
+  fixed by save check (e.g. RIGHT 7 -> 3 steps at 15:33Z, UP 4 -> 2 steps at 15:21Z); the state
+  reader read BATTLE on one fault frame. (4) No crash, no stuck save, 0 items lost.
+- **Stop state:** save `001049.log` (record savedAt 15:37:24Z, close 15:38:38Z): zone
+  **brann_house**, **(5,1) down**, WORLD; money **P56711**; bag Field Orb **24**, Cinder Capsule
+  **0**, Salve **11**, bedrock_cask 0, warden_seal 0; party [Briarwold Lv46 **144/144**, Briarwold
+  Lv46 144/144, Mossheart Lv46 157/157, Briarwold Lv46 144/144, Wildsign Lv48 202/202, Marshwake
+  Lv45 126/126]; caught **89**, seen **94**; guide **85/151**.
+- **No code change:** CHANGELOG.md and docs/DEVELOPMENT_LOG.md untouched; no gates run (Pass 82's
+  gates stand).
+
+# Handoff
+
 Updated 2026-12-18 (main v0.76.297 + Pass 97 record; **Pass 97: HAND Long Road sitting on installed
 0.76.297.0, cairn_hollow east grass patch + The Ashgate west south grass patch — 33 battles, 31 run
 (all GOTAWAY, 6 needed a second try), 2 CAUGHT (Icikle Lv43, Sablet Lv44 — both new species), 1
