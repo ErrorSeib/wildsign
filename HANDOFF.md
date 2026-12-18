@@ -1,5 +1,137 @@
 # Handoff
 
+Updated 2026-12-18 (main v0.76.297 + Pass 99 record; **Pass 99: HAND Long Road sitting on installed
+0.76.297.0, millrace_path west grass patch — 30 battles, 26 run (28 RUN presses, 2 failed escapes
+on r25), 4 CAUGHT (Depthlamp Lv45, Acorny Lv44, Rootling Lv44, Pipwing Lv44 — all new species),
+1 faint (card 1 Briarwold Lv46, r14 Pipwing Skyfall -96 twice: 144 -> 48 -> 0; card 2 out, lead
+handed over); 4 heals at Brann's; Field Orb 24 -> 13 -> 33 (11 thrown: Depthlamp 3, Acorny 2,
+Rootling 2, Pipwing 4; bought 20 at Seppa's for P1200), Cinder Capsule 0, Salve 11 (0 used);
+P56711 -> 57933 (+P310, +P304, +P304, +P304) -> 56733 (-P1200 orbs); caught 89 -> 93, seen 94 -> 98,
+guide 85 -> 89/151; millrace_path: 29 species, have 26, seen-only 1 (Krakenet w2), unseen 2 (Bubblit
+w5, Stalklet w4); stop at brann_house (5,1) down, party full; no code change, no gates.**)
+
+## Pass 99 — HAND Long Road sitting on installed 0.76.297.0 (15:45:02Z .. 17:04:24Z, 79m22s; millrace_path west patch: 30 battles, 26 run, 4 caught (Depthlamp, Acorny, Rootling, Pipwing), 1 faint, 2 failed escapes; 4 heals; Field Orb 24 -> 33 (11 thrown, 20 bought), P56711 -> 56733; caught 89 -> 93, seen 94 -> 98, guide 85 -> 89/151; stop at brann_house (5,1) down; no code change)
+
+- **Label: HAND.** `C:\work\release\pass64-installed\Wildsign.exe` **0.76.297.0** (not rebuilt), same
+  profile; real OS keyboard and mouse via `.perf-play/pass99-drive.ps1` (topmost + foreground before
+  every key and click, PrintWindow shots), `.perf-play/pass99-run1.sh` (keyboard RUN: TAB x6 -> RUN,
+  ENTER; ENTER on the GOT AWAY card; 1 try only), `.perf-play/pass99-kbrun.sh` (up to 5 tries),
+  `.perf-play/pass99-state.ps1` (pixel checks: world / battle / GOT AWAY), `.perf-play/pass99-save.py`
+  (newest `*.log`, last `{"version":1,` record), `.perf-play/pass99-party.py` (party hp, bag, money,
+  zone, caught/seen), `.perf-play/pass99-lap.sh` (walk steps one at a time, screenshot + state after
+  each step, stop at the first non-WORLD screen), `.perf-play/pass99-lastpos.py`, `-records.py`,
+  `-missing.py`, `-zonecheck.py <zone>`, `-winstate.ps1` and `-grab.ps1`. Copies of the Pass 98
+  helpers with the Pass 99 process id. No bot, bridge, devtools or save edits. Log
+  `shots/ux/pass99-longroad.md`; frames `shots/ux/pass99-*.png`.
+- **Process:** PID 9452, HWND 89261040, 1296x728. Launch 15:45:02Z; click CONTINUE (378,584) loaded
+  save `001049.log`: Brann's House (5,1) down, lead Briarwold Lv46 144/144, party
+  [144,144,157,144,202,126], Field Orb 24, Cinder Capsule 0, Salve 11, P56711, caught 89, seen 94,
+  guide 85/151. Closed cleanly 17:04:24Z (CloseMainWindow=True, exited=True), stop save
+  `001108.log` (last record brann_house (5,1) down, hp 144, money 56733).
+- **Where the pass went:** (1) Brann's (5,1) down -> RIGHT 1, DOWN 6 -> door -> Slagmoor (4,5) down;
+  DOWN 2 -> (4,7); RIGHT 11 -> (15,7); DOWN 1 -> (15,8); RIGHT 2 -> (17,8); DOWN 4 -> (17,12); LEFT 2
+  -> (15,12); DOWN 5 -> slagmoor_road (15,0) down (**col 17 detour**, (15,9) 'c' and (15,13) 'v').
+  (2) slagmoor_road (15,0) -> DOWN 23 -> (15,23); DOWN 1 -> millrace_path (15,0) down (banner
+  MILLRACE PATH 8/8 SIGILS, 85/151 CAUGHT); DOWN 2 -> (15,2); LEFT 6 -> (9,2); DOWN 3 -> (9,5)
+  grass. (3) **West patch (same as Pass 98):** grass rows 5-6 cols 3-5 and 7-16, path row 7 cols
+  0-16, grass rows 8-9 cols 3-5 and 7-16, col 6 '.' path, fence '=' row 4 cols 12-16, stream cols
+  17-18, road row 3 cols 1-28. **Fence trap:** from (15,5) UP is blocked by the fence at (15,4);
+  go LEFT 4 to (11,5), then UP 2 to (11,3). Zigzag rows 5-6: RIGHT 9 / DOWN 1 / LEFT 9 / UP 1
+  (cols 7-16) and LEFT 4 / UP 1 / RIGHT 4 / DOWN 1. (4) **Heal 1** 16:04Z (lead 108 Frostbitten ->
+  144, save `001063.log`); **Heal 2** 16:17Z (lead 34 -> 144, save `001075.log`); **Heal 3** 16:41-16:42Z
+  (lead 91, card 1 revived, save `001091.log`-era, record brann_house (5,1) down 144); **Heal 4**
+  17:03-17:04Z (lead 91 -> 144, save `001108.log`). (5) **Seppa's stall 16:39-16:40Z:** Slagmoor
+  (21,7) -> LEFT 9 -> (12,7); UP (face up) + SPACE opens "Seppa's Stall"; 20 clicks on BUY (905,249)
+  bought 20 Field Orbs (13 -> 33; money 57933 -> 56733, 60 each); CLOSE (908,183). Frames
+  `pass99-t8.png` (shop), `pass99-t9.png` (bought), `pass99-heal1.png`, `-heal2.png`, `-heal3.png`,
+  `-heal4.png`.
+- **Caught (4 new species, all recorded):**
+  - **Depthlamp Lv45 (TIDE)**, r5, 16:12:26-16:13:07Z, millrace_path (11,5) — **3 Field Orbs**
+    (24 -> 21; orbs 1-2 cracked). Spore Cloud (key 3) poisoned it; Tidal Crush missed; orb 1: Chill
+    Brine -9 + **Frostbite** -> 135; orb 2: Tidal Crush -18 + frost tick -> 108; orb 3: **GOTCHA!**
+    "New guide entry #064 Depthlamp. The survey pays P310." Guide **#064**, +P310 (P56711 -> 57021).
+    Frames `pass99-dp1.png` .. `pass99-dp4.png`, `-dp5.png`. Save after: `001070.log`-era. Then
+    heal 1 (Frostbite cleared).
+  - **Acorny Lv44 (VERDANT)**, r9, 16:09:51-16:11:16Z, millrace_path (10,5) — **2 Field Orbs**
+    (21 -> 19; orb 1 cracked). Spore Cloud poisoned it; Bloom Burst -34 -> 110; orb 1: Bloom Burst
+    -38 -> 72; orb 2: **GOTCHA!** "New guide entry #030 Acorny. The survey pays P304." Guide **#030**,
+    +P304 (57021 -> 57325). Frames `pass99-ac1.png` .. `pass99-ac4.png`.
+  - **Rootling Lv44 (VERDANT)**, r10, 16:12:26-16:13:07Z (lapI/lapJ), millrace_path (10,5) —
+    **2 Field Orbs** (19 -> 17; orb 1 cracked). Spore Cloud poisoned it; Vine Snap -19 -> 53; orb 1:
+    Vine Snap -19 -> 34; orb 2: **GOTCHA!** "New guide entry #041 Rootling. The survey pays P304."
+    Guide **#041**, +P304 (57325 -> 57629). Frames `pass99-rl1.png` .. `pass99-rl4.png`.
+  - **Pipwing Lv44 (GALE)**, r14, 16:24:29-16:26:25Z, millrace_path (15,5) — **4 Field Orbs**
+    (17 -> 13; orbs 1-3 cracked). Spore Cloud poisoned it; Skyfall missed; orb 1: **Skyfall -96
+    devastating** -> 48; orb 2: Skyfall -96 -> **card 1 Briarwold FAINTED (0)**; send-out panel
+    TAB x1 + ENTER -> card 2 Briarwold Lv46 144 out; orb 3: Wing Slash -55 -> 89; orb 4: **GOTCHA!**
+    "New guide entry #051 Pipwing. The survey pays P304." Guide **#051**, +P304 (57629 -> 57933).
+    Frames `pass99-pw1.png` .. `pass99-pw7.png`.
+- **Run battles (26, all GOTAWAY; r25 needed 3 RUN presses):** r1 Petalpuff Lv46 (VERDANT) try 1;
+  r2 Fluffin Lv44 (GALE) try 1; r3 Coralit Lv45 (TIDE) try 1; r4 Eelip Lv44 (TIDE) try 1; r6 Mossip
+  Lv44 (VERDANT) try 1 (slagmoor_road); r7 Gneissel Lv43 (STONE) try 1 (slagmoor_road); r8 Fluffin
+  Lv44 (GALE) try 1; r11 Zaplet Lv45 (VOLT) try 1; r12 Pebblit Lv44 (STONE) try 1; r13 Gulpip Lv44
+  (TIDE) try 1; r15 Rayfin Lv44 (TIDE) try 1; r16 Puddlet Lv44 (TIDE) try 1; r17 Spriglet Lv45
+  (VERDANT) try 1; r18 Pebblit Lv43 (STONE) try 1; r19 Quarrycub Lv43 (STONE) try 1 (slagmoor_road);
+  r20 Fluffin Lv44 (GALE) try 1; r21 Chirpet Lv44 (GALE) try 1; r22 Finlet Lv43 (TIDE) try 1;
+  r23 Creepcap Lv44 (VERDANT) try 1; r24 Spriglet Lv44 (VERDANT) try 1; **r25 Pebblit Lv44 (STONE)
+  3 presses** (failed escape twice, Fault Line -28 twice: 144 -> 116 -> 91; 3rd RUN GOTAWAY);
+  r26 Puddlet Lv44 (TIDE) try 1; r27 Rayfin Lv43 (TIDE) try 1; r28 Crabble Lv44 (TIDE) try 1;
+  r29 Puddlet Lv44 (TIDE) try 1; r30 Rayfin Lv44 (TIDE) try 1. r5 = Depthlamp, r9 = Acorny, r10 =
+  Rootling, r14 = Pipwing (all caught). Frames `pass99-rN-1.png`, `-rN-after.png`,
+  `pass99-lap*-*.png`.
+- **Lead HP chain:** 144 (load) -> r5 Depthlamp catch: 135 -> 108 (Frostbitten) -> heal 1 144 ->
+  r9 Acorny catch: 110 -> 72 -> r10 Rootling catch: 53 -> 34 -> heal 2 144 -> r14 Pipwing catch:
+  48 -> **0 (card 1 FAINTED)**, card 2 out 144 -> 89 -> r15-r24 no damage -> heal 3 (card 1 revived,
+  lead 144) -> r25 Pebblit: 116 -> 91 -> r26-r30 no damage -> heal 4 144 -> stop 144/144.
+- **Faints: 1** (card 1 Briarwold Lv46, r14 Pipwing, Skyfall -96 devastating twice: 144 -> 48 -> 0).
+  **Failed escapes: 2** (both on r25, Fault Line -28 each).
+- **Items / money:** Field Orb **24 -> 13** (11 thrown: Depthlamp 3, Acorny 2, Rootling 2, Pipwing
+  4), then **13 -> 33** (bought 20 at Seppa's, P1200) -> bag **33**; Cinder Capsule 0 -> 0; Salve
+  11 -> **11** (0 used); bedrock_cask 0, warden_seal 0. Money P56711 -> 57021 (+P310 Depthlamp) ->
+  57325 (+P304 Acorny) -> 57629 (+P304 Rootling) -> 57933 (+P304 Pipwing) -> **56733** (-P1200
+  orbs). Caught 89 -> **93**; seen 94 -> **98**; guide 85 -> **89/151** (HUD read 89/151 at 16:57Z).
+- **millrace_path status:** `pass99-zonecheck.py millrace_path` on the stop save: 29 encounter
+  species, `have` 26, `seen` 1, `MISSING` 2. **Caught this pass: Depthlamp, Acorny, Rootling,
+  Pipwing.** Still unseen (2): **Bubblit w5, Stalklet w4** (weight 9 of 162); **Krakenet w2** is seen
+  only. Weather: "MOTES · VERDANT / GLOOM x1.5".
+- **Next first action:** launch, click CONTINUE (378,584) (never ENTER on the title); the game opens
+  in Brann's House at (5,1) down, party full, lead Briarwold Lv46 144/144. Walk to millrace_path:
+  RIGHT 1 -> (6,1), DOWN 6 -> door -> Slagmoor (4,5) down; DOWN 2 -> (4,7); RIGHT 11 -> (15,7);
+  DOWN 1 -> (15,8); RIGHT 2 -> (17,8); DOWN 4 -> (17,12); LEFT 2 -> (15,12); DOWN 5 -> slagmoor_road
+  (15,0) down; DOWN 23 -> (15,23); DOWN 1 -> millrace_path (15,0) down; DOWN 2 -> (15,2); LEFT 6 ->
+  (9,2); DOWN 3 -> (9,5) grass. Zigzag rows 5-6 cols 7-16 (RIGHT 9 / DOWN 1 / LEFT 9 / UP 1) and
+  hunt the 2 unseen species (Bubblit w5, Stalklet w4) plus Krakenet w2 (seen only): Spore Cloud
+  (key 3), then Field Orbs (TAB x3 + ENTER -> BAG -> DEVICES (310,387) -> FIELD ORB (400,438), wait
+  ~4.5 s). Back to Brann's: millrace_path (15,0) UP 1 -> slagmoor_road (15,23); UP 23 -> (15,0);
+  UP 1 -> Slagmoor (15,17); UP 3 -> (15,14); RIGHT 6 -> (21,14); UP 7 -> (21,7); LEFT 17 -> (4,7);
+  UP 2 -> door -> Brann's (6,6) up; UP 5, LEFT 1, DOWN, SPACE x4. Field Orb 33 in bag; rebuy at
+  Seppa's (Slagmoor (12,7) up + SPACE; BUY (905,249), CLOSE (908,183)) when under 15. Second choice:
+  the 4 seen-only cairn_hollow species (Mothlet, Snowlet, Shadeling, Hollowling). Next zone after
+  millrace_path: far_moor_gate (warp millrace_path (29,7) -> far_moor_gate (1,10)) has Mothlet w10
+  seen only.
+- **Battle notes (verified this pass):** Spore Cloud (key 3, ACT slot 3) poisons on hit. TIDE foes
+  (Depthlamp, Finlet, Rayfin, Puddlet, Crabble) use Tidal Crush -18, Under-tow -13..-16, Tide
+  Leech -18, Chill Brine -9 + Frostbite. VERDANT foes (Acorny, Spriglet, Rootling) use Bloom Burst
+  -34..-38 and Vine Snap -19 (motes make VERDANT hit 1.5x). GALE foes: Fluffin minor, **Pipwing
+  Skyfall -96 devastating, Wing Slash -55**. STONE Pebblit Fault Line -28. A fainted card 1 is
+  replaced by card 2 via the send-out panel (TAB x1 + ENTER); a Brann's heal revives it and resets
+  the lead to card 1. GOTCHA / GOT AWAY: click CONTINUE (645,528) or ENTER.
+- **Anomalies / notes:** (1) Burst steps are often dropped, mostly RIGHT (examples: RIGHT 7 -> 3
+  steps at 15:54Z, RIGHT 6 -> 2 steps at 16:58Z, RIGHT 4 -> 0 at 16:36Z, UP 4 -> 2 at 15:21Z and
+  16:35Z). The view is not a reliable position read (camera offsets + stale blended frames); poll
+  `pass99-save.py` (30-60 s lag) and redo missing steps. (2) From (15,5) UP is blocked by the fence
+  at (15,4): go LEFT 4 to (11,5) first. (3) Saves lag 20-60 s; PrintWindow frames often stale or
+  blended; the state reader misread nothing this pass. (4) No crash, no stuck save, 0 items lost.
+- **Stop state:** save `001108.log` (close 17:04:24Z): zone **brann_house**, **(5,1) down**, WORLD;
+  money **P56733**; bag Field Orb **33**, Cinder Capsule **0**, Salve **11**, bedrock_cask 0,
+  warden_seal 0; party [Briarwold Lv46 **144/144**, Briarwold Lv46 144/144, Mossheart Lv46 157/157,
+  Briarwold Lv46 144/144, Wildsign Lv48 202/202, Marshwake Lv45 126/126]; caught **93**, seen
+  **98**; guide **89/151**.
+- **No code change:** CHANGELOG.md and docs/DEVELOPMENT_LOG.md untouched; no gates run (Pass 82's
+  gates stand).
+
+# Handoff
+
 Updated 2026-12-18 (main v0.76.297 + Pass 98 record; **Pass 98: HAND Long Road sitting on installed
 0.76.297.0, millrace_path west grass patch — 20 battles, 17 run (20 RUN presses, 3 failed escapes:
 r5, r13, r17), 3 CAUGHT (Petalpuff Lv45, Eelip Lv45, Finlet Lv44 — all new species), 0 faints;
