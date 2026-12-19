@@ -1,3 +1,26 @@
+## [0.76.298] — Redraw pass 1: ten flat code sprites replaced by pre-drawn art
+
+### Changed
+- **Ten of the flattest creature sprites now draw new pre-drawn art instead of their code plans.** Frostjaw, Shellclaw,
+  Flurrend, Chillcarapace, Shoalfin, Joulefang, Cinderpup, Pyrewolf, Thundershrike and Frostail had 4 to 7 colours in
+  `creatureGrid()`; each now has full-size art in `refrence/incoming/` reduced by `scripts/art-intake.ts` into
+  `src/game/art/generated/` and the generated index. Colour counts old -> new: Frostjaw 4 -> 12, Shellclaw 5 -> 14,
+  Flurrend 5 -> 14, Chillcarapace 5 -> 14, Shoalfin 6 -> 14, Joulefang 6 -> 16, Cinderpup 7 -> 14, Pyrewolf 7 -> 14,
+  Thundershrike 7 -> 18, Frostail 7 -> 14. Every new sprite follows its field note (Frostjaw's clear-ice jaw and
+  fishing-hook paw, Shellclaw's pebble-and-green-glass shell, Flurrend's hollow chest and snow scarf, Chillcarapace's
+  four-plate ice shell and frost ridge, Shoalfin's ribbon body, four ribs and shoulder fan, Joulefang's split copper
+  fang and live arc, Cinderpup's cinder ridge and ember seams, Pyrewolf's lava furnace chest, Thundershrike's
+  lightning crest and forked bolt, Frostail's broom tail and icicle-braided ruff). `Thundershrike` comes off
+  `SKIP_GENERATED` in `src/game/creatureArt.ts`; all ten keys join `art.redraw.json`. Art only: no stat, move,
+  encounter, price, prop, person, room, tile, save or layout change.
+- **Before/after sheet:** `shots/art/old-vs-new-redraw1.png` shows old and new for each of the ten at game size (1x,
+  64px box) and 3x, with the colour count of each.
+
+### Checked
+- **Gates:** tsc 0; `npm test` 0; build 0; `art:audit` 0 (paths: 60 pre-drawn, 95 plan, 57 hidden plans, 155 species;
+  people 137/137, props 27/27, 0 off-palette); `art:pose` 0; `art:sheet` 0; `art:motion` 0 (worst 0.853 Spriglet vs
+  Fluffin walk f0, 0 ink separated). No installer this pass by request; the game was not launched.
+
 ## [0.76.297] — Pass 82: the overworld camera no longer slides off the player
 
 ### Fixed

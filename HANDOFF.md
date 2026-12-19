@@ -1,5 +1,16 @@
 # Handoff
 
+## Redraw pass 1 — 0.76.298 (art only; no package, no game launch, no hand-play change)
+
+- **Changed:** the ten flattest creature sprites (4–7 colours in code) now draw new pre-drawn art from
+  `refrence/incoming/` via `art-intake`: Frostjaw 4→12, Shellclaw 5→14, Flurrend 5→14, Chillcarapace 5→14,
+  Shoalfin 6→14, Joulefang 6→16, Cinderpup 7→14, Pyrewolf 7→14, Thundershrike 7→18, Frostail 7→14. Thundershrike
+  leaves `SKIP_GENERATED`; all ten keys are in `art.redraw.json`. `art:paths`: 60 pre-drawn, 95 plan, 57 hidden plans.
+- **Sheet:** `shots/art/old-vs-new-redraw1.png` (old vs new, 1x and 3x, colour counts).
+- **Gates:** tsc 0; `npm test` 0 (smoke 976; changelog 391 versions newest 0.76.298); build 0; `art:audit` 0;
+  `art:pose` 0; `art:sheet` 0; `art:motion` 0. `perf:budget` not run (not an art gate); no installer, game not
+  launched. Baseline: 0.76.298.
+- **Next redraw pass:** 38 species at 10 colours or fewer remain; Frostjaw is the one redraw still below 14 (12).
 Updated 2026-12-18 (main v0.76.297 + Pass 102 record; **Pass 102: HAND Long Road sitting on installed
 0.76.297.0 — cairn_hollow west patch, then the east patch: 15 battles, 2 caught (Mothlet Lv44 ->
 guide #083, Hollowling Lv44 -> guide #107; 1 Field Orb each after Spore Cloud), 13 run (5 failed

@@ -16164,7 +16164,9 @@ function shadelingHero(ctx: Ctx): void {
 }
 
 export const SKIP_GENERATED = new Set([
-  'Capacitoad', 'Dynamo', 'Thundershrike', 'Voltmane', 'Arcwyrm',
+  'Capacitoad', 'Dynamo', 'Voltmane', 'Arcwyrm',
+  // 0.76.298: Thundershrike's new pre-drawn art lands, so its code plan no longer runs and the name comes
+  // off this list.
   'Dimmoth', 'Hollowling', 'Nocturne',
   'Shadeling', 'Veilpup', 'Grimlet',
   'Snowlet', 'Icikle', 'Permafrost',

@@ -466,3 +466,24 @@ Foundry Yard (24,12) view normal; walked the west grass (3 wild battles, RUN -> 
 on the old-fault rows: west border at the frame's left edge, ground filling the frame, no empty grid, no offset
 (`shots/ux/pass82-hand-1-10.png`). Save `000239.log` (1,12) down, full HP, Field Orb 12, Salve 12, P49835; clean
 close. The leveldb save file lags plain steps by 30-60 s (seen again during the hand check).
+
+### Entry 80 - 0.76.298: Redraw pass 1 - ten flat sprites replaced by pre-drawn art
+
+BL-006 follow-up on art. Ten species whose code plans were the flattest on the roster (4-7 colours) were redrawn
+from their field notes as full-size art in `refrence/incoming/` and reduced with `scripts/art-intake.ts` into
+`src/game/art/generated/` and the generated index. Colour counts old -> new: Frostjaw 4 -> 12, Shellclaw 5 -> 14,
+Flurrend 5 -> 14, Chillcarapace 5 -> 14, Shoalfin 6 -> 14, Joulefang 6 -> 16, Cinderpup 7 -> 14, Pyrewolf 7 -> 14,
+Thundershrike 7 -> 18, Frostail 7 -> 14. `Thundershrike` leaves `SKIP_GENERATED`; all ten keys join
+`art.redraw.json`. `art:paths` now reads 60 pre-drawn, 95 plan, 57 hidden plans. Art only; no stat, move, encounter,
+save or layout change. The old-vs-new sheet is `shots/art/old-vs-new-redraw1.png`.
+
+The intake was run on the ten new drawings only (the fast decode path in a working copy, byte-identical to the
+script's decode) and their index rows merged into the committed table, so the other 82 generated sprites stay
+untouched. Frostjaw stopped at 12 colours; every other one landed at 14 or more. 38 species at 10 colours or fewer
+remain for redraw pass 2.
+
+**Tests:** tsc 0; `npm test` 0 (smoke 976; content 155 species / 84 families with 57 hidden plans; act 1691/1691;
+collision 10123 steps / 39 zones / 217 objects; gate parity 10; changelog 391 versions newest 0.76.298); build 0;
+`art:audit` 0; `art:pose` 0; `art:sheet` 0; `art:motion` 0 (worst 0.853 Spriglet vs Fluffin walk f0, 0 ink
+separated). `perf:budget` not run (frame budget, not art) and `package:win` not run (by request); the game was not
+launched and no desktop input was sent.
