@@ -1,3 +1,28 @@
+## [0.76.305] — Consistency review: all 151 sprites checked, eight weak sprites redrawn, reviewed roster sheet
+
+### Changed
+- **One review pass over every one of the 151 guide sprites** at game size (64 px) on grey, light and dark backgrounds and at 2–3x side by side in evolution lines: saturation and palette strength, real shading and form, line weight and outline, colour count, contrast on light/dark, silhouette at 1x, pose and fit with the rest of the roster. 143 of 151 were judged to hold up and were left untouched.
+- **Eight sprites failed the review and were redrawn** from their field notes, with new full-size art in `refrence/incoming/` via `art-intake` (old -> new rendered colours): Eelip 18 -> 18, Breezlet 18 -> 18, Pipwing 18 -> 18, Frostcub 18 -> 18, Chirpet 12 -> 14, Fernick 18 -> 18, Cobblet 18 -> 16, Creepcap 14 -> 14.
+  - **Eelip** was a flat sandy-beige eel with a thin outline, almost no shading and no electric cue; now a glossy turquoise-and-gold eel with coral-orange fins, looped round a rusty iron pipe with cyan-yellow lightning.
+  - **Breezlet** was a plain white wisp with a thin outline that nearly vanished on light backgrounds; now a turquoise-and-mint gust sprite with a feather tuft, pink cheeks, a swirl tail and little breeze puffs, in strong dark ink.
+  - **Pipwing** was a pale cream chick that did not carry its pebble and washed out next to Swoopclaw and Galecrest; now a russet-and-bronze downy hawk chick with teal shadows, a hooked gold beak and both feet on a big blue-grey river pebble.
+  - **Frostcub** was a nearly colourless white cub (7% saturation) drawn like a fox kit; now a round white polar-bear cub with bright sky-blue, cobalt and turquoise shadow shapes, a raised fishing-hook claw, breath fog, a fishing hole in aqua ice and a tiny orange fish.
+  - **Chirpet** was a washed lavender long-tailed bird with the fewest colours (12) and none of its note's "all gape and no neck"; now a round magenta-and-violet squab with a wide singing gape, raised stub wings, a stub tail, a crest, orange feet and a gold music note.
+  - **Fernick** was a near-black muddy cat at 40% value; now a bright emerald-and-lime fern-furred kit with chestnut face and paws, a tall golden-lime frond and strong ink, and it sits with Frondrake and Elderfrond.
+  - **Cobblet** was a pale, low-contrast blue-grey stack; now a warm golden-tan, cream and slate river-stone stack with emerald moss, big amber eyes, a tilted top stone, a stone foot mid-step and little effort splashes.
+  - **Creepcap** (the known pale item): its stalk was white and pale lavender at game size; now a warm golden-cream and apricot stalk with orange shading under the same crimson cap, cyan gills and gold rim.
+- **Five leftover code-surgery blocks removed from `nudgeOutline`** in `src/game/creatureArt.ts` (Pipwing, Chirpet, Fernick, Cobblet, Breezlet). They were made for the old sprites: Pipwing's wiped the whole grid and drew a code chick over the generated picture, and the other four cut away parts of the new drawing and added old-coloured shapes. `Pipwing` is added to `art.redraw.json` so its intake takes the new drawing's own hue (the other seven keys were already listed).
+- **Reviewed roster sheet:** `C:/work/review/redraw/all-151-reviewed.png` (copy in `shots/art/`): all 151 current sprites in guide order, one box per evolution line (83 lines), stages left to right, 128 px sprites with name, guide number and rendered colour count. **Before/after sheet of the eight changed sprites:** `C:/work/review/redraw/consistency-fixes.png` (copy in `shots/art/`). The written review is in `docs/consistency-review-0.76.305.md`.
+- Art only: no stat, move, encounter, price, prop, person, room, tile, save or layout change.
+
+### Checked
+- **Gates (one run):** tsc 0; `npm test` 0 (smoke 976; content 155 species (151 guide + 4 keepers) / 84 families; act 1691/1691; collision 10123 steps / 39 zones / 217 objects; gate parity 10; changelog 398 versions, newest 0.76.305); build 0 (7.05s); `art:audit` 0; `art:pose` 0; `art:sheet` 0; `art:motion` 0. No installer this pass; the game was not launched; `perf:budget` not run.
+- **`art:paths`:** `paths: 155 pre-drawn, 0 plan, 146 hidden plans (155 species checked)`.
+- **`art:audit`:** 155 species; silhouette median alone 0.292, worst Mossheart at 0.161 (info only; every species has ink); sprite colours min 12, median 16, max 18, 243 distinct sprite colours; people 137 of 137 and props 27 of 27 drawn, 0 off-palette.
+- **`art:motion`:** worst 0.884 Coalit vs Sablet (attack f0), 0 ink separated by animation.
+- **Roster sheet:** 83 evolution lines, 151 guide species; rendered colour counts min 12, median 17, max 18; none below 12.
+- **Intake (`scripts/art-intake.ts`, 1024x1024 -> 64x64, palette cap 14 or 18), raw colours / value gap:** Eelip 18/18, 116/255; Breezlet 15/18, 125/255; Pipwing 18/18, 189/255; Frostcub 15/18, 147/255; Chirpet 14/14, 163/255; Fernick 14/14, 126/255; Cobblet 16/18, 97/255; Creepcap 14/14, 134/255. No old mapping kept on the second run after `Pipwing` joined `art.redraw.json`.
+
 ## [0.76.304] — Redraw pass 7: the last seventeen code sprites replaced, all 105 redraws done, full roster sheet
 
 ### Changed

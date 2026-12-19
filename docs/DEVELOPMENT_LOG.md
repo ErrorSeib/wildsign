@@ -651,3 +651,34 @@ collision 10123 steps / 39 zones / 217 objects; gate parity 10; changelog 397 ve
 people 137 of 137, props 27 of 27, 0 off-palette); `art:pose` 0; `art:sheet` 0; `art:motion` 0 (worst 0.884 Coalit
 vs Sablet attack f0, 0 ink separated). `perf:budget` not run (not an art gate) and `package:win` not run (by
 request); the game was not launched and no desktop input was sent.
+### Entry 87 - 0.76.305: consistency review of all 151 sprites, eight redrawn
+
+One careful pass over every guide species' in-game sprite, the 105 redraws and the earlier generated ones judged
+by the same standard. Review sheets: all 151 at game size on grey, light and dark backgrounds; all 151 at 3x in
+83 evolution-line boxes; a shortlist sheet at 64 px on three backgrounds, 96 px box and 3x; plus per-sprite
+metrics (colours, ink share, saturation, value). 143 of 151 were judged to hold up and left untouched.
+
+Eight failed and were redrawn from their notes through `refrence/incoming/` and `art-intake`: Eelip (flat beige
+eel, 3% ink, no electric cue), Breezlet (plain white wisp, 3% ink), Pipwing (pale cream chick, 12% saturation,
+no pebble), Frostcub (7% saturation, fox-like not bear-like), Chirpet (washed lavender bird, 12 colours, off
+note), Fernick (near-black muddy cat, 40% value), Cobblet (pale low-contrast stack) and Creepcap (pale white
+stalk, the known item). Rendered colours old -> new: Eelip 18 -> 18, Breezlet 18 -> 18, Pipwing 18 -> 18,
+Frostcub 18 -> 18, Chirpet 12 -> 14, Fernick 18 -> 18, Cobblet 18 -> 16, Creepcap 14 -> 14.
+
+The fixes found five leftover code-surgery blocks in `nudgeOutline` written for the old drawings: Pipwing's
+cleared the grid and drew a code chick over the generated picture, and Chirpet, Fernick, Cobblet and Breezlet
+cut away parts of the new drawings and added old-coloured shapes. All five were removed. `Pipwing` was added to
+`art.redraw.json` because its intake first kept the old colour mapping. The light pass was left unchanged.
+
+Sheets: `C:/work/review/redraw/all-151-reviewed.png` (copy in `shots/art/`) and
+`C:/work/review/redraw/consistency-fixes.png` (copy in `shots/art/`). The written review is
+`docs/consistency-review-0.76.305.md`. The 105 redraws and the consistency review are done; the next job can be
+a fresh desktop build for the user.
+
+**Tests:** tsc 0; `npm test` 0 (smoke 976; content 155 species / 84 families with 146 hidden plans; act 1691/1691;
+collision 10123 steps / 39 zones / 217 objects; gate parity 10; changelog 398 versions newest 0.76.305); build 0
+(7.05s); `art:audit` 0 (silhouette median 0.292, worst Mossheart 0.161; sprite colours min 12, median 16, max 18;
+people 137 of 137, props 27 of 27, 0 off-palette); `art:paths` 155 pre-drawn, 0 plan, 146 hidden plans;
+`art:pose` 0; `art:sheet` 0; `art:motion` 0 (worst 0.884 Coalit vs Sablet attack f0, 0 ink separated).
+`perf:budget` not run (not an art gate) and `package:win` not run (by request); the game was not launched and no
+desktop input was sent.

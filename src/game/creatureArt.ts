@@ -16322,63 +16322,6 @@ function nudgeOutline(name: string, g: Grid): void {
     return pts;
   };
   const paint = (pts: [number, number][], c: string): void => { for (const [x, y] of pts) if (x >= 0 && x < W && y >= 0 && y < H && g[y][x]) g[y][x] = c; };
-  if (name === 'Pipwing') {
-    // 0.76.272: "A downy chick that carries a pebble bigger than its head. It has not decided whether the
-    // pebble is a tool or a friend." The old sprite was a round egg (70 x 70) that shared its outline with
-    // Glacierine. It is redrawn as a bird: round head with a gold beak, two big eyes, one raised white wing
-    // feather behind the head pointing up-right, a fan of three tail feathers sweeping out to the left, two
-    // grey legs with toes, and the grey pebble held at its chest. All colours are from the old sprite.
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) g[y][x] = null;
-    // The tail fan: white on top, cream in the middle, tan below, one ink outline around the union.
-    const f0 = brush([[36, 62, 6], [32, 57, 6], [28, 52, 6], [24, 47, 5.8], [20, 43, 5.4], [16, 39, 4.8], [12, 36, 4], [8, 33, 3], [5, 31, 1.8]]);
-    const f1 = brush([[36, 70, 6.4], [31, 68, 6.4], [26, 66, 6.2], [21, 64, 6], [16, 62, 5.6], [11, 60, 5], [7, 57, 4.2], [4, 54, 3], [2, 52, 1.8]]);
-    const f2 = brush([[36, 78, 6], [31, 80, 6], [26, 82, 6], [21, 83, 5.8], [16, 83, 5.4], [11, 83, 4.8], [8, 82, 4], [5, 79, 3], [3, 76, 2]]);
-    const k0 = new Set<number>(f0.map(([x, y]) => y * W + x));
-    const fan = new Map<number, [number, number, number]>();
-    for (const [layer, pts] of [[0, f0], [1, f1], [2, f2]] as [number, [number, number][]][]) for (const [x, y] of pts) { const k = y * W + x; if (!fan.has(k)) fan.set(k, [x, y, layer]); }
-    addPart([...fan.values()].map(([x, y]) => [x, y] as [number, number]), '#f3eed7', '#414040');
-    for (const [x, y, layer] of fan.values()) { if (layer === 0) g[y][x] = '#ffffff'; else if (layer === 1) g[y][x] = '#f3eed7'; else g[y][x] = '#b8b293'; }
-    for (const [x, y, layer] of fan.values()) {
-      if (layer === 1 && !k0.has(y * W + x) && (k0.has((y - 1) * W + x) || k0.has(y * W + x - 1) || k0.has((y + 1) * W + x))) g[y][x] = '#a89c78';
-    }
-    // Feet: two dark legs with three toes each, under the body.
-    for (const lx of [39, 56]) {
-      addPart(polyPts([[lx, 78], [lx + 4, 78], [lx + 4, 88], [lx, 88]]), '#414040', '#1c192e');
-      addPart(polyPts([[lx - 4, 87], [lx + 7, 87], [lx + 7, 90], [lx - 4, 90]]), '#414040', '#1c192e');
-    }
-    // 0.76.273: the raised wing was one long thin feather behind the head, so at 1x it read as a plume
-    // growing out of the skull. It is now a broad wing beside the head: a short blade off the left shoulder
-    // with three notched feather tips, so the bird reads as head and beak right, wing up-left, tail below.
-    addPart(brush([[47, 60, 7.5], [43, 53, 7.5], [39, 46, 7], [35, 39, 6.6], [32, 33, 6], [30, 28, 5.4]]), '#ffffff', '#414040');
-    addPart(polyPts([[25, 30], [27, 17], [31, 27]]), '#ffffff', '#414040');
-    addPart(polyPts([[30, 26], [34, 13], [37, 24]]), '#ffffff', '#414040');
-    addPart(polyPts([[35, 23], [41, 12], [42, 22]]), '#ffffff', '#414040');
-    paint(discPts(37, 42, 4, 9), '#f3eed7');
-    paint(discPts(43, 52, 3, 6), '#c3e7ea');
-    // Body: a plump egg under the head.
-    addPart(discPts(49, 64, 23, 17), '#f3eed7', '#414040');
-    paint(discPts(44, 58, 15, 10), '#ffffff');
-    paint(discPts(53, 78, 17, 4), '#b8b293');
-    paint(discPts(39, 74, 6, 4), '#e1db9d');
-    // Head: a round head overlapping the body's top right.
-    addPart(discPts(60, 36, 19, 16.5), '#f3eed7', '#414040');
-    paint(discPts(55, 29, 13, 9), '#ffffff');
-    paint(discPts(70, 48, 9, 4), '#b8b293');
-    // Eyes: two big dark eyes with a white glint.
-    addPart(discPts(52, 37, 5, 5.5), '#1e1e1f', '#1e1e1f');
-    addPart(discPts(67, 36, 5, 5.5), '#1e1e1f', '#1e1e1f');
-    paint(discPts(50, 34, 1.5, 1.5), '#ffffff');
-    paint(discPts(65, 33, 1.5, 1.5), '#ffffff');
-    // Beak: a small gold beak pointing right.
-    addPart(polyPts([[77, 33], [89, 38], [77, 41]]), '#e4c17e', '#414040');
-    addPart(polyPts([[77, 42], [85, 44], [77, 47]]), '#e7cc9b', '#414040');
-    // The pebble: a grey stone bigger than the head, held against the chest.
-    addPart(discPts(33, 66, 14, 12), '#6e7f96', '#414040');
-    paint(discPts(33, 68, 11, 10), '#6e7f96');
-    paint(discPts(29, 60, 7, 4), '#d4d39a');
-    paint(discPts(36, 74, 8, 4), '#5f5f5e');
-    paint(discPts(27, 63, 1.8, 1.8), '#ffffff');
-  }
   // 0.76.273: after a cut, put the sprite's ink back on the new edge, so a cut shape still has an outline.
   const rimEdge = (ink: string): void => {
     const edge: [number, number][] = [];
@@ -16388,20 +16331,6 @@ function nudgeOutline(name: string, g: Grid): void {
     }
     for (const [x, y] of edge) g[y][x] = ink;
   };
-  if (name === 'Chirpet') {
-    // 0.76.273: "A stub-tailed squab no bigger than a fist, all gape and no neck. Sings at the ceiling."
-    // The generated sprite was a wide round mass with a head bump, and it shared its outline with Kindlet.
-    // The upper-left shoulder is cut away so the body is small and low; a thin neck is drawn up to the head;
-    // the beak is opened wide and points at the ceiling; a stub tail is added at the back.
-    for (let y = 0; y < 52; y++) for (let x = 0; x < 66; x++) g[y][x] = null;
-    addPart(polyPts([[64, 54], [70, 54], [72, 40], [66, 40]]), '#ecd4e0', '#050408');
-    addPart(polyPts([[70, 26], [76, 4], [79, 5], [75, 26]]), '#721d66', '#050408');
-    addPart(polyPts([[76, 28], [91, 12], [93, 16], [79, 30]]), '#721d66', '#050408');
-    addPart(polyPts([[73, 25], [77, 7], [88, 15], [79, 28]]), '#32193d', '#32193d');
-    addPart(polyPts([[8, 58], [24, 52], [22, 60]]), '#721d66', '#050408');
-    addPart(polyPts([[10, 64], [26, 62], [22, 68]]), '#721d66', '#050408');
-    rimEdge('#050408');
-  }
   if (name === 'Kindlet') {
     // 0.76.273: "A kindling-brown kit with a bell of green flame in its throat." The generated sprite was a
     // wide round mass with a head bump, and it shared its outline with Chirpet. The upper-left shoulder is
@@ -16419,19 +16348,6 @@ function nudgeOutline(name: string, g: Grid): void {
     addPart(polyPts([[59, 67], [81, 67], [82, 69], [58, 69]]), '#ffffff', '#050408');
     addPart(discPts(70, 77, 4, 4), '#3f3b28', '#050408');
     rimEdge('#050408');
-  }
-  if (name === 'Fernick') {
-    // 0.76.273: "A fern-furred kit the size of a cat, its first frond still curled tight. Unrolls it at
-    // dawn and closes it again at noon." The generated sprite was a tall round mass, and it shared its
-    // outline with Duskwisp. The left shoulder is cut away and the first frond is unrolled: a tall stalk
-    // with leaflets rises off the back, so the silhouette is a low kit under a tall fern.
-    for (let y = 0; y < 36; y++) for (let x = 0; x < 26; x++) g[y][x] = null;
-    addPart(brush([[42, 46, 5], [38, 37, 4.6], [34, 28, 4.2], [31, 19, 3.6], [29, 11, 3], [28, 3, 2.2]]), '#466326', '#1c192e');
-    for (const [lx, ly, dx] of [[39, 36, -9], [35, 27, -9], [32, 18, -8], [30, 10, -7], [33, 33, 8], [30, 24, 8]] as [number, number, number][]) {
-      addPart(polyPts([[lx, ly], [lx + dx, ly - 6], [lx + 2, ly + 3]]), '#466326', '#1c192e');
-    }
-    paint(discPts(33, 26, 2, 10), '#a2a1a1');
-    rimEdge('#1c192e');
   }
   if (name === 'Duskwisp') {
     // 0.76.273: "A shadow that stayed behind after its owner left. It follows the warmest thing in the
@@ -16453,17 +16369,6 @@ function nudgeOutline(name: string, g: Grid): void {
     addPart(polyPts([[66, 42], [70, 14], [74, 16], [72, 44]]), '#bfc773', '#202039');
     addPart(polyPts([[4, 52], [16, 46], [18, 54], [8, 60]]), '#e1db9d', '#202039');
     addPart(polyPts([[88, 58], [93, 50], [93, 62], [86, 66]]), '#e1db9d', '#202039');
-  }
-  if (name === 'Cobblet') {
-    // 0.76.273: "A stack of river stones that has learned to walk but not to stop." The stack was a tall
-    // column that shared its outline with Rootling. One stone now leans out of the stack to the right and a
-    // loose stone has tumbled off at the left, so the outline is a leaning stack, not a column.
-    for (let y = 0; y < 38; y++) for (let x = 0; x < 52; x++) g[y][x] = null;
-    addPart(discPts(62, 28, 15, 11), '#6e7f96', '#050408');
-    paint(discPts(65, 24, 9, 5), '#cac8b0');
-    addPart(discPts(16, 84, 7, 5), '#576179', '#050408');
-    paint(discPts(15, 82, 4, 2), '#cac8b0');
-    rimEdge('#050408');
   }
   if (name === 'Acorny') {
     // 0.76.273: "A knee-high sapling on two legs with a hollow belly and a stolen acorn rattling in it."
@@ -16601,34 +16506,6 @@ function nudgeOutline(name: string, g: Grid): void {
         if (sx + dx >= 0 && sx + dx < W && sy + dy >= 0 && sy + dy < H) g[sy + dy][sx + dx] = '#e1d34d';
       }
     }
-  }
-  if (name === 'Breezlet') {
-    // 0.76.271: "Only ever seen out of the corner of your eye." A slim upright wisp with a clear tail and no ear
-    // or wing shape: the cloud-pup's floppy ears and side fluff are cut to a narrow column around the face
-    // (spine x 45), the cut edges take an ink rim, and a comet tail swings out to the right from the lower
-    // back in the sprite's own white and cream.
-    const cxB = 45;
-    const hwAt = (y: number): number => {
-      const t = y - 8;
-      if (t < 5) return 5 + t * 2;
-      if (t < 20) return 15;
-      if (t < 48) return 16;
-      if (t < 62) return 16 - Math.round((t - 48) * 0.4);
-      if (t < 76) return 10 - Math.round((t - 62) * 0.35);
-      return Math.max(1, 5 - Math.round((t - 76) * 0.4));
-    };
-    for (let y = 8; y <= 92; y++) {
-      const hw = hwAt(y);
-      for (let x = 0; x < W; x++) if (g[y]?.[x] && Math.abs(x - cxB) > hw) g[y][x] = null;
-      if (y >= 16) {
-        const l = Math.round(cxB - hw);
-        const r = Math.round(cxB + hw);
-        if (g[y]?.[l] && l > 0 && !g[y][l - 1]) g[y][l] = INK;
-        if (g[y]?.[r] && r < W - 1 && !g[y][r + 1]) g[y][r] = INK;
-      }
-    }
-    addPart(brush([[cxB + 5, 76, 5.5], [cxB + 11, 81, 5.5], [cxB + 18, 83, 5], [cxB + 25, 81, 4], [cxB + 32, 77, 3], [cxB + 38, 71, 2], [cxB + 41, 64, 1]]), '#f3eed7');
-    addPart(brush([[cxB + 8, 79, 2.4], [cxB + 15, 83, 2.4], [cxB + 22, 81.5, 2], [cxB + 29, 78, 1.6], [cxB + 35, 74, 1.4], [cxB + 39, 69, 1]]), '#ffffff', '#f3eed7');
   }
   if (name === 'Spriglet') {
     // 0.76.271: "A knee-high seed standing on its two split root-halves, the coat split down its back with the

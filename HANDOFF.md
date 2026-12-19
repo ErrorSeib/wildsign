@@ -1,5 +1,25 @@
 # Handoff
 
+## Consistency review — 0.76.305 (art only; no package, no game launch, no hand-play change)
+
+- **Reviewed:** all 151 guide sprites at 1x (64 px) on grey, light and dark backgrounds and at 3x in their
+  evolution lines. 143 held up and were left untouched. Eight failed and were redrawn from their notes through
+  `refrence/incoming/` and `art-intake`: Eelip 18→18 (flat beige eel), Breezlet 18→18 (plain white wisp),
+  Pipwing 18→18 (pale chick, no pebble), Frostcub 18→18 (7% saturation, fox-like), Chirpet 12→14 (washed bird),
+  Fernick 18→18 (near-black muddy cat), Cobblet 18→16 (pale low-contrast stack), Creepcap 14→14 (pale white
+  stalk, the known item).
+- **Code:** five leftover `nudgeOutline` surgery blocks for the old drawings removed (Pipwing, Chirpet, Fernick,
+  Cobblet, Breezlet); `pipwing` added to `art.redraw.json` so its intake takes the new hue. Light pass unchanged.
+- **Sheets:** `C:/work/review/redraw/all-151-reviewed.png` (all 151, 83 lines, 128 px, name + number + colours)
+  and `C:/work/review/redraw/consistency-fixes.png` (the eight changed, old vs new); copies in `shots/art/`.
+  Report: `docs/consistency-review-0.76.305.md`.
+- **Gates:** tsc 0; `npm test` 0 (smoke 976; content 155 species / 84 families, 146 hidden plans; changelog 398
+  versions newest 0.76.305); build 0; `art:audit` 0 (sprite colours min 12, median 16, max 18; silhouette median
+  0.292, worst Mossheart 0.161, info only); `art:pose` 0; `art:sheet` 0; `art:motion` 0 (worst 0.884 Coalit vs
+  Sablet attack f0, 0 ink separated). `perf:budget` not run (not an art gate); no installer, game not launched.
+  Baseline: 0.76.305.
+- **Next job:** the 105 redraws and the all-151 consistency review are done. No art batch is queued; the next
+  job can be a fresh desktop build for the user (`package:win`).
 ## Redraw pass 7 — 0.76.304 (art only; no package, no game launch, no hand-play change)
 
 - **Changed:** the last seventeen code sprites now draw new pre-drawn art from `refrence/incoming/` via `art-intake`:
