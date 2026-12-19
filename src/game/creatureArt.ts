@@ -16169,8 +16169,9 @@ export const SKIP_GENERATED = new Set([
   // 0.76.298: Thundershrike's new pre-drawn art lands, so its code plan no longer runs and the name comes
   // off this list.
   // 0.76.300: Hollowling and Icikle's new pre-drawn art lands, so they come off this list too.
+  // 0.76.301: Grimlet's new pre-drawn art lands, so it comes off this list.
   'Dimmoth', 'Nocturne',
-  'Shadeling', 'Veilpup', 'Grimlet',
+  'Shadeling', 'Veilpup',
   'Snowlet', 'Permafrost',
   'Basaltine', 'Monolith', 'Obsidrake', 'Scoria',
   'Creepcap', 'Thistlewick', 'Boughbeast', 'Hearthbug', 'Cindertail',
@@ -16185,13 +16186,14 @@ export const SKIP_GENERATED = new Set([
   // 0.76.299: Gulpip's new pre-drawn art lands, so it comes off this list.
   'Snowveil',
   // 0.76.183: the four dark species whose faults are named in the brief are drawn in code now.
-  'Shadeling', 'Sablet', 'Grimlet', 'Nocturne', 'Pebblit',
+  // 0.76.301: Grimlet's new pre-drawn art lands, so it comes off this list.
+  'Shadeling', 'Sablet', 'Nocturne', 'Pebblit',
   // 0.76.184: Marlbug led the worst pair with Duskwisp at 0.894. Its plan carries the face now.
-  'Marlbug',
+  // 0.76.301: Marlbug's new pre-drawn art lands, so it comes off this list.
   // 0.76.184: the fresh look. Both had a face made of blocks; the plans carry the family face now.
   'Dimmoth', 'Veilpup',
   // 0.76.185: Hush had a face of red dashes in a black void. Its new plan draws the mask and the face.
-  'Hush',
+  // 0.76.301: Hush's new pre-drawn art lands, so it comes off this list.
   // 0.76.185: the next fresh look. The family face replaces two bare eye spots in each.
   'Umbrawraith',
   // 0.76.186: Ashwarden had two dots and no mouth. Its plan draws the family face.

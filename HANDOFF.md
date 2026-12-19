@@ -1,5 +1,19 @@
 # Handoff
 
+## Redraw pass 4 — 0.76.301 (art only; no package, no game launch, no hand-play change)
+
+- **Changed:** sixteen more code sprites now draw new pre-drawn art from `refrence/incoming/` via `art-intake`:
+  Cragjaw 10→14, Cobbleknight 10→14, Flintlance 10→14, Marlbug 10→15, Sandwrithe 10→14, Iciknight 10→14,
+  Grimlet 10→18, Hush 10→14 (last 10-colour species), then the next eight lowest old counts, all 11-colour in
+  roster order: Frondrake 11→14, Stalkthorn 11→14, Skatide 11→14, Skyswoop 11→14, Tempestrel 11→14,
+  Songstorm 11→14, Galecrest 11→14, Driftwing 11→13. Grimlet, Marlbug and Hush leave `SKIP_GENERATED`; all
+  sixteen keys are in `art.redraw.json`. `art:paths`: 106 pre-drawn, 49 plan, 100 hidden plans.
+- **Sheets:** `C:/work/review/redraw/old-vs-new-redraw1..4.png` (copies in `shots/art/`).
+- **Gates:** tsc 0; `npm test` 0 (smoke 976; changelog 394 versions newest 0.76.301); build 0; `art:audit` 0;
+  `art:pose` 0; `art:sheet` 0; `art:motion` 0. `perf:budget` not run (not an art gate); no installer, game not
+  launched. Baseline: 0.76.301.
+- **Next redraw pass:** 49 of the 105 old code-art species remain (56 done: 10 + 14 + 16 + 16): eleven more at
+  11 colours, then the 12–18 colour group (Briarwold 16, Thistlevine 17, Mossheart 18 and others).
 ## Redraw pass 3 — 0.76.300 (art only; no package, no game launch, no hand-play change)
 
 - **Changed:** sixteen more flat code sprites now draw new pre-drawn art from `refrence/incoming/` via

@@ -531,3 +531,31 @@ collision 10123 steps / 39 zones / 217 objects; gate parity 10; changelog 393 ve
 `art:audit` 0; `art:pose` 0; `art:sheet` 0; `art:motion` 0 (worst 0.853 Spriglet vs Fluffin walk f0, 0 ink
 separated). `perf:budget` not run (not an art gate) and `package:win` not run (by request); the game was not
 launched and no desktop input was sent.
+
+### Entry 83 - 0.76.301: Redraw pass 4 - sixteen more code sprites replaced by pre-drawn art
+
+Continues the BL-006 art follow-up after passes 1-3 (9e0db3f, d5355f3, b3d2194). Sixteen species were redrawn as full
+new drawings (new pose or build where the old sprite was weak) from their field notes and designs, full-size art in
+`refrence/incoming/` reduced with `scripts/art-intake.ts` into `src/game/art/generated/` and the generated index. The
+first eight are the last 10-colour species: Cragjaw 10 -> 14, Cobbleknight 10 -> 14, Flintlance 10 -> 14, Marlbug
+10 -> 15, Sandwrithe 10 -> 14, Iciknight 10 -> 14, Grimlet 10 -> 18, Hush 10 -> 14. The other eight are the next
+lowest old colour counts, counted from the old code sprites: the 11-colour group, tie broken by roster order:
+Frondrake 11 -> 14, Stalkthorn 11 -> 14, Skatide 11 -> 14, Skyswoop 11 -> 14, Tempestrel 11 -> 14, Songstorm 11 -> 14,
+Galecrest 11 -> 14, Driftwing 11 -> 13. Eleven more 11-colour code-art species remain (Slagmaw, Scoria, Pebblit,
+Titanslate, Obsidrake, Batticlaw, Permafrost, Shadeling, Veilpup, Monolith, Wildsign), then the 12-18 colour group
+(Timberlord, Brinemaw, Marshwake, Warblewing, Magmafang, Bedrockon, Marlcarapace, Hollowmaw, Sunder, and the Verdant
+line Briarwold 16, Oakenby 16, Thistlevine 17, Mossheart 18 and others; Acorny was already pre-drawn).
+
+`Grimlet`, `Marlbug` and `Hush` leave `SKIP_GENERATED`; all sixteen keys join `art.redraw.json`. `art:paths` now reads
+106 pre-drawn, 49 plan, 100 hidden plans. Art only; no stat, move, encounter, save or layout change. The old-vs-new
+sheet is `C:/work/review/redraw/old-vs-new-redraw4.png` (copy in `shots/art/`).
+
+The intake ran on the sixteen new drawings only and their rows were merged into the committed table (131 keys).
+`grimlet.png` and `marlbug.png` had old skipped pictures and now carry the new drawings. Every new sprite is 13
+colours or more. Passes 1-4 cover 56 of the 105 code-art species; 49 remain.
+
+**Tests:** tsc 0; `npm test` 0 (smoke 976; content 155 species / 84 families with 100 hidden plans; act 1691/1691;
+collision 10123 steps / 39 zones / 217 objects; gate parity 10; changelog 394 versions newest 0.76.301); build 0;
+`art:audit` 0 (silhouette median 0.333, worst Frostjaw vs Hollowling 0.207); `art:pose` 0; `art:sheet` 0; `art:motion`
+0 (worst 0.853 Spriglet vs Fluffin walk f0, 0 ink separated). `perf:budget` not run (not an art gate) and
+`package:win` not run (by request); the game was not launched and no desktop input was sent.

@@ -1,3 +1,38 @@
+## [0.76.301] — Redraw pass 4: sixteen more code sprites replaced by pre-drawn art
+
+### Changed
+- **Sixteen more creatures now draw new pre-drawn art instead of their code plans:** the last eight 10-colour
+  species — Cragjaw, Cobbleknight, Flintlance, Marlbug, Sandwrithe, Iciknight, Grimlet and Hush — and the next eight
+  lowest old colour counts at 11 colours: Frondrake, Stalkthorn, Skatide, Skyswoop, Tempestrel, Songstorm, Galecrest
+  and Driftwing. Each is a full new drawing (new pose and build where the old sprite was weak) from its field note
+  and design, with full-size art in `refrence/incoming/`, reduced by `scripts/art-intake.ts` into
+  `src/game/art/generated/` and the generated index. Colour counts old -> new: Cragjaw 10 -> 14, Cobbleknight 10 -> 14,
+  Flintlance 10 -> 14, Marlbug 10 -> 15, Sandwrithe 10 -> 14, Iciknight 10 -> 14, Grimlet 10 -> 18, Hush 10 -> 14,
+  Frondrake 11 -> 14, Stalkthorn 11 -> 14, Skatide 11 -> 14, Skyswoop 11 -> 14, Tempestrel 11 -> 14, Songstorm 11 -> 14,
+  Galecrest 11 -> 14, Driftwing 11 -> 13. Art only: no stat, move, encounter, price, prop, person, room, tile, save or
+  layout change.
+- **What each drawing shows.** Cragjaw is a hunched rock boar with a plough-wedge jaw of layered sandstone and slate;
+  Cobbleknight is a straight dry-stone wall golem with a dark head recess, yellow eyes, a mossy flowered shoulder and
+  purple gloom mist; Flintlance is a lean flint warrior mid-step with long crossed blade forearms, a crimson cape and
+  gold sparks; Marlbug is a chalk-white clay grub under wet blue-slate, terracotta and moss plates with a teal puddle;
+  Sandwrithe is a braided sandstone-and-slate serpent with turquoise-striped back pouring up out of a cracked flagstone;
+  Iciknight is a tall cobalt ice knight with an oversized crooked helm, a raised meltwater sword and a violet cape;
+  Grimlet is a violet hooded imp on a stack of books reading the last page of a red book; Hush is a tall floating indigo
+  coat with a bone-white mask and rings of quiet rippling outward; Frondrake is a green fern drake with tall fronds down
+  its spine; Stalkthorn is a thin stilt-legged pod creature with a shut thorn jaw and leaf crest; Skatide is a beached
+  sand skate holding coral sail wings upright; Skyswoop is a diving navy-and-rust falcon with half-folded blade primaries;
+  Tempestrel is a wide-winged storm bird with bright white-rimed teal feathers and magenta lightning; Songstorm is a tall
+  navy-and-gold heron singing with raised plumes and lightning; Galecrest is a bronze-and-scarlet eagle on a mossy crag
+  with a crest of five cobalt slate shards; Driftwing is a floating jelly with a pale sail bell, orange sail fin and
+  glowing-tipped tendrils.
+- **Dispatch and intake lists:** `Grimlet`, `Marlbug` and `Hush` are removed from `SKIP_GENERATED` in
+  `src/game/creatureArt.ts`; all sixteen keys are added to `art.redraw.json`.
+- **Before/after sheet:** `C:/work/review/redraw/old-vs-new-redraw4.png` (copy in `shots/art/`).
+
+### Checked
+- **Gates:** tsc 0; `npm test` 0; build 0; `art:audit` 0; `art:pose` 0; `art:sheet` 0; `art:motion` 0. No installer
+  this pass; the game was not launched; `perf:budget` not run.
+
 ## [0.76.300] — Redraw pass 3: sixteen more flat code sprites replaced by pre-drawn art
 
 ### Changed
