@@ -16164,44 +16164,9 @@ function shadelingHero(ctx: Ctx): void {
 }
 
 export const SKIP_GENERATED = new Set([
-  // 0.76.300: Voltmane and Arcwyrm's new pre-drawn art lands, so they come off this list.
-  'Capacitoad', 'Dynamo',
-  // 0.76.298: Thundershrike's new pre-drawn art lands, so its code plan no longer runs and the name comes
-  // off this list.
-  // 0.76.300: Hollowling and Icikle's new pre-drawn art lands, so they come off this list too.
-  // 0.76.301: Grimlet's new pre-drawn art lands, so it comes off this list.
-  // 0.76.302: Shadeling, Veilpup, Permafrost, Monolith, Obsidrake, Scoria and Thistlewick's new pre-drawn art
-  // lands, so they come off this list.
-  'Dimmoth', 'Nocturne',
-  'Snowlet',
-  'Basaltine',
-  'Creepcap', 'Boughbeast', 'Hearthbug', 'Cindertail',
-
-  // 0.76.177: Pylonlet's generated sprite is a brick wall, not the small pillar the field note asks
-  // for; its code plan draws the pillar, so the generated sprite is skipped here.
-  'Pylonlet',
-  // 0.76.179: Nightwarden's pre-drawn art is a dark mass with no readable face. Its code plan draws the
-  // tall coat, the lantern seam and the shadow eyes the field note asks for.
-  'Nightwarden',
-  // 0.76.183: hand-drawn code art is the goal. Snowveil is drawn by its plan.
-  // 0.76.299: Gulpip's new pre-drawn art lands, so it comes off this list.
-  'Snowveil',
-  // 0.76.183: the four dark species whose faults are named in the brief are drawn in code now.
-  // 0.76.301: Grimlet's new pre-drawn art lands, so it comes off this list.
-  'Sablet', 'Nocturne',
-  // 0.76.184: Marlbug led the worst pair with Duskwisp at 0.894. Its plan carries the face now.
-  // 0.76.301: Marlbug's new pre-drawn art lands, so it comes off this list.
-  // 0.76.184: the fresh look. Both had a face made of blocks; the plans carry the family face now.
-  'Dimmoth',
-  // 0.76.185: Hush had a face of red dashes in a black void. Its new plan draws the mask and the face.
-  // 0.76.301: Hush's new pre-drawn art lands, so it comes off this list.
-  // 0.76.185: the next fresh look. The family face replaces two bare eye spots in each.
-  'Umbrawraith',
-  // 0.76.186: Ashwarden had two dots and no mouth. Its plan draws the family face.
-  // 0.76.299: Ashwarden's new pre-drawn art lands, so it comes off this list.
-  // 0.76.187: Flintlet had two dots for eyes. Its plan draws the family face.
-  // 0.76.189: Gritling's plan now carries the pre-drawn value structure, so it is forced here.
-  'Flintlet', 'Gritling',
+  // 0.76.303: the skipped low-count species all have new pre-drawn art now, so only these three remain, and only
+  // until their own redraw pass.
+  'Creepcap', 'Boughbeast', 'Hearthbug',
 ]);
 
 /*

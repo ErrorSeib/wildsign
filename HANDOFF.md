@@ -1,5 +1,22 @@
 # Handoff
 
+## Redraw pass 6 — 0.76.303 (art only; no package, no game launch, no hand-play change)
+
+- **Changed:** sixteen more code sprites now draw new pre-drawn art from `refrence/incoming/` via `art-intake`:
+  Snowlet 6→18, Snowveil 7→15, Gritling 8→18, Pylonlet 8→15, Nocturne 8→18, Nightwarden 8→18, Cindertail 9→18,
+  Flintlet 9→18, Capacitoad 9→16, Dynamo 9→18, Dimmoth 9→18, Sablet 9→14, Umbrawraith 9→18, Basaltine 10→18 (the
+  skipped low-count species), then Magmafang 12→18 and Bedrockon 12→14 (next lowest, roster order). All sixteen
+  leave `SKIP_GENERATED`, which now holds only `Creepcap`, `Boughbeast` and `Hearthbug`; all sixteen keys are in
+  `art.redraw.json`. `art:paths`: 138 pre-drawn, 17 plan, 131 hidden plans.
+- **Sheets:** `C:/work/review/redraw/old-vs-new-redraw1..6.png` (copies in `shots/art/`).
+- **Gates:** tsc 0; `npm test` 0 (smoke 976; changelog 396 versions newest 0.76.303); build 0; `art:audit` 0
+  (sprite colours min 12, median 17, max 18); `art:pose` 0; `art:sheet` 0; `art:motion` 0 (worst 0.884 Coalit vs
+  Sablet attack f0, 0 ink separated). `perf:budget` not run (not an art gate); no installer, game not launched.
+  Baseline: 0.76.303.
+- **Next redraw pass:** 17 of the 105 old code-art species remain (88 done): Marlcarapace, Hollowmaw, Sunder (12),
+  Rootgrave, Creepcap, Boughbeast, Swoopclaw, Hearthbug, Coilfang (13), Elderfrond, Petalash (14), Loamling,
+  Mawtide (15), Briarwold, Oakenby (16), Thistlevine (17), Mossheart (18). The user asked for one final consistency
+  review of all 151 after the last batch.
 ## Redraw pass 5 — 0.76.302 (art only; no package, no game launch, no hand-play change)
 
 - **Changed:** sixteen more code sprites now draw new pre-drawn art from `refrence/incoming/` via `art-intake`:

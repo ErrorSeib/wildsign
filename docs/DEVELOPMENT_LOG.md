@@ -590,3 +590,34 @@ collision 10123 steps / 39 zones / 217 objects; gate parity 10; changelog 395 ve
 `art:audit` 0 (silhouette median 0.326, worst Cobbleknight 0.178); `art:pose` 0; `art:sheet` 0; `art:motion` 0
 (worst 0.853 Spriglet vs Fluffin walk f0, 0 ink separated). `perf:budget` not run (not an art gate) and `package:win`
 not run (by request); the game was not launched and no desktop input was sent.
+
+### Entry 85 - 0.76.303: Redraw pass 6 - the skipped low-count code sprites replaced by pre-drawn art
+
+Continues the BL-006 art follow-up after passes 1-5 (9e0db3f, d5355f3, b3d2194, 9448922, bc76392). Sixteen species
+were redrawn as full new drawings from their field notes and designs, full-size art in `refrence/incoming/` reduced
+with `scripts/art-intake.ts` into `src/game/art/generated/` and the generated index. The first fourteen are the
+skipped low-count species (6-10 colours): Snowlet 6 -> 18, Snowveil 7 -> 15, Gritling 8 -> 18, Pylonlet 8 -> 15,
+Nocturne 8 -> 18, Nightwarden 8 -> 18, Cindertail 9 -> 18, Flintlet 9 -> 18, Capacitoad 9 -> 16, Dynamo 9 -> 18,
+Dimmoth 9 -> 18, Sablet 9 -> 14, Umbrawraith 9 -> 18, Basaltine 10 -> 18. The next two are the lowest old counts
+after those, both 12 colours, in roster order: Magmafang 12 -> 18 (id 73) and Bedrockon 12 -> 14 (id 93). Every
+sprite reads 14 colours or more on the rendered grid. Magmafang shares Slagmaw's slag palette and plating as its
+stage-three form; Bedrockon shares Gritling's warm shale, ember seams and oversized fists.
+
+The skipped low-count species all leave `SKIP_GENERATED`; it now holds only `Creepcap`, `Boughbeast` and `Hearthbug`,
+whose code plans still draw them until their own pass. All sixteen keys join `art.redraw.json`. `art:paths` now reads
+138 pre-drawn, 17 plan, 131 hidden plans. Art only; no stat, move, encounter, save or layout change. The old-vs-new
+sheet is `C:/work/review/redraw/old-vs-new-redraw6.png` (copy in `shots/art/`).
+
+The intake ran on the sixteen new drawings only and their rows were merged into the committed table (141 keys).
+Fourteen of them had old skipped pictures and now carry the new drawings. Cindertail, Flintlet, Dynamo and Dimmoth
+read 18 colours on the rendered grid after their outline nudge, Pylonlet 15. Passes 1-6 cover 88 of the 105
+code-art species; 17 remain: Marlcarapace, Hollowmaw, Sunder (12), Rootgrave, Creepcap, Boughbeast, Swoopclaw,
+Hearthbug, Coilfang (13), Elderfrond, Petalash (14), Loamling, Mawtide (15), Briarwold, Oakenby (16), Thistlevine (17),
+Mossheart (18).
+
+**Tests:** tsc 0; `npm test` 0 (smoke 976; content 155 species / 84 families with 131 hidden plans; act 1691/1691;
+collision 10123 steps / 39 zones / 217 objects; gate parity 10; changelog 396 versions newest 0.76.303); build 0;
+`art:audit` 0 (silhouette median 0.316, worst Pyrelord 0.172; sprite colours min 12, median 17, max 18); `art:pose` 0;
+`art:sheet` 0; `art:motion` 0 (worst 0.884 Coalit vs Sablet attack f0 from Sablet's wide coat, 0 ink separated).
+`perf:budget` not run (not an art gate) and `package:win` not run (by request); the game was not launched and no
+desktop input was sent.

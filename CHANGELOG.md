@@ -1,3 +1,43 @@
+## [0.76.303] — Redraw pass 6: the skipped low-count code sprites replaced by pre-drawn art
+
+### Changed
+- **Sixteen more creatures now draw new pre-drawn art instead of their code plans**, each a full new drawing from its
+  field note and design (new pose or build where the old sprite was weak), with full-size art in `refrence/incoming/`,
+  reduced by `scripts/art-intake.ts` into `src/game/art/generated/` and the generated index:
+  - **The 14 skipped low-count species (6–10 colours):** Snowlet, Snowveil, Gritling, Pylonlet, Nocturne, Nightwarden,
+    Cindertail, Flintlet, Capacitoad, Dynamo, Dimmoth, Sablet, Umbrawraith and Basaltine.
+  - **The next two lowest old counts (both 12, first in roster order):** Magmafang (id 73) and Bedrockon (93).
+- **Colour counts old -> new (rendered grid, from the sheet):** Snowlet 6 -> 18, Snowveil 7 -> 15, Gritling 8 -> 18,
+  Pylonlet 8 -> 15, Nocturne 8 -> 18, Nightwarden 8 -> 18, Cindertail 9 -> 18, Flintlet 9 -> 18, Capacitoad 9 -> 16,
+  Dynamo 9 -> 18, Dimmoth 9 -> 18, Sablet 9 -> 14, Umbrawraith 9 -> 18, Basaltine 10 -> 18, Magmafang 12 -> 18,
+  Bedrockon 12 -> 14. Art only: no stat, move, encounter, price, prop, person, room, tile, save or layout change.
+- **What each drawing shows.** Snowlet is a snow-fox kit with a huge cyan-tipped tail, ice crystals along its spine and a
+  sheet of frost shaking off; Snowveil is a floating veil spirit of snow, a shroud with a hollow hood, gold eyes and a
+  breaking hem of snowflakes; Gritling is a tiny round golden-ochre grit golem with two oversized rock fists, an ember
+  crack and a moss shoulder; Pylonlet is a short stacked-slate post creature with big yellow eyes, a copper coil crown,
+  a live wire spine and cyan-yellow sparks; Nocturne is a long plum-and-turquoise serpent humming with sleep rings and
+  musical notes; Nightwarden is a tall figure in an indigo long coat and wide hat with a magenta lining, striped muffler
+  and a glowing iron lantern; Cindertail is an upright ember lizard writing a glowing loop of sparks with its tail;
+  Flintlet is a small blue-grey chipped-flint imp with one chipped tooth striking its own elbow for a spark; Capacitoad
+  is a wide emerald toad with glowing puffed yellow cheeks and two vermilion capacitor cans arcing cyan lightning;
+  Dynamo is a spinning teal-and-copper generator drum with a lit bulb, crank, motion swirls and a string of coloured
+  lamps; Dimmoth is a lilac moth grub whose folded wings look like a sealed golden envelope, holding a tiny glowing
+  lantern; Sablet is a small cream-faced sable bundled in a huge indigo coat with magenta lining and gold stars;
+  Umbrawraith is a low pooled shadow in the shape of a crumpled long coat with spread sleeves, gold buttons, magenta
+  lining and cyan eyes; Basaltine is a cluster of three hexagonal basalt columns basking under a golden sun, with
+  sunlit golden tops, moss, a pink flower and half-closed eyes; Magmafang is a huge hunched magma beast of charred
+  purple-black plates split by blazing gold-orange seams, two long pale fangs and glowing white-hot eyes; Bedrockon is a
+  hulking layered shale outcrop golem with a blazing furnace seam down its open chest and one slab fist planted in
+  cracked ground.
+- **Dispatch and intake lists:** the skipped low-count species are removed from `SKIP_GENERATED` in
+  `src/game/creatureArt.ts`; it now holds only `Creepcap`, `Boughbeast` and `Hearthbug`. All sixteen keys are added to
+  `art.redraw.json`.
+- **Before/after sheet:** `C:/work/review/redraw/old-vs-new-redraw6.png` (copy in `shots/art/`).
+
+### Checked
+- **Gates:** tsc 0; `npm test` 0; build 0; `art:audit` 0; `art:pose` 0; `art:sheet` 0; `art:motion` 0. No installer
+  this pass; the game was not launched; `perf:budget` not run.
+
 ## [0.76.302] — Redraw pass 5: sixteen more code sprites replaced by pre-drawn art, including Wildsign
 
 ### Changed
