@@ -2,7 +2,8 @@
 
 The 151-page "making of" book about Wildsign, built from the game's own sources.
 This folder is the only place in the repository the book touches. The built PDF
-goes to `C:\workelease\wildsign-book\Wildsign-The-Making-of.pdf` and is not
+goes to `C:\work
+elease\wildsign-book\Wildsign-The-Making-of.pdf` and is not
 committed.
 
 ## Files
@@ -10,7 +11,8 @@ committed.
 | File | What it is |
 | --- | --- |
 | `PAGE-MAP.md` | The complete 151-page map (generated from `content.mjs` + guide data) |
-| `content.mjs` | Front matter, the 8 chapters and the 65 Part One entries (text and/or title) |
+| `content.mjs` | Front matter, the 8 chapters and the 65 Part One titles; pages 1-31 text |
+| `tail-a.mjs`, `tail-b.mjs`, `tail-c.mjs`, `part1-tail.mjs` | Text, quotes and figures for Part One pages 32-68 (chapters 4-8) |
 | `theme.css` | A4 page styles, embedded fonts from `C:/Windows/Fonts` |
 | `build.mjs` | Renderer: HTML pages, Chromium print-to-PDF, page count check, PNG previews, line pages |
 | `gen-map.mjs` | Regenerates `PAGE-MAP.md` from `content.mjs` and `src/game/guide.ts` |
@@ -28,19 +30,26 @@ and `docs/book/`.
 npx esbuild docs/book/gen-map.mjs --bundle --platform=node --format=esm   --outfile=C:/work/release/wildsign-book/build/book-gen-map.mjs
 node C:/work/release/wildsign-book/build/book-gen-map.mjs
 
-# build the PDF from the written pages only (pass 1: pages 1-31)
+# build the PDF (pass 2: Part One pages 1-68 plus the first 10 line pages)
 npx esbuild docs/book/build.mjs --bundle --platform=node --format=esm   --external:playwright --outfile=C:/work/release/wildsign-book/build/book-build.mjs
-node C:/work/release/wildsign-book/build/book-build.mjs --previews=1,2,3,4,5,17,20,27
+node C:/work/release/wildsign-book/build/book-build.mjs --lines-through=10 --previews=69,78
 
-# full book once every Part One page has a body (151 pages, adds Part Two)
+# full book once every line page is checked (151 pages)
 node C:/work/release/wildsign-book/build/book-build.mjs --lines
 ```
 
-`build.mjs` prints only pages 1-3 plus the story pages written so far, in one
+`build.mjs` prints pages 1-3 plus the story pages written so far, in one
 contiguous run from page 4; it stops at the first page with no body. Pass
-`--all-story` to require every page, `--allow-empty` to print placeholders, and
-`--lines` to append the 83 Part Two line pages (then the total must be exactly
-151).
+`--all-story` to require every page, `--allow-empty` to print placeholders.
+`--lines-through=N` appends the first N Part Two line pages (pages 69 to
+68+N); `--lines` appends all 83 and then the total must be exactly 151. Each
+line member's sprite is checked on the way: `src/game/art/generated/<key>.png`
+must exist and be 64x64, and its size on the page is a whole multiple of 64 px
+(4x, 3x, 2x).
+
+Figures on story pages: `figure.src` (screenshot, max height in mm), `figure.crop`
+(a window of rows on a 1080 px old-vs-new sheet: rows [a,b)) and `figure.band`
+(a crop of a roster sheet, x/y in pixels, at page width).
 
 ## Rules
 

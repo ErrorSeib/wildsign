@@ -378,3 +378,22 @@ html, body {
 .linepage .member .name { font-family: 'Book Display', 'Palatino Linotype', serif; font-weight: 700; font-size: 22pt; color: #1a1611; margin: 0.8mm 0 1.2mm 0; }
 .linepage .member .types { font-family: 'Book Display', 'Palatino Linotype', serif; font-size: 8pt; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); margin-bottom: 2.4mm; }
 .linepage .member .note { font-size: 11pt; line-height: 1.5; color: var(--ink-soft); font-style: italic; }
+
+/* ---------- pages with a figure: slightly tighter text so the art fits ---------- */
+
+.story.hasfig { font-size: 11pt; line-height: 1.6; }
+.story.hasfig .content { top: 29mm; }
+.story.hasfig h1 { font-size: 23pt; margin-bottom: 3.5mm; }
+.story.hasfig h1.long { font-size: 20pt; }
+.story.hasfig .kicker { margin-bottom: 2.2mm; }
+.story.hasfig .rule { margin-bottom: 4mm; }
+.story.hasfig .prose p { margin: 0 0 3.1mm 0; }
+.story.hasfig blockquote.pull { margin: 4mm 6mm 3mm 0; font-size: 12.5pt; }
+.story.hasfig blockquote.pull cite { margin-top: 1.5mm; font-size: 7.2pt; }
+.story.hasfig figure { margin-top: 3.5mm; }
+.story.hasfig figure img { max-height: 84mm; }
+.story.hasfig figure figcaption { margin-top: 1.8mm; font-size: 8pt; padding: 0 5mm; }
+.story figure.cropfig { margin: 4mm 0 0 0; text-align: center; }
+.story .crop { position: relative; overflow: hidden; margin: 0 auto; border: 0.35mm solid #cfc2a8; box-shadow: 0 1.2mm 3mm rgba(40, 30, 10, 0.18); background: #1c2026; }
+.story .crop img { position: absolute; left: 0; display: block; max-width: none; border: 0; box-shadow: none; }
+.story.hasfig figure.cropfig img { max-height: none; width: auto; }

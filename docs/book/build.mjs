@@ -11,6 +11,15 @@ const { chromium } = createRequire('C:/work/wildsign/package.json')('playwright'
 import { GUIDE_LINES } from '../../src/game/guide';
 import { SPECIES } from '../../src/game/creatures';
 import { CHAPTERS, FRONT, STORY } from './content.mjs';
+import { TAIL } from './part1-tail.mjs';
+
+// Pages 32-68 of Part One (story index 28..64) come from the tail files.
+TAIL.forEach((t, i) => {
+  const s = STORY[28 + i];
+  if (!s) throw new Error('STORY has no slot for tail page ' + (32 + i));
+  if (s.chapter !== t.chapter) throw new Error('Tail page chapter mismatch at ' + (32 + i));
+  Object.assign(s, t);
+});
 
 const ROOT = 'C:/work/wildsign';
 const OUT = 'C:/work/release/wildsign-book';
@@ -27,6 +36,7 @@ const previewList = previewArg
   : [];
 
 const asset = (rel) => 'file:///' + (ROOT + '/' + rel).replace(/\\/g, '/');
+const artSrc = (rel) => rel.startsWith('review/') ? 'file:///C:/work/' + rel : asset(rel);
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 fs.mkdirSync(BUILD, { recursive: true });
@@ -123,6 +133,33 @@ function renderOpen(n, s, chapter) {
 </section>`;
 }
 
+function renderFigure(fig) {
+  const cap = fig.caption || '';
+  if (fig.crop) {
+    // Sheet geometry measured from the review sheets: 1080 px wide, 122 px
+    // header, then rows of 211 px (labels zigzag, one species per row).
+    const c = fig.crop;
+    const w = c.width || 150;
+    const k = w / 1080;
+    const pad = 4;
+    const firstRow = 127; // measured: row 1 starts near y 134; 7 px clears the column header
+    const top = (firstRow - pad + c.rows[0] * 211) * k;
+    const h = ((c.rows[1] - c.rows[0]) * 211 + pad * 2 + 14) * k;
+    return `<figure class="cropfig"><div class="crop" style="width:${w}mm;height:${h.toFixed(2)}mm"><img src="${artSrc(c.src)}" alt="" style="width:${w}mm;top:-${top.toFixed(2)}mm"></div><figcaption>${esc(cap)}</figcaption></figure>`;
+  }
+  if (fig.band) {
+    const b = fig.band;
+    const w = b.width || 162;
+    const natW = b.naturalWidth || 1848;
+    const k = w / (b.x[1] - b.x[0]);
+    const h = (b.y[1] - b.y[0]) * k;
+    const left = -b.x[0] * k;
+    const top = -b.y[0] * k;
+    return `<figure class="cropfig"><div class="crop" style="width:${w}mm;height:${h.toFixed(2)}mm"><img src="${artSrc(b.src)}" alt="" style="left:${left.toFixed(2)}mm;top:${top.toFixed(2)}mm;width:${(natW * k).toFixed(2)}mm"></div><figcaption>${esc(cap)}</figcaption></figure>`;
+  }
+  return `<figure><img src="${asset(fig.src)}" alt="${esc(cap)}" style="max-height:${fig.maxHeight || '72mm'};max-width:100%"><figcaption>${esc(cap)}</figcaption></figure>`;
+}
+
 function renderStory(n, s, chapter) {
   if (!Array.isArray(s.body) || !s.body.length) {
     if (!allowEmpty) throw new Error(`Page ${n} ("${s.title}") is planned in the map but not written yet.`);
@@ -130,8 +167,8 @@ function renderStory(n, s, chapter) {
   const longTitle = s.title.length > 44;
   const ps = (s.body || ['[To be written in a later pass.]']).map((p) => `<p>${esc(p)}</p>`).join('\n      ');
   const quote = s.quote ? `<blockquote class="pull">&ldquo;${esc(s.quote)}&rdquo;<cite>the owner, quoted in the project log</cite></blockquote>` : '';
-  const fig = s.figure ? `<figure><img src="${asset(s.figure.src)}" alt="${esc(s.figure.caption || '')}" style="max-height:${s.figure.maxHeight || '72mm'}"><figcaption>${esc(s.figure.caption || '')}</figcaption></figure>` : '';
-  return `<section ${pageAttrs(n, 'story')}>
+  const fig = s.figure ? renderFigure(s.figure) : '';
+  return `<section ${pageAttrs(n, s.figure ? 'story hasfig' : 'story')}>
   <header class="rh"><span class="rh-ch">Chapter ${chapter.n} &middot; ${esc(chapter.title)}</span><span class="rh-book">Wildsign: The Making of a World</span></header>
   <div class="content">
     <div class="kicker">${esc(chapter.kicker)}</div>
@@ -148,6 +185,19 @@ function renderStory(n, s, chapter) {
 }
 
 // Part Two: one evolution line per page. guideIndex is 0..82 in GUIDE_LINES.
+const spriteLog = [];
+function checkSprite(png, name) {
+  const file = `${ROOT}/src/game/art/generated/${png}.png`;
+  if (!fs.existsSync(file)) throw new Error(`Missing generated sprite for ${name}: ${file}`);
+  const b = fs.readFileSync(file);
+  if (b.toString('latin1', 1, 4) !== 'PNG') throw new Error(`Not a PNG: ${file}`);
+  const w = b.readUInt32BE(16), h = b.readUInt32BE(20);
+  if (w !== 64 || h !== 64) throw new Error(`Sprite ${png}.png is ${w}x${h}, expected 64x64`);
+  const incoming = fs.existsSync(`${ROOT}/refrence/incoming/${png}.jpg`);
+  spriteLog.push({ page: null, name, png, w, h, incoming });
+  return { incoming };
+}
+
 function renderLine(n, lineIndex) {
   const members = GUIDE_LINES[lineIndex];
   if (!members) throw new Error('No guide line ' + lineIndex);
@@ -158,7 +208,10 @@ function renderLine(n, lineIndex) {
     const spName = SPECIES.find((s) => s.id === sp.id) || sp;
     const types = (sp.types || []).join(' &middot; ') || '';
     const png = spKey(sp);
-    const size = members.length === 1 ? '280px' : members.length === 2 ? '190px' : '130px';
+    checkSprite(png, sp.name);
+    spriteLog[spriteLog.length - 1].page = n;
+    // Whole-number multiples of 64 px so nearest-neighbour stays crisp: 4x, 3x, 2x.
+    const size = members.length === 1 ? '256px' : members.length === 2 ? '192px' : '128px';
     return `<div class="member">
       <img src="${asset(`src/game/art/generated/${png}.png`)}" alt="${esc(sp.name)}" style="width:${size};height:${size}">
       <div class="meta">
@@ -213,15 +266,17 @@ STORY.forEach((s, i) => {
 
 // Part Two pages are only built when their switch is on (pass 2+).
 const withLines = args.includes('--lines');
-if (withLines) {
-  GUIDE_LINES.forEach((_, idx) => pages.push(renderLine(69 + idx, idx)));
-}
+const linesThroughArg = args.find((a) => a.startsWith('--lines-through='));
+const linesThrough = withLines ? GUIDE_LINES.length : (linesThroughArg ? Number(linesThroughArg.split('=')[1]) : 0);
+if (!Number.isInteger(linesThrough) || linesThrough < 0 || linesThrough > GUIDE_LINES.length) throw new Error('Bad --lines-through value');
+for (let idx = 0; idx < linesThrough; idx++) pages.push(renderLine(69 + idx, idx));
 
 const writtenStory = pages.length - 3;
-if (!allowEmpty && !withLines && pages.length !== 3 + writtenStory) throw new Error(`Page gap: ${pages.length} built, expected ${3 + writtenStory}`);
+if (!allowEmpty && !withLines && linesThrough === 0 && pages.length !== 3 + writtenStory) throw new Error(`Page gap: ${pages.length} built, expected ${3 + writtenStory}`);
 const pdfPageCount = pages.length;
 if (pdfPageCount > TOTAL_PLANNED) throw new Error(`Too many pages: ${pdfPageCount} > ${TOTAL_PLANNED}`);
 if (withLines && pdfPageCount !== TOTAL_PLANNED) throw new Error(`Full book must be ${TOTAL_PLANNED} pages, got ${pdfPageCount}`);
+if (linesThrough > 0 && !withLines && pdfPageCount !== 68 + linesThrough) throw new Error(`Partial Part Two must be ${68 + linesThrough} pages, got ${pdfPageCount}`);
 
 const html = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -289,6 +344,9 @@ console.log(JSON.stringify({
   storyWritten: withLines ? STORY.filter((s) => s.kind === 'open' || (Array.isArray(s.body) && s.body.length > 0)).length : pages.length - 3,
   storyPlanned: STORY.length,
   guideLines: GUIDE_LINES.length,
+  linePagesBuilt: linesThrough,
+  spritesChecked: spriteLog.length,
+  spritesWithIncomingArt: spriteLog.filter((x) => x.incoming).length,
   consoleErrors: errors,
 }, null, 2));
 if (errors.length) throw new Error('Console errors: ' + errors.join(' | '));

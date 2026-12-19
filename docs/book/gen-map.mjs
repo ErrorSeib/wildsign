@@ -6,6 +6,13 @@ import fs from 'node:fs';
 import { GUIDE_LINES } from '../../src/game/guide';
 import { SPECIES } from '../../src/game/creatures';
 import { CHAPTERS, FRONT, STORY } from './content.mjs';
+import { TAIL } from './part1-tail.mjs';
+
+TAIL.forEach((t, i) => {
+  const s = STORY[28 + i];
+  if (!s || s.chapter !== t.chapter) throw new Error('Tail page mismatch at ' + (32 + i));
+  Object.assign(s, t);
+});
 
 const ROOT = 'C:/work/wildsign';
 const OUT = ROOT + '/docs/book/PAGE-MAP.md';
@@ -25,7 +32,7 @@ p('The complete 151-page map of the book. **151 PDF pages, exactly.**');
 p();
 p('- **Format:** A4 portrait, full colour, one print-ready PDF at `C:\\work\\release\\wildsign-book\\Wildsign-The-Making-of.pdf` (not committed).');
 p('- **Sources of truth:** this map is generated from `docs/book/content.mjs` (Part One) and the game\'s own `GUIDE_LINES` / `SPECIES` data (Part Two). Rebuild with `docs/book/gen-map.mjs`.');
-p('- **Status:** pass 1 wrote pages 1-3 and pages 4-31 (28 story pages). Pages 32-68 are planned below and marked *(to write)*; pages 69-151 are generated from the guide data by the renderer.');
+p('- **Status:** pass 2 finished Part One: pages 1-68 are written and in the PDF. Part Two line pages are generated from the guide data; pass 2 built lines 1-10 (pages 69-78), and pages 79-151 wait for pass 3.');
 p();
 p('## Summary');
 p();
@@ -60,7 +67,7 @@ for (const c of CHAPTERS) {
     const s = STORY[storyIdx];
     const page = 4 + storyIdx;
     const done = storyIdx <= lastWritten;
-    p(`| ${page} | ${s.kind === 'open' ? 'chapter opener' : 'one idea'} | ${s.title.replace(/\|/g, '\\|')} | ${done ? '**written** (pass 1)' : '*to write*'} |`);
+    p(`| ${page} | ${s.kind === 'open' ? 'chapter opener' : 'one idea'} | ${s.title.replace(/\|/g, '\\|')} | ${done ? (storyIdx <= 27 ? '**written** (pass 1)' : '**written** (pass 2)') : '*to write*'} |`);
     storyIdx++;
   }
   p();

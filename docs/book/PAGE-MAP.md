@@ -4,7 +4,7 @@ The complete 151-page map of the book. **151 PDF pages, exactly.**
 
 - **Format:** A4 portrait, full colour, one print-ready PDF at `C:\work\release\wildsign-book\Wildsign-The-Making-of.pdf` (not committed).
 - **Sources of truth:** this map is generated from `docs/book/content.mjs` (Part One) and the game's own `GUIDE_LINES` / `SPECIES` data (Part Two). Rebuild with `docs/book/gen-map.mjs`.
-- **Status:** pass 1 wrote pages 1-3 and pages 4-31 (28 story pages). Pages 32-68 are planned below and marked *(to write)*; pages 69-151 are generated from the guide data by the renderer.
+- **Status:** pass 2 finished Part One: pages 1-68 are written and in the PDF. Part Two line pages are generated from the guide data; pass 2 built lines 1-10 (pages 69-78), and pages 79-151 wait for pass 3.
 
 ## Summary
 
@@ -71,59 +71,59 @@ The complete 151-page map of the book. **151 PDF pages, exactly.**
 | 29 | one idea | The dreamcore atmosphere he approved | **written** (pass 1) |
 | 30 | one idea | Measured, not vibed | **written** (pass 1) |
 | 31 | one idea | A hit stops the picture | **written** (pass 1) |
-| 32 | one idea | The four fun passes | *to write* |
-| 33 | one idea | Merged: a27e7c2 | *to write* |
-| 34 | one idea | One constant each | *to write* |
+| 32 | one idea | The four fun passes | **written** (pass 2) |
+| 33 | one idea | Merged: a27e7c2 | **written** (pass 2) |
+| 34 | one idea | One constant each | **written** (pass 2) |
 
 ### Chapter 5 — Catches, Shelves and Quiet Bugs (pages 35-42)
 
 | Page | Kind | Title | Status |
-| 35 | chapter opener | Catches, Shelves and Quiet Bugs | *to write* |
-| 36 | one idea | The catch, and the bugs in it | *to write* |
-| 37 | one idea | Shop shelves and the shop's own name | *to write* |
-| 38 | one idea | Saved at once | *to write* |
-| 39 | one idea | Postgame trainers track the party | *to write* |
-| 40 | one idea | Anti-regression checks | *to write* |
-| 41 | one idea | The people and the props | *to write* |
-| 42 | one idea | Borrowed base shapes, credited | *to write* |
+| 35 | chapter opener | Catches, Shelves and Quiet Bugs | **written** (pass 2) |
+| 36 | one idea | The catch, and the bugs in it | **written** (pass 2) |
+| 37 | one idea | Shop shelves and the shop's own name | **written** (pass 2) |
+| 38 | one idea | Saved at once | **written** (pass 2) |
+| 39 | one idea | Postgame trainers track the party | **written** (pass 2) |
+| 40 | one idea | Anti-regression checks | **written** (pass 2) |
+| 41 | one idea | The people and the props | **written** (pass 2) |
+| 42 | one idea | Borrowed base shapes, credited | **written** (pass 2) |
 
 ### Chapter 6 — The Long Road (pages 43-51)
 
 | Page | Kind | Title | Status |
-| 43 | chapter opener | The Long Road | *to write* |
-| 44 | one idea | What the Long Road is | *to write* |
-| 45 | one idea | Nine days of passes | *to write* |
-| 46 | one idea | 93 of 151 | *to write* |
-| 47 | one idea | The camera fault | *to write* |
-| 48 | one idea | The Slagmoor door | *to write* |
-| 49 | one idea | Eight of eight sigils | *to write* |
-| 50 | one idea | Keep going | *to write* |
-| 51 | one idea | What the Long Road found | *to write* |
+| 43 | chapter opener | The Long Road | **written** (pass 2) |
+| 44 | one idea | What the Long Road is | **written** (pass 2) |
+| 45 | one idea | Nine days of passes | **written** (pass 2) |
+| 46 | one idea | 93 of 151 | **written** (pass 2) |
+| 47 | one idea | The camera fault | **written** (pass 2) |
+| 48 | one idea | The Slagmoor door | **written** (pass 2) |
+| 49 | one idea | Eight of eight sigils | **written** (pass 2) |
+| 50 | one idea | Keep going | **written** (pass 2) |
+| 51 | one idea | What the Long Road found | **written** (pass 2) |
 
 ### Chapter 7 — The Great Redraw (pages 52-63)
 
 | Page | Kind | Title | Status |
-| 52 | chapter opener | The Great Redraw | *to write* |
-| 53 | one idea | 105: the count and the decision | *to write* |
-| 54 | one idea | Pass 1: ten | *to write* |
-| 55 | one idea | Pass 2: fourteen | *to write* |
-| 56 | one idea | Pass 3: sixteen | *to write* |
-| 57 | one idea | Pass 4: sixteen | *to write* |
-| 58 | one idea | Pass 5: sixteen, and Wildsign | *to write* |
-| 59 | one idea | Pass 6: the skipped low-count sprites | *to write* |
-| 60 | one idea | Pass 7: the last seventeen | *to write* |
-| 61 | one idea | Not just recoloring | *to write* |
-| 62 | one idea | Go back over each one, once | *to write* |
-| 63 | one idea | The all-151 review: 143 kept, 8 redrawn | *to write* |
+| 52 | chapter opener | The Great Redraw | **written** (pass 2) |
+| 53 | one idea | 105: the count and the decision | **written** (pass 2) |
+| 54 | one idea | Pass 1: ten | **written** (pass 2) |
+| 55 | one idea | Pass 2: fourteen | **written** (pass 2) |
+| 56 | one idea | Pass 3: sixteen | **written** (pass 2) |
+| 57 | one idea | Pass 4: sixteen | **written** (pass 2) |
+| 58 | one idea | Pass 5: sixteen, and Wildsign | **written** (pass 2) |
+| 59 | one idea | Pass 6: the skipped low-count sprites | **written** (pass 2) |
+| 60 | one idea | Pass 7: the last seventeen | **written** (pass 2) |
+| 61 | one idea | Not just recoloring | **written** (pass 2) |
+| 62 | one idea | Go back over each one, once | **written** (pass 2) |
+| 63 | one idea | The all-151 review: 143 kept, 8 redrawn | **written** (pass 2) |
 
 ### Chapter 8 — How the Work Was Run (pages 64-68)
 
 | Page | Kind | Title | Status |
-| 64 | chapter opener | How the Work Was Run | *to write* |
-| 65 | one idea | Passes under 110 minutes | *to write* |
-| 66 | one idea | One chat at a time | *to write* |
-| 67 | one idea | Mirrored to the desktop build | *to write* |
-| 68 | one idea | 0.76.305 on the Desktop | *to write* |
+| 64 | chapter opener | How the Work Was Run | **written** (pass 2) |
+| 65 | one idea | Passes under 110 minutes | **written** (pass 2) |
+| 66 | one idea | One chat at a time | **written** (pass 2) |
+| 67 | one idea | Mirrored to the desktop build | **written** (pass 2) |
+| 68 | one idea | 0.76.305 on the Desktop | **written** (pass 2) |
 
 ## Part Two — The Art Book (pages 69-151, 83 pages)
 
