@@ -32,7 +32,7 @@ p('The complete 151-page map of the book. **151 PDF pages, exactly.**');
 p();
 p('- **Format:** A4 portrait, full colour, one print-ready PDF at `C:\\work\\release\\wildsign-book\\Wildsign-The-Making-of.pdf` (not committed).');
 p('- **Sources of truth:** this map is generated from `docs/book/content.mjs` (Part One) and the game\'s own `GUIDE_LINES` / `SPECIES` data (Part Two). Rebuild with `docs/book/gen-map.mjs`.');
-p('- **Status:** pass 2 finished Part One: pages 1-68 are written and in the PDF. Part Two line pages are generated from the guide data; pass 2 built lines 1-10 (pages 69-78), and pages 79-151 wait for pass 3.');
+p('- **Status:** pass 3 finished the book. Pages 1-68 are written and in the PDF; Part Two (pages 69-151) was built from the guide data and all 83 line pages were checked by eye. The PDF has 151 pages (151 page objects, /Count 151).');
 p();
 p('## Summary');
 p();

@@ -211,8 +211,9 @@ function renderLine(n, lineIndex) {
     checkSprite(png, sp.name);
     spriteLog[spriteLog.length - 1].page = n;
     // Whole-number multiples of 64 px so nearest-neighbour stays crisp: 4x, 3x, 2x.
-    const size = members.length === 1 ? '256px' : members.length === 2 ? '192px' : '128px';
-    return `<div class="member">
+    const size = members.length === 1 ? '384px' : members.length === 2 ? '256px' : '128px';
+    const cls = members.length === 1 ? 'member solo' : 'member';
+    return `<div class="${cls}">
       <img src="${asset(`src/game/art/generated/${png}.png`)}" alt="${esc(sp.name)}" style="width:${size};height:${size}">
       <div class="meta">
         <div class="no">#${String(no).padStart(3, '0')}</div>
@@ -223,7 +224,8 @@ function renderLine(n, lineIndex) {
     </div>`;
   }).join('\n');
   const lineTitle = members.map((m) => m.name).join(' &middot; ');
-  return `<section ${pageAttrs(n, 'linepage')}>
+  const lcls = members.length === 1 ? 'linepage solo' : members.length === 2 ? 'linepage pair' : 'linepage';
+  return `<section ${pageAttrs(n, lcls)}>
   <header class="rh"><span class="rh-ch">Part Two &middot; The Field Guide</span><span class="rh-book">Wildsign: The Making of a World</span></header>
   <div class="content">
     <div class="kicker">Evolution line ${lineIndex + 1} of ${GUIDE_LINES.length}</div>

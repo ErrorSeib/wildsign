@@ -397,3 +397,17 @@ html, body {
 .story .crop { position: relative; overflow: hidden; margin: 0 auto; border: 0.35mm solid #cfc2a8; box-shadow: 0 1.2mm 3mm rgba(40, 30, 10, 0.18); background: #1c2026; }
 .story .crop img { position: absolute; left: 0; display: block; max-width: none; border: 0; box-shadow: none; }
 .story.hasfig figure.cropfig img { max-height: none; width: auto; }
+
+/* one-species lines: a featured plate, sprite on top, text under it */
+.linepage.solo .member { flex-direction: column; align-items: center; text-align: center; gap: 5mm; padding: 9mm 10mm; }
+.linepage.solo .member .meta { flex: none; width: 100%; }
+.linepage.solo .member .no { font-size: 9pt; }
+.linepage.solo .member .name { font-size: 32pt; margin: 1.2mm 0 1.8mm 0; }
+.linepage.solo .member .types { font-size: 8.6pt; margin-bottom: 3mm; }
+.linepage.solo .member .note { font-size: 13pt; line-height: 1.55; padding: 0 4mm; }
+
+/* two-species lines: larger sprites in roomier cards */
+.linepage.pair .members { gap: 6mm; }
+.linepage.pair .member { padding: 5.5mm 8mm; gap: 8mm; }
+.linepage.pair .member .name { font-size: 26pt; }
+.linepage.pair .member .note { font-size: 11.3pt; }

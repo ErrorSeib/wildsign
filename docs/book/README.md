@@ -30,13 +30,16 @@ and `docs/book/`.
 npx esbuild docs/book/gen-map.mjs --bundle --platform=node --format=esm   --outfile=C:/work/release/wildsign-book/build/book-gen-map.mjs
 node C:/work/release/wildsign-book/build/book-gen-map.mjs
 
-# build the PDF (pass 2: Part One pages 1-68 plus the first 10 line pages)
+# build the full book (pages 1-151); see BUILD-NOTES.md for the one-command form
 npx esbuild docs/book/build.mjs --bundle --platform=node --format=esm   --external:playwright --outfile=C:/work/release/wildsign-book/build/book-build.mjs
-node C:/work/release/wildsign-book/build/book-build.mjs --lines-through=10 --previews=69,78
+node C:/work/release/wildsign-book/build/book-build.mjs --lines --previews=69,151
 
-# full book once every line page is checked (151 pages)
-node C:/work/release/wildsign-book/build/book-build.mjs --lines
+# a partial book while checking Part Two (pages 1-68 plus the first N line pages)
+node C:/work/release/wildsign-book/build/book-build.mjs --lines-through=10
 ```
+
+See `BUILD-NOTES.md` for the one-command rebuild, tools, fonts and figure
+sources.
 
 `build.mjs` prints pages 1-3 plus the story pages written so far, in one
 contiguous run from page 4; it stops at the first page with no body. Pass

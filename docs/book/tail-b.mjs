@@ -18,7 +18,7 @@ export const B = [
     ] },
   { chapter: 6, kind: 'story', title: '93 of 151',
     body: [
-      'The last pass ended with 97 species caught, 100 seen and 93 of 151 registered in the field guide. Pass 102 started at 95 caught and 91 of 151. In cairn_hollow it fought 15 battles, caught 2, ran from 13 with 5 failed escapes, saw 1 faint and healed twice at Brann\'s. Mothlet became guide number 083 and Hollowling number 107. Money went from 57,347 to 57,955.',
+      'The last pass ended with 97 species caught, 100 seen and 93 of 151 registered in the field guide. Pass 102 started at 95 caught and 91 of 151. In cairn_hollow it fought 15 battles, caught 2, ran from 13 with 5 failed escapes, saw 1 faint and healed twice at Brann\'s. Mothlet entered the guide at number 093 and Hollowling at number 107. Money went from 57,347 to 57,955.',
       'When it stopped, the party stood at cairn_hollow (22,8), facing left, with the lead at 105 of 144 and poisoned. The zone check showed 15 species caught there, 2 more seen only (Snowlet with weight 5 and Shadeling with weight 4), and nothing left missing. The next pass has its target.',
       '93 of 151 is not a finish. It is a clear, real position: more than half the guide filled by hand, a paper trail for every catch, and a list of the remaining zones that is short enough to walk.',
     ],
