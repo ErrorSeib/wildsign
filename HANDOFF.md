@@ -1,5 +1,26 @@
 # Handoff
 
+## Redraw pass 7 — 0.76.304 (art only; no package, no game launch, no hand-play change)
+
+- **Changed:** the last seventeen code sprites now draw new pre-drawn art from `refrence/incoming/` via `art-intake`:
+  Marlcarapace 12→14, Hollowmaw 12→14, Sunder 12→14 (hero drawing), Rootgrave 13→14, Creepcap 13→14,
+  Boughbeast 13→13, Swoopclaw 13→14, Hearthbug 13→18, Coilfang 13→14, Elderfrond 14→14, Petalash 14→14,
+  Loamling 15→13, Mawtide 15→14, Briarwold 16→14, Oakenby 16→14, Thistlevine 17→14, Mossheart 18→14.
+  Creepcap, Boughbeast and Hearthbug leave `SKIP_GENERATED`, which is now empty; all seventeen keys are in
+  `art.redraw.json`. `art:paths`: 155 pre-drawn, 0 plan, 146 hidden plans. **All 105 redraws are done**
+  (passes 1–7: 10 + 14 + 16 + 16 + 16 + 16 + 17).
+- **Sheets:** `C:/work/review/redraw/old-vs-new-redraw1..7.png` (copies in `shots/art/`). New full roster sheet
+  `C:/work/review/redraw/all-151-final.png` (copy in `shots/art/all-151-final.png`): all 151 guide species in guide
+  order, one box per evolution line (83 lines), stages left to right, 128 px sprites, name, guide number and
+  rendered colour count under each. Roster colours: min 12, median 17, max 18.
+- **Gates:** tsc 0; `npm test` 0 (smoke 976; content 155 species / 84 families, 146 hidden plans; changelog 397
+  versions newest 0.76.304); build 0; `art:audit` 0 (sprite colours min 12, median 17, max 18; silhouette median
+  0.297, worst Mossheart 0.161, info only); `art:pose` 0; `art:sheet` 0; `art:motion` 0 (worst 0.884 Coalit vs
+  Sablet attack f0, 0 ink separated). `perf:budget` not run (not an art gate); no installer, game not launched.
+  Baseline: 0.76.304.
+- **Next job:** the all-151 consistency review. Every one of the 151 sprites at the same quality level and art
+  direction (shading, colour, line weight, animal shape, chain fit), starting from `all-151-final.png`. No redraw
+  batch remains.
 ## Redraw pass 6 — 0.76.303 (art only; no package, no game launch, no hand-play change)
 
 - **Changed:** sixteen more code sprites now draw new pre-drawn art from `refrence/incoming/` via `art-intake`:

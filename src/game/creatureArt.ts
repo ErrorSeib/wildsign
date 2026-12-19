@@ -16163,10 +16163,9 @@ function shadelingHero(ctx: Ctx): void {
   rect(g, 18, ground - 1, 26, 1, edge);
 }
 
-export const SKIP_GENERATED = new Set([
-  // 0.76.303: the skipped low-count species all have new pre-drawn art now, so only these three remain, and only
-  // until their own redraw pass.
-  'Creepcap', 'Boughbeast', 'Hearthbug',
+export const SKIP_GENERATED = new Set<string>([
+  // 0.76.304: the last three (Creepcap, Boughbeast, Hearthbug) have new pre-drawn art in redraw pass 7, so the
+  // skip list is empty. Every species with a generated sprite shows it.
 ]);
 
 /*

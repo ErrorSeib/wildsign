@@ -621,3 +621,33 @@ collision 10123 steps / 39 zones / 217 objects; gate parity 10; changelog 396 ve
 `art:sheet` 0; `art:motion` 0 (worst 0.884 Coalit vs Sablet attack f0 from Sablet's wide coat, 0 ink separated).
 `perf:budget` not run (not an art gate) and `package:win` not run (by request); the game was not launched and no
 desktop input was sent.
+### Entry 86 - 0.76.304: Redraw pass 7 - the last seventeen code sprites, all 105 redraws done, full roster sheet
+
+The last seventeen old code-art species get new pre-drawn drawings from `refrence/incoming/` via `art-intake`:
+Marlcarapace 12 -> 14, Hollowmaw 12 -> 14, Sunder 12 -> 14 (the hero drawing of the anchor-beast, with a
+gone-to-rust hoist ring, anchor-fluke tail, moss and verdigris), Rootgrave 13 -> 14, Creepcap 13 -> 14,
+Boughbeast 13 -> 13, Swoopclaw 13 -> 14, Hearthbug 13 -> 18, Coilfang 13 -> 14, Elderfrond 14 -> 14,
+Petalash 14 -> 14, Loamling 15 -> 13, Mawtide 15 -> 14, Briarwold 16 -> 14, Oakenby 16 -> 14,
+Thistlevine 17 -> 14, Mossheart 18 -> 14. All seventeen keys join `art.redraw.json`; Creepcap, Boughbeast and
+Hearthbug leave `SKIP_GENERATED`, which is now empty. Art only; no stat, move, encounter, save or layout change.
+The old-vs-new sheet is `C:/work/review/redraw/old-vs-new-redraw7.png` (copy in `shots/art/`).
+
+The intake ran on the seventeen new drawings only and their rows were merged into the committed table (155 keys).
+Loamling, Thistlevine and Mossheart first came in at 10 colours and were redrawn; Creepcap and Rootgrave at 11, and
+Rootgrave and Creepcap were redrawn too, so every one of the seventeen reads 13 to 18 colours on the rendered grid.
+`art:paths` now reads 155 pre-drawn, 0 plan, 146 hidden plans: every species draws its pre-drawn picture and no
+species draws a code plan any more. Passes 1-7 cover 10 + 14 + 16 + 16 + 16 + 16 + 17 = 105 of the 105 old
+code-art species; the redraw is done.
+
+A new full roster sheet was made for the next job: `C:/work/review/redraw/all-151-final.png` (copy in
+`shots/art/`). It shows all 151 guide species in guide order, one box per evolution line (83 lines) with stages
+left to right, every in-game 64 px sprite drawn at 2x (128 px), with the name, guide number and rendered colour
+count under each. Colour counts across the 151: min 12, median 17, max 18. The next job is the all-151 consistency
+review: bring every species to the same quality level and art direction, starting from this sheet.
+
+**Tests:** tsc 0; `npm test` 0 (smoke 976; content 155 species / 84 families with 146 hidden plans; act 1691/1691;
+collision 10123 steps / 39 zones / 217 objects; gate parity 10; changelog 397 versions newest 0.76.304); build 0
+(6.70s); `art:audit` 0 (silhouette median 0.297, worst Mossheart 0.161; sprite colours min 12, median 17, max 18;
+people 137 of 137, props 27 of 27, 0 off-palette); `art:pose` 0; `art:sheet` 0; `art:motion` 0 (worst 0.884 Coalit
+vs Sablet attack f0, 0 ink separated). `perf:budget` not run (not an art gate) and `package:win` not run (by
+request); the game was not launched and no desktop input was sent.
