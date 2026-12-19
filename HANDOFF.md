@@ -1,5 +1,21 @@
 # Handoff
 
+## Redraw pass 5 — 0.76.302 (art only; no package, no game launch, no hand-play change)
+
+- **Changed:** sixteen more code sprites now draw new pre-drawn art from `refrence/incoming/` via `art-intake`:
+  Slagmaw 11→18, Scoria 11→13, Pebblit 11→17, Titanslate 11→14, Obsidrake 11→18, Batticlaw 11→14, Permafrost 11→18,
+  Shadeling 11→18, Veilpup 11→17, Monolith 11→18, Wildsign 11→14 (last 11-colour species; Wildsign gets a hero
+  drawing), then the next five lowest old counts, all 12-colour in roster order: Timberlord 12→14, Thistlewick 12→18,
+  Brinemaw 12→13, Marshwake 12→14, Warblewing 12→18. Scoria, Pebblit, Obsidrake, Permafrost, Shadeling, Veilpup,
+  Monolith and Thistlewick leave `SKIP_GENERATED`; all sixteen keys are in `art.redraw.json`. `art:paths`: 122
+  pre-drawn, 33 plan, 115 hidden plans.
+- **Sheets:** `C:/work/review/redraw/old-vs-new-redraw1..5.png` (copies in `shots/art/`).
+- **Gates:** tsc 0; `npm test` 0 (smoke 976; changelog 395 versions newest 0.76.302); build 0; `art:audit` 0;
+  `art:pose` 0; `art:sheet` 0; `art:motion` 0. `perf:budget` not run (not an art gate); no installer, game not
+  launched. Baseline: 0.76.302.
+- **Next redraw pass:** 33 of the 105 old code-art species remain (72 done: 10 + 14 + 16 + 16 + 16): 14 skipped
+  low-count species (6–10 colours), then Magmafang, Bedrockon, Marlcarapace, Hollowmaw, Sunder and the rest; the user
+  asked for one final consistency review of all 151 after the last batch.
 ## Redraw pass 4 — 0.76.301 (art only; no package, no game launch, no hand-play change)
 
 - **Changed:** sixteen more code sprites now draw new pre-drawn art from `refrence/incoming/` via `art-intake`:

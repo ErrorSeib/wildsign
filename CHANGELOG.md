@@ -1,3 +1,46 @@
+## [0.76.302] — Redraw pass 5: sixteen more code sprites replaced by pre-drawn art, including Wildsign
+
+### Changed
+- **Sixteen more creatures now draw new pre-drawn art instead of their code plans**, each a full new drawing from its
+  field note and design with full-size art in `refrence/incoming/`, reduced by `scripts/art-intake.ts` into
+  `src/game/art/generated/` and the generated index:
+  - **The last eleven 11-colour species:** Slagmaw, Scoria, Pebblit, Titanslate, Obsidrake, Batticlaw, Permafrost,
+    Shadeling, Veilpup, Monolith and Wildsign.
+  - **The next five lowest old colour counts (all 12, first in roster order):** Timberlord (id 12), Thistlewick (24),
+    Brinemaw (30), Marshwake (43), Warblewing (51).
+- **Colour counts old -> new (rendered grid, from the sheet):** Slagmaw 11 -> 18, Scoria 11 -> 13, Pebblit 11 -> 17,
+  Titanslate 11 -> 14, Obsidrake 11 -> 18, Batticlaw 11 -> 14, Permafrost 11 -> 18, Shadeling 11 -> 18, Veilpup 11 -> 17,
+  Monolith 11 -> 18, Wildsign 11 -> 14, Timberlord 12 -> 14, Thistlewick 12 -> 18, Brinemaw 12 -> 13, Marshwake 12 -> 14,
+  Warblewing 12 -> 18. Art only: no stat, move, encounter, price, prop, person, room, tile, save or layout change.
+- **What each drawing shows.** Slagmaw is a squat furnace toad-boar of dark slag with a huge cracked funnel mouth full of
+  molten orange and teal-green vitrified veins; Scoria is a bulbous porous cooled-lava heart rock with glowing holes, jade
+  patina veins and ember crumbs; Pebblit is a round chipped blue cobble with a flat stone brow, four stub legs, a mossy
+  shoulder and a charging wind puff; Titanslate is a colossal stepped quarry-face tortoise in ochre, cobalt and cream with
+  a tree on its mossy top and slabs sliding off; Obsidrake is a sleek black-violet glass drake with razor prismatic scales
+  and mirror highlights; Batticlaw is a ragged black-sailed bat-hawk dropping head-first with copper fangs and crackling
+  cyan code-sparks; Permafrost is a wide low glacial ox of cobalt and turquoise ice plates with ice horns and glowing
+  seams; Shadeling is a small soft indigo shadow blob with magenta-turquoise rim light holding a glowing gold ember;
+  Veilpup is a chubby grey-lavender puppy with wet-stone eyes, a pale mist veil, a pink blush and a glowing mist pawprint;
+  Monolith is a tall walking sandstone standing stone with carved quarry rings, a moss cap and a flower; Wildsign is the
+  hero drawing: a towering guardian of sandstone-gold plates and glowing turquoise seams in a violet hooded cloak, a
+  bone-white mask, a wide antler crown of cobalt slate, indigo shadow-wood and teal fronds, great pale cyan wind wings, a
+  glowing golden seal disc in one raised hand and a stone anchor block in the other, ringed by eight sigil beads above a
+  cracked stone pedestal; Timberlord is a huge walking oak with a bark coat, spreading root feet, a leafy crown, moss
+  beard, orange fungi and a red-capped woodpecker on its shoulder; Thistlewick is a waist-high silver-grey thistle with
+  violet-pink blooms, a grumpy face, root boots and a spinning dust-wrapped thorn wheel; Brinemaw is a huge broad
+  steel-blue walrus-seal on an ice slab with ivory tusks and a cone of freezing cyan-lavender spray; Marshwake is a glass
+  bowl of pondwater with a goldfish on four wading stilts, a reed bed with cattails and iris, and a white heron on top;
+  Warblewing is a vivid slate-blue and orange wren on a branch, one wing half open, singing with cyan-yellow sound arcs
+  and magenta notes.
+- **Dispatch and intake lists:** `Scoria`, `Pebblit`, `Obsidrake`, `Permafrost`, `Shadeling`, `Veilpup`, `Monolith` and
+  `Thistlewick` are removed from `SKIP_GENERATED` in `src/game/creatureArt.ts`; all sixteen keys are added to
+  `art.redraw.json`.
+- **Before/after sheet:** `C:/work/review/redraw/old-vs-new-redraw5.png` (copy in `shots/art/`).
+
+### Checked
+- **Gates:** tsc 0; `npm test` 0; build 0; `art:audit` 0; `art:pose` 0; `art:sheet` 0; `art:motion` 0. No installer
+  this pass; the game was not launched; `perf:budget` not run.
+
 ## [0.76.301] — Redraw pass 4: sixteen more code sprites replaced by pre-drawn art
 
 ### Changed

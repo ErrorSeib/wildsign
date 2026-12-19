@@ -16170,11 +16170,12 @@ export const SKIP_GENERATED = new Set([
   // off this list.
   // 0.76.300: Hollowling and Icikle's new pre-drawn art lands, so they come off this list too.
   // 0.76.301: Grimlet's new pre-drawn art lands, so it comes off this list.
+  // 0.76.302: Shadeling, Veilpup, Permafrost, Monolith, Obsidrake, Scoria and Thistlewick's new pre-drawn art
+  // lands, so they come off this list.
   'Dimmoth', 'Nocturne',
-  'Shadeling', 'Veilpup',
-  'Snowlet', 'Permafrost',
-  'Basaltine', 'Monolith', 'Obsidrake', 'Scoria',
-  'Creepcap', 'Thistlewick', 'Boughbeast', 'Hearthbug', 'Cindertail',
+  'Snowlet',
+  'Basaltine',
+  'Creepcap', 'Boughbeast', 'Hearthbug', 'Cindertail',
 
   // 0.76.177: Pylonlet's generated sprite is a brick wall, not the small pillar the field note asks
   // for; its code plan draws the pillar, so the generated sprite is skipped here.
@@ -16187,11 +16188,11 @@ export const SKIP_GENERATED = new Set([
   'Snowveil',
   // 0.76.183: the four dark species whose faults are named in the brief are drawn in code now.
   // 0.76.301: Grimlet's new pre-drawn art lands, so it comes off this list.
-  'Shadeling', 'Sablet', 'Nocturne', 'Pebblit',
+  'Sablet', 'Nocturne',
   // 0.76.184: Marlbug led the worst pair with Duskwisp at 0.894. Its plan carries the face now.
   // 0.76.301: Marlbug's new pre-drawn art lands, so it comes off this list.
   // 0.76.184: the fresh look. Both had a face made of blocks; the plans carry the family face now.
-  'Dimmoth', 'Veilpup',
+  'Dimmoth',
   // 0.76.185: Hush had a face of red dashes in a black void. Its new plan draws the mask and the face.
   // 0.76.301: Hush's new pre-drawn art lands, so it comes off this list.
   // 0.76.185: the next fresh look. The family face replaces two bare eye spots in each.

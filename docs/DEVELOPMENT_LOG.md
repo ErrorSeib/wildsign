@@ -559,3 +559,34 @@ collision 10123 steps / 39 zones / 217 objects; gate parity 10; changelog 394 ve
 `art:audit` 0 (silhouette median 0.333, worst Frostjaw vs Hollowling 0.207); `art:pose` 0; `art:sheet` 0; `art:motion`
 0 (worst 0.853 Spriglet vs Fluffin walk f0, 0 ink separated). `perf:budget` not run (not an art gate) and
 `package:win` not run (by request); the game was not launched and no desktop input was sent.
+
+### Entry 84 - 0.76.302: Redraw pass 5 - sixteen more code sprites replaced by pre-drawn art, including Wildsign
+
+Continues the BL-006 art follow-up after passes 1-4 (9e0db3f, d5355f3, b3d2194, 9448922). Sixteen species were redrawn
+as full new drawings from their field notes and designs, full-size art in `refrence/incoming/` reduced with
+`scripts/art-intake.ts` into `src/game/art/generated/` and the generated index. The first eleven are the last
+11-colour species: Slagmaw 11 -> 18, Scoria 11 -> 13, Pebblit 11 -> 17, Titanslate 11 -> 14, Obsidrake 11 -> 18,
+Batticlaw 11 -> 14, Permafrost 11 -> 18, Shadeling 11 -> 18, Veilpup 11 -> 17, Monolith 11 -> 18, Wildsign 11 -> 14.
+The next five are the lowest old counts after those, all 12 colours, tie broken by roster order: Timberlord 12 -> 14
+(id 12), Thistlewick 12 -> 18 (24), Brinemaw 12 -> 13 (30), Marshwake 12 -> 14 (43), Warblewing 12 -> 18 (51).
+Wildsign got a hero drawing: a towering sandstone-and-cloak guardian with a bone mask, antler crown, pale cyan wind
+wings, glowing seal disc and eight sigil beads over a pedestal. All 64x64 sprites sit at 13 colours or more; Shadeling
+was redrawn a third time to remove a second creature from the frame.
+
+`Scoria`, `Pebblit`, `Obsidrake`, `Permafrost`, `Shadeling`, `Veilpup`, `Monolith` and `Thistlewick` leave
+`SKIP_GENERATED`; all sixteen keys join `art.redraw.json`. `art:paths` now reads 122 pre-drawn, 33 plan, 115 hidden
+plans. Art only; no stat, move, encounter, save or layout change. The old-vs-new sheet is
+`C:/work/review/redraw/old-vs-new-redraw5.png` (copy in `shots/art/`).
+
+The intake ran on the sixteen new drawings only and their rows were merged into the committed table (139 keys). Eight
+of them had old skipped pictures and now carry the new drawings. Permafrost and Monolith read 18 colours on the
+rendered grid after their outline nudge. Passes 1-5 cover 72 of the 105 code-art species; 33 remain: 14 skipped
+low-count species (6-10 colours), Magmafang, Bedrockon, Marlcarapace, Hollowmaw, Sunder (12), Rootgrave, Creepcap,
+Boughbeast, Swoopclaw, Hearthbug, Coilfang (13), Elderfrond, Petalash (14), Loamling, Mawtide (15), Briarwold, Oakenby,
+Thistlevine, Mossheart (16-18).
+
+**Tests:** tsc 0; `npm test` 0 (smoke 976; content 155 species / 84 families with 115 hidden plans; act 1691/1691;
+collision 10123 steps / 39 zones / 217 objects; gate parity 10; changelog 395 versions newest 0.76.302); build 0;
+`art:audit` 0 (silhouette median 0.326, worst Cobbleknight 0.178); `art:pose` 0; `art:sheet` 0; `art:motion` 0
+(worst 0.853 Spriglet vs Fluffin walk f0, 0 ink separated). `perf:budget` not run (not an art gate) and `package:win`
+not run (by request); the game was not launched and no desktop input was sent.
