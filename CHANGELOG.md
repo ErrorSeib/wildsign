@@ -1,3 +1,33 @@
+## [0.76.299] — Redraw pass 2: fourteen more flat code sprites replaced by pre-drawn art
+
+### Changed
+- **Fourteen more creatures now draw new pre-drawn art instead of their code plans:** Tidalisk, Coralcrest, Talonstorm,
+  Cloudhound, Shalefist, Quarryclaw, Wander, Frothfin, Deepcarapace, Gulpip, Veilmoth, Stormcrow, Pyrelord and
+  Ashwarden (old 8 or 9 colours each). Each has full-size art in `refrence/incoming/`, reduced by
+  `scripts/art-intake.ts` into `src/game/art/generated/` and the generated index. Colour counts old -> new:
+  Tidalisk 8 -> 14, Coralcrest 8 -> 14, Talonstorm 8 -> 14, Cloudhound 8 -> 14, Shalefist 8 -> 13, Quarryclaw 8 -> 14,
+  Wander 8 -> 14, Frothfin 9 -> 14, Deepcarapace 9 -> 14, Gulpip 9 -> 18, Veilmoth 9 -> 13, Stormcrow 9 -> 14,
+  Pyrelord 9 -> 18, Ashwarden 9 -> 14. Art only: no stat, move, encounter, price, prop, person, room, tile, save or
+  layout change.
+- **Each drawing follows its field note and stays in its evolution chain.** Tidalisk is a long rope of ice with a
+  countable spine, standing ice plates and a flat blade tail; Coralcrest is a walking coral thicket with a face in
+  the oldest trunk and fish in its hollows; Talonstorm is a swift with two blazing blade feathers per wing and a
+  sparking tail; Cloudhound is a storm hound with fog pouring off its shoulders and a slate mask; Shalefist is a
+  shale boxer with slab fists and an ember-seamed back ridge; Quarryclaw is a quarry badger with breaker-bar
+  forelegs and a heap of spoil on its back; Wander is a wind spirit bird with huge turquoise wings and trailing
+  plumes; Frothfin is a long low otter-like beast with ice-weighted tufts; Deepcarapace is a huge old crab armoured
+  in half a drowned door; Gulpip is a floating mouth with a tiny tail; Veilmoth is a grey-dusted giant moth with gold
+  eye-spots and streamers; Stormcrow is a heavy slate-shouldered storm crow; Pyrelord is a tall flame figure inside
+  a ring of cold stones; Ashwarden is an ash-armoured warden with glowing names and ember seams.
+- **Dispatch and intake lists:** `Gulpip` and `Ashwarden` are removed from `SKIP_GENERATED` in
+  `src/game/creatureArt.ts`; all fourteen keys are added to `art.redraw.json`.
+- **Before/after sheets:** `shots/art/old-vs-new-redraw2.png` and its copy in `C:/work/review/redraw/`
+  (`old-vs-new-redraw2.png`, with pass 1's `old-vs-new-redraw1.png` beside it).
+
+### Checked
+- **Gates:** tsc 0; `npm test` 0; build 0; `art:audit` 0; `art:pose` 0; `art:sheet` 0; `art:motion` 0. No installer
+  this pass; the game was not launched.
+
 ## [0.76.298] — Redraw pass 1: ten flat code sprites replaced by pre-drawn art
 
 ### Changed

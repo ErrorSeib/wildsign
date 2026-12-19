@@ -1,5 +1,19 @@
 # Handoff
 
+## Redraw pass 2 — 0.76.299 (art only; no package, no game launch, no hand-play change)
+
+- **Changed:** fourteen more flat code sprites now draw new pre-drawn art from `refrence/incoming/` via
+  `art-intake`: Tidalisk 8→14, Coralcrest 8→14, Talonstorm 8→14, Cloudhound 8→14, Shalefist 8→13, Quarryclaw
+  8→14, Wander 8→14, Frothfin 9→14, Deepcarapace 9→14, Gulpip 9→18, Veilmoth 9→13, Stormcrow 9→14, Pyrelord
+  9→18, Ashwarden 9→14. Gulpip and Ashwarden leave `SKIP_GENERATED`; all fourteen keys are in `art.redraw.json`.
+  `art:paths`: 74 pre-drawn, 81 plan, 69 hidden plans.
+- **Sheets:** `C:/work/review/redraw/old-vs-new-redraw1.png` and `C:/work/review/redraw/old-vs-new-redraw2.png`
+  (copies in `shots/art/`).
+- **Gates:** tsc 0; `npm test` 0 (smoke 976; changelog 392 versions newest 0.76.299); build 0; `art:audit` 0;
+  `art:pose` 0; `art:sheet` 0; `art:motion` 0. `perf:budget` not run (not an art gate); no installer, game not
+  launched. Baseline: 0.76.299.
+- **Next redraw pass:** 81 of the 105 old code-art species remain (24 done: 10 in pass 1, 14 in pass 2); the 9- and
+  10-colour species are next.
 ## Redraw pass 1 — 0.76.298 (art only; no package, no game launch, no hand-play change)
 
 - **Changed:** the ten flattest creature sprites (4–7 colours in code) now draw new pre-drawn art from

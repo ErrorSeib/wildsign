@@ -16179,8 +16179,9 @@ export const SKIP_GENERATED = new Set([
   // 0.76.179: Nightwarden's pre-drawn art is a dark mass with no readable face. Its code plan draws the
   // tall coat, the lantern seam and the shadow eyes the field note asks for.
   'Nightwarden',
-  // 0.76.183: hand-drawn code art is the goal. Snowveil and Gulpip are drawn by their plans.
-  'Snowveil', 'Gulpip',
+  // 0.76.183: hand-drawn code art is the goal. Snowveil is drawn by its plan.
+  // 0.76.299: Gulpip's new pre-drawn art lands, so it comes off this list.
+  'Snowveil',
   // 0.76.183: the four dark species whose faults are named in the brief are drawn in code now.
   'Shadeling', 'Sablet', 'Grimlet', 'Nocturne', 'Pebblit',
   // 0.76.184: Marlbug led the worst pair with Duskwisp at 0.894. Its plan carries the face now.
@@ -16192,7 +16193,7 @@ export const SKIP_GENERATED = new Set([
   // 0.76.185: the next fresh look. The family face replaces two bare eye spots in each.
   'Hollowling', 'Umbrawraith',
   // 0.76.186: Ashwarden had two dots and no mouth. Its plan draws the family face.
-  'Ashwarden',
+  // 0.76.299: Ashwarden's new pre-drawn art lands, so it comes off this list.
   // 0.76.187: Flintlet had two dots for eyes. Its plan draws the family face.
   // 0.76.189: Gritling's plan now carries the pre-drawn value structure, so it is forced here.
   'Flintlet', 'Gritling',

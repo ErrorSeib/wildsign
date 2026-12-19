@@ -487,3 +487,24 @@ collision 10123 steps / 39 zones / 217 objects; gate parity 10; changelog 391 ve
 `art:audit` 0; `art:pose` 0; `art:sheet` 0; `art:motion` 0 (worst 0.853 Spriglet vs Fluffin walk f0, 0 ink
 separated). `perf:budget` not run (frame budget, not art) and `package:win` not run (by request); the game was not
 launched and no desktop input was sent.
+
+### Entry 81 - 0.76.299: Redraw pass 2 - fourteen more flat sprites replaced by pre-drawn art
+
+Continues the BL-006 art follow-up after pass 1 (9e0db3f). Fourteen species at 8 or 9 colours were redrawn from their
+field notes as full-size art in `refrence/incoming/` and reduced with `scripts/art-intake.ts` into
+`src/game/art/generated/` and the generated index. Colour counts old -> new: Tidalisk 8 -> 14, Coralcrest 8 -> 14,
+Talonstorm 8 -> 14, Cloudhound 8 -> 14, Shalefist 8 -> 13, Quarryclaw 8 -> 14, Wander 8 -> 14, Frothfin 9 -> 14,
+Deepcarapace 9 -> 14, Gulpip 9 -> 18, Veilmoth 9 -> 13, Stormcrow 9 -> 14, Pyrelord 9 -> 18, Ashwarden 9 -> 14.
+`Gulpip` and `Ashwarden` leave `SKIP_GENERATED`; all fourteen keys join `art.redraw.json`. `art:paths` now reads
+74 pre-drawn, 81 plan, 69 hidden plans. Art only; no stat, move, encounter, save or layout change. The old-vs-new
+sheet is `shots/art/old-vs-new-redraw2.png`, with both pass sheets copied to `C:/work/review/redraw/`.
+
+The intake ran on the fourteen new drawings only and their rows were merged into the committed table; the other
+generated sprites stay untouched except `gulpip.png`, which had an old skipped picture and now carries the new one.
+Every new sprite is 13 colours or more. 81 of the 105 code-art species remain for later passes.
+
+**Tests:** tsc 0; `npm test` 0 (smoke 976; content 155 species / 84 families with 69 hidden plans; act 1691/1691;
+collision 10123 steps / 39 zones / 217 objects; gate parity 10; changelog 392 versions newest 0.76.299); build 0;
+`art:audit` 0; `art:pose` 0; `art:sheet` 0; `art:motion` 0 (worst 0.853 Spriglet vs Fluffin walk f0, 0 ink
+separated). `perf:budget` not run (not an art gate) and `package:win` not run (by request); the game was not
+launched and no desktop input was sent.
