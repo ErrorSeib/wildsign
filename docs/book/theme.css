@@ -116,7 +116,7 @@ html, body {
 .story h1.long { font-size: 22pt; }
 .story .rule { width: 22mm; height: 0.55mm; background: var(--gold); margin-bottom: 5.5mm; }
 
-.story .prose p { margin: 0 0 4mm 0; text-align: justify; hyphens: auto; }
+.story .prose p { margin: 0 0 4mm 0; text-align: justify; hyphens: manual; -webkit-hyphens: manual; }
 .story .prose p:last-child { margin-bottom: 0; }
 .story .prose p:first-child::first-letter {
   float: left;

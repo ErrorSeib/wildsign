@@ -117,7 +117,7 @@ export const STORY = [
   { chapter: 3, kind: 'story', title: 'The first verdicts were no',
     body: [
       'The owner\'s verdict on the first art was no. Not once, but as a pattern. The changelog and the development log are full of version titles about the art being wrong: "the roster stops repeating itself", "the four weak at 1x fixed", "real shape changes: Breezlet a wisp with a tail", "Pipwing redrawn as a bird, Bubblit spiky with bubbles", "Chirpet, Fernick, Duskwisp and Cobblet get their own outlines".',
-      'Each of those titles is a fix after someone looked at the sprite at its real size and saw that it did not read. Many were found at 1x, the size a player sees on a 1366 × 768 screen. A shape that looks fine at eight times size can be a blob at one.',
+      'Each of those titles is a fix after someone looked at the sprite at its real size and saw that it did not read. Many were found at 1x, the size a player sees on a 1366 × 768 screen. A shape that looks fine at eight times its size can be a blob at one.',
       'Saying no was not a rejection of the work. It was the standard. The art was not accepted because it existed, or because it was finished. It was accepted only when the creature read.',
     ] },
   { chapter: 3, kind: 'story', title: 'They feel like AI pixel monsters',

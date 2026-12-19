@@ -12,7 +12,7 @@ export const A = [
     body: [
       'The release was merged on 11 December 2026. Commit a27e7c2 carries the message "Merge feel-0.76.158: the battle answers the press". The branch name says 0.76.158; the work inside it is 0.76.159, with two commits: "the battle answers the press" and "the calm settle reads in a still".',
       'The diff is not large, and it is easy to read. Nine files changed, 775 lines added, 36 removed. Three files are new: src/game/strike.ts for the press of a move, src/ui/ChargeMeter.tsx for the charge band, and src/ui/RiskRoll.tsx for the coin. The rest is wiring in the store, the sound list, the battle view and the styles.',
-      'The note under the release is as important as the code. No creature art, sprite, palette or map changed. No stat or balance number changed. Batches of a battle can change how the turn feels without changing what the creatures are worth. The merge only touched how the press is read and how the screen answers it.',
+      'The note under the release is as important as the code. No creature art, sprite, palette or map changed. No stat or balance number changed. The pace of a battle can change how the turn feels without changing what the creatures are worth. The merge only touched how the press is read and how the screen answers it.',
     ] },
   { chapter: 4, kind: 'story', title: 'One constant each',
     body: [
@@ -27,7 +27,7 @@ export const A = [
   { chapter: 5, kind: 'story', title: 'The catch, and the bugs in it',
     body: [
       'A catch in an ordinary battle is one thing. A catch inside a side-quest chain is another, and the chains found the bugs. Version 0.76.239 fixed a faint that trapped the catch: when a wild creature fainted the fight was over, but the chain kept throwing devices at the fainted creature for every turn left. It now reads the step flag and goes back to the sweep.',
-      'The same release found a copy of chain eleven pasted inside chain ten, so chain ten read a name it did not own and stopped. Chain ten then failed its catch step in 0.76.240: the driver won the wild Charhide and struck a fainted creature, so the step that marks the catch never set. The driver now reads the engine\'s own catchChance and throws while the creature still stands.',
+      'The same release found a copy of chain eleven pasted inside chain ten, so chain ten read a name it did not own and stopped. Chain ten then failed its catch step in 0.76.240: the driver beat the wild Charhide and then struck a fainted creature, so the step that marks the catch never set. The driver now reads the engine\'s own catchChance and throws while the creature still stands.',
       'Further passes closed the same family of faults: the sweep now leaves fights it did not come for (0.76.241), RUN works on the first turn (0.76.244), and 0.76.284 fixed the catch counter and the keeper knock-out catch. A catch must leave the creature standing.',
     ] },
   { chapter: 5, kind: 'story', title: 'Shop shelves and the shop\'s own name',
@@ -59,7 +59,7 @@ export const A = [
     body: [
       'The creatures were not the only art read at 1x. Version 0.76.275 removed the old people block, one chibi body with hash-varied hair and clothes, and drew all 137 people sprites by role: 10 player looks and 127 placed people. They are 52 townsfolk, 54 trainers (8 wardens, 4 pilgrims, 42 aces), 9 menders, 8 shopkeepers and 4 story people. Each is drawn at 16 by 32 with a bold navy ink outline, hard cel shading and no gradients.',
       'Pass 34 redrew nine weak props and locked art:people into art:audit. Pass 35 redrew all 27 world props so each reads by shape at 1x. The brief said 24 props; the code held 27. The extra three, a stone row and a gate post with its bar, were placed on the moor but missing from the audit list. They were drawn and added, and the prop colour cap fell from 23 to 18.',
-      'The figure is not needed here. The measure is plain: people 137 of 137, props 27 of 27, 0 off-palette.',
+      'No figure is needed here. The measure is plain: people 137 of 137, props 27 of 27, 0 off-palette.',
     ] },
   { chapter: 5, kind: 'story', title: 'Borrowed base shapes, credited',
     body: [

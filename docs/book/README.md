@@ -65,3 +65,9 @@ Figures on story pages: `figure.src` (screenshot, max height in mm), `figure.cro
   line.
 - Fonts embedded: Palatino Linotype (`pala*.ttf`) for display, Georgia
   (`georgia*.ttf`) for text, both from `C:/Windows/Fonts`.
+
+## Preview images
+
+`preview/` holds 14 proof PNGs of pages (110 dpi, 910 px wide): cover, title,
+contents, chapter openers, figure pages and sample field-guide lines.
+Rebuild them with `--lines --previews=1,2,... --preview-dpi=110 --preview-dir=<dir>`.

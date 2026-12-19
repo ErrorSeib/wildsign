@@ -34,13 +34,17 @@ const previewArg = args.find((a) => a.startsWith('--previews='));
 const previewList = previewArg
   ? previewArg.slice('--previews='.length).split(',').filter(Boolean).map((s) => s === 'all' ? 'all' : Number(s))
   : [];
+const previewDpiArg = args.find((a) => a.startsWith('--preview-dpi='));
+const previewDpi = previewDpiArg ? Number(previewDpiArg.split('=')[1]) : 96;
+const previewDirArg = args.find((a) => a.startsWith('--preview-dir='));
+const previewOut = previewDirArg ? previewDirArg.slice('--preview-dir='.length) : PREVIEWS;
 
 const asset = (rel) => 'file:///' + (ROOT + '/' + rel).replace(/\\/g, '/');
 const artSrc = (rel) => rel.startsWith('review/') ? 'file:///C:/work/' + rel : asset(rel);
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 fs.mkdirSync(BUILD, { recursive: true });
-if (previewList.length) fs.mkdirSync(PREVIEWS, { recursive: true });
+if (previewList.length) fs.mkdirSync(previewOut, { recursive: true });
 
 const css = fs.readFileSync(ROOT + '/docs/book/theme.css', 'utf8');
 
@@ -136,15 +140,16 @@ function renderOpen(n, s, chapter) {
 function renderFigure(fig) {
   const cap = fig.caption || '';
   if (fig.crop) {
-    // Sheet geometry measured from the review sheets: 1080 px wide, 122 px
-    // header, then rows of 211 px (labels zigzag, one species per row).
+    // Sheet geometry measured from the review sheets with a pixel scan: 1080 px
+    // wide; each row's boxes are 192 px tall at 19 px gaps, row pitch 211 px,
+    // first box top at y 130. The crop takes whole rows with 3 px of dark
+    // margin above and below, so no piece of a neighbour row shows.
     const c = fig.crop;
     const w = c.width || 150;
     const k = w / 1080;
-    const pad = 4;
-    const firstRow = 127; // measured: row 1 starts near y 134; 7 px clears the column header
-    const top = (firstRow - pad + c.rows[0] * 211) * k;
-    const h = ((c.rows[1] - c.rows[0]) * 211 + pad * 2 + 14) * k;
+    const count = c.rows[1] - c.rows[0];
+    const top = (130 + c.rows[0] * 211 - 3) * k;
+    const h = (count * 211 - 19 + 6) * k;
     return `<figure class="cropfig"><div class="crop" style="width:${w}mm;height:${h.toFixed(2)}mm"><img src="${artSrc(c.src)}" alt="" style="width:${w}mm;top:-${top.toFixed(2)}mm"></div><figcaption>${esc(cap)}</figcaption></figure>`;
   }
   if (fig.band) {
@@ -219,7 +224,7 @@ function renderLine(n, lineIndex) {
         <div class="no">#${String(no).padStart(3, '0')}</div>
         <div class="name">${esc(sp.name)}</div>
         <div class="types">${types}</div>
-        <div class="note">&ldquo;${esc(sp.flavor || spName.flavor || '')}&rdquo;</div>
+        <div class="note">&ldquo;${esc(String(sp.flavor || spName.flavor || '').replace(/ - /g, ' \u2014 '))}&rdquo;</div>
       </div>
     </div>`;
   }).join('\n');
@@ -288,8 +293,31 @@ const html = `<!doctype html>
 ${pages.join('\n')}
 </div></body></html>`;
 
+// Straight quotes and apostrophes become typographic ones in every text node.
+// Tags, attributes and the style block are left alone.
+function typographic(doc) {
+  const parts = doc.split(/(<style[\s\S]*?<\/style>|<[^>]+>)/);
+  const isOpen = (prev) => prev === '' || prev === '\u2014' || prev === '\u2013' || ' \t\n(['.includes(prev);
+  return parts.map((part) => {
+    if (!part || part[0] === '<') return part;
+    let out = '';
+    for (const tok of part.split(/(&quot;)/)) {
+      if (tok === '&quot;') {
+        out += isOpen(out.length ? out[out.length - 1] : '') ? '\u201c' : '\u201d';
+        continue;
+      }
+      for (const ch of tok) {
+        if (ch === "'") out += '\u2019';
+        else if (ch === '"') out += isOpen(out.length ? out[out.length - 1] : '') ? '\u201c' : '\u201d';
+        else out += ch;
+      }
+    }
+    return out;
+  }).join('');
+}
+
 const htmlPath = BUILD + '/book.html';
-fs.writeFileSync(htmlPath, html, 'utf8');
+fs.writeFileSync(htmlPath, typographic(html), 'utf8');
 
 // ---------- print ----------
 
@@ -317,10 +345,22 @@ if (previewList.length) {
   const wanted = previewList.includes('all')
     ? Array.from({ length: count }, (_, i) => i + 1)
     : previewList;
+  // --preview-dpi=110 gives 110 dpi PNGs (A4 = 910 px wide); default is 96 dpi (CSS pixels).
+  const scale = previewDpi / 96;
+  let shotPage = page;
+  if (Math.abs(scale - 1) > 1e-9) {
+    shotPage = await browser.newPage({ viewport: { width: 1240, height: 1754 }, deviceScaleFactor: scale });
+    await shotPage.goto('file:///' + htmlPath.split(String.fromCharCode(92)).join('/'));
+    await shotPage.evaluate(async () => {
+      await document.fonts.ready;
+      const imgs = Array.from(document.images);
+      await Promise.all(imgs.map((im) => im.complete ? Promise.resolve() : new Promise((res, rej) => { im.onload = res; im.onerror = () => rej(new Error('image failed: ' + im.src)); })));
+    });
+  }
   for (const n of wanted) {
     if (n < 1 || n > count) { console.warn('preview skipped (no page): ' + n); continue; }
-    const out = `${PREVIEWS}/p${String(n).padStart(3, '0')}.png`;
-    await page.locator('.page').nth(n - 1).screenshot({ path: out });
+    const out = `${previewOut}/p${String(n).padStart(3, '0')}.png`;
+    await shotPage.locator('.page').nth(n - 1).screenshot({ path: out });
     console.log('preview', out);
   }
 }

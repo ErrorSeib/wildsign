@@ -20,7 +20,9 @@ story body, missing sprite, wrong sprite size or page-count mismatch.
 `--lines` prints the whole book (pages 1-151). `--lines-through=N` prints
 pages 1 to 68+N (used in pass 2). Add `--previews=69,70,150` or
 `--previews=all` to also write page PNGs to
-`C:\work\release\wildsign-book\build\previews\pNNN.png`.
+`C:\work\release\wildsign-book\build\previews\pNNN.png`. Add
+`--preview-dpi=110 --preview-dir=<folder>` for smaller proof PNGs (the 14
+files in `docs/book/preview/` were made that way).
 
 To refresh `docs/book/PAGE-MAP.md` after a change to the page titles:
 
@@ -85,10 +87,11 @@ Story-page figures are declared in `content.mjs` / `tail-*.mjs`:
 | 62 | `all-151-reviewed.png`, top band | `C:/work/review/redraw/` | Reviewed roster sheet (0.76.305) |
 | 63 | `consistency-fixes.png`, rows 1-4 | `C:/work/review/redraw/` | Four of the eight review redraws |
 
-The old-vs-new and consistency sheets are 1080 px wide with a 122 px header;
-row 1 starts at y 134 px and each row is 211 px tall (measured from the
-sheets). The renderer crops whole rows only (`figure.crop` with rows
-`[a,b)`), never part of a row. The two roster sheets are 1848x2975 px and are
+The old-vs-new and consistency sheets are 1080 px wide. Each row is a 192 px
+box band; rows start at y 130 px with a 211 px pitch and a 19 px gap (measured
+from the sheets by pixel scan). The renderer crops whole rows only
+(`figure.crop` with rows `[a,b)`), with 3 px of dark margin above and below,
+so no piece of a neighbour row shows. The two roster sheets are 1848x2975 px and are
 shown as a top band (`figure.band`, x 0-1848, y 0-1080) at full text width,
 so the sprite grid is never squashed into a small box.
 
