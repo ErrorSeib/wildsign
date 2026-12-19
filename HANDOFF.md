@@ -1,5 +1,18 @@
 # Handoff
 
+## Redraw pass 3 — 0.76.300 (art only; no package, no game launch, no hand-play change)
+
+- **Changed:** sixteen more flat code sprites now draw new pre-drawn art from `refrence/incoming/` via
+  `art-intake`: Sootclaw 9→18, Kindlemaw 9→18, Sparkspur 9→18, Staticlaw 9→14, Pyloncrest 9→13, Icikle 9→18,
+  Duskwisp 9→17, Hollowling 9→18, Veilhound 9→14, Gloomwing 9→14, Voltmane 9→18, Arcwyrm 9→18, Vinewrithe 10→14,
+  Slitherfin 10→14, Torchling 10→15, Charhide 10→14. Icikle, Hollowling, Voltmane and Arcwyrm leave
+  `SKIP_GENERATED`; all sixteen keys are in `art.redraw.json`. `art:paths`: 90 pre-drawn, 65 plan, 85 hidden plans.
+- **Sheets:** `C:/work/review/redraw/old-vs-new-redraw1.png`, `-redraw2.png`, `-redraw3.png` (copies in `shots/art/`).
+- **Gates:** tsc 0; `npm test` 0 (smoke 976; changelog 393 versions newest 0.76.300); build 0; `art:audit` 0;
+  `art:pose` 0; `art:sheet` 0; `art:motion` 0. `perf:budget` not run (not an art gate); no installer, game not
+  launched. Baseline: 0.76.300.
+- **Next redraw pass:** 65 of the 105 old code-art species remain (40 done: 10 + 14 + 16); the 10-colour species
+  are next.
 ## Redraw pass 2 — 0.76.299 (art only; no package, no game launch, no hand-play change)
 
 - **Changed:** fourteen more flat code sprites now draw new pre-drawn art from `refrence/incoming/` via

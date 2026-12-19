@@ -16164,12 +16164,14 @@ function shadelingHero(ctx: Ctx): void {
 }
 
 export const SKIP_GENERATED = new Set([
-  'Capacitoad', 'Dynamo', 'Voltmane', 'Arcwyrm',
+  // 0.76.300: Voltmane and Arcwyrm's new pre-drawn art lands, so they come off this list.
+  'Capacitoad', 'Dynamo',
   // 0.76.298: Thundershrike's new pre-drawn art lands, so its code plan no longer runs and the name comes
   // off this list.
-  'Dimmoth', 'Hollowling', 'Nocturne',
+  // 0.76.300: Hollowling and Icikle's new pre-drawn art lands, so they come off this list too.
+  'Dimmoth', 'Nocturne',
   'Shadeling', 'Veilpup', 'Grimlet',
-  'Snowlet', 'Icikle', 'Permafrost',
+  'Snowlet', 'Permafrost',
   'Basaltine', 'Monolith', 'Obsidrake', 'Scoria',
   'Creepcap', 'Thistlewick', 'Boughbeast', 'Hearthbug', 'Cindertail',
 
@@ -16191,7 +16193,7 @@ export const SKIP_GENERATED = new Set([
   // 0.76.185: Hush had a face of red dashes in a black void. Its new plan draws the mask and the face.
   'Hush',
   // 0.76.185: the next fresh look. The family face replaces two bare eye spots in each.
-  'Hollowling', 'Umbrawraith',
+  'Umbrawraith',
   // 0.76.186: Ashwarden had two dots and no mouth. Its plan draws the family face.
   // 0.76.299: Ashwarden's new pre-drawn art lands, so it comes off this list.
   // 0.76.187: Flintlet had two dots for eyes. Its plan draws the family face.

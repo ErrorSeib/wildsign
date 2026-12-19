@@ -508,3 +508,26 @@ collision 10123 steps / 39 zones / 217 objects; gate parity 10; changelog 392 ve
 `art:audit` 0; `art:pose` 0; `art:sheet` 0; `art:motion` 0 (worst 0.853 Spriglet vs Fluffin walk f0, 0 ink
 separated). `perf:budget` not run (not an art gate) and `package:win` not run (by request); the game was not
 launched and no desktop input was sent.
+
+### Entry 82 - 0.76.300: Redraw pass 3 - sixteen more flat sprites replaced by pre-drawn art
+
+Continues the BL-006 art follow-up after passes 1 and 2 (9e0db3f, d5355f3). Sixteen species at 9 or 10 colours were
+redrawn from their field notes as full-size art in `refrence/incoming/` and reduced with `scripts/art-intake.ts`
+into `src/game/art/generated/` and the generated index. Colour counts old -> new (rendered grid): Sootclaw 9 -> 18,
+Kindlemaw 9 -> 18, Sparkspur 9 -> 18, Staticlaw 9 -> 14, Pyloncrest 9 -> 13, Icikle 9 -> 18, Duskwisp 9 -> 17,
+Hollowling 9 -> 18, Veilhound 9 -> 14, Gloomwing 9 -> 14, Voltmane 9 -> 18, Arcwyrm 9 -> 18, Vinewrithe 10 -> 14,
+Slitherfin 10 -> 14, Torchling 10 -> 15, Charhide 10 -> 14. `Icikle`, `Hollowling`, `Voltmane` and `Arcwyrm` leave
+`SKIP_GENERATED`; all sixteen keys join `art.redraw.json`. `art:paths` now reads 90 pre-drawn, 65 plan, 85 hidden
+plans. Art only; no stat, move, encounter, save or layout change. The old-vs-new sheet is
+`C:/work/review/redraw/old-vs-new-redraw3.png` (copy in `shots/art/`).
+
+The intake ran on the sixteen new drawings only and their rows were merged into the committed table. Four of them
+(`arcwyrm`, `hollowling`, `icikle`, `voltmane`) had old skipped pictures and now carry the new drawings. Every new
+sprite is 13 colours or more (Duskwisp and Hollowling read 17 and 18 in the rendered grid after their outline
+nudge). Passes 1-3 cover 40 of the 105 code-art species; 65 remain.
+
+**Tests:** tsc 0; `npm test` 0 (smoke 976; content 155 species / 84 families with 85 hidden plans; act 1691/1691;
+collision 10123 steps / 39 zones / 217 objects; gate parity 10; changelog 393 versions newest 0.76.300); build 0;
+`art:audit` 0; `art:pose` 0; `art:sheet` 0; `art:motion` 0 (worst 0.853 Spriglet vs Fluffin walk f0, 0 ink
+separated). `perf:budget` not run (not an art gate) and `package:win` not run (by request); the game was not
+launched and no desktop input was sent.

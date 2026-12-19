@@ -1,3 +1,34 @@
+## [0.76.300] — Redraw pass 3: sixteen more flat code sprites replaced by pre-drawn art
+
+### Changed
+- **Sixteen more creatures now draw new pre-drawn art instead of their code plans:** Sootclaw, Kindlemaw, Sparkspur,
+  Staticlaw, Pyloncrest, Icikle, Duskwisp, Hollowling, Veilhound, Gloomwing, Voltmane, Arcwyrm, Vinewrithe,
+  Slitherfin, Torchling and Charhide (the last twelve at 9 colours, the first four at 10 colours). Each has full-size
+  art in `refrence/incoming/`, reduced by `scripts/art-intake.ts` into `src/game/art/generated/` and the generated
+  index. Colour counts old -> new: Sootclaw 9 -> 18, Kindlemaw 9 -> 18, Sparkspur 9 -> 18, Staticlaw 9 -> 14,
+  Pyloncrest 9 -> 13, Icikle 9 -> 18, Duskwisp 9 -> 17, Hollowling 9 -> 18, Veilhound 9 -> 14, Gloomwing 9 -> 14,
+  Voltmane 9 -> 18, Arcwyrm 9 -> 18, Vinewrithe 10 -> 14, Slitherfin 10 -> 14, Torchling 10 -> 15, Charhide 10 -> 14.
+  Art only: no stat, move, encounter, price, prop, person, room, tile, save or layout change.
+- **Each drawing follows its field note and sits in its evolution chain.** Sootclaw is a pup in a cracked baked-soot
+  mantle with banked-coal paws; Kindlemaw is a fox-beast whose enormous jaw holds a green furnace grin with reeds
+  between the teeth; Sparkspur is an electric fox with a ruff of copper spikes and a sparking banded tail;
+  Staticlaw is a slate wolf with a mane of five copper wire loops; Pyloncrest is a tall iron-crowned walking pylon
+  with a storm in its chest; Icikle is a chipped ice-crystal creature standing in a boot-shaped puddle; Duskwisp is
+  a hooded cloak of solid dusk mist; Hollowling is a small hooded shadow with a keyhole mouth; Veilhound is a long
+  ghostly greyhound with a cyan fog mane and three echo wisps; Gloomwing is a wide black-violet moth with shuttered
+  window wing patterns and gold eye-spots; Voltmane is a heavy lion-cat with a fan mane of seven electric wire
+  spikes; Arcwyrm is a terracotta ceramic-ring serpent with lightning between the rings; Vinewrithe is a long
+  emerald vine serpent with flat leaf plates and magenta gloom blossoms; Slitherfin is a tall teal eel with glowing
+  golden fin plates; Torchling is a wax candle spirit with three flame tongues and a glowing coal chest; Charhide is
+  a hunched armoured beast with six charred shell plates and multicoloured heat seams.
+- **Dispatch and intake lists:** `Icikle`, `Hollowling`, `Voltmane` and `Arcwyrm` are removed from `SKIP_GENERATED`
+  in `src/game/creatureArt.ts`; all sixteen keys are added to `art.redraw.json`.
+- **Before/after sheet:** `C:/work/review/redraw/old-vs-new-redraw3.png` (copy in `shots/art/`).
+
+### Checked
+- **Gates:** tsc 0; `npm test` 0; build 0; `art:audit` 0; `art:pose` 0; `art:sheet` 0; `art:motion` 0. No installer
+  this pass; the game was not launched.
+
 ## [0.76.299] — Redraw pass 2: fourteen more flat code sprites replaced by pre-drawn art
 
 ### Changed
